@@ -291,7 +291,9 @@ def test_agr_03_logs_never_contain_code(server: str, caplog: pytest.LogCaptureFi
     body = json.dumps({"code": "x", "tests": [{"source": secret_test}]}).encode()
     with caplog.at_level("INFO", logger="sandbox.launcher"):
         _request(server + "/run", "POST", body)
-    assert caplog.records
+    runs = [r.getMessage() for r in caplog.records if '"launcher.run"' in r.getMessage()]
+    # Log javobdan oldin yoziladi: so'rov qaytganda shu so'rovning yozuvi bor (bytes bo'yicha).
+    assert any(f'"bytes": {len(body)}' in m for m in runs), runs
     assert all("maxfiy_qiymat" not in r.getMessage() for r in caplog.records)
 
 
