@@ -220,7 +220,7 @@ def test_agr_04_whole_budget_including_two_sandboxes_fits_4gb() -> None:
 def test_agr_04_beat_schedules_requeue_stale() -> None:
     from django.conf import settings
 
-    entry = settings.CELERY_BEAT_SCHEDULE["requeue-stale-submissions"]
+    entry: dict[str, Any] = settings.CELERY_BEAT_SCHEDULE["requeue-stale-submissions"]
     assert entry["task"] == "apps.grading.tasks.requeue_stale_submissions"
     assert 30 <= entry["schedule"] <= 300
 
