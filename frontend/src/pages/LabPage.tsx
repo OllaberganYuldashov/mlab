@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
+import { Activity, HEARTBEAT_MS } from "../lab/activity";
 import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import Notebook from "../lab/Notebook";
@@ -161,6 +162,26 @@ export default function LabPage({ code }: { code: string }) {
     };
   }, [code, loaded, canSave]);
 
+  // MON-06: o'qituvchi paneli uchun faollik — heartbeat, qadam, xato (xatosi laboratoriyani buzmaydi).
+  const activity = useRef<Activity | null>(null);
+  useEffect(() => {
+    if (!canSave) return;
+    const tracker = new Activity(code);
+    activity.current = tracker;
+    tracker.start();
+    const timer = setInterval(() => tracker.tick(), HEARTBEAT_MS);
+    return () => {
+      clearInterval(timer);
+      tracker.stop();
+      activity.current = null;
+    };
+  }, [code, canSave]);
+  const onStep = useCallback((key: string) => activity.current?.step(key), []);
+  const onRunError = useCallback(
+    (error: string) => activity.current?.error(error),
+    [],
+  );
+
   // INT-05, ACC-09: nazorat rejimida boshqa tab yoki oynaga o'tish qayd qilinadi (server ham tekshiradi).
   const proctored = Boolean(loaded?.work.proctored) && canSave;
   useEffect(() => {
@@ -242,6 +263,8 @@ export default function LabPage({ code }: { code: string }) {
             <AssignmentPanel
               code={code}
               getNotebook={() => latest.current ?? loaded.notebook}
+              onStep={onStep}
+              onError={onRunError}
             />
             <p>
               <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
@@ -272,6 +295,7 @@ export default function LabPage({ code }: { code: string }) {
                 void saver.current?.flush();
               }}
               onPaste={onPaste}
+              onError={onRunError}
             />
           </section>
           <aside className="lab-tutor" aria-labelledby="lab-tutor-title">

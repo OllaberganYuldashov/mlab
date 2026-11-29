@@ -174,6 +174,8 @@ SECTION_JOIN_RATE = env.optional("SECTION_JOIN_RATE", "30/hour")
 # LAB-05: avtosaqlash — talaba bo'yicha (har 10 s + har ishga tushirish; bir nechta tab).
 LAB_SAVE_RATE = env.optional("LAB_SAVE_RATE", "60/min")
 LAB_EVENT_RATE = env.optional("LAB_EVENT_RATE", "120/min")
+# MON-06: faollik (heartbeat 15 s + qadam/xato), talaba bo'yicha.
+LAB_ACTIVITY_RATE = env.optional("LAB_ACTIVITY_RATE", "30/min")
 # AGR-02: topshirish, talaba bo'yicha (bir vaqtda bitta ochiq urinish — model cheklovi)
 LAB_SUBMIT_RATE = env.optional("LAB_SUBMIT_RATE", "10/min")
 # AGR-08: variant tanlash HMAC kaliti; bo'sh bo'lsa SECRET_KEY dan hosil qilinadi.
