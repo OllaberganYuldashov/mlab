@@ -431,6 +431,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/JoinRefused'
           description: ''
+  /api/labs/{code}/activity:
+    post:
+      operationId: labs_activity_create
+      summary: 'Laboratoriyadagi faollik: heartbeat, qadam, xato'
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActivityInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/labs/{code}/assignment:
     get:
       operationId: labs_assignment_retrieve
@@ -1489,6 +1511,16 @@ components:
       - proctored
       - state
       - topic
+    ActivityInRequest:
+      type: object
+      properties:
+        step:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9_-]{1,32}$
+        error:
+          type: string
+          maxLength: 2000
     AiMaxModeEnum:
       enum:
       - 'off'
