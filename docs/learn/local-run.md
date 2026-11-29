@@ -92,14 +92,19 @@ docker compose up --build
 
 ## 7. Bu qanday ishlaydi
 
-- `compose.yaml` — 5 servis: `db` (PostgreSQL 16), `redis`, `migrate` (bir martalik: migratsiya, statik fayllar,
-  `import_content`, `seed_demo`), `web` (Django), `caddy` (React ilovasi + Pyodide + proksi).
+- `compose.yaml` — 9 servis: `db` (PostgreSQL 16), `redis`, `migrate` (bir martalik: migratsiya, statik fayllar,
+  `import_content`, `seed_demo`), `web` (Django), `caddy` (React ilovasi + Pyodide + proksi) va baholash (#203):
+  `worker` (Celery — "Topshirish"ni baholaydi), `beat` (osilib qolgan urinishlarni qayta navbatga qo'yadi),
+  `sandbox-image` (talaba kodi ishlaydigan image'ni yig'adi va tugaydi), `sandbox-launcher` (har topshirish uchun
+  tarmoqsiz, 512 MB li yangi konteyner ochadi; Docker soketi faqat shu servisda, porti tashqariga ochilmaydi).
 - Image'lar serverdagi bilan **bir xil Dockerfile'lardan** yig'iladi (`backend/Dockerfile`, `frontend/Dockerfile`,
   `deploy/Caddyfile`) — lokal ishlasa, serverda ham ishlashiga ishonch ortadi. Farqi: `config.settings.dev`
   (HTTPS talab qilinmaydi), soxta parollar, AI tutor doim `fake`.
 - Portlar faqat `127.0.0.1` ga ochiq — tarmoqdagi boshqa kompyuterlar ulana olmaydi.
 - `.gitattributes`: Windows'da ham fayllar LF satr oxiri bilan olinadi (konteyner ichida CRLF xato beradi).
-- Hali yo'q: avtobaholovchi sandbox (I3), haqiqiy AI tutor (I4).
+- "Topshirish" lokal demoda ham baholanadi. Birinchi `--build` da sandbox image (numpy, pandas, scikit-learn)
+  qo'shimcha 5–10 daqiqa yig'iladi. Linux'da soket guruhi 0 bo'lmasa: `DOCKER_GID=$(stat -c %g /var/run/docker.sock)`.
+- Hali yo'q: haqiqiy AI tutor (I4).
 
 ## 8. Dasturchi rejimi (ixtiyoriy)
 

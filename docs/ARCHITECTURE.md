@@ -78,3 +78,6 @@ tizim holati sahifasi (ADM-03).
 ## RAM taqsimoti (taxminiy)
 
 OS va Caddy ~500 MB; PostgreSQL ~500 MB; Redis ~150 MB; Django + Channels ~600 MB; Celery ~250 MB; sandbox 2 × 512 MB; zaxira ~500 MB.
+
+`deploy/compose.prod.yaml` dagi `mem_limit` lar (yuqori chegara, #203): db 1 GB, web 1 GB, redis 256 MB, caddy 128 MB,
+worker 256 MB, beat 128 MB, sandbox-launcher 64 MB, sandbox konteynerlari 2 × 512 MB — jami 3,8 GB (test bilan).

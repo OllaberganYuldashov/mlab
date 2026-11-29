@@ -4,8 +4,11 @@
 # Secret'lar faqat serverdagi .env da (chmod 600); repoda yo'q. Majburiy qiymat yo'q bo'lsa compose to'xtaydi.
 # DIQQAT: `docker compose down` ga volume bayrog'ini QO'SHMANG — baza ma'lumoti yo'qoladi (docs/learn/server.md).
 #
-# RAM taqsimoti (4 GB): db 1 GB · web 1 GB · redis 256 MB · caddy 128 MB · migrate (vaqtincha) 512 MB;
-# qolgani OS va keyingi servislarga (Celery worker va sandbox — I3 da, ular uchun ~1.5 GB zaxira).
+# RAM taqsimoti (4 GB, ARCHITECTURE): db 1 GB · web 1 GB · redis 256 MB · caddy 128 MB · worker 256 MB ·
+# beat 128 MB · sandbox-launcher 64 MB · sandbox konteynerlari 2 × 512 MB (launcher bir vaqtda 2 ta) = 3,8 GB
+# (yuqori chegaralar — hammasi birdan to'lsa ham OS ga ~190 MB; amalda db va web kamroq ishlatadi);
+# migrate vaqtincha (512 MB, boshqa servislar ishga tushishidan oldin tugaydi); qolgani OS ga.
+# Docker soketi faqat `sandbox-launcher` da (ADR-0007): .env da DOCKER_GID — `stat -c %g /var/run/docker.sock`.
 
 name: mlab-prod
 
@@ -21,6 +24,8 @@ x-backend-env: &backend-env
   TIME_ZONE: Asia/Tashkent
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-true}
+  SANDBOX_BACKEND: launcher
+  SANDBOX_LAUNCHER_URL: http://sandbox-launcher:8080
 
 services:
   db:
@@ -132,6 +137,101 @@ services:
       timeout: 4s
       retries: 5
       start_period: 10s
+
+  # --- Baholash (AGR-03, AGR-04; ADR-0007) ---
+  # Celery worker: topshirilgan kodni launcher orqali sandbox'da baholaydi (concurrency 2 = launcher chegarasi).
+  worker:
+    image: mlab-backend:${MLAB_VERSION:-local}
+    restart: unless-stopped
+    command: ["celery", "-A", "config.celery", "worker", "--concurrency=2", "--loglevel=INFO", "--without-mingle", "--without-gossip"]
+    environment: *backend-env
+    networks: [internal]
+    mem_limit: 256m
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      sandbox-launcher: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A config.celery inspect ping -d \"celery@$$HOSTNAME\" --timeout 10 >/dev/null"]
+      interval: 60s
+      timeout: 20s
+      retries: 3
+      start_period: 30s
+
+  # Celery beat: osilib qolgan urinishlarni qayta navbatga qo'yadi (`requeue_stale_submissions`, har daqiqa).
+  beat:
+    image: mlab-backend:${MLAB_VERSION:-local}
+    restart: unless-stopped
+    command: ["celery", "-A", "config.celery", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
+    environment: *backend-env
+    networks: [internal]
+    mem_limit: 128m
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # Beat'da ping yo'q: jadval fayli (har tikda yoziladi) oxirgi 5 daqiqada yangilanganmi.
+      test:
+        - CMD
+        - python
+        - -c
+        - |
+          import glob, os, sys, time
+          files = glob.glob("/tmp/celerybeat-schedule*")
+          sys.exit(0 if files and time.time() - max(map(os.path.getmtime, files)) < 300 else 1)
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 120s
+
+  # Sandbox image'ni build qiladi va darhol tugaydi; konteynerlarni launcher ishga tushiradi.
+  sandbox-image:
+    build:
+      context: ..
+      dockerfile: sandbox/Dockerfile
+    image: mlab-sandbox:${MLAB_VERSION:-local}
+    restart: "no"
+    entrypoint: ["python", "-c", "pass"]
+    network_mode: none
+    mem_limit: 64m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Docker'ga kiradigan yagona xizmat (ADR-0007 2-band). Tashqariga port yo'q — faqat worker ichki tarmoqdan.
+  sandbox-launcher:
+    build:
+      context: ..
+      dockerfile: sandbox/launcher.Dockerfile
+    image: mlab-sandbox-launcher:${MLAB_VERSION:-local}
+    restart: unless-stopped
+    environment:
+      SANDBOX_IMAGE: mlab-sandbox:${MLAB_VERSION:-local}
+      DOCKER_CONFIG: /tmp/.docker  # docker CLI konfiguratsiyasi (fayl tizimi faqat o'qish uchun)
+    group_add: ["${DOCKER_GID:?DOCKER_GID kerak (stat -c %g /var/run/docker.sock)}"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [internal]
+    mem_limit: 64m
+    depends_on:
+      sandbox-image: {condition: service_completed_successfully}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # Healthcheck — launcher.Dockerfile da (`GET /healthz`); bu yerda takrorlanadi (compose testlari uchun).
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
 
 networks:
   internal: {}

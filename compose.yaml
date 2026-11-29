@@ -76,6 +76,8 @@ services:
       TRUSTED_PROXY_COUNT: "1"
       TIME_ZONE: Asia/Tashkent
       AI_PROVIDER: fake
+      SANDBOX_BACKEND: launcher
+      SANDBOX_LAUNCHER_URL: http://sandbox-launcher:8080
     volumes:
       - static:/app/staticfiles
     depends_on:
@@ -118,6 +120,50 @@ services:
       - static:/srv/static:ro
     depends_on:
       web: {condition: service_healthy}
+
+  # --- Baholash (#203; ADR-0007): "Topshirish" demo'da ham ishlaydi ---
+  worker:
+    image: mlab-backend:dev
+    restart: unless-stopped
+    command: ["celery", "-A", "config.celery", "worker", "--concurrency=2", "--loglevel=INFO", "--without-mingle", "--without-gossip"]
+    environment: *backend-env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      sandbox-launcher: {condition: service_healthy}
+
+  beat:
+    image: mlab-backend:dev
+    restart: unless-stopped
+    command: ["celery", "-A", "config.celery", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
+    environment: *backend-env
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  # Sandbox image'ni build qiladi va darhol tugaydi (birinchi build ~5–10 daqiqa: numpy, sklearn ...).
+  sandbox-image:
+    build:
+      context: .
+      dockerfile: sandbox/Dockerfile
+    image: mlab-sandbox:dev
+    restart: "no"
+    entrypoint: ["python", "-c", "pass"]
+    network_mode: none
+
+  # Docker'ga kiradigan yagona xizmat; port tashqariga ochilmaydi. Docker Desktop'da soket guruhi — 0.
+  sandbox-launcher:
+    build:
+      context: .
+      dockerfile: sandbox/launcher.Dockerfile
+    image: mlab-sandbox-launcher:dev
+    restart: unless-stopped
+    environment:
+      SANDBOX_IMAGE: mlab-sandbox:dev
+      DOCKER_CONFIG: /tmp/.docker
+    group_add: ["${DOCKER_GID:-0}"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      sandbox-image: {condition: service_completed_successfully}
 
 volumes:
   db-data:

@@ -188,6 +188,13 @@ CELERY_TASK_TIME_LIMIT = 90  # s: launcher 75 s + zaxira
 CELERY_TASK_SOFT_TIME_LIMIT = 85
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
+# Beat (#203): osilib qolgan `running` urinishlar qayta navbatga (service.requeue_stale).
+CELERY_BEAT_SCHEDULE = {
+    "requeue-stale-submissions": {
+        "task": "apps.grading.tasks.requeue_stale_submissions",
+        "schedule": 60.0,
+    },
+}
 SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
     raise ImproperlyConfigured("SANDBOX_BACKEND: launcher yoki fake")
