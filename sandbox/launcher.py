@@ -256,35 +256,37 @@ def make_handler(launcher: Launcher) -> type[BaseHTTPRequestHandler]:
                 self._send(HTTPStatus.BAD_REQUEST, {"error": "bad_json"})
                 return
             started = time.monotonic()
-            outcome = "ok"
             try:
                 result = launcher.run_reserved(raw)
-                outcome = str(result.get("status"))[:32]
-                self._send(HTTPStatus.OK, result)
+                status, body, outcome = HTTPStatus.OK, result, str(result.get("status"))[:32]
             except DockerUnavailable as exc:
-                outcome = "docker_unavailable"
                 logger.error(
                     json.dumps({"event": "launcher.docker_unavailable", "reason": str(exc)})
                 )
-                self._send(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "docker_unavailable"})
+                status, body = HTTPStatus.SERVICE_UNAVAILABLE, {"error": "docker_unavailable"}
+                outcome = "docker_unavailable"
             except Exception as exc:  # bizning xato: 500, worker qayta urinadi
-                outcome = "internal_error"
                 logger.exception(
                     json.dumps({"event": "launcher.internal_error", "type": type(exc).__name__})
                 )
-                self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": "internal"})
-            finally:
-                # Kod va testlar logga yozilmaydi (yashirin testlar — AGR-05).
-                logger.info(
-                    json.dumps(
-                        {
-                            "event": "launcher.run",
-                            "outcome": outcome,
-                            "duration_ms": int((time.monotonic() - started) * 1000),
-                            "bytes": len(raw),
-                        }
-                    )
+                status, body, outcome = (
+                    HTTPStatus.INTERNAL_SERVER_ERROR,
+                    {"error": "internal"},
+                    ("internal_error"),
                 )
+            # Log javobdan OLDIN: worker javobni olganda yozuv allaqachon bor (tartib aniq).
+            # Kod va testlar logga yozilmaydi (yashirin testlar — AGR-05).
+            logger.info(
+                json.dumps(
+                    {
+                        "event": "launcher.run",
+                        "outcome": outcome,
+                        "duration_ms": int((time.monotonic() - started) * 1000),
+                        "bytes": len(raw),
+                    }
+                )
+            )
+            self._send(status, body)
 
         def log_message(self, format: str, *args: Any) -> None:
             return  # standart access log o'rniga yuqoridagi strukturali log
