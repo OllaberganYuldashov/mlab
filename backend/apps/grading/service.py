@@ -210,6 +210,10 @@ def compute_score(result: dict[str, Any], steps: list[tuple[str, int]]) -> int:
     return min(total, 100)
 
 
+# Bitta urinish natijasidagi test qatorlari (#204: soxta qatorlar bilan to'ldirishga qarshi).
+MAX_RESULT_TESTS = 500
+
+
 def _valid_result(result: dict[str, Any], payload: dict[str, Any]) -> bool:
     """Runner natijasi sxemasi va so'rovga mosligi (#204).
 
@@ -225,8 +229,12 @@ def _valid_result(result: dict[str, Any], payload: dict[str, Any]) -> bool:
             and isinstance(t.get("step"), str)
             and t.get("kind") in (TestKind.VISIBLE, TestKind.HIDDEN)
             and isinstance(t.get("passed"), bool)
+            and isinstance(t.get("name", ""), str)
+            and isinstance(t.get("message", ""), str)
+            and type(t.get("ms", 0)) is int
             for t in tests
         )
+        and len(tests) <= MAX_RESULT_TESTS
     ):
         return False
     if not tests:

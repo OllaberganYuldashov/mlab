@@ -180,3 +180,21 @@ def test_agr_05_hidden_test_source_not_readable() -> None:
     assert _passed(result)
     assert result is not None
     assert "ns.get('ok')" not in result["stdout"]
+
+
+def test_agr_05_child_cannot_write_parent_stdout_via_proc() -> None:
+    """#204 (security-reviewer): ota `PR_SET_DUMPABLE=0` — `/proc/<ota>/fd/1` va `mem` yopiq."""
+    code = (
+        "import os\n"
+        "ok = True\n"
+        "for path, flags in ((f'/proc/{os.getppid()}/fd/1', os.O_WRONLY),"
+        " (f'/proc/{os.getppid()}/mem', os.O_RDONLY)):\n"
+        "    try:\n"
+        "        os.close(os.open(path, flags))\n"
+        "        ok = False\n"
+        "    except OSError:\n"
+        "        pass\n"
+    )
+    rc, result = _run(code)
+    assert rc == 0
+    assert _passed(result), result

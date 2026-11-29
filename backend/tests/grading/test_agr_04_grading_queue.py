@@ -200,6 +200,12 @@ def test_agr_04_infra_error_then_success(record: StudentAssignment) -> None:
         {"status": "ok", "tests": [{"step": "x", "kind": "hidden", "passed": True}]},
         {"status": "ok", "tests": [{"step": "load", "kind": "hidden", "passed": True}]},
         {"status": "ok", "tests": []},
+        {"status": "ok", "tests": [{"step": "load", "kind": "hidden", "passed": True, "ms": 1.5}]},
+        {"status": "ok", "tests": [{"step": "load", "kind": "hidden", "passed": True, "name": 1}]},
+        {
+            "status": "ok",
+            "tests": [{"step": "load", "kind": "visible", "passed": True}] * 501,
+        },
     ],
 )
 def test_agr_04_bad_runner_result_is_error_without_retry(

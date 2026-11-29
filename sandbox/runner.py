@@ -213,12 +213,23 @@ def child(result_fd: int) -> int:
 # --- Ota jarayon: testlar, natija kanali va tekshiruv ---
 
 
-def _become_subreaper() -> None:
-    """Yetim qolgan nevara jarayonlar otaga biriktirilsin (Linux `PR_SET_CHILD_SUBREAPER`)."""
+PR_SET_DUMPABLE = 4
+PR_SET_CHILD_SUBREAPER = 36
+
+
+def _harden_parent() -> None:
+    """Otani bola jarayondan himoyalash (Linux `prctl`).
+
+    - `PR_SET_DUMPABLE=0`: bir xil uid'dagi bola `/proc/<ota>/fd/1` (asl stdout), `/proc/<ota>/mem`
+      (testlar manbasi) ga kira olmaydi va `ptrace` qila olmaydi (security-reviewer, #204).
+    - `PR_SET_CHILD_SUBREAPER`: yetim nevaralar otaga biriktiriladi (fon jarayon tekshiruvi).
+    """
     with contextlib.suppress(Exception):
         import ctypes  # faqat Linux'da kerak
 
-        ctypes.CDLL(None, use_errno=True).prctl(36, 1, 0, 0, 0)
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.prctl(PR_SET_DUMPABLE, 0, 0, 0, 0)
+        libc.prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)
 
 
 class _Child:
@@ -226,7 +237,6 @@ class _Child:
 
     def __init__(self, data: dict[str, Any]) -> None:
         self.limit: int = data["time_limit"]
-        _become_subreaper()
         out_r, out_w = os.pipe()
         res_r, res_w = os.pipe()
         flags = ["-I"] if sys.flags.isolated else []
@@ -355,6 +365,7 @@ class _Child:
                 and isinstance(row.get("passed"), bool)
                 and isinstance(row.get("message"), str)
                 and type(row.get("ms")) is int
+                and 0 <= row["ms"] <= (self.limit + GRACE) * 1000
             ):
                 raise _Broken("row")
         return rows
@@ -442,6 +453,7 @@ def run(data: dict[str, Any]) -> dict[str, Any]:
                     hidden_n += 1
                     row["name"] = f"yashirin test {hidden_n}"
                     row["message"] = "" if row["passed"] else "O'tmadi"
+                    row["ms"] = 0  # vaqt ham bola bergan qiymat — yashirin testda sizdirish kanali
         result["tests"].extend(file_rows)
     return result
 
@@ -455,6 +467,7 @@ def _encode(result: dict[str, Any]) -> bytes:
 
 
 def main() -> int:
+    _harden_parent()  # kirishni (testlarni) o'qishdan oldin
     out = sys.stdout.buffer
     raw = sys.stdin.buffer.read(MAX_INPUT + 1)
     try:

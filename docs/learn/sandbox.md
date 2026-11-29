@@ -66,10 +66,15 @@ scikit-learn 1.8.0 ...). Aks holda talaba "Tekshirish"da o'tib, "Topshirish"da y
     barcha testlar o'tmagan. Yashirin test nomi va xabarini ota qo'yadi: bola faqat `passed` beradi;
   - talaba kodi fonda **thread** (`sys._current_frames()`) yoki tirik **jarayon** qoldirsa (ota —
     `PR_SET_CHILD_SUBREAPER`, `setsid` bilan qochgan nevara ham ko'rinadi) — `code_error`;
+  - ota `PR_SET_DUMPABLE=0`: bir xil uid'dagi bola `/proc/<ota>/fd/1` ga yoza olmaydi, `/proc/<ota>/mem` ni
+    o'qiy olmaydi, `ptrace` qila olmaydi; launcher runner 0/2 dan boshqa kod bilan tugasa JSON'ni qabul qilmaydi
+    (ota o'ldirilgan bo'lishi mumkin); yashirin testning `ms` i ham 0 (sizdirish kanali);
   - `_Timeout` ni `except BaseException` bilan yutgan kod — ota `time_limit + 5 s` da o'ldiradi;
   - worker (`service._valid_result`) natijadagi (step, kind) to'plami so'rovdagi test fayllari bilan aynan
     bir xilligini tekshiradi — ortiqcha yoki yetishmayotgani `bad_result`.
-- **Qoldiq xavf:** testlar talaba obyektlarini chaqiradi (`ns["model"].predict(X)`), shuning uchun ataylab
+- **Qoldiq xavf (#211, egasining qarori kutilmoqda):** testlar talaba kodi ishlagan interpretatorda bajariladi.
+  Python ichki mexanizmlarini biladigan talaba oldindan "hook" (`json.dumps` ni almashtirish, `sys.settrace`) qo'yib
+  bola javobini soxtalashtirishi mumkin — nonce buni to'xtatmaydi. Shuningdek, testlar talaba obyektlarini chaqiradi (`ns["model"].predict(X)`), shuning uchun ataylab
   yozilgan obyekt (`__eq__` doim `True`, test ichida frame'larni o'zgartirish) testni aldashi mumkin. Bu "tushunish
   savollari" va o'qituvchi ko'rigi bilan qoplanadi: kod saqlanadi, shubhali holatlar panelida ko'rinadi.
 

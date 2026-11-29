@@ -66,6 +66,9 @@ elif mode == "deep":
     sys.stdout.write("[" * 400000)
 elif mode == "garbage":
     sys.stdout.write("not json")
+elif mode == "forged":  # #204: ota jarayon o'ldirilgan, stdout'da soxta natija
+    sys.stdout.write(json.dumps({{"status": "ok", "tests": [{{"passed": True}}]}}))
+    sys.exit(1)
 """
 
 
@@ -156,7 +159,12 @@ def test_agr_03_output_flood_is_cut(launcher: Any, fake: Fake) -> None:
 
 @pytest.mark.parametrize(
     ("mode", "message"),
-    [("oom", "xotira chegarasi"), ("garbage", "natija bermadi"), ("deep", "natija bermadi")],
+    [
+        ("oom", "xotira chegarasi"),
+        ("garbage", "natija bermadi"),
+        ("deep", "natija bermadi"),
+        ("forged", "natija bermadi"),
+    ],
 )
 def test_agr_03_killed_or_garbage_is_code_error(
     launcher: Any, fake: Fake, mode: str, message: str
