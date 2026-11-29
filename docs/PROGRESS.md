@@ -22,6 +22,7 @@
 - R0: faqat serverga bog'liq qism ochiq (birinchi deploy, smoke, tiklash sinovi — `docs/learn/server.md`).
 
 ## Bloklar (egasining javobi kerak)
+- #211 — runner qoldiq xavfi (talaba kodi bilan bir interpretatordagi hook'lar): A (aniqlash + INT-04 belgisi, tavsiya) yoki B (testlar faqat ma'lumot bilan, R2/R3).
 - #34 — main-guard yolg'on signali: tuzatish kodi #34 izohida; `main-guard.yml` Claude uchun taqiqlangan —
   egasi veb-muharrirda qo'llaydi va issue'ni yopadi.
 - Server, domen va HTTPS — server boshqa lokal tarmoqdan ko'chirilmoqda (muddati noma'lum). Deploy shu
