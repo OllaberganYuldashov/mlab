@@ -5,7 +5,7 @@
 > `docs/learn/JOURNAL.md` (eski yozuvlar "Arxiv" bo'limida) va "📋 Kunlik hisobotlar" (#4).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-11-28, tungi run 1/2): main CI yashil, ochiq `alert:*` yo'q. Qizil chiroq (#193, Actions
+- Holat: **Yashil** (2026-11-28, tungi run 2/2): main CI yashil, to'liq backend 971 passed (96,7%), ochiq `alert:*` yo'q. Qizil chiroq (#193, Actions
   daqiqalari tugagan) 27-noyabr egasining "Ruxsat: A" bilan yopildi — repo vaqtincha public, Actions bepul.
 - Oxirgi yashil nuqta: `good-2026-11-27-1024-9b595d0`
 - Tuzatish urinishlari: 0
@@ -14,10 +14,10 @@
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 1/2 (28-noyabr): #164 → PR #196 (A06–A10 topshiriqlari, A02 variant xatosi tuzatildi), #162 → PR #197 (shubhali holatlar, tab qaydi). 27-noyabr kunduzi: #161 → PR #190 + PR #195 (INT-02 — ball yarmiga), #192, #194 (qizil chiroq hisoboti). Tungi run 1/2 (27-noyabr): #158 → PR #188 (moslashuvchan daraja), #159 → PR #189 (challenge); #161 → PR #190 tayyor, Actions tufayli merge kutmoqda (#191).
+- Oxirgi tugagan tasklar: tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15, `digits` dataseti), #166 bo'lindi → #202 → PR #205 (sandbox-launcher; security-reviewer: launcher topilmalari tuzatildi, HIGH → #204), #203 (compose, `needs:owner`). Tungi run 1/2 (28-noyabr): #164 → PR #196 (A06–A10), #162 → PR #197 (shubhali holatlar). 27-noyabr kunduzi: #161 → PR #190 + PR #195 (INT-02 — ball yarmiga), #192, #194 (qizil chiroq hisoboti).
 
 ## Keyingi task
-- I3: tayyor — #149–#164, #173. Qoldi: **#165** (kontent A11–A15), #167 (I3 yakuni), #166 (deploy, `needs:owner`).
+- I3: tayyor — #149–#165, #173, #202. Qoldi: **#204** (runner: talaba kodi testlardan alohida jarayonda — prod'da baho qo'yishdan oldin shart), #203 (compose: worker, beat, launcher, sandbox image — `needs:owner`), #167 (I3 yakuni). #166 = #202 + #203.
 - Egasini kutmoqda: CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; avto-rejim push'ni bloklaydi —
   egasi `!` buyrug'i bilan push qiladi, keyin `needs:owner` PR).
 - #108 da `deploy/Caddyfile` CSP (`'wasm-unsafe-eval'`) va `/pyodide/` keshi — alohida `needs:owner` PR bo'ladi.
