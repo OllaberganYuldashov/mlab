@@ -66,6 +66,13 @@
 - `backend/apps/labs/urls.py`
 - `backend/apps/labs/views.py` — Laboratoriya ishi API (I2-16; LAB-05, ACC-06).
 
+## backend/apps/monitoring
+
+- `backend/apps/monitoring/apps.py`
+- `backend/apps/monitoring/colors.py` — Plitka rangi (MON-01) — sof funksiya, vaqt tashqaridan beriladi (testlar soatsiz).
+- `backend/apps/monitoring/models.py` — Jonli monitoring (MON-01, MON-02): talaba x guruh x mavzu uchun joriy holat — bitta yozuv.
+- `backend/apps/monitoring/service.py` — Talaba holatini yangilash (MON-02, MON-06): heartbeat, qadam va xato bitta funksiyada.
+
 ## backend/apps/sections
 
 - `backend/apps/sections/access.py` — Kursga kirish (SEC-05): tasdiqlangan a'zo kursga avtomatik yozilgan — alohida obuna yo'q.
@@ -114,6 +121,7 @@
 - `backend/tests/courses/` — 11 fayl
 - `backend/tests/grading/` — 11 fayl
 - `backend/tests/labs/` — 3 fayl
+- `backend/tests/monitoring/` — 1 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 14 fayl
 
