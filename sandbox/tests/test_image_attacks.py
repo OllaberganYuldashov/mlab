@@ -131,7 +131,11 @@ def test_agr_03_fork_bomb_is_contained() -> None:
         "ok = children < 64\n"
     )
     rc, result = _run(code, timeout=120)
-    assert _passed(result), (rc, result)
+    # pids-limit fork'ni to'xtatadi; tirik qolgan bolalar — fon jarayon (#204), runner ishlaydi.
+    assert rc == 0, (rc, result)
+    assert result is not None
+    assert result["status"] == "code_error"
+    assert result["error"].startswith("Kod fonda ishlayotgan")
 
 
 def test_agr_03_memory_limit() -> None:
@@ -146,3 +150,33 @@ def test_agr_03_cpu_time_limit() -> None:
     assert rc == 0
     assert result is not None
     assert result["error"] == "Vaqt tugadi (2 s)"
+
+
+def test_agr_05_forged_result_and_os_exit_do_not_pass() -> None:
+    """#204: talaba asl stdout'ga soxta natija yozib `os._exit(0)` qilsa — 0 ball."""
+    forged = json.dumps({"status": "ok", "error": None, "stdout": "", "tests": [
+        {"step": "s", "kind": "visible", "name": "test_ok", "passed": True, "message": "", "ms": 0},
+    ]})  # fmt: skip
+    rc, result = _run(f"import os\nos.write(1, {forged.encode()!r})\nos._exit(0)\n")
+    assert rc == 0
+    assert result is not None
+    assert result["status"] == "code_error"
+    assert not _passed(result)
+
+
+def test_agr_05_hidden_test_source_not_readable() -> None:
+    """#204: talaba kodi bajarilayotganda testlar jarayonda yo'q (frame va gc orqali ham)."""
+    code = (
+        "import gc, sys\n"
+        "f = sys._getframe()\n"
+        "while f is not None:\n"
+        "    print(f.f_locals)\n"
+        "    f = f.f_back\n"
+        "print([o for o in gc.get_objects() if isinstance(o, str) and 'test_ok' in o])\n"
+        "ok = True\n"
+    )
+    rc, result = _run(code)
+    assert rc == 0
+    assert _passed(result)
+    assert result is not None
+    assert "ns.get('ok')" not in result["stdout"]

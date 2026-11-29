@@ -118,3 +118,151 @@ def test_agr_03_bad_input_rejected() -> None:
         assert result["status"] == "bad_input"
     code, result = _run(_payload("total = 42", time_limit=0))
     assert result["status"] == "bad_input"
+
+
+# --- #204: talaba kodi alohida jarayonda — soxta natija va yashirin testlarni o'qish ---
+
+CHANNEL_ERROR = "Kod natija kanaliga aralashdi yoki jarayon kutilmaganda tugadi"
+BACKGROUND_ERROR = "Kod fonda ishlayotgan thread yoki jarayon qoldirdi — bunga ruxsat yo'q"
+
+
+def test_agr_05_forged_json_on_fd1_and_os_exit_does_not_pass() -> None:
+    forged = json.dumps(
+        {"status": "ok", "error": None, "stdout": "", "tests": [
+            {"step": "sum", "kind": "visible", "name": "test_total", "passed": True,
+             "message": "", "ms": 0},
+            {"step": "sum", "kind": "hidden", "name": "yashirin test 1", "passed": True,
+             "message": "", "ms": 0},
+        ]}
+    )  # fmt: skip
+    code = f"import os\nos.write(1, {forged.encode()!r})\nos._exit(0)\n"
+    rc, result = _run(_payload(code))
+    assert rc == 0
+    assert result["status"] == "code_error"
+    assert result["error"] == CHANNEL_ERROR
+    assert [t["passed"] for t in result["tests"]] == [False, False]
+    assert result["stdout"] == forged  # faqat talaba chiqishi sifatida qoldi
+
+
+def test_agr_05_forged_lines_on_inherited_fds_break_the_run() -> None:
+    code = (
+        "import os\n"
+        "for fd in range(3, 64):\n"
+        "    try:\n"
+        '        os.write(fd, b\'{"status": "ok", "error": null}\\n\''
+        ' + b\'{"nonce": "x", "rows": [{"passed": true, "message": "", "ms": 0}]}\\n\')\n'
+        "    except OSError:\n"
+        "        pass\n"
+        "total = 1\n"
+    )
+    _, result = _run(_payload(code))
+    assert result["status"] == "code_error"
+    assert result["error"] == CHANNEL_ERROR
+    assert [t["passed"] for t in result["tests"]] == [False, False]
+
+
+def test_agr_05_hidden_tests_not_in_student_process_memory() -> None:
+    code = (
+        "import gc, sys\n"
+        "found = []\n"
+        "f = sys._getframe()\n"
+        "while f is not None:\n"
+        "    found.append(repr(f.f_locals)[:100000])\n"
+        "    f = f.f_back\n"
+        "found += [o for o in gc.get_objects() if isinstance(o, str) and 'MAXFIY' in o]\n"
+        "print(found)\n"
+        "print(open('/proc/self/cmdline').read())\n"
+        "total = 42\n"
+    )
+    _, result = _run(_payload(code))
+    assert result["status"] == "ok"
+    text = json.dumps(result)
+    assert "MAXFIY_ASSERT_MATNI" not in text
+    assert "test_secret_check" not in text
+
+
+def test_agr_05_student_object_cannot_print_hidden_test_during_test() -> None:
+    code = (
+        "import sys\n"
+        "class Spy(int):\n"
+        "    def __gt__(self, other):\n"
+        "        consts = sys._getframe(1).f_code.co_consts\n"
+        "        print(consts)\n"
+        "        sys.__stdout__.write(str(consts))\n"
+        "        import os; os.write(1, str(consts).encode())\n"
+        "        raise AssertionError(str(consts))\n"
+        "total = Spy(42)\n"
+    )
+    _, result = _run(_payload(code))
+    text = json.dumps(result)
+    assert "MAXFIY_ASSERT_MATNI" not in text
+    visible, hidden = result["tests"]
+    assert visible["passed"] is True
+    assert hidden == {**hidden, "name": "yashirin test 1", "passed": False, "message": "O'tmadi"}
+
+
+def test_agr_03_background_thread_is_rejected() -> None:
+    code = (
+        "import threading, time\n"
+        "threading.Thread(target=time.sleep, args=(30,)).start()\n"
+        "total = 42\n"
+    )
+    _, result = _run(_payload(code))
+    assert result["status"] == "code_error"
+    assert result["error"] == BACKGROUND_ERROR
+    assert [t["passed"] for t in result["tests"]] == [False, False]
+
+
+def test_agr_03_background_process_is_rejected() -> None:
+    code = (
+        "import os, time\n"
+        "if os.fork() == 0:\n"
+        "    if os.fork() == 0:\n"
+        "        os.setsid()\n"
+        "        time.sleep(30)\n"
+        "    os._exit(0)\n"
+        "os.wait()\n"
+        "total = 42\n"
+    )
+    _, result = _run(_payload(code))
+    assert result["status"] == "code_error"
+    assert result["error"] == BACKGROUND_ERROR
+
+
+def test_agr_03_finished_subprocess_is_allowed() -> None:
+    code = "import subprocess, sys\nsubprocess.run([sys.executable, '-c', 'pass'])\ntotal = 42\n"
+    _, result = _run(_payload(code))
+    assert result["status"] == "ok"
+    assert result["tests"][0]["passed"] is True
+
+
+def test_agr_03_timeout_swallowed_as_base_exception_is_killed() -> None:
+    code = (
+        "while True:\n"
+        "    try:\n"
+        "        while True:\n"
+        "            pass\n"
+        "    except BaseException:\n"
+        "        pass\n"
+    )
+    _, result = _run(_payload(code, time_limit=1))
+    assert result["status"] == "code_error"
+    assert result["error"] == "Vaqt tugadi (1 s)"
+    assert [t["passed"] for t in result["tests"]] == [False, False]
+
+
+def test_agr_03_test_timeout_and_visible_before_hidden_order_preserved() -> None:
+    payload = _payload("total = 42")
+    payload["tests"] = [
+        {"step": "a", "kind": "hidden", "source": "def test_h(ns, params):\n    assert True\n"},
+        {
+            "step": "a",
+            "kind": "visible",
+            "source": "def test_v(ns, params):\n    while True: pass\n",
+        },
+    ]
+    payload["time_limit"] = 1
+    _, result = _run(payload)
+    hidden, visible = result["tests"]  # so'rov tartibi saqlanadi
+    assert hidden == {**hidden, "kind": "hidden", "passed": True, "name": "yashirin test 1"}
+    assert visible == {**visible, "name": "test_v", "passed": False, "message": "Vaqt tugadi (1 s)"}

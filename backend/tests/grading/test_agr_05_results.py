@@ -86,7 +86,12 @@ def test_agr_05_steps_scores_counts_and_messages(membership: Membership) -> None
 
 
 def test_agr_05_hidden_details_and_stdout_never_leak(membership: Membership) -> None:  # noqa: F811
-    sid = _graded(membership, _runner(("load", "hidden", False, SECRET)))
+    response = _runner(
+        ("load", "hidden", False, SECRET),
+        ("load", "visible", False, ""),
+        ("clean", "hidden", False, ""),
+    )
+    sid = _graded(membership, response)
     student = _client(membership.student)
     texts = [
         student.get(f"/api/submissions/{sid}").content.decode(),
@@ -104,7 +109,13 @@ def test_agr_05_code_error_shown_and_pending_has_no_result(membership: Membershi
     service.grade(pending)
     sid = _graded(
         membership,
-        _runner(("load", "hidden", False, ""), status="code_error", error="NameError: x (2-qator)"),
+        _runner(
+            ("load", "hidden", False, ""),
+            ("load", "visible", False, ""),
+            ("clean", "hidden", False, ""),
+            status="code_error",
+            error="NameError: x (2-qator)",
+        ),
     )
     body = _client(membership.student).get(f"/api/submissions/{sid}").json()
     assert body["result"]["code_error"] == "NameError: x (2-qator)"
@@ -115,15 +126,27 @@ def test_agr_06_best_official_score_ignores_practice_and_errors(
     membership: Membership,  # noqa: F811
 ) -> None:
     def half() -> Any:
-        return _runner(("load", "hidden", True, ""), ("clean", "hidden", False, ""))
+        return _runner(
+            ("load", "hidden", True, ""),
+            ("load", "visible", True, ""),
+            ("clean", "hidden", False, ""),
+        )
 
     _graded(membership, half())  # 40
-    _graded(membership, _runner(("load", "hidden", False, "")))  # 0
+    zero = _runner(
+        ("load", "hidden", False, ""),
+        ("load", "visible", False, ""),
+        ("clean", "hidden", False, ""),
+    )
+    _graded(membership, zero)  # 0
     best = _client(membership.student).get(URL).json()
     assert best["best_final_score"] == "40.00"
     assert len(best["submissions"]) == 2
     # Mashq urinishi 100 bo'lsa ham rasmiy eng yuqori ball o'zgarmaydi.
-    sid = _graded(membership, _runner(("load", "hidden", True, ""), ("clean", "hidden", True, "")))
+    full = _runner(
+        ("load", "hidden", True, ""), ("load", "visible", True, ""), ("clean", "hidden", True, "")
+    )
+    sid = _graded(membership, full)
     Submission.objects.filter(pk=sid).update(policy=SubmissionPolicy.PRACTICE)
     assert _client(membership.student).get(URL).json()["best_final_score"] == "40.00"
     record = Submission.objects.get(pk=sid).student_assignment
@@ -144,7 +167,12 @@ def _teacher_url(membership: Membership, student_id: int | None = None, code: st
 def test_agr_06_instructor_sees_own_students_attempts_with_code(
     membership: Membership,  # noqa: F811
 ) -> None:
-    _graded(membership, _runner(("load", "hidden", True, SECRET), ("clean", "hidden", True, "")))
+    full = _runner(
+        ("load", "hidden", True, SECRET),
+        ("load", "visible", True, ""),
+        ("clean", "hidden", True, ""),
+    )
+    _graded(membership, full)
     response = _client(membership.section.instructor).get(_teacher_url(membership))
     assert response.status_code == 200
     body = response.json()
@@ -156,7 +184,10 @@ def test_agr_06_instructor_sees_own_students_attempts_with_code(
 
 
 def test_agr_06_instructor_idor_and_wrong_targets(membership: Membership) -> None:  # noqa: F811
-    _graded(membership, _runner(("load", "hidden", True, "")))
+    full = _runner(
+        ("load", "hidden", True, ""), ("load", "visible", True, ""), ("clean", "hidden", True, "")
+    )
+    _graded(membership, full)
     stranger = _client(make_instructor())
     assert stranger.get(_teacher_url(membership)).status_code == 404  # begona guruh
     teacher = _client(membership.section.instructor)

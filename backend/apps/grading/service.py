@@ -210,9 +210,14 @@ def compute_score(result: dict[str, Any], steps: list[tuple[str, int]]) -> int:
     return min(total, 100)
 
 
-def _valid_result(result: dict[str, Any]) -> bool:
+def _valid_result(result: dict[str, Any], payload: dict[str, Any]) -> bool:
+    """Runner natijasi sxemasi va so'rovga mosligi (#204).
+
+    Har test fayli — (step, kind) — natijada kamida bir qator bilan, ortiqchasi yo'q. Bo'sh ro'yxat
+    faqat launcher xatosida (`code_error`, 0 ball) mumkin.
+    """
     tests = result.get("tests")
-    return (
+    if not (
         result.get("status") in ("ok", "code_error")
         and isinstance(tests, list)
         and all(
@@ -222,7 +227,12 @@ def _valid_result(result: dict[str, Any]) -> bool:
             and isinstance(t.get("passed"), bool)
             for t in tests
         )
-    )
+    ):
+        return False
+    if not tests:
+        return result["status"] == "code_error" or not payload["tests"]
+    expected = {(t["step"], t["kind"]) for t in payload["tests"]}
+    return {(t["step"], t["kind"]) for t in tests} == expected
 
 
 def _finish(submission: Submission, **values: Any) -> bool:
@@ -282,7 +292,7 @@ def grade(submission_id: int) -> str:
         _notify_by_id(submission.pk)
         _log("grading.retry", submission, started, reason=str(exc))
         raise RetryLater(str(exc)) from exc
-    if not _valid_result(result):
+    if not _valid_result(result, payload):
         # Runner `bad_input` yoki tushunarsiz javob — bizning xato; qayta urinish yordam bermaydi.
         _finish(submission, status=SubmissionStatus.ERROR, error="bad_result")
         _notify_by_id(submission.pk)
