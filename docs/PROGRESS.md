@@ -5,25 +5,24 @@
 > `docs/learn/JOURNAL.md` (eski yozuvlar "Arxiv" bo'limida) va "📋 Kunlik hisobotlar" (#4).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-11-28, tungi run 2/2): main CI yashil, to'liq backend 971 passed (96,7%), ochiq `alert:*` yo'q. Qizil chiroq (#193, Actions
-  daqiqalari tugagan) 27-noyabr egasining "Ruxsat: A" bilan yopildi — repo vaqtincha public, Actions bepul.
-- Oxirgi yashil nuqta: `good-2026-11-27-1024-9b595d0`
+- Holat: **Yashil** (2026-11-29, tungi run 1/2): main CI yashil, to'liq backend 1027 passed (96,7%), ochiq `alert:*` yo'q.
+- Oxirgi yashil nuqta: `good-2026-11-27-1024-9b595d0` (main `464b81d` — known-good yashil)
 - Tuzatish urinishlari: 0
 - Ochiq `alert:main-guard` / `alert:red-light`: yo'q
 - Actions sarfi: repo public — bepul. 1-dekabrdan private: `scripts/actions-usage.sh` (CI-BUDGET PR egasi push qilishini kutmoqda).
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15, `digits` dataseti), #166 bo'lindi → #202 → PR #205 (sandbox-launcher; security-reviewer: launcher topilmalari tuzatildi, HIGH → #204), #203 (compose, `needs:owner`). Tungi run 1/2 (28-noyabr): #164 → PR #196 (A06–A10), #162 → PR #197 (shubhali holatlar). 27-noyabr kunduzi: #161 → PR #190 + PR #195 (INT-02 — ball yarmiga), #192, #194 (qizil chiroq hisoboti).
+- Oxirgi tugagan tasklar: tungi run 1/2 (29-noyabr): #204 → PR (runner: talaba kodi alohida bola jarayonda; security-reviewer ko'rigi), #203 → PR #210 (compose: worker, beat, launcher, sandbox image — `needs:owner`). Tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher), #209 (beqaror launcher testi). Tungi run 1/2 (28-noyabr): #164 → PR #196 (A06–A10), #162 → PR #197 (shubhali holatlar).
 
 ## Keyingi task
-- I3: tayyor — #149–#165, #173, #202. Qoldi: **#204** (runner: talaba kodi testlardan alohida jarayonda — prod'da baho qo'yishdan oldin shart), #203 (compose: worker, beat, launcher, sandbox image — `needs:owner`), #167 (I3 yakuni). #166 = #202 + #203.
-- Egasini kutmoqda: CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; avto-rejim push'ni bloklaydi —
-  egasi `!` buyrug'i bilan push qiladi, keyin `needs:owner` PR).
+- I3: qoldi **#167** (I3 yakuni: security-reviewer, incident-thinker, uchidan-uchiga, matritsa) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q — lokal `docker compose up --build` yoki CI job).
+- Egasini kutmoqda: PR #210 (`deploy/`), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
 - #108 da `deploy/Caddyfile` CSP (`'wasm-unsafe-eval'`) va `/pyodide/` keshi — alohida `needs:owner` PR bo'ladi.
 - R0: faqat serverga bog'liq qism ochiq (birinchi deploy, smoke, tiklash sinovi — `docs/learn/server.md`).
 
 ## Bloklar (egasining javobi kerak)
+- #211 — runner qoldiq xavfi (talaba kodi bilan bir interpretatordagi hook'lar): A (aniqlash + INT-04 belgisi, tavsiya) yoki B (testlar faqat ma'lumot bilan, R2/R3).
 - #34 — main-guard yolg'on signali: tuzatish kodi #34 izohida; `main-guard.yml` Claude uchun taqiqlangan —
   egasi veb-muharrirda qo'llaydi va issue'ni yopadi.
 - Server, domen va HTTPS — server boshqa lokal tarmoqdan ko'chirilmoqda (muddati noma'lum). Deploy shu

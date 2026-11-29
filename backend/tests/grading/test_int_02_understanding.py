@@ -149,6 +149,7 @@ def test_int_02_wrong_answer_halves_score(membership: Membership) -> None:
             "stdout": "",
             "tests": [
                 {"step": "load", "kind": "hidden", "name": "a", "passed": True, "message": ""},
+                {"step": "load", "kind": "visible", "name": "v", "passed": True, "message": ""},
                 {"step": "clean", "kind": "hidden", "name": "b", "passed": False, "message": ""},
             ],
         }
