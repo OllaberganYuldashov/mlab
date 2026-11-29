@@ -965,6 +965,19 @@
   {
    "release": "R1",
    "iteration": "I3",
+   "key": "I3-18d",
+   "issue": "#211",
+   "title": "Runner: bir interpretatordagi hook'lar orqali soxtalashtirish (egasining qarori)",
+   "req": "AGR-05",
+   "size": "M",
+   "status": "blocked",
+   "outcome": "Qoldiq xavf qarori: A (aniqlash) yoki B (testlar faqat ma'lumot bilan).",
+   "pr": "",
+   "points": 2
+  },
+  {
+   "release": "R1",
+   "iteration": "I3",
    "key": "I3-00",
    "issue": "#173",
    "title": "Lokal demo: docker compose up bilan butun ilova (Windows)",

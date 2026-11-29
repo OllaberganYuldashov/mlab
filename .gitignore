@@ -26,6 +26,8 @@ Thumbs.db
 __pycache__/
 *.py[cod]
 .venv/
+# symlink ham (worktree'da `ln -s`) — #212 da tasodifan commit bo'lgan
+.venv
 venv/
 .pytest_cache/
 .mypy_cache/

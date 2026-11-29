@@ -12,7 +12,7 @@ META = {
     "velocity_note": "Kuniga 2 tungi run, har biri ~4-5 ball (M=2, S=1). Yakshanba — 1 run + review.",
     "current_release": "R1",
     "current_iteration": "I3",
-    "next_task": "#204 runner yaxlitligi, #203 deploy (needs:owner), so'ng #167 I3 yakuni",  # bo'sh — avtomatik (eng kichik status:ready issue); matn yozilsa o'shani ko'rsatadi
+    "next_task": "#203 deploy (PR #210, needs:owner) → #167 I3 yakuni; #211 — egasining qarori",  # bo'sh — avtomatik (eng kichik status:ready issue); matn yozilsa o'shani ko'rsatadi
 }
 
 RELEASES = [
@@ -143,6 +143,7 @@ TASKS = [
     _t("I3", "I3-18a", "#202", "sandbox-launcher xizmati (ADR-0007 C)", "AGR-03, AGR-05", "M", "done", "Docker'ga faqat launcher kiradi; cheklovlar kodda qotirilgan.", "#205"),
     _t("I3", "I3-18b", "#203", "Deploy: worker, beat, sandbox-launcher va sandbox image compose'da (needs:owner)", "AGR-03, AGR-04, NFR-08", "S", "ready", "Prod'da baholash ishlashi."),
     _t("I3", "I3-18c", "#204", "Runner: talaba kodi testlardan alohida jarayonda", "AGR-05, AGR-03", "M", "ready", "Natijani soxtalashtirib va yashirin testlarni o'qib bo'lmaydi."),
+    _t("I3", "I3-18d", "#211", "Runner: bir interpretatordagi hook'lar orqali soxtalashtirish (egasining qarori)", "AGR-05", "M", "blocked", "Qoldiq xavf qarori: A (aniqlash) yoki B (testlar faqat ma'lumot bilan)."),
     _t("I3", "I3-00", "#173", "Lokal demo: docker compose up bilan butun ilova (Windows)", "NFR-08", "M", "done", "Egasi har merge'dan keyin o'zgarishlarni o'z kompyuterida ko'radi.", "#174"),
     _t("I3", "I3-19", "#167", "I3 yakuni: ko'rik va e2e", "AGR-01..08, ADP-01..03, INT-01..05 (iteratsiya qabuli)", "S", "ready", "I3 ni yopish."),
     _t("I4", "E-I4-1", "", "Jonli monitoring, yordam navbati", "MON-01..07", "", "planned", "O'qituvchi sinfni real vaqtda ko'radi", ""),

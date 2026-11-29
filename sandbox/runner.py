@@ -1,4 +1,4 @@
-"""Sandbox runner (ADR-0007 4-band; AGR-03, AGR-05; I3-05).
+"""Sandbox runner (ADR-0007 4-band; AGR-03, AGR-05; I3-05, #204).
 
 Konteyner ichida ishlaydi: stdin'dan bitta JSON, stdout'ga bitta JSON. Faqat standart kutubxona.
 
@@ -12,22 +12,34 @@ Chiqish:
    "stdout": "<talaba chiqishi, qisqartirilgan>",
    "tests": [{"step", "kind", "name", "passed", "message", "ms"}]}
 
-AGR-05: yashirin test uchun nom "yashirin test N" va xabar umumiy — test kodi, assert matni va
-traceback chiqmaydi. Talabaning `print()` i alohida buferga yoziladi: u natija JSON'ini
-soxtalashtira olmaydi (natija asl stdout fd'siga yoziladi).
+Ikki jarayon (#204):
+- **Ota** (shu fayl, `main`) kirishni, testlarni va natija kanalini (asl stdout) ushlaydi.
+  Talaba kodini bajarmaydi, test manbasini kompilyatsiya qilmaydi (test nomlari — `ast` bilan).
+- **Bola** (`--child`, yangi interpretator — ota xotirasi meros qolmaydi) talaba kodini bajaradi.
+  Oldin faqat kod va parametrlarni oladi; testlar kod tugagandan keyin bittadan beriladi: avval
+  ko'rinadiganlar, keyin yashirinlar. Bolaning stdout/stderr'i — alohida pipe: ota uni faqat
+  1-bosqichda (talaba kodi) o'qiydi va yopadi, testlar paytida talaba hech narsa chiqara olmaydi.
+- Natija — faqat ota yozgan JSON. Bola javobi qat'iy tekshiriladi: har test fayliga yangi nonce,
+  qatorlar soni = `ast` dagi test funksiyalari soni. Yashirin test nomi va xabarini ota qo'yadi
+  (AGR-05): bola faqat `passed` va `ms` ni bera oladi. Kod fonda thread yoki jarayon qoldirsa —
+  `code_error`.
 
-Cheklov: talaba kodi runner bilan bir jarayonda. Ataylab ichki holatni o'zgartirishga urinish
-(introspeksiya) konteyner bilan cheklanadi, lekin natija yaxlitligini to'liq kafolatlamaydi;
-kod saqlanadi va o'qituvchi ko'radi (I3-19 xavfsizlik ko'rigida qayta baholanadi).
+Qoldiq xavf (`docs/learn/sandbox.md`): testlar talaba obyektlarini chaqiradi
+(`ns["model"].predict`), shuning uchun ataylab yozilgan obyekt (masalan, `__eq__` doim `True`)
+testni aldashi mumkin. Kod saqlanadi va o'qituvchi ko'radi.
 """
 
 from __future__ import annotations
 
+import ast
 import contextlib
 import io
 import json
 import os
+import secrets
+import select
 import signal
+import subprocess
 import sys
 import time
 import traceback
@@ -38,13 +50,24 @@ MAX_INPUT = 2_000_000  # bayt: kod + testlar
 MAX_STDOUT = 64_000  # belgi: talaba chiqishi
 MAX_MESSAGE = 500  # belgi: ko'rinadigan test xabari
 MAX_RESULT = 256_000  # bayt: butun natija (ADR-0007)
+MAX_REPLY = 64_000  # bayt: bolaning bitta javob qatori
 DEFAULT_TIME_LIMIT = (
     10  # s: talaba kodi va har test uchun alohida; umumiy chegara — launcher (60 s)
 )
+GRACE = 5  # s: bola `_Timeout` ni yutib yuborsa, ota shu qo'shimcha vaqtdan keyin o'ldiradi
+
+CODE_FAILED = "RuntimeError: kod xato bilan tugagan"
+TEST_FILE_ERROR = "Test faylida xato (o'qituvchiga xabar bering)"
+CHANNEL_ERROR = "Kod natija kanaliga aralashdi yoki jarayon kutilmaganda tugadi"
+BACKGROUND_ERROR = "Kod fonda ishlayotgan thread yoki jarayon qoldirdi — bunga ruxsat yo'q"
 
 
 class _Timeout(BaseException):
     """BaseException: talabaning `except Exception` bloki uni yutib yubora olmaydi."""
+
+
+class _Broken(Exception):
+    """Bola javobi kelmadi yoki noto'g'ri (`os._exit`, soxta qator, vaqt)."""
 
 
 def _alarm(_signum: int, _frame: FrameType | None) -> None:
@@ -100,70 +123,338 @@ def _validate(data: Any) -> dict[str, Any]:
     }
 
 
-def run(data: dict[str, Any]) -> dict[str, Any]:
-    captured = io.StringIO()
-    ns: dict[str, Any] = {"__name__": "__main__", "__builtins__": __builtins__}
-    result: dict[str, Any] = {"status": "ok", "error": None, "stdout": "", "tests": []}
-    with contextlib.redirect_stdout(captured), contextlib.redirect_stderr(captured):
+def _test_names(source: str) -> list[str] | None:
+    """Fayldagi `test_*` funksiyalari (yuqori daraja, e'lon tartibida). Sintaksis xato — None."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return None
+    names = [
+        node.name
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+        and node.name.startswith("test_")
+    ]
+    return list(dict.fromkeys(names))
+
+
+# --- Bola jarayon: talaba kodi va testlar ---
+
+
+def _background_left() -> bool:
+    """Talaba kodi tugagach boshqa Python thread qolganmi (`threading` ham, `_thread` ham)."""
+    return len(sys._current_frames()) > 1
+
+
+def _run_test_file(spec: dict[str, Any], ns: dict[str, Any], params: Any, limit: int) -> Any:
+    module: dict[str, Any] = {"__name__": f"mlab_test_{spec['step']}"}
+    try:
+        exec(compile(spec["source"], f"<test:{spec['step']}>", "exec"), module)  # noqa: S102
+    except BaseException:
+        return None
+    rows = []
+    for name in spec["names"]:
+        func = module.get(name)
+        started = time.monotonic()
+        passed, message = True, ""
         try:
-            compiled = compile(data["code"], "<talaba>", "exec")
-            with _limited(data["time_limit"]):
-                exec(compiled, ns)  # noqa: S102 — izolyatsiyalangan konteyner ichida (ADR-0007)
+            if not callable(func):
+                raise RuntimeError("test funksiyasi topilmadi")
+            with _limited(limit):
+                func(ns, params)
         except _Timeout:
-            result.update(status="code_error", error=f"Vaqt tugadi ({data['time_limit']} s)")
+            passed, message = False, f"Vaqt tugadi ({limit} s)"
+        except AssertionError as exc:
+            passed, message = False, (str(exc) or "Natija kutilganidek emas")[:MAX_MESSAGE]
         except BaseException as exc:
-            result.update(status="code_error", error=_student_error(exc, "<talaba>"))
-        hidden_n = 0
-        for spec in data["tests"]:
-            hidden = spec["kind"] == "hidden"
-            module: dict[str, Any] = {"__name__": f"mlab_test_{spec['step']}"}
-            try:
-                exec(compile(spec["source"], f"<test:{spec['step']}>", "exec"), module)  # noqa: S102
-            except BaseException:
-                result["tests"].append(
-                    {
-                        "step": spec["step"],
-                        "kind": spec["kind"],
-                        "name": "test fayli",
-                        "passed": False,
-                        "message": "Test faylida xato (o'qituvchiga xabar bering)",
-                        "ms": 0,
-                    }
-                )
+            passed, message = False, _short(exc)
+        rows.append(
+            {"passed": passed, "message": message, "ms": int((time.monotonic() - started) * 1000)}
+        )
+    return rows
+
+
+def child(result_fd: int) -> int:
+    reply = os.fdopen(result_fd, "w", encoding="utf-8")
+    jobs = sys.stdin.buffer
+    data = json.loads(jobs.readline())
+    ns: dict[str, Any] = {"__name__": "__main__", "__builtins__": __builtins__}
+    status: dict[str, Any] = {"status": "ok", "error": None}
+    try:
+        compiled = compile(data["code"], "<talaba>", "exec")
+        with _limited(data["time_limit"]):
+            exec(compiled, ns)  # noqa: S102 — izolyatsiyalangan konteyner, alohida jarayon (ADR-0007)
+    except _Timeout:
+        status = {"status": "code_error", "error": f"Vaqt tugadi ({data['time_limit']} s)"}
+    except BaseException as exc:
+        status = {"status": "code_error", "error": _student_error(exc, "<talaba>")}
+    if status["status"] == "ok" and _background_left():
+        status = {"status": "code_error", "error": BACKGROUND_ERROR}
+    with contextlib.suppress(Exception):
+        sys.stdout.flush()
+        sys.stderr.flush()
+    reply.write(json.dumps(status) + "\n")
+    reply.flush()
+    # Testlar paytidagi chiqish hech qayerga bormaydi (ota pipe'ni ham yopadi).
+    sink = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(sink, 1)
+    os.dup2(sink, 2)
+    sys.stdout = sys.stderr = io.StringIO()
+    for line in iter(jobs.readline, b""):
+        job = json.loads(line)
+        rows = _run_test_file(job, ns, data["params"], data["time_limit"])
+        reply.write(json.dumps({"nonce": job["nonce"], "rows": rows}) + "\n")
+        reply.flush()
+        sys.stdout.seek(0)
+        sys.stdout.truncate()
+    return 0
+
+
+# --- Ota jarayon: testlar, natija kanali va tekshiruv ---
+
+
+PR_SET_DUMPABLE = 4
+PR_SET_CHILD_SUBREAPER = 36
+
+
+def _harden_parent() -> None:
+    """Otani bola jarayondan himoyalash (Linux `prctl`).
+
+    - `PR_SET_DUMPABLE=0`: bir xil uid'dagi bola `/proc/<ota>/fd/1` (asl stdout), `/proc/<ota>/mem`
+      (testlar manbasi) ga kira olmaydi va `ptrace` qila olmaydi (security-reviewer, #204).
+    - `PR_SET_CHILD_SUBREAPER`: yetim nevaralar otaga biriktiriladi (fon jarayon tekshiruvi).
+    """
+    with contextlib.suppress(Exception):
+        import ctypes  # faqat Linux'da kerak
+
+        libc = ctypes.CDLL(None, use_errno=True)
+        libc.prctl(PR_SET_DUMPABLE, 0, 0, 0, 0)
+        libc.prctl(PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)
+
+
+class _Child:
+    """Bola jarayon va uning uchta kanali: buyruqlar (stdin), chiqish (pipe), javoblar (pipe)."""
+
+    def __init__(self, data: dict[str, Any]) -> None:
+        self.limit: int = data["time_limit"]
+        out_r, out_w = os.pipe()
+        res_r, res_w = os.pipe()
+        flags = ["-I"] if sys.flags.isolated else []
+        self.proc = subprocess.Popen(  # noqa: S603 — o'zimiz, shell yo'q
+            [sys.executable, *flags, "-u", os.path.abspath(__file__), "--child", str(res_w)],
+            stdin=subprocess.PIPE,
+            stdout=out_w,
+            stderr=out_w,
+            pass_fds=(res_w,),
+            start_new_session=True,
+        )
+        os.close(out_w)
+        os.close(res_w)
+        self.out: int | None = out_r
+        self.res = res_r
+        self.buffer = b""
+        self.stdout = bytearray()
+        self.stdout_total = 0
+        self._send({"code": data["code"], "params": data["params"], "time_limit": self.limit})
+
+    def _send(self, message: dict[str, Any]) -> None:
+        if self.proc.stdin is None:  # Popen(stdin=PIPE) — bo'lmaydi
+            raise _Broken("stdin")
+        try:
+            self.proc.stdin.write(json.dumps(message).encode() + b"\n")
+            self.proc.stdin.flush()
+        except OSError as exc:
+            raise _Broken from exc
+
+    def _keep(self, chunk: bytes) -> None:
+        self.stdout_total += len(chunk)
+        room = MAX_STDOUT * 4 - len(self.stdout)
+        if room > 0:
+            self.stdout += chunk[:room]
+
+    def _drain(self) -> None:
+        """1-bosqich tugadi: pipe'dagi qolgan chiqishni olib, uni yopamiz."""
+        if self.out is None:
+            return
+        os.set_blocking(self.out, False)
+        with contextlib.suppress(BlockingIOError):
+            while chunk := os.read(self.out, 65536):
+                self._keep(chunk)
+        os.close(self.out)
+        self.out = None
+
+    def read(self, seconds: float) -> dict[str, Any]:
+        deadline = time.monotonic() + seconds
+        while b"\n" not in self.buffer:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                raise _Broken("vaqt")
+            fds = [self.res] + ([self.out] if self.out is not None else [])
+            ready, _, _ = select.select(fds, [], [], left)
+            if self.out is not None and self.out in ready:
+                chunk = os.read(self.out, 65536)
+                if chunk:
+                    self._keep(chunk)
+                else:
+                    os.close(self.out)
+                    self.out = None
+            if self.res in ready:
+                chunk = os.read(self.res, 65536)
+                if not chunk:
+                    raise _Broken("EOF")
+                self.buffer += chunk
+                if len(self.buffer) > MAX_REPLY:
+                    raise _Broken("katta")
+        line, self.buffer = self.buffer.split(b"\n", 1)
+        try:
+            message = json.loads(line)
+        except ValueError as exc:
+            raise _Broken("json") from exc
+        if not isinstance(message, dict):
+            raise _Broken("json")
+        return message
+
+    def code_status(self) -> dict[str, Any]:
+        message = self.read(self.limit + GRACE)
+        if self.out is not None:
+            self._drain()
+        if self.buffer:
+            raise _Broken("ortiqcha")  # bitta javobdan keyin hech narsa bo'lmasligi kerak
+        if message.get("status") not in ("ok", "code_error") or not isinstance(
+            message.get("error"), str | None
+        ):
+            raise _Broken("status")
+        if message["status"] == "ok" and self._foreign_processes():
+            return {"status": "code_error", "error": BACKGROUND_ERROR}
+        return message
+
+    def _foreign_processes(self) -> bool:
+        """Talaba `os.fork()` qilib tirik jarayon qoldirganmi.
+
+        Tekshiriladi: bola sessiyasidagi yoki bolaning bolasi bo'lgan jarayonlar, hamda otaga
+        qayta biriktirilganlar (ota — subreaper, `setsid` bilan qochganlar ham shu yerga tushadi).
+        Zombi (tugagan, `wait` qilinmagan) hisobga olinmaydi.
+        """
+        me, pid = os.getpid(), self.proc.pid
+        for entry in os.listdir("/proc"):
+            if not entry.isdigit() or int(entry) in (me, pid):
                 continue
-            for name, func in module.items():
-                if not (name.startswith("test_") and callable(func)):
-                    continue
-                if hidden:
+            try:
+                with open(f"/proc/{entry}/stat", "rb") as fh:
+                    state, ppid, _pgrp, session = fh.read().rsplit(b")", 1)[1].split()[:4]
+            except (OSError, ValueError):
+                continue
+            if state != b"Z" and (int(session) == pid or int(ppid) in (me, pid)):
+                return True
+        return False
+
+    def run_file(self, spec: dict[str, Any], names: list[str]) -> list[dict[str, Any]] | None:
+        nonce = secrets.token_hex(16)
+        self._send({"nonce": nonce, "step": spec["step"], "source": spec["source"], "names": names})
+        message = self.read(self.limit * max(1, len(names)) + GRACE)
+        rows = message.get("rows")
+        if message.get("nonce") != nonce or self.buffer:
+            raise _Broken("nonce")
+        if rows is None:
+            return None  # test faylini bajarib bo'lmadi
+        if not isinstance(rows, list) or len(rows) != len(names):
+            raise _Broken("rows")
+        for row in rows:
+            if not (
+                isinstance(row, dict)
+                and isinstance(row.get("passed"), bool)
+                and isinstance(row.get("message"), str)
+                and type(row.get("ms")) is int
+                and 0 <= row["ms"] <= (self.limit + GRACE) * 1000
+            ):
+                raise _Broken("row")
+        return rows
+
+    def close(self) -> None:
+        with contextlib.suppress(OSError):
+            os.killpg(self.proc.pid, signal.SIGKILL)
+        if self.proc.stdin is not None:
+            with contextlib.suppress(OSError):
+                self.proc.stdin.close()
+        self.proc.wait()
+        for fd in (self.out, self.res):
+            if fd is not None:
+                with contextlib.suppress(OSError):
+                    os.close(fd)
+
+    def stdout_text(self) -> str:
+        text = bytes(self.stdout).decode(errors="replace")
+        if len(text) > MAX_STDOUT or self.stdout_total > len(self.stdout):
+            return text[:MAX_STDOUT] + "\n…(qisqartirildi)"
+        return text
+
+
+def _rows_for(
+    spec: dict[str, Any], names: list[str] | None, rows: list[dict[str, Any]] | None, failed: str
+) -> list[dict[str, Any]]:
+    """Bitta test faylining natija qatorlari. Nomi va (yashirin bo'lsa) xabarni ota qo'yadi."""
+    base = {"step": spec["step"], "kind": spec["kind"]}
+    if names is None or (rows is None and not failed):
+        return [
+            {**base, "name": "test fayli", "passed": False, "message": TEST_FILE_ERROR, "ms": 0}
+        ]
+    out = []
+    for i, name in enumerate(names):
+        row = rows[i] if rows is not None else {"passed": False, "message": failed, "ms": 0}
+        out.append(
+            {
+                **base,
+                "name": name,
+                "passed": row["passed"],
+                "message": row["message"][:MAX_MESSAGE],
+                "ms": row["ms"],
+            }
+        )
+    return out
+
+
+def run(data: dict[str, Any]) -> dict[str, Any]:
+    specs = data["tests"]
+    names = [_test_names(spec["source"]) for spec in specs]
+    # Ko'rinadiganlar avval: yashirin test manbasi bolaga ko'rinadigan natijalardan keyin boradi.
+    order = sorted(range(len(specs)), key=lambda i: specs[i]["kind"] == "hidden")
+    rows: dict[int, list[dict[str, Any]] | None] = {}
+    failed = ""
+    child_proc = _Child(data)
+    try:
+        try:
+            status = child_proc.code_status()
+        except _Broken as exc:
+            # `_Timeout` ni yutib yuborgan kod — ota GRACE dan keyin to'xtatadi.
+            timed_out = str(exc) == "vaqt"
+            error = f"Vaqt tugadi ({data['time_limit']} s)" if timed_out else CHANNEL_ERROR
+            status = {"status": "code_error", "error": error}
+        if status["status"] != "ok":
+            failed = CODE_FAILED
+        for i in order:
+            file_names = names[i]
+            if failed or file_names is None:
+                continue
+            try:
+                rows[i] = child_proc.run_file(specs[i], file_names)
+            except _Broken:
+                status = {"status": "code_error", "error": CHANNEL_ERROR}
+                failed = CHANNEL_ERROR
+                rows.clear()  # buzilgan kanaldan kelgan oldingi natijalarga ham ishonmaymiz
+    finally:
+        child_proc.close()
+    result: dict[str, Any] = {**status, "stdout": child_proc.stdout_text(), "tests": []}
+    hidden_n = 0
+    for i, spec in enumerate(specs):
+        file_rows = _rows_for(spec, names[i], rows.get(i), failed)
+        if spec["kind"] == "hidden":
+            for row in file_rows:
+                if row["name"] != "test fayli":
                     hidden_n += 1
-                started = time.monotonic()
-                passed, message = True, ""
-                try:
-                    if result["status"] == "code_error":
-                        raise RuntimeError("kod xato bilan tugagan")
-                    with _limited(data["time_limit"]):
-                        func(ns, data["params"])
-                except _Timeout:
-                    passed, message = False, f"Vaqt tugadi ({data['time_limit']} s)"
-                except AssertionError as exc:
-                    passed, message = False, (str(exc) or "Natija kutilganidek emas")[:MAX_MESSAGE]
-                except BaseException as exc:
-                    passed, message = False, _short(exc)
-                if hidden:
-                    name = f"yashirin test {hidden_n}"
-                    message = "" if passed else "O'tmadi"
-                result["tests"].append(
-                    {
-                        "step": spec["step"],
-                        "kind": spec["kind"],
-                        "name": name,
-                        "passed": passed,
-                        "message": message,
-                        "ms": int((time.monotonic() - started) * 1000),
-                    }
-                )
-    out = captured.getvalue()
-    result["stdout"] = out[:MAX_STDOUT] + ("\n…(qisqartirildi)" if len(out) > MAX_STDOUT else "")
+                    row["name"] = f"yashirin test {hidden_n}"
+                    row["message"] = "" if row["passed"] else "O'tmadi"
+                    row["ms"] = 0  # vaqt ham bola bergan qiymat — yashirin testda sizdirish kanali
+        result["tests"].extend(file_rows)
     return result
 
 
@@ -176,8 +467,8 @@ def _encode(result: dict[str, Any]) -> bytes:
 
 
 def main() -> int:
-    # Natija uchun asl stdout fd'si; talaba print() lari buferga ketadi.
-    out = os.fdopen(os.dup(sys.stdout.fileno()), "wb")
+    _harden_parent()  # kirishni (testlarni) o'qishdan oldin
+    out = sys.stdout.buffer
     raw = sys.stdin.buffer.read(MAX_INPUT + 1)
     try:
         if len(raw) > MAX_INPUT:
@@ -194,4 +485,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--child":
+        sys.exit(child(int(sys.argv[2])))
     sys.exit(main())

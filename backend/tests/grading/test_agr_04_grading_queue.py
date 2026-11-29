@@ -141,7 +141,12 @@ def test_agr_05_compute_score_edges() -> None:
 
 def test_agr_02_code_error_is_a_result_not_a_retry(record: StudentAssignment) -> None:
     fake.responses.append(
-        _result(("load", "visible", False), ("clean", "hidden", False), status="code_error")
+        _result(
+            ("load", "visible", False),
+            ("load", "hidden", False),
+            ("clean", "hidden", False),
+            status="code_error",
+        )
     )
     submission = _submit(record)
     assert service.grade(submission.pk) == "done"
@@ -191,6 +196,16 @@ def test_agr_04_infra_error_then_success(record: StudentAssignment) -> None:
         {"status": "bad_input", "error": "tests"},
         {"status": "ok", "tests": "yo'q"},
         {"status": "ok", "tests": [{"step": "load", "kind": "hidden", "passed": "ha"}]},
+        # #204: so'rovda yo'q (step, kind) — soxta qator; yetishmayotgan test fayli
+        {"status": "ok", "tests": [{"step": "x", "kind": "hidden", "passed": True}]},
+        {"status": "ok", "tests": [{"step": "load", "kind": "hidden", "passed": True}]},
+        {"status": "ok", "tests": []},
+        {"status": "ok", "tests": [{"step": "load", "kind": "hidden", "passed": True, "ms": 1.5}]},
+        {"status": "ok", "tests": [{"step": "load", "kind": "hidden", "passed": True, "name": 1}]},
+        {
+            "status": "ok",
+            "tests": [{"step": "load", "kind": "visible", "passed": True}] * 501,
+        },
     ],
 )
 def test_agr_04_bad_runner_result_is_error_without_retry(

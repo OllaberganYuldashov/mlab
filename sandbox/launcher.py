@@ -163,7 +163,9 @@ class Launcher:
             data = json.loads(b"".join(chunks))
         except (ValueError, RecursionError):  # chuqur ichma-ich `[[[...` — RecursionError
             data = None
-        if isinstance(data, dict):
+        # Runner faqat 0 (natija) yoki 2 (bad_input) bilan tugaydi. Boshqa kod bilan kelgan JSON —
+        # ota o'ldirilgan (talaba kodi tomonidan), stdout'ni u yozmagan bo'lishi mumkin (#204).
+        if isinstance(data, dict) and proc.returncode in (0, 2):
             return data
         if proc.returncode == 137:
             return _code_error("Sandbox to'xtatildi (xotira chegarasi — 512 MB)")

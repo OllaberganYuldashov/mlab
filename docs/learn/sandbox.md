@@ -51,9 +51,32 @@ scikit-learn 1.8.0 ...). Aks holda talaba "Tekshirish"da o'tib, "Topshirish"da y
 - Har kod va test uchun vaqt chegarasi (`signal.alarm`); talabaning `except Exception` bloki uni yuta olmaydi.
 - Hujum testlari (`sandbox/tests/test_image_attacks.py`) haqiqiy Docker'da: tarmoq yo'q, fayl yozib bo'lmaydi,
   `/tmp` dan dastur ishga tushmaydi, fork-bomba 64 jarayonda to'xtaydi, xotira 512 MB, cheksiz sikl to'xtatiladi.
-- Ma'lum cheklov: talaba kodi runner bilan bitta jarayonda. Juda ataylab yozilgan "hiyla" kod natijani buzishga
-  urinishi mumkin (xostga zarar yetkaza olmaydi). Himoya: kod saqlanadi, o'qituvchi ko'radi; I3-19 ko'rigida
-  qayta baholanadi.
+- **Ikki jarayon (#204).** Avval runner talaba kodi bilan bitta jarayonda edi va ikki hujum ishlardi:
+  `os.write(1, soxta_json)` + `os._exit(0)` (100 ball) va `sys._getframe(1).f_locals` orqali yashirin
+  testlarni o'qish. Endi:
+  - **ota jarayon** kirishni, testlarni va natija kanalini (asl stdout) ushlaydi, talaba kodini bajarmaydi;
+    test funksiyalari nomlarini faqat `ast` bilan oladi (test kodi otada bajarilmaydi);
+  - **bola jarayon** — yangi interpretator (`fork` emas: ota xotirasi, demak testlar ham meros qolmaydi).
+    Avval faqat kod va parametrlarni oladi; testlar kod tugagandan keyin **bittadan** keladi — avval
+    ko'rinadiganlar, keyin yashirinlar;
+  - bolaning stdout'i alohida pipe: ota uni faqat talaba kodi ishlayotganda o'qiydi va keyin yopadi —
+    testlar paytida talaba hech narsa chop eta olmaydi (yashirin qiymatni ham);
+  - har test fayliga tasodifiy **nonce**; bola javobi qat'iy tekshiriladi (nonce, qatorlar soni = test
+    funksiyalari soni). Soxta qator, ortiqcha javob yoki jarayon kutilmaganda tugashi — `code_error`,
+    barcha testlar o'tmagan. Yashirin test nomi va xabarini ota qo'yadi: bola faqat `passed` beradi;
+  - talaba kodi fonda **thread** (`sys._current_frames()`) yoki tirik **jarayon** qoldirsa (ota —
+    `PR_SET_CHILD_SUBREAPER`, `setsid` bilan qochgan nevara ham ko'rinadi) — `code_error`;
+  - ota `PR_SET_DUMPABLE=0`: bir xil uid'dagi bola `/proc/<ota>/fd/1` ga yoza olmaydi, `/proc/<ota>/mem` ni
+    o'qiy olmaydi, `ptrace` qila olmaydi; launcher runner 0/2 dan boshqa kod bilan tugasa JSON'ni qabul qilmaydi
+    (ota o'ldirilgan bo'lishi mumkin); yashirin testning `ms` i ham 0 (sizdirish kanali);
+  - `_Timeout` ni `except BaseException` bilan yutgan kod — ota `time_limit + 5 s` da o'ldiradi;
+  - worker (`service._valid_result`) natijadagi (step, kind) to'plami so'rovdagi test fayllari bilan aynan
+    bir xilligini tekshiradi — ortiqcha yoki yetishmayotgani `bad_result`.
+- **Qoldiq xavf (#211, egasining qarori kutilmoqda):** testlar talaba kodi ishlagan interpretatorda bajariladi.
+  Python ichki mexanizmlarini biladigan talaba oldindan "hook" (`json.dumps` ni almashtirish, `sys.settrace`) qo'yib
+  bola javobini soxtalashtirishi mumkin — nonce buni to'xtatmaydi. Shuningdek, testlar talaba obyektlarini chaqiradi (`ns["model"].predict(X)`), shuning uchun ataylab
+  yozilgan obyekt (`__eq__` doim `True`, test ichida frame'larni o'zgartirish) testni aldashi mumkin. Bu "tushunish
+  savollari" va o'qituvchi ko'rigi bilan qoplanadi: kod saqlanadi, shubhali holatlar panelida ko'rinadi.
 
 O'zingiz sinash (Docker Desktop, repo ildizida):
 
@@ -97,8 +120,7 @@ kirmaydi (testda tekshirilgan).
 
 ## 8. Natija talabaga qanday ko'rsatiladi (I3-08)
 
-Runner talaba kodi bilan **bir jarayonda** ishlaydi — demak uning javobiga to'liq ishonib bo'lmaydi (6-bo'limdagi
-cheklov). Shuning uchun serverda (`apps/grading/results.py`) natija qayta "tozalanadi":
+Runner javobiga baribir to'liq ishonilmaydi (chuqur himoya; 6-bo'limdagi qoldiq xavf). Shuning uchun serverda (`apps/grading/results.py`) natija qayta "tozalanadi":
 
 - yashirin test nomi har doim "yashirin test N", xabari — "O'tmadi", hatto runner javobida test kodi yoki kutilgan
   qiymat bo'lsa ham;
