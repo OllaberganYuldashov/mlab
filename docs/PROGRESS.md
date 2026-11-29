@@ -5,18 +5,20 @@
 > `docs/learn/JOURNAL.md` (eski yozuvlar "Arxiv" bo'limida) va "📋 Kunlik hisobotlar" (#4).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-11-29, tungi run 1/2): main CI yashil, to'liq backend 1027 passed (96,7%), ochiq `alert:*` yo'q.
-- Oxirgi yashil nuqta: `good-2026-11-27-1024-9b595d0` (main `464b81d` — known-good yashil)
+- Holat: **Yashil** (2026-11-29, tungi run 1/2 — kechki): main CI yashil (`good-2026-11-29-1119-6b142e6`), to'liq backend 1031 passed (96,7%), frontend 171, e2e 59, ochiq `alert:*` yo'q.
+- Oxirgi yashil nuqta: `good-2026-11-29-1119-6b142e6` (main `6b142e6`)
 - Tuzatish urinishlari: 0
 - Ochiq `alert:main-guard` / `alert:red-light`: yo'q
 - Actions sarfi: repo public — bepul. 1-dekabrdan private: `scripts/actions-usage.sh` (CI-BUDGET PR egasi push qilishini kutmoqda).
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 1/2 (29-noyabr): #204 → PR (runner: talaba kodi alohida bola jarayonda; security-reviewer ko'rigi), #203 → PR #210 (compose: worker, beat, launcher, sandbox image — `needs:owner`). Tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher), #209 (beqaror launcher testi). Tungi run 1/2 (28-noyabr): #164 → PR #196 (A06–A10), #162 → PR #197 (shubhali holatlar).
+- Oxirgi tugagan tasklar: tungi run 1/2 (29-noyabr, kechki): #215 → PR (grading views, SectionPage, App.css bo'lindi), I4 → 17 subtask (#217–#233). Tungi run 1/2 (29-noyabr, ertalab): #204 → PR #212 (runner: talaba kodi alohida bola jarayonda), #203 → PR #210 (`needs:owner`). Tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher), #209.
 
 ## Keyingi task
-- I3: qoldi **#167** (I3 yakuni: security-reviewer, incident-thinker, uchidan-uchiga, matritsa) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q — lokal `docker compose up --build` yoki CI job).
+- I4 boshlandi: **#217** (monitoring holati, M), parallel mustaqillari — #225 (chat), #228 (AI provayder qatlami), #232 (stlite, ADR). Tartib va bog'liqliklar issue'larda.
+- I3: qoldi **#167** (I3 yakuni) va #214 (CI sandbox job, `needs:owner`) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q).
+- #166 (eski, #202/#203 ga bo'lingan) — yopish kerak (bu sessiyada issue yopishga ruxsat berilmadi).
 - Egasini kutmoqda: PR #210 (`deploy/`), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
 - #108 da `deploy/Caddyfile` CSP (`'wasm-unsafe-eval'`) va `/pyodide/` keshi — alohida `needs:owner` PR bo'ladi.
 - R0: faqat serverga bog'liq qism ochiq (birinchi deploy, smoke, tiklash sinovi — `docs/learn/server.md`).
