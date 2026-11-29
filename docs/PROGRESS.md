@@ -13,10 +13,10 @@
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 1/2 (29-noyabr, kechki): #215 → PR (grading views, SectionPage, App.css bo'lindi), I4 → 17 subtask (#217–#233). Tungi run 1/2 (29-noyabr, ertalab): #204 → PR #212 (runner: talaba kodi alohida bola jarayonda), #203 → PR #210 (`needs:owner`). Tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher), #209.
+- Oxirgi tugagan tasklar: tungi run 1/2 (29-noyabr, kechki): #215 → PR #234 (grading views, SectionPage, App.css bo'lindi), I4 → 17 subtask (#217–#233), #217 → PR (monitoring: `LiveStatus`, rang qoidalari). Tungi run 1/2 (29-noyabr, ertalab): #204 → PR #212 (runner: talaba kodi alohida bola jarayonda), #203 → PR #210 (`needs:owner`). Tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher), #209.
 
 ## Keyingi task
-- I4 boshlandi: **#217** (monitoring holati, M), parallel mustaqillari — #225 (chat), #228 (AI provayder qatlami), #232 (stlite, ADR). Tartib va bog'liqliklar issue'larda.
+- I4: keyingi **#218** (talaba faollik hodisalari, #217 ustiga), parallel mustaqillari — #225 (chat), #228 (AI provayder qatlami), #232 (stlite, ADR). Tartib va bog'liqliklar issue'larda.
 - I3: qoldi **#167** (I3 yakuni) va #214 (CI sandbox job, `needs:owner`) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q).
 - #166 (eski, #202/#203 ga bo'lingan) — yopish kerak (bu sessiyada issue yopishga ruxsat berilmadi).
 - Egasini kutmoqda: PR #210 (`deploy/`), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).

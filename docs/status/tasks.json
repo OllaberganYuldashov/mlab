@@ -1009,9 +1009,9 @@
    "title": "Katta modullarni I4 dan oldin bo'lish (refactor)",
    "req": "—",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "I4 paneli konfliktsiz qo'shiladi.",
-   "pr": "",
+   "pr": "#234",
    "points": 1
   },
   {
@@ -1048,7 +1048,7 @@
    "title": "Monitoring: faollik holati va rang qoidalari",
    "req": "MON-01, MON-02, MON-06",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Har talabaning holati bitta joyda hisoblanadi.",
    "pr": "",
    "points": 2
