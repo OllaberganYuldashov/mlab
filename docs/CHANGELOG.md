@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](ht
 
 ## [Unreleased]
 ### Changed
+- Katta modullar bo'lindi (#215; I4 tayyorgarligi, xatti-harakat o'zgarmaydi): `grading/views.py` → `views_student.py` (topshiriq, urinishlar, tushunish savollari) va `views_instructor.py` (talaba urinishlari, daraja) — URL'lar va OpenAPI farqi 0; `SectionPage.tsx` dan `SectionRequests.tsx`, `SectionMembers.tsx`, `SectionWindowsPanel.tsx` dan `SectionSchedule.tsx` (haftalik jadval, muddatlar) va `errorText.ts` ajratildi (har biri ≤ 250 qator); `App.css` → `styles/base.css`, `content.css`, `lab.css` (qoidalar o'sha tartibda, matn o'zgarmagan).
+- I4 subtask'larga bo'lindi: #217–#233 (MON-01..07, COM-01..03, AI-01..07, LAB-08; yakuni #233), dashboard `plan.py` epiklari issue'lar bilan almashtirildi.
 - Jarayon soddalashtirildi (egasining 2026-11-27 qarori, PR A): yakuniy hujjatlar (PROGRESS, JOURNAL, dashboard) alohida PR'da emas — run'ning oxirgi ish PR'ida; dashboard holati GitHub Issues'dan avtomatik (`scripts/sync_status.py` → `docs/status/live.json`, `build.py` uni `plan.py` ustiga qo'yadi; `next_task` — eng kichik `status:ready` issue); `docs/PROGRESS.md` faqat holat (oxirgi 3 run), eski tarix va texnik eslatmalar `docs/learn/JOURNAL.md` "Arxiv" bo'limida; yagona hisobot — #4, JOURNAL faqat yangi dars yoki muhim qarorda; draft PR kod va lokal testlar tayyor bo'lganda, push bir marta; PLAYBOOK va nightly-run.md'dagi CLAUDE.md takrorlari havolaga almashtirildi.
 
 ### Added

@@ -20,7 +20,7 @@ from typing import Any
 
 from apps.grading.content import LabData, load_labs
 from apps.grading.models import TestKind
-from apps.grading.views import render_statement
+from apps.grading.views_student import render_statement
 
 REPO = Path(__file__).resolve().parents[3]
 RUNNER = REPO / "sandbox" / "runner.py"
