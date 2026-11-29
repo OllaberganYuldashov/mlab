@@ -1,4 +1,4 @@
-"""Talabaning topshirig'i (I3-04; AGR-01, AGR-05, LAB-07).
+"""Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
 
 `GET /api/labs/{mavzu}/assignment` — shart (variant parametrlari bilan), qadamlar va faqat
 ko'rinadigan testlar. Yashirin testlar so'rovga umuman kirmaydi (AGR-05). Variant birinchi
@@ -24,15 +24,12 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Topic
 from apps.grading import results, service, variants
 from apps.grading.models import (
     Assignment,
     AssignmentStep,
-    Level,
-    LevelSource,
     StudentAssignment,
     Submission,
     SubmissionPolicy,
@@ -42,8 +39,7 @@ from apps.grading.models import (
 )
 from apps.grading.models import SubmissionStatus as SubmissionState
 from apps.labs.views import _student_context
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
-from apps.sections.models import Membership, Section
+from apps.sections.models import Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 from apps.sections.settings import effective_settings
 
@@ -266,31 +262,6 @@ SubmissionListOut = inline_serializer(
         "submissions": inline_serializer("SubmissionItem", _SUBMISSION_FIELDS, many=True),
     },
 )
-StudentSubmissionsOut = inline_serializer(
-    "StudentSubmissionsOut",
-    {
-        "best_final_score": _BEST,
-        "submissions": inline_serializer(
-            "StudentSubmissionItem",
-            {
-                **_SUBMISSION_FIELDS,
-                "code": serializers.CharField(),
-                "result": ResultOut,
-                "understanding_detail": inline_serializer(
-                    "UnderstandingDetail",
-                    {
-                        **_QUESTION_FIELDS,
-                        "answer": serializers.IntegerField(),
-                        "chosen": serializers.IntegerField(allow_null=True),
-                    },
-                    many=True,
-                    allow_null=True,
-                ),
-            },
-            many=True,
-        ),
-    },
-)
 
 
 def _steps(assignment_id: int) -> list[tuple[str, str, int]]:
@@ -436,133 +407,3 @@ class SubmissionAnswersView(APIView):
         except ValueError:
             raise ValidationError({"answers": ["Har savolga bitta variant tanlang."]}) from None
         return Response(_out(submission))
-
-
-def _understanding_detail(
-    submission: Submission, record: StudentAssignment | None
-) -> list[dict[str, Any]] | None:
-    """O'qituvchiga: berilgan savollar, to'g'ri javob va talaba javobi (INT-02)."""
-    if record is None or not submission.questions:
-        return None
-    pool = record.variant.questions
-    answers = submission.answers or []
-    return [
-        {
-            "text": pool[i]["text"],
-            "options": pool[i]["options"],
-            "answer": pool[i]["answer"],
-            "chosen": answers[k] if k < len(answers) else None,
-        }
-        for k, i in enumerate(submission.questions)
-        if i < len(pool)
-    ]
-
-
-def _section_student(
-    user: Any, section_id: int, code: str, student_id: int
-) -> tuple[Membership, Assignment]:
-    """O'qituvchining o'z guruhidagi tasdiqlangan talaba va mavzu topshirig'i; aks holda 404."""
-    _visible_section_id(user, section_id)
-    membership = (
-        Membership.objects.approved()
-        .filter(section_id=section_id, student_id=student_id)
-        .select_related("section", "student")
-        .first()
-    )
-    topic = (
-        Topic.objects.filter(course_id=membership.section.course_id, code=code).first()
-        if membership
-        else None
-    )
-    assignment = _topic_assignment(membership.section, topic) if membership and topic else None
-    if membership is None or assignment is None:
-        raise NotFound
-    return membership, assignment
-
-
-class StudentSubmissionsView(APIView):
-    """O'qituvchi: o'z guruhidagi talabaning urinishlari, kodi va natijasi (AGR-06).
-
-    Begona guruh yoki guruhda tasdiqlanmagan talaba — 404. Yashirin testlar bu yerda ham yashirin.
-    """
-
-    permission_classes = STAFF_OR_INSTRUCTOR
-
-    @extend_schema(
-        responses={200: StudentSubmissionsOut}, summary="Talabaning urinishlari (o'qituvchiga)"
-    )
-    def get(self, request: Request, section_id: int, code: str, student_id: int) -> Response:
-        _, assignment = _section_student(request.user, section_id, code, student_id)
-        record = (
-            StudentAssignment.objects.filter(student_id=student_id, assignment=assignment)
-            .select_related("variant")
-            .first()
-        )
-        steps = _steps(assignment.pk)
-        rows = (
-            Submission.objects.filter(student_assignment=record).order_by("-created_at")[:50]
-            if record
-            else []
-        )
-        return Response(
-            {
-                "best_final_score": _decimal(results.best_score(record)),
-                "submissions": [
-                    {
-                        **_out(s),
-                        "code": s.code,
-                        "result": results.student_result(s, steps),
-                        "understanding_detail": _understanding_detail(s, record),
-                    }
-                    for s in rows
-                ],
-            }
-        )
-
-
-class _LevelIn(serializers.Serializer[dict[str, Any]]):
-    level = serializers.ChoiceField(choices=Level.values)
-
-
-LevelOut = inline_serializer(
-    "StudentLevelOut",
-    {
-        "level": serializers.ChoiceField(choices=Level.values),
-        "level_source": serializers.ChoiceField(choices=LevelSource.values),
-        "changed": serializers.BooleanField(),
-    },
-)
-
-
-class StudentLevelView(APIView):
-    """ADP-02: o'qituvchi o'z guruhidagi talabaning topshiriq darajasini o'zgartiradi (audit bilan).
-
-    Yangi daraja — yangi variant. Ochiq urinish bo'lsa 409 `submission_pending`.
-    """
-
-    permission_classes = STAFF_OR_INSTRUCTOR
-    parser_classes = (JSONParser,)
-
-    @extend_schema(
-        request=_LevelIn, responses={200: LevelOut}, summary="Talaba darajasini o'zgartirish"
-    )
-    def put(self, request: Request, section_id: int, code: str, student_id: int) -> Response:
-        membership, assignment = _section_student(request.user, section_id, code, student_id)
-        data = _LevelIn(data=request.data)
-        data.is_valid(raise_exception=True)
-        assert isinstance(request.user, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
-        try:
-            record, changed = variants.set_level(
-                membership.student, assignment, data.validated_data["level"], request.user
-            )
-        except variants.LevelLocked:
-            return Response(
-                {
-                    "code": "submission_pending",
-                    "detail": "Talabaning urinishi tekshirilmoqda — keyinroq o'zgartiring.",
-                },
-                status=status.HTTP_409_CONFLICT,
-            )
-        return Response(
-            {"level": record.level, "level_source": record.level_source, "changed": changed}
-        )

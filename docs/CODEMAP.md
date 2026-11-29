@@ -54,7 +54,8 @@
 - `backend/apps/grading/tasks.py` — Celery vazifalari (I3-06; AGR-04).
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
-- `backend/apps/grading/views.py` — Talabaning topshirig'i (I3-04; AGR-01, AGR-05, LAB-07).
+- `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
+- `backend/apps/grading/views_student.py` — Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
 
 ## backend/apps/labs
 
