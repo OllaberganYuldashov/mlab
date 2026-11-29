@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "apps.sections",
     "apps.labs",
     "apps.grading",
+    "apps.monitoring",
 ]
 
 # ACC-05 (I1-11): WebSocket — Django Channels, kanal qatlami Redis'da (ADR-0001).
