@@ -18,7 +18,9 @@ import SectionsPage from "./pages/SectionsPage";
 import { Link } from "./Link";
 import { clearLabDrafts } from "./lab/autosave";
 import { navigate, usePath } from "./router";
-import "./App.css";
+import "./styles/base.css";
+import "./styles/content.css";
+import "./styles/lab.css";
 
 function Home({
   me,

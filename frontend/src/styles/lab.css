@@ -1,0 +1,105 @@
+/* Laboratoriya: notebook, uch ustunli maket, tekshirish va topshirish natijalari. */
+.notebook .cell {
+  border: 1px solid #d8dee6;
+  border-radius: 0.4rem;
+  padding: 0.5rem;
+  margin: 0.75rem 0;
+}
+.cell-toolbar,
+.cell-add,
+.notebook-bar {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.cell-toolbar button,
+.cell-add button {
+  padding: 0.15rem 0.5rem;
+}
+.cell-count {
+  font-family: monospace;
+  min-width: 2.5rem;
+  color: #5b6470;
+}
+.code-editor {
+  margin: 0.4rem 0;
+  border: 1px solid #e3e7ec;
+}
+.output pre {
+  margin: 0.3rem 0;
+  white-space: pre-wrap;
+}
+.output img {
+  max-width: 100%;
+}
+
+.app.lab {
+  max-width: none;
+}
+.lab-layout {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 1fr;
+}
+/* Monoblok ekranlari (1366x768 va 1920x1080): uch ustun */
+@media (min-width: 1200px) {
+  .lab-layout {
+    grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr) minmax(12rem, 1fr);
+  }
+}
+.lab-task,
+.lab-tutor {
+  border: 1px solid #d8dee6;
+  border-radius: 0.4rem;
+  padding: 0.75rem;
+  align-self: start;
+}
+.lab-main {
+  min-width: 0;
+}
+
+.visual svg {
+  width: 100%;
+  max-width: 22rem;
+  border: 1px solid #e3e7ec;
+  display: block;
+}
+.slider {
+  display: block;
+  margin: 0.4rem 0;
+}
+.slider input {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+}
+
+/* AGR-01: "Tekshirish" natijalari */
+.task-steps {
+  padding-left: 1.2rem;
+}
+.check-tests {
+  list-style: none;
+  padding: 0;
+}
+.check-tests li.ok {
+  color: #1f6f3a;
+}
+
+/* AGR-02: Topshirish paneli */
+.submit-panel {
+  margin-top: 1rem;
+  border-top: 1px solid #d8dee6;
+  padding-top: 0.75rem;
+}
+.result-steps {
+  padding-left: 1.2rem;
+}
+.task-params dl div {
+  display: flex;
+  gap: 0.5rem;
+}
+.task-params dd {
+  margin: 0;
+}
