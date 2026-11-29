@@ -13,6 +13,7 @@ import {
   runCheck,
   type VisibleTest,
 } from "./checker";
+import { currentStep } from "./activity";
 import type { Notebook } from "./notebook";
 import { getRuntime } from "./runtime";
 import SubmitPanel from "./SubmitPanel";
@@ -88,9 +89,14 @@ function CheckOutput({ result }: { result: CheckResult }) {
 export default function AssignmentPanel({
   code,
   getNotebook,
+  onStep,
+  onError,
 }: {
   code: string;
   getNotebook: () => Notebook;
+  /** MON-02: talabaning joriy qadami (yuklanganda va har "Tekshirish"dan keyin). */
+  onStep?: (key: string) => void;
+  onError?: (error: string) => void;
 }) {
   const [state, setState] = useState<State>({ kind: "loading" });
   const [checking, setChecking] = useState(false);
@@ -102,13 +108,16 @@ export default function AssignmentPanel({
     let active = true;
     void api<Assignment>(`/api/labs/${code}/assignment`).then((res) => {
       if (!active) return;
-      if (res.ok) setState({ kind: "ready", assignment: res.data });
-      else setState({ kind: res.status === 404 ? "none" : "error" });
+      if (res.ok) {
+        setState({ kind: "ready", assignment: res.data });
+        const step = currentStep(res.data.steps, null);
+        if (step) onStep?.(step);
+      } else setState({ kind: res.status === 404 ? "none" : "error" });
     });
     return () => {
       active = false;
     };
-  }, [code, version]);
+  }, [code, version, onStep]);
 
   if (state.kind === "loading")
     return <p role="status">{t("common.loading")}</p>;
@@ -129,14 +138,16 @@ export default function AssignmentPanel({
     setChecking(true);
     setResult(null);
     try {
-      setResult(
-        await runCheck(
-          getRuntime(),
-          notebookCode(getNotebook()),
-          tests,
-          assignment.params,
-        ),
+      const outcome = await runCheck(
+        getRuntime(),
+        notebookCode(getNotebook()),
+        tests,
+        assignment.params,
       );
+      setResult(outcome);
+      const step = currentStep(assignment.steps, outcome);
+      if (step) onStep?.(step);
+      if (outcome.error) onError?.(outcome.error);
     } finally {
       setChecking(false);
     }

@@ -71,10 +71,18 @@ interface Props {
   onRun?: (notebook: NotebookState) => void;
   /** INT-01: katakka paste — `false` bo'lsa rad etiladi. */
   onPaste?: (cellId: string, size: number) => boolean;
+  /** MON-02: ishga tushirish xatosi (matn) — o'qituvchi plitkasi uchun. */
+  onError?: (error: string) => void;
 }
 
 /** LAB-01: notebook — kod va matn kataklari, ▶ va Shift+Enter, chiqish va grafiklar. */
-export default function Notebook({ initial, onChange, onRun, onPaste }: Props) {
+export default function Notebook({
+  initial,
+  onChange,
+  onRun,
+  onPaste,
+  onError,
+}: Props) {
   const runtime = getRuntime();
   const [notebook, setNotebook] = useState(initial);
   const [outputs, setOutputs] = useState<Record<string, CellOutput>>({});
@@ -128,6 +136,7 @@ export default function Notebook({ initial, onChange, onRun, onPaste }: Props) {
       },
     }));
     setRunning((n) => n - 1);
+    if (result.error && !result.interrupted) onError?.(result.error);
   }
 
   function add(index: number, type: CellType) {
