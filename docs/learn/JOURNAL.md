@@ -2,6 +2,17 @@
 
 > Har run oxirida Claude qo'shadi. Eng yangisi yuqorida.
 
+### 2026-11-28 — tungi run 2/2
+- **Bajarilgan issue'lar va PR:** #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher) — 4 ball.
+- **Nima qilindi (oddiy tilda):** Oxirgi 5 ta amaliy topshiriq: klasterlash, PCA, neyron to'r, CNN g'oyasi (raqam
+  tasvirlarida qo'lda konvolyutsiya) va modelni veb ilovaga tayyorlash — endi A1–A15 to'liq (225 variant). Serverda talaba
+  kodini ishga tushiradigan kichik "launcher" yozildi: Docker'ga faqat u kiradi, cheklovlar kodda qotirilgan.
+- **Muhim qaror:** #166 dagi docker-socket-proxy o'rniga ADR-0007 dagi launcher (proxy konteyner sozlamasini cheklamaydi).
+  security-reviewer runner'da jiddiy kamchilik topdi: talaba kodi natijani soxtalashtirishi va yashirin testlarni
+  o'qishi mumkin → #204, prod baholashdan oldin.
+- **Yangi tushuncha:** slowloris — sekin mijoz ulanishlarni band qilib xizmatni to'xtatadi; himoya — o'qish vaqti va
+  ulanishlar soniga chegara (`sandbox/launcher.py`).
+
 ### 2026-11-28 — tungi run 1/2
 - **Bajarilgan issue'lar va PR:** #164 → PR #196 (A06–A10 topshiriqlari), #162 → PR #197 (shubhali holatlar) — 4 ball.
 - **Nima qilindi (oddiy tilda):** Kursga yana 5 ta amaliy topshiriq qo'shildi: logistik regressiya, k-NN va qarorlar
