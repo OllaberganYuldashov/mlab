@@ -1217,6 +1217,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/DecideRefused'
           description: ''
+  /api/sections/{section_id}/monitoring:
+    get:
+      operationId: sections_monitoring_retrieve
+      summary: 'Jonli monitoring: guruh plitkalari'
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: topic
+        schema:
+          type: string
+        description: Mavzu kodi
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitorSnapshot'
+          description: ''
   /api/sections/{section_id}/settings:
     get:
       operationId: sections_settings_retrieve
@@ -1564,6 +1591,20 @@ components:
       required:
       - new_password
       - old_password
+    ColorEnum:
+      enum:
+      - gray
+      - blue
+      - yellow
+      - red
+      - green
+      type: string
+      description: |-
+        * `gray` - gray
+        * `blue` - blue
+        * `yellow` - yellow
+        * `red` - red
+        * `green` - green
     CourseBrief:
       type: object
       properties:
@@ -2130,6 +2171,83 @@ components:
         * `closed` - Yopiq
         * `open_now` - Hozir ochiq
         * `scheduled` - Jadval bo'yicha
+    MonitorSnapshot:
+      type: object
+      properties:
+        topic:
+          type: string
+        server_time:
+          type: string
+          format: date-time
+        tiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonitorTile'
+      required:
+      - server_time
+      - tiles
+      - topic
+    MonitorStudent:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+      required:
+      - full_name
+      - id
+    MonitorTile:
+      type: object
+      properties:
+        student:
+          $ref: '#/components/schemas/MonitorStudent'
+        color:
+          $ref: '#/components/schemas/ColorEnum'
+        step:
+          type: string
+        step_since:
+          type: string
+          format: date-time
+          nullable: true
+        errors_on_step:
+          type: integer
+        last_error:
+          type: string
+        ai_requests:
+          type: integer
+        last_seen:
+          type: string
+          format: date-time
+          nullable: true
+        help_requested_at:
+          type: string
+          format: date-time
+          nullable: true
+        level:
+          type: string
+          nullable: true
+        variant:
+          type: integer
+          nullable: true
+        attempts:
+          type: integer
+        submitted:
+          type: boolean
+      required:
+      - ai_requests
+      - attempts
+      - color
+      - errors_on_step
+      - help_requested_at
+      - last_error
+      - last_seen
+      - level
+      - step
+      - step_since
+      - student
+      - submitted
+      - variant
     MoveRequest:
       type: object
       properties:

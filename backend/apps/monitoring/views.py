@@ -1,4 +1,9 @@
-"""Talaba faolligi API (I4-02; MON-02, MON-06): `POST /api/labs/{code}/activity`.
+"""Monitoring API (MON-01, MON-02, MON-06).
+
+O'qituvchi (I4-03): `GET /api/sections/{id}/monitoring?topic=M01` — guruh plitkalari (snapshot);
+faqat o'z guruhi yoki admin (begona — 404). Keyingi o'zgarishlar — `ws/sections/{id}/monitoring`.
+
+Talaba faolligi (I4-02): `POST /api/labs/{code}/activity`.
 
 Brauzer heartbeat (har 15 s), qadam o'zgarishi va ishga tushirish xatosini yuboradi. Yozuv faqat
 so'rov egasiniki (tanadagi ID'lar o'qilmaydi — IDOR yo'q), vaqt — server soati.
@@ -13,19 +18,22 @@ from typing import Any
 
 from django.conf import settings
 from django.utils import timezone
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsStudent
+from apps.courses.models import Topic
 from apps.grading.models import AssignmentStep
 from apps.labs.views import LabSaveThrottle, _student_context
-from apps.monitoring import service
+from apps.monitoring import realtime, service, snapshot
 from apps.monitoring.models import STEP_MAX_LENGTH
+from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.models import Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 
 # Kiruvchi xato matni chegarasi (saqlashda ERROR_MAX_LENGTH gacha qisqartiriladi).
@@ -87,4 +95,61 @@ class LabActivityView(APIView):
             step=step,
             error=data.validated_data.get("error") or None,
         )
+        # MON-06: o'qituvchi paneliga shu talabaning yangi plitkasi (Redis yo'q bo'lsa — jim).
+        for tile in snapshot.tiles(section, topic, timezone.now(), student_ids=[student.pk]):
+            realtime.publish_tile(section.pk, topic.code, tile)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+TileOut = inline_serializer(
+    "MonitorTile",
+    {
+        "student": inline_serializer(
+            "MonitorStudent",
+            {"id": serializers.IntegerField(), "full_name": serializers.CharField()},
+        ),
+        "color": serializers.ChoiceField(choices=["gray", "blue", "yellow", "red", "green"]),
+        "step": serializers.CharField(),
+        "step_since": serializers.DateTimeField(allow_null=True),
+        "errors_on_step": serializers.IntegerField(),
+        "last_error": serializers.CharField(),
+        "ai_requests": serializers.IntegerField(),
+        "last_seen": serializers.DateTimeField(allow_null=True),
+        "help_requested_at": serializers.DateTimeField(allow_null=True),
+        "level": serializers.CharField(allow_null=True),
+        "variant": serializers.IntegerField(allow_null=True),
+        "attempts": serializers.IntegerField(),
+        "submitted": serializers.BooleanField(),
+    },
+)
+SnapshotOut = inline_serializer(
+    "MonitorSnapshot",
+    {
+        "topic": serializers.CharField(),
+        "server_time": serializers.DateTimeField(),
+        "tiles": serializers.ListField(child=TileOut),
+    },
+)
+
+
+class SectionMonitorView(APIView):
+    permission_classes = STAFF_OR_INSTRUCTOR
+
+    @extend_schema(
+        parameters=[OpenApiParameter("topic", str, required=True, description="Mavzu kodi")],
+        responses={200: SnapshotOut},
+        summary="Jonli monitoring: guruh plitkalari",
+    )
+    def get(self, request: Request, section_id: int) -> Response:
+        _visible_section_id(request.user, section_id)
+        code = request.query_params.get("topic", "")
+        if not code:
+            raise ValidationError({"topic": ["Mavzu kodi majburiy."]})
+        section = Section.objects.only("id", "course_id").get(pk=section_id)
+        topic = Topic.objects.filter(course_id=section.course_id, code=code).first()
+        if topic is None:
+            raise NotFound
+        now = timezone.now()
+        return Response(
+            {"topic": topic.code, "server_time": now, "tiles": snapshot.tiles(section, topic, now)}
+        )

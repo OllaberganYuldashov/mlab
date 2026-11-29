@@ -63,7 +63,7 @@ ignore_missing_imports = true
 
 # asgiref.testing tiplanmagan — faqat WebSocket testlari ishlatadi.
 [[tool.mypy.overrides]]
-module = ["tests.sections.test_acc_05_realtime"]
+module = ["tests.sections.test_acc_05_realtime", "tests.monitoring.test_mon_06_channel"]
 disallow_untyped_calls = false
 
 [tool.django-stubs]
