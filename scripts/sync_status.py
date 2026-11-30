@@ -1,9 +1,10 @@
 """Dashboard holatini GitHub Issues'dan oladi va `docs/status/build.py` ni chaqiradi.
 
 plan.py — faqat reja (iteratsiya, hajm, natija). Holat va PR qo'lda yozilmaydi: shu skript har
-issue uchun `gh api graphql` bilan holatini (yopiq → done; status:in-progress / status:review → in_progress;
-status:blocked → blocked; status:ready → ready) va uni yopgan merge bo'lgan PR'larni oladi va
+issue uchun GitHub REST API (`gh api`) bilan holatini (yopiq → done; status:in-progress /
+status:review → in_progress; status:blocked → blocked; status:ready → ready) va uni yopgan merge bo'lgan PR'larni oladi va
 `docs/status/live.json` ga yozadi. build.py shu faylni plan.py ustiga qo'yadi.
+GraphQL emas, REST: Claude Code sessiyalarida `gh api graphql` bloklangan (2026-11-30).
 Ishga tushirish: python3 scripts/sync_status.py  (--offline: gh'siz, mavjud live.json bilan build).
 Tafsilot: docs/status/README.md.
 """
@@ -32,10 +33,8 @@ LABEL_STATUS = (
     ("status:ready", "ready"),
 )
 
-ISSUE_FIELDS = (
-    "number title state labels(first: 20) { nodes { name } } "
-    "closedByPullRequestsReferences(first: 10, includeClosedPrs: true) { nodes { number merged } }"
-)
+# PR sarlavhasi yoki tavsifidagi yopish kalit so'zlari: "Closes #165", "fixes #12, resolves #13".
+CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+#(\d+)", re.IGNORECASE)
 
 
 def repo_slug() -> tuple[str, str]:
@@ -52,27 +51,63 @@ def repo_slug() -> tuple[str, str]:
     return m.group(1), m.group(2)
 
 
-def build_query(owner: str, name: str, numbers: list[int]) -> str:
-    aliases = " ".join(f"i{n}: issue(number: {n}) {{ {ISSUE_FIELDS} }}" for n in numbers)
-    ready = (
-        'ready: issues(first: 20, states: OPEN, labels: ["status:ready"], '
-        "orderBy: {field: CREATED_AT, direction: ASC}) "
-        "{ nodes { number title labels(first: 20) { nodes { name } } } }"
-    )
-    return f'{{ repository(owner: "{owner}", name: "{name}") {{ {ready} {aliases} }} }}'
-
-
-def gh_graphql(query: str) -> dict[str, Any]:
+def gh_rest(path: str) -> list[dict[str, Any]]:
+    """`gh api --paginate` — har sahifa elementlari bitta ro'yxatga (har qator bitta JSON)."""
     out = subprocess.run(
-        ["gh", "api", "graphql", "-f", f"query={query}"],  # noqa: S607
+        ["gh", "api", "--paginate", path, "--jq", ".[]"],  # noqa: S607
         check=True,
         capture_output=True,
         text=True,
     ).stdout
-    data: dict[str, Any] = json.loads(out)
-    if data.get("errors"):
-        raise SystemExit(f"GraphQL xatosi: {data['errors']}")
-    return data
+    return [json.loads(line) for line in out.splitlines() if line.strip()]
+
+
+def closing_refs(pulls: list[dict[str, Any]]) -> dict[int, list[dict[str, Any]]]:
+    """Issue raqami → uni yopadigan PR'lar ({number, merged}): PR sarlavhasi va tavsifidan."""
+    refs: dict[int, list[dict[str, Any]]] = {}
+    for pr in pulls:
+        text = f"{pr.get('title') or ''}\n{pr.get('body') or ''}"
+        for num in {int(n) for n in CLOSING.findall(text)}:
+            refs.setdefault(num, []).append(
+                {"number": pr["number"], "merged": bool(pr.get("merged_at"))}
+            )
+    return refs
+
+
+def _node(issue: dict[str, Any], refs: list[dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "number": issue["number"],
+        "title": issue["title"],
+        "state": str(issue["state"]).upper(),
+        "labels": {"nodes": [{"name": lbl["name"]} for lbl in issue.get("labels", [])]},
+        "closedByPullRequestsReferences": {"nodes": refs},
+    }
+
+
+def assemble(
+    issues: list[dict[str, Any]], pulls: list[dict[str, Any]], numbers: list[int]
+) -> dict[str, Any]:
+    """REST javoblarini `parse()` kutgan ko'rinishga keltiradi (oldingi GraphQL javobi shakli)."""
+    by_number = {i["number"]: i for i in issues if "pull_request" not in i}
+    refs = closing_refs(pulls)
+    repo: dict[str, Any] = {
+        f"i{n}": _node(by_number[n], refs.get(n, [])) if n in by_number else None for n in numbers
+    }
+    ready = [
+        _node(i, [])
+        for i in by_number.values()
+        if i["state"] == "open"
+        and any(lbl["name"] == "status:ready" for lbl in i.get("labels", []))
+    ]
+    repo["ready"] = {"nodes": ready}
+    return {"data": {"repository": repo}}
+
+
+def fetch(owner: str, name: str, numbers: list[int]) -> dict[str, Any]:
+    base = f"repos/{owner}/{name}"
+    issues = gh_rest(f"{base}/issues?state=all&per_page=100")
+    pulls = gh_rest(f"{base}/pulls?state=closed&per_page=100")
+    return assemble(issues, pulls, numbers)
 
 
 def _labels(node: dict[str, Any]) -> set[str]:
@@ -133,7 +168,7 @@ def plan_issue_numbers() -> list[int]:
 def main(argv: list[str]) -> int:
     if "--offline" not in argv:
         owner, name = repo_slug()
-        data = gh_graphql(build_query(owner, name, plan_issue_numbers()))
+        data = fetch(owner, name, plan_issue_numbers())
         live = parse(data, datetime.now(TZ).date().isoformat())
         LIVE.write_text(json.dumps(live, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(f"live.json: {len(live['issues'])} issue, keyingi: {live['next_task']}")

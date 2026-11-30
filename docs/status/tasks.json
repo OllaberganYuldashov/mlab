@@ -205,7 +205,7 @@
    "size": "M",
    "status": "done",
    "outcome": "Bir buyruqli deploy, kunlik zaxira va tiklash",
-   "pr": "#56",
+   "pr": "#54, #56",
    "points": 2
   },
   {
@@ -868,7 +868,7 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba o'z kodini tushunganini tekshirish.",
-   "pr": "#190, #195",
+   "pr": "#190",
    "points": 2
   },
   {
@@ -944,7 +944,7 @@
    "title": "Deploy: worker, beat, sandbox-launcher va sandbox image compose'da (needs:owner)",
    "req": "AGR-03, AGR-04, NFR-08",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Prod'da baholash ishlashi.",
    "pr": "",
    "points": 1
@@ -957,9 +957,9 @@
    "title": "Runner: talaba kodi testlardan alohida jarayonda",
    "req": "AGR-05, AGR-03",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Natijani soxtalashtirib va yashirin testlarni o'qib bo'lmaydi.",
-   "pr": "",
+   "pr": "#212",
    "points": 2
   },
   {
@@ -970,7 +970,7 @@
    "title": "Runner: bir interpretatordagi hook'lar orqali soxtalashtirish (egasining qarori)",
    "req": "AGR-05",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Qoldiq xavf qarori: A (aniqlash) yoki B (testlar faqat ma'lumot bilan).",
    "pr": "",
    "points": 2
@@ -1048,9 +1048,9 @@
    "title": "Monitoring: faollik holati va rang qoidalari",
    "req": "MON-01, MON-02, MON-06",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Har talabaning holati bitta joyda hisoblanadi.",
-   "pr": "",
+   "pr": "#235",
    "points": 2
   },
   {
@@ -1061,9 +1061,9 @@
    "title": "Talaba brauzeridan faollik hodisalari",
    "req": "MON-06",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Holat serverga 5 s ichida yetadi.",
-   "pr": "",
+   "pr": "#236",
    "points": 2
   },
   {
@@ -1074,9 +1074,9 @@
    "title": "O'qituvchi WebSocket kanali: snapshot va yangilanishlar",
    "req": "MON-01, MON-02, MON-06",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Panel real vaqtda yangilanadi.",
-   "pr": "",
+   "pr": "#237",
    "points": 2
   },
   {
