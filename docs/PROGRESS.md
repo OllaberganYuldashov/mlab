@@ -13,7 +13,7 @@
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 2/2 (1-dekabr tuni): #222 → PR #241 (qo'l ko'tarish va yordam navbati), #223 → PR #242 (o'qituvchidan shaxsiy xabar), #225 → PR (guruh chati, yangi `chat` ilovasi). Tungi run 1/2 (30-noyabr, kechki): #220 → PR #239, #221 + #224 → PR #240. Tungi run 2/2 (30-noyabr): #218 → PR #236, #219 → PR #237.
+- Oxirgi tugagan tasklar: tungi run 2/2 (1-dekabr tuni): #222 → PR #241 (qo'l ko'tarish va yordam navbati), #223 → PR #242 (o'qituvchidan shaxsiy xabar), #225 → PR #243 (guruh chati, yangi `chat` ilovasi). Tungi run 1/2 (30-noyabr, kechki): #220 → PR #239, #221 + #224 → PR #240. Tungi run 2/2 (30-noyabr): #218 → PR #236, #219 → PR #237.
 
 ## Keyingi task
 - I4: keyingi **#226** (chat moderatsiyasi, S) va #227 (e'lonlar, S) — birga bitta PR bo'lishi mumkin; so'ng #228 (AI provayder qatlami, M), #232 (stlite, ADR). Monitoring (MON-01..07) va guruh chati (COM-01) tayyor.

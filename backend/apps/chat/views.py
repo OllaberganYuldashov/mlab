@@ -78,7 +78,7 @@ HistoryOut = inline_serializer(
 BEFORE = OpenApiParameter("before", int, required=False, description="Shu ID dan eskilari")
 
 
-class MessageIn(serializers.Serializer[dict[str, Any]]):
+class ChatMessageIn(serializers.Serializer[dict[str, Any]]):
     text = serializers.CharField(max_length=TEXT_MAX_LENGTH, trim_whitespace=True)
 
 
@@ -127,7 +127,7 @@ def _history(section: Section, request: Request) -> Response:
 
 
 def _post(section: Section, request: Request, *, student: bool) -> Response:
-    data = MessageIn(data=request.data)
+    data = ChatMessageIn(data=request.data)
     data.is_valid(raise_exception=True)
     if student and not effective_settings(section).chat_enabled:
         return Response(
@@ -162,7 +162,9 @@ class MyChatView(APIView):
     def get(self, request: Request) -> Response:
         return _history(_own_section(request.user), request)
 
-    @extend_schema(request=MessageIn, responses={201: MessageOut}, summary="Guruh chatiga yozish")
+    @extend_schema(
+        request=ChatMessageIn, responses={201: MessageOut}, summary="Guruh chatiga yozish"
+    )
     def post(self, request: Request) -> Response:
         return _post(_own_section(request.user), request, student=True)
 
@@ -182,7 +184,9 @@ class SectionChatView(APIView):
         return _history(self._section(request, section_id), request)
 
     @extend_schema(
-        request=MessageIn, responses={201: MessageOut}, summary="Guruh chatiga yozish (o'qituvchi)"
+        request=ChatMessageIn,
+        responses={201: MessageOut},
+        summary="Guruh chatiga yozish (o'qituvchi)",
     )
     def post(self, request: Request, section_id: int) -> Response:
         return _post(self._section(request, section_id), request, student=False)
