@@ -156,6 +156,7 @@
 - `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
 - `frontend/src/main.tsx`
 - `frontend/src/markdown.tsx` — Ma'ruza matni uchun kichik Markdown renderer (CNT-02). Natija — React elementlari, `innerHTML` yo'q:
+- `frontend/src/monitor/live.ts` — Jonli monitoring (I4-04; MON-01, MON-06): snapshot `GET /api/sections/{id}/monitoring?topic=` va
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili: faqat ichki yo'l (open redirect'ga qarshi).
 - `frontend/src/pages/ChangePasswordPage.tsx`
 - `frontend/src/pages/DatasetsPage.tsx` — DAT-02: datasetlar — tavsif, ustunlar, rasmiy manba va litsenziya; `mlab.load()` namunasi.
@@ -163,6 +164,7 @@
 - `frontend/src/pages/LabPage.tsx` — LAB-07: laboratoriya sahifasi — chapda topshiriq sharti va qadamlar, o'rtada notebook, o'ngda AI tutor joyi (I4).
 - `frontend/src/pages/LecturePage.tsx` — CNT-02 tezkor savol: baholanmaydi, javob darhol tekshiriladi.
 - `frontend/src/pages/LoginPage.tsx`
+- `frontend/src/pages/MonitorPage.tsx` — MON-01, MON-02: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
 - `frontend/src/pages/PolicyPage.tsx` — SRS 7-bo'lim siyosat tarkibi. Matn faqat `uz.json` da; versiya backend'dan (`Consent` bilan bir manba).
 - `frontend/src/pages/QuizPage.tsx` — CNT-06: mavzu testi — boshlash, taymer (server vaqti bilan), topshirish, natija.
 - `frontend/src/pages/RegisterPage.tsx`
@@ -200,6 +202,7 @@
 - `frontend/e2e/join.spec.ts` — SEC-03/04: havola → kirish → shu havolaga qaytish → so'rov → bosh sahifada "kutilmoqda". Soxta API.
 - `frontend/e2e/labs-content.spec.ts` — AGR-07 (I3-15): kontentdagi haqiqiy topshiriqlarning ko'rinadigan testlari brauzerdagi Python'da (Pyodide) ham
 - `frontend/e2e/lecture.spec.ts` — CNT-02: talaba mavzular ro'yxatidan ma'ruzani ochadi, klaviatura bilan qadamlarni o'tadi va tezkor savolga javob beradi.
+- `frontend/e2e/monitor.spec.ts` — MON-01, MON-02, MON-06 (I4-04): o'qituvchi guruh sahifasidan jonli panelni ochadi; 30 plitka bir ekranga
 - `frontend/e2e/notebook.spec.ts` — LAB-01: haqiqiy CodeMirror va Pyodide — yozish, Shift+Enter, o'zgaruvchi kataklar orasida, grafik, matn katagi.
 - `frontend/e2e/paste.spec.ts` — INT-01, ACC-09: haqiqiy CodeMirror'da paste ushlanadi — chegaradan katta rad etiladi, har paste qayd qilinadi.
 - `frontend/e2e/perf.spec.ts` — NFR-02 (I2-20): laboratoriya ochilishi (taxminiy o'lchov). Sahifa ochilgandan pandas bilan birinchi katak natijasigacha:

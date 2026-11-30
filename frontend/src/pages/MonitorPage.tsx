@@ -1,0 +1,168 @@
+/**
+ * MON-01, MON-02: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
+ * Rang faqat qo'shimcha: har plitkada holat matni va belgisi bor (accessibility). Kirish huquqi serverda
+ * (begona guruh — 404); ma'lumot `monitor/live.ts` dan (WebSocket + REST polling zaxirasi).
+ */
+import { useEffect, useState } from "react";
+import { api } from "../api";
+import { t, type MessageKey } from "../i18n";
+import { Link } from "../Link";
+import {
+  type MonitorTile,
+  type TileColor,
+  watchMonitor,
+} from "../monitor/live";
+
+interface Topic {
+  code: string;
+  title: string;
+}
+
+const COLORS: TileColor[] = ["gray", "blue", "yellow", "red", "green"];
+/** Belgi rangdan mustaqil: rang ajratolmaydigan foydalanuvchi ham holatni ko'radi. */
+const MARKS: Record<TileColor, string> = {
+  gray: "○",
+  blue: "●",
+  yellow: "▲",
+  red: "!",
+  green: "✓",
+};
+
+function colorLabel(color: TileColor): string {
+  return t(`monitor.color.${color}` as MessageKey);
+}
+
+function stateLabel(tile: MonitorTile): string {
+  return tile.color === "red" && tile.help_requested_at
+    ? t("monitor.help")
+    : colorLabel(tile.color);
+}
+
+function Tile({ tile }: { tile: MonitorTile }) {
+  const variant =
+    tile.variant === null
+      ? "—"
+      : [tile.variant, tile.level].filter((v) => v !== null).join(" · ");
+  return (
+    <li className={`tile tile-${tile.color}`}>
+      <p className="tile-name">{tile.student.full_name}</p>
+      <p className="tile-state">
+        <span aria-hidden="true">{MARKS[tile.color]} </span>
+        {stateLabel(tile)}
+      </p>
+      <dl className="tile-facts">
+        <dt>{t("monitor.variant")}</dt>
+        <dd>{variant}</dd>
+        <dt>{t("monitor.step")}</dt>
+        <dd>{tile.step || "—"}</dd>
+        <dt>{t("monitor.attempts")}</dt>
+        <dd>{tile.attempts}</dd>
+        <dt>{t("monitor.ai")}</dt>
+        <dd>{tile.ai_requests}</dd>
+      </dl>
+      {tile.last_error && (
+        <p className="tile-error" title={tile.last_error}>
+          {tile.last_error}
+        </p>
+      )}
+    </li>
+  );
+}
+
+export default function MonitorPage({ sectionId }: { sectionId: number }) {
+  const [name, setName] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [topics, setTopics] = useState<Topic[]>([]);
+  const [code, setCode] = useState("");
+  const [tiles, setTiles] = useState<MonitorTile[] | null>(null);
+  const [live, setLive] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const [one, windows] = await Promise.all([
+        api<{ name: string }>(`/api/sections/${sectionId}`),
+        api<{ windows: { topic: Topic }[] }>(
+          `/api/sections/${sectionId}/windows`,
+        ),
+      ]);
+      if (!active) return;
+      if (one.ok) setName(one.data.name);
+      else setMissing(true);
+      if (windows.ok) setTopics(windows.data.windows.map((w) => w.topic));
+    })();
+    return () => {
+      active = false;
+    };
+  }, [sectionId]);
+
+  useEffect(() => {
+    if (!code) return;
+    return watchMonitor(sectionId, code, setTiles, {
+      onConnection: setLive,
+      onError: setFailed,
+    });
+  }, [sectionId, code]);
+
+  if (missing) {
+    return (
+      <main className="app">
+        <h1>{t("section.notFound")}</h1>
+        <Link to="/sections">{t("section.back")}</Link>
+      </main>
+    );
+  }
+  return (
+    <main className="monitor">
+      <header className="monitor-head">
+        <Link to={`/sections/${sectionId}`}>{t("monitor.back")}</Link>
+        <h1>{t("monitor.title", { name: name ?? "…" })}</h1>
+        <label>
+          {t("monitor.topic")}{" "}
+          <select
+            value={code}
+            onChange={(e) => {
+              setTiles(null);
+              setFailed(false);
+              setCode(e.target.value);
+            }}
+          >
+            <option value="">{t("monitor.chooseTopic")}</option>
+            {topics.map((topic) => (
+              <option key={topic.code} value={topic.code}>
+                {topic.code}. {topic.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        {code && (
+          <span className="muted" role="status">
+            {live ? t("monitor.live") : t("monitor.polling")}
+          </span>
+        )}
+        <ul className="monitor-legend" aria-label={t("monitor.legend")}>
+          {COLORS.map((color) => (
+            <li key={color} className={`tile-${color}`}>
+              <span aria-hidden="true">{MARKS[color]} </span>
+              {colorLabel(color)}
+            </li>
+          ))}
+        </ul>
+      </header>
+      {failed && (
+        <p role="alert" className="error">
+          {t("monitor.loadFailed")}
+        </p>
+      )}
+      {tiles && tiles.length === 0 && <p>{t("monitor.empty")}</p>}
+      {tiles && tiles.length > 0 && (
+        <ul className="tiles" aria-label={t("monitor.tiles")}>
+          {tiles.map((tile) => (
+            <Tile key={tile.student.id} tile={tile} />
+          ))}
+        </ul>
+      )}
+    </main>
+  );
+}
