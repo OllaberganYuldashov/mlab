@@ -267,3 +267,19 @@ def test_mon_06_redis_down_does_not_break_activity() -> None:
     tile = _client(first.section.instructor).get(_url(first)).json()["tiles"][0]
     assert tile["color"] == "blue"
     assert timezone.now() - datetime.fromisoformat(tile["last_seen"]) < timedelta(minutes=1)
+
+
+def test_mon_07_snapshot_lists_assignment_steps_in_order() -> None:
+    first = _approved()
+    assignment = _assignment(first)
+    AssignmentStep.objects.create(assignment=assignment, order=3, key="s3", title="Uch", points=1)
+    AssignmentStep.objects.create(assignment=assignment, order=2, key="s2", title="Ikki", points=1)
+    body = _client(first.section.instructor).get(_url(first)).json()
+    assert body["steps"] == [
+        {"key": "s1", "title": "s1"},
+        {"key": "s2", "title": "Ikki"},
+        {"key": "s3", "title": "Uch"},
+    ]
+    # Topshiriq yo'q mavzu — bo'sh ro'yxat (grafik faqat qadamsiz holatni ko'rsatadi).
+    Assignment.objects.all().delete()
+    assert _client(first.section.instructor).get(_url(first)).json()["steps"] == []

@@ -1,5 +1,5 @@
 /**
- * MON-01, MON-02: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
+ * MON-01, MON-02, MON-03, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
  * Rang faqat qo'shimcha: har plitkada holat matni va belgisi bor (accessibility). Kirish huquqi serverda
  * (begona guruh — 404); ma'lumot `monitor/live.ts` dan (WebSocket + REST polling zaxirasi).
  */
@@ -8,10 +8,13 @@ import { api } from "../api";
 import { t, type MessageKey } from "../i18n";
 import { Link } from "../Link";
 import {
+  type MonitorStep,
   type MonitorTile,
   type TileColor,
   watchMonitor,
 } from "../monitor/live";
+import StepChart from "../monitor/StepChart";
+import StudentCode from "../monitor/StudentCode";
 
 interface Topic {
   code: string;
@@ -38,14 +41,18 @@ function stateLabel(tile: MonitorTile): string {
     : colorLabel(tile.color);
 }
 
-function Tile({ tile }: { tile: MonitorTile }) {
+function Tile({ tile, onOpen }: { tile: MonitorTile; onOpen: () => void }) {
   const variant =
     tile.variant === null
       ? "—"
       : [tile.variant, tile.level].filter((v) => v !== null).join(" · ");
   return (
     <li className={`tile tile-${tile.color}`}>
-      <p className="tile-name">{tile.student.full_name}</p>
+      <p className="tile-name">
+        <button type="button" onClick={onOpen}>
+          {tile.student.full_name}
+        </button>
+      </p>
       <p className="tile-state">
         <span aria-hidden="true">{MARKS[tile.color]} </span>
         {stateLabel(tile)}
@@ -75,6 +82,8 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [code, setCode] = useState("");
   const [tiles, setTiles] = useState<MonitorTile[] | null>(null);
+  const [steps, setSteps] = useState<MonitorStep[]>([]);
+  const [viewed, setViewed] = useState<MonitorTile["student"] | null>(null);
   const [live, setLive] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -99,7 +108,11 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
 
   useEffect(() => {
     if (!code) return;
-    return watchMonitor(sectionId, code, setTiles, {
+    const update = (next: MonitorTile[], nextSteps: MonitorStep[]) => {
+      setTiles(next);
+      setSteps(nextSteps);
+    };
+    return watchMonitor(sectionId, code, update, {
       onConnection: setLive,
       onError: setFailed,
     });
@@ -124,6 +137,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
             value={code}
             onChange={(e) => {
               setTiles(null);
+              setViewed(null);
               setFailed(false);
               setCode(e.target.value);
             }}
@@ -155,14 +169,28 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
           {t("monitor.loadFailed")}
         </p>
       )}
+      {viewed && code && (
+        <StudentCode
+          key={viewed.id}
+          sectionId={sectionId}
+          topic={code}
+          student={viewed}
+          onClose={() => setViewed(null)}
+        />
+      )}
       {tiles && tiles.length === 0 && <p>{t("monitor.empty")}</p>}
       {tiles && tiles.length > 0 && (
         <ul className="tiles" aria-label={t("monitor.tiles")}>
           {tiles.map((tile) => (
-            <Tile key={tile.student.id} tile={tile} />
+            <Tile
+              key={tile.student.id}
+              tile={tile}
+              onOpen={() => setViewed(tile.student)}
+            />
           ))}
         </ul>
       )}
+      {tiles && tiles.length > 0 && <StepChart steps={steps} tiles={tiles} />}
     </main>
   );
 }

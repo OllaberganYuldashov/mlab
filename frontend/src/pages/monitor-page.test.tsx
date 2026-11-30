@@ -6,6 +6,18 @@ import messages from "../i18n/uz.json";
 import type { MonitorTile } from "../monitor/live";
 import { mockApi } from "../test-utils";
 
+vi.mock("../lab/CodeEditor", () => ({
+  default: ({ value, label, readOnly }: { value: string; label: string; readOnly?: boolean }) => (
+    <pre aria-label={label} data-readonly={String(readOnly)}>
+      {value}
+    </pre>
+  ),
+}));
+const STEPS = [
+  { key: "load", title: "Yuklash" },
+  { key: "train", title: "O'qitish" },
+];
+
 const TEACHER = { hemis_id: "100000000001", full_name: "Ustoz", role: "instructor", direction: null, must_change_password: false };
 const SECTION = { id: 5, name: "ML-21", direction: 1, capacity: 30, join_enabled: true, approved_count: 2, has_join_token: false };
 const WINDOWS = [
@@ -32,14 +44,15 @@ function tile(id: number, name: string, patch: Partial<MonitorTile> = {}): Monit
   };
 }
 
-function api(tiles: () => MonitorTile[]) {
+function api(tiles: () => MonitorTile[], extra: Parameters<typeof mockApi>[0] = {}) {
   return mockApi({
+    ...extra,
     "GET /api/auth/me": () => ({ status: 200, body: TEACHER }),
     "GET /api/sections/5": () => ({ status: 200, body: SECTION }),
     "GET /api/sections/5/windows": () => ({ status: 200, body: { server_time: "2026-12-01T05:10:00Z", windows: WINDOWS } }),
     "GET /api/sections/5/monitoring?topic=M07": () => ({
       status: 200,
-      body: { topic: "M07", server_time: "2026-12-01T05:10:00Z", tiles: tiles() },
+      body: { topic: "M07", server_time: "2026-12-01T05:10:00Z", steps: STEPS, tiles: tiles() },
     }),
   });
 }
@@ -95,7 +108,7 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
       "GET /api/sections/5": () => ({ status: 200, body: SECTION }),
       "GET /api/sections/5/windows": () => ({ status: 200, body: { server_time: "2026-12-01T05:10:00Z", windows: WINDOWS } }),
       "GET /api/sections/5/monitoring?topic=M07": () =>
-        fail ? { status: 500 } : { status: 200, body: { topic: "M07", server_time: "x", tiles: [] } },
+        fail ? { status: 500 } : { status: 200, body: { topic: "M07", server_time: "x", steps: [], tiles: [] } },
     });
     render(<App />);
     const user = userEvent.setup();
@@ -118,5 +131,66 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
     window.history.replaceState(null, "", "/sections/9/monitor");
     render(<App />);
     expect(await screen.findByRole("heading", { name: messages["section.notFound"] })).toBeInTheDocument();
+  });
+
+  it("MON-07: qadamlar bo'yicha taqsimot — jadval (accessibility) snapshot'dan", async () => {
+    const calls = api(() => [
+      tile(1, "A", { step: "" , color: "gray" }),
+      tile(2, "B", { step: "train" }),
+      tile(3, "C", { step: "train" }),
+      tile(4, "D", { color: "green", submitted: true }),
+    ]);
+    render(<App />);
+    const user = userEvent.setup();
+    const select = (await screen.findByRole("combobox", { name: messages["monitor.topic"] })) as HTMLSelectElement;
+    await waitFor(() => expect(select.querySelector('option[value="M07"]')).not.toBeNull());
+    await user.selectOptions(select, "M07");
+    const table = await screen.findByRole("table", { name: messages["monitor.chart"] });
+    const rows = within(table)
+      .getAllByRole("row")
+      .slice(1)
+      .map((r) => [within(r).getByRole("rowheader").textContent, within(r).getAllByRole("cell")[0]?.textContent]);
+    expect(rows).toEqual([
+      [messages["monitor.notStarted"], "1"],
+      ["Yuklash", "0"],
+      ["O'qitish", "2"],
+      [messages["monitor.color.green"], "1"],
+    ]);
+    expect(calls.filter((c) => c.path.includes("/monitoring"))).toHaveLength(1);
+  });
+
+  it("MON-03: plitka bosilganda talaba kodi faqat o'qish rejimida; 404 — hali ish yo'q", async () => {
+    const notebook = {
+      format: 1,
+      cells: [
+        { id: "a", type: "code", source: "import pandas as pd" },
+        { id: "b", type: "markdown", source: "# Izoh" },
+      ],
+    };
+    const calls = api(() => [tile(42, "Aliyev Vali"), tile(43, "Bo'sh Talaba")], {
+      "GET /api/sections/5/labs/M07/works/42": () => ({
+        status: 200,
+        body: { version: 3, notebook, saved_at: "2026-12-01T05:09:00Z", policy: "on_time", paste_limit: 200, proctored: false },
+      }),
+      "GET /api/sections/5/labs/M07/works/43": () => ({ status: 404, body: { detail: "Topilmadi." } }),
+    });
+    render(<App />);
+    const user = userEvent.setup();
+    const select = (await screen.findByRole("combobox", { name: messages["monitor.topic"] })) as HTMLSelectElement;
+    await waitFor(() => expect(select.querySelector('option[value="M07"]')).not.toBeNull());
+    await user.selectOptions(select, "M07");
+    await user.click(await screen.findByRole("button", { name: "Aliyev Vali" }));
+    const panel = await screen.findByRole("region", { name: messages["monitor.code.title"].replace("{name}", "Aliyev Vali") });
+    const code = await within(panel).findByLabelText(messages["monitor.code.cell"].replace("{n}", "1"));
+    expect(code).toHaveTextContent("import pandas as pd");
+    expect(code).toHaveAttribute("data-readonly", "true");
+    expect(within(panel).getByLabelText(messages["monitor.code.cell"].replace("{n}", "2"))).toHaveTextContent("# Izoh");
+    expect(within(panel).getByText(messages["monitor.code.readOnly"])).toBeInTheDocument();
+    expect(calls.some((c) => c.path === "/api/sections/5/labs/M07/works/42")).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Bo'sh Talaba" }));
+    expect(await screen.findByText(messages["monitor.code.none"])).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: messages["monitor.code.close"] }));
+    expect(screen.queryByText(messages["monitor.code.none"])).toBeNull();
   });
 });

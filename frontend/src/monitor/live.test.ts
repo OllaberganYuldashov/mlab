@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiResult } from "../api";
-import { type MonitorSnapshot, type MonitorTile, mergeTile, watchMonitor } from "./live";
+import {
+  type MonitorSnapshot,
+  type MonitorTile,
+  mergeTile,
+  watchMonitor,
+} from "./live";
 
 function tile(id: number, patch: Partial<MonitorTile> = {}): MonitorTile {
   return {
@@ -22,7 +27,16 @@ function tile(id: number, patch: Partial<MonitorTile> = {}): MonitorTile {
 }
 
 function snapshot(tiles: MonitorTile[]): ApiResult<MonitorSnapshot> {
-  return { ok: true, status: 200, data: { topic: "M07", server_time: "2026-12-01T05:00:00Z", tiles } };
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      topic: "M07",
+      server_time: "2026-12-01T05:00:00Z",
+      steps: [],
+      tiles,
+    },
+  };
 }
 
 function fakeSocket() {
@@ -53,8 +67,12 @@ afterEach(() => vi.useRealTimers());
 describe("mergeTile (MON-06)", () => {
   it("bor talabani almashtiradi, tartib saqlanadi; yangisi oxiriga", () => {
     const list = [tile(1), tile(2)];
-    expect(mergeTile(list, tile(2, { color: "red" })).map((t) => t.color)).toEqual(["blue", "red"]);
-    expect(mergeTile(list, tile(9)).map((t) => t.student.id)).toEqual([1, 2, 9]);
+    expect(
+      mergeTile(list, tile(2, { color: "red" })).map((t) => t.color),
+    ).toEqual(["blue", "red"]);
+    expect(mergeTile(list, tile(9)).map((t) => t.student.id)).toEqual([
+      1, 2, 9,
+    ]);
     expect(list[1]?.color).toBe("blue");
   });
 });
@@ -64,15 +82,30 @@ describe("watchMonitor (MON-01, MON-06)", () => {
     const fetch = vi.fn(async () => snapshot([tile(1), tile(2)]));
     const { sockets, factory } = fakeSocket();
     const seen: MonitorTile[][] = [];
-    const stop = watchMonitor(5, "M07", (tiles) => seen.push(tiles), { fetch, socket: factory });
+    const stop = watchMonitor(5, "M07", (tiles) => seen.push(tiles), {
+      fetch,
+      socket: factory,
+    });
     await vi.advanceTimersByTimeAsync(0);
     expect(fetch).toHaveBeenCalledWith(5, "M07");
     expect(seen.at(-1)?.map((t) => t.color)).toEqual(["blue", "blue"]);
     const ws = sockets[0];
-    ws?.onmessage?.({ data: JSON.stringify({ type: "monitor.tile", topic: "M01", tile: tile(1, { color: "red" }) }) });
+    ws?.onmessage?.({
+      data: JSON.stringify({
+        type: "monitor.tile",
+        topic: "M01",
+        tile: tile(1, { color: "red" }),
+      }),
+    });
     ws?.onmessage?.({ data: "buzuq" });
     expect(seen).toHaveLength(1);
-    ws?.onmessage?.({ data: JSON.stringify({ type: "monitor.tile", topic: "M07", tile: tile(1, { color: "red" }) }) });
+    ws?.onmessage?.({
+      data: JSON.stringify({
+        type: "monitor.tile",
+        topic: "M07",
+        tile: tile(1, { color: "red" }),
+      }),
+    });
     expect(seen.at(-1)?.map((t) => t.color)).toEqual(["red", "blue"]);
     stop();
     expect(ws?.closed).toBe(true);
@@ -82,7 +115,11 @@ describe("watchMonitor (MON-01, MON-06)", () => {
     const fetch = vi.fn(async () => snapshot([tile(1)]));
     const { sockets, factory } = fakeSocket();
     const onState = vi.fn();
-    const stop = watchMonitor(5, "M07", () => undefined, { fetch, socket: factory, onConnection: onState });
+    const stop = watchMonitor(5, "M07", () => undefined, {
+      fetch,
+      socket: factory,
+      onConnection: onState,
+    });
     await vi.advanceTimersByTimeAsync(0);
     expect(onState).toHaveBeenLastCalledWith(true);
     await vi.advanceTimersByTimeAsync(5000);
@@ -102,11 +139,19 @@ describe("watchMonitor (MON-01, MON-06)", () => {
   it("WebSocket yo'q (Redis/proksi) — faqat REST polling; xato javob jim o'tkaziladi", async () => {
     const fetch = vi
       .fn<() => Promise<ApiResult<MonitorSnapshot>>>()
-      .mockResolvedValueOnce({ ok: false, status: 500, data: {} as MonitorSnapshot })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+        data: {} as MonitorSnapshot,
+      })
       .mockResolvedValue(snapshot([tile(4)]));
     const seen: MonitorTile[][] = [];
     const onError = vi.fn();
-    const stop = watchMonitor(5, "M07", (t) => seen.push(t), { fetch, socket: () => null, onError });
+    const stop = watchMonitor(5, "M07", (t) => seen.push(t), {
+      fetch,
+      socket: () => null,
+      onError,
+    });
     await vi.advanceTimersByTimeAsync(0);
     expect(seen).toHaveLength(0);
     expect(onError).toHaveBeenCalledWith(true);

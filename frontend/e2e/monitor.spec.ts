@@ -47,7 +47,16 @@ test.beforeEach(async ({ page }) => {
     if (key === "GET /api/sections/5/deadlines") return json(200, { deadlines: [] });
     if (key === "GET /api/sections/5/windows") return json(200, { server_time: new Date().toISOString(), windows });
     if (key === "GET /api/sections/5/monitoring" && url.searchParams.get("topic") === "M07")
-      return json(200, { topic: "M07", server_time: new Date().toISOString(), tiles: TILES });
+      return json(200, { topic: "M07", server_time: new Date().toISOString(), steps: [{ key: "train", title: "O'qitish" }], tiles: TILES });
+    if (key === "GET /api/sections/5/labs/M07/works/1")
+      return json(200, {
+        version: 2,
+        notebook: { format: 1, cells: [{ id: "a", type: "code", source: "model.fit(X, y)" }] },
+        saved_at: new Date().toISOString(),
+        policy: "on_time",
+        paste_limit: 200,
+        proctored: false,
+      });
     return json(404, {});
   });
 });
@@ -85,4 +94,20 @@ test("MON-06: WebSocket xabari plitkani darhol yangilaydi", async ({ page }) => 
   await expect.poll(() => sockets.length).toBeGreaterThan(0);
   sockets[0]?.send(JSON.stringify({ type: "monitor.tile", topic: "M07", tile: { ...tile(1, "red"), help_requested_at: new Date().toISOString() } }));
   await expect(first).toContainText(messages["monitor.help"]);
+});
+
+test("MON-03, MON-07: talaba kodi faqat o'qish rejimida va qadamlar taqsimoti", async ({ page }) => {
+  await page.goto("/sections/5/monitor");
+  await page.getByRole("combobox", { name: messages["monitor.topic"] }).selectOption("M07");
+  const chart = page.getByRole("table", { name: messages["monitor.chart"] });
+  await expect(chart.getByRole("row", { name: /O'qitish/ })).toContainText("24");
+  await expect(chart.getByRole("row", { name: new RegExp(messages["monitor.color.green"]) })).toContainText("6");
+
+  await page.getByRole("button", { name: "Talabayev Talaba 1", exact: true }).click();
+  const panel = page.getByRole("region", { name: messages["monitor.code.title"].replace("{name}", "Talabayev Talaba 1") });
+  const editor = panel.getByLabel(messages["monitor.code.cell"].replace("{n}", "1"));
+  await expect(editor).toContainText("model.fit(X, y)");
+  await expect(editor).toHaveAttribute("contenteditable", "false");
+  await panel.getByRole("button", { name: messages["monitor.code.close"] }).click();
+  await expect(panel).toHaveCount(0);
 });

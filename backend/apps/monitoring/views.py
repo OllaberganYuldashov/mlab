@@ -1,4 +1,4 @@
-"""Monitoring API (MON-01, MON-02, MON-06).
+"""Monitoring API (MON-01, MON-02, MON-06, MON-07).
 
 O'qituvchi (I4-03): `GET /api/sections/{id}/monitoring?topic=M01` — guruh plitkalari (snapshot);
 faqat o'z guruhi yoki admin (begona — 404). Keyingi o'zgarishlar — `ws/sections/{id}/monitoring`.
@@ -127,6 +127,12 @@ SnapshotOut = inline_serializer(
     {
         "topic": serializers.CharField(),
         "server_time": serializers.DateTimeField(),
+        "steps": serializers.ListField(
+            child=inline_serializer(
+                "MonitorStep",
+                {"key": serializers.CharField(), "title": serializers.CharField()},
+            )
+        ),
         "tiles": serializers.ListField(child=TileOut),
     },
 )
@@ -150,6 +156,19 @@ class SectionMonitorView(APIView):
         if topic is None:
             raise NotFound
         now = timezone.now()
+        # MON-07: guruh grafigi qadamlar tartibini shu yerdan oladi (bitta so'rov).
+        steps = list(
+            AssignmentStep.objects.filter(
+                assignment__course_id=section.course_id, assignment__topic_code=topic.code
+            )
+            .order_by("assignment_id", "order")
+            .values("key", "title")
+        )
         return Response(
-            {"topic": topic.code, "server_time": now, "tiles": snapshot.tiles(section, topic, now)}
+            {
+                "topic": topic.code,
+                "server_time": now,
+                "steps": steps,
+                "tiles": snapshot.tiles(section, topic, now),
+            }
         )
