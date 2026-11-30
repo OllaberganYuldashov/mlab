@@ -250,6 +250,7 @@
   "lab.help.waiting": "Navbatdasiz (so'ralgan: {time}). O'qituvchi tez orada keladi.",
   "lab.help.seen": "O'qituvchi so'rovingizni ko'rdi.",
   "lab.help.failed": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring.",
+  "lab.messages.title": "O'qituvchidan xabar",
   "save.saving": "Saqlanmoqda…",
   "save.saved": "Saqlandi: {time}",
   "save.offline": "Tarmoq yo'q — ish shu kompyuterda saqlandi, tarmoq qaytganda yuboriladi.",
@@ -368,5 +369,9 @@
   "monitor.queue.empty": "Hozir hech kim yordam so'ramagan.",
   "monitor.queue.seen": "Ko'rildi",
   "monitor.queue.seenFor": "{name}: ko'rildi",
-  "monitor.queue.failed": "Belgilab bo'lmadi. Qayta urinib ko'ring."
+  "monitor.queue.failed": "Belgilab bo'lmadi. Qayta urinib ko'ring.",
+  "monitor.message.label": "{name}ga shaxsiy xabar yoki maslahat:",
+  "monitor.message.send": "Yuborish",
+  "monitor.message.sent": "Yuborildi.",
+  "monitor.message.failed": "Yuborib bo'lmadi. Qayta urinib ko'ring."
 }

@@ -6,6 +6,7 @@ import { Activity, HEARTBEAT_MS } from "../lab/activity";
 import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
+import TeacherMessages from "../lab/TeacherMessages";
 import Notebook from "../lab/Notebook";
 import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
 import { getRuntime } from "../lab/runtime";
@@ -268,6 +269,7 @@ export default function LabPage({ code }: { code: string }) {
               onError={onRunError}
             />
             <HelpButton code={code} />
+            <TeacherMessages code={code} />
             <p>
               <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
             </p>

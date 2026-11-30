@@ -4,6 +4,7 @@ import messages from "../src/i18n/uz.json" with { type: "json" };
 /**
  * MON-04 (I4-06): talaba laboratoriyada "✋ Yordam so'rash" ni bosadi → o'qituvchi panelida plitka qizil va
  * navbatda; o'qituvchi "Ko'rildi" → navbat bo'shaydi, talaba "ko'rdi" xabarini ko'radi.
+ * MON-05: o'qituvchi talaba kodi panelidan shaxsiy xabar yuboradi → talaba laboratoriyada ko'radi.
  * Backend soxta, lekin ikki sahifa bitta holatni bo'lishadi (talaba va o'qituvchi alohida kontekstda).
  */
 interface Help {
@@ -11,6 +12,12 @@ interface Help {
   seen_at: string | null;
 }
 const help: Help = { requested_at: null, seen_at: null };
+const inbox: {
+  id: number;
+  text: string;
+  sender: string;
+  created_at: string;
+}[] = [];
 
 function tile() {
   return {
@@ -93,6 +100,31 @@ async function mock(page: Page, role: "student" | "instructor") {
     if (key === "POST /api/labs/M01/activity")
       return route.fulfill({ status: 204 });
     if (key === "GET /api/labs/M01/help") return json(200, help);
+    if (key === "GET /api/labs/M01/messages")
+      return json(200, { messages: inbox });
+    if (key === "POST /api/sections/5/monitoring/messages") {
+      const body = req.postDataJSON() as { text: string };
+      const message = {
+        id: inbox.length + 1,
+        text: body.text,
+        sender: "Ustoz",
+        created_at: new Date().toISOString(),
+      };
+      inbox.unshift(message);
+      return json(201, message);
+    }
+    if (key === "GET /api/sections/5/labs/M01/works/1")
+      return json(200, {
+        version: 1,
+        notebook: {
+          format: 1,
+          cells: [{ id: "a", type: "code", source: "x = 1" }],
+        },
+        saved_at: new Date().toISOString(),
+        policy: "on_time",
+        paste_limit: 200,
+        proctored: false,
+      });
     if (key === "POST /api/labs/M01/help") {
       if (!help.requested_at)
         Object.assign(help, {
@@ -189,4 +221,42 @@ test("MON-04: talaba yordam so'raydi, o'qituvchi navbatdan 'Ko'rildi' qiladi", a
   await expect(
     student.getByRole("button", { name: messages["lab.help.ask"] }),
   ).toBeVisible();
+});
+
+test("MON-05: o'qituvchi shaxsiy xabar yuboradi, talaba laboratoriyada ko'radi", async ({
+  browser,
+}) => {
+  test.setTimeout(60_000);
+  const student = await (await browser.newContext()).newPage();
+  const teacher = await (await browser.newContext()).newPage();
+  await mock(student, "student");
+  await mock(teacher, "instructor");
+  await student.goto("/labs/M01");
+  await expect(
+    student.getByRole("button", { name: messages["lab.help.ask"] }),
+  ).toBeVisible();
+
+  await teacher.goto("/sections/5/monitor");
+  await teacher
+    .getByRole("combobox", { name: messages["monitor.topic"] })
+    .selectOption("M01");
+  await teacher
+    .getByRole("button", { name: "Sinov Talaba", exact: true })
+    .click();
+  await teacher
+    .getByRole("textbox", { name: /Sinov Talaba/ })
+    .fill("<b>2-qadam</b>: X ni normallashtiring");
+  await teacher
+    .getByRole("button", { name: messages["monitor.message.send"] })
+    .click();
+  await expect(
+    teacher.getByText(messages["monitor.message.sent"]),
+  ).toBeVisible();
+
+  const box = student.getByRole("region", {
+    name: messages["lab.messages.title"],
+  });
+  await expect(box).toContainText("<b>2-qadam</b>: X ni normallashtiring", {
+    timeout: 25_000,
+  });
 });
