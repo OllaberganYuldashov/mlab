@@ -103,3 +103,11 @@
 .task-params dd {
   margin: 0;
 }
+
+/* MON-04: qo'l ko'tarish */
+.lab-help {
+  margin: 0.75rem 0;
+}
+.lab-help p {
+  margin: 0.25rem 0 0;
+}

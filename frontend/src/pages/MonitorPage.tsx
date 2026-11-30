@@ -1,5 +1,5 @@
 /**
- * MON-01, MON-02, MON-03, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
+ * MON-01, MON-02, MON-03, MON-04, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
  * Rang faqat qo'shimcha: har plitkada holat matni va belgisi bor (accessibility). Kirish huquqi serverda
  * (begona guruh — 404); ma'lumot `monitor/live.ts` dan (WebSocket + REST polling zaxirasi).
  */
@@ -7,10 +7,12 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import { t, type MessageKey } from "../i18n";
 import { Link } from "../Link";
+import HelpQueue from "../monitor/HelpQueue";
 import {
   type MonitorStep,
   type MonitorTile,
   type TileColor,
+  mergeTile,
   watchMonitor,
 } from "../monitor/live";
 import StepChart from "../monitor/StepChart";
@@ -176,6 +178,14 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
           topic={code}
           student={viewed}
           onClose={() => setViewed(null)}
+        />
+      )}
+      {tiles && tiles.length > 0 && (
+        <HelpQueue
+          sectionId={sectionId}
+          topic={code}
+          tiles={tiles}
+          onSeen={(tile) => setTiles((prev) => prev && mergeTile(prev, tile))}
         />
       )}
       {tiles && tiles.length === 0 && <p>{t("monitor.empty")}</p>}
