@@ -39,6 +39,10 @@ def _can_monitor_sync(user: Any, section_id: int) -> bool:
 
 
 class MonitorConsumer(StudentConsumer):
+    def target_group(self, section_id: int) -> str:
+        """Ulanish qo'shiladigan guruh (chat xodim ulanishi uni almashtiradi — COM-01)."""
+        return monitor_group(section_id)
+
     async def connect(self) -> None:
         self.groups_joined = []
         user = self.scope.get("user")
@@ -50,7 +54,7 @@ class MonitorConsumer(StudentConsumer):
             if not await self._claim_slot(user.pk):
                 await self.close(code=CLOSE_TOO_MANY)
                 return
-            for group in (monitor_group(section_id), user_group(user.pk)):
+            for group in (self.target_group(section_id), user_group(user.pk)):
                 await self.channel_layer.group_add(group, self.channel_name)
                 self.groups_joined.append(group)
         except Exception:  # DB yoki Redis ishlamayapti — toza yopish
