@@ -22,7 +22,7 @@ class StaffWs(WsClient):
         super().__init__(user)
         scope = dict(self.comm.scope)
         scope["path"] = f"/ws/sections/{section_id}/chat"
-        self.comm = ApplicationCommunicator(application, scope)
+        self.comm = ApplicationCommunicator(application, scope)  # type: ignore[no-untyped-call]
 
 
 def test_com_01_only_own_staff_connects() -> None:
