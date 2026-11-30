@@ -330,10 +330,11 @@
    "pr": "#237"
   },
   "#220": {
-   "status": "ready"
+   "status": "done",
+   "pr": "#239"
   },
   "#221": {
-   "status": "ready"
+   "status": "in_progress"
   },
   "#222": {
    "status": "ready"
@@ -342,7 +343,7 @@
    "status": "ready"
   },
   "#224": {
-   "status": "ready"
+   "status": "in_progress"
   },
   "#225": {
    "status": "ready"

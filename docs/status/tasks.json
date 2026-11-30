@@ -1087,9 +1087,9 @@
    "title": "Jonli monitoring paneli va plitkalar",
    "req": "MON-01, MON-02",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "O'qituvchi sinfni bir ekranda ko'radi.",
-   "pr": "",
+   "pr": "#239",
    "points": 2
   },
   {
@@ -1100,7 +1100,7 @@
    "title": "Talaba kodini jonli ko'rish (faqat o'qish)",
    "req": "MON-03",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "O'qituvchi kodni kuzatadi.",
    "pr": "",
    "points": 1
@@ -1139,7 +1139,7 @@
    "title": "Guruh grafigi: qadamlar bo'yicha",
    "req": "MON-07",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Guruh progressi bir qarashda.",
    "pr": "",
    "points": 1

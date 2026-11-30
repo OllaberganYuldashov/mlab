@@ -5,7 +5,7 @@
 > `docs/learn/JOURNAL.md` (eski yozuvlar "Arxiv" bo'limida) va "📋 Kunlik hisobotlar" (#4).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-11-30, tungi run 2/2): main CI yashil (`ce41051`), to'liq backend 1067 passed (96,8%), frontend 180, e2e 60, ochiq `alert:*` yo'q.
+- Holat: **Yashil** (2026-11-30, tungi run 1/2): main CI yashil (`3274a49`), to'liq backend 1076 passed (96,7%), frontend 191, e2e 64, ochiq `alert:*` yo'q.
 - Oxirgi yashil nuqta: `good-2026-11-29-1119-6b142e6` (main `6b142e6`)
 - Tuzatish urinishlari: 0
 - Ochiq `alert:main-guard` / `alert:red-light`: yo'q
@@ -13,10 +13,10 @@
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 2/2 (30-noyabr): #218 → PR #236 (faollik: heartbeat, qadam, xato — `POST /api/labs/{code}/activity`), #219 → PR (o'qituvchi snapshot `GET /api/sections/{id}/monitoring` va `ws/sections/{id}/monitoring`). Tungi run 1/2 (29-noyabr, kechki): #215 → PR #234, I4 → 17 subtask (#217–#233), #217 → PR #235 (`LiveStatus`, rang qoidalari). Tungi run 1/2 (29-noyabr, ertalab): #204 → PR #212, #203 → PR #210 (`needs:owner`).
+- Oxirgi tugagan tasklar: tungi run 1/2 (30-noyabr, kechki): #220 → PR #239 (jonli panel `/sections/{id}/monitor`: plitkalar, WS + 5 s polling), #221 + #224 → PR (talaba kodi faqat o'qish, qadamlar taqsimoti; snapshot'ga `steps`). Tungi run 2/2 (30-noyabr): #218 → PR #236, #219 → PR #237. Tungi run 1/2 (29-noyabr, kechki): #215 → PR #234, I4 → 17 subtask (#217–#233), #217 → PR #235.
 
 ## Keyingi task
-- I4: keyingi **#220** (frontend jonli monitoring paneli: plitkalar, WS + REST polling zaxirasi; #219 ustiga), keyin #221–#224; parallel mustaqillari — #225 (chat), #228 (AI provayder qatlami), #232 (stlite, ADR). Tartib va bog'liqliklar issue'larda.
+- I4: keyingi **#222** ("Qo'l ko'tarish" va yordam navbati, M), #223 (shaxsiy xabar, S); parallel mustaqillari — #225 (chat), #228 (AI provayder qatlami), #232 (stlite, ADR). Monitoring paneli tayyor (#217–#221, #224).
 - I3: qoldi **#167** (I3 yakuni) va #214 (CI sandbox job, `needs:owner`) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q).
 - #166 (eski, #202/#203 ga bo'lingan) — yopish kerak (bu sessiyada issue yopishga ruxsat berilmadi).
 - Egasini kutmoqda: PR #210 (`deploy/`), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
