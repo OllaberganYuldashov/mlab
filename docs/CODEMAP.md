@@ -27,6 +27,16 @@
 - `backend/apps/audit/apps.py`
 - `backend/apps/audit/models.py` — Audit jurnali (ADM-02): kim, nima, qachon, qaysi obyekt, oldingi va yangi qiymat.
 
+## backend/apps/chat
+
+- `backend/apps/chat/apps.py`
+- `backend/apps/chat/consumers.py` — O'qituvchi va adminning chat ulanishi (COM-01): `ws/sections/<id>/chat`.
+- `backend/apps/chat/models.py` — Guruh chati (COM-01): guruh a'zolari va o'qituvchining umumiy xabarlari.
+- `backend/apps/chat/realtime.py` — Chat xabarlarini real vaqtda yetkazish (COM-01).
+- `backend/apps/chat/routing.py`
+- `backend/apps/chat/urls.py`
+- `backend/apps/chat/views.py` — Guruh chati API (COM-01, SET-05).
+
 ## backend/apps/courses
 
 - `backend/apps/courses/admin.py` — Django Admin: kurs kontenti (I2-09; CNT-07, ADM-02).
@@ -125,6 +135,7 @@
 - `backend/tests/` — 8 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 2 fayl
+- `backend/tests/chat/` — 2 fayl
 - `backend/tests/courses/` — 11 fayl
 - `backend/tests/grading/` — 11 fayl
 - `backend/tests/labs/` — 3 fayl
@@ -138,6 +149,8 @@
 - `frontend/src/Link.tsx`
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
+- `frontend/src/chat/ChatPanel.tsx` — COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
+- `frontend/src/chat/chat.ts` — Guruh chati (COM-01): xabar turlari va ro'yxatni birlashtirish. Server tarixi eng yangisidan
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da ko'rsatiladi (SRS); server ISO (offset bilan) qaytaradi.
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04; AGR-01, LAB-07): shart (talaba varianti bilan), qadamlar va "Tekshirish".
@@ -203,6 +216,7 @@
 - `frontend/e2e/activity.spec.ts` — MON-02, MON-06 (I4-02): laboratoriya ochilganda heartbeat va joriy qadam serverga ketadi; katak xatosi —
 - `frontend/e2e/auth.spec.ts` — AUTH-01/02: ro'yxatdan o'tish → chiqish → kirish. Backend'ning o'zi `backend/tests` da real PostgreSQL bilan
 - `frontend/e2e/autosave.spec.ts` — LAB-05: ishga tushirishda saqlanadi; tarmoq uzilsa — "oflayn", qaytganda yuboriladi; sahifa yangilansa ish joyida.
+- `frontend/e2e/chat.spec.ts` — COM-01, SET-05 (I4-09): talaba bosh sahifasidagi va o'qituvchi guruh sahifasidagi chat bitta tarixni
 - `frontend/e2e/check.spec.ts` — AGR-01, LAB-07 (I3-04): "Tekshirish" — ko'rinadigan testlar haqiqiy Pyodide'da. Talaba kodi numpy import
 - `frontend/e2e/content-code.spec.ts` — CNT-04: `content/topics/*` dagi har bir "O'zing sinab ko'r" (```python try) bloki haqiqiy Pyodide'da xatosiz
 - `frontend/e2e/flow.spec.ts` — I1 uchidan-uchiga oqimi (SEC-01..04, ACC-01/05/07): o'qituvchi guruh yaratadi → talaba havola orqali

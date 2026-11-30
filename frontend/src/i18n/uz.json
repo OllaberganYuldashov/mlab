@@ -373,5 +373,17 @@
   "monitor.message.label": "{name}ga shaxsiy xabar yoki maslahat:",
   "monitor.message.send": "Yuborish",
   "monitor.message.sent": "Yuborildi.",
-  "monitor.message.failed": "Yuborib bo'lmadi. Qayta urinib ko'ring."
+  "monitor.message.failed": "Yuborib bo'lmadi. Qayta urinib ko'ring.",
+  "chat.title": "Guruh suhbati (chat)",
+  "chat.log": "Chat xabarlari",
+  "chat.empty": "Hali xabar yo'q. Birinchi bo'lib yozing.",
+  "chat.older": "Oldingi xabarlar",
+  "chat.instructor": "o'qituvchi",
+  "chat.deleted": "Xabar o'chirilgan.",
+  "chat.label": "Xabar:",
+  "chat.send": "Yuborish",
+  "chat.disabled": "Guruh chati hozir yopiq.",
+  "chat.disabledStaff": "Chat talabalar uchun yopiq: faqat siz yoza olasiz.",
+  "chat.tooFast": "Juda tez yozyapsiz. Bir daqiqadan keyin qayta urinib ko'ring.",
+  "chat.failed": "Xabarni yuborib bo'lmadi. Qayta urinib ko'ring."
 }
