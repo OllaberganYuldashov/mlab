@@ -37,6 +37,8 @@ class LiveStatus(models.Model):
     ai_requests = models.PositiveIntegerField(_("AI murojaatlari"), default=0)
     last_seen = models.DateTimeField(_("oxirgi faollik"), null=True, blank=True)
     help_requested_at = models.DateTimeField(_("yordam so'ragan"), null=True, blank=True)
+    # MON-04: o'qituvchi navbatdan "ko'rildi" qilgan vaqt; yangi so'rov uni tozalaydi.
+    help_seen_at = models.DateTimeField(_("yordam ko'rildi"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("jonli holat")

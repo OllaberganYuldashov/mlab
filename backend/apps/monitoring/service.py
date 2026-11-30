@@ -18,6 +18,16 @@ from apps.monitoring.models import ERROR_MAX_LENGTH, LiveStatus
 ERRORS_CAP = 32767
 
 
+def _locked(student_id: int, section_id: int, topic_id: int) -> LiveStatus:
+    """Shu talaba x guruh x mavzu yozuvi qator qulfi ostida (tranzaksiya ichida chaqiriladi)."""
+    LiveStatus.objects.get_or_create(
+        student_id=student_id, section_id=section_id, topic_id=topic_id
+    )
+    return LiveStatus.objects.select_for_update().get(
+        student_id=student_id, section_id=section_id, topic_id=topic_id
+    )
+
+
 def record(
     student_id: int,
     section_id: int,
@@ -29,12 +39,7 @@ def record(
 ) -> LiveStatus:
     at = now or timezone.now()
     with transaction.atomic():
-        LiveStatus.objects.get_or_create(
-            student_id=student_id, section_id=section_id, topic_id=topic_id
-        )
-        status = LiveStatus.objects.select_for_update().get(
-            student_id=student_id, section_id=section_id, topic_id=topic_id
-        )
+        status = _locked(student_id, section_id, topic_id)
         status.last_seen = at
         if step and step != status.step:
             status.step, status.step_since, status.errors_on_step = step, at, 0
@@ -42,4 +47,50 @@ def record(
             status.last_error = error[:ERROR_MAX_LENGTH]
             status.errors_on_step = min(status.errors_on_step + 1, ERRORS_CAP)
         status.save()
+    return status
+
+
+# MON-04: "Qo'l ko'tarish". Uchala amal ham idempotent: takroriy bosish yoki qayta yuborilgan
+# so'rov holatni o'zgartirmaydi. Takroriy so'rov navbatdagi o'rinni (birinchi vaqtni) saqlaydi.
+
+
+def request_help(
+    student_id: int, section_id: int, topic_id: int, *, now: datetime | None = None
+) -> LiveStatus:
+    at = now or timezone.now()
+    with transaction.atomic():
+        status = _locked(student_id, section_id, topic_id)
+        if status.help_requested_at is None:
+            status.help_requested_at, status.help_seen_at = at, None
+            status.last_seen = at
+            status.save(update_fields=["help_requested_at", "help_seen_at", "last_seen"])
+    return status
+
+
+def cancel_help(student_id: int, section_id: int, topic_id: int) -> LiveStatus | None:
+    with transaction.atomic():
+        status = (
+            LiveStatus.objects.select_for_update()
+            .filter(student_id=student_id, section_id=section_id, topic_id=topic_id)
+            .first()
+        )
+        if status is not None and status.help_requested_at is not None:
+            status.help_requested_at = None
+            status.save(update_fields=["help_requested_at"])
+    return status
+
+
+def mark_help_seen(
+    student_id: int, section_id: int, topic_id: int, *, now: datetime | None = None
+) -> LiveStatus | None:
+    """O'qituvchi yordam berdi: so'rov navbatdan chiqadi, talaba "ko'rildi" belgisini ko'radi."""
+    with transaction.atomic():
+        status = (
+            LiveStatus.objects.select_for_update()
+            .filter(student_id=student_id, section_id=section_id, topic_id=topic_id)
+            .first()
+        )
+        if status is not None and status.help_requested_at is not None:
+            status.help_requested_at, status.help_seen_at = None, now or timezone.now()
+            status.save(update_fields=["help_requested_at", "help_seen_at"])
     return status

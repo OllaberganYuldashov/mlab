@@ -5,6 +5,10 @@ faqat o'z guruhi yoki admin (begona — 404). Keyingi o'zgarishlar — `ws/secti
 
 Talaba faolligi (I4-02): `POST /api/labs/{code}/activity`.
 
+Yordam navbati (I4-06, MON-04): talaba `GET/POST/DELETE /api/labs/{code}/help` (holat, so'rash,
+bekor qilish — idempotent); o'qituvchi `POST /api/sections/{id}/monitoring/help/{student_id}/seen`
+(`{"topic": "M01"}`) — so'rov navbatdan chiqadi. Navbat — plitkalardagi `help_requested_at` tartibi.
+
 Brauzer heartbeat (har 15 s), qadam o'zgarishi va ishga tushirish xatosini yuboradi. Yozuv faqat
 so'rov egasiniki (tanadagi ID'lar o'qilmaydi — IDOR yo'q), vaqt — server soati.
 Faqat matn va holat keladi: talaba kodi serverda bajarilmaydi (AGR-03). Qadam topshiriqdagi
@@ -31,9 +35,9 @@ from apps.courses.models import Topic
 from apps.grading.models import AssignmentStep
 from apps.labs.views import LabSaveThrottle, _student_context
 from apps.monitoring import realtime, service, snapshot
-from apps.monitoring.models import STEP_MAX_LENGTH
+from apps.monitoring.models import STEP_MAX_LENGTH, LiveStatus
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
-from apps.sections.models import Section
+from apps.sections.models import Membership, Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 
 # Kiruvchi xato matni chegarasi (saqlashda ERROR_MAX_LENGTH gacha qisqartiriladi).
@@ -95,10 +99,63 @@ class LabActivityView(APIView):
             step=step,
             error=data.validated_data.get("error") or None,
         )
-        # MON-06: o'qituvchi paneliga shu talabaning yangi plitkasi (Redis yo'q bo'lsa — jim).
-        for tile in snapshot.tiles(section, topic, timezone.now(), student_ids=[student.pk]):
-            realtime.publish_tile(section.pk, topic.code, tile)
+        _publish(section, topic, student.pk)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+def _publish(section: Section, topic: Topic, student_id: int) -> dict[str, Any] | None:
+    """MON-06: o'qituvchi paneliga shu talabaning yangi plitkasi (Redis yo'q bo'lsa — jim)."""
+    result = None
+    for tile in snapshot.tiles(section, topic, timezone.now(), student_ids=[student_id]):
+        realtime.publish_tile(section.pk, topic.code, tile)
+        result = tile
+    return result
+
+
+HelpOut = inline_serializer(
+    "LabHelp",
+    {
+        "requested_at": serializers.DateTimeField(allow_null=True),
+        "seen_at": serializers.DateTimeField(allow_null=True),
+    },
+)
+
+
+def _help_state(item: LiveStatus | None) -> dict[str, Any]:
+    return {
+        "requested_at": item.help_requested_at if item else None,
+        "seen_at": item.help_seen_at if item else None,
+    }
+
+
+class LabHelpView(APIView):
+    permission_classes = (IsStudent,)
+    throttle_classes = (LabActivityThrottle,)
+
+    @extend_schema(responses={200: HelpOut}, summary="Yordam so'rovi holati (MON-04)")
+    def get(self, request: Request, code: str) -> Response:
+        student, section, topic = _student_context(request.user, code)
+        item = LiveStatus.objects.filter(student=student, section=section, topic=topic).first()
+        return Response(_help_state(item))
+
+    @extend_schema(request=None, responses={200: HelpOut}, summary="Yordam so'rash (idempotent)")
+    def post(self, request: Request, code: str) -> Response:
+        student, section, topic = _student_context(request.user, code)
+        if submission_policy(section, topic, timezone.now()) == SubmissionStatus.CLOSED:
+            return Response(
+                {"code": "lab_closed", "detail": "Laboratoriya yopiq."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+        item = service.request_help(student.pk, section.pk, topic.pk)
+        _publish(section, topic, student.pk)
+        return Response(_help_state(item))
+
+    @extend_schema(responses={200: HelpOut}, summary="Yordam so'rovini bekor qilish (idempotent)")
+    def delete(self, request: Request, code: str) -> Response:
+        student, section, topic = _student_context(request.user, code)
+        item = service.cancel_help(student.pk, section.pk, topic.pk)
+        _publish(section, topic, student.pk)
+        return Response(_help_state(item))
 
 
 TileOut = inline_serializer(
@@ -136,6 +193,34 @@ SnapshotOut = inline_serializer(
         "tiles": serializers.ListField(child=TileOut),
     },
 )
+
+
+class HelpSeenIn(serializers.Serializer[dict[str, Any]]):
+    topic = serializers.CharField(max_length=32)
+
+
+class HelpSeenView(APIView):
+    permission_classes = STAFF_OR_INSTRUCTOR
+    parser_classes = (JSONParser,)
+
+    @extend_schema(
+        request=HelpSeenIn,
+        responses={200: TileOut},
+        summary="Yordam so'rovi ko'rildi (MON-04): navbatdan chiqadi",
+    )
+    def post(self, request: Request, section_id: int, student_id: int) -> Response:
+        _visible_section_id(request.user, section_id)
+        data = HelpSeenIn(data=request.data)
+        data.is_valid(raise_exception=True)
+        section = Section.objects.only("id", "course_id").get(pk=section_id)
+        topic = Topic.objects.filter(
+            course_id=section.course_id, code=data.validated_data["topic"]
+        ).first()
+        member = Membership.objects.approved().filter(section=section, student_id=student_id)
+        if topic is None or not member.exists():
+            raise NotFound
+        service.mark_help_seen(student_id, section.pk, topic.pk)
+        return Response(_publish(section, topic, student_id))
 
 
 class SectionMonitorView(APIView):
