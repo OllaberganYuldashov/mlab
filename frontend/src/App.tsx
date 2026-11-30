@@ -12,6 +12,7 @@ import LecturePage from "./pages/LecturePage";
 import QuizPage from "./pages/QuizPage";
 import TopicsPage from "./pages/TopicsPage";
 import SectionPage from "./pages/SectionPage";
+import MonitorPage from "./pages/MonitorPage";
 import StudentHome from "./pages/StudentHome";
 import { nextParam } from "./nav";
 import SectionsPage from "./pages/SectionsPage";
@@ -21,6 +22,7 @@ import { navigate, usePath } from "./router";
 import "./styles/base.css";
 import "./styles/content.css";
 import "./styles/lab.css";
+import "./styles/monitor.css";
 
 function Home({
   me,
@@ -148,6 +150,10 @@ export default function App() {
   if (quizMatch?.[1] && me?.role === "student") return <QuizPage code={quizMatch[1]} />;
   const topicMatch = /^\/topics\/([A-Z][0-9]{2})$/.exec(forcedPath);
   if (topicMatch?.[1] && me) return <LecturePage code={topicMatch[1]} />;
+  const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
+  if (monitorMatch && me?.role === "instructor") {
+    return <MonitorPage sectionId={Number(monitorMatch[1])} />;
+  }
   const sectionMatch = /^\/sections\/(\d+)$/.exec(forcedPath);
   if (sectionMatch && me?.role === "instructor") {
     return <SectionPage sectionId={Number(sectionMatch[1])} />;

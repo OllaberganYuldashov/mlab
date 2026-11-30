@@ -187,6 +187,9 @@ export default function SectionPage({ sectionId }: { sectionId: number }) {
         <Link to="/sections">{t("section.back")}</Link>
       </p>
       <h1>{section.name}</h1>
+      <p>
+        <Link to={`/sections/${section.id}/monitor`}>{t("monitor.open")}</Link>
+      </p>
       <p className="status">
         {t("sections.members", { approved: section.approved_count, capacity: section.capacity })}
       </p>
