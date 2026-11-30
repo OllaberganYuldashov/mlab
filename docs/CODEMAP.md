@@ -78,6 +78,7 @@
 - `backend/apps/monitoring/snapshot.py` — O'qituvchi paneli plitkalari (MON-01, MON-02): guruh x mavzu bo'yicha talabalar holati.
 - `backend/apps/monitoring/urls.py`
 - `backend/apps/monitoring/views.py` — Monitoring API (MON-01, MON-02, MON-06, MON-07).
+- `backend/apps/monitoring/views_messages.py` — Shaxsiy xabar (MON-05, I4-07): o'qituvchi plitkadan talabaga qisqa xabar yoki maslahat yuboradi.
 
 ## backend/apps/sections
 
@@ -127,7 +128,7 @@
 - `backend/tests/courses/` — 11 fayl
 - `backend/tests/grading/` — 11 fayl
 - `backend/tests/labs/` — 3 fayl
-- `backend/tests/monitoring/` — 4 fayl
+- `backend/tests/monitoring/` — 5 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 14 fayl
 
@@ -145,6 +146,7 @@
 - `frontend/src/lab/Notebook.tsx` — Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti).
 - `frontend/src/lab/RunnableCode.tsx` — CNT-02 "O'zing sinab ko'r": kod brauzerdagi Pyodide'da bajariladi (LAB-02, AGR-03).
 - `frontend/src/lab/SubmitPanel.tsx` — "Topshirish" paneli (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): kod serverga, navbatdagi o'rin va holat real vaqtda,
+- `frontend/src/lab/TeacherMessages.tsx` — MON-05: o'qituvchidan kelgan shaxsiy xabarlar (laboratoriya sahifasida). Manba — `GET /api/labs/{code}/messages`
 - `frontend/src/lab/activity.ts` — Laboratoriyadagi faollik (I4-02; MON-02, MON-06). Server: `POST /api/labs/{code}/activity` (204).
 - `frontend/src/lab/autosave.ts` — Laboratoriya avtosaqlashi (I2-17; LAB-05). Server: `PUT /api/labs/{code}/work` (optimistik `version`).
 - `frontend/src/lab/checker.ts` — "Tekshirish" (I3-04; AGR-01, LAB-07): ko'rinadigan testlar brauzerdagi Python'da (Pyodide worker).
@@ -158,6 +160,7 @@
 - `frontend/src/main.tsx`
 - `frontend/src/markdown.tsx` — Ma'ruza matni uchun kichik Markdown renderer (CNT-02). Natija — React elementlari, `innerHTML` yo'q:
 - `frontend/src/monitor/HelpQueue.tsx` — MON-04: yordam navbati — so'ralgan vaqt bo'yicha (birinchi so'ragan — birinchi). Manba — plitkalardagi
+- `frontend/src/monitor/MessageForm.tsx` — MON-05: o'qituvchi talabaga shaxsiy xabar yoki maslahat yuboradi (talaba kodi paneli ostida).
 - `frontend/src/monitor/StepChart.tsx` — MON-07: qadamlar bo'yicha taqsimot — jadval (ekran o'quvchi uchun) va unda CSS ustun (yangi kutubxonasiz).
 - `frontend/src/monitor/StudentCode.tsx` — MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish. Manba — avtosaqlangan `LabWork`
 - `frontend/src/monitor/live.ts` — Jonli monitoring (I4-04; MON-01, MON-06): snapshot `GET /api/sections/{id}/monitoring?topic=` va

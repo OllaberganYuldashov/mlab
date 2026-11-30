@@ -111,3 +111,18 @@
 .lab-help p {
   margin: 0.25rem 0 0;
 }
+
+/* MON-05: o'qituvchidan xabarlar */
+.teacher-messages ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.teacher-messages li {
+  border-left: 0.25rem solid #1d4ed8;
+  padding: 0.25rem 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.teacher-messages p {
+  margin: 0;
+}

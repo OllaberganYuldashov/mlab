@@ -1,6 +1,7 @@
 /**
  * MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish. Manba — avtosaqlangan `LabWork`
  * (`GET /api/sections/{id}/labs/{code}/works/{student}`; begona guruh — 404), har `CODE_POLL_MS` da.
+ * MON-05: panel ostida talabaga shaxsiy xabar formasi.
  * Javobda faqat talaba kataklari: yashirin testlar va yechim bu yerga hech qachon kelmaydi.
  */
 import { useEffect, useState } from "react";
@@ -9,6 +10,7 @@ import { showTime } from "../datetime";
 import { t } from "../i18n";
 import CodeEditor from "../lab/CodeEditor";
 import type { Notebook } from "../lab/notebook";
+import MessageForm from "./MessageForm";
 
 export const CODE_POLL_MS = 5000;
 
@@ -84,6 +86,7 @@ export default function StudentCode({
             readOnly
           />
         ))}
+      <MessageForm sectionId={sectionId} topic={topic} student={student} />
     </section>
   );
 }

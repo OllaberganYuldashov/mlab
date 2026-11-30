@@ -63,3 +63,49 @@ class LiveStatus(models.Model):
 
     def __str__(self) -> str:
         return f"{self.section_id}/{self.topic_id}/{self.student_id} {self.step}"
+
+
+MESSAGE_MAX_LENGTH = 500
+
+
+class InstructorMessage(models.Model):
+    """MON-05: o'qituvchidan talabaga shaxsiy xabar yoki maslahat (guruh x mavzu ichida).
+
+    Matn oddiy matn sifatida saqlanadi va ko'rsatiladi (HTML talqin qilinmaydi). Shaxsiy ma'lumot
+    tashqi xizmatlarga yuborilmaydi.
+    """
+
+    section = models.ForeignKey(
+        "sections.Section", on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    topic = models.ForeignKey(
+        "courses.Topic", on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    sender = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    text = models.CharField(_("matn"), max_length=MESSAGE_MAX_LENGTH)
+    created_at = models.DateTimeField(_("yuborilgan"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("o'qituvchi xabari")
+        verbose_name_plural = _("o'qituvchi xabarlari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(condition=~Q(text=""), name="monitoring_message_text"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            # Talabaning o'z xabarlari (eng yangisi birinchi); prefiks student FK'ni ham qoplaydi.
+            models.Index(
+                fields=["student", "section", "topic", "-created_at"],
+                name="monitoring_msg_student",
+            ),
+            models.Index(fields=["section"], name="monitoring_msg_section"),
+            models.Index(fields=["topic"], name="monitoring_msg_topic"),
+            models.Index(fields=["sender"], name="monitoring_msg_sender"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.sender_id}->{self.student_id} {self.created_at:%Y-%m-%d %H:%M}"

@@ -563,6 +563,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/LabHelp'
           description: ''
+  /api/labs/{code}/messages:
+    get:
+      operationId: labs_messages_retrieve
+      summary: O'qituvchidan kelgan xabarlar (MON-05)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabMessages'
+          description: ''
   /api/labs/{code}/submissions:
     get:
       operationId: labs_submissions_retrieve
@@ -1337,6 +1358,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/MonitorTile'
           description: ''
+  /api/sections/{section_id}/monitoring/messages:
+    post:
+      operationId: sections_monitoring_messages_create
+      summary: Talabaga shaxsiy xabar (MON-05)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InstructorMessage'
+          description: ''
   /api/sections/{section_id}/settings:
     get:
       operationId: sections_settings_retrieve
@@ -1946,6 +1994,23 @@ components:
       - id
       - student_limit
       - temporary_password
+    InstructorMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        sender:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - sender
+      - text
     IntegrityFlagsOut:
       type: object
       properties:
@@ -2064,6 +2129,15 @@ components:
       required:
       - requested_at
       - seen_at
+    LabMessages:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/InstructorMessage'
+      required:
+      - messages
     LabSaveInRequest:
       type: object
       properties:
@@ -2277,6 +2351,24 @@ components:
       - requested_at
       - status
       - student
+    MessageInRequest:
+      type: object
+      properties:
+        student:
+          type: integer
+          minimum: 1
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 32
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+      required:
+      - student
+      - text
+      - topic
     ModeEnum:
       enum:
       - closed
