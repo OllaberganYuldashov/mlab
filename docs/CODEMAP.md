@@ -127,7 +127,7 @@
 - `backend/tests/courses/` — 11 fayl
 - `backend/tests/grading/` — 11 fayl
 - `backend/tests/labs/` — 3 fayl
-- `backend/tests/monitoring/` — 3 fayl
+- `backend/tests/monitoring/` — 4 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 14 fayl
 
@@ -141,6 +141,7 @@
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04; AGR-01, LAB-07): shart (talaba varianti bilan), qadamlar va "Tekshirish".
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
+- `frontend/src/lab/HelpButton.tsx` — MON-04: "✋ Yordam so'rash" — talaba qo'l ko'taradi yoki bekor qiladi. Server: `/api/labs/{code}/help`.
 - `frontend/src/lab/Notebook.tsx` — Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti).
 - `frontend/src/lab/RunnableCode.tsx` — CNT-02 "O'zing sinab ko'r": kod brauzerdagi Pyodide'da bajariladi (LAB-02, AGR-03).
 - `frontend/src/lab/SubmitPanel.tsx` — "Topshirish" paneli (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): kod serverga, navbatdagi o'rin va holat real vaqtda,
@@ -156,9 +157,11 @@
 - `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
 - `frontend/src/main.tsx`
 - `frontend/src/markdown.tsx` — Ma'ruza matni uchun kichik Markdown renderer (CNT-02). Natija — React elementlari, `innerHTML` yo'q:
+- `frontend/src/monitor/HelpQueue.tsx` — MON-04: yordam navbati — so'ralgan vaqt bo'yicha (birinchi so'ragan — birinchi). Manba — plitkalardagi
 - `frontend/src/monitor/StepChart.tsx` — MON-07: qadamlar bo'yicha taqsimot — jadval (ekran o'quvchi uchun) va unda CSS ustun (yangi kutubxonasiz).
 - `frontend/src/monitor/StudentCode.tsx` — MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish. Manba — avtosaqlangan `LabWork`
 - `frontend/src/monitor/live.ts` — Jonli monitoring (I4-04; MON-01, MON-06): snapshot `GET /api/sections/{id}/monitoring?topic=` va
+- `frontend/src/monitor/queue.ts` — MON-04: yordam navbati tartibi — so'raganlar, birinchi so'ragan birinchi (plitkalardan, so'rovsiz).
 - `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili: faqat ichki yo'l (open redirect'ga qarshi).
 - `frontend/src/pages/ChangePasswordPage.tsx`
@@ -167,7 +170,7 @@
 - `frontend/src/pages/LabPage.tsx` — LAB-07: laboratoriya sahifasi — chapda topshiriq sharti va qadamlar, o'rtada notebook, o'ngda AI tutor joyi (I4).
 - `frontend/src/pages/LecturePage.tsx` — CNT-02 tezkor savol: baholanmaydi, javob darhol tekshiriladi.
 - `frontend/src/pages/LoginPage.tsx`
-- `frontend/src/pages/MonitorPage.tsx` — MON-01, MON-02, MON-03, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
+- `frontend/src/pages/MonitorPage.tsx` — MON-01, MON-02, MON-03, MON-04, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
 - `frontend/src/pages/PolicyPage.tsx` — SRS 7-bo'lim siyosat tarkibi. Matn faqat `uz.json` da; versiya backend'dan (`Consent` bilan bir manba).
 - `frontend/src/pages/QuizPage.tsx` — CNT-06: mavzu testi — boshlash, taymer (server vaqti bilan), topshirish, natija.
 - `frontend/src/pages/RegisterPage.tsx`
@@ -200,6 +203,7 @@
 - `frontend/e2e/check.spec.ts` — AGR-01, LAB-07 (I3-04): "Tekshirish" — ko'rinadigan testlar haqiqiy Pyodide'da. Talaba kodi numpy import
 - `frontend/e2e/content-code.spec.ts` — CNT-04: `content/topics/*` dagi har bir "O'zing sinab ko'r" (```python try) bloki haqiqiy Pyodide'da xatosiz
 - `frontend/e2e/flow.spec.ts` — I1 uchidan-uchiga oqimi (SEC-01..04, ACC-01/05/07): o'qituvchi guruh yaratadi → talaba havola orqali
+- `frontend/e2e/help.spec.ts` — MON-04 (I4-06): talaba laboratoriyada "✋ Yordam so'rash" ni bosadi → o'qituvchi panelida plitka qizil va
 - `frontend/e2e/i2-flow.spec.ts` — I2 uchidan-uchiga (CNT-02, CNT-06, LAB-01, LAB-04, LAB-05): talaba mavzular ro'yxatidan ma'ruzani ochadi, "O'zing
 - `frontend/e2e/integrity.spec.ts` — INT-04, INT-05 (I3-14): o'qituvchi mavzu bo'yicha shubhali holatlarni ko'radi va izoh qoldiradi.
 - `frontend/e2e/join.spec.ts` — SEC-03/04: havola → kirish → shu havolaga qaytish → so'rov → bosh sahifada "kutilmoqda". Soxta API.

@@ -502,6 +502,67 @@ paths:
               schema:
                 $ref: '#/components/schemas/LabEventOut'
           description: ''
+  /api/labs/{code}/help:
+    get:
+      operationId: labs_help_retrieve
+      summary: Yordam so'rovi holati (MON-04)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabHelp'
+          description: ''
+    post:
+      operationId: labs_help_create
+      summary: Yordam so'rash (idempotent)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabHelp'
+          description: ''
+    delete:
+      operationId: labs_help_destroy
+      summary: Yordam so'rovini bekor qilish (idempotent)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabHelp'
+          description: ''
   /api/labs/{code}/submissions:
     get:
       operationId: labs_submissions_retrieve
@@ -1244,6 +1305,38 @@ paths:
               schema:
                 $ref: '#/components/schemas/MonitorSnapshot'
           description: ''
+  /api/sections/{section_id}/monitoring/help/{student_id}/seen:
+    post:
+      operationId: sections_monitoring_help_seen_create
+      summary: 'Yordam so''rovi ko''rildi (MON-04): navbatdan chiqadi'
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HelpSeenInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MonitorTile'
+          description: ''
   /api/sections/{section_id}/settings:
     get:
       operationId: sections_settings_retrieve
@@ -1741,6 +1834,15 @@ components:
       required:
       - id
       - name
+    HelpSeenInRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+          minLength: 1
+          maxLength: 32
+      required:
+      - topic
     IndependentDeadline:
       type: object
       properties:
@@ -1948,6 +2050,20 @@ components:
       required:
       - blocked
       - recorded
+    LabHelp:
+      type: object
+      properties:
+        requested_at:
+          type: string
+          format: date-time
+          nullable: true
+        seen_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - requested_at
+      - seen_at
     LabSaveInRequest:
       type: object
       properties:

@@ -165,3 +165,16 @@
   background: #1d4ed8;
   border-radius: 0.125rem;
 }
+
+/* MON-04: yordam navbati */
+.help-queue ol {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.5rem;
+}
+.help-queue li {
+  margin-bottom: 0.25rem;
+}
+.help-queue h2 {
+  font-size: 1rem;
+  margin: 0.5rem 0 0.25rem;
+}

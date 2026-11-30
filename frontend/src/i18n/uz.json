@@ -245,6 +245,11 @@
   "lab.notebook": "Notebook",
   "lab.tutor.title": "AI tutor",
   "lab.tutor.soon": "AI yordamchi keyingi iteratsiyada qo'shiladi.",
+  "lab.help.ask": "✋ Yordam so'rash",
+  "lab.help.cancel": "Yordam so'rovini bekor qilish",
+  "lab.help.waiting": "Navbatdasiz (so'ralgan: {time}). O'qituvchi tez orada keladi.",
+  "lab.help.seen": "O'qituvchi so'rovingizni ko'rdi.",
+  "lab.help.failed": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring.",
   "save.saving": "Saqlanmoqda…",
   "save.saved": "Saqlandi: {time}",
   "save.offline": "Tarmoq yo'q — ish shu kompyuterda saqlandi, tarmoq qaytganda yuboriladi.",
@@ -358,5 +363,10 @@
   "monitor.code.savedAt": "Oxirgi saqlash: {time}",
   "monitor.code.close": "Yopish",
   "monitor.code.none": "Talaba bu mavzuda hali kod yozmagan.",
-  "monitor.code.cell": "{n}-katak"
+  "monitor.code.cell": "{n}-katak",
+  "monitor.queue.title": "Yordam navbati ({count})",
+  "monitor.queue.empty": "Hozir hech kim yordam so'ramagan.",
+  "monitor.queue.seen": "Ko'rildi",
+  "monitor.queue.seenFor": "{name}: ko'rildi",
+  "monitor.queue.failed": "Belgilab bo'lmadi. Qayta urinib ko'ring."
 }
