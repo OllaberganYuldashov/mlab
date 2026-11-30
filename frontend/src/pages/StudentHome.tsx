@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n";
+import ChatPanel from "../chat/ChatPanel";
 import { formatLeft } from "../time";
 
 interface Membership {
@@ -155,6 +156,9 @@ export default function StudentHome() {
           )}
           {windows.open.length === 0 && !next && <p>{t("lab.none")}</p>}
         </div>
+      )}
+      {membership?.status === "approved" && (
+        <ChatPanel url="/api/me/chat" socketPath="/ws/student" />
       )}
     </section>
   );

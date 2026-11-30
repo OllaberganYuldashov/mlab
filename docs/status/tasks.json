@@ -1100,9 +1100,9 @@
    "title": "Talaba kodini jonli ko'rish (faqat o'qish)",
    "req": "MON-03",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "O'qituvchi kodni kuzatadi.",
-   "pr": "",
+   "pr": "#240",
    "points": 1
   },
   {
@@ -1113,9 +1113,9 @@
    "title": "Qo'l ko'tarish va yordam navbati",
    "req": "MON-04",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Talaba yordam so'raydi, navbat bilan javob.",
-   "pr": "",
+   "pr": "#241",
    "points": 2
   },
   {
@@ -1126,9 +1126,9 @@
    "title": "O'qituvchidan shaxsiy xabar",
    "req": "MON-05",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Talabaga maslahat yuboriladi.",
-   "pr": "",
+   "pr": "#242",
    "points": 1
   },
   {
@@ -1139,9 +1139,9 @@
    "title": "Guruh grafigi: qadamlar bo'yicha",
    "req": "MON-07",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Guruh progressi bir qarashda.",
-   "pr": "",
+   "pr": "#240",
    "points": 1
   },
   {
@@ -1152,7 +1152,7 @@
    "title": "Guruh chati: model, WebSocket, tarix",
    "req": "COM-01",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Guruh umumiy chatda yozishadi.",
    "pr": "",
    "points": 2
