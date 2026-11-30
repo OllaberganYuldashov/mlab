@@ -105,11 +105,45 @@ def test_next_task_when_nothing_ready() -> None:
     assert "yo'q" in sync.parse(_gh(), "2026-11-28")["next_task"]
 
 
-def test_query_has_alias_per_issue() -> None:
-    q = sync.build_query("o", "r", [5, 165])
-    assert "i5: issue(number: 5)" in q
-    assert "i165: issue(number: 165)" in q
-    assert 'labels: ["status:ready"]' in q
+def _rest_issue(number: int, state: str = "open", labels: tuple[str, ...] = ()) -> dict[str, Any]:
+    return {
+        "number": number,
+        "title": f"Issue {number}",
+        "state": state,
+        "labels": [{"name": n} for n in labels],
+    }
+
+
+def test_assemble_rest_matches_parse_shape() -> None:
+    issues = [
+        _rest_issue(165, "closed"),
+        _rest_issue(167, labels=("status:ready",)),
+        _rest_issue(203, labels=("status:review",)),
+        {**_rest_issue(210), "pull_request": {}},  # /issues PR'larni ham qaytaradi — tashlanadi
+    ]
+    pulls = [
+        {"number": 201, "title": "feat: labs", "body": "Closes #165", "merged_at": "2026-11-27"},
+        {"number": 199, "title": "x", "body": "fixes #165, resolves: #203", "merged_at": None},
+        {
+            "number": 212,
+            "title": "y",
+            "body": "Fixes #999 and closes #203",
+            "merged_at": "2026-11-29",
+        },
+    ]
+    data = sync.assemble(issues, pulls, [165, 167, 203, 210, 404])
+    live = sync.parse(data, "2026-11-30")
+    assert live["issues"]["#165"] == {"status": "done", "pr": "#201"}
+    assert live["issues"]["#203"] == {"status": "in_progress", "pr": "#212"}
+    assert "#210" not in live["issues"]
+    assert "#404" not in live["issues"]
+    assert live["next_task"] == "#167 Issue 167"
+
+
+def test_closing_refs_ignores_plain_mentions() -> None:
+    pr = {"number": 1, "title": "see #5", "body": "Relates to #6", "merged_at": "x"}
+    refs = sync.closing_refs([pr])
+    assert refs == {}
 
 
 def test_build_applies_live_over_plan() -> None:
@@ -141,11 +175,11 @@ def test_main_uses_gh_and_writes_live(monkeypatch: pytest.MonkeyPatch, tmp_path:
     monkeypatch.setattr(sync, "repo_slug", lambda: ("o", "r"))
     monkeypatch.setattr(sync, "plan_issue_numbers", lambda: [5])
 
-    def fake_gh(query: str) -> dict[str, Any]:
-        calls.append(query)
+    def fake_fetch(owner: str, name: str, numbers: list[int]) -> dict[str, Any]:
+        calls.append(f"{owner}/{name}:{numbers}")
         return _gh(_issue(5, "CLOSED"))
 
-    monkeypatch.setattr(sync, "gh_graphql", fake_gh)
+    monkeypatch.setattr(sync, "fetch", fake_fetch)
 
     class Done:
         returncode = 0
@@ -153,4 +187,4 @@ def test_main_uses_gh_and_writes_live(monkeypatch: pytest.MonkeyPatch, tmp_path:
     monkeypatch.setattr(sync.subprocess, "run", lambda *a, **k: Done())
     assert sync.main([]) == 0
     assert '"#5"' in (tmp_path / "live.json").read_text(encoding="utf-8")
-    assert len(calls) == 1
+    assert calls == ["o/r:[5]"]
