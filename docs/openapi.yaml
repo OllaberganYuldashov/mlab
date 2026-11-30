@@ -2179,14 +2179,29 @@ components:
         server_time:
           type: string
           format: date-time
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/MonitorStep'
         tiles:
           type: array
           items:
             $ref: '#/components/schemas/MonitorTile'
       required:
       - server_time
+      - steps
       - tiles
       - topic
+    MonitorStep:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+      required:
+      - key
+      - title
     MonitorStudent:
       type: object
       properties:

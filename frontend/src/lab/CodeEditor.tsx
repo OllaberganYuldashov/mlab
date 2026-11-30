@@ -7,6 +7,7 @@ interface Props {
   onChange: (value: string) => void;
   onRun: () => void;
   onPaste?: (size: number) => boolean;
+  readOnly?: boolean;
 }
 
 /** CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`. */
@@ -17,6 +18,7 @@ export default function CodeEditor({
   onChange,
   onRun,
   onPaste,
+  readOnly = false,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef({ onChange, onRun, onPaste });
@@ -37,6 +39,7 @@ export default function CodeEditor({
         label,
         onChange: (v) => latest.current.onChange(v),
         onRun: () => latest.current.onRun(),
+        readOnly,
         ...(guarded
           ? {
               onPaste: (size: number) => latest.current.onPaste?.(size) ?? true,

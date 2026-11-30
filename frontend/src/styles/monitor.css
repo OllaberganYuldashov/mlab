@@ -111,3 +111,57 @@
   background: #dcfce7;
   border-left: 0.375rem solid #15803d;
 }
+
+.tile-name button {
+  all: unset;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline dotted;
+}
+
+.tile-name button:focus-visible {
+  outline: 2px solid #1d4ed8;
+}
+
+/* MON-03: talaba kodi (faqat o'qish). */
+.student-code {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.student-code h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* MON-07: qadamlar taqsimoti — jadval ichida CSS ustun. */
+.step-chart {
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  min-width: 24rem;
+}
+
+.step-chart caption {
+  text-align: left;
+  font-weight: 600;
+}
+
+.step-chart th,
+.step-chart td {
+  text-align: left;
+  padding: 0.125rem 0.5rem;
+}
+
+.step-chart td:last-child {
+  width: 16rem;
+}
+
+.step-bar {
+  display: block;
+  height: 0.75rem;
+  background: #1d4ed8;
+  border-radius: 0.125rem;
+}

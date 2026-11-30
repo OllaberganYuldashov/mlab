@@ -349,5 +349,14 @@
   "monitor.attempts": "Urinish",
   "monitor.ai": "AI",
   "monitor.empty": "Guruhda tasdiqlangan talaba yo'q.",
-  "monitor.loadFailed": "Panelni yangilab bo'lmadi. Keyingi urinish 5 soniyadan keyin."
+  "monitor.loadFailed": "Panelni yangilab bo'lmadi. Keyingi urinish 5 soniyadan keyin.",
+  "monitor.chart": "Qadamlar bo'yicha taqsimot",
+  "monitor.students": "Talabalar",
+  "monitor.notStarted": "Boshlamagan",
+  "monitor.code.title": "{name} kodi",
+  "monitor.code.readOnly": "Faqat ko'rish: tahrirlab bo'lmaydi.",
+  "monitor.code.savedAt": "Oxirgi saqlash: {time}",
+  "monitor.code.close": "Yopish",
+  "monitor.code.none": "Talaba bu mavzuda hali kod yozmagan.",
+  "monitor.code.cell": "{n}-katak"
 }

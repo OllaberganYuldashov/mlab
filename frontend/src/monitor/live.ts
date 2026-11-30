@@ -24,9 +24,16 @@ export interface MonitorTile {
   submitted: boolean;
 }
 
+export interface MonitorStep {
+  key: string;
+  title: string;
+}
+
 export interface MonitorSnapshot {
   topic: string;
   server_time: string;
+  /** MON-07: topshiriq qadamlari tartibda (grafik uchun). */
+  steps: MonitorStep[];
   tiles: MonitorTile[];
 }
 
@@ -71,7 +78,7 @@ export function mergeTile(
 export function watchMonitor(
   sectionId: number,
   topic: string,
-  onTiles: (tiles: MonitorTile[]) => void,
+  onTiles: (tiles: MonitorTile[], steps: MonitorStep[]) => void,
   options: {
     fetch?: (
       sectionId: number,
@@ -84,6 +91,7 @@ export function watchMonitor(
 ): () => void {
   const fetchOne = options.fetch ?? getSnapshot;
   let tiles: MonitorTile[] | null = null;
+  let steps: MonitorStep[] = [];
   let socket: SocketLike | null = null;
   let stopped = false;
   let inFlight = false;
@@ -99,7 +107,8 @@ export function watchMonitor(
       options.onError?.(!res.ok);
       if (res.ok) {
         tiles = res.data.tiles;
-        onTiles(tiles);
+        steps = res.data.steps;
+        onTiles(tiles, steps);
       }
     } finally {
       inFlight = false;
@@ -125,7 +134,7 @@ export function watchMonitor(
         return;
       if (tiles === null || stopped) return;
       tiles = mergeTile(tiles, message.tile);
-      onTiles(tiles);
+      onTiles(tiles, steps);
     };
     // Uzilsa (server 15 daqiqada yopadi, Redis yo'q) — polling, keyingi taktda qayta ulanish.
     socket.onclose = () => {
