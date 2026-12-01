@@ -84,3 +84,14 @@ bo'luvchi run, haftalik review yoki kunduzgi sessiya) bitta label qo'yadi:
 Dispetcher (doimiy sessiya) tungi run sessiyasini navbatdagi issue'ning (eng kichik `status:ready`, `run:day`siz)
 label'i bilan ochadi va promptga "Effort: <daraja>" qo'shadi. Haftalik review — medium.
 
+**Ulush: low 50% / medium 30% / high 20%** (egasining 2026-12-01 qarori) — ochiq issue'lar ballida (S = 1, M = 2).
+Label qo'yuvchi (subtask'larga bo'lish, haftalik review, kunduzgi sessiya) shu ulushni saqlaydi: avval eng oddiy
+tasklarni low'ga, keyin medium'ga. Istisno — xavfsizlik, sandbox, auth/ruxsatlar, migratsiya, AI'ga shaxsiy ma'lumot
+tushishi mumkin bo'lgan joy doim `effort:high` (ulush uchun pastga tushirilmaydi); high 20% dan oshsa — haftalik
+hisobotda sababi bilan aytiladi. Tekshirish (haftalik review har safar, natija #4 hisobotida):
+
+```bash
+gh api "repos/OllaberganYuldashov/mlab/issues?state=open&per_page=100" --jq '.[]|select(.pull_request==null)|[([.labels[].name|select(startswith("effort:"))]|join(",")), ([.labels[].name|select(startswith("size:"))]|join(","))]|@tsv' \
+  | awk -F'\t' '$1!=""{p=($2=="size:M")?2:1; s[$1]+=p; t+=p} END{for(k in s) printf "%s %d ball (%.0f%%)\n",k,s[k],100*s[k]/t}'
+```
+
