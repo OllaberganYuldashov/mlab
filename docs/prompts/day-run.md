@@ -19,6 +19,12 @@ Egasi claude.ai → Settings → Usage'da haftalik foydalanish foizini ko'radi. 
 Misol: chorshanba, sarf 25% → kutilgan 43% dan 18 punkt past → 2 sessiya.
 5 soatlik limit tugasa: sessiya ishni draft PR va issue izohi bilan to'xtatadi (pastda, 6-band), keyingi sessiya davom etadi.
 
+## Effort (egasining 2026-12-01 qarori)
+
+Model — Opus. Sessiyani ochishda fikrlash darajasini olinadigan issue'ning `effort:*` label'iga qarab tanlang
+(`/model` yoki `/effort`): low — kontent va oddiy sahifalar, medium — odatiy feature, high — xavfsizlik, sandbox,
+auth, migratsiya, AI, iteratsiya yakuni. Jadval: `nightly-run.md` "Effort darajasi".
+
 ## Kun va tun ish taqsimoti
 
 - **Kunduzi** (egasi yonida): egasining qarori kerak bo'lgan tasklar (`status:blocked` javoblari, talqin, UX), katta

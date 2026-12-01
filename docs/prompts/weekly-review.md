@@ -9,7 +9,8 @@ Bu haftalik review run. Yangi funksiya yozma.
 
 1. CLAUDE.md, docs/PLAYBOOK.md, docs/PROGRESS.md'ni o'qi.
 2. Oxirgi 7 kunda merge bo'lgan o'zgarishlarni code-review qil (xavfsizlik, test sifati,
-   N+1, xatolarni boshqarish). Topilgan har muammo uchun status:ready issue yarat.
+   N+1, xatolarni boshqarish). Topilgan har muammo uchun status:ready issue yarat (effort:* label'i bilan —
+   nightly-run.md "Effort darajasi"); label'siz ochiq issue'larga ham label qo'y.
 2b. merge-gate orqali avtomatik merge bo'lgan PR'larni alohida tekshir: test o'chirilmaganmi, skip/xfail
    qo'shilmaganmi, coverage tushmaganmi, talab ID'lari to'g'rimi. Shubha bo'lsa — alert:red-light emas,
    status:ready tuzatish issue'si va hisobotda alohida qator.

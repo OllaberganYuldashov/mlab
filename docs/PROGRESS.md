@@ -34,6 +34,12 @@
 - Setup skript: sessiya boshida PostgreSQL/Redis ishlamayotgan bo'lishi mumkin — har run boshida
   `service postgresql start && service redis-server start` (yangilangan skript `docs/prompts/setup-script.sh`).
 
+## Egasining qarorlari (2026-12-01, sessiyada)
+- **UI dizayn — "A":** I4 dan keyin, I5 dan oldin alohida "UI" mini-iteratsiyasi (#244–#248, ~8 ball). Avval
+  UI-01: 3 ta mock-up, egasi tanlaydi; keyin dizayn tizimi, laboratoriya va jonli panel, qolgan sahifalar, WCAG AA.
+- **Model va effort:** Sonnet emas — doim Opus 5.5, fikrlash darajasi ish murakkabligiga qarab (`effort:low|medium|high`
+  label'lari; dispetcher tungi run'ni navbatdagi issue darajasida ochadi). Qoidalar: `docs/prompts/nightly-run.md`.
+
 ## Egasining qarorlari (2026-11-27, sessiyada)
 - INT-02: noto'g'ri javobda ball **yarmiga** kamayadi (100 → 50, 40 → 20) — PR #195.
 - #193: "Ruxsat: A" — Actions tiklandi (repo vaqtincha public; 1-dekabrda yana private).

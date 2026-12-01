@@ -350,7 +350,8 @@
    "pr": "#240"
   },
   "#225": {
-   "status": "in_progress"
+   "status": "done",
+   "pr": "#243"
   },
   "#226": {
    "status": "ready"
@@ -375,6 +376,21 @@
   },
   "#233": {
    "status": "ready"
+  },
+  "#244": {
+   "status": "ready"
+  },
+  "#245": {
+   "status": "blocked"
+  },
+  "#246": {
+   "status": "blocked"
+  },
+  "#247": {
+   "status": "blocked"
+  },
+  "#248": {
+   "status": "blocked"
   }
  }
 }

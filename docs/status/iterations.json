@@ -41,9 +41,17 @@
    "outcome": "Jonli monitoring paneli, yordam navbati, guruh chati, Gemini AI tutor (cheklovli)."
   },
   {
-   "iteration": "I5",
+   "iteration": "UI",
    "release": "R1",
    "order": 5,
+   "name": "UI dizayn",
+   "est_points": 8,
+   "outcome": "Egasi tanlagan vizual uslub: dizayn tizimi, laboratoriya va jonli panel, qolgan sahifalar, WCAG AA tekshiruvi."
+  },
+  {
+   "iteration": "I5",
+   "release": "R1",
+   "order": 6,
    "name": "Baholash va qabul",
    "est_points": 40,
    "outcome": "100 ballik baholash, Excel jurnal, sertifikat va QR, hisobotlar, yuklama sinovi, sinov darsi."
@@ -51,7 +59,7 @@
   {
    "iteration": "KONTENT",
    "release": "R1",
-   "order": 6,
+   "order": 7,
    "name": "Kurs kontenti (parallel)",
    "est_points": 112,
    "outcome": "M01–M22 ma'ruzalar va A1–A15 amaliy topshiriqlar matni — kod bilan parallel, I2–I5 davomida."
@@ -59,7 +67,7 @@
   {
    "iteration": "R2",
    "release": "R2",
-   "order": 7,
+   "order": 8,
    "name": "R2 iteratsiyalari",
    "est_points": null,
    "outcome": "R1 dan keyin rejalashtiriladi."
@@ -67,7 +75,7 @@
   {
    "iteration": "R3",
    "release": "R3",
-   "order": 8,
+   "order": 9,
    "name": "R3 iteratsiyalari",
    "est_points": null,
    "outcome": "R2 dan keyin rejalashtiriladi."
@@ -75,7 +83,7 @@
   {
    "iteration": "R4",
    "release": "R4",
-   "order": 9,
+   "order": 10,
    "name": "R4",
    "est_points": null,
    "outcome": "Pilot natijalariga qarab."
