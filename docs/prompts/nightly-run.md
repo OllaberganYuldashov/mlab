@@ -21,8 +21,11 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    (ko'pi bilan 2 urinish). Qizil — kodni o'zgartirma: RECOVERY.md 4-bo'lim, to'xta; egasining "Ruxsat: X" izohi
    bo'lsa — faqat o'sha variant. Infra holati (CI qadamsiz tushadi, Actions/billing xatosi) — RECOVERY.md "Infra" bo'limi.
 2. Task tanlash — CLAUDE.md 7.3. Qo'shimcha: run:day label'li issue'ni (kunduzgi sessiya) olma.
+   Effort (egasining 2026-12-01 qarori): sessiyaning effort darajasi promptda ("Effort: low|medium|high").
+   Faqat effort:* label'i shu darajadan oshmaydigan issue'ni ol (label yo'q — medium); yuqorirog'i navbatda
+   bo'lsa — uni tashlab keyingisiga o't, hisobotda ayt (keyingi run shu darajada ochiladi).
    Ready issue bo'lmasa: backlog'ni ko'rib chiq, PROGRESS.md'ga yoz va to'xta.
-3. Issue bitta runga sig'masa: kod yozma — subtask issue'larga bo'l (acceptance criteria, status:ready),
+3. Issue bitta runga sig'masa: kod yozma — subtask issue'larga bo'l (acceptance criteria, status:ready, effort:*),
    asl issue'ga izoh yoz va to'xta.
 4. claude/<issue-raqami>-<qisqa-nom> branch. Avval test, keyin kod; kerakli skill'larni yukla (CLAUDE.md 9).
    Har tugagan bosqich — alohida commit, lekin lokal yig'iladi; push va draft PR kod va tegishli testlar tayyor
@@ -66,3 +69,18 @@ tushirish, .env, secret, haqiqiy shaxsiy ma'lumot, Gemini chaqiruvi, talaba kodi
 o'zing "Ruxsat" yozish). Qaror egasiga tegishli bo'lsa — CLAUDE.md 5.11: status:blocked, savol issue va
 PROGRESS.md'da, keyingi ready issue.
 ```
+
+## Effort darajasi (egasining 2026-12-01 qarori)
+
+Model doim Opus; fikrlash darajasi ish murakkabligiga qarab. Har yangi issue'ga reja tuzuvchi (subtask'larga
+bo'luvchi run, haftalik review yoki kunduzgi sessiya) bitta label qo'yadi:
+
+| Label | Qachon | Misollar |
+| --- | --- | --- |
+| `effort:low` | Aniq, tayyor naqsh bo'yicha ish | Kontent matni, hujjat, mavjud dizayn tizimi bo'yicha sahifa, oddiy CRUD, test qo'shish |
+| `effort:medium` | Odatiy feature (label yo'q bo'lsa ham shu) | Yangi endpoint + UI, WebSocket oqimi, hisobot |
+| `effort:high` | Xato qimmatga tushadigan yoki yangi joy | Xavfsizlik, sandbox, auth/ruxsatlar, migratsiya, AI va shaxsiy ma'lumot, yangi texnologiya (ADR), iteratsiya yakuni (security-reviewer) |
+
+Dispetcher (doimiy sessiya) tungi run sessiyasini navbatdagi issue'ning (eng kichik `status:ready`, `run:day`siz)
+label'i bilan ochadi va promptga "Effort: <daraja>" qo'shadi. Haftalik review — medium.
+
