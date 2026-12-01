@@ -86,7 +86,15 @@ test("LAB-08: stlite veb ilova", async ({ page }) => {
     timeout: 30_000,
   });
 
-  await page.getByRole("button", { name: messages["lab.app.stop"] }).click();
+  // Streamlit maydoni (stMain) ramkadan chiqmasligi kerak — CI'da u "To'xtatish" tugmasini yopib, bosilmay qolgan edi.
+  const frame = await app.boundingBox();
+  const main = await app.getByTestId("stMain").boundingBox();
+  expect(frame && main).toBeTruthy();
+  // Pastki qismi ramkaning `overflow` i bilan kesiladi; tepasi ramka ichida boshlanishi kerak.
+  if (frame && main) expect(main.y).toBeGreaterThanOrEqual(frame.y - 1);
+  const stop = page.getByRole("button", { name: messages["lab.app.stop"] });
+  await stop.click({ trial: true, timeout: 10_000 });
+  await stop.click();
   await expect(app).toBeEmpty();
   await expect(run).toBeVisible();
   expect(external).toEqual([]);

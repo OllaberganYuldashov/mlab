@@ -133,8 +133,14 @@
   border-top: 1px solid #e3e7ec;
   padding-top: 1rem;
 }
+/* `transform` — Streamlit'ning `position: fixed` elementlari (sarlavha, toast) ramka ichida qoladi va sahifadagi
+   tugmalarni (masalan, "To'xtatish") yopmaydi. */
+.lab-app-frame {
+  position: relative;
+  transform: translateZ(0);
+}
 .lab-app-frame:not(:empty) {
-  min-height: 24rem;
+  height: 32rem;
   border: 1px solid #e3e7ec;
   border-radius: 6px;
   overflow: auto;
