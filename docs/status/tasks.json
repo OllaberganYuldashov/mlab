@@ -1165,9 +1165,9 @@
    "title": "Chat moderatsiyasi",
    "req": "COM-02",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "O'qituvchi chatni boshqaradi.",
-   "pr": "",
+   "pr": "#252",
    "points": 1
   },
   {
@@ -1178,9 +1178,9 @@
    "title": "Guruhga e'lonlar",
    "req": "COM-03",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Muhim xabar yo'qolmaydi.",
-   "pr": "",
+   "pr": "#252",
    "points": 1
   },
   {
@@ -1238,15 +1238,41 @@
   {
    "release": "R1",
    "iteration": "I4",
-   "key": "I4-16",
-   "issue": "#232",
-   "title": "A15 uchun stlite (ADR bilan)",
+   "key": "I4-16a",
+   "issue": "#254",
+   "title": "stlite: ADR-0008 (versiya, o'z serverdan, xotira, CSP)",
+   "req": "LAB-08",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Streamlit uchun texnik qaror.",
+   "pr": "",
+   "points": 1
+  },
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "I4-16b",
+   "issue": "#255",
+   "title": "stlite: A15 da Streamlit ilovasini ishga tushirish",
    "req": "LAB-08",
    "size": "M",
    "status": "ready",
    "outcome": "Streamlit ilova brauzerda ishlaydi.",
    "pr": "",
    "points": 2
+  },
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "I4-16c",
+   "issue": "#256",
+   "title": "stlite: Caddyfile CSP va kesh (needs:owner)",
+   "req": "LAB-08",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Prod'da stlite ishlaydi.",
+   "pr": "",
+   "points": 1
   },
   {
    "release": "R1",
@@ -1269,7 +1295,7 @@
    "title": "Dizayn variantlari: 3 ta mock-up, egasi tanlaydi",
    "req": "NFR-12, NFR-13",
    "size": "S",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "Vizual uslub egasi tomonidan tanlanadi.",
    "pr": "",
    "points": 1

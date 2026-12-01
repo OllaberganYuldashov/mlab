@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-01",
+ "as_of": "2026-12-02",
  "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
  "issues": {
   "#5": {
@@ -354,10 +354,12 @@
    "pr": "#243"
   },
   "#226": {
-   "status": "ready"
+   "status": "done",
+   "pr": "#252"
   },
   "#227": {
-   "status": "ready"
+   "status": "done",
+   "pr": "#252"
   },
   "#228": {
    "status": "ready"
@@ -371,14 +373,11 @@
   "#231": {
    "status": "ready"
   },
-  "#232": {
-   "status": "ready"
-  },
   "#233": {
    "status": "ready"
   },
   "#244": {
-   "status": "ready"
+   "status": "blocked"
   },
   "#245": {
    "status": "blocked"
@@ -391,6 +390,15 @@
   },
   "#248": {
    "status": "blocked"
+  },
+  "#254": {
+   "status": "ready"
+  },
+  "#255": {
+   "status": "ready"
+  },
+  "#256": {
+   "status": "ready"
   }
  }
 }
