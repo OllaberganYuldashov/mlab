@@ -1243,9 +1243,9 @@
    "title": "stlite: ADR-0008 (versiya, o'z serverdan, xotira, CSP)",
    "req": "LAB-08",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Streamlit uchun texnik qaror.",
-   "pr": "",
+   "pr": "#258",
    "points": 1
   },
   {
@@ -1256,7 +1256,7 @@
    "title": "stlite: A15 da Streamlit ilovasini ishga tushirish",
    "req": "LAB-08",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Streamlit ilova brauzerda ishlaydi.",
    "pr": "",
    "points": 2
@@ -1269,7 +1269,7 @@
    "title": "stlite: Caddyfile CSP va kesh (needs:owner)",
    "req": "LAB-08",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Prod'da stlite ishlaydi.",
    "pr": "",
    "points": 1

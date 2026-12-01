@@ -392,13 +392,14 @@
    "status": "blocked"
   },
   "#254": {
-   "status": "ready"
+   "status": "done",
+   "pr": "#258"
   },
   "#255": {
-   "status": "ready"
+   "status": "in_progress"
   },
   "#256": {
-   "status": "ready"
+   "status": "in_progress"
   }
  }
 }
