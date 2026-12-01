@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLab UI variantlari</title>
+<!--
+  UI-01 (#244, NFR-13): 3 ta dizayn varianti × 3 ekran (laboratoriya, jonli panel, talaba bosh sahifasi).
+  Statik mock-up: ilova kodi o'zgarmaydi, tashqi resurs yo'q. Ma'lumotlar soxta (FIO — o'ylab topilgan).
+  Kontrast (WCAG 2.1 AA, matn ≥ 4.5:1) — har variant uchun pastdagi jadvalda, hisob `docs/design/README.md` da.
+-->
+<style>
+  :root { --page-bg: #eceff3; --page-text: #1b1f24; --page-muted: #4a5560; --page-card: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --page-bg: #15181d; --page-text: #e6e9ee; --page-muted: #a5b0bc; --page-card: #1e232a; }
+  }
+  :root[data-theme="dark"] { --page-bg: #15181d; --page-text: #e6e9ee; --page-muted: #a5b0bc; --page-card: #1e232a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page-bg); color: var(--page-text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.page { padding: 24px 16px 8px; max-width: 1400px; margin: 0 auto; }
+  header.page h1 { margin: 0 0 4px; font-size: 24px; }
+  header.page p { margin: 0 0 12px; color: var(--page-muted); max-width: 70ch; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .controls button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--page-muted);
+    background: var(--page-card); color: var(--page-text); cursor: pointer; }
+  .controls button[aria-pressed="true"] { outline: 2px solid currentColor; font-weight: 600; }
+  main { max-width: 1400px; margin: 0 auto; padding: 8px 16px 48px; }
+  section.variant { background: var(--page-card); border-radius: 12px; padding: 16px; margin: 16px 0 32px; }
+  section.variant > h2 { margin: 0 0 4px; }
+  .meta { color: var(--page-muted); margin: 0 0 12px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; padding: 0; list-style: none; }
+  .swatches li { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .swatches i { width: 22px; height: 22px; border-radius: 5px; border: 1px solid #8888; display: inline-block; }
+  table.contrast { border-collapse: collapse; font-size: 13px; margin-bottom: 12px; }
+  table.contrast td, table.contrast th { border: 1px solid #8886; padding: 2px 8px; text-align: left; }
+  .screen-title { margin: 16px 0 6px; font-size: 15px; color: var(--page-muted); }
+  .viewport { overflow: hidden; border-radius: 8px; border: 1px solid #8886; }
+  .frame { transform-origin: 0 0; }
+
+  /* --- Mock-up ichki tokenlari (variantga qarab) --- */
+  .ui { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.5; }
+  .ui h1, .ui h2, .ui h3 { font-family: var(--head-font); margin: 0 0 8px; color: var(--text); }
+  .ui .muted { color: var(--muted); }
+  .ui .bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 24px;
+    background: var(--nav); color: var(--nav-text); border-bottom: 1px solid var(--line); }
+  .ui .bar strong { font-family: var(--head-font); font-size: 18px; }
+  .ui .bar nav { display: flex; gap: 20px; }
+  .ui .bar a { color: var(--nav-text); text-decoration: none; }
+  .ui .bar a.on { text-decoration: underline; text-underline-offset: 4px; }
+  .ui .body { padding: 20px 24px; }
+  .ui .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+  .ui .btn { display: inline-block; padding: 8px 14px; border-radius: var(--radius); border: 1px solid var(--primary);
+    background: var(--primary); color: var(--onprimary); font-weight: 600; font-size: 14px; }
+  .ui .btn.ghost { background: transparent; color: var(--primary); }
+  .ui .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+    border: 1px solid currentColor; }
+  .ui code, .ui pre { font-family: var(--mono); font-size: 13px; }
+  .ui pre { margin: 0; background: var(--code-bg); color: var(--code-text); padding: 10px 12px; border-radius: 6px; white-space: pre; }
+  .ui .cell { margin-bottom: 12px; }
+  .ui .cell .out { border-left: 3px solid var(--ok); padding: 6px 10px; margin-top: 6px; background: var(--surface); font-family: var(--mono); font-size: 13px; }
+  .ui .cell .out.err { border-left-color: var(--bad); color: var(--bad); }
+  .ui .lab { display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+  .ui .steps { list-style: none; padding: 0; margin: 8px 0; }
+  .ui .steps li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+  .ui .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .ui .tile { border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: var(--radius); padding: 8px 10px;
+    background: var(--surface); font-size: 13px; }
+  .ui .tile b { display: block; font-size: 14px; }
+  .ui .tile .st { color: var(--c); font-weight: 600; }
+  .ui .legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 10px 0 14px; font-size: 13px; }
+  .ui .legend span { color: var(--c); font-weight: 600; }
+  .ui .home { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .ui .chat p { margin: 0 0 8px; }
+  .ui .field { display: block; width: 100%; padding: 8px; border: 1px solid var(--muted); border-radius: var(--radius);
+    background: var(--bg); color: var(--text); font: inherit; margin: 6px 0 8px; min-height: 38px; }
+
+  .ui[data-v="A"] { --bg:#f7f5f0; --surface:#ffffff; --text:#1f2933; --muted:#52606d; --primary:#1d4e89; --onprimary:#ffffff;
+    --accent:#8a5a00; --line:#d9d4c7; --nav:#1d4e89; --nav-text:#ffffff; --code-bg:#fbfaf7; --code-text:#1f2933;
+    --ok:#1e6b3a; --warn:#8a5a00; --bad:#a61b1b; --idle:#5f6b7a; --info:#1d4e89; --radius:4px;
+    --font: "Source Sans 3", "Segoe UI", system-ui, sans-serif; --head-font: Georgia, "Times New Roman", serif;
+    --mono: "Cascadia Mono", Consolas, monospace; }
+  .ui[data-v="B"] { --bg:#ffffff; --surface:#f3f6ff; --text:#111827; --muted:#4b5563; --primary:#4f46e5; --onprimary:#ffffff;
+    --accent:#0e7c66; --line:#dfe3f0; --nav:#ffffff; --nav-text:#111827; --code-bg:#f8fafc; --code-text:#111827;
+    --ok:#047857; --warn:#a16207; --bad:#b91c1c; --idle:#6b7280; --info:#2563eb; --radius:12px;
+    --font: Inter, "Segoe UI", system-ui, sans-serif; --head-font: Inter, "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", Consolas, monospace; }
+  .ui[data-v="C"] { --bg:#0f172a; --surface:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --primary:#38bdf8; --onprimary:#0f172a;
+    --accent:#fbbf24; --line:#334155; --nav:#020617; --nav-text:#e2e8f0; --code-bg:#020617; --code-text:#e2e8f0;
+    --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --idle:#94a3b8; --info:#38bdf8; --radius:6px;
+    --font: "Segoe UI", system-ui, sans-serif; --head-font: "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>MLab — UI variantlari (UI-01)</h1>
+  <p>Uchta yo'nalish, har birida bir xil uchta ekran: laboratoriya, o'qituvchining jonli paneli, talaba bosh sahifasi.
+    Ma'lumotlar soxta. Kenglikni tanlang — ekran shu kenglikda chiziladi va sahifaga sig'diriladi.</p>
+  <div class="controls" role="group" aria-label="Ko'rinish kengligi">
+    <button type="button" data-w="1280" aria-pressed="true">1280 px</button>
+    <button type="button" data-w="1920" aria-pressed="false">1920 px</button>
+  </div>
+</header>
+<main id="variants"></main>
+<script>
+const VARIANTS = [
+  { id: "A", name: "A — Sokin akademik", note: "Universitet uslubi: oq-krem fon, to'q ko'k navigatsiya, sarlavhalar serif shriftda, kichik burchaklar. Uzoq o'qishga qulay, jiddiy ko'rinish.",
+    sw: ["#f7f5f0", "#1f2933", "#1d4e89", "#8a5a00", "#1e6b3a", "#a61b1b"],
+    contrast: [["Matn / fon", "13.5"], ["Ikkilamchi matn", "5.9"], ["Asosiy rang (havola)", "7.7"], ["Tugma matni", "8.4"], ["Holat ranglari (min)", "5.0"]] },
+  { id: "B", name: "B — Zamonaviy yorqin", note: "Toza oq fon, indigo asosiy rang, yumaloq kartochkalar, sans-serif. Zamonaviy SaaS ko'rinishi, talabalarga tanish.",
+    sw: ["#ffffff", "#111827", "#4f46e5", "#0e7c66", "#047857", "#b91c1c"],
+    contrast: [["Matn / fon", "16.4"], ["Ikkilamchi matn", "7.0"], ["Asosiy rang (havola)", "5.8"], ["Tugma matni", "6.3"], ["Holat ranglari (min)", "4.5"]] },
+  { id: "C", name: "C — Qorong'i \"IDE\"", note: "Kod muharririga o'xshash qorong'i mavzu: to'q ko'k-qora fon, havorang va sariq urg'u, monospace kod. Uzoq kodlashda ko'zni charchatmaydi; proyektorda kontrast pastroq bo'lishi mumkin.",
+    sw: ["#0f172a", "#e2e8f0", "#38bdf8", "#fbbf24", "#4ade80", "#f87171"],
+    contrast: [["Matn / fon", "11.9"], ["Ikkilamchi matn", "5.7"], ["Asosiy rang (havola)", "6.8"], ["Tugma matni", "8.3"], ["Holat ranglari (min)", "5.3"]] },
+];
+
+const bar = (on) => `<div class="bar"><strong>MLab</strong><nav>
+  <a class="${on === "home" ? "on" : ""}">Bosh sahifa</a><a class="${on === "lab" ? "on" : ""}">Laboratoriya</a>
+  <a>Mavzular</a><a>Chiqish</a></nav></div>`;
+
+const LAB = () => `${bar("lab")}<div class="body"><div class="lab">
+  <aside class="card"><h2>A04 · Chiziqli regressiya</h2>
+    <p><span class="badge" style="color:var(--info)">Variant 3 · O'rta daraja</span></p>
+    <ol class="steps"><li>1. Ma'lumotni bo'lish <span style="color:var(--ok)">✓ 30/30</span></li>
+      <li>2. Modelni o'qitish <span style="color:var(--warn)">● jarayonda</span></li>
+      <li>3. Baholash (R²) <span class="muted">— 0/40</span></li></ol>
+    <p><span class="btn">Tekshirish</span> <span class="btn ghost">✋ Yordam so'rash</span></p>
+    <p class="muted">Oyna yopilishiga: 01:12:40 · Saqlandi 14:32</p></aside>
+  <section><div class="cell"><pre>import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+df = pd.read_csv("uylar.csv")
+X, y = df[["maydon", "xonalar"]], df["narx"]</pre>
+    <div class="out">(500, 2) (500,)</div></div>
+  <div class="cell"><pre>model = LinearRegression().fit(X_train, y_train)
+print(model.coef_)</pre>
+    <div class="out err">NameError: name 'X_train' is not defined</div></div>
+  <p><span class="btn ghost">▶ Ishga tushirish</span> <span class="btn ghost">■ To'xtatish</span> <span class="btn ghost">+ Katak</span></p></section>
+</div></div>`;
+
+const ST = [["ok", "Topshirdi", "✓"], ["info", "Ishlayapti", "●"], ["warn", "Qiynalmoqda", "▲"], ["bad", "Yordam so'radi", "✋"], ["idle", "Faol emas", "○"]];
+const NAMES = ["Karimova D.", "Rahimov B.", "Toshmatov S.", "Ergasheva M.", "Qodirov A.", "Nazarova L.", "Yusupov J.", "Sobirova N.",
+  "Ismoilov O.", "Hasanova Z.", "Mirzayev U.", "Abdullayeva G."];
+const PATTERN = [1, 1, 0, 2, 1, 3, 4, 1, 0, 2, 1, 1];
+const MON = () => `${bar("")}<div class="body"><h1>Jonli panel · ML-21 · A04</h1>
+  <div class="legend">${ST.map(([c, t, i]) => `<span style="--c:var(--${c})">${i} ${t}</span>`).join("")}</div>
+  <div class="grid">${NAMES.map((n, k) => { const [c, t, i] = ST[PATTERN[k]];
+    return `<div class="tile" style="--c:var(--${c})"><b>${n}</b><span class="st">${i} ${t}</span><br>
+      <span class="muted">Qadam ${1 + (k % 3)}/3 · ${k % 4} urinish · AI ${k % 3}</span></div>`; }).join("")}</div>
+  <h2 style="margin-top:16px">Yordam navbati</h2>
+  <div class="card">✋ Nazarova L. — 2-qadam, 3 daqiqa oldin <span class="btn ghost" style="float:right">Ko'rildi</span></div>
+</div>`;
+
+const HOME = () => `${bar("home")}<div class="body"><div class="home"><div>
+  <h1>Salom, Dilnoza!</h1>
+  <div class="card" style="margin-bottom:16px"><h3>Laboratoriya</h3>
+    <p>A04 · Chiziqli regressiya — <b style="color:var(--ok)">ochiq</b>, yopilishiga 1 soat 12 daqiqa</p>
+    <span class="btn">Laboratoriyaga o'tish</span></div>
+  <div class="card"><h3>E'lonlar</h3><p class="muted">Ustoz, bugun 09:10</p>
+    <p>Payshanba kuni A05 bo'yicha qisqa test bo'ladi. Regulyarizatsiya mavzusini takrorlang.</p></div></div>
+  <aside class="card chat"><h3>Guruh suhbati</h3>
+    <p><b>Rahimov B.</b> <span class="muted">14:02</span><br>2-qadamda test_size nechchi bo'lishi kerak?</p>
+    <p><b>Ustoz</b> <span class="muted">(o'qituvchi) 14:04</span><br>Topshiriq matnida — 0.2.</p>
+    <p class="muted"><i>Xabar o'chirilgan.</i></p>
+    <label>Xabar:<span class="field"></span></label><span class="btn">Yuborish</span></aside></div></div>`;
+
+const SCREENS = [["Laboratoriya sahifasi", LAB], ["O'qituvchining jonli paneli", MON], ["Talaba bosh sahifasi", HOME]];
+let width = 1280;
+
+function render() {
+  document.getElementById("variants").innerHTML = VARIANTS.map((v) => `
+  <section class="variant" aria-labelledby="v-${v.id}"><h2 id="v-${v.id}">${v.name}</h2><p class="meta">${v.note}</p>
+    <ul class="swatches">${v.sw.map((c) => `<li><i style="background:${c}"></i>${c}</li>`).join("")}</ul>
+    <table class="contrast"><tr><th>Juftlik (WCAG 2.1 AA ≥ 4.5)</th><th>Kontrast</th></tr>
+      ${v.contrast.map(([a, b]) => `<tr><td>${a}</td><td>${b}:1</td></tr>`).join("")}</table>
+    ${SCREENS.map(([title, fn]) => `<h3 class="screen-title">${title} · ${width} px</h3>
+      <div class="viewport ui" data-v="${v.id}"><div class="frame ui" data-v="${v.id}" style="width:${width}px">${fn()}</div></div>`).join("")}
+  </section>`).join("");
+  fit();
+}
+
+function fit() {
+  for (const vp of document.querySelectorAll(".viewport")) {
+    const frame = vp.firstElementChild;
+    const scale = Math.min(1, vp.clientWidth / width);
+    frame.style.transform = `scale(${scale})`;
+    vp.style.height = `${frame.offsetHeight * scale}px`;
+  }
+}
+
+for (const b of document.querySelectorAll("[data-w]")) {
+  b.addEventListener("click", () => {
+    width = Number(b.dataset.w);
+    for (const x of document.querySelectorAll("[data-w]")) x.setAttribute("aria-pressed", String(x === b));
+    render();
+  });
+}
+window.addEventListener("resize", fit);
+render();
+</script>
+</body>
+</html>
