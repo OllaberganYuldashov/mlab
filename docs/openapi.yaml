@@ -678,6 +678,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/LabSaveOut'
           description: ''
+  /api/me/announcements:
+    get:
+      operationId: me_announcements_retrieve
+      summary: Guruh e'lonlari
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcements'
+          description: ''
   /api/me/chat:
     get:
       operationId: me_chat_retrieve
@@ -922,6 +937,105 @@ paths:
               schema:
                 $ref: '#/components/schemas/SectionSettings'
           description: ''
+  /api/sections/{section_id}/announcements:
+    get:
+      operationId: sections_announcements_retrieve
+      summary: Guruh e'lonlari (o'qituvchi)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcements'
+          description: ''
+    post:
+      operationId: sections_announcements_create
+      summary: E'lon berish
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+  /api/sections/{section_id}/announcements/{announcement_id}:
+    patch:
+      operationId: sections_announcements_partial_update
+      summary: E'lonni tahrirlash
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAnnouncementInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Announcement'
+          description: ''
+    delete:
+      operationId: sections_announcements_destroy
+      summary: E'lonni o'chirish
+      parameters:
+      - in: path
+        name: announcement_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/sections/{section_id}/chat:
     get:
       operationId: sections_chat_retrieve
@@ -974,6 +1088,30 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChatMessage'
           description: ''
+  /api/sections/{section_id}/chat/{message_id}:
+    delete:
+      operationId: sections_chat_destroy
+      description: 'COM-02: xodim xabarni yumshoq o''chiradi. Takror o''chirish —
+        204, audit qayta yozilmaydi.'
+      summary: Chat xabarini o'chirish
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/sections/{section_id}/deadlines:
     get:
       operationId: sections_deadlines_retrieve
@@ -1794,6 +1932,45 @@ components:
         * `guide` - Yo'naltiruvchi
         * `explain` - Tushuntirish
         * `full` - To'liq yordam
+    Announcement:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        author:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - author
+      - created_at
+      - id
+      - text
+      - updated_at
+    AnnouncementInRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
+      required:
+      - text
+    Announcements:
+      type: object
+      properties:
+        announcements:
+          type: array
+          items:
+            $ref: '#/components/schemas/Announcement'
+      required:
+      - announcements
     AssignmentStepOut:
       type: object
       properties:
@@ -2760,6 +2937,13 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Section'
+    PatchedAnnouncementInRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 2000
     PatchedInstructorRequest:
       type: object
       properties:

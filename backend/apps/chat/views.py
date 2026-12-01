@@ -1,4 +1,4 @@
-"""Guruh chati API (COM-01, SET-05).
+"""Guruh chati va e'lonlar API (COM-01..03, SET-05).
 
 Talaba: `GET/POST /api/me/chat` — faqat o'zi tasdiqlangan a'zo bo'lgan guruh (ID so'rovdan
 olinmaydi — IDOR yo'q). O'qituvchi va admin: `GET/POST /api/sections/{id}/chat` — `sections_for`
@@ -6,16 +6,23 @@ olinmaydi — IDOR yo'q). O'qituvchi va admin: `GET/POST /api/sections/{id}/chat
 `next_before` — keyingi sahifa.
 SET-05: chat o'chiq bo'lsa talaba yoza olmaydi (403 `chat_disabled`), o'qituvchi yozadi.
 Talabaga flood limiti — `ChatThrottle`. O'chirilgan xabar matni javobda bo'sh.
+COM-02: `DELETE /api/sections/{id}/chat/{message_id}` — xodim xabarni yumshoq o'chiradi (audit,
+real vaqt); chatni yopish/ochish — guruh sozlamasi `chat_enabled` (`settings_views`, audit bor).
+COM-03: e'lonlar — `GET /api/me/announcements` (talaba, o'z guruhi), xodimga
+`GET/POST /api/sections/{id}/announcements` va `PATCH/DELETE .../{announcement_id}`.
+Boshqa guruh obyekti o'z guruhi URL'i orqali ham 404 (filtr `section` bo'yicha).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+from django.db import transaction
 from django.db.models import QuerySet
+from django.utils import timezone
 from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers, status
-from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -24,13 +31,22 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
 from apps.accounts.permissions import IsStudent
+from apps.audit import record
+from apps.audit.models import Action
 from apps.chat import realtime
-from apps.chat.models import TEXT_MAX_LENGTH, ChatMessage
+from apps.chat.models import (
+    ANNOUNCEMENT_MAX_LENGTH,
+    TEXT_MAX_LENGTH,
+    Announcement,
+    ChatMessage,
+)
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
 
 PAGE_SIZE = 50
+# COM-03: e'lonlar kam va qisqa umrli — eng yangilari, sahifalashsiz.
+ANNOUNCEMENTS_LIMIT = 20
 
 
 class ChatThrottle(UserRateThrottle):
@@ -190,3 +206,141 @@ class SectionChatView(APIView):
     )
     def post(self, request: Request, section_id: int) -> Response:
         return _post(self._section(request, section_id), request, student=False)
+
+
+class SectionChatMessageView(APIView):
+    """COM-02: xodim xabarni yumshoq o'chiradi. Takror o'chirish — 204, audit qayta yozilmaydi."""
+
+    permission_classes = STAFF_OR_INSTRUCTOR
+
+    @extend_schema(request=None, responses={204: None}, summary="Chat xabarini o'chirish")
+    def delete(self, request: Request, section_id: int, message_id: int) -> Response:
+        _visible_section_id(request.user, section_id)
+        with transaction.atomic():
+            message = (
+                ChatMessage.objects.select_for_update()
+                .filter(section_id=section_id, pk=message_id)
+                .first()
+            )
+            if message is None:
+                raise NotFound
+            if message.deleted_at is None:
+                message.deleted_at = timezone.now()
+                message.save(update_fields=["deleted_at"])
+                actor = request.user
+                assert isinstance(actor, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+                record(
+                    Action.CHAT_MESSAGE_DELETED,
+                    actor=actor,
+                    target=message,
+                    before={"author_id": message.author_id, "section_id": section_id},
+                )
+                realtime.publish(section_id, message_out(message))
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# --- COM-03: e'lonlar ---
+
+AnnouncementOut = inline_serializer(
+    "Announcement",
+    {
+        "id": serializers.IntegerField(),
+        "text": serializers.CharField(),
+        "author": serializers.CharField(),
+        "created_at": serializers.DateTimeField(),
+        "updated_at": serializers.DateTimeField(),
+    },
+)
+AnnouncementsOut = inline_serializer(
+    "Announcements", {"announcements": serializers.ListField(child=AnnouncementOut)}
+)
+
+
+class AnnouncementIn(serializers.Serializer[dict[str, Any]]):
+    text = serializers.CharField(max_length=ANNOUNCEMENT_MAX_LENGTH, trim_whitespace=True)
+
+
+def announcement_out(item: Announcement) -> dict[str, Any]:
+    return {
+        "id": item.pk,
+        "text": item.text,
+        "author": item.author.full_name,
+        "created_at": item.created_at.isoformat(),
+        "updated_at": item.updated_at.isoformat(),
+    }
+
+
+def _announcements(section_id: int) -> Response:
+    rows = (
+        Announcement.objects.filter(section_id=section_id)
+        .select_related("author")
+        .only("id", "text", "created_at", "updated_at", "author__id", "author__full_name")
+        .order_by("-id")[:ANNOUNCEMENTS_LIMIT]
+    )
+    return Response({"announcements": [announcement_out(a) for a in rows]})
+
+
+def _text(request: Request) -> str:
+    data = AnnouncementIn(data=request.data)
+    data.is_valid(raise_exception=True)
+    return str(data.validated_data["text"])
+
+
+class MyAnnouncementsView(APIView):
+    permission_classes = (IsStudent,)
+
+    @extend_schema(responses={200: AnnouncementsOut}, summary="Guruh e'lonlari")
+    def get(self, request: Request) -> Response:
+        return _announcements(_own_section(request.user).pk)
+
+
+class SectionAnnouncementsView(APIView):
+    permission_classes = STAFF_OR_INSTRUCTOR
+    parser_classes = (JSONParser,)
+
+    @extend_schema(responses={200: AnnouncementsOut}, summary="Guruh e'lonlari (o'qituvchi)")
+    def get(self, request: Request, section_id: int) -> Response:
+        _visible_section_id(request.user, section_id)
+        return _announcements(section_id)
+
+    @extend_schema(request=AnnouncementIn, responses={201: AnnouncementOut}, summary="E'lon berish")
+    def post(self, request: Request, section_id: int) -> Response:
+        _visible_section_id(request.user, section_id)
+        text = _text(request)
+        author = request.user
+        assert isinstance(author, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+        item = Announcement.objects.create(section_id=section_id, author=author, text=text)
+        realtime.announcements_changed(section_id)
+        return Response(announcement_out(item), status=status.HTTP_201_CREATED)
+
+
+class SectionAnnouncementView(APIView):
+    permission_classes = STAFF_OR_INSTRUCTOR
+    parser_classes = (JSONParser,)
+
+    def _item(self, request: Request, section_id: int, announcement_id: int) -> Announcement:
+        _visible_section_id(request.user, section_id)
+        item = (
+            Announcement.objects.select_related("author")
+            .filter(section_id=section_id, pk=announcement_id)
+            .first()
+        )
+        if item is None:
+            raise NotFound
+        return item
+
+    @extend_schema(
+        request=AnnouncementIn, responses={200: AnnouncementOut}, summary="E'lonni tahrirlash"
+    )
+    def patch(self, request: Request, section_id: int, announcement_id: int) -> Response:
+        item = self._item(request, section_id, announcement_id)
+        item.text = _text(request)
+        item.save(update_fields=["text", "updated_at"])
+        realtime.announcements_changed(section_id)
+        return Response(announcement_out(item))
+
+    @extend_schema(request=None, responses={204: None}, summary="E'lonni o'chirish")
+    def delete(self, request: Request, section_id: int, announcement_id: int) -> Response:
+        self._item(request, section_id, announcement_id).delete()
+        realtime.announcements_changed(section_id)
+        return Response(status=status.HTTP_204_NO_CONTENT)

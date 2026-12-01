@@ -30,3 +30,16 @@ export function mergeMessages(
   for (const m of incoming) byId.set(m.id, m);
   return [...byId.values()].sort((a, b) => a.id - b.id);
 }
+
+/** COM-03: guruh e'loni (server `announcement_out`). */
+export interface Announcement {
+  id: number;
+  text: string;
+  author: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export const ANNOUNCEMENT_MAX = 2000;
+/** E'lonlar kam o'zgaradi — WebSocket bo'lmasa siyrakroq so'raladi. */
+export const ANNOUNCEMENT_POLL_MS = 30000;

@@ -3,6 +3,7 @@ import { api, fieldErrors } from "../api";
 import { t } from "../i18n";
 import { Link } from "../Link";
 import { qrDataUrl } from "../qr";
+import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import SectionIntegrityPanel from "./SectionIntegrityPanel";
 import SectionSettingsPanel from "./SectionSettingsPanel";
@@ -243,9 +244,15 @@ export default function SectionPage({ sectionId }: { sectionId: number }) {
       <SectionSettingsPanel sectionId={section.id} />
       <SectionWindowsPanel sectionId={section.id} />
       <SectionIntegrityPanel sectionId={section.id} />
+      <AnnouncementsPanel
+        url={`/api/sections/${section.id}/announcements`}
+        socketPath={`/ws/sections/${section.id}/chat`}
+        staff
+      />
       <ChatPanel
         url={`/api/sections/${section.id}/chat`}
         socketPath={`/ws/sections/${section.id}/chat`}
+        settingsUrl={`/api/sections/${section.id}/settings`}
         staff
       />
     </main>

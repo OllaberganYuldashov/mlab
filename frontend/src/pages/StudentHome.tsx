@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n";
+import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import { formatLeft } from "../time";
 
@@ -158,7 +159,13 @@ export default function StudentHome() {
         </div>
       )}
       {membership?.status === "approved" && (
-        <ChatPanel url="/api/me/chat" socketPath="/ws/student" />
+        <>
+          <AnnouncementsPanel
+            url="/api/me/announcements"
+            socketPath="/ws/student"
+          />
+          <ChatPanel url="/api/me/chat" socketPath="/ws/student" />
+        </>
       )}
     </section>
   );

@@ -31,11 +31,11 @@
 
 - `backend/apps/chat/apps.py`
 - `backend/apps/chat/consumers.py` — O'qituvchi va adminning chat ulanishi (COM-01): `ws/sections/<id>/chat`.
-- `backend/apps/chat/models.py` — Guruh chati (COM-01): guruh a'zolari va o'qituvchining umumiy xabarlari.
-- `backend/apps/chat/realtime.py` — Chat xabarlarini real vaqtda yetkazish (COM-01).
+- `backend/apps/chat/models.py` — Guruh chati (COM-01) va e'lonlar (COM-03): guruh a'zolari va o'qituvchining xabarlari.
+- `backend/apps/chat/realtime.py` — Chat xabarlari, chat holati va e'lonlarni real vaqtda yetkazish (COM-01..03).
 - `backend/apps/chat/routing.py`
 - `backend/apps/chat/urls.py`
-- `backend/apps/chat/views.py` — Guruh chati API (COM-01, SET-05).
+- `backend/apps/chat/views.py` — Guruh chati va e'lonlar API (COM-01..03, SET-05).
 
 ## backend/apps/courses
 
@@ -135,7 +135,7 @@
 - `backend/tests/` — 8 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 2 fayl
-- `backend/tests/chat/` — 2 fayl
+- `backend/tests/chat/` — 4 fayl
 - `backend/tests/courses/` — 11 fayl
 - `backend/tests/grading/` — 11 fayl
 - `backend/tests/labs/` — 3 fayl
@@ -149,6 +149,7 @@
 - `frontend/src/Link.tsx`
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
+- `frontend/src/chat/AnnouncementsPanel.tsx` — COM-03: guruh e'lonlari. Talaba — `/api/me/announcements` (bosh sahifa va laboratoriya, faqat
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
 - `frontend/src/chat/chat.ts` — Guruh chati (COM-01): xabar turlari va ro'yxatni birlashtirish. Server tarixi eng yangisidan
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da ko'rsatiladi (SRS); server ISO (offset bilan) qaytaradi.
