@@ -53,6 +53,7 @@ def _payload(section: Section) -> dict[str, Any]:
 
 def _apply(actor: User, section: Section, changes: dict[str, Any]) -> None:
     before = overrides(section)
+    chat_before = effective_settings(section).chat_enabled
     changed = {k: v for k, v in changes.items() if before[k] != v}
     if not changed:
         return
@@ -66,6 +67,11 @@ def _apply(actor: User, section: Section, changes: dict[str, Any]) -> None:
         before={k: before[k] for k in changed},
         after=changed,
     )
+    chat_after = effective_settings(section).chat_enabled
+    if chat_after != chat_before:
+        from apps.chat import realtime as chat_realtime  # chat -> sections; sikl import'siz
+
+        chat_realtime.publish_state(section.pk, chat_after)  # COM-02: hammaga darhol
 
 
 class SectionSettingsView(APIView):

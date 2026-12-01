@@ -47,6 +47,8 @@ class Action(models.TextChoices):
     # I2
     CONTENT_EDITED = "content_edited", _("Kontent admin'da tuzatildi")
     LEVEL_CHANGED = "level_changed", _("Topshiriq darajasi o'zgardi")
+    # I4
+    CHAT_MESSAGE_DELETED = "chat_message_deleted", _("Chat xabari o'chirildi")
 
 
 class AuditLogQuerySet(models.QuerySet["AuditLog"]):
