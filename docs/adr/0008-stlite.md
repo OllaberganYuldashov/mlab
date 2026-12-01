@@ -73,3 +73,14 @@ sinab ko'rishi kerak (forma → bashorat). Cheklovlar:
   tab qulamaydi.
 - Qayta ko'rish: o'lchangan xotira byudjetdan oshsa — B variantga (mini-forma) qaytish (#255 da qaror).
 - Dars: `docs/learn/stlite.md` (#255 da to'ldiriladi).
+
+## Amalga oshirish natijasi (#255, 2026-12-01)
+- **Worker:** stlite 1.12.2 worker'ini `data:` URL → `blob:` → `importScripts` orqali ochadi; prod CSP buni bloklaydi.
+  `fetch-pyodide.mjs` worker'ni `public/stlite/<v>/stlite-worker.js` ga chiqaradi va bundle'dagi havolani almashtiradi
+  (naqsh topilmasa build to'xtaydi). Natija: **CSP o'zgarishsiz ishlaydi** (`blob:`, `data:`, `'unsafe-eval'` kerak emas) —
+  Playwright e2e (`stlite.spec.ts`) prod CSP bilan, tashqi so'rov 0. #256 faqat `/stlite/` keshi uchun qoladi.
+- **Pyodide 314.0.7 bilan mos** (ikkinchi lock kerak emas): lock'ga 20 ta Pyodide paketi (micropip, pyarrow, altair,
+  protobuf, starlette, anyio va bog'liqliklari) va 2 ta PyPI wheel'i SHA-256 bilan qo'shildi.
+- **Xotira:** brauzer RSS o'sishi — laboratoriya (Pyodide + pandas) ≈ 260 MB, stlite ≈ 710 MB; bir vaqtda bittasi —
+  byudjet ichida, B variantga qaytish shart emas.
+- **Ilova kodi:** birinchi qatori `# app.py` bo'lgan kod katagi; `mlab.py` moduli ham beriladi.

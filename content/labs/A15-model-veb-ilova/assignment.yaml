@@ -29,4 +29,5 @@ challenge: |
   `ValueError` chiqarsin (veb ilovada foydalanuvchiga ko'rsatiladi).
 independent: |
   Brauzerdagi Streamlit (stlite) ilovasi: har belgi uchun `st.number_input`, "Bashorat" tugmasi, natija va ehtimol
-  (`st.metric`). Ilova `predict_one` va saqlangan modeldan foydalansin (I4 da platformada ishga tushadi).
+  (`st.metric`). Ilova `predict_one` va saqlangan modeldan foydalansin. Ilova kodini birinchi qatori `# app.py` bo'lgan
+  katakka yozing va notebook ostidagi "Ilovani ishga tushirish" tugmasini bosing (ilova brauzerda ishlaydi).
