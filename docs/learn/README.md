@@ -35,5 +35,6 @@ Har run oxirida `JOURNAL.md`ga qisqa yozuv qo'shiladi.
 | `local-run.md` ✅ | I3 | **Loyihani o'z kompyuteringizda (Windows) bitta buyruq bilan ishlatish** |
 | `sandbox.md` | I3 | Begona kodni xavfsiz bajarish |
 | `autograder.md` | I3 | Ko'rinadigan va yashirin testlar |
+| `stlite.md` (qoralama) | I4 | Streamlit ilovasi brauzerda (A15) |
 | `gemini-tutor.md` | I4 | AI tutor, promptlar, limitlar, maxfiylik |
 | `testing-playwright.md` | I1 | E2E testlar |

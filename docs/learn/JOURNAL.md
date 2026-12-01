@@ -2,6 +2,13 @@
 
 > Har run oxirida Claude qo'shadi. Eng yangisi yuqorida.
 
+### 2026-12-01 — tungi run 1/2 (kechki)
+- **Nima:** chat moderatsiyasi va e'lonlar (COM-02/03), UI-01 mock-up'lari, stlite uchun ADR-0008.
+- **Muhim qaror:** A15 uchun stlite — o'z serverdan, bir vaqtda bitta Python (monoblok xotirasi); #232 uchga bo'lindi.
+- **Dars:** CI qizarishi har doim kod sababli emas — yangi advisory (`npm audit`) eski lockfile'ni ham qizartiradi;
+  tuzatish alohida kichik PR bilan (Sariq qoidasi). Skill: boring-by-default (ADR'da muqobillarni solishtirish).
+- **O'qish uchun:** `docs/adr/0008-stlite.md`, `docs/learn/stlite.md`.
+
 ### 2026-11-29 — haftalik review
 - **Nimalar qurildi (hafta):** ro'yxatdan o'tish, kirish, parol tiklash, audit (R0); guruhlar, qo'shilish havolasi,
   kirish oynalari va real vaqt xabarlari (I1); 22 ma'ruza, Pyodide laboratoriyasi, avtosaqlash, mavzu testlari (I2);
