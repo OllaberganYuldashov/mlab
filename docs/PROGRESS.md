@@ -41,6 +41,7 @@
   label'lari; dispetcher tungi run'ni navbatdagi issue darajasida ochadi). Qoidalar: `docs/prompts/nightly-run.md`.
   Ulush: **low 50% / medium 30% / high 20%** (ochiq issue'lar ballida); xavfsizlik, sandbox, auth, migratsiya,
   AI'ga shaxsiy ma'lumot — doim high. 2026-12-01 holati: 50 / 31 / 19 %.
+  Ulush faqat Yashil holatda; Sariq/Qizil'da tuzatish kerakli darajada (odatda high), keyin yana 50/30/20.
 
 ## Egasining qarorlari (2026-11-27, sessiyada)
 - INT-02: noto'g'ri javobda ball **yarmiga** kamayadi (100 → 50, 40 → 20) — PR #195.

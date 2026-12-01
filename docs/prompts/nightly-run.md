@@ -88,7 +88,11 @@ label'i bilan ochadi va promptga "Effort: <daraja>" qo'shadi. Haftalik review �
 Label qo'yuvchi (subtask'larga bo'lish, haftalik review, kunduzgi sessiya) shu ulushni saqlaydi: avval eng oddiy
 tasklarni low'ga, keyin medium'ga. Istisno — xavfsizlik, sandbox, auth/ruxsatlar, migratsiya, AI'ga shaxsiy ma'lumot
 tushishi mumkin bo'lgan joy doim `effort:high` (ulush uchun pastga tushirilmaydi); high 20% dan oshsa — haftalik
-hisobotda sababi bilan aytiladi. Tekshirish (haftalik review har safar, natija #4 hisobotida):
+hisobotda sababi bilan aytiladi.
+**Sog'liq bo'yicha** (egasining 2026-12-01 qarori): ulush faqat **Yashil** holatda majburiy. **Sariq** yoki **Qizil**
+holatda ulush to'xtatiladi — tuzatish, tashxis (bisect) va tiklash PR'i kerakli darajada bajariladi (odatda
+`effort:high`; dispetcher tuzatish issue'sini shu label bilan oladi). Yashil'ga qaytgach — yana 50/30/20.
+**Infra** holatida ulush o'zgarmaydi (kod sabab emas). Tekshirish (haftalik review har safar, natija #4 hisobotida):
 
 ```bash
 gh api "repos/OllaberganYuldashov/mlab/issues?state=open&per_page=100" --jq '.[]|select(.pull_request==null)|[([.labels[].name|select(startswith("effort:"))]|join(",")), ([.labels[].name|select(startswith("size:"))]|join(","))]|@tsv' \
