@@ -3,6 +3,8 @@
  * `/api/sections/{id}/chat` va `ws/sections/{id}/chat`. Xabar REST bilan yuboriladi, yangi xabarlar
  * WebSocket'dan (`chat.message`); ulanish bo'lmasa har POLL_MS da oxirgi sahifa. Matn React matni —
  * HTML talqin qilinmaydi. Chat yopiq bo'lsa talaba yoza olmaydi (server ham 403 qaytaradi).
+ * COM-02: o'qituvchi xabarni o'chiradi (`DELETE {url}/{id}`) va chatni yopadi/ochadi (guruh sozlamasi
+ * `chat_enabled`, `settingsUrl`); holat hammaga `chat.state` bilan darhol yetadi.
  */
 import { type FormEvent, useEffect, useState } from "react";
 import { api } from "../api";
@@ -34,11 +36,13 @@ export default function ChatPanel({
   url,
   socketPath,
   staff = false,
+  settingsUrl,
   socket = openSocket,
 }: {
   url: string;
   socketPath: string;
   staff?: boolean;
+  settingsUrl?: string;
   socket?: (path: string) => SocketLike | null;
 }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -64,10 +68,21 @@ export default function ChatPanel({
       ws = socket(socketPath);
       if (!ws) return;
       ws.onmessage = (event) => {
-        let data: { type?: string; message?: ChatMessage };
+        let data: {
+          type?: string;
+          message?: ChatMessage;
+          chat_enabled?: boolean;
+        };
         try {
           data = JSON.parse(event.data) as typeof data;
         } catch {
+          return;
+        }
+        if (
+          data.type === "chat.state" &&
+          typeof data.chat_enabled === "boolean"
+        ) {
+          setEnabled(data.chat_enabled);
           return;
         }
         const message = data.message;
@@ -130,6 +145,32 @@ export default function ChatPanel({
     );
   }
 
+  async function remove(id: number) {
+    setError(null);
+    const res = await api(`${url}/${id}`, { method: "DELETE" });
+    if (!res.ok) {
+      setError(t("chat.moderationFailed"));
+      return;
+    }
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, deleted: true, text: "" } : m)),
+    );
+  }
+
+  async function toggle() {
+    if (!settingsUrl) return;
+    setError(null);
+    const res = await api<{ effective: { chat_enabled: boolean } }>(
+      settingsUrl,
+      { method: "PATCH", body: { chat_enabled: !enabled } },
+    );
+    if (!res.ok) {
+      setError(t("chat.moderationFailed"));
+      return;
+    }
+    setEnabled(res.data.effective.chat_enabled);
+  }
+
   const canWrite = staff || enabled;
   return (
     <section className="chat" aria-labelledby="chat-title">
@@ -154,6 +195,15 @@ export default function ChatPanel({
               <p className={m.deleted ? "muted" : undefined}>
                 {m.deleted ? t("chat.deleted") : m.text}
               </p>
+              {staff && !m.deleted && (
+                <button
+                  type="button"
+                  aria-label={t("chat.delete", { name: m.author.full_name })}
+                  onClick={() => void remove(m.id)}
+                >
+                  {t("chat.deleteShort")}
+                </button>
+              )}
             </li>
           ))}
         </ol>
@@ -162,6 +212,11 @@ export default function ChatPanel({
         <p role="status" className="muted">
           {staff ? t("chat.disabledStaff") : t("chat.disabled")}
         </p>
+      )}
+      {staff && settingsUrl && (
+        <button type="button" onClick={() => void toggle()}>
+          {enabled ? t("chat.close") : t("chat.open")}
+        </button>
       )}
       {canWrite && (
         <form className="chat-form" onSubmit={(e) => void send(e)}>

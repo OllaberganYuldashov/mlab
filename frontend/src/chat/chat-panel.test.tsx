@@ -253,3 +253,144 @@ describe("COM-01: guruh chati", () => {
     expect(ws.close).not.toHaveBeenCalled();
   });
 });
+
+describe("COM-02: chat moderatsiyasi", () => {
+  it("o'qituvchi xabarni o'chiradi va chatni yopadi/ochadi; chat.state keladi", async () => {
+    let fail = false;
+    const calls = mockApi({
+      "GET /api/sections/5/chat": () => ({
+        status: 200,
+        body: {
+          messages: [msg(1, "yomon so'z")],
+          next_before: null,
+          chat_enabled: true,
+        },
+      }),
+      "DELETE /api/sections/5/chat/1": () =>
+        fail ? { status: 500 } : { status: 204 },
+      "PATCH /api/sections/5/settings": (c) =>
+        fail
+          ? { status: 500 }
+          : {
+              status: 200,
+              body: {
+                effective: {
+                  chat_enabled: (c.body as { chat_enabled: boolean })
+                    .chat_enabled,
+                },
+              },
+            },
+    });
+    const ws = fakeSocket();
+    const user = userEvent.setup();
+    render(
+      <ChatPanel
+        url="/api/sections/5/chat"
+        socketPath="/ws/sections/5/chat"
+        settingsUrl="/api/sections/5/settings"
+        staff
+        socket={() => ws}
+      />,
+    );
+    const log = await screen.findByRole("list", { name: messages["chat.log"] });
+    await within(log).findByText("yomon so'z");
+    await user.click(
+      screen.getByRole("button", {
+        name: messages["chat.delete"].replace("{name}", "Aliyev Vali"),
+      }),
+    );
+    expect(
+      await within(log).findByText(messages["chat.deleted"]),
+    ).toBeInTheDocument();
+    expect(within(log).queryByRole("button")).toBeNull();
+
+    await user.click(
+      screen.getByRole("button", { name: messages["chat.close"] }),
+    );
+    expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({
+      chat_enabled: false,
+    });
+    expect(
+      await screen.findByText(messages["chat.disabledStaff"]),
+    ).toBeInTheDocument();
+
+    act(() => {
+      ws.onmessage?.({
+        data: JSON.stringify({ type: "chat.state", chat_enabled: true }),
+      });
+    });
+    expect(
+      await screen.findByRole("button", { name: messages["chat.close"] }),
+    ).toBeInTheDocument();
+
+    fail = true;
+    await user.click(
+      screen.getByRole("button", { name: messages["chat.close"] }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      messages["chat.moderationFailed"],
+    );
+  });
+
+  it("o'chirish xatosi; talabada moderatsiya tugmalari yo'q", async () => {
+    mockApi({
+      "GET /api/sections/5/chat": () => ({
+        status: 200,
+        body: {
+          messages: [msg(1, "a")],
+          next_before: null,
+          chat_enabled: true,
+        },
+      }),
+      "DELETE /api/sections/5/chat/1": () => ({ status: 404 }),
+    });
+    const user = userEvent.setup();
+    render(
+      <ChatPanel
+        url="/api/sections/5/chat"
+        socketPath="/ws/sections/5/chat"
+        staff
+        socket={() => null}
+      />,
+    );
+    await screen.findByText("a");
+    expect(
+      screen.queryByRole("button", { name: messages["chat.close"] }),
+    ).toBeNull();
+    await user.click(screen.getByText(messages["chat.deleteShort"]));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      messages["chat.moderationFailed"],
+    );
+    cleanup();
+
+    const ws = fakeSocket();
+    mockApi({
+      "GET /api/me/chat": () => ({
+        status: 200,
+        body: {
+          messages: [msg(1, "a")],
+          next_before: null,
+          chat_enabled: true,
+        },
+      }),
+    });
+    render(
+      <ChatPanel
+        url="/api/me/chat"
+        socketPath="/ws/student"
+        socket={() => ws}
+      />,
+    );
+    await screen.findByText("a");
+    expect(screen.queryByText(messages["chat.deleteShort"])).toBeNull();
+    act(() => {
+      ws.onmessage?.({
+        data: JSON.stringify({ type: "chat.state", chat_enabled: false }),
+      });
+    });
+    expect(
+      await screen.findByText(messages["chat.disabled"]),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("textbox")).toBeNull();
+  });
+});

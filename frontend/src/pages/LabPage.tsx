@@ -7,6 +7,7 @@ import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
 import TeacherMessages from "../lab/TeacherMessages";
+import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import Notebook from "../lab/Notebook";
 import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
 import { getRuntime } from "../lab/runtime";
@@ -270,6 +271,10 @@ export default function LabPage({ code }: { code: string }) {
             />
             <HelpButton code={code} />
             <TeacherMessages code={code} />
+            <AnnouncementsPanel
+              url="/api/me/announcements"
+              socketPath="/ws/student"
+            />
             <p>
               <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
             </p>

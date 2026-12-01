@@ -385,5 +385,21 @@
   "chat.disabled": "Guruh chati hozir yopiq.",
   "chat.disabledStaff": "Chat talabalar uchun yopiq: faqat siz yoza olasiz.",
   "chat.tooFast": "Juda tez yozyapsiz. Bir daqiqadan keyin qayta urinib ko'ring.",
-  "chat.failed": "Xabarni yuborib bo'lmadi. Qayta urinib ko'ring."
+  "chat.failed": "Xabarni yuborib bo'lmadi. Qayta urinib ko'ring.",
+  "chat.deleteShort": "O'chirish",
+  "chat.delete": "{name} xabarini o'chirish",
+  "chat.close": "Chatni yopish",
+  "chat.open": "Chatni ochish",
+  "chat.moderationFailed": "Amalni bajarib bo'lmadi. Qayta urinib ko'ring.",
+  "announcements.title": "E'lonlar",
+  "announcements.list": "Guruh e'lonlari",
+  "announcements.empty": "Hozircha e'lon yo'q.",
+  "announcements.label": "E'lon matni:",
+  "announcements.publish": "E'lon berish",
+  "announcements.edit": "Tahrirlash",
+  "announcements.save": "Saqlash",
+  "announcements.cancel": "Bekor qilish",
+  "announcements.delete": "O'chirish",
+  "announcements.edited": "tahrirlangan",
+  "announcements.failed": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring."
 }
