@@ -151,3 +151,16 @@ def test_lab_03_caddy_serves_pyodide_with_wasm_csp_matching_preview() -> None:
     block = block[: block.index("}")]
     assert "immutable" in block
     assert "try_files" not in block
+
+
+def test_lab_08_caddy_serves_stlite_immutable_without_spa_fallback() -> None:
+    """ADR-0008: `/stlite/<versiya>/` — abadiy kesh, yo'q fayl 404 (SPA sahifasi emas).
+
+    CSP umumiy va o'zgarmagan (yuqoridagi test).
+    """
+    caddy = (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+    block = caddy[caddy.index("handle /stlite/*") :]
+    block = block[: block.index("}")]
+    assert "immutable" in block
+    assert "try_files" not in block
+    assert caddy.index("handle /stlite/*") < caddy.index("\thandle {")
