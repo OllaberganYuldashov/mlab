@@ -1,5 +1,5 @@
 {
-  "_comment": "ADR-0006: Pyodide fayllari build vaqtida yuklanadi va SHA-256 bilan tekshiriladi (scripts/fetch-pyodide.mjs). Yangilash \u2014 faqat PR bilan.",
+  "_comment": "ADR-0006: Pyodide fayllari build vaqtida yuklanadi va SHA-256 bilan tekshiriladi (scripts/fetch-pyodide.mjs). Yangilash — faqat PR bilan.",
   "version": "314.0.7",
   "base": "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/",
   "files": [
@@ -118,6 +118,118 @@
       "sha256": "636f8336facf092165e27924f223d3c62ca560b1f2bb5dff7ab7fad265361987",
       "size": 294914,
       "url": "https://files.pythonhosted.org/packages/83/11/00d3c3dfc25ad54e731d91449895a79e4bf2384dc3ac01809010ba88f6d5/seaborn-0.13.2-py3-none-any.whl"
+    },
+    {
+      "file": "altair-6.0.0-py3-none-any.whl",
+      "sha256": "061ad17cae2570dc8fb358723e8da37401f3573068099057f6e27ad608229d05",
+      "size": 795410
+    },
+    {
+      "file": "anyio-4.13.0-py3-none-any.whl",
+      "sha256": "ea08c971f29d33d940864407ceb08601836ac8924d3b4f27db6612ed47faeafc",
+      "size": 114353
+    },
+    {
+      "file": "attrs-26.1.0-py3-none-any.whl",
+      "sha256": "0506ebb8e46c83017941a7239eecb2f74420d332cf1f341bddc43a217ab0bb66",
+      "size": 67548
+    },
+    {
+      "file": "jinja2-3.1.6-py3-none-any.whl",
+      "sha256": "9330ec9cf2241fb8fc352928ea5e72016bf82de1d3d3b71ffea52a093a3ebab8",
+      "size": 134899
+    },
+    {
+      "file": "jsonschema-4.26.0-py3-none-any.whl",
+      "sha256": "7ce77bd37ad161555c166d815bf1bc84980fd388a74059c73c9bc9214faa0a6e",
+      "size": 55406
+    },
+    {
+      "file": "jsonschema_specifications-2025.9.1-py3-none-any.whl",
+      "sha256": "8e4353ea148aca60a2ea2aabbc068a62cf8d3deab5ee3ef91cfb991ecdb61c1b",
+      "size": 17467
+    },
+    {
+      "file": "markupsafe-3.0.3-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "sha256": "b44c364dc0d19e4210ce68ab77833c2b5d608f78fe6966263add4fc1fa667d97",
+      "size": 9986
+    },
+    {
+      "file": "micropip-0.11.1-py3-none-any.whl",
+      "sha256": "e2d52886594fd4cd0d0847110a1c34ae0134d3a970eb4496d3b5eb31ee2d8af6",
+      "size": 115486
+    },
+    {
+      "file": "narwhals-2.18.1-py3-none-any.whl",
+      "sha256": "1cc4f6985e9d93cd427ea20ff8248d0b6ef9ba385971162462bfb2666aea737f",
+      "size": 444952
+    },
+    {
+      "file": "protobuf-7.34.1-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "sha256": "3611ac20c08a353638c642da2a0cac78a595829ca2c6c5438b57fae9e91ed61c",
+      "size": 247991
+    },
+    {
+      "file": "pyarrow-22.0.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "sha256": "e681ddbfaf096dd8c42dd5045342c1f218b853c42c08678c91011baf1f9f2d2d",
+      "size": 10018597
+    },
+    {
+      "file": "pyodide_http-0.2.2-py3-none-any.whl",
+      "sha256": "f987d500bccd6ef49b6a9b8dcdb9b2fc41fd6f5b0e7305cef06acfcd74bbc55f",
+      "size": 9796
+    },
+    {
+      "file": "pyodide_unix_timezones-1.0.0-py3-none-any.whl",
+      "sha256": "0f5eed55b123bdcbbe704d8d0808efb1a086d9924c0e534b8d2d1fb92bf5acf7",
+      "size": 2168
+    },
+    {
+      "file": "pyrsistent-0.20.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "sha256": "6252303d76b705f83c68a78fd2d7860be5b39f84482fee8aced8b52d7fd5ae80",
+      "size": 58223
+    },
+    {
+      "file": "referencing-0.37.0-py3-none-any.whl",
+      "sha256": "db67659fe2ec73040d2b9785f0c8a7c45b8c1ca03dc2cd8e8b1fbc6f752854d8",
+      "size": 16903
+    },
+    {
+      "file": "rpds_py-0.30.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+      "sha256": "9997dcfaee4465d4e877397c0f95fb9ec1dddb0e9da6dac94e96ff9621cdcd05",
+      "size": 115722
+    },
+    {
+      "file": "sniffio-1.3.1-py3-none-any.whl",
+      "sha256": "1e0f350ca8eac5252c1af9a8d93a7edd70056c1eddf5661f6950688094d1f670",
+      "size": 9560
+    },
+    {
+      "file": "starlette-1.0.0-py3-none-any.whl",
+      "sha256": "df724767987f398d2c504d1201acdb3aa8c0032f2e50c9815c389863f62d0ce1",
+      "size": 72651
+    },
+    {
+      "file": "typing_extensions-4.15.0-py3-none-any.whl",
+      "sha256": "4fec68770a05408e668a4fa53d6bf4f0f684b9dacf820c7c5d6e97d3ad225e29",
+      "size": 44613
+    },
+    {
+      "file": "tzdata-2025.3-py2.py3-none-any.whl",
+      "sha256": "9ce669f4f075843c7ff6a3f3dc306ebafa504717ec7beb6aa2233693722ddcfc",
+      "size": 348521
+    },
+    {
+      "file": "python_multipart-0.0.34-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/f5/0e/090c52b122d8ec5fa37942c1410fea9cf04ce98bca0c84dde7f0aa11594d/python_multipart-0.0.34-py3-none-any.whl",
+      "sha256": "ebacd224bd686eee2f9aa1066a657affe07435a185834e05e5235e2e59173e91",
+      "size": 32585
+    },
+    {
+      "file": "itsdangerous-2.2.0-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/04/96/92447566d16df59b2a776c0fb82dbc4d9e07cd95062562af01e408583fc4/itsdangerous-2.2.0-py3-none-any.whl",
+      "sha256": "c6242fc49e35958c8b15141343aa660db5fc54d4f13a1db01a3f5891b98700ef",
+      "size": 16234
     }
   ]
 }

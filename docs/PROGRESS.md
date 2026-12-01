@@ -5,7 +5,7 @@
 > `docs/learn/JOURNAL.md` (eski yozuvlar "Arxiv" bo'limida) va "📋 Kunlik hisobotlar" (#4).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-01, tungi run 1/2, kechki): main CI yashil; run davomida CI `npm audit` yangi kritik advisory (cross-spawn, GHSA-ghv9-86vm-4v8m) bilan qizardi — PR #253 bilan tuzatildi (Sariq → Yashil, 1 urinish). To'liq backend 1123 passed (96,9%), frontend 211 (93%), e2e 68; ochiq `alert:*` yo'q.
+- Holat: **Yashil** (2026-12-01, tungi run 2/2): main CI yashil (`known-good` 870c427), ochiq `alert:*` yo'q. To'liq backend 1123 passed (96,9%), frontend 218 (93,2%), e2e 69.
 - Oxirgi yashil nuqta: `good-2026-11-29-1119-6b142e6` (main `6b142e6`)
 - Tuzatish urinishlari: 0
 - Ochiq `alert:main-guard` / `alert:red-light`: yo'q
@@ -13,14 +13,14 @@
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 1/2 (1-dekabr, kechki): #226 + #227 → PR #252 (chat moderatsiyasi va e'lonlar), PR #253 (cross-spawn audit), #244 → PR #257 (UI-01 mock-up, egasi tanlovini kutmoqda), #254 → ADR-0008 (stlite; #232 subtask'larga bo'lindi). Tungi run 2/2 (1-dekabr tuni): #222 → PR #241, #223 → PR #242, #225 → PR #243. Tungi run 1/2 (30-noyabr, kechki): #220 → PR #239, #221 + #224 → PR #240.
+- Oxirgi tugagan tasklar: tungi run 2/2 (1-dekabr tuni): #255 → PR #260 (stlite A15 da, LAB-08), #256 → PR #259 (Caddy `/stlite/` keshi, `needs:owner`). Tungi run 1/2 (1-dekabr, kechki): #226 + #227 → PR #252, PR #253 (cross-spawn audit), #244 → PR #257 (UI-01 mock-up), #254 → ADR-0008. Tungi run 2/2 (30-noyabr → 1-dekabr tuni): #222 → PR #241, #223 → PR #242, #225 → PR #243.
 
 ## Keyingi task
-- I4: keyingi **#255** (stlite A15 da, M, effort:medium), #256 (Caddyfile, `needs:owner`); #228 (AI provayder qatlami, M, effort:high) — high darajadagi run'da; so'ng #229–#231. Monitoring (MON-01..07) va chat (COM-01..03) tayyor.
+- I4: keyingi **#228** (AI provayder qatlami, M, **effort:high** — keyingi run high darajada ochilsin); so'ng #229–#231 (hammasi #228 ga bog'liq), #233 (I4 yakuni, high). LAB-08 (stlite) tayyor; PR #259 (Caddy keshi) egasini kutmoqda. Monitoring (MON-01..07) va chat (COM-01..03) tayyor.
 - UI: #244 mock-up'lari `docs/design/ui-01-variants.html` da — egasining "UI-01: A, B yoki C" javobi kerak (tavsiya A); Artifact nashri avtonom run'da rad etildi.
 - I3: qoldi **#167** (I3 yakuni) va #214 (CI sandbox job, `needs:owner`) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q).
 - #166 (eski, #202/#203 ga bo'lingan) — yopish kerak (bu sessiyada issue yopishga ruxsat berilmadi).
-- Egasini kutmoqda: PR #210 (`deploy/`), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
+- Egasini kutmoqda: PR #210 (`deploy/`), PR #259 (`deploy/Caddyfile`, `/stlite/` keshi), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
 - #108 da `deploy/Caddyfile` CSP (`'wasm-unsafe-eval'`) va `/pyodide/` keshi — alohida `needs:owner` PR bo'ladi.
 - R0: faqat serverga bog'liq qism ochiq (birinchi deploy, smoke, tiklash sinovi — `docs/learn/server.md`).
 

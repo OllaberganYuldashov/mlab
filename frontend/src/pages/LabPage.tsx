@@ -11,9 +11,14 @@ import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import Notebook from "../lab/Notebook";
 import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
 import { getRuntime } from "../lab/runtime";
+import { findAppSource } from "../lab/stlite";
+import StreamlitPanel from "../lab/StreamlitPanel";
 import { type Notebook as NotebookState, emptyNotebook } from "../lab/notebook";
 import { Link } from "../Link";
 import type { LabState } from "./TopicsPage";
+
+/** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
+const APP_TOPICS = new Set(["M22"]);
 
 type Policy = "on_time" | "late" | "practice" | "closed";
 
@@ -138,6 +143,8 @@ export default function LabPage({ code }: { code: string }) {
   const saver = useRef<Autosave | null>(null);
   // AGR-01: "Tekshirish" notebook'ning eng so'nggi holatini oladi (saqlanmagan o'zgarishlar ham).
   const latest = useRef<NotebookState | null>(null);
+  // LAB-08: tahrirdan keyin `onChange` yangilaydi; undan oldin — yuklangan notebook'dan.
+  const [hasApp, setHasApp] = useState<boolean | null>(null);
   const canSave = loaded !== null && loaded.work.policy !== "closed";
   // NFR-02: laboratoriya ochiq bo'lsa Python fonda tayyorlanadi.
   useEffect(() => {
@@ -297,6 +304,7 @@ export default function LabPage({ code }: { code: string }) {
               onChange={(nb) => {
                 latest.current = nb;
                 saver.current?.change(nb);
+                setHasApp(findAppSource(nb) !== null);
               }}
               onRun={(nb) => {
                 latest.current = nb;
@@ -306,6 +314,12 @@ export default function LabPage({ code }: { code: string }) {
               onPaste={onPaste}
               onError={onRunError}
             />
+            {(APP_TOPICS.has(code) ||
+              (hasApp ?? findAppSource(shown ?? loaded.notebook) !== null)) && (
+              <StreamlitPanel
+                getNotebook={() => latest.current ?? loaded.notebook}
+              />
+            )}
           </section>
           <aside className="lab-tutor" aria-labelledby="lab-tutor-title">
             <h2 id="lab-tutor-title">{t("lab.tutor.title")}</h2>
