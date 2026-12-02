@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MLab UI variantlari</title>
 <!--
-  UI-01 (#244, NFR-13): 3 ta dizayn varianti × 3 ekran (laboratoriya, jonli panel, talaba bosh sahifasi).
+  UI-01 (#244, NFR-13): 3 ta dizayn varianti × 5 ekran (laboratoriya, jonli panel, talaba bosh sahifasi, ma'ruza, kirish).
   Statik mock-up: ilova kodi o'zgarmaydi, tashqi resurs yo'q. Ma'lumotlar soxta (FIO — o'ylab topilgan).
   Kontrast (WCAG 2.1 AA, matn ≥ 4.5:1) — har variant uchun pastdagi jadvalda, hisob `docs/design/README.md` da.
 -->
@@ -95,7 +95,7 @@
 <body>
 <header class="page">
   <h1>MLab — UI variantlari (UI-01)</h1>
-  <p>Uchta yo'nalish, har birida bir xil uchta ekran: laboratoriya, o'qituvchining jonli paneli, talaba bosh sahifasi.
+  <p>Uchta yo'nalish, har birida bir xil beshta ekran: laboratoriya, o'qituvchining jonli paneli, talaba bosh sahifasi, ma'ruza va kirish sahifasi.
     Ma'lumotlar soxta. Kenglikni tanlang — ekran shu kenglikda chiziladi va sahifaga sig'diriladi.</p>
   <div class="controls" role="group" aria-label="Ko'rinish kengligi">
     <button type="button" data-w="1280" aria-pressed="true">1280 px</button>
@@ -118,7 +118,7 @@ const VARIANTS = [
 
 const bar = (on) => `<div class="bar"><strong>MLab</strong><nav>
   <a class="${on === "home" ? "on" : ""}">Bosh sahifa</a><a class="${on === "lab" ? "on" : ""}">Laboratoriya</a>
-  <a>Mavzular</a><a>Chiqish</a></nav></div>`;
+  <a class="${on === "topics" ? "on" : ""}">Mavzular</a><a>Chiqish</a></nav></div>`;
 
 const LAB = () => `${bar("lab")}<div class="body"><div class="lab">
   <aside class="card"><h2>A04 · Chiziqli regressiya</h2>
@@ -166,7 +166,36 @@ const HOME = () => `${bar("home")}<div class="body"><div class="home"><div>
     <p class="muted"><i>Xabar o'chirilgan.</i></p>
     <label>Xabar:<span class="field"></span></label><span class="btn">Yuborish</span></aside></div></div>`;
 
-const SCREENS = [["Laboratoriya sahifasi", LAB], ["O'qituvchining jonli paneli", MON], ["Talaba bosh sahifasi", HOME]];
+const LECTURE = () => `${bar("topics")}<div class="body"><div class="home"><div>
+  <p class="muted">Mavzular › M04 · 3-qadam / 8</p>
+  <h1>M04 · Chiziqli regressiya</h1>
+  <div class="card" style="margin-bottom:16px"><h3>Eng kichik kvadratlar usuli</h3>
+    <p>Model har bir nuqta uchun xatoni hisoblaydi: <code>e = y − (w·x + b)</code>. Eng yaxshi chiziq — xatolar
+      kvadratlari yig'indisi eng kichik bo'lgan chiziq.</p>
+    <svg viewBox="0 0 360 150" width="360" height="150" role="img" aria-label="Nuqtalar va regressiya chizig'i">
+      <line x1="20" y1="135" x2="350" y2="135" stroke="var(--muted)"/><line x1="20" y1="10" x2="20" y2="135" stroke="var(--muted)"/>
+      ${[[40,118],[70,104],[95,110],[130,86],[160,80],[190,70],[220,58],[255,52],[290,36],[320,30]].map(([x, y]) =>
+        `<circle cx="${x}" cy="${y}" r="4" fill="var(--primary)"/>`).join("")}
+      <line x1="30" y1="122" x2="340" y2="24" stroke="var(--accent)" stroke-width="3"/></svg>
+    <p><label>Og'irlik w: <b>0.82</b></label><span class="field" style="min-height:8px;padding:0;background:var(--line)"></span></p>
+    <p><span class="btn ghost">◀ Oldingi</span> <span class="btn">Keyingi ▶</span></p></div></div>
+  <aside class="card"><h3>Tezkor savol</h3>
+    <p>Xatolar kvadratlari yig'indisi nimani o'lchaydi?</p>
+    <p>○ Modelning tezligini<br><b style="color:var(--ok)">● Chiziq nuqtalardan qanchalik uzoqligini ✓</b><br>○ Belgilar sonini</p>
+    <p class="muted">To'g'ri! Kvadrat — katta xatolarni ko'proq jazolaydi.</p>
+    <p><span class="btn ghost">O'zing sinab ko'r</span></p></aside></div></div>`;
+
+const LOGIN = () => `${bar("")}<div class="body" style="display:flex;justify-content:center;padding:56px 24px 72px">
+  <div class="card" style="width:400px"><h1>MLab'ga kirish</h1>
+    <p class="muted">Machine Learning fani laboratoriyasi</p>
+    <label>Hemis ID<span class="field">123456789012</span></label>
+    <label>Parol<span class="field">••••••••</span></label>
+    <p><span class="btn" style="display:block;text-align:center">Kirish</span></p>
+    <p class="muted" style="font-size:13px">Parolni unutdingizmi? O'qituvchingiz yoki administratorga murojaat qiling.</p>
+    <p style="font-size:13px"><a style="color:var(--primary)">Sertifikatni tekshirish</a></p></div></div>`;
+
+const SCREENS = [["Laboratoriya sahifasi", LAB], ["O'qituvchining jonli paneli", MON], ["Talaba bosh sahifasi", HOME],
+  ["Ma'ruza (mavzu qadami)", LECTURE], ["Kirish sahifasi", LOGIN]];
 let width = 1280;
 
 function render() {
