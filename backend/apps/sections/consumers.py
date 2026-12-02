@@ -113,5 +113,21 @@ class StudentConsumer(AsyncJsonWebsocketConsumer):  # type: ignore[misc]
         """AGR-04: o'z urinishi holati va navbatdagi o'rni (faqat `user-<id>` guruhiga)."""
         await self.send_json(event)
 
+    async def monitor_message(self, event: dict[str, Any]) -> None:
+        """MON-05: o'qituvchidan shaxsiy xabar (faqat `user-<id>` guruhiga)."""
+        await self.send_json(event)
+
+    async def chat_message(self, event: dict[str, Any]) -> None:
+        """COM-01: guruh chatidagi yangi xabar (`section-<id>` va xodimlar guruhiga)."""
+        await self.send_json(event)
+
+    async def chat_state(self, event: dict[str, Any]) -> None:
+        """COM-02: chat yopildi yoki ochildi."""
+        await self.send_json(event)
+
+    async def announcements_changed(self, event: dict[str, Any]) -> None:
+        """COM-03: guruh e'lonlari o'zgardi (mijoz ro'yxatni qayta oladi)."""
+        await self.send_json(event)
+
     async def force_close(self, event: dict[str, Any]) -> None:
         await self.close(code=CLOSE_RECONNECT)

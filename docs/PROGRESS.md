@@ -5,23 +5,28 @@
 > `docs/learn/JOURNAL.md` (eski yozuvlar "Arxiv" bo'limida) va "📋 Kunlik hisobotlar" (#4).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-11-29, tungi run 1/2): main CI yashil, to'liq backend 1027 passed (96,7%), ochiq `alert:*` yo'q.
-- Oxirgi yashil nuqta: `good-2026-11-27-1024-9b595d0` (main `464b81d` — known-good yashil)
+- Holat: **Yashil** (2026-12-01, tungi run 2/2): main CI yashil (`known-good` 870c427), ochiq `alert:*` yo'q. To'liq backend 1123 passed (96,9%), frontend 218 (93,2%), e2e 69.
+- Oxirgi yashil nuqta: `good-2026-11-29-1119-6b142e6` (main `6b142e6`)
 - Tuzatish urinishlari: 0
 - Ochiq `alert:main-guard` / `alert:red-light`: yo'q
 - Actions sarfi: repo public — bepul. 1-dekabrdan private: `scripts/actions-usage.sh` (CI-BUDGET PR egasi push qilishini kutmoqda).
 
 ## Hozirgi holat
 - Reliz: **R1 — MVP, I3** (I1 va I2 yopildi 2026-11-24 — `docs/iterations/I1.md`, `I2.md`) (R0 kodi yopildi 2026-11-23; serverga bog'liq qism — birinchi deploy, smoke, tiklash sinovi — server tayyor bo'lganda)
-- Oxirgi tugagan tasklar: tungi run 1/2 (29-noyabr): #204 → PR (runner: talaba kodi alohida bola jarayonda; security-reviewer ko'rigi), #203 → PR #210 (compose: worker, beat, launcher, sandbox image — `needs:owner`). Tungi run 2/2 (28-noyabr): #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher), #209 (beqaror launcher testi). Tungi run 1/2 (28-noyabr): #164 → PR #196 (A06–A10), #162 → PR #197 (shubhali holatlar).
+- Oxirgi tugagan tasklar: tungi run 2/2 (1-dekabr tuni): #255 → PR #260 (stlite A15 da, LAB-08), #256 → PR #259 (Caddy `/stlite/` keshi, `needs:owner`). Tungi run 1/2 (1-dekabr, kechki): #226 + #227 → PR #252, PR #253 (cross-spawn audit), #244 → PR #257 (UI-01 mock-up), #254 → ADR-0008. Tungi run 2/2 (30-noyabr → 1-dekabr tuni): #222 → PR #241, #223 → PR #242, #225 → PR #243.
 
 ## Keyingi task
-- I3: qoldi **#167** (I3 yakuni: security-reviewer, incident-thinker, uchidan-uchiga, matritsa) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q — lokal `docker compose up --build` yoki CI job).
-- Egasini kutmoqda: PR #210 (`deploy/`), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
+- I4: keyingi **#228** (AI provayder qatlami, M, **effort:high** — keyingi run high darajada ochilsin); so'ng #229–#231 (hammasi #228 ga bog'liq), #233 (I4 yakuni, high). LAB-08 (stlite) tayyor; PR #259 (Caddy keshi) egasini kutmoqda. Monitoring (MON-01..07) va chat (COM-01..03) tayyor.
+- UI: #244 mock-up'lari `docs/design/ui-01-variants.html` da — egasining "UI-01: A, B yoki C" javobi kerak (tavsiya A); Artifact nashri avtonom run'da rad etildi.
+- I3: qoldi **#167** (I3 yakuni) va #214 (CI sandbox job, `needs:owner`) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q).
+- #166 (eski, #202/#203 ga bo'lingan) — yopish kerak (bu sessiyada issue yopishga ruxsat berilmadi).
+- Egasini kutmoqda: PR #210 (`deploy/`), PR #259 (`deploy/Caddyfile`, `/stlite/` keshi), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
 - #108 da `deploy/Caddyfile` CSP (`'wasm-unsafe-eval'`) va `/pyodide/` keshi — alohida `needs:owner` PR bo'ladi.
 - R0: faqat serverga bog'liq qism ochiq (birinchi deploy, smoke, tiklash sinovi — `docs/learn/server.md`).
 
 ## Bloklar (egasining javobi kerak)
+- #244 — UI-01 dizayn varianti: A (sokin akademik, tavsiya), B (zamonaviy yorqin) yoki C (qorong'i "IDE").
+- #213 — CI tejash o'zgarishlari (`claude/ci-minutes`) 1-dekabrgacha push qilinishi kerak: repo private bo'lgach Actions daqiqalari yana tugashi mumkin (tavsiya A).
 - #211 — runner qoldiq xavfi (talaba kodi bilan bir interpretatordagi hook'lar): A (aniqlash + INT-04 belgisi, tavsiya) yoki B (testlar faqat ma'lumot bilan, R2/R3).
 - #34 — main-guard yolg'on signali: tuzatish kodi #34 izohida; `main-guard.yml` Claude uchun taqiqlangan —
   egasi veb-muharrirda qo'llaydi va issue'ni yopadi.
@@ -30,6 +35,15 @@
 - Sertifikatda universitet logotipidan foydalanish ruxsati (I5 gacha).
 - Setup skript: sessiya boshida PostgreSQL/Redis ishlamayotgan bo'lishi mumkin — har run boshida
   `service postgresql start && service redis-server start` (yangilangan skript `docs/prompts/setup-script.sh`).
+
+## Egasining qarorlari (2026-12-01, sessiyada)
+- **UI dizayn — "A":** I4 dan keyin, I5 dan oldin alohida "UI" mini-iteratsiyasi (#244–#248, ~8 ball). Avval
+  UI-01: 3 ta mock-up, egasi tanlaydi; keyin dizayn tizimi, laboratoriya va jonli panel, qolgan sahifalar, WCAG AA.
+- **Model va effort:** Sonnet emas — doim Opus 5.5, fikrlash darajasi ish murakkabligiga qarab (`effort:low|medium|high`
+  label'lari; dispetcher tungi run'ni navbatdagi issue darajasida ochadi). Qoidalar: `docs/prompts/nightly-run.md`.
+  Ulush: **low 50% / medium 30% / high 20%** (ochiq issue'lar ballida); xavfsizlik, sandbox, auth, migratsiya,
+  AI'ga shaxsiy ma'lumot — doim high. 2026-12-01 holati: 50 / 31 / 19 %.
+  Ulush faqat Yashil holatda; Sariq/Qizil'da tuzatish kerakli darajada (odatda high), keyin yana 50/30/20.
 
 ## Egasining qarorlari (2026-11-27, sessiyada)
 - INT-02: noto'g'ri javobda ball **yarmiga** kamayadi (100 → 50, 40 → 20) — PR #195.
@@ -71,3 +85,4 @@
 | Hafta | Yopilgan ball | Runlar | Qoldiq (taxmin) | MVP prognozi |
 | --- | --- | --- | --- | --- |
 | 2026-11-22 (boshlang'ich) | 4 (R0-01, R0-02) | 1 interaktiv | ~394 (R0 24 + R1 kodi 240 + kontent 130) | 8–10 hafta (2027 yanvar oxiri – fevral boshi) |
+| 2026-11-29 | 129 (77 issue; 23–24-noyabr 95, 25–29-noyabr ~23) | ~31 (tungi 13 + kunduzgi/custom 18) | ~110 (R0 server ~6, I3 qoldig'i ~5, I4 ~45, I5 ~45, kontent ~10) — qayta baholandi | 2026-12-14 … 2026-12-27 (oxirgi 5 kun tezligi ~30–60 ball/hafta) |

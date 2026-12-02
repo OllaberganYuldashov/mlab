@@ -210,3 +210,13 @@ def test_lab_05_one_work_per_student_section_topic_in_db() -> None:
             topic=topic,
             notebook=_notebook(),
         )
+
+
+def test_mon_03_instructor_view_has_only_student_cells_no_hidden_tests() -> None:
+    membership = _approved()
+    _put(_client(membership.student), 0, _notebook("ish"))
+    url = f"/api/sections/{membership.section_id}/labs/M01/works/{membership.student_id}"
+    body = _client(membership.section.instructor).get(url).json()
+    # Faqat talaba kataklari va holat — yashirin testlar, yechim yoki sozlamalar yo'q.
+    assert set(body) == {"version", "notebook", "saved_at", "policy", "paste_limit", "proctored"}
+    assert body["notebook"] == _notebook("ish")

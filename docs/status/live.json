@@ -1,0 +1,405 @@
+{
+ "as_of": "2026-12-02",
+ "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
+ "issues": {
+  "#5": {
+   "status": "done",
+   "pr": "#22"
+  },
+  "#6": {
+   "status": "done",
+   "pr": "#23"
+  },
+  "#7": {
+   "status": "done",
+   "pr": "#29"
+  },
+  "#8": {
+   "status": "done",
+   "pr": "#28"
+  },
+  "#9": {
+   "status": "done",
+   "pr": "#33"
+  },
+  "#10": {
+   "status": "done",
+   "pr": "#37"
+  },
+  "#11": {
+   "status": "done",
+   "pr": "#39"
+  },
+  "#12": {
+   "status": "done",
+   "pr": "#44"
+  },
+  "#13": {
+   "status": "done",
+   "pr": "#45"
+  },
+  "#14": {
+   "status": "done",
+   "pr": "#48"
+  },
+  "#15": {
+   "status": "done",
+   "pr": "#49"
+  },
+  "#16": {
+   "status": "done",
+   "pr": "#31"
+  },
+  "#17": {
+   "status": "done",
+   "pr": "#35"
+  },
+  "#18": {
+   "status": "done",
+   "pr": "#30"
+  },
+  "#19": {
+   "status": "done",
+   "pr": "#53"
+  },
+  "#20": {
+   "status": "done",
+   "pr": "#54, #56"
+  },
+  "#21": {
+   "status": "done",
+   "pr": "#46"
+  },
+  "#57": {
+   "status": "done",
+   "pr": "#73"
+  },
+  "#58": {
+   "status": "done",
+   "pr": "#74"
+  },
+  "#59": {
+   "status": "done",
+   "pr": "#75"
+  },
+  "#60": {
+   "status": "done",
+   "pr": "#76"
+  },
+  "#61": {
+   "status": "done",
+   "pr": "#78"
+  },
+  "#62": {
+   "status": "done",
+   "pr": "#79"
+  },
+  "#63": {
+   "status": "done",
+   "pr": "#80"
+  },
+  "#64": {
+   "status": "done",
+   "pr": "#81"
+  },
+  "#65": {
+   "status": "done",
+   "pr": "#83"
+  },
+  "#66": {
+   "status": "done",
+   "pr": "#84"
+  },
+  "#67": {
+   "status": "done",
+   "pr": "#87"
+  },
+  "#68": {
+   "status": "done",
+   "pr": "#89"
+  },
+  "#69": {
+   "status": "done",
+   "pr": "#91"
+  },
+  "#70": {
+   "status": "done",
+   "pr": "#92"
+  },
+  "#71": {
+   "status": "done",
+   "pr": "#94"
+  },
+  "#95": {
+   "status": "done",
+   "pr": "#145"
+  },
+  "#96": {
+   "status": "done",
+   "pr": "#117"
+  },
+  "#97": {
+   "status": "done",
+   "pr": "#118"
+  },
+  "#98": {
+   "status": "done",
+   "pr": "#121"
+  },
+  "#99": {
+   "status": "done",
+   "pr": "#124"
+  },
+  "#100": {
+   "status": "done",
+   "pr": "#139"
+  },
+  "#101": {
+   "status": "done",
+   "pr": "#120"
+  },
+  "#102": {
+   "status": "done",
+   "pr": "#125"
+  },
+  "#103": {
+   "status": "done",
+   "pr": "#127"
+  },
+  "#104": {
+   "status": "done",
+   "pr": "#130"
+  },
+  "#105": {
+   "status": "done",
+   "pr": "#141"
+  },
+  "#106": {
+   "status": "done",
+   "pr": "#142"
+  },
+  "#107": {
+   "status": "done",
+   "pr": "#144"
+  },
+  "#108": {
+   "status": "done",
+   "pr": "#129"
+  },
+  "#109": {
+   "status": "done",
+   "pr": "#134"
+  },
+  "#110": {
+   "status": "done",
+   "pr": "#132"
+  },
+  "#111": {
+   "status": "done",
+   "pr": "#123"
+  },
+  "#112": {
+   "status": "done",
+   "pr": "#136"
+  },
+  "#113": {
+   "status": "done",
+   "pr": "#135"
+  },
+  "#114": {
+   "status": "done",
+   "pr": "#138"
+  },
+  "#115": {
+   "status": "done",
+   "pr": "#146"
+  },
+  "#116": {
+   "status": "done",
+   "pr": "#148"
+  },
+  "#149": {
+   "status": "done",
+   "pr": "#168"
+  },
+  "#150": {
+   "status": "done",
+   "pr": "#170"
+  },
+  "#151": {
+   "status": "done",
+   "pr": "#176"
+  },
+  "#152": {
+   "status": "done",
+   "pr": "#179"
+  },
+  "#153": {
+   "status": "done",
+   "pr": "#177"
+  },
+  "#154": {
+   "status": "done",
+   "pr": "#180"
+  },
+  "#155": {
+   "status": "done",
+   "pr": "#182"
+  },
+  "#156": {
+   "status": "done",
+   "pr": "#183"
+  },
+  "#157": {
+   "status": "done",
+   "pr": "#185"
+  },
+  "#158": {
+   "status": "done",
+   "pr": "#188"
+  },
+  "#159": {
+   "status": "done",
+   "pr": "#189"
+  },
+  "#160": {
+   "status": "done",
+   "pr": "#171"
+  },
+  "#161": {
+   "status": "done",
+   "pr": "#190"
+  },
+  "#162": {
+   "status": "done",
+   "pr": "#197"
+  },
+  "#163": {
+   "status": "done",
+   "pr": "#186"
+  },
+  "#164": {
+   "status": "done",
+   "pr": "#196"
+  },
+  "#165": {
+   "status": "done",
+   "pr": "#201"
+  },
+  "#167": {
+   "status": "ready"
+  },
+  "#173": {
+   "status": "done",
+   "pr": "#174"
+  },
+  "#202": {
+   "status": "done",
+   "pr": "#205"
+  },
+  "#203": {
+   "status": "in_progress"
+  },
+  "#204": {
+   "status": "done",
+   "pr": "#212"
+  },
+  "#211": {
+   "status": "ready"
+  },
+  "#213": {
+   "status": "blocked"
+  },
+  "#214": {
+   "status": "ready"
+  },
+  "#215": {
+   "status": "done",
+   "pr": "#234"
+  },
+  "#217": {
+   "status": "done",
+   "pr": "#235"
+  },
+  "#218": {
+   "status": "done",
+   "pr": "#236"
+  },
+  "#219": {
+   "status": "done",
+   "pr": "#237"
+  },
+  "#220": {
+   "status": "done",
+   "pr": "#239"
+  },
+  "#221": {
+   "status": "done",
+   "pr": "#240"
+  },
+  "#222": {
+   "status": "done",
+   "pr": "#241"
+  },
+  "#223": {
+   "status": "done",
+   "pr": "#242"
+  },
+  "#224": {
+   "status": "done",
+   "pr": "#240"
+  },
+  "#225": {
+   "status": "done",
+   "pr": "#243"
+  },
+  "#226": {
+   "status": "done",
+   "pr": "#252"
+  },
+  "#227": {
+   "status": "done",
+   "pr": "#252"
+  },
+  "#228": {
+   "status": "ready"
+  },
+  "#229": {
+   "status": "ready"
+  },
+  "#230": {
+   "status": "ready"
+  },
+  "#231": {
+   "status": "ready"
+  },
+  "#233": {
+   "status": "ready"
+  },
+  "#244": {
+   "status": "blocked"
+  },
+  "#245": {
+   "status": "blocked"
+  },
+  "#246": {
+   "status": "blocked"
+  },
+  "#247": {
+   "status": "blocked"
+  },
+  "#248": {
+   "status": "blocked"
+  },
+  "#254": {
+   "status": "done",
+   "pr": "#258"
+  },
+  "#255": {
+   "status": "in_progress"
+  },
+  "#256": {
+   "status": "in_progress"
+  }
+ }
+}

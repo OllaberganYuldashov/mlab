@@ -12,11 +12,12 @@ tugash sanalari. Sahifa: **https://claude.ai/artifact/W5HuzuuTwV6AGnZDgNEE6g** (
 - `index.html` — dashboard sahifasining nusxasi (dashboard'da `files/index.html` hujjati).
 
 ## Holat qayerdan olinadi (`scripts/sync_status.py`)
-`gh api graphql` bitta so'rovda `plan.py` dagi har issue'ni oladi:
+GitHub REST API (`gh api --paginate`: barcha issue'lar va yopiq PR'lar, 2–3 sahifa) — `plan.py` dagi har issue holati.
+GraphQL ishlatilmaydi: Claude Code sessiyalarida u bloklangan (2026-11-30).
 
 | GitHub | Dashboard |
 | --- | --- |
-| issue yopiq | `done`; `pr` — uni yopgan **merge bo'lgan** PR'lar (`closedByPullRequestsReferences`) |
+| issue yopiq | `done`; `pr` — sarlavha yoki tavsifida `Closes #N` (fixes, resolves) bo'lgan **merge bo'lgan** PR'lar |
 | `status:blocked` | `blocked` |
 | `status:review` yoki `status:in-progress` | `in_progress` |
 | `status:ready` | `ready` |

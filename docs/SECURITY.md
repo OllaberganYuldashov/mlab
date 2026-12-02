@@ -30,6 +30,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | CELERY_BROKER_URL | Celery broker (bo'sh — REDIS_URL). Parol bo'lsa — secret | .env.example (bo'sh) | Server .env |
 | LAB_SUBMIT_RATE | "Topshirish", talaba bo'yicha (default 10/min; bir vaqtda bitta ochiq urinish — baza cheklovi) | .env.example | Server .env |
 | LAB_EVENT_RATE | Laboratoriya hodisalari (paste qaydi), talaba bo'yicha (default 120/min) | .env.example | Server .env |
+| LAB_ACTIVITY_RATE | Laboratoriyadagi faollik (heartbeat, qadam, xato — MON-06), talaba bo'yicha (default 30/min) | .env.example | Server .env |
 | SECTION_CREATE_RATE | Guruh yaratish, o'qituvchi bo'yicha (default 30/hour) | .env.example | Server .env |
 | AUTH_LOGIN_RATE | Login so'rovlari IP bo'yicha (default 120/minute); lockout (5 xato → 15 daqiqa, Hemis ID + IP) kodda qat'iy | .env.example | Server .env |
 | AUTH_LOGIN_GLOBAL_RATE | Umumiy login chegarasi (default 600/minute; Argon2 yuklamasi) | .env.example | Server .env |

@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "../App";
@@ -40,6 +40,13 @@ function api(students: () => IntegrityRow[], extra: Parameters<typeof mockApi>[0
   });
 }
 
+/** Mavzular ro'yxati (oynalar) alohida so'rovdan keladi — option paydo bo'lishini kutamiz (flaky CI, #237). */
+async function topicSelect(scope: ReturnType<typeof within>, code: string): Promise<HTMLSelectElement> {
+  const select = (await scope.findByRole("combobox")) as HTMLSelectElement;
+  await waitFor(() => expect(select.querySelector(`option[value="${code}"]`)).not.toBeNull());
+  return select;
+}
+
 beforeEach(() => {
   document.cookie = "csrftoken=tok";
   window.history.replaceState(null, "", "/sections/5");
@@ -55,7 +62,7 @@ describe("shubhali holatlar (INT-04, INT-05)", () => {
     expect(panel).not.toBeNull();
     const scope = within(panel as HTMLElement);
     expect(scope.getByText(messages["integrity.hint"])).toBeInTheDocument();
-    await user.selectOptions(await scope.findByRole("combobox"), "M07");
+    await user.selectOptions(await topicSelect(scope, "M07"), "M07");
     const row = (await scope.findByRole("rowheader", { name: "Aliyev Vali" })).closest("tr") as HTMLElement;
     const cells = within(row).getAllByRole("cell").map((c) => c.textContent);
     expect(cells.slice(0, 4)).toEqual(["2", "3", "1", messages["integrity.yes"]]);
@@ -66,7 +73,7 @@ describe("shubhali holatlar (INT-04, INT-05)", () => {
     render(<App />);
     const user = userEvent.setup();
     const panel = (await screen.findByRole("heading", { name: messages["integrity.title"] })).closest("section") as HTMLElement;
-    await user.selectOptions(await within(panel).findByRole("combobox"), "M01");
+    await user.selectOptions(await topicSelect(within(panel), "M01"), "M01");
     expect(await within(panel).findByText(messages["integrity.empty"])).toBeInTheDocument();
   });
 
@@ -87,7 +94,7 @@ describe("shubhali holatlar (INT-04, INT-05)", () => {
     const user = userEvent.setup();
     const panel = (await screen.findByRole("heading", { name: messages["integrity.title"] })).closest("section") as HTMLElement;
     const scope = within(panel);
-    await user.selectOptions(await scope.findByRole("combobox"), "M07");
+    await user.selectOptions(await topicSelect(scope, "M07"), "M07");
     const box = await scope.findByRole("textbox", { name: messages["integrity.note"] });
     const save = scope.getByRole("button", { name: messages["integrity.saveNote"] });
     expect(save).toBeDisabled();

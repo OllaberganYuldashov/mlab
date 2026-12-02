@@ -1,0 +1,196 @@
+/* Jonli panel (MON-01): 30 plitka 1366×768 da bir ekranga sig'adi — ixcham sarlavha va zich to'r. */
+.monitor {
+  padding: 0.5rem 1rem;
+}
+
+.monitor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.monitor-head h1 {
+  font-size: 1.125rem;
+  margin: 0;
+}
+
+.monitor-legend,
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.monitor-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+}
+
+.monitor-legend li {
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.375rem;
+}
+
+.tile {
+  border-radius: 0.375rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.tile p {
+  margin: 0;
+}
+
+.tile-name {
+  font-weight: 600;
+  font-size: 0.8125rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-state {
+  font-weight: 600;
+}
+
+.tile-facts {
+  display: grid;
+  grid-template-columns: auto 1fr auto 1fr;
+  gap: 0 0.375rem;
+  margin: 0;
+}
+
+.tile-facts dt {
+  color: var(--color-muted);
+}
+
+.tile-facts dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-error {
+  font-family: ui-monospace, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Matn foni bilan kontrast ≥ 4.5:1 (WCAG AA); chap chiziq — rang belgisi. */
+.tile-gray {
+  background: #eceef1;
+  border-left: 0.375rem solid #6b7280;
+}
+.tile-blue {
+  background: #dbeafe;
+  border-left: 0.375rem solid #1d4ed8;
+}
+.tile-yellow {
+  background: #fef3c7;
+  border-left: 0.375rem solid #b45309;
+}
+.tile-red {
+  background: #fee2e2;
+  border-left: 0.375rem solid #b91c1c;
+}
+.tile-green {
+  background: #dcfce7;
+  border-left: 0.375rem solid #15803d;
+}
+
+.tile-name button {
+  all: unset;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline dotted;
+}
+
+.tile-name button:focus-visible {
+  outline: 2px solid #1d4ed8;
+}
+
+/* MON-03: talaba kodi (faqat o'qish). */
+.student-code {
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+.student-code h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* MON-07: qadamlar taqsimoti — jadval ichida CSS ustun. */
+.step-chart {
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  min-width: 24rem;
+}
+
+.step-chart caption {
+  text-align: left;
+  font-weight: 600;
+}
+
+.step-chart th,
+.step-chart td {
+  text-align: left;
+  padding: 0.125rem 0.5rem;
+}
+
+.step-chart td:last-child {
+  width: 16rem;
+}
+
+.step-bar {
+  display: block;
+  height: 0.75rem;
+  background: #1d4ed8;
+  border-radius: 0.125rem;
+}
+
+/* MON-04: yordam navbati */
+.help-queue ol {
+  margin: 0.25rem 0 0.75rem;
+  padding-left: 1.5rem;
+}
+.help-queue li {
+  margin-bottom: 0.25rem;
+}
+.help-queue h2 {
+  font-size: 1rem;
+  margin: 0.5rem 0 0.25rem;
+}
+
+/* MON-05: shaxsiy xabar formasi */
+.message-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+.message-form label {
+  flex: 1 1 20rem;
+}
+.message-form textarea {
+  display: block;
+  width: 100%;
+}

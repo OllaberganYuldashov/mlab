@@ -261,3 +261,40 @@ def test_acc_05_membership_revoked_during_connect_is_rejected(
     monkeypatch.setattr(consumers, "_approved_section_id_sync", flaky)
     assert _connect_sync(membership.student) is False
     assert calls == [membership.section_id, None]
+
+
+def test_mon_05_instructor_message_reaches_only_that_student() -> None:
+    mine = _approved()
+    classmate = _approved(section=mine.section)
+    section = mine.section
+    Topic.objects.create(course=section.course, code="M01", title="T", order=1)
+    instructor = section.instructor
+
+    async def scenario() -> tuple[dict[str, Any], bool]:
+        comm_mine, ok1 = await _connect(mine.student)
+        comm_other, ok2 = await _connect(classmate.student)
+        assert ok1
+        assert ok2
+
+        def send() -> None:
+            client = APIClient()
+            client.force_authenticate(instructor)
+            body = {"student": mine.student_id, "topic": "M01", "text": "Salom"}
+            response = client.post(
+                f"/api/sections/{section.pk}/monitoring/messages", body, format="json"
+            )
+            assert response.status_code == 201
+
+        from asgiref.sync import sync_to_async
+
+        await sync_to_async(send)()
+        event = await comm_mine.receive_json_from(timeout=3)
+        nothing = await comm_other.receive_nothing(timeout=0.5)
+        await comm_mine.disconnect()
+        await comm_other.disconnect()
+        return event, nothing
+
+    event, nothing = async_to_sync(scenario)()
+    assert event["type"] == "monitor.message"
+    assert event["message"]["text"] == "Salom"
+    assert nothing is True

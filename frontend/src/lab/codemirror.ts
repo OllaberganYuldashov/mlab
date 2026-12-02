@@ -15,6 +15,8 @@ export interface EditorOptions {
   onRun: () => void;
   /** INT-01: joylashtirilayotgan matn hajmi; `false` — rad etiladi. Berilmasa cheklov yo'q (ma'ruza). */
   onPaste?: (size: number) => boolean;
+  /** MON-03: o'qituvchi talaba kodini ko'radi — tahrirlab bo'lmaydi. */
+  readOnly?: boolean;
 }
 
 /** Paste va sudrab tashlash (drop) bir xil tekshiriladi — ikkalasi ham tashqi matn. */
@@ -62,6 +64,9 @@ export function createEditor(options: EditorOptions): { destroy(): void } {
         options.language === "python" ? python() : markdown(),
         EditorView.contentAttributes.of({ "aria-label": options.label }),
         ...pasteGuard(options.onPaste),
+        ...(options.readOnly
+          ? [EditorState.readOnly.of(true), EditorView.editable.of(false)]
+          : []),
         EditorView.updateListener.of((update) => {
           if (update.docChanged) options.onChange(update.state.doc.toString());
         }),

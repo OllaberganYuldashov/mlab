@@ -2,6 +2,26 @@
 
 > Har run oxirida Claude qo'shadi. Eng yangisi yuqorida.
 
+### 2026-12-01 — tungi run 1/2 (kechki)
+- **Nima:** chat moderatsiyasi va e'lonlar (COM-02/03), UI-01 mock-up'lari, stlite uchun ADR-0008.
+- **Muhim qaror:** A15 uchun stlite — o'z serverdan, bir vaqtda bitta Python (monoblok xotirasi); #232 uchga bo'lindi.
+- **Dars:** CI qizarishi har doim kod sababli emas — yangi advisory (`npm audit`) eski lockfile'ni ham qizartiradi;
+  tuzatish alohida kichik PR bilan (Sariq qoidasi). Skill: boring-by-default (ADR'da muqobillarni solishtirish).
+- **O'qish uchun:** `docs/adr/0008-stlite.md`, `docs/learn/stlite.md`.
+
+### 2026-11-29 — haftalik review
+- **Nimalar qurildi (hafta):** ro'yxatdan o'tish, kirish, parol tiklash, audit (R0); guruhlar, qo'shilish havolasi,
+  kirish oynalari va real vaqt xabarlari (I1); 22 ma'ruza, Pyodide laboratoriyasi, avtosaqlash, mavzu testlari (I2);
+  avtobaholovchi: sandbox image, navbat (Celery), launcher, ikki jarayonli runner, A1–A15 topshiriqlari, moslashuvchan
+  daraja, paste cheklovi, tushunish savollari va shubhali holatlar paneli (I3).
+- **Ko'rik natijasi:** auto-merge PR'larda test o'chirilmagan, skip/xfail yo'q, coverage chegarasi o'zgarmagan.
+  Grading endpoint'lari namunaviy ko'rildi: obyekt darajasidagi ruxsat va so'rovlar (N+1 yo'q) tartibli.
+  Texnik qarzlar: #213 (CI tejash, 1-dekabrgacha), #214 (sandbox CI job), #215 (katta modullarni bo'lish).
+- **O'rganish uchun:** `docs/learn/sandbox.md` (konteyner izolyatsiyasi, nega talaba kodi alohida jarayonda),
+  Celery'da `acks_late` va qayta urinish (idempotency), GitHub Actions daqiqalari qanday hisoblanadi (docs/CI-BUDGET.md).
+- **Keyingi hafta rejasi:** #203 (egasi merge qiladi) → #167 I3 yakuni va `docs/iterations/I3.md`; #214, #215;
+  I4 epiklarini (monitoring, chat, Ustoz-AI, stlite) issue'larga bo'lish va boshlash.
+
 ### 2026-11-28 — tungi run 2/2
 - **Bajarilgan issue'lar va PR:** #165 → PR #201 (A11–A15), #202 → PR #205 (sandbox-launcher) — 4 ball.
 - **Nima qilindi (oddiy tilda):** Oxirgi 5 ta amaliy topshiriq: klasterlash, PCA, neyron to'r, CNN g'oyasi (raqam

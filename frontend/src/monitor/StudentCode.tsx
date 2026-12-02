@@ -1,0 +1,92 @@
+/**
+ * MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish. Manba — avtosaqlangan `LabWork`
+ * (`GET /api/sections/{id}/labs/{code}/works/{student}`; begona guruh — 404), har `CODE_POLL_MS` da.
+ * MON-05: panel ostida talabaga shaxsiy xabar formasi.
+ * Javobda faqat talaba kataklari: yashirin testlar va yechim bu yerga hech qachon kelmaydi.
+ */
+import { useEffect, useState } from "react";
+import { api } from "../api";
+import { showTime } from "../datetime";
+import { t } from "../i18n";
+import CodeEditor from "../lab/CodeEditor";
+import type { Notebook } from "../lab/notebook";
+import MessageForm from "./MessageForm";
+
+export const CODE_POLL_MS = 5000;
+
+interface Work {
+  version: number;
+  notebook: Notebook | null;
+  saved_at: string | null;
+}
+
+const noop = () => undefined;
+
+export default function StudentCode({
+  sectionId,
+  topic,
+  student,
+  onClose,
+}: {
+  sectionId: number;
+  topic: string;
+  student: { id: number; full_name: string };
+  onClose: () => void;
+}) {
+  const [work, setWork] = useState<Work | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const res = await api<Work>(
+        `/api/sections/${sectionId}/labs/${topic}/works/${student.id}`,
+      );
+      if (!active) return;
+      setMissing(!res.ok && res.status === 404);
+      // Versiya o'zgarmasa holat ham o'zgarmaydi — muharrirlar qayta yaratilmaydi.
+      if (res.ok)
+        setWork((prev) =>
+          prev?.version === res.data.version ? prev : res.data,
+        );
+    };
+    void load();
+    const timer = setInterval(() => void load(), CODE_POLL_MS);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [sectionId, topic, student.id]);
+
+  const title = t("monitor.code.title", { name: student.full_name });
+  return (
+    <section className="student-code" aria-label={title}>
+      <header className="monitor-head">
+        <h2>{title}</h2>
+        <span className="muted">{t("monitor.code.readOnly")}</span>
+        {work?.saved_at && (
+          <span className="muted">
+            {t("monitor.code.savedAt", { time: showTime(work.saved_at) })}
+          </span>
+        )}
+        <button type="button" onClick={onClose}>
+          {t("monitor.code.close")}
+        </button>
+      </header>
+      {missing && <p>{t("monitor.code.none")}</p>}
+      {!missing &&
+        work?.notebook?.cells.map((cell, i) => (
+          <CodeEditor
+            key={`${work.version}-${cell.id}`}
+            value={cell.source}
+            language={cell.type === "code" ? "python" : "markdown"}
+            label={t("monitor.code.cell", { n: i + 1 })}
+            onChange={noop}
+            onRun={noop}
+            readOnly
+          />
+        ))}
+      <MessageForm sectionId={sectionId} topic={topic} student={student} />
+    </section>
+  );
+}
