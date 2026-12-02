@@ -1,8 +1,9 @@
-# Gemini kunduzgi run prompti (Antigravity, egasining kompyuterida)
+# Gemini run protokoli (Antigravity, egasining kompyuterida)
 
 > Egasining 2026-12-02 qarorlari: Gemini — ijrochi; Antigravity'da bulut avtopiloti yo'q, shuning uchun run'ni egasi
 > o'z kompyuterida (Windows, Docker Desktop) qulay vaqtda ishga tushiradi — kuniga 1–2 marta.
-> Antigravity'da `mlab` papkasini oching, yangi agent vazifasiga quyidagi `text` blokini to'liq nusxalang.
+> Egasi prompt bermaydi: Antigravity'da `mlab` papkasida yangi sessiya ochib "boshla" yoki "davom et" deb yozadi —
+> Gemini `AGENTS.md` / `GEMINI.md` (0-bo'lim) orqali shu protokolni o'zi bajaradi va to'xtagan joyidan davom etadi.
 > Afzallik: lokalda **Docker bor** — bulutdagi Claude qila olmaydigan sinovlar (sandbox bilan baholash, `docker compose`
 > bilan butun ilova, brauzerda ko'rish) shu run'da qilinadi.
 
@@ -21,8 +22,13 @@ kod va commit sarlavhasi ingliz tilida.
 1. `git checkout main; git pull`. AGENTS.md (sening qoidalaring) va CLAUDE.md 2–6-bo'limlarni o'qi.
    Kodni o'rganish — docs/CODEMAP.md'dan Grep bilan, keyin faqat kerakli fayllar.
    Servislar: `docker compose up -d db redis` (testlar uchun PostgreSQL va Redis; ma'lumot saqlanadi).
-2. Avval o'z PR'laring: `agent:gemini` label'li ochiq PR'da `changes:requested` yoki Claude izohi bo'lsa — shu branch'da
-   tuzat, push qil, PR'ga "Tuzatildi: ..." izohi va label'ni olib tashla.
+2. Qayerda to'xtaganingni aniqla (GitHub — yagona xotira, oldingi sessiyani eslash shart emas):
+   a) `agent:gemini` + `status:in-progress` issue yoki o'zingning draft PR'ing bo'lsa — PR/issue'dagi "to'xtash nuqtasi"
+      izohini o'qi, branch'ni `git checkout` qil va shu ishni tugat (yangi issue olma).
+   b) `agent:gemini` ochiq PR'da `changes:requested` yoki Claude izohi bo'lsa — shu branch'da tuzat, push qil,
+      PR'ga "Tuzatildi: ..." izohi va label'ni olib tashla.
+   c) `needs:claude` savoling javob olgan bo'lsa (Claude izohi) — shu issue'ni davom ettir.
+   Hech biri bo'lmasa — 3-qadam.
 3. Lokal smoke (main'da yangi merge bo'lgan bo'lsa, ≤ 15 daqiqa): `docker compose up -d --build`, http://localhost:8080,
    demo akkauntlar — docs/learn/local-run.md. #4 dagi oxirgi Claude hisobotining "Lokal ko'rish" qatoridagi oqimlarni
    bosib ko'r. Xato topsang — `type:bug`, `agent:claude` label'li issue (qadamlar, kutilgan/haqiqiy natija, konsol xatosi).
@@ -37,8 +43,9 @@ kod va commit sarlavhasi ingliz tilida.
    (+ foydalanuvchi oqimi o'zgargan bo'lsa `npx playwright test --trace off`), lint va typecheck.
 6. Push, PR (shablon bo'yicha, "Tahdid va himoya" bo'limi bilan, `Closes #N`, label `agent:gemini`), ready for review.
    Issue label'ini `status:review` qil. Merge qilma — Claude ko'rib chiqadi.
-7. Vaqt qolsa — 4-qadamga qayt (bitta run'da 2–4 ta S yoki 1–2 ta M). To'xtashdan oldin boshlangan ishni draft PR
-   qilib, to'xtash nuqtasini PR'ga yoz.
+7. Vaqt qolsa — 4-qadamga qayt (bitta run'da 2–4 ta S yoki 1–2 ta M). Sessiya tugashidan yoki limitdan oldin
+   boshlangan ishni push qil, draft PR och va PR'ga "To'xtash nuqtasi: nima tayyor, nima qoldi, keyingi qadam" izohini
+   yoz — keyingi sessiya shundan davom etadi (2a).
 8. Yakunda #4 issue'siga bitta izoh: "## <sana> — Gemini run" — lokal smoke natijasi, bajarilgan issue/PR'lar,
    testlar, `needs:claude` savollar, to'xtash nuqtasi, keyingi taklif (5–10 qator).
 
