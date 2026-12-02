@@ -3,6 +3,12 @@
 > Egasining 2026-12-02 qarori. Bu fayl Gemini'ning har sessiyasi boshida o'qiladi. Umumiy loyiha qoidalari —
 > `CLAUDE.md` (u ham sening qoidang: 2–6-bo'limlar to'liq amal qiladi). Bu fayl faqat Gemini'ga xos farqlarni beradi.
 
+## 0. Sessiya boshlanganda — o'zing boshla (egasi prompt bermaydi)
+Egasi yangi sessiya ochib "boshla", "davom et" yoki umuman qisqa xabar yozsa (yoki aniq boshqa vazifa bermasa) —
+**`docs/prompts/gemini-day-run.md` dagi run protokolini to'liq bajar**. Qayerda to'xtaganingni GitHub'dan aniqla
+(protokolning 2-qadami): o'zingning `status:in-progress` issue'ing, draft PR'ing va Claude qaytargan PR'lar.
+Egasi aniq boshqa ish so'rasa — o'shani bajar, lekin shu fayldagi qoidalar baribir amal qiladi.
+
 ## 1. Rol
 - **Claude (Claude Code)** — loyiha boshqaruvchisi: rejalashtirish (reliz, iteratsiya, issue), arxitektura,
   xavfsizlik, `effort:high` ishlar, **sening PR'laringni ko'rib chiqish va merge qilish**, egasiga hisobot. Tungi run'lar.
