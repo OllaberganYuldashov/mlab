@@ -12,9 +12,10 @@
 - Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #245 → #262, #246, #247 → #248.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
 - Oxirgi ishlar (2-dekabr): PR #210 (#203 compose) merge, #255/#256 (stlite) yopildi, UI-01 qarori, ikki agentli tartib (PR #264), jarayon soddalashtirildi (audit).
+- Tungi run 1/2 (2-dekabr, effort medium): #214 — CI `sandbox` job (`needs:owner`, ci.yml). #272/#273/#275 main-guard — soxta ogohlantirish (commit'lar PR orqali), izoh yozildi.
 
 ## Keyingi task
-- Claude: **#228** (AI provayder qatlami, effort:high), #167, #214, #211.
+- Claude: **#228** (AI provayder qatlami, effort:high — keyingi run high bilan), #233, #211; #167 — #269 dan keyin; #230 — #228 dan keyin.
 - Gemini (egasining kompyuterida, Docker bilan): **#269** (I3 uchidan-uchiga, `needs:docker`), **#245** (dizayn tokenlari), so'ng #262, #246, #247, #267, #268.
 
 ## Bloklar (egasining javobi yoki harakati kerak)

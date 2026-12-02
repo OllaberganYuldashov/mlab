@@ -983,7 +983,7 @@
    "title": "Sandbox baholash zanjiri CI'da uchidan-uchiga (Docker job, needs:owner)",
    "req": "AGR-03, AGR-04, AGR-05",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Sandbox regressiyasi CI'da ushlanadi.",
    "pr": "",
    "points": 1
@@ -996,9 +996,9 @@
    "title": "CI tejash o'zgarishlari — 1-dekabrdan private (egasining qarori)",
    "req": "NFR-08",
    "size": "S",
-   "status": "blocked",
+   "status": "done",
    "outcome": "Actions daqiqalari yana tugamaydi.",
-   "pr": "",
+   "pr": "#274",
    "points": 1
   },
   {

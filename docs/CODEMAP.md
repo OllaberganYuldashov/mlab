@@ -55,7 +55,7 @@
 - `backend/apps/grading/apps.py`
 - `backend/apps/grading/content.py` — `content/labs/` — amaliy topshiriqlar importi (AGR-07, AGR-05; I3-02).
 - `backend/apps/grading/levels.py` — Moslashuvchan daraja (I3-10; ADP-01).
-- `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content --python <venv python>` yoki `--docker <image>`.
+- `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
 - `backend/apps/grading/models.py` — Amaliy topshiriqlar (AGR-07; I3-02). Manba — `content/labs/<A##>-<slug>/`.
 - `backend/apps/grading/results.py` — Talabaga ko'rsatiladigan natija (I3-08; AGR-05, AGR-06).
 - `backend/apps/grading/sandbox.py` — Sandbox chaqiruvi interfeysi (ADR-0007; AGR-03, I3-06).
@@ -132,7 +132,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 8 fayl
+- `backend/tests/` — 9 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 2 fayl
 - `backend/tests/chat/` — 4 fayl
