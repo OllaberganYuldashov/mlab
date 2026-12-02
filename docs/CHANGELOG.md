@@ -9,5 +9,6 @@ Faqat joriy davr (≤ 5 KB, audit 2026-12-02). Eski yozuvlar — `docs/changelog
 - Jarayon soddalashtirildi (Gemini auditi, 2026-12-02; `needs:owner` o'zgarmadi): skill'lar 47 → 29, agentlar 6 → 3, buyruqlar 6 → 3; CHANGELOG arxivi (`docs/changelogs/2026-11-22_2026-12-02.md`); egasi qarorlari `docs/DECISIONS.md` ga; `PROGRESS.md` ≤ 50 qator; JOURNAL faqat haftalik; PR shabloniga "Tahdid va himoya" bo'limi.
 
 ### Added
+- Gemini run'i lokal rejimga moslandi (egasining kompyuteri, Docker): `gemini-day-run.md` — lokal smoke, `needs:docker` vazifalari; #269 (I3 uchidan-uchiga Docker'da) #167 dan ajratildi.
 
 ### Fixed
