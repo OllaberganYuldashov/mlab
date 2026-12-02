@@ -4,20 +4,21 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-02): main CI yashil, ochiq `alert:*` yo'q. Backend 1139 passed (96,9%), frontend 218 (93,2%), e2e 69.
+- Holat: **Yashil** (2026-12-02, run 2/2): main CI yashil (`main-guard` qizili — #272/#273/#275 soxta ogohlantirishlar, egasi yopadi). Backend 1139 passed (96,9%), frontend 218 (93,2%), e2e 69.
 - Oxirgi yashil nuqta: `good-*` teglaridan eng yangisi (`git tag -l 'good-*' | tail -1`).
 - Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #245 → #262, #246, #247 → #248.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
-- Oxirgi ishlar (2-dekabr): PR #210 (#203 compose) merge, #255/#256 (stlite) yopildi, UI-01 qarori, ikki agentli tartib (PR #264), jarayon soddalashtirildi (audit).
+- Oxirgi ishlar (2-dekabr): PR #210 (#203 compose) merge, UI-01 qarori, ikki agentli tartib (PR #264), audit soddalashtirishi; run 1/2 — #214 → PR #280 (`needs:owner`); run 2/2 — #276 CHANGELOG avtomatik (`scripts/changelog.py`), #277 → PR #281 (`needs:owner`, CLAUDE.md 13,5 K → 9,8 K).
 
 ## Keyingi task
-- Claude: **#228** (AI provayder qatlami, effort:high), #167, #214, #211.
+- Claude: **#228** (AI provayder qatlami, effort:high), #278 (effort:high, needs:owner), #233, #211; #230 — #228 dan keyin, #167 — #269 dan keyin.
 - Gemini (egasining kompyuterida, Docker bilan): **#269** (I3 uchidan-uchiga, `needs:docker`), **#245** (dizayn tokenlari), so'ng #262, #246, #247, #267, #268.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
+- `needs:owner` PR'lar: #280 (`ci.yml` — sandbox job), #281 (`CLAUDE.md`, `AGENTS.md`).
 - #211 — runner qoldiq xavfi: A (tavsiya; audit ham A) yoki B.
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).

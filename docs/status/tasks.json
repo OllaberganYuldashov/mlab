@@ -983,7 +983,7 @@
    "title": "Sandbox baholash zanjiri CI'da uchidan-uchiga (Docker job, needs:owner)",
    "req": "AGR-03, AGR-04, AGR-05",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Sandbox regressiyasi CI'da ushlanadi.",
    "pr": "",
    "points": 1
@@ -996,9 +996,9 @@
    "title": "CI tejash o'zgarishlari — 1-dekabrdan private (egasining qarori)",
    "req": "NFR-08",
    "size": "S",
-   "status": "blocked",
+   "status": "done",
    "outcome": "Actions daqiqalari yana tugamaydi.",
-   "pr": "",
+   "pr": "#274",
    "points": 1
   },
   {
@@ -1013,6 +1013,45 @@
    "outcome": "I4 paneli konfliktsiz qo'shiladi.",
    "pr": "#234",
    "points": 1
+  },
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "TD-3",
+   "issue": "#276",
+   "title": "CHANGELOG avtomatik: PR sarlavhalaridan (scripts/changelog.py)",
+   "req": "NFR-08",
+   "size": "S",
+   "status": "in_progress",
+   "outcome": "Ikki agent orasida CHANGELOG konflikti yo'q.",
+   "pr": "",
+   "points": 1
+  },
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "TD-4",
+   "issue": "#277",
+   "title": "CLAUDE.md qisqartirish, tafsilotlar promptlarga (needs:owner)",
+   "req": "NFR-08",
+   "size": "S",
+   "status": "in_progress",
+   "outcome": "Har sessiyada kamroq token.",
+   "pr": "",
+   "points": 1
+  },
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "TD-5",
+   "issue": "#278",
+   "title": "Avtomatik merge GitHub Actions'da (needs:owner)",
+   "req": "NFR-08",
+   "size": "M",
+   "status": "ready",
+   "outcome": "CI kutish 0, merge AI qo'lida emas.",
+   "pr": "",
+   "points": 2
   },
   {
    "release": "R1",
