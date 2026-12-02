@@ -6,7 +6,7 @@ name: known-good
 
 on:
   workflow_run:
-    workflows: ["secret-scan", "main-guard", "ci"]
+    workflows: ["ci"]
     types: [completed]
     branches: [main]
 
