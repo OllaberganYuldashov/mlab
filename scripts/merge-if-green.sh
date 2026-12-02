@@ -46,7 +46,7 @@ while :; do
   [[ "$state" == open ]] || { echo "PR #$PR ochiq emas ($state)." >&2; exit 1; }
   [[ "$draft" == false ]] || { echo "PR #$PR draft — avval ready for review qiling." >&2; exit 1; }
   [[ ( "$head_ref" == claude/* || "$head_ref" == gemini/* ) && "$base_ref" == main ]] || { echo "Branch qoidasi buzilgan: $head_ref -> $base_ref" >&2; exit 1; }
-  if [[ "$head_ref" == gemini/* ]] && ! jq -e '.labels | any(.name == "reviewed:claude")' <<<"$pr_json" >/dev/null; then echo "Gemini PR'i: \"reviewed:claude\" label'i yo'q — avval Claude ko'rib chiqadi." >&2; exit 1 fi
+  if [[ "$head_ref" == gemini/* ]] && ! jq -e '.labels | any(.name == "reviewed:claude")' <<<"$pr_json" >/dev/null; then echo "Gemini PR'i: \"reviewed:claude\" label'i yo'q — avval Claude ko'rib chiqadi." >&2; exit 1; fi
   [[ -z "$bad_labels" ]] || { echo "Taqiqlovchi label'lar: $bad_labels — merge'ni egasi hal qiladi." >&2; exit 1; }
   [[ "$mergeable" != false ]] || { echo "PR main bilan konflikt — avval rebase qiling." >&2; exit 1; }
 
