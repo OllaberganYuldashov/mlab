@@ -1,10 +1,13 @@
 # ci: har PR va main'ga har push'da testlar, lint, type check va zaiflik tekshiruvi.
 # Nomi aynan "ci" bo'lishi shart: known-good va merge-if-green.sh shu nom bo'yicha ishlaydi.
 # Testlar haqiqiy PostgreSQL 16 va Redis 7 bilan (service containers), soxta qiymatlar bilan.
+# Actions daqiqalarini tejash (#213, audit 2026-12-02): draft PR'da ishlamaydi; PR'da faqat o'zgargan tomon (changes job);
+# og'ir Pyodide e2e (content-code, labs-content) — faqat kontent/laboratoriya o'zgarganda. main'ga push — hammasi to'liq.
 name: ci
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -16,8 +19,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: changes
+    if: github.event_name == 'push' || github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.f.outputs.backend }}
+      frontend: ${{ steps.f.outputs.frontend }}
+      heavy: ${{ steps.f.outputs.heavy }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # CODEMAP frontend fayllarini ham qamraydi — frontend-only PR'da backend o'tkazilsa ham shu yerda tekshiriladi.
+      - name: CODEMAP eskirmagan
+        run: python3 scripts/codemap.py --check
+
+      - name: Qaysi tomon o'zgargan
+        id: f
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" = push ]; then
+            printf 'backend=true\nfrontend=true\nheavy=true\n' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files=$(git diff --name-only "$BASE...$HEAD")
+          printf '%s\n' "$files"
+          has() { printf '%s\n' "$files" | grep -qE "$1" && echo true || echo false; }
+          # backend testlari repo'ning bu qismlarini ham o'qiydi (deploy, compose, sandbox, kontent, workflow'lar, openapi)
+          echo "backend=$(has '^(backend/|content/|sandbox/|deploy/|scripts/|compose\.yaml$|\.dockerignore$|\.github/workflows/|docs/openapi\.yaml$|docs/status/|docs/CODEMAP\.md$|frontend/vite\.config\.ts$)')" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(has '^(frontend/|content/|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "heavy=$(has '^(content/|frontend/src/lab/|frontend/e2e/(content-code|labs-content)\.spec\.ts$|frontend/pyodide\.lock\.json$|frontend/package-lock\.json$|frontend/scripts/|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
+
   backend:
     name: backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -79,6 +120,8 @@ jobs:
 
   frontend:
     name: frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -108,8 +151,37 @@ jobs:
       - name: Zaifliklar (npm audit, high)
         run: npm audit --audit-level=high
 
+      - name: Playwright brauzeri (kesh)
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+
       - name: Playwright brauzeri
-        run: npx playwright install --with-deps chromium
+        run: |
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = true ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+
+      # Pyodide va stlite fayllari (SHA-256 bilan tekshiriladi, fetch-pyodide.mjs) — lock o'zgarmasa qayta yuklanmaydi.
+      - name: Pyodide va stlite (kesh)
+        uses: actions/cache@v4
+        with:
+          path: |
+            frontend/public/pyodide
+            frontend/public/stlite
+          key: pyodide-${{ hashFiles('frontend/pyodide.lock.json', 'frontend/package-lock.json') }}
 
       - name: E2E (Playwright)
-        run: npx playwright test --trace off
+        env:
+          HEAVY: ${{ needs.changes.outputs.heavy }}
+        run: |
+          if [ "$HEAVY" = true ]; then
+            npx playwright test --trace off
+          else
+            # og'ir kontent testlari (har ma'ruza va lab Pyodide'da) — kontent yoki laboratoriya o'zgarmagan PR'da o'tkaziladi
+            npx playwright test --trace off $(ls e2e/*.spec.ts | grep -vE 'e2e/(content-code|labs-content)\.spec\.ts$')
+          fi
