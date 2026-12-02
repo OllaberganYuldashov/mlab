@@ -1256,9 +1256,9 @@
    "title": "stlite: A15 da Streamlit ilovasini ishga tushirish",
    "req": "LAB-08",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Streamlit ilova brauzerda ishlaydi.",
-   "pr": "",
+   "pr": "#260",
    "points": 2
   },
   {
@@ -1295,8 +1295,8 @@
    "title": "Dizayn variantlari: 3 ta mock-up, egasi tanlaydi",
    "req": "NFR-12, NFR-13",
    "size": "S",
-   "status": "blocked",
-   "outcome": "Vizual uslub egasi tomonidan tanlanadi.",
+   "status": "done",
+   "outcome": "Egasi tanladi: yorug' — A, qorong'i — C (2026-12-02).",
    "pr": "",
    "points": 1
   },
@@ -1308,8 +1308,21 @@
    "title": "Dizayn tizimi: tokenlar va umumiy komponentlar",
    "req": "NFR-13, NFR-15",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Hamma sahifa bir xil uslubda.",
+   "pr": "",
+   "points": 2
+  },
+  {
+   "release": "R1",
+   "iteration": "UI",
+   "key": "UI-02b",
+   "issue": "#262",
+   "title": "Dark rejim (C palitrasi) va mavzu almashtirgich",
+   "req": "NFR-13, NFR-15",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Yorug' va qorong'i rejim, foydalanuvchi tanlaydi.",
    "pr": "",
    "points": 2
   },
@@ -1321,7 +1334,7 @@
    "title": "Laboratoriya va jonli panel dizayni",
    "req": "LAB-07, MON-01, NFR-12",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Asosiy ikki ekran chiroyli va qulay.",
    "pr": "",
    "points": 2
@@ -1334,7 +1347,7 @@
    "title": "Qolgan sahifalarni dizayn tizimiga o'tkazish",
    "req": "NFR-12, NFR-13",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Butun platforma yagona ko'rinishda.",
    "pr": "",
    "points": 2
@@ -1347,7 +1360,7 @@
    "title": "UI yakuni: WCAG, brauzer matritsasi, egasi ko'rigi",
    "req": "NFR-13, NFR-15",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "UI iteratsiyasini yopish.",
    "pr": "",
    "points": 1

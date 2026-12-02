@@ -377,29 +377,33 @@
    "status": "ready"
   },
   "#244": {
-   "status": "blocked"
+   "status": "done"
   },
   "#245": {
-   "status": "blocked"
+   "status": "ready"
   },
   "#246": {
-   "status": "blocked"
+   "status": "ready"
   },
   "#247": {
-   "status": "blocked"
+   "status": "ready"
   },
   "#248": {
-   "status": "blocked"
+   "status": "ready"
   },
   "#254": {
    "status": "done",
    "pr": "#258"
   },
   "#255": {
-   "status": "in_progress"
+   "status": "done",
+   "pr": "#260"
   },
   "#256": {
    "status": "in_progress"
+  },
+  "#262": {
+   "status": "ready"
   }
  }
 }
