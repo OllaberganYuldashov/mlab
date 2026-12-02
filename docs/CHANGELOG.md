@@ -4,6 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](ht
 
 ## [Unreleased]
 ### Changed
+- UI-01 qarori (egasi, 2026-12-02): yorug' rejim — A (sokin akademik), qorong'i rejim — C ("IDE"); #244 yopildi, dark rejim uchun #262 (UI-02b) ochildi, #245 va #248 mezonlari ikkala rejimga kengaytirildi. Mock-up'larga ma'ruza va kirish ekranlari qo'shildi (PR #261).
 - Effort ulushi (egasining 2026-12-01 qarori): low 50% / medium 30% / high 20% ochiq issue'lar ballida; xavfsizlik, sandbox, auth, migratsiya va AI maxfiyligi doim high; haftalik review ulushni tekshiradi (`nightly-run.md`, `weekly-review.md`). Mavjud label'lar qayta taqsimlandi. Ulush faqat Yashil holatda majburiy; Sariq/Qizil'da tuzatish kerakli darajada (odatda high).
 - Egasining 2026-12-01 qarorlari: "UI" mini-iteratsiyasi (I4 va I5 orasida; #244–#248) dashboard rejasida (`plan.py`); issue'larga `effort:low|medium|high` label'lari — tungi run sessiyasi navbatdagi issue darajasida ochiladi, run faqat o'z darajasidan oshmaydigan issue'ni oladi (`docs/prompts/nightly-run.md` "Effort darajasi", weekly-review va day-run'da ham).
 - Dashboard holati endi GitHub REST API orqali (`scripts/sync_status.py`): Claude Code sessiyalarida `gh api graphql` bloklangani uchun tungi run'lar holatni yangilay olmayotgan edi (`--offline` ga tushardi). Issue'lar va yopiq PR'lar `gh api --paginate` bilan olinadi, issue'ni yopgan PR — sarlavha/tavsifdagi `Closes #N` (fixes, resolves) bo'yicha; `parse()` va `live.json` formati o'zgarmagan. `docs/status/live.json` birinchi marta yaratildi.
