@@ -944,9 +944,9 @@
    "title": "Deploy: worker, beat, sandbox-launcher va sandbox image compose'da (needs:owner)",
    "req": "AGR-03, AGR-04, NFR-08",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Prod'da baholash ishlashi.",
-   "pr": "",
+   "pr": "#210",
    "points": 1
   },
   {
@@ -1269,9 +1269,9 @@
    "title": "stlite: Caddyfile CSP va kesh (needs:owner)",
    "req": "LAB-08",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Prod'da stlite ishlaydi.",
-   "pr": "",
+   "pr": "#259",
    "points": 1
   },
   {

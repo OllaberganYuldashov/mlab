@@ -20,7 +20,18 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    docs/RECOVERY.md bo'yicha sog'liq tekshiruvi, natija PROGRESS.md "Sog'liq" ga. Sariq — avval tuzatish PR
    (ko'pi bilan 2 urinish). Qizil — kodni o'zgartirma: RECOVERY.md 4-bo'lim, to'xta; egasining "Ruxsat: X" izohi
    bo'lsa — faqat o'sha variant. Infra holati (CI qadamsiz tushadi, Actions/billing xatosi) — RECOVERY.md "Infra" bo'limi.
+1b. Gemini ishi (AGENTS.md; egasining 2026-12-02 qarori — Claude boshqaruvchi, ~20% vaqt shu): `agent:gemini` label'li
+   ready PR'larni ko'rib chiq — diff, testlar (lokal tegishlilari), xavfsizlik (IDOR, secret, shaxsiy ma'lumot), SRS'ga
+   mosligi, himoyalangan fayllar. Yaxshi bo'lsa — `reviewed:claude` label'i va `scripts/merge-if-green.sh <PR>` (fonda).
+   Kichik kamchilik — o'zing shu branch'da tuzat (commit sarlavhasida "review:"), katta — PR'ga aniq izoh va
+   `changes:requested` label'i. `needs:claude` label'li issue/PR savollariga javob ber (yoki egasiga savol sifatida #4 ga).
+   Gemini'ning #4 dagi kunduzgi hisobotini o'qi — kunlik hisobotingga umumlashtirib qo'sh.
 2. Task tanlash — CLAUDE.md 7.3. Qo'shimcha: run:day label'li issue'ni (kunduzgi sessiya) olma.
+   Claude oladi: `agent:claude` yoki `effort:high` issue'lar; `agent:gemini` issue'larni olmaydi (Gemini navbati bo'sh
+   qolib, run'da vaqt qolsa — istisno, hisobotda ayt). Yangi issue yaratganda (subtask'larga bo'lish, review) har biriga
+   `agent:*` label'i: xavfsizlik, auth, sandbox, migratsiya, AI qatlami, arxitektura, iteratsiya yakuni — `agent:claude`;
+   qolgan aniq, tayyor naqshli ishlar (UI, kontent, oddiy CRUD, test, hujjat) — `agent:gemini` (maqsad: ochiq ballning ~50%).
+   Gemini'ga beriladigan issue'da acceptance criteria aniq va o'zi yetarli bo'lsin (qaysi fayllar, qaysi testlar).
    Effort (egasining 2026-12-01 qarori): sessiyaning effort darajasi promptda ("Effort: low|medium|high").
    Faqat effort:* label'i shu darajadan oshmaydigan issue'ni ol (label yo'q — medium); yuqorirog'i navbatda
    bo'lsa — uni tashlab keyingisiga o't, hisobotda ayt (keyingi run shu darajada ochiladi).
@@ -44,9 +55,11 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    - docs/learn/JOURNAL.md — faqat yangi tushuncha/dars yoki muhim qaror bo'lgan run'da (aks holda yozilmaydi).
    - Oxirgi tungi run'dan keyin #4 da "kunduzgi run" izohlari bo'lsa — natijasini PROGRESS.md'ga kirit.
    - Dashboard (docs/status/README.md): yangi issue'lar bo'lsa plan.py ga qator, so'ng
-     `python3 scripts/sync_status.py` (holat, PR, as_of va next_task GitHub'dan); 4 ta JSON'ni "MLab loyiha holati"
-     dashboard'iga yukla va dataset'larni yangila.
+     `python3 scripts/sync_status.py` (holat, PR, as_of va next_task GitHub'dan). Artifact dashboard'iga yuklash —
+     faqat egasi bilan sessiyada (2026-12-02 soddalashtirish: avtonom run'da qilinmaydi).
 9. Kunlik hisobot (yagona hisobot): "📋 Kunlik hisobotlar" (#4) issue'siga izoh — tarkibi CLAUDE.md 11-bo'lim.
+   Gemini qismi alohida qator: Gemini'ning kunduzgi natijasi, ko'rib chiqilgan va merge bo'lgan PR'lari,
+   qaytarilganlari (sababi bilan), uning savollari.
    Sarlavha: sana va run (1/2 yoki 2/2). Qo'shimcha "🖥 Lokal ko'rish" qatori (#173): `git pull` +
    `docker compose up --build` dan keyin qaysi sahifada, qaysi demo akkaunt bilan nimani bosib ko'rish kerak
    (docs/learn/local-run.md).

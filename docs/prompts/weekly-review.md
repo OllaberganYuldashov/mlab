@@ -34,4 +34,8 @@ Bu haftalik review run. Yangi funksiya yozma.
 7. Yangi qoida chiqqan bo'lsa, CLAUDE.md'ga qo'shish uchun alohida PR och.
 8. Egasi uchun haftalik xulosani docs/learn/JOURNAL.md'ga yoz: nimalar qurildi,
    qaysi texnologiyalarni o'rganish kerak, keyingi hafta rejasi.
+9. Gemini (egasining 2026-12-02 qarori): o'tgan haftaning "Gemini haftalik ko'rik" izohini (#4) o'qi; uning
+   takliflari bo'yicha qaror yoz (qabul — issue, rad — sababi). Ulush: `agent:gemini` / `agent:claude` ochiq ballar
+   (maqsad ~50 / 30, review ~20 % vaqt); Gemini PR'larining qaytarilish ulushi — yuqori bo'lsa, issue'lar aniqroq yoziladi.
+   Gemini navbatida kamida 1 haftalik ish (`agent:gemini`, `status:ready`) bo'lsin.
 ```
