@@ -37,7 +37,7 @@
 
 ## 4. Runlar
 
-Jadval, hajm va tartib bir joyda: run protokoli — `CLAUDE.md` 7-bo'lim (DoD — 6-bo'lim); tungi run va haftalik
+Jadval, hajm va tartib bir joyda: run protokoli — `docs/prompts/nightly-run.md` "Run protokoli" (DoD — `CLAUDE.md` 6-bo'lim); tungi run va haftalik
 review jadvali — `docs/prompts/nightly-run.md`; kunduzgi (gibrid) sessiyalar — `docs/prompts/day-run.md`.
 Pro limiti chat va Claude Code o'rtasida umumiy.
 
@@ -113,3 +113,25 @@ Bulut sessiyasi: Ubuntu 24.04, GPU va ekransiz. Mobil emulyator, Windows build v
 ## 10. Tajriba → shaxsiy skill
 
 Har hafta LESSONS.md, har milestone'da Claude yozuvlardan shaxsiy skill taklifini tayyorlaydi (`senior-project-workflow` + stack skill'lari). Skill akkauntda va `.claude/skills/`da saqlanadi.
+
+## 11. Skill jadvali (CLAUDE.md 9-bo'limdan ko'chirildi, #277)
+
+| Qachon | Skill |
+| --- | --- |
+| Har task | think-before-coding, testing-with-discernment, security-discipline |
+| Model, migratsiya | data-modeling-discipline, migration-safety, index-design (+ schema-reviewer agenti R0 va I1 oxirida) |
+| So'rovlar, ro'yxatlar | query-discipline, /hunt-n-plus-one, keyset-pagination |
+| Auth, rollar, guruh ruxsatlari | auth-and-authorization + security-reviewer agenti |
+| Sandbox, kod bajarish | security-discipline, algorithmic-complexity-attacks, docker-build-strategies + security-reviewer |
+| Celery, navbat, AI chaqiruvi | idempotency-and-side-effects, retry-amplification, database-queues, error-handling-as-design |
+| WebSocket, jonli panel | performance-and-scaling, queueing-and-utilization, observability-by-default |
+| Vaqt, jadval, kirish oynalari | clocks-and-time (Asia/Tashkent, `timestamptz`) |
+| Ball va vaznlar | floating-point (ball `Decimal` yoki butun son) |
+| O'zbek matni, FIO | unicode-pitfalls (oʻ, gʻ, apostrof variantlari) |
+| Dockerfile, compose | docker-build-strategies, docker-compose-patterns, docker-destructive-guardrails |
+| API javobi o'zgardi | expand-contract, hyrums-law |
+| Bug | debugging-discipline |
+| Yangi texnologiya | boring-by-default + ADR |
+| Reliz oxiri | mutation-testing, code-hotspots, security-reviewer, performance-and-scaling |
+
+Agentlar (`security-reviewer`, `schema-reviewer`, `incident-thinker`) faqat auth, sandbox, katta migratsiya va reliz oxirida — ular limitni ko'p sarflaydi.

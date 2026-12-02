@@ -45,7 +45,7 @@ Egasi aniq boshqa ish so'rasa — o'shani bajar, lekin shu fayldagi qoidalar bar
 ## 5. Definition of Done (qisqa)
 Avval test → kod. Tegishli testlar, lint, typecheck yashil (buyruqlar — CLAUDE.md 4-bo'lim). Foydalanuvchi oqimi
 o'zgarsa — Playwright e2e. Yangi endpoint — "begona foydalanuvchi" (IDOR) testi. Interfeys matni `uz.json` da.
-`docs/CHANGELOG.md` ga qator. `docs/PROGRESS.md` ni **o'zgartirma** (uni Claude yuritadi).
+CHANGELOG qo'lda yozilmaydi — PR sarlavhasi Conventional Commits va talab ID bilan bo'lsin (#276). `docs/PROGRESS.md` ni **o'zgartirma** (uni Claude yuritadi).
 
 ## 6. Hisobot
 Har kunduzgi run oxirida "📋 Kunlik hisobotlar" (#4) issue'siga **bitta izoh**, sarlavha `## <sana> — Gemini kunduzgi run`:
