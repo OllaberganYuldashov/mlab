@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# deploy/smoke.sh (R0-16) — deploy'dan keyingi smoke test: /healthz (jarayon tirik) va /readyz (DB va Redis).
+# deploy/smoke.sh (R0-16, #203) — deploy'dan keyingi smoke test: /healthz (jarayon tirik), /readyz (DB va Redis),
+# Celery worker (`inspect ping`) va sandbox-launcher `/healthz`.
 # Caddy orqali tekshiradi, ya'ni foydalanuvchi ko'radigan yo'l: Caddy → web → DB/Redis.
 # Chiqish kodi: 0 — hammasi yaxshi; 1 — muvaffaqiyatsiz (deploy qizil hisoblanadi).
 set -euo pipefail
@@ -34,6 +35,24 @@ check() {
   return 1
 }
 
+check_service() {
+  local name="$1" attempt
+  shift
+  for ((attempt = 1; attempt <= ATTEMPTS; attempt++)); do
+    if compose exec -T "$@" >/dev/null 2>&1; then
+      echo "OK   ${name}"
+      return 0
+    fi
+    [ "$attempt" -lt "$ATTEMPTS" ] && sleep "$PAUSE"
+  done
+  echo "XATO ${name} ${ATTEMPTS} urinishdan keyin ham javob bermadi" >&2
+  return 1
+}
+
 check /healthz
 check /readyz
+# Baholash (#203): Celery worker javob beradimi va sandbox-launcher tirikmi (ichki tarmoq, port yo'q).
+check_service worker worker sh -c 'celery -A config.celery inspect ping -d "celery@$HOSTNAME" --timeout 10'
+check_service "sandbox-launcher /healthz" sandbox-launcher \
+  python3 -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"
 echo "Smoke test o'tdi."

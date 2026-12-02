@@ -153,6 +153,92 @@ def test_lab_03_caddy_serves_pyodide_with_wasm_csp_matching_preview() -> None:
     assert "try_files" not in block
 
 
+# --- AGR-03, AGR-04 (#203): baholash servislari — worker, beat, sandbox-launcher, sandbox image ---
+
+
+def test_agr_04_worker_and_beat_run_celery_with_prod_env() -> None:
+    worker, beat = SERVICES["worker"], SERVICES["beat"]
+    assert worker["image"] == beat["image"] == SERVICES["web"]["image"]
+    assert worker["command"][:4] == ["celery", "-A", "config.celery", "worker"]
+    assert "--concurrency=2" in worker["command"]
+    assert beat["command"][:4] == ["celery", "-A", "config.celery", "beat"]
+    for svc in (worker, beat):
+        assert svc["environment"]["DJANGO_SETTINGS_MODULE"] == "config.settings.prod"
+        assert svc["depends_on"]["migrate"]["condition"] == "service_completed_successfully"
+        assert svc["read_only"] is True
+        assert svc["restart"] == "unless-stopped"
+        assert svc["healthcheck"]
+    assert worker["depends_on"]["sandbox-launcher"]["condition"] == "service_healthy"
+
+
+def test_agr_03_docker_socket_only_in_launcher() -> None:
+    mounted = {
+        name
+        for name, svc in SERVICES.items()
+        if any("docker.sock" in str(v) for v in svc.get("volumes", []))
+    }
+    assert mounted == {"sandbox-launcher"}
+    launcher = SERVICES["sandbox-launcher"]
+    assert not launcher.get("ports")
+    assert launcher["networks"] == ["internal"]
+    assert launcher["environment"]["SANDBOX_IMAGE"] == SERVICES["sandbox-image"]["image"]
+    assert launcher["depends_on"]["sandbox-image"]["condition"] == "service_completed_successfully"
+    assert launcher["group_add"] == [
+        "${DOCKER_GID:?DOCKER_GID kerak (stat -c %g /var/run/docker.sock)}"
+    ]
+    assert launcher["read_only"] is True
+    assert launcher["healthcheck"]
+    assert COMPOSE["x-backend-env"]["SANDBOX_LAUNCHER_URL"] == "http://sandbox-launcher:8080"
+
+
+def test_agr_03_sandbox_image_is_built_but_not_left_running() -> None:
+    image = SERVICES["sandbox-image"]
+    assert image["build"]["dockerfile"] == "sandbox/Dockerfile"
+    assert image["restart"] == "no"
+    assert image["network_mode"] == "none"
+    assert SERVICES["sandbox-launcher"]["build"]["dockerfile"] == "sandbox/launcher.Dockerfile"
+
+
+@pytest.mark.parametrize("name", ["worker", "beat", "sandbox-launcher", "sandbox-image"])
+def test_agr_03_grading_containers_drop_capabilities(name: str) -> None:
+    assert SERVICES[name]["cap_drop"] == ["ALL"]
+    assert "no-new-privileges:true" in SERVICES[name]["security_opt"]
+
+
+def test_agr_04_whole_budget_including_two_sandboxes_fits_4gb() -> None:
+    def mb(value: str) -> int:
+        match = re.fullmatch(r"(\d+)([mg])", value)
+        assert match, value
+        return int(match.group(1)) * (1024 if match.group(2) == "g" else 1)
+
+    always_on = ("db", "redis", "web", "caddy", "worker", "beat", "sandbox-launcher")
+    sandboxes = 2 * 512  # launcher: bir vaqtda 2 ta konteyner, har biri --memory 512m (ADR-0007)
+    # mem_limit — yuqori chegara (rezerv emas); hammasi birdan to'lganda ham OS ga ≥ 192 MB qoladi.
+    assert sum(mb(SERVICES[n]["mem_limit"]) for n in always_on) + sandboxes <= 3904
+
+
+def test_agr_04_beat_schedules_requeue_stale() -> None:
+    from django.conf import settings
+
+    entry: dict[str, Any] = settings.CELERY_BEAT_SCHEDULE["requeue-stale-submissions"]
+    assert entry["task"] == "apps.grading.tasks.requeue_stale_submissions"
+    assert 30 <= entry["schedule"] <= 300
+
+
+def test_agr_04_local_demo_compose_grades_too() -> None:
+    local = yaml.safe_load((ROOT / "compose.yaml").read_text(encoding="utf-8"))["services"]
+    assert {"worker", "beat", "sandbox-launcher", "sandbox-image"} <= set(local)
+    assert any("docker.sock" in str(v) for v in local["sandbox-launcher"]["volumes"])
+    assert not local["sandbox-launcher"].get("ports")
+
+
+def test_agr_04_smoke_checks_worker_and_launcher() -> None:
+    text = (ROOT / "deploy" / "smoke.sh").read_text(encoding="utf-8")
+    assert "inspect ping" in text
+    assert "sandbox-launcher" in text
+    assert "/healthz" in text
+
+
 def test_lab_08_caddy_serves_stlite_immutable_without_spa_fallback() -> None:
     """ADR-0008: `/stlite/<versiya>/` — abadiy kesh, yo'q fayl 404 (SPA sahifasi emas).
 
