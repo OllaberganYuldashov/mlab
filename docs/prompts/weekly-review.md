@@ -29,6 +29,8 @@ Bu haftalik review run. Yangi funksiya yozma.
    - Limit: run'lar limit tufayli qisqarganmi (7 kunlik limit ogohlantirishi, to'xtab qolgan run'lar).
    - Egasiga bog'liq to'siqlar: domen/HTTPS, monoblok sinovi, yurist, sinov darsi — holati va qachongacha kerakligi.
    Kunlik hisobotlar issue'sidagi xulosada alohida qator: "Tezlik: X ball/hafta · Qoldiq: Y · MVP: <sana oralig'i>".
+5c. CHANGELOG (#276): `python3 scripts/changelog.py --since <oldingi review sanasi> --write docs/CHANGELOG.md`
+   ([Unreleased] merge bo'lgan PR sarlavhalaridan qayta yig'iladi); iteratsiya yakunida — `docs/changelogs/` ga ko'chir.
 6. docs/LESSONS.md'ga haftalik retro yoz: yaxshi ishladi, muammo, sabab, yangi qoida,
    runlar soni.
 7. Yangi qoida chiqqan bo'lsa, CLAUDE.md'ga qo'shish uchun alohida PR och.
