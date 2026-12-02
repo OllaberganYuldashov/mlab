@@ -25,6 +25,8 @@
 - R0: faqat serverga bog'liq qism ochiq (birinchi deploy, smoke, tiklash sinovi — `docs/learn/server.md`).
 
 ## Bloklar (egasining javobi kerak)
+- Gemini PR'larini merge qilish uchun `merge-gate.yml`, `main-guard.yml`, `merge-if-green.sh` ga `gemini/` ruxsati va
+  `reviewed:claude` sharti kerak — himoyalangan fayllar, Claude o'zgartira olmaydi; patch egasida (PR tavsifida).
 - #213 — CI tejash o'zgarishlari (`claude/ci-minutes`) 1-dekabrgacha push qilinishi kerak: repo private bo'lgach Actions daqiqalari yana tugashi mumkin (tavsiya A).
 - #211 — runner qoldiq xavfi (talaba kodi bilan bir interpretatordagi hook'lar): A (aniqlash + INT-04 belgisi, tavsiya) yoki B (testlar faqat ma'lumot bilan, R2/R3).
 - #34 — main-guard yolg'on signali: tuzatish kodi #34 izohida; `main-guard.yml` Claude uchun taqiqlangan —
@@ -36,6 +38,12 @@
   `service postgresql start && service redis-server start` (yangilangan skript `docs/prompts/setup-script.sh`).
 
 ## Egasining qarorlari (2026-12-02, sessiyada)
+- **Claude + Gemini (Antigravity):** Claude — boshqaruvchi (rejalash, arxitektura, xavfsizlik, `effort:high`, tungi
+  run'lar, Gemini PR'larini ko'rib chiqish va merge, egasiga hisobot); Gemini — ijrochi (`agent:gemini`, oson va o'rta
+  ishlar, kunduzgi avtopilot run'lar, hisobot #4 orqali Claude'ga). Ulush: ~50% Gemini, ~30% Claude, ~20% Claude review.
+  Muloqot — GitHub. Branch'lar: `claude/...` va `gemini/...`. Haftalik: Gemini ham mustaqil ko'rik va baho yozadi.
+  Jarayon — maksimal sodda: hujjatlash bor, mukammallik emas; ustuvorlik — tezroq bitirish, xavfsizlik, tezlik.
+  Qoidalar: `AGENTS.md`, promptlar `docs/prompts/gemini-*.md`. 1-qadam: Gemini arxitektura ko'rigi (`gemini-architecture-review.md`).
 - **UI-01: A** — yorug' rejim A (sokin akademik); **qorong'i rejim ham bo'ladi — C ("IDE") palitrasi**, foydalanuvchi
   tanlaydi (tizim / yorug' / qorong'i). Yangi task #262 (UI-02b, M); #245 tokenlari ikkala rejimga, #248 ikkala rejimni tekshiradi.
 

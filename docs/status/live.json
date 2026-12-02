@@ -298,7 +298,8 @@
    "pr": "#205"
   },
   "#203": {
-   "status": "in_progress"
+   "status": "done",
+   "pr": "#210"
   },
   "#204": {
    "status": "done",
@@ -400,7 +401,8 @@
    "pr": "#260"
   },
   "#256": {
-   "status": "in_progress"
+   "status": "done",
+   "pr": "#259"
   },
   "#262": {
    "status": "ready"
