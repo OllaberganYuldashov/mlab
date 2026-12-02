@@ -1,15 +1,17 @@
 # CHANGELOG
 
 Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](https://semver.org/).
-Faqat joriy davr (≤ 5 KB, audit 2026-12-02). Eski yozuvlar — `docs/changelogs/` (iteratsiya yakunida yoki fayl
-5 KB dan oshganda ko'chiriladi). Har PR — bitta qisqa qator (1–2 jumla, talab ID va PR raqami bilan).
+**Qo'lda yozilmaydi** (#276): [Unreleased] merge bo'lgan PR sarlavhalaridan yig'iladi —
+`python3 scripts/changelog.py --since <sana|teg> --write docs/CHANGELOG.md` (haftalik review). Eski yozuvlar —
+`docs/changelogs/` (iteratsiya yakunida yoki fayl 5 KB dan oshganda ko'chiriladi).
 
 ## [Unreleased]
 ### Changed
-- CI tejash (#213): draft PR'da CI ishlamaydi; `changes` job'i — PR'da faqat o'zgargan tomon (backend/frontend), CODEMAP tekshiruvi doim; og'ir Pyodide e2e (`content-code`, `labs-content`) faqat kontent/laboratoriya o'zgarganda; Playwright va Pyodide/stlite keshlanadi; `main`ga push — to'liq.
-- Jarayon soddalashtirildi (Gemini auditi, 2026-12-02; `needs:owner` o'zgarmadi): skill'lar 47 → 29, agentlar 6 → 3, buyruqlar 6 → 3; CHANGELOG arxivi (`docs/changelogs/2026-11-22_2026-12-02.md`); egasi qarorlari `docs/DECISIONS.md` ga; `PROGRESS.md` ≤ 50 qator; JOURNAL faqat haftalik; PR shabloniga "Tahdid va himoya" bo'limi.
-
-### Added
-- Gemini run'i lokal rejimga moslandi (egasining kompyuteri, Docker): `gemini-day-run.md` — lokal smoke, `needs:docker` vazifalari; #269 (I3 uchidan-uchiga Docker'da) #167 dan ajratildi.
-
-### Fixed
+- [LAB-08] I4-16c: Caddy /stlite/ immutable cache (#256) — PR #259
+- UI-01 decision — light A, dark C — PR #263
+- [AGR-04] Compose: worker, beat, sandbox-launcher va sandbox image (#203) — PR #210
+- two-agent process — Claude lead, Gemini executor — PR #264
+- simplify process per audit — PR #265
+- Gemini runs locally with Docker — PR #270
+- Gemini auto-starts and resumes from GitHub state — PR #271
+- skip drafts, path-based jobs, cache browsers and Pyodide (#213) — PR #274

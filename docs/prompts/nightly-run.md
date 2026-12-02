@@ -42,7 +42,7 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    Har tugagan bosqich — alohida commit, lekin lokal yig'iladi; push va draft PR kod va tegishli testlar tayyor
    bo'lganda bir marta (har push va PR yangilanishi — qo'shimcha qadam). Uzun task'da ish yo'qolmasligi uchun
    oraliq push mumkin.
-5. To'liq backend, frontend va e2e testlar, lint, type check yashil bo'lgach: hujjatlar (CHANGELOG, OpenAPI,
+5. To'liq backend, frontend va e2e testlar, lint, type check yashil bo'lgach: hujjatlar (OpenAPI,
    docs/learn, kerak bo'lsa ADR), PR tavsifi shablon bo'yicha, PR ready for review.
 6. Merge faqat scripts/merge-if-green.sh <PR> (fonda; kodlari va needs:owner tartibi — CLAUDE.md 7.8).
    Kod 1 — sababini tuzat (ko'pi bilan 2 urinish), testni o'chirma.
@@ -51,7 +51,8 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    Oxirgi PR allaqachon merge bo'lgan bo'lsa yoki run'da kod PR'i bo'lmasa — kichik docs PR, skript bilan merge.
    - docs/PROGRESS.md — faqat joriy holat, ≤ 50 qator (Sog'liq, Hozirgi holat, Keyingi task, Bloklar, Tezlik).
      Egasining yangi qarori — `docs/DECISIONS.md` tepasiga. Texnik eslatma — kod izohida yoki docs/learn darsida.
-   - docs/CHANGELOG.md — har PR bitta qisqa qator; fayl 5 KB dan oshsa — eskilari `docs/changelogs/` ga.
+   - docs/CHANGELOG.md qo'lda yozilmaydi (#276): PR sarlavhasidan `scripts/changelog.py` haftalik review'da yig'adi —
+     shuning uchun PR sarlavhasi Conventional Commits va talab ID bilan bo'lsin.
    - docs/learn/JOURNAL.md — tungi run'da yozilmaydi (faqat haftalik review).
    - Oxirgi tungi run'dan keyin #4 da "kunduzgi run" izohlari bo'lsa — natijasini PROGRESS.md'ga kirit.
    - Dashboard (docs/status/README.md): yangi issue'lar bo'lsa plan.py ga qator, so'ng
