@@ -85,7 +85,7 @@ jobs:
                     continue;
                   }
                   // merge-gate'dan o'tgan claude/ PR — ruxsat etilgan avtomatik merge
-                  if (pr.head.ref.startsWith('claude/')) {
+                  if (pr.head.ref.startsWith('claude/') || pr.head.ref.startsWith('gemini/')) {
                     const { data: runs } = await github.rest.actions.listWorkflowRunsForRepo({
                       owner, repo, head_sha: pr.head.sha, per_page: 100,
                     });
