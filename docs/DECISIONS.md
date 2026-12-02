@@ -3,6 +3,13 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-02 (sessiyada, kechki)
+- **Gemini lokal:** Antigravity'da bulut avtopiloti yo'q — Gemini run'larini egasi o'z kompyuterida (Windows, Docker
+  Desktop) qulay vaqtda ishga tushiradi. Afzallik: Docker bor — lokal smoke (`docker compose`), sandbox bilan
+  uchidan-uchiga va hujum testlari Gemini'da (`needs:docker` label'i). Prompt: `docs/prompts/gemini-day-run.md`.
+- Gemini patch'i (PR #264) egasi tomonidan qo'llandi: `gemini/` branch'lari, `reviewed:claude` sharti, `AGENTS.md`
+  himoyalangan. `main-guard` `viaPR` xatosi va `known-good` 3× → 1× tuzatildi (#266). Eski 143 branch o'chirildi.
+
 ## 2026-12-02 (sessiyada, davomi)
 - **Audit (Gemini, 2026-12-02):** `needs:owner` joyida qoladi. Claude ma'qullagan qismlar joriy qilinadi:
   skill'lar 47 → 29 (CLAUDE.md jadvalidagilar), agentlar 6 → 3, buyruqlar 6 → 3; CHANGELOG arxivi; qarorlar

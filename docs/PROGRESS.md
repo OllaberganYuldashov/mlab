@@ -10,17 +10,14 @@
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #245 → #262, #246, #247 → #248.
-- Ish tartibi: Claude (tungi, `agent:claude`) + Gemini (kunduzgi, `agent:gemini`) — `AGENTS.md`.
+- Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
 - Oxirgi ishlar (2-dekabr): PR #210 (#203 compose) merge, #255/#256 (stlite) yopildi, UI-01 qarori, ikki agentli tartib (PR #264), jarayon soddalashtirildi (audit).
 
 ## Keyingi task
 - Claude: **#228** (AI provayder qatlami, effort:high), #167, #214, #211.
-- Gemini: **#245** (dizayn tokenlari), so'ng #262, #246, #247.
+- Gemini (egasining kompyuterida, Docker bilan): **#269** (I3 uchidan-uchiga, `needs:docker`), **#245** (dizayn tokenlari), so'ng #262, #246, #247, #267, #268.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
-- Gemini PR'larini skript bilan merge qilish: `merge-gate.yml`, `main-guard.yml`, `merge-if-green.sh` ga `gemini/` va
-  `reviewed:claude` — patch PR #264 tavsifida (Claude uchun taqiqlangan fayllar).
-- #34 — `main-guard.yml` dagi `viaPR` xatosi (yolg'on signal): bir qatorli tuzatish #34 da, egasi qo'llaydi.
 - #211 — runner qoldiq xavfi: A (tavsiya; audit ham A) yoki B.
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).
