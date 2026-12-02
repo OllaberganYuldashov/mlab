@@ -49,10 +49,10 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
 7. Run hajmi — CLAUDE.md 7.7. Maqsadga yetgach ham limit qolsa — 2-qadamga qayt. Limit tugasa yangi issue boshlama.
 8. Yakuniy hujjatlar alohida PR'da emas — run'ning oxirgi ish PR'iga qo'shiladi (uni ready qilishdan oldin).
    Oxirgi PR allaqachon merge bo'lgan bo'lsa yoki run'da kod PR'i bo'lmasa — kichik docs PR, skript bilan merge.
-   - docs/PROGRESS.md — faqat holat: Sog'liq, Hozirgi holat (qisqa), Keyingi task, Bloklar, Egasining qarorlari,
-     Tezlik jadvali. "Oxirgi tugagan tasklar" — faqat oxirgi 3 run (eskisi o'chiriladi: tarix CHANGELOG, JOURNAL va
-     #4 da bor). Texnik eslatma — kod izohida yoki docs/learn darsida, PROGRESS.md'da emas.
-   - docs/learn/JOURNAL.md — faqat yangi tushuncha/dars yoki muhim qaror bo'lgan run'da (aks holda yozilmaydi).
+   - docs/PROGRESS.md — faqat joriy holat, ≤ 50 qator (Sog'liq, Hozirgi holat, Keyingi task, Bloklar, Tezlik).
+     Egasining yangi qarori — `docs/DECISIONS.md` tepasiga. Texnik eslatma — kod izohida yoki docs/learn darsida.
+   - docs/CHANGELOG.md — har PR bitta qisqa qator; fayl 5 KB dan oshsa — eskilari `docs/changelogs/` ga.
+   - docs/learn/JOURNAL.md — tungi run'da yozilmaydi (faqat haftalik review).
    - Oxirgi tungi run'dan keyin #4 da "kunduzgi run" izohlari bo'lsa — natijasini PROGRESS.md'ga kirit.
    - Dashboard (docs/status/README.md): yangi issue'lar bo'lsa plan.py ga qator, so'ng
      `python3 scripts/sync_status.py` (holat, PR, as_of va next_task GitHub'dan). Artifact dashboard'iga yuklash —
@@ -74,7 +74,8 @@ Limitni tejash (egasining 2026-11-27 qarori; sarfning 65% i — har qadamda kont
   bir marta. Kontent yechimlari: `PY=$(scripts/sandbox-python.sh)` va `check_lab_solutions --python "$PY"`.
 - CI kutish: `scripts/merge-if-green.sh <PR>` ni fonda ishga tushir va shu orada keyingi task yoki hujjatlar bilan
   shug'ullan; CI holatini qadamma-qadam so'rama.
-- Jarayon ishi: hujjatlar oxirgi PR'da (8-qadam), dashboard holati skriptdan, JOURNAL faqat kerak bo'lganda.
+- Jarayon ishi: hujjatlar oxirgi PR'da (8-qadam), dashboard holati skriptdan, JOURNAL faqat haftalik.
+- docs/CODEMAP.md, DECISIONS.md, changelogs/ — to'liq o'qilmaydi, `Grep` bilan kerakli bo'lim.
 - Modul qo'shilsa yoki fayl izohining birinchi qatori o'zgarsa: `python3 scripts/codemap.py` (test tekshiradi).
 
 Qat'iy taqiqlar — CLAUDE.md 5-bo'lim va 10-bo'lim (main'ga push, skriptsiz merge, testni o'chirish yoki chegarani

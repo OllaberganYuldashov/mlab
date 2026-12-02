@@ -9,6 +9,10 @@ Closes #<issue raqami>
 ## Nima uchun
 <!-- Qaysi muammo yoki talab; muqobil yo'llar ko'rib chiqilgan bo'lsa, qisqacha -->
 
+## Tahdid va himoya (auth, sandbox, AI, shaxsiy ma'lumot, yangi endpoint bo'lsa — koddan OLDIN yoziladi)
+<!-- 3–5 qator: kim nimani suiiste'mol qilishi mumkin (IDOR, injection, sandbox'dan chiqish, PII sizishi) va qaysi test
+     buni ushlaydi. Tegishli bo'lmasa: "Tegishli emas". -->
+
 ## Qanday tekshirildi
 - Testlar: <qo'shilgan/o'zgargan testlar, natija>
 - CI: <yashil / izoh>
