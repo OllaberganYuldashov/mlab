@@ -17,7 +17,7 @@
 
 ## Keyingi task
 - I4: keyingi **#228** (AI provayder qatlami, M, **effort:high** — keyingi run high darajada ochilsin); so'ng #229–#231 (hammasi #228 ga bog'liq), #233 (I4 yakuni, high). LAB-08 (stlite) tayyor; PR #259 (Caddy keshi) egasini kutmoqda. Monitoring (MON-01..07) va chat (COM-01..03) tayyor.
-- UI: #244 mock-up'lari `docs/design/ui-01-variants.html` da — egasining "UI-01: A, B yoki C" javobi kerak (tavsiya A); Artifact nashri avtonom run'da rad etildi.
+- UI: UI-01 tanlandi (yorug' — A, qorong'i — C); navbat: #245 (tokenlar) → #262 (dark rejim), #246, #247 → #248 (yakun, ikkala rejim).
 - I3: qoldi **#167** (I3 yakuni) va #214 (CI sandbox job, `needs:owner`) — #203 (PR #210, `needs:owner`) merge bo'lgach. Uchidan-uchiga sinov uchun Docker kerak (bulut sessiyasida Docker daemon yo'q).
 - #166 (eski, #202/#203 ga bo'lingan) — yopish kerak (bu sessiyada issue yopishga ruxsat berilmadi).
 - Egasini kutmoqda: PR #210 (`deploy/`), PR #259 (`deploy/Caddyfile`, `/stlite/` keshi), CI daqiqalarini tejash o'zgarishlari (`claude/ci-minutes`, lokal stash; egasi `!` buyrug'i bilan push qiladi).
@@ -25,7 +25,6 @@
 - R0: faqat serverga bog'liq qism ochiq (birinchi deploy, smoke, tiklash sinovi — `docs/learn/server.md`).
 
 ## Bloklar (egasining javobi kerak)
-- #244 — UI-01 dizayn varianti: A (sokin akademik, tavsiya), B (zamonaviy yorqin) yoki C (qorong'i "IDE").
 - #213 — CI tejash o'zgarishlari (`claude/ci-minutes`) 1-dekabrgacha push qilinishi kerak: repo private bo'lgach Actions daqiqalari yana tugashi mumkin (tavsiya A).
 - #211 — runner qoldiq xavfi (talaba kodi bilan bir interpretatordagi hook'lar): A (aniqlash + INT-04 belgisi, tavsiya) yoki B (testlar faqat ma'lumot bilan, R2/R3).
 - #34 — main-guard yolg'on signali: tuzatish kodi #34 izohida; `main-guard.yml` Claude uchun taqiqlangan —
@@ -35,6 +34,10 @@
 - Sertifikatda universitet logotipidan foydalanish ruxsati (I5 gacha).
 - Setup skript: sessiya boshida PostgreSQL/Redis ishlamayotgan bo'lishi mumkin — har run boshida
   `service postgresql start && service redis-server start` (yangilangan skript `docs/prompts/setup-script.sh`).
+
+## Egasining qarorlari (2026-12-02, sessiyada)
+- **UI-01: A** — yorug' rejim A (sokin akademik); **qorong'i rejim ham bo'ladi — C ("IDE") palitrasi**, foydalanuvchi
+  tanlaydi (tizim / yorug' / qorong'i). Yangi task #262 (UI-02b, M); #245 tokenlari ikkala rejimga, #248 ikkala rejimni tekshiradi.
 
 ## Egasining qarorlari (2026-12-01, sessiyada)
 - **UI dizayn — "A":** I4 dan keyin, I5 dan oldin alohida "UI" mini-iteratsiyasi (#244–#248, ~8 ball). Avval
