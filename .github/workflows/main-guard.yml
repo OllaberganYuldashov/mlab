@@ -54,7 +54,7 @@ jobs:
             const prsByCommit = new Map();
             for (const c of commits) {
               let prs = await prsOf(c.id);
-              if (prs.length === 0 && !viaPR.has(c.id)) {
+              if (prs.length === 0) {
                 await sleep(20000);
                 prs = await prsOf(c.id);
               }
