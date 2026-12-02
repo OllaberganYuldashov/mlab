@@ -3,7 +3,7 @@
 Ishga tushirish (repo ildizidan, Docker kerak):
   docker build -f sandbox/Dockerfile -t mlab-sandbox:dev .
   cd backend && uv run pytest ../sandbox/tests -p no:django -p no:cacheprovider --no-cov
-CI job'i — I3-18/I3-19 (workflow o'zgarishi needs:owner). `SANDBOX_IMAGE` — boshqa teg.
+CI: `ci.yml` dagi `sandbox` job'i (#214). `SANDBOX_IMAGE` — boshqa teg.
 """
 
 from __future__ import annotations
