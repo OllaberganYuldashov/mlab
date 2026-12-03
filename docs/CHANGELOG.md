@@ -9,6 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](ht
 ### Added
 - add design tokens and base component styles (NFR-13, NFR-15) — PR #282
 - generate API types from openapi.yaml (NFR, #268) — PR #286
+- add dark theme (C palette) and switcher (NFR-13, NFR-15) — PR #289
 
 ### Changed
 - [NFR-13] UI-01: lecture and login mock-up screens — PR #261
