@@ -1,14 +1,9 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { api, fieldErrors } from "../api";
+import { api, fieldErrors, type Direction, type PolicyVersion } from "../api";
 import { t } from "../i18n";
 import { Link } from "../Link";
 import { nextParam } from "../nav";
 import { navigate } from "../router";
-
-interface Direction {
-  id: number;
-  name: string;
-}
 
 export default function RegisterPage() {
   const [directions, setDirections] = useState<Direction[]>([]);
@@ -28,7 +23,7 @@ export default function RegisterPage() {
       try {
         const [dirs, policy] = await Promise.all([
           api<Direction[]>("/api/directions"),
-          api<{ version: string }>("/api/policy"),
+          api<PolicyVersion>("/api/policy"),
         ]);
         if (!active) return;
         if (dirs.ok) setDirections(dirs.data);

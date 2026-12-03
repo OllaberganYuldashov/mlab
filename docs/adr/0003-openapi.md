@@ -25,3 +25,11 @@ Swagger UI qo'shilmadi (tashqi CDN'dan skript yuklaydi).
 ## Oqibatlar
 - Har API PR'ida `docs/openapi.yaml` diff'i — shartnoma o'zgarishi ko'rib chiqiladi (expand-contract).
 - Deploy usuli ADR'i (R0-15) **ADR-0004** bo'ladi.
+
+## Qo'shimcha (2026-12-03, #268): Frontend tiplari — `openapi-typescript`
+- **Muammo:** Frontend'da API javob tiplari (`Me`, `Direction`, `PolicyVersion`, `DatasetOut` va b.) qo'lda yozilgan edi; backend shartnomasi o'zgarsa front/back nomuvofiqligi kompilyatsiyada ushlanmasdi.
+- **Variantlar:**
+  - **A. `openapi-typescript` (`7.13.0`, faqat `devDependency`, tanlandi):** `docs/openapi.yaml` dan faqat TypeScript tip deklaratsiyalari (`frontend/src/api/schema.d.ts`) generatsiya qilinadi — runtime bundle'ga 0 bayt qo'shiladi; mavjud `api()` wrapper (cookie + CSRF) o'zgarmaydi. TypeScript 6.x bilan peer-dependency mosligi `package.json` dagi `overrides` orqali belgilandi.
+  - **B. `openapi-fetch` / OpenAPI generator client (rad etildi):** qo'shimcha runtime bog'liqlik va mavjud `api()`/test mock qatlamini qayta yozish talab qiladi.
+  - **C. Qo'lda yozish (rad etildi):** shartnoma o'zgarishi bilan tez ajralib qoladi.
+- **Sinxronlik tekshiruvi:** `npm run gen:api` faylni yangilaydi; `frontend/src/api/schema.test.ts` Vitest ichida `docs/openapi.yaml` dan generatsiya qilib repodagi `schema.d.ts` bilan solishtiradi (CI workflow'ni o'zgartirmasdan).

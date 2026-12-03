@@ -2,6 +2,10 @@
  * Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
  * Xavfli metodlar `X-CSRFToken` sarlavhasi bilan ketadi; token `/api/auth/csrf` o'rnatgan cookie'dan olinadi.
  */
+import type { components, paths } from "./api/schema";
+
+export type { components, paths };
+export type ApiSchema<K extends keyof components["schemas"]> = components["schemas"][K];
 
 export type ApiResult<T> =
   | { ok: true; status: number; data: T }
@@ -64,10 +68,7 @@ export function fieldErrors(data: unknown): Record<string, string> {
   return result;
 }
 
-export interface Me {
-  hemis_id: string;
-  full_name: string;
-  role: string;
-  direction: number | null;
-  must_change_password: boolean;
-}
+export type Me = ApiSchema<"Me">;
+export type Direction = ApiSchema<"Direction">;
+export type PolicyVersion = ApiSchema<"PolicyVersion">;
+export type DatasetOut = ApiSchema<"DatasetOut">;
