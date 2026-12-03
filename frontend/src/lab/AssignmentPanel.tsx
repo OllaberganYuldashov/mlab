@@ -158,7 +158,7 @@ export default function AssignmentPanel({
       <h3>
         {assignment.code}. {assignment.title}
       </h3>
-      <p className="badge">
+      <p className="badge badge-info">
         {t("lab.task.level", { level: t(`lab.level.${assignment.level}`) })}
       </p>
       <Markdown text={assignment.statement} />
@@ -189,9 +189,10 @@ export default function AssignmentPanel({
       {tests.length === 0 ? (
         <p className="muted">{t("lab.check.none")}</p>
       ) : (
-        <>
+        <div className="lab-check">
           <button
             type="button"
+            className="btn-secondary"
             disabled={checking}
             onClick={() => void check()}
           >
@@ -200,7 +201,7 @@ export default function AssignmentPanel({
           <p className="muted">{t("lab.check.note")}</p>
           {checking && <p role="status">{t("lab.check.running")}</p>}
           {result && <CheckOutput result={result} />}
-        </>
+        </div>
       )}
       <SubmitPanel
         code={code}

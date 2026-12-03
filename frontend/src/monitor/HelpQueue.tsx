@@ -38,7 +38,10 @@ export default function HelpQueue({
   }
 
   return (
-    <section className="help-queue" aria-labelledby="help-queue-title">
+    <section
+      className={queue.length > 0 ? "help-queue help-queue-active" : "help-queue"}
+      aria-labelledby="help-queue-title"
+    >
       <h2 id="help-queue-title">
         {t("monitor.queue.title", { count: queue.length })}
       </h2>
@@ -48,10 +51,11 @@ export default function HelpQueue({
         <ol>
           {queue.map((tile) => (
             <li key={tile.student.id}>
-              <span>{tile.student.full_name}</span>{" "}
+              <span className="help-queue-name">{tile.student.full_name}</span>{" "}
               <span className="muted">{showTime(tile.help_requested_at)}</span>{" "}
               <button
                 type="button"
+                className="btn-secondary"
                 disabled={busy === tile.student.id}
                 onClick={() => void seen(tile.student.id)}
                 aria-label={t("monitor.queue.seenFor", {

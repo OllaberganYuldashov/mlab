@@ -54,7 +54,7 @@ export default function HelpButton({ code }: { code: string }) {
     <div className="lab-help">
       <button
         type="button"
-        className={waiting ? "secondary" : undefined}
+        className={waiting ? "btn-danger" : "btn-help"}
         disabled={busy || state === null}
         onClick={() => void toggle()}
       >

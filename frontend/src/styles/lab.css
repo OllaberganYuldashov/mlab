@@ -1,69 +1,181 @@
-/* Laboratoriya: notebook, uch ustunli maket, tekshirish va topshirish natijalari. */
-.notebook .cell {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: var(--space-2);
-  margin: var(--space-3) 0;
-}
-.cell-toolbar,
-.cell-add,
-.notebook-bar {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-.cell-toolbar button,
-.cell-add button {
-  padding: 0.15rem var(--space-2);
-}
-.cell-count {
-  font-family: var(--font-mono);
-  min-width: 2.5rem;
-  color: var(--muted);
-}
-.code-editor {
-  margin: 0.4rem 0;
-  border: 1px solid var(--line);
-  background: var(--code-bg);
-}
-.output pre {
-  margin: 0.3rem 0;
-  white-space: pre-wrap;
-}
-.output img {
-  max-width: 100%;
-  background: var(--plot-bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: var(--space-1);
-}
-
+/* Laboratoriya (UI-03, #246; LAB-07, NFR-12, NFR-13):
+ * Uch ustunli maket, kataklar, chiqish, Tekshirish / Topshirish / Yordam so'rash va natijalar.
+ * Faqat tokens.css o'zgaruvchilari ishlatiladi.
+ */
 .app.lab {
   max-width: none;
+  padding: var(--space-4);
 }
+
+.lab-closed {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn);
+  border-left: 4px solid var(--warn);
+  color: var(--warn);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+  max-width: var(--container-max);
+}
+
 .lab-layout {
   display: grid;
   gap: var(--space-4);
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
-/* Monoblok ekranlari (1366x768 va 1920x1080): uch ustun */
+
+/* 1280×768, 1366×768 va 1920×1080: uch ustun, gorizontal scroll yo'q */
 @media (min-width: 1200px) {
   .lab-layout {
-    grid-template-columns: minmax(14rem, 1fr) minmax(0, 3fr) minmax(12rem, 1fr);
+    grid-template-columns:
+      minmax(15rem, 19rem)
+      minmax(0, 1fr)
+      minmax(12rem, 15rem);
   }
 }
+
 .lab-task,
 .lab-tutor {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: var(--space-3);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
   align-self: start;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
+
+.lab-task h2,
+.lab-tutor h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.lab-task h3 {
+  margin: var(--space-2) 0;
+  font-size: var(--text-base);
+}
+
 .lab-main {
   min-width: 0;
+}
+
+.save-status {
+  min-height: 1.5rem;
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+/* Notebook kataklari va chiqish */
+.notebook-bar {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.notebook .cell {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-3);
+  margin: 0 0 var(--space-3);
+  min-width: 0;
+}
+
+.notebook .cell-code {
+  border-left: 3px solid var(--primary);
+}
+
+.notebook .cell-markdown {
+  border-left: 3px solid var(--border);
+}
+
+.cell-toolbar,
+.cell-add {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.cell-toolbar {
+  padding-bottom: var(--space-2);
+  margin-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.cell-add {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.cell-toolbar button,
+.cell-add button {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.cell-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  min-width: 2.5rem;
+  color: var(--muted);
+}
+
+.code-editor {
+  margin: var(--space-2) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.output {
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.output pre {
+  margin: var(--space-1) 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--text-sm);
+}
+
+.output pre.result {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.output pre.error {
+  background: var(--bad-bg);
+  border-left: 3px solid var(--bad);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  color: var(--bad);
+}
+
+.output img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: var(--plot-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-1);
+  margin-top: var(--space-2);
 }
 
 .visual svg {
@@ -73,51 +185,173 @@
   background: var(--surface);
   display: block;
 }
+
 .slider {
   display: block;
-  margin: 0.4rem 0;
+  margin: var(--space-2) 0;
 }
+
 .slider input {
   display: block;
   width: 100%;
   max-width: 22rem;
 }
 
-/* AGR-01: "Tekshirish" natijalari */
+/* AGR-01: Topshiriq sharti va "Tekshirish" */
 .task-steps {
-  padding-left: 1.2rem;
-}
-.check-tests {
-  list-style: none;
-  padding: 0;
-}
-.check-tests li.ok {
-  color: var(--ok);
+  padding-left: var(--space-5);
+  margin: var(--space-3) 0;
 }
 
-/* AGR-02: Topshirish paneli */
-.submit-panel {
-  margin-top: var(--space-4);
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-3);
+.task-steps li {
+  margin-bottom: var(--space-1);
 }
-.result-steps {
-  padding-left: 1.2rem;
+
+.task-params {
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
 }
+
+.task-params dl {
+  margin: var(--space-2) 0 0;
+}
+
 .task-params dl div {
   display: flex;
   gap: var(--space-2);
+  flex-wrap: wrap;
 }
+
 .task-params dd {
   margin: 0;
 }
 
-/* MON-04: qo'l ko'tarish */
+.lab-check {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.lab-check .muted,
+.submit-panel .muted {
+  font-size: var(--text-xs);
+  margin: var(--space-2) 0 0;
+}
+
+.check-result {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.check-tests {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+}
+
+.check-tests li {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-1);
+}
+
+.check-tests li.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.check-tests li.error {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+/* AGR-02: "Topshirish" paneli — asosiy yakuniy amal */
+.submit-panel {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--info-bg);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+}
+
+.submit-score {
+  font-weight: 700;
+  color: var(--text);
+  margin: var(--space-2) 0;
+}
+
+.result-steps {
+  padding-left: var(--space-5);
+  margin: var(--space-2) 0;
+  font-size: var(--text-sm);
+}
+
+.submit-history {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.understanding {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.understanding fieldset {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+}
+
+.understanding label {
+  display: block;
+  font-weight: 400;
+  margin: var(--space-1) 0;
+}
+
+.challenge {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok);
+  border-radius: var(--radius);
+}
+
+/* MON-04: "Yordam so'rash" — Tekshirish va Topshirishdan alohida ajralgan */
 .lab-help {
   margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
+
 .lab-help p {
   margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+}
+
+.btn-help {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.btn-help:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--warn);
+  border-color: var(--warn);
 }
 
 /* MON-05: o'qituvchidan xabarlar */
@@ -126,11 +360,16 @@
   margin: 0;
   padding: 0;
 }
+
 .teacher-messages li {
+  background: var(--info-bg);
   border-left: 0.25rem solid var(--primary);
-  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  padding: var(--space-2);
   margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
 }
+
 .teacher-messages p {
   margin: 0;
 }
@@ -141,12 +380,14 @@
   border-top: 1px solid var(--line);
   padding-top: var(--space-4);
 }
+
 /* `transform` — Streamlit'ning `position: fixed` elementlari (sarlavha, toast) ramka ichida qoladi va sahifadagi
    tugmalarni (masalan, "To'xtatish") yopmaydi. */
 .lab-app-frame {
   position: relative;
   transform: translateZ(0);
 }
+
 .lab-app-frame:not(:empty) {
   height: 32rem;
   background: var(--surface);

@@ -51,7 +51,11 @@ function Tile({ tile, onOpen }: { tile: MonitorTile; onOpen: () => void }) {
   return (
     <li className={`tile tile-${tile.color}`}>
       <p className="tile-name">
-        <button type="button" onClick={onOpen}>
+        <button
+          type="button"
+          title={tile.student.full_name}
+          onClick={onOpen}
+        >
           {tile.student.full_name}
         </button>
       </p>
@@ -61,9 +65,9 @@ function Tile({ tile, onOpen }: { tile: MonitorTile; onOpen: () => void }) {
       </p>
       <dl className="tile-facts">
         <dt>{t("monitor.variant")}</dt>
-        <dd>{variant}</dd>
+        <dd title={variant}>{variant}</dd>
         <dt>{t("monitor.step")}</dt>
-        <dd>{tile.step || "—"}</dd>
+        <dd title={tile.step || "—"}>{tile.step || "—"}</dd>
         <dt>{t("monitor.attempts")}</dt>
         <dd>{tile.attempts}</dd>
         <dt>{t("monitor.ai")}</dt>

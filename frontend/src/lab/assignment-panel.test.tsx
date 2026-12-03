@@ -80,13 +80,16 @@ describe("AssignmentPanel (AGR-01, LAB-07)", () => {
     expect(
       await screen.findByText("A01. Pandas bilan tozalash"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Daraja: asosiy")).toBeInTheDocument();
+    const level = screen.getByText("Daraja: asosiy");
+    expect(level).toHaveClass("badge", "badge-info");
     expect(screen.getByText("Yuklash — 40 ball")).toBeInTheDocument();
     expect(screen.getAllByText("c3")).toHaveLength(2); // shartda va variant parametrlarida
     expect(screen.getByText(messages["lab.task.params"])).toBeInTheDocument();
-    await userEvent.click(
-      screen.getByRole("button", { name: messages["lab.check.button"] }),
-    );
+    const checkBtn = screen.getByRole("button", {
+      name: messages["lab.check.button"],
+    });
+    expect(checkBtn).toHaveClass("btn-secondary");
+    await userEvent.click(checkBtn);
     expect(
       await screen.findByText("Ko'rinadigan testlar: 1 / 2 o'tdi"),
     ).toBeInTheDocument();

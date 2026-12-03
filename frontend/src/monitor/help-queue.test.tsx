@@ -55,6 +55,10 @@ describe("MON-04: yordam navbati (o'qituvchi)", () => {
     );
     const user = userEvent.setup();
     expect(screen.getByRole("heading", { name: /\(2\)/ })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /\(2\)/ })).toHaveClass(
+      "help-queue",
+      "help-queue-active",
+    );
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Toshev Bek");
     await user.click(
@@ -87,5 +91,8 @@ describe("MON-04: yordam navbati (o'qituvchi)", () => {
     expect(
       screen.getByText(messages["monitor.queue.empty"]),
     ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /\(0\)/ })).not.toHaveClass(
+      "help-queue-active",
+    );
   });
 });
