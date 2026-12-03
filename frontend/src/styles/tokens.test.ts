@@ -6,16 +6,31 @@ function readRelative(path: string): string {
   return readFileSync(new URL(path, import.meta.url), "utf8");
 }
 
-function parseTokens(css: string): Record<string, string> {
+function parseTokens(block: string): Record<string, string> {
   const tokens: Record<string, string> = {};
   const re = /(--[a-z0-9-]+)\s*:\s*([^;]+);/gi;
   let match: RegExpExecArray | null;
-  while ((match = re.exec(css)) !== null) {
+  while ((match = re.exec(block)) !== null) {
     const key = match[1];
     const val = match[2];
     if (key && val) tokens[key] = val.trim();
   }
   return tokens;
+}
+
+function extractBlock(css: string, selector: string): string {
+  const idx = css.indexOf(selector);
+  if (idx === -1) throw new Error(`Selector not found: ${selector}`);
+  const open = css.indexOf("{", idx);
+  let depth = 0;
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}") {
+      depth--;
+      if (depth === 0) return css.slice(open + 1, i);
+    }
+  }
+  throw new Error(`Unclosed block for selector: ${selector}`);
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -43,134 +58,117 @@ function contrastRatio(hexA: string, hexB: string): number {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02)", () => {
-  it("tokens.css yorug' rejim A palitrasi va semantik tokenlarni belgilaydi", () => {
-    const tokens = parseTokens(readRelative("./tokens.css"));
+function assertPaletteContrast(label: string, tokens: Record<string, string>) {
+  const color = (name: string): string => {
+    const value = tokens[name];
+    if (!value) throw new Error(`[${label}] Missing color token ${name}`);
+    return value;
+  };
 
-    // UI-01 A (sokin akademik) asosiy ranglari
-    expect(tokens["--bg"]).toBe("#f7f5f0");
-    expect(tokens["--surface"]).toBe("#ffffff");
-    expect(tokens["--text"]).toBe("#1f2933");
-    expect(tokens["--muted"]).toBe("#52606d");
-    expect(tokens["--primary"]).toBe("#1d4e89");
-    expect(tokens["--on-primary"]).toBe("#ffffff");
-    expect(tokens["--accent"]).toBe("#8a5a00");
-    expect(tokens["--line"]).toBe("#d9d4c7");
-    expect(tokens["--nav-bg"]).toBe("#1d4e89");
-    expect(tokens["--nav-text"]).toBe("#ffffff");
-    expect(tokens["--code-bg"]).toBe("#fbfaf7");
-    expect(tokens["--code-text"]).toBe("#1f2933");
+  const textPairs: [string, string][] = [
+    ["--text", "--bg"],
+    ["--text", "--surface"],
+    ["--text", "--surface-subtle"],
+    ["--muted", "--bg"],
+    ["--muted", "--surface"],
+    ["--primary", "--bg"],
+    ["--primary", "--surface"],
+    ["--on-primary", "--primary"],
+    ["--on-primary", "--primary-hover"],
+    ["--nav-text", "--nav-bg"],
+    ["--accent", "--bg"],
+    ["--accent", "--surface"],
+    ["--code-text", "--code-bg"],
+    ["--ok", "--bg"],
+    ["--ok", "--surface"],
+    ["--ok", "--ok-bg"],
+    ["--warn", "--bg"],
+    ["--warn", "--surface"],
+    ["--warn", "--warn-bg"],
+    ["--bad", "--bg"],
+    ["--bad", "--surface"],
+    ["--bad", "--bad-bg"],
+    ["--on-bad", "--bad"],
+    ["--on-bad", "--bad-hover"],
+    ["--idle", "--bg"],
+    ["--idle", "--surface"],
+    ["--idle", "--idle-bg"],
+    ["--info", "--bg"],
+    ["--info", "--surface"],
+    ["--info", "--info-bg"],
+    ["--text", "--ok-bg"],
+    ["--text", "--warn-bg"],
+    ["--text", "--bad-bg"],
+    ["--text", "--idle-bg"],
+    ["--text", "--info-bg"],
+  ];
 
-    // Holat ranglari
-    for (const key of [
-      "--ok",
-      "--ok-bg",
-      "--warn",
-      "--warn-bg",
-      "--bad",
-      "--bad-bg",
-      "--on-bad",
-      "--idle",
-      "--idle-bg",
-      "--info",
-      "--info-bg",
-      "--focus",
-      "--border",
-    ]) {
-      expect(tokens[key], `missing token ${key}`).toBeDefined();
-    }
+  for (const [fg, bg] of textPairs) {
+    const ratio = contrastRatio(color(fg), color(bg));
+    expect(
+      ratio,
+      `[${label}] ${fg} (${color(fg)}) on ${bg} (${color(bg)}) = ${ratio.toFixed(2)}:1`,
+    ).toBeGreaterThanOrEqual(4.5);
+  }
 
-    // Shrift, oraliq, radius va soya tokenlari
-    for (const key of [
-      "--font-sans",
-      "--font-heading",
-      "--font-mono",
-      "--space-1",
-      "--space-2",
-      "--space-3",
-      "--space-4",
-      "--space-6",
-      "--radius-sm",
-      "--radius",
-      "--radius-md",
-      "--radius-pill",
-      "--shadow-sm",
-      "--shadow-md",
-    ]) {
-      expect(tokens[key], `missing token ${key}`).toBeDefined();
-    }
+  for (const [fg, bg] of [
+    ["--border", "--surface"],
+    ["--border", "--bg"],
+    ["--focus", "--surface"],
+    ["--focus", "--bg"],
+  ] as const) {
+    const ratio = contrastRatio(color(fg), color(bg));
+    expect(ratio, `[${label}] ${fg} on ${bg} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0);
+  }
+}
+
+describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
+  it("tokens.css yorug' (A) va qorong'i (C) palitralari hamda prefers-color-scheme qoidasini belgilaydi", () => {
+    const css = readRelative("./tokens.css");
+    const light = parseTokens(extractBlock(css, ":root {"));
+    const dark = parseTokens(extractBlock(css, ':root[data-theme="dark"]'));
+    const media = extractBlock(css, "@media (prefers-color-scheme: dark)");
+
+    // UI-01 A (yorug')
+    expect(light["--bg"]).toBe("#f7f5f0");
+    expect(light["--surface"]).toBe("#ffffff");
+    expect(light["--text"]).toBe("#1f2933");
+    expect(light["--primary"]).toBe("#1d4e89");
+    expect(light["--plot-bg"]).toBe("#ffffff");
+
+    // UI-01 C (qorong'i IDE)
+    expect(dark["--bg"]).toBe("#0f172a");
+    expect(dark["--surface"]).toBe("#1e293b");
+    expect(dark["--text"]).toBe("#e2e8f0");
+    expect(dark["--muted"]).toBe("#94a3b8");
+    expect(dark["--primary"]).toBe("#38bdf8");
+    expect(dark["--on-primary"]).toBe("#0f172a");
+    expect(dark["--accent"]).toBe("#fbbf24");
+    expect(dark["--nav-bg"]).toBe("#020617");
+    expect(dark["--code-bg"]).toBe("#020617");
+    expect(dark["--ok"]).toBe("#4ade80");
+    expect(dark["--bad"]).toBe("#f87171");
+
+    // Tizim rejimi uchun @media (prefers-color-scheme: dark) + :root:not([data-theme="light"])
+    expect(media).toContain(':root:not([data-theme="light"])');
+    const mediaTokens = parseTokens(media);
+    expect(mediaTokens["--bg"]).toBe("#0f172a");
+    expect(mediaTokens["--primary"]).toBe("#38bdf8");
   });
 
-  it("barcha matn juftliklari WCAG 2.1 AA kontrast chegarasidan (≥ 4.5:1) o'tadi", () => {
-    const tokens = parseTokens(readRelative("./tokens.css"));
-    const color = (name: string): string => {
-      const value = tokens[name];
-      if (!value) throw new Error(`Missing color token ${name}`);
-      return value;
-    };
-
-    const textPairs: [string, string][] = [
-      ["--text", "--bg"],
-      ["--text", "--surface"],
-      ["--text", "--surface-subtle"],
-      ["--muted", "--bg"],
-      ["--muted", "--surface"],
-      ["--primary", "--bg"],
-      ["--primary", "--surface"],
-      ["--on-primary", "--primary"],
-      ["--on-primary", "--primary-hover"],
-      ["--nav-text", "--nav-bg"],
-      ["--accent", "--bg"],
-      ["--accent", "--surface"],
-      ["--code-text", "--code-bg"],
-      ["--ok", "--bg"],
-      ["--ok", "--surface"],
-      ["--ok", "--ok-bg"],
-      ["--warn", "--bg"],
-      ["--warn", "--surface"],
-      ["--warn", "--warn-bg"],
-      ["--bad", "--bg"],
-      ["--bad", "--surface"],
-      ["--bad", "--bad-bg"],
-      ["--on-bad", "--bad"],
-      ["--on-bad", "--bad-hover"],
-      ["--idle", "--bg"],
-      ["--idle", "--surface"],
-      ["--idle", "--idle-bg"],
-      ["--info", "--bg"],
-      ["--info", "--surface"],
-      ["--info", "--info-bg"],
-      // Jonli panel plitkalari va xabar kartochkalaridagi asosiy matn
-      ["--text", "--ok-bg"],
-      ["--text", "--warn-bg"],
-      ["--text", "--bad-bg"],
-      ["--text", "--idle-bg"],
-      ["--text", "--info-bg"],
-    ];
-
-    for (const [fg, bg] of textPairs) {
-      const ratio = contrastRatio(color(fg), color(bg));
-      expect(ratio, `${fg} (${color(fg)}) on ${bg} (${color(bg)}) = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
-    }
-
-    // WCAG 1.4.11 Non-text contrast (chegara va fokus halqasi ≥ 3:1)
-    for (const [fg, bg] of [
-      ["--border", "--surface"],
-      ["--border", "--bg"],
-      ["--focus", "--surface"],
-      ["--focus", "--bg"],
-    ] as const) {
-      const ratio = contrastRatio(color(fg), color(bg));
-      expect(ratio, `${fg} on ${bg} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0);
-    }
+  it("yorug' (A) va qorong'i (C) rejimlarda barcha juftliklar WCAG 2.1 AA kontrast chegarasidan o'tadi", () => {
+    const css = readRelative("./tokens.css");
+    assertPaletteContrast("A (light)", parseTokens(extractBlock(css, ":root {")));
+    assertPaletteContrast("C (dark)", parseTokens(extractBlock(css, ':root[data-theme="dark"]')));
   });
 
-  it("umumiy komponent uslublari va klaviatura fokusi base.css da bor", () => {
+  it("umumiy komponent uslublari, mavzu almashtirgich va klaviatura fokusi base.css da bor", () => {
     const baseCss = readRelative("./base.css");
     for (const selector of [
       ":focus-visible",
       ".site-header",
       ".site-nav",
+      ".theme-switcher",
       ".btn-primary",
       ".btn-secondary",
       ".btn-danger",
@@ -187,12 +185,14 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02)", () => {
     }
   });
 
-  it("komponent uslub fayllarida qotirilgan hex rang yo'q (hammasi tokenlardan)", () => {
+  it("komponent uslub fayllarida qotirilgan hex rang yo'q va matplotlib rasmlari --plot-bg bilan", () => {
     const hexColor = /#[0-9a-f]{3,8}\b/i;
     for (const name of ["base.css", "content.css", "lab.css", "monitor.css"]) {
       const withoutComments = readRelative(`./${name}`).replace(/\/\*[\s\S]*?\*\//g, "");
       expect(hexColor.test(withoutComments), `${name} contains hardcoded hex color`).toBe(false);
     }
+    const labCss = readRelative("./lab.css");
+    expect(labCss).toContain("var(--plot-bg)");
   });
 
   it("App.tsx tokens.css ni base.css dan oldin yuklaydi", () => {

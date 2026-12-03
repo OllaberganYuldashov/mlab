@@ -113,6 +113,33 @@ pre {
   outline-color: var(--nav-text);
 }
 
+/* Mavzu almashtirgich (Tizim / Yorug' / Qorong'i, #262) */
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.theme-switcher button {
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-xs);
+  border-color: var(--nav-text);
+  background: transparent;
+  color: var(--nav-text);
+}
+
+.theme-switcher button:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--nav-text);
+}
+
+.theme-switcher button[aria-pressed="true"] {
+  background: var(--nav-text);
+  color: var(--nav-bg);
+  border-color: var(--nav-text);
+}
+
 /* Tugmalar: asosiy, ikkinchi, xavfli, o'chirilgan */
 button,
 .btn {

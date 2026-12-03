@@ -17,6 +17,7 @@ import StudentHome from "./pages/StudentHome";
 import { nextParam } from "./nav";
 import SectionsPage from "./pages/SectionsPage";
 import { Link } from "./Link";
+import SiteHeader from "./SiteHeader";
 import { clearLabDrafts } from "./lab/autosave";
 import { navigate, usePath } from "./router";
 import "./styles/tokens.css";
@@ -134,77 +135,86 @@ export default function App() {
     navigate("/login");
   }
 
-  if (!ready) {
-    return (
-      <main className="app">
-        <p role="status">{t("common.loading")}</p>
-      </main>
-    );
-  }
-
-  const forcedPath = me?.must_change_password ? "/change-password" : path;
-  const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
-  if (joinMatch?.[1]) return <JoinPage token={joinMatch[1]} me={me} />;
-  const labMatch = /^\/labs\/([A-Z][0-9]{2})$/.exec(forcedPath);
-  if (labMatch?.[1] && me?.role === "student") return <LabPage code={labMatch[1]} />;
-  const quizMatch = /^\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(forcedPath);
-  if (quizMatch?.[1] && me?.role === "student") return <QuizPage code={quizMatch[1]} />;
-  const topicMatch = /^\/topics\/([A-Z][0-9]{2})$/.exec(forcedPath);
-  if (topicMatch?.[1] && me) return <LecturePage code={topicMatch[1]} />;
-  const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
-  if (monitorMatch && me?.role === "instructor") {
-    return <MonitorPage sectionId={Number(monitorMatch[1])} />;
-  }
-  const sectionMatch = /^\/sections\/(\d+)$/.exec(forcedPath);
-  if (sectionMatch && me?.role === "instructor") {
-    return <SectionPage sectionId={Number(sectionMatch[1])} />;
-  }
-  switch (forcedPath) {
-    case "/":
-      return <Home me={me} onLogout={logout} failed={logoutFailed} />;
-    case "/login":
+  function renderPage() {
+    if (!ready) {
       return (
-        <>
-          {new URLSearchParams(window.location.search).has("registered") && (
-            <p role="status" className="app">
-              {t("register.success")}
-            </p>
-          )}
-          <LoginPage
-            onLogin={(user) => {
-              clearLabDrafts();
-              setMe(user);
-              navigate(user.must_change_password ? "/change-password" : (nextParam() ?? "/"));
+        <main className="app">
+          <p role="status">{t("common.loading")}</p>
+        </main>
+      );
+    }
+
+    const forcedPath = me?.must_change_password ? "/change-password" : path;
+    const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
+    if (joinMatch?.[1]) return <JoinPage token={joinMatch[1]} me={me} />;
+    const labMatch = /^\/labs\/([A-Z][0-9]{2})$/.exec(forcedPath);
+    if (labMatch?.[1] && me?.role === "student") return <LabPage code={labMatch[1]} />;
+    const quizMatch = /^\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(forcedPath);
+    if (quizMatch?.[1] && me?.role === "student") return <QuizPage code={quizMatch[1]} />;
+    const topicMatch = /^\/topics\/([A-Z][0-9]{2})$/.exec(forcedPath);
+    if (topicMatch?.[1] && me) return <LecturePage code={topicMatch[1]} />;
+    const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
+    if (monitorMatch && me?.role === "instructor") {
+      return <MonitorPage sectionId={Number(monitorMatch[1])} />;
+    }
+    const sectionMatch = /^\/sections\/(\d+)$/.exec(forcedPath);
+    if (sectionMatch && me?.role === "instructor") {
+      return <SectionPage sectionId={Number(sectionMatch[1])} />;
+    }
+    switch (forcedPath) {
+      case "/":
+        return <Home me={me} onLogout={logout} failed={logoutFailed} />;
+      case "/login":
+        return (
+          <>
+            {new URLSearchParams(window.location.search).has("registered") && (
+              <p role="status" className="app">
+                {t("register.success")}
+              </p>
+            )}
+            <LoginPage
+              onLogin={(user) => {
+                clearLabDrafts();
+                setMe(user);
+                navigate(user.must_change_password ? "/change-password" : (nextParam() ?? "/"));
+              }}
+            />
+          </>
+        );
+      case "/policy":
+        return <PolicyPage />;
+      case "/register":
+        return <RegisterPage />;
+      case "/change-password":
+        if (!me) return null;
+        return (
+          <ChangePasswordPage
+            forced={me.must_change_password}
+            onChanged={() => {
+              void refresh().then(() => navigate("/"));
             }}
           />
-        </>
-      );
-    case "/policy":
-      return <PolicyPage />;
-    case "/register":
-      return <RegisterPage />;
-    case "/change-password":
-      if (!me) return null;
-      return (
-        <ChangePasswordPage
-          forced={me.must_change_password}
-          onChanged={() => {
-            void refresh().then(() => navigate("/"));
-          }}
-        />
-      );
-    case "/datasets":
-      if (me) return <DatasetsPage />;
-      return <NotFound />;
-    case "/topics":
-      if (me) return <TopicsPage />;
-      return <NotFound />;
-    case "/sections":
-      if (me?.role === "instructor") return <SectionsPage />;
-      return <NotFound />;
-    default:
-      return <NotFound />;
+        );
+      case "/datasets":
+        if (me) return <DatasetsPage />;
+        return <NotFound />;
+      case "/topics":
+        if (me) return <TopicsPage />;
+        return <NotFound />;
+      case "/sections":
+        if (me?.role === "instructor") return <SectionsPage />;
+        return <NotFound />;
+      default:
+        return <NotFound />;
+    }
   }
+
+  return (
+    <>
+      <SiteHeader />
+      {renderPage()}
+    </>
+  );
 }
 
 function NotFound() {
