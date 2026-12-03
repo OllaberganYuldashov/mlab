@@ -4,19 +4,20 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-03, tungi run 1/2): main CI yashil, ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Frontend 230 (92,9%), e2e 33 (Pyodide'siz qism).
+- Holat: **Yashil** (2026-12-03, tungi run 2/2): main CI yashil, ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Frontend 234 (93,0%), e2e 74 — lokal yashil.
 - Oxirgi yashil nuqta: `good-*` teglaridan eng yangisi (`git tag -l 'good-*' | tail -1`).
 - Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #245 → #262, #246, #247 → #248.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (3-dekabr, effort medium): Gemini PR'lari ko'rib chiqildi — #282, #283, #284, #286, #288, #289 merge; #291 `changes:requested` (UI-03 e2e qizil), #290 CI qayta kerak. Claude: #276 (CHANGELOG skript bilan, PR #292) merge, #285 (NotebookView, PR #293).
+- Tungi run 1/2 (3-dekabr): Gemini #282, #283, #284, #286, #288, #289 merge; Claude #276 (PR #292), #285 (PR #293).
+- Tungi run 2/2 (effort medium): Gemini #290 (UI-03 e2e mock'lari API shakliga moslandi) va #291 (main bilan konflikt, LAB-07 havolalari saqlandi) — Claude tuzatdi, `reviewed:claude`. Medium'da olinadigan `agent:claude` issue yo'q.
 - CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
 - Claude (effort:high run kerak): **#211** (egasi A ni tanlagan, 2026-11-30), **#228**, #278; so'ng #167 (#211 dan keyin), #230 (#228 dan keyin), #233.
-- Gemini: #290/#291 tuzatish (UI-03 e2e), so'ng #229, #231, #248.
+- Gemini: #229, #231, #248.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
