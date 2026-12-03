@@ -56,7 +56,7 @@ export default function TopicsPage() {
         <Link to="/datasets">{t("datasets.title")}</Link>
       </p>
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
@@ -64,18 +64,30 @@ export default function TopicsPage() {
       {data && (
         <ol className="topic-list">
           {data.topics.map((topic) => (
-            <li key={topic.code}>
-              <Link to={`/topics/${topic.code}`}>
-                {topic.code}. {topic.title}
-              </Link>{" "}
-              <span className="muted">{t("topics.steps", { n: topic.steps })}</span>
-              {topic.lab && <span className={`badge badge-${topic.lab.status}`}>{labText(topic.lab)}</span>}
-              {topic.lab && topic.questions > 0 && (
-                <>
-                  {" "}
-                  <Link to={`/topics/${topic.code}/quiz`}>{t("topics.quiz")}</Link>
-                </>
-              )}
+            <li key={topic.code} className="topic-item">
+              <div className="topic-main">
+                <Link className="topic-link" to={`/topics/${topic.code}`}>
+                  {topic.code}. {topic.title}
+                </Link>{" "}
+                <span className="muted">
+                  {t("topics.steps", { n: topic.steps })}
+                </span>
+              </div>
+              <div className="topic-meta">
+                {topic.lab && (
+                  <span className={`badge badge-${topic.lab.status}`}>
+                    {labText(topic.lab)}
+                  </span>
+                )}
+                {topic.lab && topic.questions > 0 && (
+                  <Link
+                    className="btn btn-secondary btn-sm"
+                    to={`/topics/${topic.code}/quiz`}
+                  >
+                    {t("topics.quiz")}
+                  </Link>
+                )}
+              </div>
             </li>
           ))}
         </ol>

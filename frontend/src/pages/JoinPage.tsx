@@ -56,48 +56,68 @@ export default function JoinPage({ token, me }: { token: string; me: Me | null }
   const back = encodeURIComponent(`/join/${token}`);
   return (
     <main className="app">
-      <h1>{t("join.title")}</h1>
-      {invalid && (
-        <p role="alert" className="error">
-          {t("join.invalid")}
+      <div className="card auth-card">
+        <h1>{t("join.title")}</h1>
+        {invalid && (
+          <p role="alert" className="alert alert-error">
+            {t("join.invalid")}
+          </p>
+        )}
+        {preview && !invalid && (
+          <>
+            <p>{t("join.section", { name: preview.section })}</p>
+            <p>{t("join.instructor", { name: preview.instructor })}</p>
+            {preview.is_full && (
+              <p className="alert alert-error">{t("join.full")}</p>
+            )}
+            {!preview.join_enabled && (
+              <p className="alert alert-error">{t("join.disabled")}</p>
+            )}
+            {!me && (
+              <>
+                <p className="status">{t("join.loginFirst")}</p>
+                <p className="links">
+                  <a className="btn btn-primary" href={`/login?next=${back}`}>
+                    {t("nav.login")}
+                  </a>
+                  <a
+                    className="btn btn-secondary"
+                    href={`/register?next=${back}`}
+                  >
+                    {t("nav.register")}
+                  </a>
+                </p>
+              </>
+            )}
+            {me && me.role !== "student" && (
+              <p className="alert alert-info">{t("join.onlyStudents")}</p>
+            )}
+            {me && me.role === "student" && !message && (
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={request}
+                disabled={busy || preview.is_full || !preview.join_enabled}
+              >
+                {t("join.submit")}
+              </button>
+            )}
+          </>
+        )}
+        {message && (
+          <p role="status" className="alert alert-success">
+            {message}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="alert alert-error">
+            {error}
+          </p>
+        )}
+        <p className="auth-foot">
+          <Link to="/">{t("nav.home")}</Link>
         </p>
-      )}
-      {preview && !invalid && (
-        <>
-          <p>{t("join.section", { name: preview.section })}</p>
-          <p>{t("join.instructor", { name: preview.instructor })}</p>
-          {preview.is_full && <p className="error">{t("join.full")}</p>}
-          {!preview.join_enabled && <p className="error">{t("join.disabled")}</p>}
-          {!me && (
-            <>
-              <p>{t("join.loginFirst")}</p>
-              <p className="links">
-                <a href={`/login?next=${back}`}>{t("nav.login")}</a>
-                <a href={`/register?next=${back}`}>{t("nav.register")}</a>
-              </p>
-            </>
-          )}
-          {me && me.role !== "student" && <p>{t("join.onlyStudents")}</p>}
-          {me && me.role === "student" && !message && (
-            <button
-              type="button"
-              onClick={request}
-              disabled={busy || preview.is_full || !preview.join_enabled}
-            >
-              {t("join.submit")}
-            </button>
-          )}
-        </>
-      )}
-      {message && <p role="status">{message}</p>}
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      <p>
-        <Link to="/">{t("nav.home")}</Link>
-      </p>
+      </div>
     </main>
   );
 }

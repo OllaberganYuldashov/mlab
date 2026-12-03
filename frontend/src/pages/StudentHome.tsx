@@ -125,39 +125,58 @@ export default function StudentHome() {
   if (membership === undefined)
     return <p role="status">{t("common.loading")}</p>;
   return (
-    <section aria-labelledby="my-group">
-      <h2 id="my-group">{t("membership.title")}</h2>
-      {membership === null ? (
-        <p>{t("membership.none")}</p>
-      ) : (
-        <p>
-          {t(`membership.${membership.status}`, {
-            section: membership.section,
-            instructor: membership.instructor,
-          })}
-        </p>
-      )}
-      {membership?.status === "approved" && windows && (
-        <div aria-live="polite">
-          <h3>{t("lab.title")}</h3>
-          {windows.open.map((w) => (
-            <p key={w.topic.code}>
-              {t("lab.open", { topic: `${w.topic.code} ${w.topic.title}` })}
-              {w.state.closes_at &&
-                ` — ${t("lab.closesIn", { time: formatLeft(new Date(w.state.closes_at).getTime() - serverNow) })}`}
-            </p>
-          ))}
-          {next && opensIn !== null && opensIn > 0 && (
-            <p>
-              {t("lab.next", {
-                topic: `${next.topic.code} ${next.topic.title}`,
-                time: formatLeft(opensIn),
-              })}
-            </p>
-          )}
-          {windows.open.length === 0 && !next && <p>{t("lab.none")}</p>}
-        </div>
-      )}
+    <div className="student-home">
+      <section className="card student-group" aria-labelledby="my-group">
+        <h2 id="my-group">{t("membership.title")}</h2>
+        {membership === null ? (
+          <p className="status">{t("membership.none")}</p>
+        ) : (
+          <p>
+            {t(`membership.${membership.status}`, {
+              section: membership.section,
+              instructor: membership.instructor,
+            })}
+          </p>
+        )}
+        {membership?.status === "approved" && windows && (
+          <div className="student-labs" aria-live="polite">
+            <h3>{t("lab.title")}</h3>
+            {windows.open.length > 0 && (
+              <ul className="cards">
+                {windows.open.map((w) => (
+                  <li key={w.topic.code} className="card lab-card">
+                    <p className="lab-card-title">
+                      {t("lab.open", {
+                        topic: `${w.topic.code} ${w.topic.title}`,
+                      })}
+                    </p>
+                    {w.state.closes_at && (
+                      <p className="muted">
+                        {t("lab.closesIn", {
+                          time: formatLeft(
+                            new Date(w.state.closes_at).getTime() - serverNow,
+                          ),
+                        })}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {next && opensIn !== null && opensIn > 0 && (
+              <p className="alert alert-info">
+                {t("lab.next", {
+                  topic: `${next.topic.code} ${next.topic.title}`,
+                  time: formatLeft(opensIn),
+                })}
+              </p>
+            )}
+            {windows.open.length === 0 && !next && (
+              <p className="status">{t("lab.none")}</p>
+            )}
+          </div>
+        )}
+      </section>
       {membership?.status === "approved" && (
         <>
           <AnnouncementsPanel
@@ -167,6 +186,6 @@ export default function StudentHome() {
           <ChatPanel url="/api/me/chat" socketPath="/ws/student" />
         </>
       )}
-    </section>
+    </div>
   );
 }

@@ -60,7 +60,7 @@ function JoinLink({
   }
 
   return (
-    <section aria-labelledby="link-title">
+    <section className="card section-panel" aria-labelledby="link-title">
       <h2 id="link-title">{t("section.link.title")}</h2>
       {url ? (
         <div className="join-link">
@@ -73,30 +73,30 @@ function JoinLink({
           <p>
             <code data-testid="join-url">{url}</code>
           </p>
-          <button type="button" onClick={copy}>
+          <button type="button" className="btn-secondary btn-sm" onClick={copy}>
             {t("section.link.copy")}
           </button>
           {copied && <span role="status"> {t("section.link.copied")}</span>}
         </div>
       ) : (
-        <p>
+        <p className="status">
           {section.has_join_token
             ? t("section.link.hidden")
             : t("section.link.none")}
         </p>
       )}
       <p className="links">
-        <button type="button" onClick={rotate}>
+        <button type="button" className="btn-secondary" onClick={rotate}>
           {t("section.link.rotate")}
         </button>
         {(section.has_join_token || url) && (
-          <button type="button" onClick={disable}>
+          <button type="button" className="btn-danger" onClick={disable}>
             {t("section.link.disable")}
           </button>
         )}
       </p>
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
@@ -138,7 +138,12 @@ function Settings({
   }
 
   return (
-    <form onSubmit={save} aria-labelledby="settings-title" noValidate>
+    <form
+      className="card section-panel"
+      onSubmit={save}
+      aria-labelledby="settings-title"
+      noValidate
+    >
       <h2 id="settings-title">{t("section.settings")}</h2>
       <div className="field">
         <label htmlFor="capacity">{t("sections.field.capacity")}</label>
@@ -150,9 +155,11 @@ function Settings({
           value={capacity}
           onChange={(e) => setCapacity(e.target.value)}
         />
-        {errors.capacity && <p className="error">{errors.capacity}</p>}
+        {errors.capacity && (
+          <p className="field-error error">{errors.capacity}</p>
+        )}
       </div>
-      <label>
+      <label className="checkbox-row">
         <input
           type="checkbox"
           checked={joinEnabled}
@@ -161,13 +168,20 @@ function Settings({
         {t("section.joinEnabled")}
       </label>
       {errors.form && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {errors.form}
         </p>
       )}
-      <p>
-        <button type="submit">{t("section.save")}</button>
-        {message && <span role="status"> {message}</span>}
+      <p className="links">
+        <button type="submit" className="btn-primary">
+          {t("section.save")}
+        </button>
+        {message && (
+          <span role="status" className="ok">
+            {" "}
+            {message}
+          </span>
+        )}
       </p>
     </form>
   );
@@ -215,19 +229,28 @@ export default function SectionPage({ sectionId }: { sectionId: number }) {
   }
   return (
     <main className="app">
-      <p>
-        <Link to="/sections">{t("section.back")}</Link>
-      </p>
-      <h1>{section.name}</h1>
-      <p>
-        <Link to={`/sections/${section.id}/monitor`}>{t("monitor.open")}</Link>
-      </p>
-      <p className="status">
-        {t("sections.members", {
-          approved: section.approved_count,
-          capacity: section.capacity,
-        })}
-      </p>
+      <header className="card section-header">
+        <p className="links">
+          <Link to="/sections">{t("section.back")}</Link>
+        </p>
+        <div className="section-header-row">
+          <div>
+            <h1>{section.name}</h1>
+            <p className="status">
+              {t("sections.members", {
+                approved: section.approved_count,
+                capacity: section.capacity,
+              })}
+            </p>
+          </div>
+          <Link
+            className="btn btn-primary"
+            to={`/sections/${section.id}/monitor`}
+          >
+            {t("monitor.open")}
+          </Link>
+        </div>
+      </header>
       <JoinLink section={section} onChange={refresh} />
       <Requests sectionId={section.id} onDecided={refresh} />
       <Members

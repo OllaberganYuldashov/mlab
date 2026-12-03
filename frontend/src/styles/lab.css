@@ -374,6 +374,17 @@
   margin: 0;
 }
 
+.lab-task .announcements {
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--surface-subtle);
+  box-shadow: none;
+}
+
+.lab-task .announcements > h2 {
+  font-size: var(--text-base);
+}
+
 /* LAB-08: brauzerdagi Streamlit ilovasi (stlite) — notebook ostida. */
 .lab-app {
   margin-top: var(--space-5);

@@ -173,10 +173,17 @@ export default function ChatPanel({
 
   const canWrite = staff || enabled;
   return (
-    <section className="chat" aria-labelledby="chat-title">
+    <section
+      className="chat card section-panel"
+      aria-labelledby="chat-title"
+    >
       <h2 id="chat-title">{t("chat.title")}</h2>
       {before !== null && (
-        <button type="button" onClick={() => void older()}>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={() => void older()}
+        >
           {t("chat.older")}
         </button>
       )}
@@ -198,6 +205,7 @@ export default function ChatPanel({
               {staff && !m.deleted && (
                 <button
                   type="button"
+                  className="btn-danger btn-sm"
                   aria-label={t("chat.delete", { name: m.author.full_name })}
                   onClick={() => void remove(m.id)}
                 >
@@ -209,14 +217,20 @@ export default function ChatPanel({
         </ol>
       )}
       {!enabled && (
-        <p role="status" className="muted">
+        <p role="status" className="alert alert-warn">
           {staff ? t("chat.disabledStaff") : t("chat.disabled")}
         </p>
       )}
       {staff && settingsUrl && (
-        <button type="button" onClick={() => void toggle()}>
-          {enabled ? t("chat.close") : t("chat.open")}
-        </button>
+        <p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => void toggle()}
+          >
+            {enabled ? t("chat.close") : t("chat.open")}
+          </button>
+        </p>
       )}
       {canWrite && (
         <form className="chat-form" onSubmit={(e) => void send(e)}>
@@ -229,13 +243,17 @@ export default function ChatPanel({
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <button type="submit" disabled={busy || !text.trim()}>
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={busy || !text.trim()}
+          >
             {t("chat.send")}
           </button>
         </form>
       )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
