@@ -13,6 +13,16 @@ ADR-0003: DRF uchun eng keng tarqalgan va yuritiladigan vosita. Muqobillar: DRF'
 - `docs/openapi.yaml` — repodagi shartnoma (PR diff'ida ko'rinadi).
 - `backend/config/settings/base.py` — `SPECTACULAR_SETTINGS`; `/api/schema/` faqat super admin va admin.
 - `backend/tests/accounts/test_auth_01_register_api.py` — fayl eskirgan bo'lsa test yiqiladi.
+- `frontend/src/api/schema.d.ts` — `docs/openapi.yaml` dan `openapi-typescript` bilan generatsiya qilingan TypeScript tiplari (#268).
+- `frontend/src/api.ts` — `ApiSchema<"Me">`, `Direction`, `PolicyVersion`, `DatasetOut` kabi tiplarni eksport qiladi.
+- `frontend/src/api/schema.test.ts` — `schema.d.ts` `docs/openapi.yaml` bilan sinxronligini Vitest'da tekshiradi.
+
+## Frontend tiplarini yangilash (`openapi-typescript`, #268)
+Backend API o'zgarganda:
+1. Avval OpenAPI sxemasini yangilang: `cd backend && uv run python manage.py spectacular --validate --file ../docs/openapi.yaml`.
+2. So'ng frontend tiplarini qayta yarating: `cd frontend && npm run gen:api` (`frontend/src/api/schema.d.ts`).
+3. Komponentlarda qo'lda interfeys yozish o'rniga `ApiSchema<"...">` (yoki `api.ts` dagi alias) dan foydalaning — shunda backend maydon nomi yoki tipi o'zgarsa `npm run typecheck` xatoni darhol ko'rsatadi.
+4. `schema.d.ts` qo'lda tahrirlanmaydi va runtime bundle'ga kirmaydi (faqat kompilyatsiya vaqti tiplari); agar uni yangilash esdan chiqsa, `schema.test.ts` CI'da qizil bo'ladi.
 
 ## Asosiy tushunchalar
 1. **Shartnoma (contract).** Frontend va backend shu fayl bo'yicha kelishadi.
