@@ -1,9 +1,10 @@
 /* Laboratoriya: notebook, uch ustunli maket, tekshirish va topshirish natijalari. */
 .notebook .cell {
-  border: 1px solid #d8dee6;
-  border-radius: 0.4rem;
-  padding: 0.5rem;
-  margin: 0.75rem 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+  margin: var(--space-3) 0;
 }
 .cell-toolbar,
 .cell-add,
@@ -15,16 +16,17 @@
 }
 .cell-toolbar button,
 .cell-add button {
-  padding: 0.15rem 0.5rem;
+  padding: 0.15rem var(--space-2);
 }
 .cell-count {
-  font-family: monospace;
+  font-family: var(--font-mono);
   min-width: 2.5rem;
-  color: #5b6470;
+  color: var(--muted);
 }
 .code-editor {
   margin: 0.4rem 0;
-  border: 1px solid #e3e7ec;
+  border: 1px solid var(--line);
+  background: var(--code-bg);
 }
 .output pre {
   margin: 0.3rem 0;
@@ -39,7 +41,7 @@
 }
 .lab-layout {
   display: grid;
-  gap: 1rem;
+  gap: var(--space-4);
   grid-template-columns: 1fr;
 }
 /* Monoblok ekranlari (1366x768 va 1920x1080): uch ustun */
@@ -50,9 +52,10 @@
 }
 .lab-task,
 .lab-tutor {
-  border: 1px solid #d8dee6;
-  border-radius: 0.4rem;
-  padding: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-3);
   align-self: start;
 }
 .lab-main {
@@ -62,7 +65,8 @@
 .visual svg {
   width: 100%;
   max-width: 22rem;
-  border: 1px solid #e3e7ec;
+  border: 1px solid var(--line);
+  background: var(--surface);
   display: block;
 }
 .slider {
@@ -84,21 +88,21 @@
   padding: 0;
 }
 .check-tests li.ok {
-  color: #1f6f3a;
+  color: var(--ok);
 }
 
 /* AGR-02: Topshirish paneli */
 .submit-panel {
-  margin-top: 1rem;
-  border-top: 1px solid #d8dee6;
-  padding-top: 0.75rem;
+  margin-top: var(--space-4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
 }
 .result-steps {
   padding-left: 1.2rem;
 }
 .task-params dl div {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 .task-params dd {
   margin: 0;
@@ -106,10 +110,10 @@
 
 /* MON-04: qo'l ko'tarish */
 .lab-help {
-  margin: 0.75rem 0;
+  margin: var(--space-3) 0;
 }
 .lab-help p {
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 /* MON-05: o'qituvchidan xabarlar */
@@ -119,9 +123,9 @@
   padding: 0;
 }
 .teacher-messages li {
-  border-left: 0.25rem solid #1d4ed8;
-  padding: 0.25rem 0.5rem;
-  margin-bottom: 0.5rem;
+  border-left: 0.25rem solid var(--primary);
+  padding: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
 }
 .teacher-messages p {
   margin: 0;
@@ -129,9 +133,9 @@
 
 /* LAB-08: brauzerdagi Streamlit ilovasi (stlite) — notebook ostida. */
 .lab-app {
-  margin-top: 1.5rem;
-  border-top: 1px solid #e3e7ec;
-  padding-top: 1rem;
+  margin-top: var(--space-5);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-4);
 }
 /* `transform` — Streamlit'ning `position: fixed` elementlari (sarlavha, toast) ramka ichida qoladi va sahifadagi
    tugmalarni (masalan, "To'xtatish") yopmaydi. */
@@ -141,7 +145,7 @@
 }
 .lab-app-frame:not(:empty) {
   height: 32rem;
-  border: 1px solid #e3e7ec;
-  border-radius: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
   overflow: auto;
 }

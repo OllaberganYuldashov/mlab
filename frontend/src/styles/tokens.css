@@ -1,0 +1,87 @@
+/* Dizayn tokenlari (UI-02, #245; NFR-13, NFR-15): yorug' rejim — A (sokin akademik) palitrasi.
+ * Semantik nomlar qorong'i rejim (C palitrasi, #262) shu nomlarni qayta belgilashi uchun mo'ljallangan.
+ * Barcha matn juftliklari WCAG 2.1 AA (≥ 4.5:1), chegara va fokus halqasi ≥ 3:1 — tokens.test.ts da tekshiriladi.
+ */
+:root {
+  color-scheme: light;
+
+  /* Sirt va matn */
+  --bg: #f7f5f0;
+  --surface: #ffffff;
+  --surface-subtle: #f1eee7;
+  --text: #1f2933;
+  --muted: #52606d;
+
+  /* Asosiy rang, urg'u va navigatsiya */
+  --primary: #1d4e89;
+  --primary-hover: #163d6b;
+  --on-primary: #ffffff;
+  --accent: #8a5a00;
+  --nav-bg: #1d4e89;
+  --nav-text: #ffffff;
+
+  /* Chegara va fokus */
+  --line: #d9d4c7;
+  --border: #767166;
+  --focus: #1d4e89;
+
+  /* Kod bloki */
+  --code-bg: #fbfaf7;
+  --code-text: #1f2933;
+
+  /* Holat ranglari (jonli panel, xabarlar, badge) */
+  --ok: #1e6b3a;
+  --ok-bg: #e6f4ea;
+  --warn: #8a5a00;
+  --warn-bg: #fef4dd;
+  --bad: #a61b1b;
+  --bad-hover: #861515;
+  --bad-bg: #fdecec;
+  --on-bad: #ffffff;
+  --idle: #52606d;
+  --idle-bg: #eceef1;
+  --info: #1d4e89;
+  --info-bg: #e7f0fa;
+
+  /* Shriftlar */
+  --font-sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-heading: Georgia, "Times New Roman", serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.625rem;
+  --line-height: 1.5;
+  --line-height-tight: 1.25;
+
+  /* Oraliqlar */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+
+  /* Burchak radiuslari (A palitrasi: sokin, kichik burchaklar) */
+  --radius-sm: 2px;
+  --radius: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+
+  /* Soyalar */
+  --shadow-sm: 0 1px 2px rgba(31, 41, 51, 0.06);
+  --shadow-md: 0 4px 12px rgba(31, 41, 51, 0.08);
+
+  /* Kengliklar */
+  --container-max: 60rem;
+  --container-narrow: 24rem;
+
+  /* Eski nomlar bilan moslik */
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-bg: var(--bg);
+}
