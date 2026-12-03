@@ -70,11 +70,19 @@ function QuickQuestionBox({ question, name }: { question: QuickQuestion; name: s
           {LETTERS[i]}) {option}
         </label>
       ))}
-      <button type="button" disabled={chosen === null} onClick={() => setChecked(true)}>
+      <button
+        type="button"
+        className="btn-secondary"
+        disabled={chosen === null}
+        onClick={() => setChecked(true)}
+      >
         {t("lecture.check")}
       </button>
       {checked && (
-        <p role="status" className={correct ? "ok" : "error"}>
+        <p
+          role="status"
+          className={correct ? "alert alert-success ok" : "alert alert-error error"}
+        >
           {correct
             ? t("lecture.correct")
             : t("lecture.wrong", { answer: `${LETTERS[question.answer]}) ${question.options[question.answer]}` })}
@@ -157,11 +165,11 @@ export default function LecturePage({ code }: { code: string }) {
       <h1>
         {lecture.topic.code}. {lecture.title}
       </h1>
-      <p className="muted" aria-live="polite">
+      <p className="badge badge-info" aria-live="polite">
         {t("lecture.progress", { n: index + 1, total })}
       </p>
       {step && (
-        <article aria-labelledby="step-title">
+        <article className="card lecture-step" aria-labelledby="step-title">
           <h2 id="step-title" tabIndex={-1} ref={heading}>
             {step.title}
           </h2>
@@ -172,15 +180,26 @@ export default function LecturePage({ code }: { code: string }) {
         </article>
       )}
       <nav className="step-nav" aria-label={t("lecture.nav")}>
-        <button type="button" disabled={index === 0} onClick={() => go(index - 1)}>
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={index === 0}
+          onClick={() => go(index - 1)}
+        >
           {t("lecture.prev")}
         </button>
         {index < total - 1 ? (
-          <button type="button" onClick={() => go(index + 1)}>
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => go(index + 1)}
+          >
             {t("lecture.next")}
           </button>
         ) : lecture.next ? (
-          <Link to={`/topics/${lecture.next}`}>{t("lecture.nextTopic", { code: lecture.next })}</Link>
+          <Link className="btn btn-primary" to={`/topics/${lecture.next}`}>
+            {t("lecture.nextTopic", { code: lecture.next })}
+          </Link>
         ) : (
           <span className="muted">{t("lecture.end")}</span>
         )}

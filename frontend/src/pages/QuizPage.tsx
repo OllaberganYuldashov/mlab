@@ -140,7 +140,7 @@ export default function QuizPage({ code }: { code: string }) {
       </p>
       <h1>{t("quiz.title", { code })}</h1>
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
@@ -148,16 +148,17 @@ export default function QuizPage({ code }: { code: string }) {
 
       {open && (
         <form
+          className="quiz-form"
           onSubmit={(event) => {
             event.preventDefault();
             void submit();
           }}
         >
-          <p className="timer" aria-live="off">
+          <p className="timer badge badge-warn" aria-live="off">
             {t("quiz.left", { time: formatLeft(left) })}
           </p>
           {attempt.questions.map((q) => (
-            <fieldset key={q.position} className="quick-question">
+            <fieldset key={q.position} className="quick-question card">
               <legend>
                 {q.position}. {q.text}
               </legend>
@@ -177,16 +178,18 @@ export default function QuizPage({ code }: { code: string }) {
           <p className="muted">
             {t("quiz.answered", { n: Object.keys(answers).length, total: attempt.questions.length })}
           </p>
-          <button type="submit">{t("quiz.submit")}</button>
+          <button type="submit" className="btn-primary">
+            {t("quiz.submit")}
+          </button>
         </form>
       )}
 
       {attempt && attempt.submitted_at !== null && (
-        <section aria-labelledby="quiz-result">
+        <section className="card quiz-card" aria-labelledby="quiz-result">
           <h2 id="quiz-result" role="status">
             {t("quiz.result", { score: attempt.score ?? 0, max: attempt.max_score })}
           </h2>
-          <ol>
+          <ol className="quiz-results">
             {attempt.questions.map((q) => (
               <li key={q.position} className={q.correct ? "ok" : "error"}>
                 {q.text} — {q.correct ? t("quiz.right") : t("quiz.wrong")}{" "}
@@ -198,7 +201,7 @@ export default function QuizPage({ code }: { code: string }) {
       )}
 
       {summary && !open && (
-        <section aria-labelledby="quiz-info">
+        <section className="card quiz-card" aria-labelledby="quiz-info">
           <h2 id="quiz-info">{t("quiz.info")}</h2>
           <p>
             {t("quiz.settings", {
@@ -208,7 +211,7 @@ export default function QuizPage({ code }: { code: string }) {
           </p>
           <p>{t("quiz.attempts", { used: summary.used_attempts, total: summary.settings.attempts })}</p>
           {summary.attempts.some((a) => a.score !== null) && (
-            <ul>
+            <ul className="compact-list">
               {summary.attempts
                 .filter((a) => a.score !== null)
                 .map((a) => (
@@ -217,7 +220,11 @@ export default function QuizPage({ code }: { code: string }) {
             </ul>
           )}
           {summary.used_attempts < summary.settings.attempts && summary.available_questions > 0 && (
-            <button type="button" onClick={() => void start()}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => void start()}
+            >
               {summary.used_attempts === 0 ? t("quiz.start") : t("quiz.retry")}
             </button>
           )}

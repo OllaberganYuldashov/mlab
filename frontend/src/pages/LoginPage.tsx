@@ -31,44 +31,46 @@ export default function LoginPage({ onLogin }: { onLogin: (me: Me) => void }) {
 
   return (
     <main className="app">
-      <h1>{t("login.title")}</h1>
-      <form onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="hemis_id">{t("field.hemisId")}</label>
-          <input
-            id="hemis_id"
-            name="hemis_id"
-            inputMode="numeric"
-            autoComplete="username"
-            required
-            value={hemisId}
-            onChange={(e) => setHemisId(e.target.value)}
-          />
-        </div>
-        <div className="field">
-          <label htmlFor="password">{t("field.password")}</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-        {error && (
-          <p role="alert" className="error">
-            {error}
-          </p>
-        )}
-        <button type="submit" disabled={busy}>
-          {t("login.submit")}
-        </button>
-      </form>
-      <p>
-        <Link to="/register">{t("login.toRegister")}</Link>
-      </p>
+      <div className="card auth-card">
+        <h1>{t("login.title")}</h1>
+        <form onSubmit={submit} noValidate>
+          <div className="field">
+            <label htmlFor="hemis_id">{t("field.hemisId")}</label>
+            <input
+              id="hemis_id"
+              name="hemis_id"
+              inputMode="numeric"
+              autoComplete="username"
+              required
+              value={hemisId}
+              onChange={(e) => setHemisId(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password">{t("field.password")}</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          {error && (
+            <p role="alert" className="alert alert-error">
+              {error}
+            </p>
+          )}
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {t("login.submit")}
+          </button>
+        </form>
+        <p className="auth-foot">
+          <Link to="/register">{t("login.toRegister")}</Link>
+        </p>
+      </div>
     </main>
   );
 }

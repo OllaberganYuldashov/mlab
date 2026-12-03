@@ -26,17 +26,21 @@ export default function PolicyPage() {
 
   return (
     <main className="app">
-      <h1>{t("policy.title")}</h1>
-      {version && <p className="status">{t("policy.version", { version })}</p>}
-      {SECTIONS.map((n) => (
-        <section key={n} aria-labelledby={`policy-s${n}`}>
-          <h2 id={`policy-s${n}`}>{t(`policy.s${n}.title`)}</h2>
-          <p>{t(`policy.s${n}.body`)}</p>
-        </section>
-      ))}
-      <p>
-        <Link to="/register">{t("policy.back")}</Link>
-      </p>
+      <article className="card policy-doc">
+        <h1>{t("policy.title")}</h1>
+        {version && (
+          <p className="badge badge-info">{t("policy.version", { version })}</p>
+        )}
+        {SECTIONS.map((n) => (
+          <section key={n} aria-labelledby={`policy-s${n}`}>
+            <h2 id={`policy-s${n}`}>{t(`policy.s${n}.title`)}</h2>
+            <p>{t(`policy.s${n}.body`)}</p>
+          </section>
+        ))}
+        <p className="links">
+          <Link to="/register">{t("policy.back")}</Link>
+        </p>
+      </article>
     </main>
   );
 }

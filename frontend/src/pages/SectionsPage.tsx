@@ -76,11 +76,13 @@ export default function SectionsPage() {
     <main className="app">
       <h1>{t("sections.title")}</h1>
       {loadError && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {t("sections.loadError")}
         </p>
       )}
-      {sections && sections.length === 0 && <p>{t("sections.empty")}</p>}
+      {sections && sections.length === 0 && (
+        <p className="status">{t("sections.empty")}</p>
+      )}
       {sections && sections.length > 0 && (
         <ul className="cards">
           {sections.map((s) => (
@@ -89,17 +91,24 @@ export default function SectionsPage() {
               <p className="status">
                 {t("sections.members", { approved: s.approved_count, capacity: s.capacity })}
               </p>
-              <Link to={`/sections/${s.id}`}>{t("sections.open")}</Link>
+              <Link className="btn btn-secondary btn-sm" to={`/sections/${s.id}`}>
+                {t("sections.open")}
+              </Link>
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={create} noValidate aria-labelledby="create-title">
+      <form
+        className="card section-panel"
+        onSubmit={create}
+        noValidate
+        aria-labelledby="create-title"
+      >
         <h2 id="create-title">{t("sections.create.title")}</h2>
         <div className="field">
           <label htmlFor="section-name">{t("sections.field.name")}</label>
           <input id="section-name" value={name} onChange={(e) => setName(e.target.value)} required />
-          {errors.name && <p className="error">{errors.name}</p>}
+          {errors.name && <p className="field-error error">{errors.name}</p>}
         </div>
         <div className="field">
           <label htmlFor="section-direction">{t("field.direction")}</label>
@@ -116,7 +125,9 @@ export default function SectionsPage() {
               </option>
             ))}
           </select>
-          {errors.direction && <p className="error">{errors.direction}</p>}
+          {errors.direction && (
+            <p className="field-error error">{errors.direction}</p>
+          )}
         </div>
         <div className="field">
           <label htmlFor="section-capacity">{t("sections.field.capacity")}</label>
@@ -128,14 +139,20 @@ export default function SectionsPage() {
             value={capacity}
             onChange={(e) => setCapacity(e.target.value)}
           />
-          {errors.capacity && <p className="error">{errors.capacity}</p>}
+          {errors.capacity && (
+            <p className="field-error error">{errors.capacity}</p>
+          )}
         </div>
         {(errors.form || errors.course) && (
-          <p role="alert" className="error">
+          <p role="alert" className="alert alert-error">
             {errors.form || errors.course}
           </p>
         )}
-        <button type="submit" disabled={busy || !name.trim() || !direction}>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={busy || !name.trim() || !direction}
+        >
           {t("sections.create.submit")}
         </button>
       </form>

@@ -64,6 +64,7 @@ function NoteEditor({
       />
       <button
         type="button"
+        className="btn-secondary btn-sm"
         disabled={busy || text.trim() === (note?.text ?? "")}
         onClick={() => void save()}
       >
@@ -131,7 +132,7 @@ export default function SectionIntegrityPanel({
   }, [sectionId, code, version]);
 
   return (
-    <section aria-labelledby="integrity-title">
+    <section className="card section-panel" aria-labelledby="integrity-title">
       <h2 id="integrity-title">{t("integrity.title")}</h2>
       <p className="muted">{t("integrity.hint")}</p>
       <label>
@@ -151,10 +152,12 @@ export default function SectionIntegrityPanel({
           ))}
         </select>
       </label>
-      {rows && rows.length === 0 && <p>{t("integrity.empty")}</p>}
+      {rows && rows.length === 0 && (
+        <p className="status">{t("integrity.empty")}</p>
+      )}
       {rows && rows.length > 0 && (
-        <div className="scroll-x">
-          <table className="table">
+        <div className="scroll-x compact-table-wrap">
+          <table className="table table-compact">
             <thead>
               <tr>
                 <th scope="col">{t("integrity.col.student")}</th>
