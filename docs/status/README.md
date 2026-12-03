@@ -25,7 +25,7 @@ GraphQL ishlatilmaydi: Claude Code sessiyalarida u bloklangan (2026-11-30).
 
 - `META.as_of` — bugungi sana (Asia/Tashkent).
 - `next_task` — **avtomatik**: eng kichik raqamli `status:ready` issue (`run:day` — kunduzgi sessiya olgani — tashlanadi).
-  Bu run protokoli (CLAUDE.md 7.3) bilan bir xil qoida, shuning uchun qo'lda yozilgan matndan ko'ra eskirmaydi.
+  Bu run protokoli (nightly-run.md, R3) bilan bir xil qoida, shuning uchun qo'lda yozilgan matndan ko'ra eskirmaydi.
   Maxsus izoh kerak bo'lsa (masalan, "I3 yakuni, keyin deploy") — `plan.py` da `META["next_task"]` ga matn yoziladi,
   skript uni o'zgartirmaydi; bo'sh qator — avtomatik.
 - Issue'siz `E-...` epiklar (hali bo'linmagan iteratsiya) va `R0-16b` kabi tasklar holati `plan.py` da qoladi.

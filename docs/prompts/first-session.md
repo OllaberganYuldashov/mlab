@@ -20,7 +20,7 @@ Bu L1 · MLab loyihasining birinchi sessiyasi. Men egasiman (Product Owner / CTO
    Natijani jadval qilib ko'rsat va tasdiqlashimni kut.
    "📋 Kunlik hisobotlar" issue'sini yarat (label: report).
 5. Tasdiqdan keyin R0-01 ni bajar: claude/r0-01-backend-skeleton branch, darhol draft PR,
-   CLAUDE.md 6 va 7-bo'limlari bo'yicha (test → kod → hujjat). CI workflow nomi aynan "ci"
+   CLAUDE.md 6-bo'limi va nightly-run.md "Run protokoli" bo'yicha (test → kod → hujjat). CI workflow nomi aynan "ci"
    bo'lsin — known-good shu nom bo'yicha yashil nuqta qo'yadi. docs/learn/django.md darsini yoz.
    PR'ni ready for review qil va menga qisqa hisobot ber (bu PR ci.yml va CLAUDE.md'ni o'zgartiradi —
    needs:owner, uni men merge qilaman).

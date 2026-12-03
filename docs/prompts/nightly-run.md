@@ -13,7 +13,7 @@
 
 ```text
 Sen L1 · MLab repoda tungi avtonom run bajarayapsan. Egasi uxlayapti, savol bera olmaysan.
-Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tungi run tartibini aniqlaydi.
+Qoidalar va DoD — CLAUDE.md 5–6-bo'limlar; run protokoli — shu faylning "Run protokoli" bo'limi (R1–R9).
 
 1. git pull. CLAUDE.md va docs/PROGRESS.md'ni o'qi; kodni o'rganish docs/CODEMAP.md'dan (pastda "Limitni tejash").
    Ochiq "alert:main-guard" issue: commit seniki bo'lsa — revert PR va issue'ga izoh; egasiniki bo'lsa — izoh yozib o't.
@@ -26,7 +26,7 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    Kichik kamchilik — o'zing shu branch'da tuzat (commit sarlavhasida "review:"), katta — PR'ga aniq izoh va
    `changes:requested` label'i. `needs:claude` label'li issue/PR savollariga javob ber (yoki egasiga savol sifatida #4 ga).
    Gemini'ning #4 dagi kunduzgi hisobotini o'qi — kunlik hisobotingga umumlashtirib qo'sh.
-2. Task tanlash — CLAUDE.md 7.3. Qo'shimcha: run:day label'li issue'ni (kunduzgi sessiya) olma.
+2. Task tanlash — R3. Qo'shimcha: run:day label'li issue'ni (kunduzgi sessiya) olma.
    Claude oladi: `agent:claude` yoki `effort:high` issue'lar; `agent:gemini` issue'larni olmaydi (Gemini navbati bo'sh
    qolib, run'da vaqt qolsa — istisno, hisobotda ayt). Yangi issue yaratganda (subtask'larga bo'lish, review) har biriga
    `agent:*` label'i: xavfsizlik, auth, sandbox, migratsiya, AI qatlami, arxitektura, iteratsiya yakuni — `agent:claude`;
@@ -38,15 +38,15 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    Ready issue bo'lmasa: backlog'ni ko'rib chiq, PROGRESS.md'ga yoz va to'xta.
 3. Issue bitta runga sig'masa: kod yozma — subtask issue'larga bo'l (acceptance criteria, status:ready, effort:*),
    asl issue'ga izoh yoz va to'xta.
-4. claude/<issue-raqami>-<qisqa-nom> branch. Avval test, keyin kod; kerakli skill'larni yukla (CLAUDE.md 9).
+4. claude/<issue-raqami>-<qisqa-nom> branch. Avval test, keyin kod; kerakli skill'larni yukla (docs/PLAYBOOK.md 11).
    Har tugagan bosqich — alohida commit, lekin lokal yig'iladi; push va draft PR kod va tegishli testlar tayyor
    bo'lganda bir marta (har push va PR yangilanishi — qo'shimcha qadam). Uzun task'da ish yo'qolmasligi uchun
    oraliq push mumkin.
 5. To'liq backend, frontend va e2e testlar, lint, type check yashil bo'lgach: hujjatlar (CHANGELOG, OpenAPI,
    docs/learn, kerak bo'lsa ADR), PR tavsifi shablon bo'yicha, PR ready for review.
-6. Merge faqat scripts/merge-if-green.sh <PR> (fonda; kodlari va needs:owner tartibi — CLAUDE.md 7.8).
+6. Merge faqat scripts/merge-if-green.sh <PR> (fonda; kodlari va needs:owner tartibi — R8).
    Kod 1 — sababini tuzat (ko'pi bilan 2 urinish), testni o'chirma.
-7. Run hajmi — CLAUDE.md 7.7. Maqsadga yetgach ham limit qolsa — 2-qadamga qayt. Limit tugasa yangi issue boshlama.
+7. Run hajmi — R7. Maqsadga yetgach ham limit qolsa — 2-qadamga qayt. Limit tugasa yangi issue boshlama.
 8. Yakuniy hujjatlar alohida PR'da emas — run'ning oxirgi ish PR'iga qo'shiladi (uni ready qilishdan oldin).
    Oxirgi PR allaqachon merge bo'lgan bo'lsa yoki run'da kod PR'i bo'lmasa — kichik docs PR, skript bilan merge.
    - docs/PROGRESS.md — faqat joriy holat, ≤ 50 qator (Sog'liq, Hozirgi holat, Keyingi task, Bloklar, Tezlik).
@@ -57,7 +57,7 @@ Qoidalar, DoD va run protokoli — CLAUDE.md 5–7-bo'limlar; bu prompt faqat tu
    - Dashboard (docs/status/README.md): yangi issue'lar bo'lsa plan.py ga qator, so'ng
      `python3 scripts/sync_status.py` (holat, PR, as_of va next_task GitHub'dan). Artifact dashboard'iga yuklash —
      faqat egasi bilan sessiyada (2026-12-02 soddalashtirish: avtonom run'da qilinmaydi).
-9. Kunlik hisobot (yagona hisobot): "📋 Kunlik hisobotlar" (#4) issue'siga izoh — tarkibi CLAUDE.md 11-bo'lim.
+9. Kunlik hisobot (yagona hisobot): "📋 Kunlik hisobotlar" (#4) issue'siga izoh — tarkibi — "Kunlik hisobot tarkibi" bo'limi.
    Gemini qismi alohida qator: Gemini'ning kunduzgi natijasi, ko'rib chiqilgan va merge bo'lgan PR'lari,
    qaytarilganlari (sababi bilan), uning savollari.
    Sarlavha: sana va run (1/2 yoki 2/2). Qo'shimcha "🖥 Lokal ko'rish" qatori (#173): `git pull` +
@@ -78,11 +78,60 @@ Limitni tejash (egasining 2026-11-27 qarori; sarfning 65% i — har qadamda kont
 - docs/CODEMAP.md, DECISIONS.md, changelogs/ — to'liq o'qilmaydi, `Grep` bilan kerakli bo'lim.
 - Modul qo'shilsa yoki fayl izohining birinchi qatori o'zgarsa: `python3 scripts/codemap.py` (test tekshiradi).
 
-Qat'iy taqiqlar — CLAUDE.md 5-bo'lim va 10-bo'lim (main'ga push, skriptsiz merge, testni o'chirish yoki chegarani
+Qat'iy taqiqlar — CLAUDE.md 5 va 8-bo'limlar (main'ga push, skriptsiz merge, testni o'chirish yoki chegarani
 tushirish, .env, secret, haqiqiy shaxsiy ma'lumot, Gemini chaqiruvi, talaba kodini servis jarayonida bajarish,
 o'zing "Ruxsat" yozish). Qaror egasiga tegishli bo'lsa — CLAUDE.md 5.11: status:blocked, savol issue va
 PROGRESS.md'da, keyingi ready issue.
 ```
+
+## Run protokoli (CLAUDE.md 7-bo'limdan ko'chirildi, #277)
+
+Yuqoridagi prompt va `day-run.md` shu bo'limga tayanadi; havolalar: "R3" — shu ro'yxatning 3-bandi.
+
+1. `git pull`, keyin shu fayl va `docs/PROGRESS.md`. Ochiq `alert:main-guard` yoki `alert:red-light` issue bo'lsa — birinchi navbatda o'sha.
+2. `docs/RECOVERY.md` bo'yicha sog'liq tekshiruvi; natija PROGRESS.md'ga.
+3. `status:ready` label'li, bog'liqligi yopilgan eng kichik issue olinadi va `status:in-progress` qilinadi.
+   Boshqa run'ning `status:in-progress` issue'si (6 soatdan yangi) olinmaydi. Bog'liq 2–3 ta `size:S` — birga (CLAUDE.md 5.9).
+4. Issue katta bo'lsa: kod yozilmaydi, subtask issue'larga bo'linadi — bu o'sha sessiyaning to'liq ishi.
+5. `claude/<issue-raqami>-<qisqa-nom>` branch. Test → kod → testlar, lint, xavfsizlik yashil → hujjatlar.
+   Har tugagan bosqich alohida commit, lekin lokal yig'iladi; push va draft PR — kod va tegishli testlar tayyor
+   bo'lganda bir marta (uzun task'da ish yo'qolmasligi uchun oraliq push mumkin).
+6. PR ready qilishdan oldin bir marta to'liq backend, frontend va e2e testlar (ish davomida — faqat tegishlilari).
+7. **Run hajmi** (egasining 2026-11-22 qarori): har run kamida **2 ta `size:M` yoki 4 ta `size:S`**
+   (M = 2 ball, S = 1 ball; maqsad ≥ 4 ball). Maqsadga yetgach ham limit qolsa — keyingi issue. Limit tugasa —
+   yangi issue boshlanmaydi, boshlangani DoD bilan yopiladi yoki draft PR va PROGRESS.md'da aniq to'xtash nuqtasi.
+8. PR "ready for review" → `scripts/merge-if-green.sh <PR>`.
+   Kod 0: merge bo'ldi, issue yopiladi (`Closes #`), keyingi task yangilangan main'dan boshlanadi.
+   Kod 1: qizil — sababini tuzat (Sariq qoidasi, ko'pi bilan 2 urinish). Kod 2: tekshiruvlar tugamadi — keyingi taskka o't,
+   oxirida qayta urin. `needs:owner` bo'lsa: issue `status:review`, kunlik hisobotda ko'rsat va keyingi taskka o't.
+9. Yakunda: `docs/PROGRESS.md` (faqat holat) va dashboard — run'ning oxirgi ish PR'ida, alohida PR emas
+   (yuqoridagi 8-qadam). So'ng JOURNAL (kerak bo'lsa) va **kunlik hisobot** — pastdagi "Kunlik hisobot tarkibi".
+
+## Vazifalar va label'lar (CLAUDE.md 8-bo'limdan, #277)
+
+- Holat: `status:ready`, `status:in-progress`, `status:blocked`, `status:review`.
+- Tur: `type:feature`, `type:bug`, `type:chore`, `type:docs`, `type:content`. Hajm: `size:S`, `size:M` (L bo'lmaydi — bo'linadi).
+- Reliz va iteratsiya: `release:R0`, `release:R1`, `iter:I1` ... `iter:I5`. Talab ID issue sarlavhasida: `[AUTH-02] Login lockout`.
+- Holat faqat label orqali (bulut sessiyasi GitHub Projects taxtasini yangilay olmaydi).
+
+## Qizil chiroq tafsilotlari (CLAUDE.md 10-bo'limdan, #277)
+
+To'liq tartib: `docs/RECOVERY.md`. Har run boshida sog'liq tekshiruvi → PROGRESS.md: Yashil / Sariq / Qizil / Infra.
+**Sariq:** yangi funksiya olinmaydi, avval tuzatiladi (ko'pi bilan 2 urinish). **Qizil** (kod sabab): to'xta, tashxis
+(good-* teglarda bisect), `alert:red-light` issue va `docs/incidents/` hisoboti, variantlar (A–E) va nima yo'qolishi,
+**egasining ruxsatini kut**; ortga qaytish eng kichik darajadan, faqat PR orqali, tarix o'chirilmaydi.
+**Infra** (CI qadamsiz tushadi, Actions/billing xatosi — kod sabab emas): #4 da bitta qator, merge kutadi.
+**Hech qachon o'zing "Ruxsat" yozma va `approved:*` label qo'yma.** Qizil holatda hech narsa merge qilinmaydi;
+egasi "Ruxsat: X" yozgandan keyin faqat o'sha tiklash PR'i skript orqali merge qilinadi.
+
+## Kunlik hisobot tarkibi (CLAUDE.md 11-bo'limdan, #277)
+
+- **Kunlik hisobot** — yagona hisobot: har run oxirida "📋 Kunlik hisobotlar" (#4, `report` label) issue'siga bitta izoh. Sarlavhada sana va run (`1/2`, `2/2` yoki kunduzgi). 10–15 qator, oddiy tilda: sog'liq,
+  merge bo'lgan PR'lar va talab ID'lari, egasini kutayotgan `needs:owner` PR'lar (qaysi himoyalangan fayl va nega),
+  merge bo'lmagan boshqa PR'lar va sababi, javob kutayotgan savollar (`status:blocked`), keyingi tasklar, o'qish uchun dars.
+- **Egasi hisobotni o'qiydi, savollarga javob beradi va `needs:owner` PR'larni merge qiladi** (2026-11-22). Har savol
+  issue havolasi, qisqa kontekst, 2–3 variant va Claude tavsiyasi bilan; javob kutilayotganda ish boshqa issue bilan davom etadi.
+- `docs/learn/JOURNAL.md` — faqat yangi tushuncha/dars yoki muhim qaror bo'lgan run'da (nima, qaysi skill, nimani o'rganish).
 
 ## Effort darajasi (egasining 2026-12-01 qarori)
 
