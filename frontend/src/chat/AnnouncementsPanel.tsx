@@ -123,12 +123,15 @@ export default function AnnouncementsPanel({
 
   if (!staff && items.length === 0) return null;
   return (
-    <section className="announcements" aria-labelledby="announcements-title">
+    <section
+      className="announcements card section-panel"
+      aria-labelledby="announcements-title"
+    >
       <h2 id="announcements-title">{t("announcements.title")}</h2>
       {items.length === 0 ? (
         <p className="muted">{t("announcements.empty")}</p>
       ) : (
-        <ul aria-label={t("announcements.list")}>
+        <ul className="compact-list" aria-label={t("announcements.list")}>
           {items.map((a) => (
             <li key={a.id}>
               <p className="muted">
@@ -137,7 +140,7 @@ export default function AnnouncementsPanel({
                   ` (${t("announcements.edited")})`}
               </p>
               {editing === a.id ? (
-                <form onSubmit={(e) => void save(e, a.id)}>
+                <form className="chat-form" onSubmit={(e) => void save(e, a.id)}>
                   <label>
                     {t("announcements.label")}
                     <textarea
@@ -147,10 +150,18 @@ export default function AnnouncementsPanel({
                       onChange={(e) => setDraft(e.target.value)}
                     />
                   </label>
-                  <button type="submit" disabled={!draft.trim()}>
+                  <button
+                    type="submit"
+                    className="btn-primary btn-sm"
+                    disabled={!draft.trim()}
+                  >
                     {t("announcements.save")}
                   </button>
-                  <button type="button" onClick={() => setEditing(null)}>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-sm"
+                    onClick={() => setEditing(null)}
+                  >
                     {t("announcements.cancel")}
                   </button>
                 </form>
@@ -158,9 +169,10 @@ export default function AnnouncementsPanel({
                 <p className="announcement-text">{a.text}</p>
               )}
               {staff && editing !== a.id && (
-                <p>
+                <p className="links">
                   <button
                     type="button"
+                    className="btn-secondary btn-sm"
                     onClick={() => {
                       setEditing(a.id);
                       setDraft(a.text);
@@ -168,7 +180,11 @@ export default function AnnouncementsPanel({
                   >
                     {t("announcements.edit")}
                   </button>
-                  <button type="button" onClick={() => void remove(a.id)}>
+                  <button
+                    type="button"
+                    className="btn-danger btn-sm"
+                    onClick={() => void remove(a.id)}
+                  >
                     {t("announcements.delete")}
                   </button>
                 </p>
@@ -178,7 +194,7 @@ export default function AnnouncementsPanel({
         </ul>
       )}
       {staff && (
-        <form onSubmit={(e) => void publish(e)}>
+        <form className="chat-form" onSubmit={(e) => void publish(e)}>
           <label>
             {t("announcements.label")}
             <textarea
@@ -188,13 +204,17 @@ export default function AnnouncementsPanel({
               onChange={(e) => setText(e.target.value)}
             />
           </label>
-          <button type="submit" disabled={!text.trim()}>
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={!text.trim()}
+          >
             {t("announcements.publish")}
           </button>
         </form>
       )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}

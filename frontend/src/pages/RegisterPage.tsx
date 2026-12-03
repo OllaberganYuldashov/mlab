@@ -79,111 +79,117 @@ export default function RegisterPage() {
   });
   const fieldError = (name: string) =>
     errors[name] ? (
-      <p id={`${name}-error`} className="error">
+      <p id={`${name}-error`} className="field-error error">
         {errors[name]}
       </p>
     ) : null;
 
   return (
     <main className="app">
-      <h1>{t("register.title")}</h1>
-      <form onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="hemis_id">{t("field.hemisId")}</label>
-          <input
-            id="hemis_id"
-            name="hemis_id"
-            inputMode="numeric"
-            autoComplete="username"
-            required
-            value={hemisId}
-            onChange={(e) => setHemisId(e.target.value)}
-            {...field("hemis_id")}
-          />
-          <small>{t("field.hemisId.hint")}</small>
-          {fieldError("hemis_id")}
-        </div>
-        <div className="field">
-          <label htmlFor="full_name">{t("field.fullName")}</label>
-          <input
-            id="full_name"
-            name="full_name"
-            autoComplete="name"
-            required
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            {...field("full_name")}
-          />
-          {fieldError("full_name")}
-        </div>
-        <div className="field">
-          <label htmlFor="direction">{t("field.direction")}</label>
-          <select
-            id="direction"
-            name="direction"
-            required
-            value={direction}
-            onChange={(e) => setDirection(e.target.value)}
-            {...field("direction")}
-          >
-            <option value="">{t("field.direction.choose")}</option>
-            {directions.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-          {fieldError("direction")}
-        </div>
-        <div className="field">
-          <label htmlFor="password">{t("field.password")}</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            {...field("password")}
-          />
-          {fieldError("password")}
-        </div>
-        <fieldset className="consent">
-          <legend>{t("register.consentIntro")}</legend>
-          <ul>
-            <li>{t("register.consent1")}</li>
-            <li>{t("register.consent2")}</li>
-            <li>{t("register.consent3")}</li>
-          </ul>
-          <p>
-            <Link to="/policy">{t("register.policyLink")}</Link>
-          </p>
-          <label>
+      <div className="card auth-card auth-card-wide">
+        <h1>{t("register.title")}</h1>
+        <form onSubmit={submit} noValidate>
+          <div className="field">
+            <label htmlFor="hemis_id">{t("field.hemisId")}</label>
             <input
-              type="checkbox"
-              name="consent"
-              checked={consent}
-              onChange={(e) => setConsent(e.target.checked)}
-              {...field("consent")}
-            />{" "}
-            {t("register.consentCheckbox")}
-          </label>
-          {fieldError("consent")}
-          {fieldError("policy_version")}
-        </fieldset>
-        {formError && (
-          <p role="alert" className="error">
-            {formError}
-          </p>
-        )}
-        <button type="submit" disabled={!consent || !policyVersion || busy}>
-          {t("register.submit")}
-        </button>
-      </form>
-      <p>
-        <Link to="/login">{t("register.toLogin")}</Link>
-      </p>
+              id="hemis_id"
+              name="hemis_id"
+              inputMode="numeric"
+              autoComplete="username"
+              required
+              value={hemisId}
+              onChange={(e) => setHemisId(e.target.value)}
+              {...field("hemis_id")}
+            />
+            <small className="field-hint">{t("field.hemisId.hint")}</small>
+            {fieldError("hemis_id")}
+          </div>
+          <div className="field">
+            <label htmlFor="full_name">{t("field.fullName")}</label>
+            <input
+              id="full_name"
+              name="full_name"
+              autoComplete="name"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              {...field("full_name")}
+            />
+            {fieldError("full_name")}
+          </div>
+          <div className="field">
+            <label htmlFor="direction">{t("field.direction")}</label>
+            <select
+              id="direction"
+              name="direction"
+              required
+              value={direction}
+              onChange={(e) => setDirection(e.target.value)}
+              {...field("direction")}
+            >
+              <option value="">{t("field.direction.choose")}</option>
+              {directions.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            {fieldError("direction")}
+          </div>
+          <div className="field">
+            <label htmlFor="password">{t("field.password")}</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              {...field("password")}
+            />
+            {fieldError("password")}
+          </div>
+          <fieldset className="consent">
+            <legend>{t("register.consentIntro")}</legend>
+            <ul>
+              <li>{t("register.consent1")}</li>
+              <li>{t("register.consent2")}</li>
+              <li>{t("register.consent3")}</li>
+            </ul>
+            <p>
+              <Link to="/policy">{t("register.policyLink")}</Link>
+            </p>
+            <label>
+              <input
+                type="checkbox"
+                name="consent"
+                checked={consent}
+                onChange={(e) => setConsent(e.target.checked)}
+                {...field("consent")}
+              />{" "}
+              {t("register.consentCheckbox")}
+            </label>
+            {fieldError("consent")}
+            {fieldError("policy_version")}
+          </fieldset>
+          {formError && (
+            <p role="alert" className="alert alert-error">
+              {formError}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={!consent || !policyVersion || busy}
+          >
+            {t("register.submit")}
+          </button>
+        </form>
+        <p className="auth-foot">
+          <Link to="/login">{t("register.toLogin")}</Link>
+        </p>
+      </div>
     </main>
   );
 }

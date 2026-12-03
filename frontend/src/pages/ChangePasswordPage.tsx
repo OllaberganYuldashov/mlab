@@ -47,47 +47,61 @@ export default function ChangePasswordPage({
 
   return (
     <main className="app">
-      <h1>{t("password.title")}</h1>
-      {forced && <p role="status">{t("password.required")}</p>}
-      {done && <p role="status">{t("password.success")}</p>}
-      <form onSubmit={submit} noValidate>
-        <div className="field">
-          <label htmlFor="old_password">{t("field.oldPassword")}</label>
-          <input
-            id="old_password"
-            name="old_password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={oldPassword}
-            onChange={(e) => setOldPassword(e.target.value)}
-            aria-invalid={errors.old_password ? true : undefined}
-          />
-          {errors.old_password && <p className="error">{errors.old_password}</p>}
-        </div>
-        <div className="field">
-          <label htmlFor="new_password">{t("field.newPassword")}</label>
-          <input
-            id="new_password"
-            name="new_password"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            aria-invalid={errors.new_password ? true : undefined}
-          />
-          {errors.new_password && <p className="error">{errors.new_password}</p>}
-        </div>
-        {formError && (
-          <p role="alert" className="error">
-            {formError}
+      <div className="card auth-card">
+        <h1>{t("password.title")}</h1>
+        {forced && (
+          <p role="status" className="alert alert-warn">
+            {t("password.required")}
           </p>
         )}
-        <button type="submit" disabled={busy}>
-          {t("password.submit")}
-        </button>
-      </form>
+        {done && (
+          <p role="status" className="alert alert-success">
+            {t("password.success")}
+          </p>
+        )}
+        <form onSubmit={submit} noValidate>
+          <div className="field">
+            <label htmlFor="old_password">{t("field.oldPassword")}</label>
+            <input
+              id="old_password"
+              name="old_password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={oldPassword}
+              onChange={(e) => setOldPassword(e.target.value)}
+              aria-invalid={errors.old_password ? true : undefined}
+            />
+            {errors.old_password && (
+              <p className="field-error error">{errors.old_password}</p>
+            )}
+          </div>
+          <div className="field">
+            <label htmlFor="new_password">{t("field.newPassword")}</label>
+            <input
+              id="new_password"
+              name="new_password"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              aria-invalid={errors.new_password ? true : undefined}
+            />
+            {errors.new_password && (
+              <p className="field-error error">{errors.new_password}</p>
+            )}
+          </div>
+          {formError && (
+            <p role="alert" className="alert alert-error">
+              {formError}
+            </p>
+          )}
+          <button type="submit" className="btn-primary" disabled={busy}>
+            {t("password.submit")}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

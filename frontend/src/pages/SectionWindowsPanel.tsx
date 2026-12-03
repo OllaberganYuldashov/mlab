@@ -48,14 +48,23 @@ function WindowRow({
     else onError(errorText(result.data));
   }
 
+  const badgeClass =
+    row.state.status === "open"
+      ? "badge badge-open"
+      : row.state.status === "upcoming"
+        ? "badge badge-warn"
+        : "badge badge-idle";
+
   return (
     <tr>
       <th scope="row">
         {code} {row.topic.title}
       </th>
-      <td>{stateText(row)}</td>
       <td>
-        <div className="links">
+        <span className={badgeClass}>{stateText(row)}</span>
+      </td>
+      <td>
+        <div className="links window-actions">
           <input
             aria-label={`${t("windows.minutes")}: ${code}`}
             type="number"
@@ -66,6 +75,7 @@ function WindowRow({
           />
           <button
             type="button"
+            className="btn-primary btn-sm"
             onClick={() =>
               void call(
                 "/open-now",
@@ -76,11 +86,15 @@ function WindowRow({
           >
             {t("windows.openNow")}
           </button>
-          <button type="button" onClick={() => void call("/close", "POST")}>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => void call("/close", "POST")}
+          >
             {t("windows.close")}
           </button>
         </div>
-        <div className="links">
+        <div className="links window-actions">
           <input
             aria-label={`${t("windows.opensAt")}: ${code}`}
             type="datetime-local"
@@ -103,6 +117,7 @@ function WindowRow({
           </label>
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={() =>
               void call("", "PUT", {
                 mode: "scheduled",
@@ -147,12 +162,14 @@ export default function SectionWindowsPanel({
   }, [sectionId, version]);
 
   return (
-    <section aria-labelledby="windows-title">
+    <section className="card section-panel" aria-labelledby="windows-title">
       <h2 id="windows-title">{t("windows.title")}</h2>
-      {rows && rows.length === 0 && <p>{t("windows.empty")}</p>}
+      {rows && rows.length === 0 && (
+        <p className="status">{t("windows.empty")}</p>
+      )}
       {rows && rows.length > 0 && (
-        <div className="scroll-x">
-          <table className="table">
+        <div className="scroll-x compact-table-wrap">
+          <table className="table table-compact">
             <thead>
               <tr>
                 <th scope="col">{t("windows.col.topic")}</th>

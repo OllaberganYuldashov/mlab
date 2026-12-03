@@ -67,12 +67,14 @@ export function Requests({ sectionId, onDecided }: { sectionId: number; onDecide
     });
 
   return (
-    <section aria-labelledby="requests-title">
+    <section className="card section-panel" aria-labelledby="requests-title">
       <h2 id="requests-title">{t("section.requests.title")}</h2>
-      {rows && rows.length === 0 && <p>{t("section.requests.empty")}</p>}
+      {rows && rows.length === 0 && (
+        <p className="status">{t("section.requests.empty")}</p>
+      )}
       {rows && rows.length > 0 && (
         <>
-          <label>
+          <label className="checkbox-row">
             <input
               type="checkbox"
               checked={selected.size === rows.length}
@@ -80,44 +82,60 @@ export function Requests({ sectionId, onDecided }: { sectionId: number; onDecide
             />{" "}
             {t("section.requests.selectAll")}
           </label>
-          <table className="table">
-            <thead>
-              <tr>
-                <th scope="col" aria-label={t("section.requests.selectAll")} />
-                <th scope="col">{t("section.col.student")}</th>
-                <th scope="col">{t("section.col.hemis")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      aria-label={r.student.full_name}
-                      checked={selected.has(r.id)}
-                      onChange={() => toggle(r.id)}
-                    />
-                  </td>
-                  <td>{r.student.full_name}</td>
-                  <td>{r.student.hemis_id}</td>
+          <div className="scroll-x compact-table-wrap">
+            <table className="table table-compact">
+              <thead>
+                <tr>
+                  <th scope="col" aria-label={t("section.requests.selectAll")} />
+                  <th scope="col">{t("section.col.student")}</th>
+                  <th scope="col">{t("section.col.hemis")}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={r.student.full_name}
+                        checked={selected.has(r.id)}
+                        onChange={() => toggle(r.id)}
+                      />
+                    </td>
+                    <td>{r.student.full_name}</td>
+                    <td>{r.student.hemis_id}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="links">
-            <button type="button" disabled={!selected.size} onClick={() => decide("approve")}>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!selected.size}
+              onClick={() => decide("approve")}
+            >
               {t("section.requests.approve")}
             </button>
-            <button type="button" disabled={!selected.size} onClick={() => decide("reject")}>
+            <button
+              type="button"
+              className="btn-danger"
+              disabled={!selected.size}
+              onClick={() => decide("reject")}
+            >
               {t("section.requests.reject")}
             </button>
           </p>
         </>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" className="alert alert-success">
+          {message}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}

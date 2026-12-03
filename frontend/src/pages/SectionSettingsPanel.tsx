@@ -102,21 +102,25 @@ export default function SectionSettingsPanel({
   );
 
   return (
-    <section aria-labelledby="settings-panel-title">
+    <section
+      className="card section-panel"
+      aria-labelledby="settings-panel-title"
+    >
       <h2 id="settings-panel-title">{t("settings.title")}</h2>
-      <p role="status">
-        {t("settings.aiNow", {
-          state: aiOn ? t("settings.on") : t("settings.off"),
-        })}
-      </p>
-      <p>
+      <div className="links">
+        <p role="status" className={aiOn ? "badge badge-ok" : "badge badge-idle"}>
+          {t("settings.aiNow", {
+            state: aiOn ? t("settings.on") : t("settings.off"),
+          })}
+        </p>
         <button
           type="button"
+          className={aiOn ? "btn-danger btn-sm" : "btn-primary btn-sm"}
           onClick={() => void send(aiOn ? "ai/disable" : "ai/enable", "POST")}
         >
           {aiOn ? t("settings.aiDisable") : t("settings.aiEnable")}
         </button>
-      </p>
+      </div>
       <form onSubmit={save} noValidate>
         <div className="field">
           <label htmlFor="set-ai_max_mode">{t("settings.ai_max_mode")}</label>
@@ -132,7 +136,7 @@ export default function SectionSettingsPanel({
               </option>
             ))}
           </select>
-          <small>
+          <small className="field-hint">
             {t("settings.courseValue", {
               value: shown("ai_max_mode", data.course_defaults.ai_max_mode),
             })}
@@ -144,7 +148,7 @@ export default function SectionSettingsPanel({
               {t(`settings.${key}` as MessageKey)}
             </label>
             {boolSelect(key)}
-            <small>
+            <small className="field-hint">
               {t("settings.courseValue", {
                 value: shown(key, data.course_defaults[key]),
               })}
@@ -167,17 +171,23 @@ export default function SectionSettingsPanel({
               )
             }
           />
-          <small>
+          <small className="field-hint">
             {t("settings.courseValue", {
               value: shown("late_hours", data.course_defaults.late_hours),
             })}
           </small>
         </div>
-        <button type="submit">{t("settings.save")}</button>
+        <button type="submit" className="btn-primary">
+          {t("settings.save")}
+        </button>
       </form>
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" className="alert alert-success">
+          {message}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}

@@ -37,35 +37,53 @@ function Home({
 }) {
   return (
     <main className="app">
-      <h1>{t("app.title")}</h1>
-      <p className="tagline">{t("app.tagline")}</p>
-      {me ? (
-        <>
-          <p>{t("app.greeting", { name: me.full_name })}</p>
-          {me.role === "student" && <StudentHome />}
-          <p className="links">
-            <Link to="/topics">{t("nav.topics")}</Link>
-            {me.role === "instructor" && <Link to="/sections">{t("nav.sections")}</Link>}
-            <Link to="/change-password">{t("password.title")}</Link>
-          </p>
-          <button type="button" onClick={onLogout}>
-            {t("nav.logout")}
-          </button>
-          {failed && (
-            <p role="alert" className="error">
-              {t("common.unexpectedError")}
+      <div className="card home-hero">
+        <h1>{t("app.title")}</h1>
+        <p className="tagline">{t("app.tagline")}</p>
+        {me ? (
+          <>
+            <p className="home-greeting">
+              {t("app.greeting", { name: me.full_name })}
             </p>
-          )}
-        </>
-      ) : (
-        <>
-          <p className="status">{t("app.status")}</p>
-          <p className="links">
-            <Link to="/login">{t("nav.login")}</Link>
-            <Link to="/register">{t("nav.register")}</Link>
-          </p>
-        </>
-      )}
+            <div className="links">
+              <Link className="btn btn-primary" to="/topics">
+                {t("nav.topics")}
+              </Link>
+              {me.role === "instructor" && (
+                <Link className="btn btn-secondary" to="/sections">
+                  {t("nav.sections")}
+                </Link>
+              )}
+              <Link to="/change-password">{t("password.title")}</Link>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={onLogout}
+              >
+                {t("nav.logout")}
+              </button>
+            </div>
+            {failed && (
+              <p role="alert" className="alert alert-error">
+                {t("common.unexpectedError")}
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="status">{t("app.status")}</p>
+            <p className="links">
+              <Link className="btn btn-primary" to="/login">
+                {t("nav.login")}
+              </Link>
+              <Link className="btn btn-secondary" to="/register">
+                {t("nav.register")}
+              </Link>
+            </p>
+          </>
+        )}
+      </div>
+      {me?.role === "student" && <StudentHome />}
     </main>
   );
 }
@@ -168,7 +186,7 @@ export default function App() {
         return (
           <>
             {new URLSearchParams(window.location.search).has("registered") && (
-              <p role="status" className="app">
+              <p role="status" className="app alert alert-success">
                 {t("register.success")}
               </p>
             )}

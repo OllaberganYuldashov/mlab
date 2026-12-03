@@ -57,7 +57,12 @@ export function WeeklyPlan({
   };
 
   return (
-    <form onSubmit={onSubmit} aria-labelledby="plan-title" noValidate>
+    <form
+      className="subsection"
+      onSubmit={onSubmit}
+      aria-labelledby="plan-title"
+      noValidate
+    >
       <h3 id="plan-title">{t("plan.title")}</h3>
       <div className="links">
         <label>
@@ -107,9 +112,12 @@ export function WeeklyPlan({
         {t("plan.overwrite")}
       </label>
       <p className="links">
-        <button type="submit">{t("plan.preview")}</button>
+        <button type="submit" className="btn-secondary">
+          {t("plan.preview")}
+        </button>
         <button
           type="button"
+          className="btn-primary"
           disabled={!plan}
           onClick={() => void submit(false)}
         >
@@ -117,7 +125,7 @@ export function WeeklyPlan({
         </button>
       </p>
       {plan && (
-        <ol aria-label={t("plan.preview")}>
+        <ol className="compact-list" aria-label={t("plan.preview")}>
           {plan.map((p) => (
             <li key={p.topic}>
               {p.topic}: {showTime(p.opens_at)} – {showTime(p.closes_at)}
@@ -125,9 +133,13 @@ export function WeeklyPlan({
           ))}
         </ol>
       )}
-      {message && <p role="status">{message}</p>}
+      {message && (
+        <p role="status" className="alert alert-success">
+          {message}
+        </p>
+      )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
@@ -171,17 +183,18 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
   }
 
   return (
-    <section aria-labelledby="deadlines-title">
+    <section className="subsection" aria-labelledby="deadlines-title">
       <h3 id="deadlines-title">{t("deadlines.title")}</h3>
       {rows.length === 0 ? (
-        <p>{t("deadlines.empty")}</p>
+        <p className="status">{t("deadlines.empty")}</p>
       ) : (
-        <ul>
+        <ul className="compact-list">
           {rows.map((d) => (
             <li key={d.assignment}>
               {d.assignment}: {showTime(d.due_at)}{" "}
               <button
                 type="button"
+                className="btn-danger btn-sm"
                 onClick={() => void call(d.assignment, "DELETE")}
               >
                 {t("deadlines.remove")}
@@ -209,6 +222,7 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
         </label>
         <button
           type="button"
+          className="btn-primary btn-sm"
           disabled={!code || !due}
           onClick={() => void call(code, "PUT", { due_at: localToIso(due) })}
         >
@@ -216,7 +230,7 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
         </button>
       </div>
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}

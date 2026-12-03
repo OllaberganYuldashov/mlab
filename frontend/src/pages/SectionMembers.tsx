@@ -51,52 +51,63 @@ export function Members({
   }
 
   return (
-    <section aria-labelledby="members-title">
+    <section className="card section-panel" aria-labelledby="members-title">
       <h2 id="members-title">{t("section.members.title")}</h2>
-      {rows && rows.length === 0 && <p>{t("section.members.empty")}</p>}
+      {rows && rows.length === 0 && (
+        <p className="status">{t("section.members.empty")}</p>
+      )}
       {rows && rows.length > 0 && (
-        <table className="table">
-          <thead>
-            <tr>
-              <th scope="col">{t("section.col.student")}</th>
-              <th scope="col">{t("section.col.hemis")}</th>
-              <th scope="col">{t("section.members.moveTo")}</th>
-              <th scope="col">{t("section.members.remove")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((m) => (
-              <tr key={m.id}>
-                <td>{m.student.full_name}</td>
-                <td>{m.student.hemis_id}</td>
-                <td>
-                  <select
-                    aria-label={`${t("section.members.moveTo")}: ${m.student.full_name}`}
-                    value=""
-                    onChange={(e) => {
-                      if (e.target.value) void act(m, "move", { target_section: Number(e.target.value) });
-                    }}
-                  >
-                    <option value="">{t("section.members.moveChoose")}</option>
-                    {others.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td>
-                  <button type="button" onClick={() => void act(m, "remove")}>
-                    {t("section.members.remove")}
-                  </button>
-                </td>
+        <div className="scroll-x compact-table-wrap">
+          <table className="table table-compact">
+            <thead>
+              <tr>
+                <th scope="col">{t("section.col.student")}</th>
+                <th scope="col">{t("section.col.hemis")}</th>
+                <th scope="col">{t("section.members.moveTo")}</th>
+                <th scope="col">{t("section.members.remove")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((m) => (
+                <tr key={m.id}>
+                  <td>{m.student.full_name}</td>
+                  <td>{m.student.hemis_id}</td>
+                  <td>
+                    <select
+                      aria-label={`${t("section.members.moveTo")}: ${m.student.full_name}`}
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value)
+                          void act(m, "move", {
+                            target_section: Number(e.target.value),
+                          });
+                      }}
+                    >
+                      <option value="">{t("section.members.moveChoose")}</option>
+                      {others.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td>
+                    <button
+                      type="button"
+                      className="btn-danger btn-sm"
+                      onClick={() => void act(m, "remove")}
+                    >
+                      {t("section.members.remove")}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="alert alert-error">
           {error}
         </p>
       )}
