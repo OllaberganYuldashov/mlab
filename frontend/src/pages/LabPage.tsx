@@ -8,7 +8,7 @@ import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
 import TeacherMessages from "../lab/TeacherMessages";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
-import Notebook from "../lab/Notebook";
+import NotebookView from "../lab/NotebookView";
 import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
 import { getRuntime } from "../lab/runtime";
 import { findAppSource } from "../lab/stlite";
@@ -298,7 +298,7 @@ export default function LabPage({ code }: { code: string }) {
                 {pasteBlocked}
               </p>
             )}
-            <Notebook
+            <NotebookView
               key={notebookKey}
               initial={shown ?? loaded.notebook}
               onChange={(nb) => {
