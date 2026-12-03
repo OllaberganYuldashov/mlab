@@ -57,8 +57,12 @@ describe("ma'ruzalar (CNT-02)", () => {
     const items = screen.getAllByRole("listitem");
     expect(within(items[0] as HTMLElement).getByRole("link", { name: "M01. ML asoslari" })).toHaveAttribute("href", "/topics/M01");
     expect(items[0]).toHaveTextContent("3 qadam");
-    expect(items[0]).toHaveTextContent(messages["topics.lab.open"]);
+    expect(within(items[0] as HTMLElement).getByRole("link", { name: messages["topics.lab.open"] })).toHaveAttribute(
+      "href",
+      "/labs/M01",
+    );
     expect(items[1]).toHaveTextContent(messages["topics.lab.closed"]);
+    expect(within(items[1] as HTMLElement).queryByRole("link", { name: messages["topics.lab.closed"] })).toBeNull();
   });
 
   it("a'zo bo'lmagan — tushunarli xabar", async () => {

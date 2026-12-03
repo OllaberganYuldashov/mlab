@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n";
+import { Link } from "../Link";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import { formatLeft } from "../time";
@@ -142,7 +143,9 @@ export default function StudentHome() {
           <h3>{t("lab.title")}</h3>
           {windows.open.map((w) => (
             <p key={w.topic.code}>
-              {t("lab.open", { topic: `${w.topic.code} ${w.topic.title}` })}
+              <Link to={`/labs/${w.topic.code}`}>
+                {t("lab.open", { topic: `${w.topic.code} ${w.topic.title}` })}
+              </Link>
               {w.state.closes_at &&
                 ` — ${t("lab.closesIn", { time: formatLeft(new Date(w.state.closes_at).getTime() - serverNow) })}`}
             </p>
