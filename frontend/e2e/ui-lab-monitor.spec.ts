@@ -101,9 +101,9 @@ for (const viewport of VIEWPORTS) {
       if (key === "GET /api/labs/M01/help")
         return json(200, { requested_at: null, seen_at: null });
       if (key === "GET /api/labs/M01/messages")
-        return json(200, { results: [] });
+        return json(200, { messages: [] });
       if (key === "GET /api/me/announcements")
-        return json(200, { results: [] });
+        return json(200, { announcements: [] });
       if (key === "POST /api/labs/M01/activity") return json(200, { ok: true });
       return json(200, {});
     });
@@ -247,6 +247,7 @@ for (const viewport of VIEWPORTS) {
     // Plitkada to'liq ism title bilan va rangdan mustaqil matn.
     const studentBtn = page.getByRole("button", {
       name: "Abdurahmonov Muhammadali",
+      exact: true,
     });
     await expect(studentBtn).toHaveAttribute(
       "title",
