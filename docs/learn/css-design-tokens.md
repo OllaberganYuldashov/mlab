@@ -31,6 +31,13 @@ Dizayn tokenlari — ranglar, shriftlar, oraliqlar, burchak radiuslari va soyala
 - MDN — Using CSS custom properties: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties
 - W3C WCAG 2.1 — Contrast (Minimum) 1.4.3 va Non-text Contrast 1.4.11: https://www.w3.org/TR/WCAG21/#contrast-minimum
 
+## Qorong'i rejim (C palitrasi) va mavzu almashtirgich (#262)
+- `tokens.css` da UI-01 **C ("IDE")** qorong'i palitrasi ikki selektor ostida beriladi:
+  - `:root[data-theme="dark"]` — foydalanuvchi header'dan **"Qorong'i"** ni tanlaganda;
+  - `@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ... } }` — **"Tizim"** rejimida operatsion tizim qorong'i bo'lsa.
+- **Miltillashsiz yuklanish (FOUC yo'q):** `frontend/public/theme-init.js` fayli `index.html` dagi `<head>` ichida sinxron yuklanadi (`script-src 'self'` qat'iy CSP bilan mos), `localStorage` dan tanlovni `try/catch` bilan o'qib birinchi chizilishdan oldin `data-theme` ni o'rnatadi.
+- **CodeMirror, matplotlib va stlite:** CodeMirror 6 `Compartment` orqali mavzu o'zgarganda jonli qayta bo'yaladi (tahrirlash va o'qituvchining faqat-o'qish rejimida ham); matplotlib grafiklari `--plot-bg` (oq fon + ramka) bilan qorong'i rejimda ham aniq o'qiladi; `tokens.test.ts` A va C palitralarining ikkalasida barcha 35+ juftlik WCAG 2.1 AA (≥ 4.5:1) ekanini tekshiradi.
+
 ## Kichik mashq
 1. `frontend/src/styles/tokens.css` da `--primary` qiymatini vaqtincha och kulrangga (`#cccccc`) o'zgartiring va `cd frontend && npx vitest run src/styles/tokens.test.ts` buyrug'ini ishga tushiring — kontrast testi qaysi juftliklar WCAG AA dan yiqilganini aniq nisbat bilan ko'rsatadi.
 2. O'zgarishni ortga qaytaring (`git checkout -- frontend/src/styles/tokens.css`).

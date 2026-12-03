@@ -148,6 +148,7 @@
 - `frontend/src/App.tsx`
 - `frontend/src/Link.tsx`
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
+- `frontend/src/SiteHeader.tsx` — Umumiy sarlavha paneli va mavzu almashtirgich (UI-02b, #262; NFR-13, NFR-15).
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
 - `frontend/src/chat/AnnouncementsPanel.tsx` — COM-03: guruh e'lonlari. Talaba — `/api/me/announcements` (bosh sahifa va laboratoriya, faqat
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
@@ -165,7 +166,7 @@
 - `frontend/src/lab/activity.ts` — Laboratoriyadagi faollik (I4-02; MON-02, MON-06). Server: `POST /api/labs/{code}/activity` (204).
 - `frontend/src/lab/autosave.ts` — Laboratoriya avtosaqlashi (I2-17; LAB-05). Server: `PUT /api/labs/{code}/work` (optimistik `version`).
 - `frontend/src/lab/checker.ts` — "Tekshirish" (I3-04; AGR-01, LAB-07): ko'rinadigan testlar brauzerdagi Python'da (Pyodide worker).
-- `frontend/src/lab/codemirror.ts` — CodeMirror 6 sozlamasi (ADR-0006). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi.
+- `frontend/src/lab/codemirror.ts` — CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi.
 - `frontend/src/lab/mlab.ts` — LAB-04: `mlab` yordamchi moduli (Python manbasi) — laboratoriya worker'i va stlite ilovasi (ADR-0008) uchun bitta manba.
 - `frontend/src/lab/notebook.ts` — Notebook holati (LAB-01) — server `apps/labs/notebook.py` bilan bir xil shakl: faqat kataklar manbasi.
 - `frontend/src/lab/paste.ts` — INT-01, ACC-09: laboratoriyadagi paste qoidalari (server `GET /api/labs/{code}/work` beradi).
@@ -209,6 +210,7 @@
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
 - `frontend/src/test-setup.ts`
 - `frontend/src/test-utils.ts` — Testlar uchun soxta backend: `fetch` ni almashtiradi va so'rovlarni yozib boradi.
+- `frontend/src/theme.ts` — Mavzu boshqaruvi (UI-02b, #262; NFR-13, NFR-15): Tizim / Yorug' (A) / Qorong'i (C) rejimi.
 - `frontend/src/time.ts` — Qolgan vaqt matni (uz.json formatlari). Manfiy — 0.
 - `frontend/src/visual/Knn.tsx` — CNT-03 `knn`: k slayderi — qaror hududlari qanday o'zgaradi (kichik k — shovqinga sezgir, katta k — silliq).
 - `frontend/src/visual/LineFit.tsx` — CNT-03 `line-fit`: qiyalik (w) va siljish (b) slayderlari, chiziq va o'rtacha kvadrat xato (MSE).
@@ -240,6 +242,7 @@
 - `frontend/e2e/smoke.spec.ts`
 - `frontend/e2e/stlite.spec.ts` — LAB-08 (ADR-0008): A15 — `# app.py` katagi brauzerdagi Streamlit'da (stlite) prod CSP bilan ishga tushadi.
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —
+- `frontend/e2e/theme.spec.ts` — NFR-13, NFR-15 (#262): dark rejim (C palitrasi) almashtirgichi ishlaydi va qayta yuklashda saqlanadi.
 - `frontend/e2e/windows.spec.ts` — ACC-03/04: haftalik slot bilan rejalashtirish va bitta mavzuni "Hozir ochish". Holatli soxta API.
 
 ## sandbox
