@@ -3,6 +3,7 @@
 # Testlar haqiqiy PostgreSQL 16 va Redis 7 bilan (service containers), soxta qiymatlar bilan.
 # Actions daqiqalarini tejash (#213, audit 2026-12-02): draft PR'da ishlamaydi; PR'da faqat o'zgargan tomon (changes job);
 # og'ir Pyodide e2e (content-code, labs-content) — faqat kontent/laboratoriya o'zgarganda. main'ga push — hammasi to'liq.
+# sandbox job (#214, AGR-03/04): haqiqiy Docker zanjiri — faqat sandbox, baholash yoki lab kontenti o'zgarganda.
 name: ci
 
 on:
@@ -28,6 +29,7 @@ jobs:
       backend: ${{ steps.f.outputs.backend }}
       frontend: ${{ steps.f.outputs.frontend }}
       heavy: ${{ steps.f.outputs.heavy }}
+      sandbox: ${{ steps.f.outputs.sandbox }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,7 +47,7 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           if [ "$EVENT" = push ]; then
-            printf 'backend=true\nfrontend=true\nheavy=true\n' >> "$GITHUB_OUTPUT"; exit 0
+            printf 'backend=true\nfrontend=true\nheavy=true\nsandbox=true\n' >> "$GITHUB_OUTPUT"; exit 0
           fi
           files=$(git diff --name-only "$BASE...$HEAD")
           printf '%s\n' "$files"
@@ -54,6 +56,7 @@ jobs:
           echo "backend=$(has '^(backend/|content/|sandbox/|deploy/|scripts/|compose\.yaml$|\.dockerignore$|\.github/workflows/|docs/openapi\.yaml$|docs/status/|docs/CODEMAP\.md$|frontend/vite\.config\.ts$)')" >> "$GITHUB_OUTPUT"
           echo "frontend=$(has '^(frontend/|content/|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
           echo "heavy=$(has '^(content/|frontend/src/lab/|frontend/e2e/(content-code|labs-content)\.spec\.ts$|frontend/pyodide\.lock\.json$|frontend/package-lock\.json$|frontend/scripts/|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "sandbox=$(has '^(sandbox/|backend/apps/grading/|content/labs/|content/datasets/|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
 
   backend:
     name: backend
@@ -185,3 +188,80 @@ jobs:
             # og'ir kontent testlari (har ma'ruza va lab Pyodide'da) — kontent yoki laboratoriya o'zgarmagan PR'da o'tkaziladi
             npx playwright test --trace off $(ls e2e/*.spec.ts | grep -vE 'e2e/(content-code|labs-content)\.spec\.ts$')
           fi
+
+  # Haqiqiy sandbox zanjiri (#214; AGR-03, AGR-04, AGR-05): image build → launcher → runner → natija.
+  # Unit testlar launcher va Docker'ni soxtalashtiradi; bu job ularni haqiqiy Docker bilan sinaydi.
+  sandbox:
+    name: sandbox
+    needs: changes
+    if: needs.changes.outputs.sandbox == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # Faqat CI uchun soxta qiymatlar (secret emas); check_lab_solutions bazaga murojaat qilmaydi.
+      DJANGO_SETTINGS_MODULE: config.settings.test
+      SECRET_KEY: test-only-not-a-secret
+      DATABASE_URL: postgres://mlab:mlab@localhost:5432/mlab
+      REDIS_URL: redis://localhost:6379/15
+      ALLOWED_HOSTS: testserver,localhost
+      SANDBOX_IMAGE: mlab-sandbox:ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: Bog'liqliklar (lockfile bo'yicha)
+        run: uv sync --frozen
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Kesh: GitHub Actions kesh backend'i (requirements o'zgarmasa pip qatlami qayta yig'ilmaydi).
+      - name: Sandbox image (kesh bilan)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: sandbox/Dockerfile
+          tags: mlab-sandbox:ci
+          load: true
+          cache-from: type=gha,scope=sandbox
+          cache-to: type=gha,scope=sandbox,mode=max
+
+      - name: Launcher image (kesh bilan)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: sandbox/launcher.Dockerfile
+          tags: mlab-sandbox-launcher:ci
+          load: true
+          cache-from: type=gha,scope=launcher
+          cache-to: type=gha,scope=launcher,mode=max
+
+      - name: Image'ga hujum testlari (tarmoq, xotira, fork bomb, read-only, AGR-05)
+        run: uv run pytest ../sandbox/tests -p no:django -p no:cacheprovider --no-cov
+
+      - name: Launcher'ni ishga tushirish (compose'dagi kabi, soket faqat launcher'da)
+        run: |
+          docker run -d --name sandbox-launcher -p 127.0.0.1:8080:8080 \
+            -e SANDBOX_IMAGE=mlab-sandbox:ci -e DOCKER_CONFIG=/tmp/.docker \
+            --group-add "$(stat -c %g /var/run/docker.sock)" \
+            -v /var/run/docker.sock:/var/run/docker.sock mlab-sandbox-launcher:ci
+          for _ in $(seq 30); do
+            curl -fsS http://127.0.0.1:8080/healthz && exit 0
+            sleep 1
+          done
+          docker logs sandbox-launcher; exit 1
+
+      # Har lab, har variant: namunaviy yechim → barcha testlar o'tadi (100 ball);
+      # bo'sh kod → hech bir yashirin test o'tmaydi (< 100). Cheklovlar — launcher'niki (ADR-0007).
+      - name: Lab yechimlari to'liq zanjir orqali (launcher → sandbox → natija)
+        run: uv run python manage.py check_lab_solutions ../content --launcher http://127.0.0.1:8080
+
+      - name: Launcher logi
+        if: always()
+        run: docker logs sandbox-launcher 2>&1 | tail -n 50 || true

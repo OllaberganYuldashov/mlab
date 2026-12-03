@@ -20,6 +20,7 @@ from typing import Any
 
 from apps.grading.content import LabData, load_labs
 from apps.grading.models import TestKind
+from apps.grading.sandbox import LauncherSandbox, SandboxUnavailable
 from apps.grading.views_student import render_statement
 
 REPO = Path(__file__).resolve().parents[3]
@@ -77,6 +78,19 @@ def docker_runner(image: str) -> Runner:
             check=False,
         )
         return _parse(proc)
+
+    return run
+
+
+def launcher_runner(url: str) -> Runner:
+    """Ishlayotgan sandbox-launcher orqali (CI, #214): worker bilan bir xil zanjir va cheklovlar."""
+    sandbox = LauncherSandbox(url)
+
+    def run(payload: dict[str, Any]) -> dict[str, Any]:
+        try:
+            return sandbox.run(payload)
+        except SandboxUnavailable as exc:
+            return {"status": "runner_failed", "error": str(exc)}
 
     return run
 
