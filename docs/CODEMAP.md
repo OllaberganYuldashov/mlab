@@ -251,4 +251,4 @@
 ## scripts
 
 - `scripts/codemap.py` — docs/CODEMAP.md ni yasaydi: har modul uchun bitta qator (fayl izohining birinchi qatori).
-- `scripts/sync_status.py` — Dashboard holatini GitHub Issues'dan oladi va `docs/status/build.py` ni chaqiradi.
+- `scripts/sync_status.py` — Dashboard holatini GitHub Milestones va Issues'dan olib `build.py` ni chaqiradi (#267).
