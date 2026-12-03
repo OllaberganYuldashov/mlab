@@ -252,7 +252,12 @@ export default function SubmitPanel({
   const busy = sending || (current !== null && isOpen(current));
   return (
     <section className="submit-panel" aria-label={t("lab.submit.title")}>
-      <button type="button" disabled={busy} onClick={() => void submit()}>
+      <button
+        type="button"
+        className="btn-primary"
+        disabled={busy}
+        onClick={() => void submit()}
+      >
         {t("lab.submit.button")}
       </button>
       <p className="muted">{t("lab.submit.note")}</p>
@@ -285,7 +290,7 @@ export default function SubmitPanel({
         </p>
       )}
       {best !== null && (
-        <p className="badge">{t("lab.submit.best", { score: best })}</p>
+        <p className="badge badge-ok">{t("lab.submit.best", { score: best })}</p>
       )}
       {history.length > 0 && (
         <details className="submit-history">

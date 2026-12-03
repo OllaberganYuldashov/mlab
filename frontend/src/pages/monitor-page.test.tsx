@@ -87,9 +87,13 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
     const vali = items[0] as HTMLElement;
     expect(vali).toHaveClass("tile-red");
     expect(vali).toHaveTextContent("Aliyev Vali");
+    expect(within(vali).getByRole("button", { name: "Aliyev Vali" })).toHaveAttribute(
+      "title",
+      "Aliyev Vali",
+    );
     expect(vali).toHaveTextContent(messages["monitor.help"]);
     expect(vali).toHaveTextContent("3 · B");
-    expect(vali).toHaveTextContent("train");
+    expect(within(vali).getByText("train")).toHaveAttribute("title", "train");
     const oygul = items[1] as HTMLElement;
     expect(oygul).toHaveTextContent(messages["monitor.color.yellow"]);
     expect(oygul).toHaveTextContent("NameError");

@@ -28,11 +28,13 @@ describe("MON-04: qo'l ko'tarish (talaba)", () => {
     const ask = await screen.findByRole("button", {
       name: messages["lab.help.ask"],
     });
+    expect(ask).toHaveClass("btn-help");
     await vi.waitFor(() => expect(ask).toBeEnabled());
     await user.click(ask);
     const cancel = await screen.findByRole("button", {
       name: messages["lab.help.cancel"],
     });
+    expect(cancel).toHaveClass("btn-danger");
     expect(screen.getByText(/Navbatdasiz/)).toBeInTheDocument();
     await user.click(cancel);
     expect(

@@ -65,6 +65,7 @@ describe("SubmitPanel (AGR-02, AGR-04, AGR-05, AGR-06)", () => {
     const button = await screen.findByRole("button", {
       name: messages["lab.submit.button"],
     });
+    expect(button).toHaveClass("btn-primary");
     await userEvent.click(button);
     expect(await screen.findByText(/Navbatda: 3-o'rin/)).toBeInTheDocument();
     expect(button).toBeDisabled();
@@ -130,9 +131,8 @@ describe("SubmitPanel (AGR-02, AGR-04, AGR-05, AGR-06)", () => {
       screen.getByText(/30 \/ 60 ball \(1 \/ 2 test\)/),
     ).toBeInTheDocument();
     expect(screen.getByText(/O'tmadi/)).toBeInTheDocument();
-    expect(
-      await screen.findByText("Eng yuqori rasmiy ball: 70.00"),
-    ).toBeInTheDocument();
+    const bestBadge = await screen.findByText("Eng yuqori rasmiy ball: 70.00");
+    expect(bestBadge).toHaveClass("badge", "badge-ok");
     expect(screen.getByText("Urinishlar (1)")).toBeInTheDocument();
     expect(button).toBeEnabled();
   });
