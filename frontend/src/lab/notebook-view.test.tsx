@@ -8,7 +8,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import messages from "../i18n/uz.json";
-import NotebookView from "./NotebookView";
+import Notebook from "./Notebook";
 import type { Notebook as NotebookState } from "./notebook";
 import type { RunEvent, RunResult } from "./runtime";
 
@@ -73,7 +73,7 @@ describe("Notebook (LAB-01)", () => {
     };
     const runs: NotebookState[] = [];
     const user = userEvent.setup();
-    render(<NotebookView initial={INITIAL} onRun={(nb) => runs.push(nb)} />);
+    render(<Notebook initial={INITIAL} onRun={(nb) => runs.push(nb)} />);
     await user.click(
       screen.getByRole("button", { name: "1-katakni ishga tushirish" }),
     );
@@ -92,7 +92,7 @@ describe("Notebook (LAB-01)", () => {
   it("katak qo'shish, ko'chirish, o'chirish va onChange", async () => {
     const changes: NotebookState[] = [];
     const user = userEvent.setup();
-    render(<NotebookView initial={INITIAL} onChange={(nb) => changes.push(nb)} />);
+    render(<Notebook initial={INITIAL} onChange={(nb) => changes.push(nb)} />);
     await user.click(
       screen.getByRole("button", { name: messages["lab.cell.addCode"] }),
     );
@@ -112,7 +112,7 @@ describe("Notebook (LAB-01)", () => {
 
   it("matn katagi: yozish → Shift+Enter → ko'rinish → tahrirlash", async () => {
     const user = userEvent.setup();
-    render(<NotebookView initial={INITIAL} />);
+    render(<Notebook initial={INITIAL} />);
     await user.click(
       screen.getByRole("button", { name: messages["lab.cell.addMarkdown"] }),
     );
@@ -131,7 +131,7 @@ describe("Notebook (LAB-01)", () => {
     let finish: (r: RunResult) => void = () => undefined;
     fake.run = () => new Promise((resolve) => (finish = resolve));
     const user = userEvent.setup();
-    render(<NotebookView initial={INITIAL} />);
+    render(<Notebook initial={INITIAL} />);
     await user.click(
       screen.getByRole("button", { name: "1-katakni ishga tushirish" }),
     );

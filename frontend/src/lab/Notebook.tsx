@@ -76,7 +76,7 @@ interface Props {
 }
 
 /** LAB-01: notebook — kod va matn kataklari, ▶ va Shift+Enter, chiqish va grafiklar. */
-export default function NotebookView({
+export default function Notebook({
   initial,
   onChange,
   onRun,
