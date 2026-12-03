@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-03",
+ "as_of": "2026-12-04",
  "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
  "milestones": [
   {
@@ -31,8 +31,8 @@
    "title": "UI — Dizayn tizimi",
    "iteration": "UI",
    "state": "open",
-   "open_issues": 3,
-   "closed_issues": 2
+   "open_issues": 1,
+   "closed_issues": 4
   },
   {
    "number": 5,
@@ -1216,9 +1216,9 @@
    "title": "[LAB-07] UI-03 Laboratoriya va jonli panel dizayni",
    "req": "LAB-07",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Eng ko'p ishlatiladigan ikki ekran — laboratoriya va jonli panel — tanlangan dizaynda.",
-   "pr": ""
+   "pr": "#290"
   },
   {
    "release": "R1",
@@ -1228,9 +1228,9 @@
    "title": "[NFR-12] UI-04 Qolgan sahifalarni dizayn tizimiga o'tkazish",
    "req": "NFR-12",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Qolgan sahifalar dizayn tizimiga o'tkaziladi (tayyor naqsh bo'yicha mexanik ish).",
-   "pr": ""
+   "pr": "#291"
   },
   {
    "release": "R1",

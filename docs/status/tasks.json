@@ -1269,9 +1269,9 @@
    "title": "[LAB-07] UI-03 Laboratoriya va jonli panel dizayni",
    "req": "LAB-07",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Eng ko'p ishlatiladigan ikki ekran — laboratoriya va jonli panel — tanlangan dizaynda.",
-   "pr": "",
+   "pr": "#290",
    "points": 2
   },
   {
@@ -1282,9 +1282,9 @@
    "title": "[NFR-12] UI-04 Qolgan sahifalarni dizayn tizimiga o'tkazish",
    "req": "NFR-12",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Qolgan sahifalar dizayn tizimiga o'tkaziladi (tayyor naqsh bo'yicha mexanik ish).",
-   "pr": "",
+   "pr": "#291",
    "points": 2
   },
   {
