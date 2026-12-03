@@ -9,10 +9,10 @@
 - Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #245 → #262, #246, #247 → #248.
+- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #262, #248 (#245–#247 yopildi).
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
 - Tungi run 1/2 (3-dekabr): Gemini #282, #283, #284, #286, #288, #289 merge; Claude #276 (PR #292), #285 (PR #293).
-- Tungi run 2/2 (effort medium): Gemini #290 (UI-03 e2e mock'lari API shakliga moslandi) va #291 (main bilan konflikt, LAB-07 havolalari saqlandi) — Claude tuzatdi, `reviewed:claude`. Medium'da olinadigan `agent:claude` issue yo'q.
+- Tungi run 2/2 (effort medium): Gemini #290 (UI-03 e2e mock'lari API shakliga moslandi) va #291 (main bilan konflikt, LAB-07 havolalari saqlandi) — Claude tuzatdi va ikkalasi merge (#246, #247 yopildi). Medium'da olinadigan `agent:claude` issue yo'q.
 - CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task

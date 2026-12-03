@@ -31,8 +31,8 @@
    "title": "UI — Dizayn tizimi",
    "iteration": "UI",
    "state": "open",
-   "open_issues": 2,
-   "closed_issues": 3
+   "open_issues": 1,
+   "closed_issues": 4
   },
   {
    "number": 5,
@@ -1228,9 +1228,9 @@
    "title": "[NFR-12] UI-04 Qolgan sahifalarni dizayn tizimiga o'tkazish",
    "req": "NFR-12",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Qolgan sahifalar dizayn tizimiga o'tkaziladi (tayyor naqsh bo'yicha mexanik ish).",
-   "pr": ""
+   "pr": "#291"
   },
   {
    "release": "R1",
