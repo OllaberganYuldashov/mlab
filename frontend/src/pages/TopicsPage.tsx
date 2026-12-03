@@ -69,7 +69,14 @@ export default function TopicsPage() {
                 {topic.code}. {topic.title}
               </Link>{" "}
               <span className="muted">{t("topics.steps", { n: topic.steps })}</span>
-              {topic.lab && <span className={`badge badge-${topic.lab.status}`}>{labText(topic.lab)}</span>}
+              {topic.lab &&
+                (topic.lab.status === "open" ? (
+                  <Link to={`/labs/${topic.code}`} className="badge badge-open">
+                    {labText(topic.lab)}
+                  </Link>
+                ) : (
+                  <span className={`badge badge-${topic.lab.status}`}>{labText(topic.lab)}</span>
+                ))}
               {topic.lab && topic.questions > 0 && (
                 <>
                   {" "}
