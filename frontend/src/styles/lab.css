@@ -34,6 +34,10 @@
 }
 .output img {
   max-width: 100%;
+  background: var(--plot-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-1);
 }
 
 .app.lab {
@@ -145,6 +149,7 @@
 }
 .lab-app-frame:not(:empty) {
   height: 32rem;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   overflow: auto;

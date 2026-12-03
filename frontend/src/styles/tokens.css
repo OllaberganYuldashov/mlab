@@ -1,5 +1,5 @@
-/* Dizayn tokenlari (UI-02, #245; NFR-13, NFR-15): yorug' rejim — A (sokin akademik) palitrasi.
- * Semantik nomlar qorong'i rejim (C palitrasi, #262) shu nomlarni qayta belgilashi uchun mo'ljallangan.
+/* Dizayn tokenlari (UI-02 #245, UI-02b #262; NFR-13, NFR-15):
+ * Yorug' rejim — A (sokin akademik), qorong'i rejim — C ("IDE") palitrasi.
  * Barcha matn juftliklari WCAG 2.1 AA (≥ 4.5:1), chegara va fokus halqasi ≥ 3:1 — tokens.test.ts da tekshiriladi.
  */
 :root {
@@ -25,9 +25,10 @@
   --border: #767166;
   --focus: #1d4e89;
 
-  /* Kod bloki */
+  /* Kod bloki va grafik foni */
   --code-bg: #fbfaf7;
   --code-text: #1f2933;
+  --plot-bg: #ffffff;
 
   /* Holat ranglari (jonli panel, xabarlar, badge) */
   --ok: #1e6b3a;
@@ -84,4 +85,92 @@
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-bg: var(--bg);
+}
+
+/* Qorong'i rejim — C ("IDE") palitrasi (UI-02b, #262): foydalanuvchi aniq tanlaganda. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-subtle: #162032;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+
+  --primary: #38bdf8;
+  --primary-hover: #7dd3fc;
+  --on-primary: #0f172a;
+  --accent: #fbbf24;
+  --nav-bg: #020617;
+  --nav-text: #e2e8f0;
+
+  --line: #334155;
+  --border: #64748b;
+  --focus: #38bdf8;
+
+  --code-bg: #020617;
+  --code-text: #e2e8f0;
+  --plot-bg: #ffffff;
+
+  --ok: #4ade80;
+  --ok-bg: #0c2e1c;
+  --warn: #fbbf24;
+  --warn-bg: #332208;
+  --bad: #f87171;
+  --bad-hover: #fca5a5;
+  --bad-bg: #3b1219;
+  --on-bad: #0f172a;
+  --idle: #94a3b8;
+  --idle-bg: #1e293b;
+  --info: #38bdf8;
+  --info-bg: #0c253d;
+
+  --radius: 6px;
+  --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+  --shadow-md: 0 4px 12px rgba(2, 6, 23, 0.45);
+}
+
+/* Tizim mavzusi qorong'i bo'lganda ("Tizim" tanlovi — data-theme="light" bo'lmaganda). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-subtle: #162032;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+
+    --primary: #38bdf8;
+    --primary-hover: #7dd3fc;
+    --on-primary: #0f172a;
+    --accent: #fbbf24;
+    --nav-bg: #020617;
+    --nav-text: #e2e8f0;
+
+    --line: #334155;
+    --border: #64748b;
+    --focus: #38bdf8;
+
+    --code-bg: #020617;
+    --code-text: #e2e8f0;
+    --plot-bg: #ffffff;
+
+    --ok: #4ade80;
+    --ok-bg: #0c2e1c;
+    --warn: #fbbf24;
+    --warn-bg: #332208;
+    --bad: #f87171;
+    --bad-hover: #fca5a5;
+    --bad-bg: #3b1219;
+    --on-bad: #0f172a;
+    --idle: #94a3b8;
+    --idle-bg: #1e293b;
+    --info: #38bdf8;
+    --info-bg: #0c253d;
+
+    --radius: 6px;
+    --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+    --shadow-md: 0 4px 12px rgba(2, 6, 23, 0.45);
+  }
 }

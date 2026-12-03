@@ -1,9 +1,10 @@
-/** CodeMirror 6 sozlamasi (ADR-0006). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi. */
+/** CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi. */
 import { markdown } from "@codemirror/lang-markdown";
 import { python } from "@codemirror/lang-python";
-import { EditorState, Prec } from "@codemirror/state";
+import { Compartment, EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
+import { isDarkActive, subscribeTheme } from "../theme";
 import { pasteSize } from "./paste";
 
 export interface EditorOptions {
@@ -17,6 +18,36 @@ export interface EditorOptions {
   onPaste?: (size: number) => boolean;
   /** MON-03: o'qituvchi talaba kodini ko'radi — tahrirlab bo'lmaydi. */
   readOnly?: boolean;
+}
+
+function editorTheme(dark: boolean) {
+  return EditorView.theme(
+    {
+      "&": {
+        backgroundColor: "var(--code-bg)",
+        color: "var(--code-text)",
+        fontFamily: "var(--font-mono)",
+      },
+      ".cm-content": {
+        caretColor: "var(--primary)",
+      },
+      ".cm-gutters": {
+        backgroundColor: "var(--surface-subtle)",
+        color: "var(--muted)",
+        borderRight: "1px solid var(--line)",
+      },
+      ".cm-activeLine, .cm-activeLineGutter": {
+        backgroundColor: "var(--info-bg)",
+      },
+      "&.cm-focused .cm-cursor": {
+        borderLeftColor: "var(--primary)",
+      },
+      "&.cm-focused .cm-selectionBackground, ::selection": {
+        backgroundColor: "var(--info-bg)",
+      },
+    },
+    { dark },
+  );
 }
 
 /** Paste va sudrab tashlash (drop) bir xil tekshiriladi — ikkalasi ham tashqi matn. */
@@ -43,6 +74,7 @@ function pasteGuard(onPaste: ((size: number) => boolean) | undefined) {
 }
 
 export function createEditor(options: EditorOptions): { destroy(): void } {
+  const themeCompartment = new Compartment();
   const view = new EditorView({
     parent: options.parent,
     state: EditorState.create({
@@ -61,6 +93,7 @@ export function createEditor(options: EditorOptions): { destroy(): void } {
           ]),
         ),
         basicSetup,
+        themeCompartment.of(editorTheme(isDarkActive())),
         options.language === "python" ? python() : markdown(),
         EditorView.contentAttributes.of({ "aria-label": options.label }),
         ...pasteGuard(options.onPaste),
@@ -73,5 +106,13 @@ export function createEditor(options: EditorOptions): { destroy(): void } {
       ],
     }),
   });
-  return view;
+  const unsubscribe = subscribeTheme((dark) => {
+    view.dispatch({ effects: themeCompartment.reconfigure(editorTheme(dark)) });
+  });
+  return {
+    destroy() {
+      unsubscribe();
+      view.destroy();
+    },
+  };
 }
