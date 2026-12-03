@@ -31,5 +31,5 @@ Closes #<issue raqami>
 ## Definition of Done
 - [ ] Testlar yashil, coverage chegarasi o'tdi
 - [ ] Lint, type check, gitleaks yashil
-- [ ] Hujjatlar yangilandi (CHANGELOG, PROGRESS, kerak bo'lsa ADR va OpenAPI)
+- [ ] Hujjatlar yangilandi (PROGRESS, kerak bo'lsa ADR va OpenAPI); PR sarlavhasi Conventional Commits va talab ID bilan (CHANGELOG undan yig'iladi)
 - [ ] Secret yoki haqiqiy shaxsiy ma'lumot yo'q

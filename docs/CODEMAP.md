@@ -132,7 +132,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 9 fayl
+- `backend/tests/` — 10 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 2 fayl
 - `backend/tests/chat/` — 4 fayl
@@ -253,5 +253,6 @@
 
 ## scripts
 
+- `scripts/changelog.py` — `docs/CHANGELOG.md` ning [Unreleased] bo'limini merge bo'lgan PR sarlavhalaridan yig'adi (#276).
 - `scripts/codemap.py` — docs/CODEMAP.md ni yasaydi: har modul uchun bitta qator (fayl izohining birinchi qatori).
 - `scripts/sync_status.py` — Dashboard holatini GitHub Milestones va Issues'dan olib `build.py` ni chaqiradi (#267).
