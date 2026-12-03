@@ -26,7 +26,8 @@ interface CourseTopics {
 
 function labText(lab: LabState): string {
   if (lab.status === "open") return t("topics.lab.open");
-  if (lab.status === "upcoming" && lab.opens_at) return t("topics.lab.upcoming", { time: showTime(lab.opens_at) });
+  if (lab.status === "upcoming" && lab.opens_at)
+    return t("topics.lab.upcoming", { time: showTime(lab.opens_at) });
   return t("topics.lab.closed");
 }
 
@@ -41,7 +42,12 @@ export default function TopicsPage() {
       const result = await api<CourseTopics>("/api/course/topics");
       if (!active) return;
       if (result.ok) setData(result.data);
-      else setError(result.status === 403 ? t("topics.noAccess") : t("common.unexpectedError"));
+      else
+        setError(
+          result.status === 403
+            ? t("topics.noAccess")
+            : t("common.unexpectedError"),
+        );
     })();
     return () => {
       active = false;
@@ -74,11 +80,19 @@ export default function TopicsPage() {
                 </span>
               </div>
               <div className="topic-meta">
-                {topic.lab && (
-                  <span className={`badge badge-${topic.lab.status}`}>
-                    {labText(topic.lab)}
-                  </span>
-                )}
+                {topic.lab &&
+                  (topic.lab.status === "open" ? (
+                    <Link
+                      to={`/labs/${topic.code}`}
+                      className="badge badge-open"
+                    >
+                      {labText(topic.lab)}
+                    </Link>
+                  ) : (
+                    <span className={`badge badge-${topic.lab.status}`}>
+                      {labText(topic.lab)}
+                    </span>
+                  ))}
                 {topic.lab && topic.questions > 0 && (
                   <Link
                     className="btn btn-secondary btn-sm"

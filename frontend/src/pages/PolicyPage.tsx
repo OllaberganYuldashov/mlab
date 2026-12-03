@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type PolicyVersion } from "../api";
 import { Link } from "../Link";
 import { t } from "../i18n";
 
@@ -13,7 +13,7 @@ export default function PolicyPage() {
     let active = true;
     void (async () => {
       try {
-        const result = await api<{ version: string }>("/api/policy");
+        const result = await api<PolicyVersion>("/api/policy");
         if (active && result.ok) setVersion(result.data.version);
       } catch {
         // Versiya ko'rinmasa ham siyosat matni o'qiladi.

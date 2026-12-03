@@ -1,29 +1,17 @@
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type DatasetOut } from "../api";
 import { t } from "../i18n";
 import { Link } from "../Link";
 
-interface DatasetInfo {
-  name: string;
-  title: string;
-  description: string;
-  source_url: string;
-  license: string;
-  license_url: string;
-  rows: number;
-  columns: string[];
-  size: number;
-}
-
 /** DAT-02: datasetlar — tavsif, ustunlar, rasmiy manba va litsenziya; `mlab.load()` namunasi. */
 export default function DatasetsPage() {
-  const [items, setItems] = useState<DatasetInfo[] | null>(null);
+  const [items, setItems] = useState<DatasetOut[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const result = await api<DatasetInfo[]>("/api/datasets");
+      const result = await api<DatasetOut[]>("/api/datasets");
       if (!active) return;
       if (result.ok) setItems(result.data);
       else setError(result.status === 403 ? t("topics.noAccess") : t("common.unexpectedError"));
