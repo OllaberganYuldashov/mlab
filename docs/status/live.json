@@ -1,412 +1,1308 @@
 {
- "as_of": "2026-12-02",
+ "as_of": "2026-12-03",
  "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
- "issues": {
-  "#5": {
+ "milestones": [
+  {
+   "number": 1,
+   "title": "R0 — Server va deploy",
+   "iteration": "I0",
+   "state": "open",
+   "open_issues": 0,
+   "closed_issues": 0
+  },
+  {
+   "number": 2,
+   "title": "I3 — Avtobaholovchi va topshiriqlar",
+   "iteration": "I3",
+   "state": "open",
+   "open_issues": 3,
+   "closed_issues": 0
+  },
+  {
+   "number": 3,
+   "title": "I4 — Monitoring, chat, AI tutor",
+   "iteration": "I4",
+   "state": "open",
+   "open_issues": 5,
+   "closed_issues": 0
+  },
+  {
+   "number": 4,
+   "title": "UI — Dizayn tizimi",
+   "iteration": "UI",
+   "state": "open",
+   "open_issues": 5,
+   "closed_issues": 0
+  },
+  {
+   "number": 5,
+   "title": "I5 — Baholash va qabul",
+   "iteration": "I5",
+   "state": "open",
+   "open_issues": 0,
+   "closed_issues": 0
+  }
+ ],
+ "tasks": [
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#5",
+   "issue": "#5",
+   "title": "[R0-01][NFR-16, NFR-17] Backend skeleti va CI workflow \"ci\"",
+   "req": "R0-01",
+   "size": "M",
    "status": "done",
+   "outcome": "`backend/` da Django 5 loyihasi: sozlamalar muhitdan o'qiladi va yo'q bo'lsa darhol to'xtaydi, `/healthz` ishlaydi; ruff, mypy, pytest sozla",
    "pr": "#22"
   },
-  "#6": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#6",
+   "issue": "#6",
+   "title": "[R0-02][NFR-14, NFR-15] Frontend skeleti: Vite + React + TS, i18n, ci frontend job",
+   "req": "R0-02",
+   "size": "M",
    "status": "done",
+   "outcome": "`frontend/` da Vite + React + TypeScript skeleti, interfeys matnlari `src/i18n/uz.json` da, Vitest, ESLint, bitta Playwright smoke test; `ci",
    "pr": "#23"
   },
-  "#7": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#7",
+   "issue": "#7",
+   "title": "[R0-03] compose.yaml (PostgreSQL 16, Redis 7) va docs/learn/docker.md",
+   "req": "R0-03",
+   "size": "S",
    "status": "done",
+   "outcome": "Egasining kompyuterida lokal servislar bitta buyruq bilan ishga tushadi.",
    "pr": "#29"
   },
-  "#8": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#8",
+   "issue": "#8",
+   "title": "[R0-04][AUTH-01, AUTH-03] Custom User modeli (Hemis ID login), Argon2, birinchi migratsiya",
+   "req": "R0-04",
+   "size": "M",
    "status": "done",
+   "outcome": "`accounts` ilovasida custom User: login — Hemis ID, FIO, yo'nalish, rol. Parollar Argon2. **Bu loyihaning birinchi migratsiyasi bo'ladi.**",
    "pr": "#28"
   },
-  "#9": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#9",
+   "issue": "#9",
+   "title": "[R0-05][SRS 2.2] Rollar va ruxsatlar asosi, DRF permission sinflari, Django Admin",
+   "req": "R0-05",
+   "size": "M",
    "status": "done",
+   "outcome": "Rollar (super admin, admin, instructor, student) uchun DRF permission sinflari va Django Admin'ga kirish qoidalari.",
    "pr": "#33"
   },
-  "#10": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#10",
+   "issue": "#10",
+   "title": "[R0-06][AUTH-01] Ro'yxatdan o'tish API + rozilik (siyosat versiyasi), yo'nalishlar ro'yxati",
+   "req": "R0-06",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba FIO, Hemis ID, yo'nalish va parol bilan ro'yxatdan o'tadi; rozilik belgisi majburiy, siyosat versiyasi va vaqti saqlanadi.",
    "pr": "#37"
   },
-  "#11": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#11",
+   "issue": "#11",
+   "title": "[R0-07][AUTH-02] Kirish va chiqish (session + CSRF), 5 urinish → 15 daqiqa blok",
+   "req": "R0-07",
+   "size": "M",
    "status": "done",
+   "outcome": "Hemis ID va parol bilan kirish, chiqish; sessiya cookie (HttpOnly, Secure, SameSite=Lax) + CSRF; 5 muvaffaqiyatsiz urinishdan keyin 15 daqiq",
    "pr": "#39"
   },
-  "#12": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#12",
+   "issue": "#12",
+   "title": "[R0-08][AUTH-04, ADM-02] Parolni tiklash: bir martalik vaqtinchalik parol, majburiy almashtirish, audit",
+   "req": "R0-08",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi (o'z guruhi talabasi uchun) yoki admin parolni tiklaydi: tizim bir martalik vaqtinchalik parol beradi, talaba birinchi kirishda y",
    "pr": "#44"
   },
-  "#13": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#13",
+   "issue": "#13",
+   "title": "[R0-09][AUTH-05, SEC-08] Admin o'qituvchi akkauntini yaratadi va talaba limitini belgilaydi",
+   "req": "R0-09",
+   "size": "S",
    "status": "done",
+   "outcome": "Admin o'qituvchi akkauntini yaratadi (vaqtinchalik parol bilan) va unga umumiy talaba limitini belgilaydi.",
    "pr": "#45"
   },
-  "#14": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#14",
+   "issue": "#14",
+   "title": "[R0-10][AUTH-01..04] Frontend: kirish, ro'yxatdan o'tish, rozilik, parol almashtirish sahifalari",
+   "req": "R0-10",
+   "size": "M",
    "status": "done",
+   "outcome": "React'da kirish, ro'yxatdan o'tish (rozilik belgisi bilan), majburiy parol almashtirish sahifalari; backend API bilan bog'langan.",
    "pr": "#48"
   },
-  "#15": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#15",
+   "issue": "#15",
+   "title": "[R0-11][SRS 7-bo'lim] Foydalanish va maxfiylik siyosati sahifalari",
+   "req": "R0-11",
+   "size": "S",
    "status": "done",
+   "outcome": "SRS 7-bo'limdagi rozilik matni va siyosat bo'limlari asosida ochiq (autentifikatsiyasiz) siyosat sahifasi; versiya raqami bilan.",
    "pr": "#49"
   },
-  "#16": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#16",
+   "issue": "#16",
+   "title": "[R0-12][ADM-02] AuditLog modeli va yozish yordamchisi",
+   "req": "R0-12",
+   "size": "S",
    "status": "done",
+   "outcome": "`audit` ilovasi: kim, nima, qachon, obyekt, oldingi va yangi qiymat; bitta `audit.record(...)` yordamchisi.",
    "pr": "#31"
   },
-  "#17": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#17",
+   "issue": "#17",
+   "title": "[R0-13][CNT-01] Kontent formati ADR-0002 va import_content: Course, Topic, Lecture, Step",
+   "req": "R0-13",
+   "size": "M",
    "status": "done",
+   "outcome": "Kurs kontenti Markdown + YAML formatida (`content/`), ADR-0002 bilan formati aniqlanadi; `import_content` buyrug'i uni bazaga yuklaydi.",
    "pr": "#35"
   },
-  "#18": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#18",
+   "issue": "#18",
+   "title": "[R0-14][NFR-17] Strukturali JSON loglar, request id, /readyz, Hemis ID va IP maskalash",
+   "req": "R0-14",
+   "size": "S",
    "status": "done",
+   "outcome": "Har so'rov uchun request id, JSON loglar; `/readyz` DB va Redis'ni tekshiradi; loglarda shaxsiy ma'lumot maskalanadi.",
    "pr": "#30"
   },
-  "#19": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#19",
+   "issue": "#19",
+   "title": "[R0-15][NFR-08] Prod: Dockerfile'lar, deploy/compose.prod.yaml, Caddyfile, ADR-0003 deploy usuli",
+   "req": "R0-15",
+   "size": "M",
    "status": "done",
+   "outcome": "Prod uchun image'lar va compose: `caddy` (frontend build + statik), `web` (ASGI), `worker` (Celery), `db`, `redis`; deploy usuli ADR-0003 da",
    "pr": "#53"
   },
-  "#20": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#20",
+   "issue": "#20",
+   "title": "[R0-16][ADM-04, NFR-08] Deploy workflow + smoke test, kunlik pg_dump zaxira, docs/learn/server.md",
+   "req": "R0-16",
+   "size": "M",
    "status": "done",
+   "outcome": "GitHub Actions deploy workflow'i (ADR-0003 usuli bo'yicha, istalgan `good-*` tegni qayta deploy qila oladi), deploy'dan keyingi smoke test, ",
    "pr": "#54, #56"
   },
-  "#21": {
+  {
+   "release": "R0",
+   "iteration": "I0",
+   "key": "#21",
+   "issue": "#21",
+   "title": "[R0-17] Darslar: drf.md, react-typescript.md, caddy.md, celery-channels.md",
+   "req": "R0-17",
+   "size": "S",
    "status": "done",
+   "outcome": "Egasi uchun R0 texnologiyalari bo'yicha darslar (`docs/learn/README.md` shabloni bo'yicha). `django.md` R0-01 da yoziladi.",
    "pr": "#46"
   },
-  "#57": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#57",
+   "issue": "#57",
+   "title": "[I1-01][SEC-01, SEC-07, SET-03] sections ilovasi: Section va Membership modellari",
+   "req": "I1-01",
+   "size": "M",
    "status": "done",
+   "outcome": "`apps/sections` ilovasi (ARCHITECTURE: guruh, a'zolik, token, sozlamalar, oynalar). Faqat modellar va invariantlar — API keyingi issue'larda",
    "pr": "#73"
   },
-  "#58": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#58",
+   "issue": "#58",
+   "title": "[I1-02][SEC-01, SEC-08, SET-03] O'qituvchi guruh API: yaratish, ro'yxat, tahrirlash",
+   "req": "I1-02",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi o'z guruhlarini boshqaradi; admin barcha guruhlarni ko'radi. `policies.instructor_teaches` haqiqiy a'zolik bilan ishlaydi.",
    "pr": "#74"
   },
-  "#59": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#59",
+   "issue": "#59",
+   "title": "[I1-03][SEC-02] Qo'shilish tokeni: yaratish, yangilash (eskisi bekor), o'chirib qo'yish",
+   "req": "I1-03",
+   "size": "S",
    "status": "done",
+   "outcome": "Har guruh uchun noyob, taxmin qilib bo'lmaydigan qo'shilish tokeni.",
    "pr": "#75"
   },
-  "#60": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#60",
+   "issue": "#60",
+   "title": "[I1-04][SEC-03, SEC-06] Talaba havola orqali a'zolik so'rovi yuboradi",
+   "req": "I1-04",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba havola yoki QR orqali guruhni ko'radi va a'zolik so'rovini yuboradi.",
    "pr": "#76"
   },
-  "#61": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#61",
+   "issue": "#61",
+   "title": "[I1-05][SEC-04, SEC-05, SEC-08] So'rovlarni tasdiqlash va rad etish (bittalab va ommaviy)",
+   "req": "I1-05",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi so'rovlarni ko'radi va qaror qiladi; tasdiqlangan talaba kursga avtomatik yoziladi.",
    "pr": "#78"
   },
-  "#62": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#62",
+   "issue": "#62",
+   "title": "[I1-06][SEC-07] Talabani boshqa guruhga o'tkazish yoki guruhdan chiqarish",
+   "req": "I1-06",
+   "size": "S",
    "status": "done",
+   "outcome": "O'qituvchi talabani o'zining boshqa guruhiga o'tkazadi yoki chiqaradi; natijalar yo'qolmaydi.",
    "pr": "#79"
   },
-  "#63": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#63",
+   "issue": "#63",
+   "title": "[I1-07][SET-01..05] Guruh sozlamalari: kurs default → guruh override, AI tutorni darhol o'chirish",
+   "req": "I1-07",
+   "size": "M",
    "status": "done",
+   "outcome": "Sozlamalar ikki darajada (ARCHITECTURE): kurs default (`content/course.yaml`) → guruh override. Qolgan modullar faqat `effective_settings(se",
    "pr": "#80"
   },
-  "#64": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#64",
+   "issue": "#64",
+   "title": "[I1-08][ACC-01..03, ACC-09, ACC-11] Kirish oynalari: model, rejimlar va o'qituvchi API",
+   "req": "I1-08",
+   "size": "M",
    "status": "done",
+   "outcome": "Guruh × mavzu laboratoriyasi uchun kirish oynasi. Qolgan modullar faqat `window_state(section, topic, at)` ni chaqiradi.",
    "pr": "#81"
   },
-  "#65": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#65",
+   "issue": "#65",
+   "title": "[I1-09][ACC-04] Takroriy jadval yordamchisi: haftalik slot bo'yicha mavzularni joylashtirish",
+   "req": "I1-09",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi haftalik slot (masalan, seshanba 10:00, 80 daqiqa) va boshlanish sanasini kiritadi — mavzular tartib bilan keyingi slotlarga `sch",
    "pr": "#83"
   },
-  "#66": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#66",
+   "issue": "#66",
+   "title": "[I1-10][ACC-06..08, ACC-10] Topshirish siyosati: o'z vaqtida, kechikkan, mashq rejimi va mustaqil topshiriq muddatlari",
+   "req": "I1-10",
+   "size": "M",
    "status": "done",
+   "outcome": "I3 dagi avtobaholovchi va topshirishlar shu qarorni chaqiradi: \"bu lahzada topshirish mumkinmi va qanday belgi bilan?\"",
    "pr": "#84"
   },
-  "#67": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#67",
+   "issue": "#67",
+   "title": "[I1-11][ACC-05] Django Channels: WebSocket va \"oyna ochildi\" xabari, talabaning keyingi mavzusi",
+   "req": "I1-11",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba keyingi ochiladigan mavzu va qolgan vaqtni ko'radi; oyna ochilganda xabar real vaqtda keladi. Channels — ADR-0001 stack'ida bor (I4 m",
    "pr": "#87"
   },
-  "#68": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#68",
+   "issue": "#68",
+   "title": "[I1-12][SEC-01..05] Frontend (o'qituvchi): guruhlar, qo'shilish havolasi va QR, so'rovlarni tasdiqlash",
+   "req": "I1-12",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi brauzerda guruh yaratadi, havola/QR ni ko'rsatadi (proyektorga), so'rovlarni bittalab va ommaviy tasdiqlaydi.",
    "pr": "#89"
   },
-  "#69": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#69",
+   "issue": "#69",
+   "title": "[I1-13][SEC-03, ACC-05] Frontend (talaba): havola orqali qo'shilish, a'zolik holati, keyingi mavzu va qolgan vaqt",
+   "req": "I1-13",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba havolani ochadi → kerak bo'lsa ro'yxatdan o'tadi/kiradi va shu sahifaga qaytadi → so'rov yuboradi → holatini va keyingi mavzu vaqtini",
    "pr": "#91"
   },
-  "#70": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#70",
+   "issue": "#70",
+   "title": "[I1-14][SET-01..05, ACC-03, ACC-04] Frontend (o'qituvchi): guruh sozlamalari va kirish oynalari",
+   "req": "I1-14",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi guruh sozlamalarini va mavzular bo'yicha oynalarni bitta sahifada boshqaradi.",
    "pr": "#92"
   },
-  "#71": {
+  {
+   "release": "R1",
+   "iteration": "I1",
+   "key": "#71",
+   "issue": "#71",
+   "title": "[I1-15] I1 yakuni: schema-reviewer, security-reviewer, to'liq e2e oqim va darslar",
+   "req": "I1-15",
+   "size": "S",
    "status": "done",
+   "outcome": "I1 ni yopish: sxema va xavfsizlik ko'rigi, uchidan-uchiga oqim, egasi uchun darslar.",
    "pr": "#94"
   },
-  "#95": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#96",
+   "issue": "#96",
+   "title": "[LAB-02] I2-01 ADR-0006: Pyodide va CodeMirror versiyalari, paketlar o'z serverdan, xotira byudjeti",
+   "req": "LAB-02",
+   "size": "S",
    "status": "done",
-   "pr": "#145"
-  },
-  "#96": {
-   "status": "done",
+   "outcome": "Laboratoriya texnologiyasini (ADR-0001 dagi Pyodide va CodeMirror 6) aniq versiya, yetkazish usuli va monoblok byudjeti bilan qayd etish.",
    "pr": "#117"
   },
-  "#97": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#97",
+   "issue": "#97",
+   "title": "[CNT-02] I2-02 Ma'ruza qadamlari formati: matn va rasm, \"O'zing sinab ko'r\" kod bloki, tezkor savol",
+   "req": "CNT-02",
+   "size": "M",
    "status": "done",
+   "outcome": "`lecture.md` qadamlarida rasm, sinab ko'riladigan kod bloki va tezkor savolni qo'llab-quvvatlash (ADR-0002 kengaytmasi).",
    "pr": "#118"
   },
-  "#98": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#98",
+   "issue": "#98",
+   "title": "[CNT-02] I2-03 Ma'ruza API: mavzular ro'yxati va ma'ruza qadamlari (a'zo talabaga, ACC-01)",
+   "req": "CNT-02",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba va o'qituvchi ma'ruzalarni API orqali oladi; ruxsat `can_access_course` bo'yicha.",
    "pr": "#121"
   },
-  "#99": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#99",
+   "issue": "#99",
+   "title": "[CNT-02] I2-04 Frontend: ma'ruza sahifasi — qadamlar bo'yicha yurish, rasm, tezkor savol",
+   "req": "CNT-02",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba mavzular ro'yxatidan ma'ruzani ochadi va qadamma-qadam o'qiydi.",
    "pr": "#124"
   },
-  "#100": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#100",
+   "issue": "#100",
+   "title": "[CNT-03] I2-05 Interaktiv vizual qadam: slayder bilan parametr o'zgartirish",
+   "req": "CNT-03",
+   "size": "M",
    "status": "done",
+   "outcome": "Ma'ruzada slayderni surib grafik qanday o'zgarishini ko'rsatish (masalan, regressiya chizig'i qiyaligi, k-NN dagi k).",
    "pr": "#139"
   },
-  "#101": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#101",
+   "issue": "#101",
+   "title": "[CNT-05] I2-06 Aiken formatidagi testlarni import qilish va savollar banki",
+   "req": "CNT-05",
+   "size": "M",
    "status": "done",
+   "outcome": "Egasining Aiken testlari `content/topics/<M>/quiz.txt` dan mavzu savollar bankiga yuklanadi.",
    "pr": "#120"
   },
-  "#102": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#102",
+   "issue": "#102",
+   "title": "[CNT-06] I2-07 Mavzu testi: tasodifiy savollar, vaqt va urinishlar (kurs darajasida), backend",
+   "req": "CNT-06",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba mavzu testini boshlaydi, savollar bankdan tasodifiy tanlanadi, vaqt va urinish chegarasi serverda.",
    "pr": "#125"
   },
-  "#103": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#103",
+   "issue": "#103",
+   "title": "[CNT-06] I2-08 Frontend: mavzu testi sahifasi — taymer, javoblar, natija",
+   "req": "CNT-06",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba testni ishlaydi va natijasini ko'radi.",
    "pr": "#127"
   },
-  "#104": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#104",
+   "issue": "#104",
+   "title": "[CNT-07] I2-09 Django Admin: kontentni ko'rish va kichik tuzatish",
+   "req": "CNT-07",
+   "size": "S",
    "status": "done",
+   "outcome": "Super admin ma'ruza qadamlari va savollarni admin'da ko'radi va matndagi kichik xatoni tuzatadi.",
    "pr": "#130"
   },
-  "#105": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#105",
+   "issue": "#105",
+   "title": "[CNT-04] I2-10 Kontent: M02–M08 minimal ma'ruzalar (5–10 qadam)",
+   "req": "CNT-04",
+   "size": "M",
    "status": "done",
+   "outcome": "M02–M08 uchun sodda va minimal ma'ruzalar (`content/README.md` jadvali).",
    "pr": "#141"
   },
-  "#106": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#106",
+   "issue": "#106",
+   "title": "[CNT-04] I2-11 Kontent: M09–M15 minimal ma'ruzalar",
+   "req": "CNT-04",
+   "size": "M",
    "status": "done",
+   "outcome": "M09–M15 uchun minimal ma'ruzalar.",
    "pr": "#142"
   },
-  "#107": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#107",
+   "issue": "#107",
+   "title": "[CNT-04] I2-12 Kontent: M16–M22 minimal ma'ruzalar",
+   "req": "CNT-04",
+   "size": "M",
    "status": "done",
+   "outcome": "M16–M22 uchun minimal ma'ruzalar.",
    "pr": "#144"
   },
-  "#108": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#108",
+   "issue": "#108",
+   "title": "[LAB-02] I2-13 Pyodide Web Worker: kod bajarish protokoli, stdout/stderr, grafiklar",
+   "req": "LAB-02",
+   "size": "M",
    "status": "done",
+   "outcome": "Brauzerda alohida Web Worker'da Python bajarish; asosiy oqim bloklanmaydi.",
    "pr": "#129"
   },
-  "#109": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#109",
+   "issue": "#109",
+   "title": "[LAB-01] I2-14 Notebook interfeysi: kod va matn kataklari, Shift+Enter, chiqishlar",
+   "req": "LAB-01",
+   "size": "M",
    "status": "done",
+   "outcome": "Laboratoriya sahifasida Jupyter'ga o'xshash notebook.",
    "pr": "#134"
   },
-  "#110": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#110",
+   "issue": "#110",
+   "title": "[LAB-06] I2-15 \"To'xtatish\": uzoq bajarilishni to'xtatib, muhitni qayta ishga tushirish",
+   "req": "LAB-06",
+   "size": "S",
    "status": "done",
+   "outcome": "Cheksiz sikl yoki uzoq hisobda talaba to'xtatish tugmasini bosadi.",
    "pr": "#132"
   },
-  "#111": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#111",
+   "issue": "#111",
+   "title": "[LAB-05] I2-16 Laboratoriya ishi modeli va avtosaqlash API (versiya bilan)",
+   "req": "LAB-05",
+   "size": "M",
    "status": "done",
+   "outcome": "Talabaning notebook holati serverda saqlanadi; eski versiya yangisini ustidan yozmaydi.",
    "pr": "#123"
   },
-  "#112": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#112",
+   "issue": "#112",
+   "title": "[LAB-05] I2-17 Frontend avtosaqlash: har 10 soniyada va ishga tushirishda, oflayn navbat",
+   "req": "LAB-05",
+   "size": "M",
    "status": "done",
+   "outcome": "Tarmoq uzilsa ish yo'qolmaydi va tiklanganda yuboriladi.",
    "pr": "#136"
   },
-  "#113": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#113",
+   "issue": "#113",
+   "title": "[LAB-07] I2-18 Laboratoriya sahifasi: chapda shart va qadamlar, o'ngda AI tutor joyi",
+   "req": "LAB-07",
+   "size": "S",
    "status": "done",
+   "outcome": "Laboratoriya sahifasining umumiy ko'rinishi.",
    "pr": "#135"
   },
-  "#114": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#114",
+   "issue": "#114",
+   "title": "[DAT-01] I2-19 Datasetlar: `content/datasets`, manba va litsenziya, `mlab.load()`",
+   "req": "DAT-01",
+   "size": "M",
    "status": "done",
+   "outcome": "Kichik datasetlar platformadan yuklanadi va har birining manbasi ko'rinadi.",
    "pr": "#138"
   },
-  "#115": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#115",
+   "issue": "#115",
+   "title": "[NFR-02] I2-20 Monoblokda erta sinov: birinchi va keyingi ochilish vaqti, xotira",
+   "req": "NFR-02",
+   "size": "S",
    "status": "done",
+   "outcome": "Laboratoriya monoblok profilida (8 GB, Chrome) talabga mos ekanini o'lchash.",
    "pr": "#146"
   },
-  "#116": {
+  {
+   "release": "R1",
+   "iteration": "I2",
+   "key": "#116",
+   "issue": "#116",
+   "title": "[I2-21] I2 yakuni: security-reviewer, uchidan-uchiga e2e, matritsa va darslar",
+   "req": "I2-21",
+   "size": "S",
    "status": "done",
+   "outcome": "I2 ni yopish.",
    "pr": "#148"
   },
-  "#149": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#149",
+   "issue": "#149",
+   "title": "[AGR-03] I3-01 ADR-0007: sandbox va navbat — Docker cheklovlari, Celery, docker soketiga kirish",
+   "req": "AGR-03",
+   "size": "S",
    "status": "done",
+   "outcome": "Avtobaholovchi arxitekturasini qaror sifatida yozish: talaba kodi faqat izolyatsiyalangan konteynerda.",
    "pr": "#168"
   },
-  "#150": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#150",
+   "issue": "#150",
+   "title": "[AGR-07] I3-02 Topshiriq formati: assignment.yaml, variantlar, ko'rinadigan va yashirin testlar, import",
+   "req": "AGR-07",
+   "size": "M",
    "status": "done",
+   "outcome": "`content/labs/<A##>-<slug>/` dan topshiriqlarni bazaga yuklash; yashirin testlar faqat serverda.",
    "pr": "#170"
   },
-  "#151": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#151",
+   "issue": "#151",
+   "title": "[AGR-08] I3-03 Deterministik variant tanlash (talaba ID asosida) va StudentAssignment",
+   "req": "AGR-08",
+   "size": "M",
    "status": "done",
+   "outcome": "Har talabaga topshiriq va daraja bo'yicha barqaror variant.",
    "pr": "#176"
   },
-  "#152": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#152",
+   "issue": "#152",
+   "title": "[AGR-01] I3-04 \"Tekshirish\": ko'rinadigan testlar brauzerda (Pyodide)",
+   "req": "AGR-01",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba \"Tekshirish\" bossa, ko'rinadigan testlar darhol brauzerda ishlaydi.",
    "pr": "#179"
   },
-  "#153": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#153",
+   "issue": "#153",
+   "title": "[AGR-03] I3-05 Sandbox image va runner (sandbox/)",
+   "req": "AGR-03",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba kodi va yashirin testlarni izolyatsiyada bajaradigan konteyner.",
    "pr": "#177"
   },
-  "#154": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#154",
+   "issue": "#154",
+   "title": "[AGR-04] I3-06 Celery va baholash vazifasi: Submission, navbat (2 parallel), qayta urinish",
+   "req": "AGR-04",
+   "size": "M",
    "status": "done",
+   "outcome": "Topshirilgan kod navbat orqali sandbox'da baholanadi.",
    "pr": "#180"
   },
-  "#155": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#155",
+   "issue": "#155",
+   "title": "[AGR-02] I3-07 \"Topshirish\" API va real vaqtda navbat holati",
+   "req": "AGR-02",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba \"Topshirish\" bosadi va navbatdagi o'rnini real vaqtda ko'radi.",
    "pr": "#182"
   },
-  "#156": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#156",
+   "issue": "#156",
+   "title": "[AGR-05] I3-08 Natija: qadamlar bo'yicha ball, eng yuqori ball, yashirin testlar oshkor emas",
+   "req": "AGR-05",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba natijani tushunarli ko'radi; rasmiy ball — eng yuqorisi.",
    "pr": "#183"
   },
-  "#157": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#157",
+   "issue": "#157",
+   "title": "[AGR-01] I3-09 Frontend: topshiriq paneli, Tekshirish/Topshirish, navbat va natija",
+   "req": "AGR-01",
+   "size": "M",
    "status": "done",
+   "outcome": "Laboratoriya sahifasida to'liq baholash oqimi.",
    "pr": "#185"
   },
-  "#158": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#158",
+   "issue": "#158",
+   "title": "[ADP-01] I3-10 Moslashuvchan daraja: qoida bo'yicha tanlash va o'qituvchi o'zgartirishi",
+   "req": "ADP-01",
+   "size": "M",
    "status": "done",
+   "outcome": "Har talabaga mos daraja (asosiy, o'rta, ilg'or).",
    "pr": "#188"
   },
-  "#159": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#159",
+   "issue": "#159",
+   "title": "[ADP-03] I3-11 Tez tugatganga challenge taklifi",
+   "req": "ADP-03",
+   "size": "S",
    "status": "done",
+   "outcome": "Topshiriqni tez va to'liq bajargan talabaga qo'shimcha challenge.",
    "pr": "#189"
   },
-  "#160": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#160",
+   "issue": "#160",
+   "title": "[INT-01] I3-12 Paste cheklovi va qaydi (laboratoriya)",
+   "req": "INT-01",
+   "size": "M",
    "status": "done",
+   "outcome": "Tashqaridan katta matn joylashtirish cheklanadi va qayd qilinadi.",
    "pr": "#171"
   },
-  "#161": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#161",
+   "issue": "#161",
+   "title": "[INT-02] I3-13 Tushunish savollari: topshirgandan keyin 2 ta, noto'g'ri bo'lsa ball 50% bilan cheklanadi",
+   "req": "INT-02",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba o'z kodini tushunganini tekshirish.",
    "pr": "#190"
   },
-  "#162": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#162",
+   "issue": "#162",
+   "title": "[INT-04] I3-14 Shubhali holatlar o'qituvchiga va nazorat rejimida tab almashtirish qaydi",
+   "req": "INT-04",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi shubhali holatlarni ko'radi; avtomatik jazo yo'q.",
    "pr": "#197"
   },
-  "#163": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#163",
+   "issue": "#163",
+   "title": "[AGR-07] I3-15 Kontent: A1–A5 topshiriqlari (3 daraja × 5 variant, challenge, mustaqil)",
+   "req": "AGR-07",
+   "size": "M",
    "status": "done",
+   "outcome": "A1–A5 amaliy topshiriqlari.",
    "pr": "#186"
   },
-  "#164": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#164",
+   "issue": "#164",
+   "title": "[AGR-07] I3-16 Kontent: A6–A10 topshiriqlari",
+   "req": "AGR-07",
+   "size": "M",
    "status": "done",
+   "outcome": "A6–A10 amaliy topshiriqlari.",
    "pr": "#196"
   },
-  "#165": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#165",
+   "issue": "#165",
+   "title": "[AGR-07] I3-17 Kontent: A11–A15 topshiriqlari",
+   "req": "AGR-07",
+   "size": "M",
    "status": "done",
+   "outcome": "A11–A15 amaliy topshiriqlari.",
    "pr": "#201"
   },
-  "#167": {
-   "status": "ready"
-  },
-  "#173": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#166",
+   "issue": "#166",
+   "title": "[AGR-04] I3-18 Deploy: Celery worker, docker-socket-proxy va sandbox image compose'da",
+   "req": "AGR-04",
+   "size": "S",
    "status": "done",
+   "outcome": "Prod'da baholash ishlashi.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#167",
+   "issue": "#167",
+   "title": "[I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
+   "req": "I3-19",
+   "size": "S",
+   "status": "ready",
+   "outcome": "I3 ni yopish.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#173",
+   "issue": "#173",
+   "title": "[NFR-08] Lokal demo: docker compose up bilan butun ilova (Windows)",
+   "req": "NFR-08",
+   "size": "M",
+   "status": "done",
+   "outcome": "Egasi serverni kutmasdan har merge'dan keyin o'zgarishlarni o'z kompyuterida (Windows, Docker Desktop) ko'radi. Egasining 2026-11-24 so'rovi",
    "pr": "#174"
   },
-  "#202": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#202",
+   "issue": "#202",
+   "title": "[AGR-03] I3-18a sandbox-launcher xizmati (ADR-0007 C)",
+   "req": "AGR-03",
+   "size": "M",
    "status": "done",
+   "outcome": "Worker talaba kodini `POST {SANDBOX_LAUNCHER_URL}/run` orqali bajartiradi (`apps/grading/sandbox.py: LauncherSandbox`), lekin xizmatning o'z",
    "pr": "#205"
   },
-  "#203": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#203",
+   "issue": "#203",
+   "title": "[AGR-04] I3-18b Deploy: worker, beat, sandbox-launcher va sandbox image compose'da",
+   "req": "AGR-04",
+   "size": "S",
    "status": "done",
+   "outcome": "Prod'da (va lokal demoda) baholash ishlashi.",
    "pr": "#210"
   },
-  "#204": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#204",
+   "issue": "#204",
+   "title": "[AGR-05] Runner: talaba kodi testlardan alohida jarayonda (natijani soxtalashtirish va yashirin testlarni o'qish)",
+   "req": "AGR-05",
+   "size": "M",
    "status": "done",
+   "outcome": "",
    "pr": "#212"
   },
-  "#211": {
-   "status": "ready"
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#211",
+   "issue": "#211",
+   "title": "[AGR-05] Runner: testlar talaba kodi bilan bir interpretatorda — hook orqali natijani soxtalashtirish (egasining qarori)",
+   "req": "AGR-05",
+   "size": "M",
+   "status": "ready",
+   "outcome": "",
+   "pr": ""
   },
-  "#213": {
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#214",
+   "issue": "#214",
+   "title": "[AGR-04] Tech-debt: sandbox baholash zanjiri CI'da uchidan-uchiga sinalmaydi (Docker job yo'q)",
+   "req": "AGR-04",
+   "size": "S",
    "status": "done",
-   "pr": "#274"
+   "outcome": "",
+   "pr": "#280"
   },
-  "#214": {
-   "status": "in_progress"
-  },
-  "#215": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#217",
+   "issue": "#217",
+   "title": "[MON-01] I4-01 Monitoring: talaba faollik holati va rang qoidalari (backend)",
+   "req": "MON-01",
+   "size": "M",
    "status": "done",
-   "pr": "#234"
-  },
-  "#217": {
-   "status": "done",
+   "outcome": "O'qituvchi paneli uchun har talabaning joriy holatini bitta joyda hisoblash.",
    "pr": "#235"
   },
-  "#218": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#218",
+   "issue": "#218",
+   "title": "[MON-06] I4-02 Talaba brauzeridan faollik hodisalari (heartbeat, qadam, xato)",
+   "req": "MON-06",
+   "size": "M",
    "status": "done",
+   "outcome": "Laboratoriyadagi talaba holati serverga 5 soniyadan kechikmay yetib borishi.",
    "pr": "#236"
   },
-  "#219": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#219",
+   "issue": "#219",
+   "title": "[MON-06] I4-03 O'qituvchi WebSocket kanali: plitkalar snapshot va yangilanishlar",
+   "req": "MON-06",
+   "size": "M",
    "status": "done",
+   "outcome": "Panel ochilganda guruhning to'liq holati, keyin faqat o'zgarishlar keladi.",
    "pr": "#237"
   },
-  "#220": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#220",
+   "issue": "#220",
+   "title": "[MON-01] I4-04 Frontend: jonli monitoring paneli va plitkalar",
+   "req": "MON-01",
+   "size": "M",
    "status": "done",
+   "outcome": "O'qituvchi sinfni bir ekranda ko'radi.",
    "pr": "#239"
   },
-  "#221": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#221",
+   "issue": "#221",
+   "title": "[MON-03] I4-05 Plitka bosilganda talaba kodini jonli ko'rish (faqat o'qish)",
+   "req": "MON-03",
+   "size": "S",
    "status": "done",
+   "outcome": "O'qituvchi talaba kodini kuzatadi, tahrirlay olmaydi.",
    "pr": "#240"
   },
-  "#222": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#222",
+   "issue": "#222",
+   "title": "[MON-04] I4-06 \"Qo'l ko'tarish\" va yordam navbati",
+   "req": "MON-04",
+   "size": "M",
    "status": "done",
+   "outcome": "Talaba yordam so'raydi, o'qituvchi navbat bo'yicha javob beradi.",
    "pr": "#241"
   },
-  "#223": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#223",
+   "issue": "#223",
+   "title": "[MON-05] I4-07 O'qituvchidan talabaga shaxsiy xabar yoki maslahat",
+   "req": "MON-05",
+   "size": "S",
    "status": "done",
+   "outcome": "O'qituvchi plitkadan talabaga qisqa xabar yuboradi.",
    "pr": "#242"
   },
-  "#224": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#224",
+   "issue": "#224",
+   "title": "[MON-07] I4-08 Guruh grafigi: nechta talaba qaysi qadamda",
+   "req": "MON-07",
+   "size": "S",
    "status": "done",
+   "outcome": "Butun guruhning progressini bir qarashda ko'rish.",
    "pr": "#240"
   },
-  "#225": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#225",
+   "issue": "#225",
+   "title": "[COM-01] I4-09 Guruh chati: model, WebSocket va tarix",
+   "req": "COM-01",
+   "size": "M",
    "status": "done",
+   "outcome": "Guruh a'zolari va o'qituvchi umumiy chatda yozishadi.",
    "pr": "#243"
   },
-  "#226": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#226",
+   "issue": "#226",
+   "title": "[COM-02] I4-10 Chat moderatsiyasi: xabarni o'chirish, chatni yopish",
+   "req": "COM-02",
+   "size": "S",
    "status": "done",
+   "outcome": "O'qituvchi chatni boshqaradi.",
    "pr": "#252"
   },
-  "#227": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#227",
+   "issue": "#227",
+   "title": "[COM-03] I4-11 O'qituvchidan guruhga e'lonlar",
+   "req": "COM-03",
+   "size": "S",
    "status": "done",
+   "outcome": "Muhim xabar chatda yo'qolib ketmasligi.",
    "pr": "#252"
   },
-  "#228": {
-   "status": "ready"
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#228",
+   "issue": "#228",
+   "title": "[AI-07] I4-12 Ustoz-AI: provayder qatlami va server proksisi",
+   "req": "AI-07",
+   "size": "M",
+   "status": "ready",
+   "outcome": "AI chaqiruvi faqat server orqali, almashtiriladigan qatlam bilan.",
+   "pr": ""
   },
-  "#229": {
-   "status": "ready"
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#229",
+   "issue": "#229",
+   "title": "[AI-01] I4-13 Ustoz-AI rejimlari va pedagogik tizim ko'rsatmasi",
+   "req": "AI-01",
+   "size": "S",
+   "status": "ready",
+   "outcome": "AI yechimni bermaydi, rejimga mos yo'naltiradi.",
+   "pr": ""
   },
-  "#230": {
-   "status": "ready"
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#230",
+   "issue": "#230",
+   "title": "[AI-05] I4-14 AI limitlari va murojaatlar logi (o'qituvchiga ko'rinadi)",
+   "req": "AI-05",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Xarajat nazoratda, o'qituvchi AI'dan qanday foydalanilganini ko'radi.",
+   "pr": ""
   },
-  "#231": {
-   "status": "ready"
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#231",
+   "issue": "#231",
+   "title": "[AI-03] I4-15 Frontend: laboratoriyadagi AI paneli",
+   "req": "AI-03",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Talaba laboratoriya ichida Ustoz-AI bilan suhbatlashadi.",
+   "pr": ""
   },
-  "#233": {
-   "status": "ready"
-  },
-  "#244": {
-   "status": "done"
-  },
-  "#245": {
-   "status": "ready"
-  },
-  "#246": {
-   "status": "ready"
-  },
-  "#247": {
-   "status": "ready"
-  },
-  "#248": {
-   "status": "ready"
-  },
-  "#254": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#232",
+   "issue": "#232",
+   "title": "[LAB-08] I4-16 A15 uchun stlite (brauzerda Streamlit)",
+   "req": "LAB-08",
+   "size": "M",
    "status": "done",
+   "outcome": "A15 (Streamlit ilova) brauzerda, serversiz ishlaydi.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#233",
+   "issue": "#233",
+   "title": "[I4-17] I4 yakuni: security-reviewer, uchidan-uchiga, matritsa",
+   "req": "I4-17",
+   "size": "S",
+   "status": "ready",
+   "outcome": "I4 ni yopish.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "UI",
+   "key": "#244",
+   "issue": "#244",
+   "title": "[NFR-13] UI-01 Dizayn variantlari: 3 ta mock-up, egasi tanlaydi",
+   "req": "NFR-13",
+   "size": "S",
+   "status": "done",
+   "outcome": "Egasi platformaning vizual uslubini tanlaydi: 3 ta dizayn varianti (mock-up).",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "UI",
+   "key": "#245",
+   "issue": "#245",
+   "title": "[NFR-13] UI-02 Dizayn tizimi: tokenlar va umumiy komponentlar",
+   "req": "NFR-13",
+   "size": "M",
+   "status": "in_progress",
+   "outcome": "Tanlangan variant bo'yicha yagona dizayn tizimi: hamma sahifa bir xil uslubda.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "UI",
+   "key": "#246",
+   "issue": "#246",
+   "title": "[LAB-07] UI-03 Laboratoriya va jonli panel dizayni",
+   "req": "LAB-07",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Eng ko'p ishlatiladigan ikki ekran — laboratoriya va jonli panel — tanlangan dizaynda.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "UI",
+   "key": "#247",
+   "issue": "#247",
+   "title": "[NFR-12] UI-04 Qolgan sahifalarni dizayn tizimiga o'tkazish",
+   "req": "NFR-12",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Qolgan sahifalar dizayn tizimiga o'tkaziladi (tayyor naqsh bo'yicha mexanik ish).",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "UI",
+   "key": "#248",
+   "issue": "#248",
+   "title": "[NFR-13] UI-05 UI yakuni: WCAG tekshiruvi, brauzer matritsasi, egasi ko'rigi",
+   "req": "NFR-13",
+   "size": "S",
+   "status": "ready",
+   "outcome": "UI iteratsiyasini yopish: qulaylik va moslik tekshiruvi, egasi ko'rigi.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#254",
+   "issue": "#254",
+   "title": "[LAB-08] I4-16a stlite: ADR-0008 (versiya, o'z serverdan, xotira, CSP)",
+   "req": "LAB-08",
+   "size": "S",
+   "status": "done",
+   "outcome": "stlite'ni qo'shishdan oldin texnik qaror: versiya, o'z serverdan yetkazish, xotira byudjeti.",
    "pr": "#258"
   },
-  "#255": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#255",
+   "issue": "#255",
+   "title": "[LAB-08] I4-16b stlite: A15 da Streamlit ilovasini ishga tushirish",
+   "req": "LAB-08",
+   "size": "M",
    "status": "done",
+   "outcome": "A15 (model → mini-veb ilova) sahifasida talaba Streamlit ilovasini brauzerda ishga tushiradi.",
    "pr": "#260"
   },
-  "#256": {
+  {
+   "release": "R1",
+   "iteration": "I4",
+   "key": "#256",
+   "issue": "#256",
+   "title": "[LAB-08] I4-16c stlite: Caddyfile CSP va kesh (needs:owner)",
+   "req": "LAB-08",
+   "size": "S",
    "status": "done",
+   "outcome": "Prod'da stlite ishlashi uchun `deploy/Caddyfile` (CSP va `/stlite/<versiya>/` keshi) — himoyalangan fayl, `needs:owner`.",
    "pr": "#259"
   },
-  "#262": {
-   "status": "ready"
+  {
+   "release": "R1",
+   "iteration": "UI",
+   "key": "#262",
+   "issue": "#262",
+   "title": "[NFR-13] UI-02b Dark rejim (C palitrasi) va mavzu almashtirgich",
+   "req": "NFR-13",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Yorug' rejim — A (sokin akademik), qorong'i rejim — C (\"IDE\") palitrasi. Talaba va o'qituvchi rejimni tanlay oladi.",
+   "pr": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I3",
+   "key": "#269",
+   "issue": "#269",
+   "title": "[I3-19a] Uchidan-uchiga Docker'da: Tekshirish → Topshirish → sandbox → baho",
+   "req": "I3-19a",
+   "size": "S",
+   "status": "in_progress",
+   "outcome": "Bulut sessiyasida Docker yo'q, shuning uchun baholash zanjiri haqiqiy sandbox bilan hech qachon uchidan-uchiga sinalmagan. Egasining kompyut",
+   "pr": ""
   }
- }
+ ]
 }

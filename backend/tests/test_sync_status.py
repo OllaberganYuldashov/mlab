@@ -1,4 +1,4 @@
-"""scripts/sync_status.py va docs/status/build.py: dashboard holati GitHub Issues'dan.
+"""scripts/sync_status.py va docs/status/build.py: holat GitHub Milestones/Issues'dan (#267).
 
 gh javobi soxta — tarmoqqa chiqilmaydi.
 """
@@ -28,143 +28,212 @@ def _load(name: str, path: Path) -> ModuleType:
 
 sync = _load("sync_status", ROOT / "scripts" / "sync_status.py")
 build = _load("status_build", ROOT / "docs" / "status" / "build.py")
+plan = _load("status_plan", ROOT / "docs" / "status" / "plan.py")
 
 
-def _issue(
+def _rest_issue(
     number: int,
-    state: str = "OPEN",
+    state: str = "open",
     labels: tuple[str, ...] = (),
-    prs: tuple[tuple[int, bool], ...] = (),
+    milestone: str | None = None,
+    title: str | None = None,
+    body: str = "",
 ) -> dict[str, Any]:
     return {
         "number": number,
-        "title": f"Issue {number}",
+        "title": title or f"Issue {number}",
         "state": state,
-        "labels": {"nodes": [{"name": n} for n in labels]},
-        "closedByPullRequestsReferences": {
-            "nodes": [{"number": n, "merged": merged} for n, merged in prs]
-        },
+        "body": body,
+        "labels": [{"name": n} for n in labels],
+        "milestone": {"title": milestone, "number": 1} if milestone else None,
     }
 
 
-def _gh(*issues: dict[str, Any], ready: tuple[dict[str, Any], ...] = ()) -> dict[str, Any]:
-    repo: dict[str, Any] = {f"i{i['number']}": i for i in issues}
-    repo["ready"] = {"nodes": list(ready)}
-    return {"data": {"repository": repo}}
+def _milestone(
+    number: int,
+    title: str,
+    state: str = "open",
+    open_issues: int = 2,
+    closed_issues: int = 5,
+) -> dict[str, Any]:
+    return {
+        "number": number,
+        "title": title,
+        "state": state,
+        "open_issues": open_issues,
+        "closed_issues": closed_issues,
+    }
 
 
-def test_closed_issue_is_done_with_only_merged_prs() -> None:
-    data = _gh(_issue(164, "CLOSED", prs=((196, True), (190, False), (195, True))))
-    live = sync.parse(data, "2026-11-28")
-    assert live["issues"]["#164"] == {"status": "done", "pr": "#195, #196"}
+def test_plan_has_no_hardcoded_github_issues() -> None:
+    """#267: plan.py da GitHub issue ro'yxati yo'q — faqat issue'siz epiklar."""
+    assert plan.EPICS
+    assert all(not t["issue"] for t in plan.EPICS)
+    assert plan.META["next_task"] == ""
 
 
 @pytest.mark.parametrize(
-    ("labels", "expected"),
+    ("milestone", "labels", "expected"),
     [
-        (("status:in-progress",), "in_progress"),
-        (("status:review", "needs:owner"), "in_progress"),
-        (("status:blocked", "status:ready"), "blocked"),
-        (("status:ready", "size:S"), "ready"),
+        ("I3 — Avtobaholovchi va topshiriqlar", (), "I3"),
+        ("UI — Dizayn tizimi", (), "UI"),
+        ("R0 — Server va deploy", (), "I0"),
+        (None, ("iter:I4", "release:R1"), "I4"),
+        (None, ("iter:I2",), "I2"),
+        (None, ("release:R0",), "I0"),
+        (None, ("type:chore",), None),
+        (None, ("report",), None),
     ],
 )
-def test_open_issue_status_from_labels(labels: tuple[str, ...], expected: str) -> None:
-    live = sync.parse(_gh(_issue(165, labels=labels)), "2026-11-28")
-    assert live["issues"]["#165"]["status"] == expected
+def test_issue_iteration_prefers_milestone_then_labels(
+    milestone: str | None, labels: tuple[str, ...], expected: str | None
+) -> None:
+    issue = _rest_issue(10, labels=labels, milestone=milestone)
+    assert sync.issue_iteration(issue) == expected
 
 
-def test_open_issue_without_status_label_keeps_plan_value() -> None:
-    live = sync.parse(_gh(_issue(166, labels=("type:chore",))), "2026-11-28")
-    assert "#166" not in live["issues"]
-
-
-def test_plan_issue_numbers_reads_plan() -> None:
-    numbers = sync.plan_issue_numbers()
-    assert numbers == sorted(set(numbers))
-    assert 165 in numbers
-
-
-def test_missing_issue_is_ignored() -> None:
-    data = _gh(_issue(1))
-    data["data"]["repository"]["i999"] = None
-    assert "#999" not in sync.parse(data, "2026-11-28")["issues"]
-
-
-def test_next_task_is_smallest_ready_issue_not_taken_by_day_run() -> None:
-    ready = (
-        _issue(170, labels=("status:ready",)),
-        _issue(165, labels=("status:ready", "run:day")),
-        _issue(167, labels=("status:ready",)),
-    )
-    live = sync.parse(_gh(ready=ready), "2026-11-28")
-    assert live["next_task"] == "#167 Issue 167"
-    assert live["as_of"] == "2026-11-28"
-
-
-def test_next_task_when_nothing_ready() -> None:
-    assert "yo'q" in sync.parse(_gh(), "2026-11-28")["next_task"]
-
-
-def _rest_issue(number: int, state: str = "open", labels: tuple[str, ...] = ()) -> dict[str, Any]:
-    return {
-        "number": number,
-        "title": f"Issue {number}",
-        "state": state,
-        "labels": [{"name": n} for n in labels],
-    }
-
-
-def test_assemble_rest_matches_parse_shape() -> None:
+def test_build_live_from_milestones_issues_and_pulls() -> None:
     issues = [
-        _rest_issue(165, "closed"),
-        _rest_issue(167, labels=("status:ready",)),
-        _rest_issue(203, labels=("status:review",)),
-        {**_rest_issue(210), "pull_request": {}},  # /issues PR'larni ham qaytaradi — tashlanadi
+        _rest_issue(
+            165,
+            state="closed",
+            labels=("iter:I3", "size:M"),
+            title="[AGR-07] A11-A15 topshiriqlari",
+            body="## Maqsad\nA11-A15 amaliy topshiriqlari.\n\n## Hajm\nsize:M",
+        ),
+        _rest_issue(
+            167,
+            state="open",
+            labels=("status:ready", "iter:I3", "size:S"),
+            milestone="I3 — Avtobaholovchi va topshiriqlar",
+            title="[I3-19] I3 yakuni",
+        ),
+        _rest_issue(
+            245,
+            state="open",
+            labels=("status:review", "size:M"),
+            milestone="UI — Dizayn tizimi",
+            title="[NFR-13] UI-02 Dizayn tizimi",
+        ),
+        _rest_issue(
+            211,
+            state="open",
+            labels=("status:blocked", "status:ready", "size:M"),
+            milestone="I3 — Avtobaholovchi va topshiriqlar",
+            title="[AGR-05] Runner xavfi",
+        ),
+        _rest_issue(4, state="open", labels=("report",), title="Kunlik hisobotlar"),
+        {**_rest_issue(210, labels=("iter:I3",)), "pull_request": {}},
     ]
     pulls = [
         {"number": 201, "title": "feat: labs", "body": "Closes #165", "merged_at": "2026-11-27"},
-        {"number": 199, "title": "x", "body": "fixes #165, resolves: #203", "merged_at": None},
-        {
-            "number": 212,
-            "title": "y",
-            "body": "Fixes #999 and closes #203",
-            "merged_at": "2026-11-29",
-        },
+        {"number": 199, "title": "draft", "body": "fixes #165", "merged_at": None},
+        {"number": 195, "title": "fix", "body": "Resolves #165", "merged_at": "2026-11-26"},
     ]
-    data = sync.assemble(issues, pulls, [165, 167, 203, 210, 404])
-    live = sync.parse(data, "2026-11-30")
-    assert live["issues"]["#165"] == {"status": "done", "pr": "#201"}
-    assert live["issues"]["#203"] == {"status": "in_progress", "pr": "#212"}
-    assert "#210" not in live["issues"]
-    assert "#404" not in live["issues"]
-    assert live["next_task"] == "#167 Issue 167"
+    milestones = [
+        _milestone(2, "I3 — Avtobaholovchi va topshiriqlar", open_issues=2, closed_issues=20),
+        _milestone(4, "UI — Dizayn tizimi", open_issues=5, closed_issues=1),
+    ]
+
+    live = sync.build_live(issues, pulls, milestones, "2026-12-03")
+    assert live["as_of"] == "2026-12-03"
+    assert live["next_task"] == "#167 [I3-19] I3 yakuni"
+    assert [m["iteration"] for m in live["milestones"]] == ["I3", "UI"]
+
+    by_issue = {t["issue"]: t for t in live["tasks"]}
+    assert set(by_issue) == {"#165", "#167", "#211", "#245"}
+    assert by_issue["#165"] == {
+        "release": "R1",
+        "iteration": "I3",
+        "key": "#165",
+        "issue": "#165",
+        "title": "[AGR-07] A11-A15 topshiriqlari",
+        "req": "AGR-07",
+        "size": "M",
+        "status": "done",
+        "outcome": "A11-A15 amaliy topshiriqlari.",
+        "pr": "#195, #201",
+    }
+    assert by_issue["#167"]["status"] == "ready"
+    assert by_issue["#167"]["size"] == "S"
+    assert by_issue["#245"]["status"] == "in_progress"
+    assert by_issue["#245"]["iteration"] == "UI"
+    assert by_issue["#211"]["status"] == "blocked"
+
+
+def test_next_task_skips_day_run_and_handles_empty() -> None:
+    issues = [
+        _rest_issue(170, labels=("status:ready",)),
+        _rest_issue(165, labels=("status:ready", "run:day")),
+        _rest_issue(167, labels=("status:ready",)),
+    ]
+    assert sync.build_live(issues, [], [], "2026-12-03")["next_task"] == "#167 Issue 167"
+    assert "yo'q" in sync.build_live([], [], [], "2026-12-03")["next_task"]
 
 
 def test_closing_refs_ignores_plain_mentions() -> None:
     pr = {"number": 1, "title": "see #5", "body": "Relates to #6", "merged_at": "x"}
-    refs = sync.closing_refs([pr])
-    assert refs == {}
+    assert sync.closing_refs([pr]) == {}
 
 
-def test_build_applies_live_over_plan() -> None:
-    tasks = [
-        {"issue": "#165", "status": "ready", "pr": "", "key": "I3-17"},
-        {"issue": "", "status": "planned", "pr": "", "key": "E-I4-1"},
+def test_build_merges_live_tasks_and_plan_epics() -> None:
+    epics = [
+        {
+            "release": "R1",
+            "iteration": "I5",
+            "key": "E-I5-1",
+            "issue": "",
+            "title": "Baholash",
+            "req": "GRD-01",
+            "size": "",
+            "status": "planned",
+            "outcome": "100 ball",
+            "pr": "",
+        },
+        {
+            "release": "R1",
+            "iteration": "I5",
+            "key": "E-I5-2",
+            "issue": "",
+            "title": "Sertifikat",
+            "req": "GRD-05",
+            "size": "",
+            "status": "planned",
+            "outcome": "QR",
+            "pr": "",
+        },
     ]
     live = {
-        "as_of": "2026-11-29",
+        "as_of": "2026-12-03",
         "next_task": "#167 X",
-        "issues": {"#165": {"status": "done", "pr": "#201"}},
+        "tasks": [
+            {
+                "release": "R1",
+                "iteration": "I3",
+                "key": "#165",
+                "issue": "#165",
+                "title": "Labs",
+                "req": "AGR-07",
+                "size": "M",
+                "status": "done",
+                "outcome": "",
+                "pr": "#201",
+            }
+        ],
     }
-    rows, meta = build.apply_live(tasks, {"as_of": "2026-11-01", "next_task": ""}, live)
-    assert rows[0] == {"issue": "#165", "status": "done", "pr": "#201", "key": "I3-17"}
-    assert rows[1]["status"] == "planned"
-    assert meta == {"as_of": "2026-11-29", "next_task": "#167 X"}
+    rows, meta = build.apply_live(epics, {"as_of": "2026-11-01", "next_task": ""}, live)
+    assert [r["key"] for r in rows] == ["#165", "E-I5-1", "E-I5-2"]
+    assert meta == {"as_of": "2026-12-03", "next_task": "#167 X"}
+
+    computed = build.compute_rows(rows, plan.ITERATIONS)
+    by_key = {r["key"]: r for r in computed}
+    assert by_key["#165"]["points"] == 2
+    assert by_key["E-I5-1"]["points"] + by_key["E-I5-2"]["points"] == 40
 
 
 def test_manual_next_task_is_kept() -> None:
     _, meta = build.apply_live(
-        [], {"as_of": "2026-11-01", "next_task": "qo'lda"}, {"next_task": "#1"}
+        [], {"as_of": "2026-11-01", "next_task": "qo'lda"}, {"next_task": "#1", "tasks": []}
     )
     assert meta == {"as_of": "2026-11-01", "next_task": "qo'lda"}
 
@@ -173,11 +242,16 @@ def test_main_uses_gh_and_writes_live(monkeypatch: pytest.MonkeyPatch, tmp_path:
     calls: list[str] = []
     monkeypatch.setattr(sync, "LIVE", tmp_path / "live.json")
     monkeypatch.setattr(sync, "repo_slug", lambda: ("o", "r"))
-    monkeypatch.setattr(sync, "plan_issue_numbers", lambda: [5])
 
-    def fake_fetch(owner: str, name: str, numbers: list[int]) -> dict[str, Any]:
-        calls.append(f"{owner}/{name}:{numbers}")
-        return _gh(_issue(5, "CLOSED"))
+    def fake_fetch(
+        owner: str, name: str
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+        calls.append(f"{owner}/{name}")
+        return (
+            [_rest_issue(5, state="closed", labels=("release:R0", "size:M"))],
+            [],
+            [_milestone(1, "R0 — Server va deploy", open_issues=0, closed_issues=1)],
+        )
 
     monkeypatch.setattr(sync, "fetch", fake_fetch)
 
@@ -186,5 +260,7 @@ def test_main_uses_gh_and_writes_live(monkeypatch: pytest.MonkeyPatch, tmp_path:
 
     monkeypatch.setattr(sync.subprocess, "run", lambda *a, **k: Done())
     assert sync.main([]) == 0
-    assert '"#5"' in (tmp_path / "live.json").read_text(encoding="utf-8")
-    assert calls == ["o/r:[5]"]
+    written = (tmp_path / "live.json").read_text(encoding="utf-8")
+    assert '"#5"' in written
+    assert '"milestones"' in written
+    assert calls == ["o/r"]
