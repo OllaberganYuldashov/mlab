@@ -1256,9 +1256,9 @@
    "title": "[NFR-13] UI-02 Dizayn tizimi: tokenlar va umumiy komponentlar",
    "req": "NFR-13",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Tanlangan variant bo'yicha yagona dizayn tizimi: hamma sahifa bir xil uslubda.",
-   "pr": "",
+   "pr": "#282",
    "points": 2
   },
   {
@@ -1269,7 +1269,7 @@
    "title": "[LAB-07] UI-03 Laboratoriya va jonli panel dizayni",
    "req": "LAB-07",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Eng ko'p ishlatiladigan ikki ekran — laboratoriya va jonli panel — tanlangan dizaynda.",
    "pr": "",
    "points": 2
@@ -1282,7 +1282,7 @@
    "title": "[NFR-12] UI-04 Qolgan sahifalarni dizayn tizimiga o'tkazish",
    "req": "NFR-12",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Qolgan sahifalar dizayn tizimiga o'tkaziladi (tayyor naqsh bo'yicha mexanik ish).",
    "pr": "",
    "points": 2
@@ -1347,9 +1347,9 @@
    "title": "[NFR-13] UI-02b Dark rejim (C palitrasi) va mavzu almashtirgich",
    "req": "NFR-13",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Yorug' rejim — A (sokin akademik), qorong'i rejim — C (\"IDE\") palitrasi. Talaba va o'qituvchi rejimni tanlay oladi.",
-   "pr": "",
+   "pr": "#289",
    "points": 2
   },
   {
@@ -1360,9 +1360,9 @@
    "title": "[I3-19a] Uchidan-uchiga Docker'da: Tekshirish → Topshirish → sandbox → baho",
    "req": "I3-19a",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Bulut sessiyasida Docker yo'q, shuning uchun baholash zanjiri haqiqiy sandbox bilan hech qachon uchidan-uchiga sinalmagan. Egasining kompyut",
-   "pr": "",
+   "pr": "#283",
    "points": 1
   },
   {

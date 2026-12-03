@@ -4,22 +4,21 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-02): main CI yashil, ochiq `alert:*` yo'q. Backend 1139 passed (96,9%), frontend 218 (93,2%), e2e 69.
+- Holat: **Yashil** (2026-12-03, tungi run 1/2): main CI yashil, ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Frontend 230 (92,9%), e2e 33 (Pyodide'siz qism).
 - Oxirgi yashil nuqta: `good-*` teglaridan eng yangisi (`git tag -l 'good-*' | tail -1`).
 - Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #245 → #262, #246, #247 → #248.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
-- Oxirgi ishlar (2-dekabr): PR #210 (#203 compose) merge, #255/#256 (stlite) yopildi, UI-01 qarori, ikki agentli tartib (PR #264), jarayon soddalashtirildi (audit).
-- Tungi run 1/2 (2-dekabr, effort medium): #214 — CI `sandbox` job (`needs:owner`, ci.yml). #272/#273/#275 main-guard — soxta ogohlantirish (commit'lar PR orqali), izoh yozildi.
+- Tungi run 1/2 (3-dekabr, effort medium): Gemini PR'lari ko'rib chiqildi — #282, #283, #284, #286, #288, #289 merge; #291 `changes:requested` (UI-03 e2e qizil), #290 CI qayta kerak. Claude: #276 (CHANGELOG skript bilan, PR #292) merge, #285 (NotebookView, PR #293).
+- CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude: **#228** (AI provayder qatlami, effort:high — keyingi run high bilan), #233, #211; #167 — #269 dan keyin; #230 — #228 dan keyin.
-- Gemini (egasining kompyuterida, Docker bilan): **#269** (I3 uchidan-uchiga, `needs:docker`), **#245** (dizayn tokenlari), so'ng #262, #246, #247, #267, #268.
+- Claude (effort:high run kerak): **#211** (egasi A ni tanlagan, 2026-11-30), **#228**, #278; so'ng #167 (#211 dan keyin), #230 (#228 dan keyin), #233.
+- Gemini: #290/#291 tuzatish (UI-03 e2e), so'ng #229, #231, #248.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
-- #211 — runner qoldiq xavfi: A (tavsiya; audit ham A) yoki B.
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).
 
