@@ -273,7 +273,8 @@ def test_build_merges_live_tasks_and_plan_epics() -> None:
     computed = build.compute_rows(rows, plan.ITERATIONS)
     by_key = {r["key"]: r for r in computed}
     assert by_key["#165"]["points"] == 2
-    assert by_key["E-I5-1"]["points"] + by_key["E-I5-2"]["points"] == 40
+    i5_est = next(i["est_points"] for i in plan.ITERATIONS if i["iteration"] == "I5")
+    assert by_key["E-I5-1"]["points"] + by_key["E-I5-2"]["points"] == i5_est
 
 
 def test_manual_next_task_is_kept() -> None:

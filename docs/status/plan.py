@@ -111,7 +111,7 @@ ITERATIONS = [
         "release": "R1",
         "order": 6,
         "name": "Baholash va qabul",
-        "est_points": 40,
+        "est_points": 34,
         "outcome": "100 ballik baholash, Excel jurnal, sertifikat va QR, hisobotlar, yuklama sinovi, sinov darsi.",
     },
     {
@@ -119,7 +119,7 @@ ITERATIONS = [
         "release": "R1",
         "order": 7,
         "name": "Kurs kontenti (parallel)",
-        "est_points": 112,
+        "est_points": 18,
         "outcome": "M01–M22 ma'ruzalar va A1–A15 amaliy topshiriqlar matni — kod bilan parallel, I2–I5 davomida.",
     },
     {
@@ -177,6 +177,7 @@ def _epic(
 
 
 # Faqat hali GitHub issue'larga bo'linmagan kelajakdagi epiklar va serverga bog'liq kutilayotgan ish.
+# I5 va KONTENT 2026-12-04 da issue'larga bo'lindi (#300–#332).
 EPICS = [
     _epic(
         "I0",
@@ -186,41 +187,5 @@ EPICS = [
         "S",
         "blocked",
         "Server va domen tayyor bo'lgach (egasi)",
-    ),
-    _epic(
-        "I5",
-        "E-I5-1",
-        "Baholash, jurnal, Excel",
-        "GRD-01..04",
-        "",
-        "planned",
-        "100 ball, faollik, tasdiqlash",
-    ),
-    _epic(
-        "I5",
-        "E-I5-2",
-        "Sertifikat, QR, tekshirish",
-        "GRD-05..07",
-        "",
-        "planned",
-        "Tekshiriladigan sertifikat",
-    ),
-    _epic(
-        "I5",
-        "E-I5-3",
-        "Hisobotlar, tizim holati, yuklama sinovi, sinov darsi",
-        "RPT, ADM, SRS 10",
-        "",
-        "planned",
-        "MVP qabul mezonlari",
-    ),
-    _epic(
-        "KONTENT",
-        "E-K-1",
-        "M01–M22 ma'ruzalar, A1–A15 matnlari",
-        "CNT",
-        "",
-        "planned",
-        "Kurs kontenti",
     ),
 ]

@@ -15,7 +15,7 @@ Yangi ochiladigan iteratsiya issue'lari tegishli Milestone'ga biriktiriladi (`it
 
 ## Fayllar
 - `plan.py` — **faqat metadata va kelajakdagi epiklar**: `META` (joriy reliz/iteratsiya, kunlik tezlik), `RELEASES`,
-  `ITERATIONS` (nomlar, tartib va taxminiy ballar) va hali issue'larga bo'linmagan `EPICS` (`R0-16b`, `E-I5-*`, `E-K-1`).
+  `ITERATIONS` (nomlar, tartib va taxminiy ballar) va hali issue'larga bo'linmagan `EPICS` (hozir faqat `R0-16b`; I5 va KONTENT 2026-12-04 da #300–#332 ga bo'lingan).
   GitHub issue'lari bu faylda qo'lda ro'yxatga olinmaydi.
 - `live.json` — GitHub Milestones, Issues va merge bo'lgan PR'lardan olingan jonli holat (`tasks`, `milestones`,
   `as_of`, `next_task`). Uni `scripts/sync_status.py` yozadi.
@@ -58,5 +58,5 @@ GraphQL ishlatilmaydi: Claude Code sessiyalarida u bloklangan (2026-11-30).
 2. Haftalik review `META.velocity_per_day` ni haqiqiy tezlik bo'yicha yangilaydi.
 
 ## Hisob
-Ball: S = 1, M = 2. Epik bali = iteratsiya taxmini / epiklar soni. Kontent (112 ball) I2–I5 ga ulushiga qarab qo'shiladi.
+Ball: S = 1, M = 2. Epik bali = iteratsiya taxmini / epiklar soni. Kontent (`iter:KONTENT`) alohida qator; prognozda uning qolgan bali I2–I5 ga ulushiga qarab qo'shiladi.
 Tugash sanasi = holat sanasi + yig'ilgan qolgan ball / kunlik tezlik. Serverni kutayotgan task prognozga kirmaydi.
