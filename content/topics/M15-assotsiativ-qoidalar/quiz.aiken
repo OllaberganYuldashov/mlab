@@ -15,3 +15,52 @@ A) A va B bir-biriga bog'liq emas
 B) A va B doim birga
 C) Qoida noto'g'ri
 ANSWER: A
+
+"{choy} → {shakar}" qoidasining lift qiymati 2 ga teng bo'lsa, bu nimani bildiradi?
+A) Shakar narxi choynikidan 2 marta qimmat
+B) Choy olganlar shakarni tasodifdagidan 2 marta ko'proq oladi
+C) Choy va shakar jami 2 ta savatda uchragan
+D) Choy olganlarning 2 foizi shakar oladi
+ANSWER: B
+
+Lift qaysi formula bilan hisoblanadi?
+A) support(A) + support(B)
+B) support(A) × support(B)
+C) confidence(A → B) / support(B)
+D) confidence(A → B) - support(A)
+ANSWER: C
+
+Lift qiymati 1 dan katta bo'lishi nimani ko'rsatadi?
+A) A va B bir-biridan mustaqil
+B) A bor savatda B hech qachon uchramaydi
+C) Support qiymati 0 ga teng
+D) A va B birga tasodifdagidan ko'ra ko'proq uchraydi (ijobiy bog'liqlik)
+ANSWER: D
+
+Apriori algoritmining asosiy kuzatuvi (g'oyasi) nimadan iborat?
+A) Agar kichik to'plam kam uchrasa, uni o'z ichiga olgan katta to'plam ham kam uchraydi
+B) Barcha mumkin bo'lgan kombinatsiyalarni har doim to'liq sanab chiqish shart
+C) Faqat bitta mahsulotli savatlar tahlil qilinadi
+D) Lift qiymati har doim 1 dan kichik bo'ladi
+ANSWER: A
+
+Assotsiativ qoidalar amaliyotda qaysi masalalarda qo'llanadi?
+A) Faqat tasvirlarni konvolyutsiya qilishda
+B) Do'kon javonlarini joylashtirish va tavsiya tizimlarida
+C) Chiziqli regressiya koeffitsiyentlarini topishda
+D) Bo'sh sonli qiymatlarni median bilan to'ldirishda
+ANSWER: B
+
+10 ta savatdan 4 tasida "non" va "sut" birga uchragan bo'lsa, support(non, sut) nechaga teng?
+A) 0.25
+B) 2.5
+C) 0.4
+D) 4.0
+ANSWER: C
+
+Support(A) = 0.5 va support(A∪B) = 0.25 bo'lsa, confidence(A → B) nechaga teng?
+A) 0.125
+B) 0.5
+C) 2.0
+D) 0.75
+ANSWER: B

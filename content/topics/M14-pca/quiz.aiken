@@ -15,3 +15,52 @@ A) Har komponent tushuntirgan dispersiya ulushini
 B) Model aniqligini
 C) Belgilar sonini
 ANSWER: A
+
+PCA dan oldin nega belgilarni StandardScaler bilan standartlash kerak?
+A) PCA faqat musbat sonlar bilan ishlagani uchun
+B) Masshtabi katta belgi dispersiyasi katta bo'lib, komponentlarni egallab olmasligi uchun
+C) Standartlash belgilar sonini ikki barobar oshirgani uchun
+D) Standartlashsiz sinf yorliqlari yo'qolib ketgani uchun
+ANSWER: B
+
+PCA yordamida 13 o'lchovli ma'lumotni 2 o'lchovga tushirishning asosiy amaliy foydalaridan biri qaysi?
+A) Barcha bo'sh qiymatlar avtomatik to'ldiriladi
+B) Sinf yorliqlari avtomatik yaratiladi
+C) Ma'lumotni tekislikda (PC1 va PC2 o'qlarida) vizualizatsiya qilish imkoni paydo bo'ladi
+D) O'qitish qatorlari soni ko'payadi
+ANSWER: C
+
+Amaliyotda PCA komponentlari soni odatda qanday mezon bo'yicha tanlanadi?
+A) Har doim aynan 1 ta komponent olib
+B) Kumulyativ tushuntirilgan dispersiyaning 90–95% ini saqlaydigan eng kam komponent soni bo'yicha
+C) Belgilar sonidan ikki barobar ko'p qilib
+D) Tasodifiy son tanlab
+ANSWER: B
+
+Kumulyativ tushuntirilgan dispersiyani hisoblash uchun explained_variance_ratio_ ustida qaysi NumPy funksiyasi qo'llanadi?
+A) np.argmin
+B) np.linspace
+C) np.unique
+D) np.cumsum
+ANSWER: D
+
+PCA natijasini boshqa modelga kirish sifatida berganda qaysi ijobiy ta'sir kuzatilishi mumkin?
+A) Belgilar kamaygani uchun o'qitish tezlashadi va ba'zan overfitting kamayadi
+B) Ma'lumotdagi barcha xatolar nolga aylanadi
+C) Modelga test to'plami kerak bo'lmay qoladi
+D) Har bir belgining fizik birligi saqlanib qoladi
+ANSWER: A
+
+PCA ning asosiy kamchiligi nimada?
+A) Faqat 2 ta ustun bilan ishlay oladi
+B) Nazoratli yorliqlarsiz ishlamaydi
+C) Hosil bo'lgan bosh komponentlarning asl belgilar nuqtai nazaridan ma'nosini tushuntirish qiyinroq
+D) Scikit-learn tarkibida mavjud emas
+ANSWER: C
+
+Scikit-learn'da PCA modelini 2 komponentga o'qitib, ma'lumotni yangi fazoga o'tkazish ketma-ketligi qaysi?
+A) PCA(n_components=2).predict_proba(X)
+B) PCA(n_components=2).fit(X) va pca.transform(X)
+C) PCA(n_components=2).score(X)
+D) PCA(n_components=2).inertia_
+ANSWER: B

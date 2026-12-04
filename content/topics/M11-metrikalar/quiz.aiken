@@ -15,3 +15,52 @@ A) Mukammal model
 B) Tasodifiy taxmin darajasi
 C) Har doim noto'g'ri model
 ANSWER: B
+
+Chalkashlik matritsasida FN (False Negative) qaysi xatoni bildiradi?
+A) Haqiqatda manfiy obyekt "musbat" deb topildi
+B) Haqiqatda musbat obyekt "manfiy" deb o'tkazib yuborildi
+C) Haqiqatda musbat obyekt to'g'ri topildi
+D) Haqiqatda manfiy obyekt to'g'ri topildi
+ANSWER: B
+
+Chalkashlik matritsasida FP (False Positive) nimani anglatadi?
+A) Soxta signal: haqiqatda manfiy obyektni model "musbat" dedi
+B) Haqiqatda musbat obyekt o'tkazib yuborildi
+C) Barcha obyektlar to'g'ri tasniflandi
+D) Model ehtimol qaytarmadi
+ANSWER: A
+
+Recall qaysi formula bilan hisoblanadi?
+A) TP / (TP + FP)
+B) TP / (TP + FN)
+C) TN / (TN + FP)
+D) (TP + TN) / (FP + FN)
+ANSWER: B
+
+F1 metrikasi nimani ifodalaydi?
+A) Precision va recall ning garmonik o'rtachasini
+B) Faqat accuracy ning kvadratini
+C) FP va FN yig'indisini
+D) Regressiya xatolarining o'rtachasini
+ANSWER: A
+
+Jiddiy kasallikni aniqlashda kasal bemorni "sog'" deb o'tkazib yuborish (FN) xavfini qaysi metrika nazorat qiladi?
+A) Recall
+B) MAE
+C) R²
+D) Inertia
+ANSWER: A
+
+ROC egri chizig'i qaysi ikki o'q orasida chiziladi?
+A) X o'qida FPR (soxta signal ulushi), Y o'qida TPR (recall)
+B) X o'qida MSE, Y o'qida R²
+C) X o'qida k, Y o'qida inertia
+D) X o'qida precision, Y o'qida epoch
+ANSWER: A
+
+Regressiya metrikalarida katta xatolarni MAE ga nisbatan ko'proq jazolaydigan ko'rsatkich qaysi?
+A) RMSE
+B) Recall
+C) Precision
+D) AUC
+ANSWER: A
