@@ -166,7 +166,7 @@
 - `frontend/src/lab/activity.ts` — Laboratoriyadagi faollik (I4-02; MON-02, MON-06). Server: `POST /api/labs/{code}/activity` (204).
 - `frontend/src/lab/autosave.ts` — Laboratoriya avtosaqlashi (I2-17; LAB-05). Server: `PUT /api/labs/{code}/work` (optimistik `version`).
 - `frontend/src/lab/checker.ts` — "Tekshirish" (I3-04; AGR-01, LAB-07): ko'rinadigan testlar brauzerdagi Python'da (Pyodide worker).
-- `frontend/src/lab/codemirror.ts` — CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi.
+- `frontend/src/lab/codemirror.ts` — CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262, UI-05 #248). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi.
 - `frontend/src/lab/mlab.ts` — LAB-04: `mlab` yordamchi moduli (Python manbasi) — laboratoriya worker'i va stlite ilovasi (ADR-0008) uchun bitta manba.
 - `frontend/src/lab/notebook.ts` — Notebook holati (LAB-01) — server `apps/labs/notebook.py` bilan bir xil shakl: faqat kataklar manbasi.
 - `frontend/src/lab/paste.ts` — INT-01, ACC-09: laboratoriyadagi paste qoidalari (server `GET /api/labs/{code}/work` beradi).
@@ -244,6 +244,7 @@
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —
 - `frontend/e2e/theme.spec.ts` — NFR-13, NFR-15 (#262): dark rejim (C palitrasi) almashtirgichi ishlaydi va qayta yuklashda saqlanadi.
 - `frontend/e2e/ui-lab-monitor.spec.ts` — UI-03 (#246; LAB-07, MON-01, MON-02, NFR-12, NFR-13): laboratoriya va jonli panel maketi (1280 va 1920 px).
+- `frontend/e2e/ui-wcag.spec.ts` — UI-05 (#248; NFR-12, NFR-13, NFR-15): asosiy sahifalarda yorug' va qorong'i rejimda
 - `frontend/e2e/windows.spec.ts` — ACC-03/04: haftalik slot bilan rejalashtirish va bitta mavzuni "Hozir ochish". Holatli soxta API.
 
 ## sandbox
