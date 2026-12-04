@@ -2,12 +2,15 @@
 
 ## Regressiya masalasi
 
-**Regressiya** — son qiymatni bashorat qilish: uy narxi, harorat, mahsulot savdosi. Eng oddiy model — chiziq:
-`y = w·x + b`. Bu yerda `w` — qiyalik (x bir birlikka o'zgarsa, y qanchaga o'zgaradi), `b` — siljish.
+Nishon (`y`) sinf emas, balki uzluksiz son qiymat bo'lganda bu masala **regressiya** deb ataladi. Hayotiy misollar ko'p: kvartira narxini maydoni va joylashuvidan bashorat qilish, ertangi energiya sarfini hisoblash, hosildorlikni ob-havo ma'lumotlaridan taxmin qilish yoki talabaning yakuniy balini oraliq natijalardan baholash.
 
-## Chiziqni qo'lda tanlash
+Eng sodda va muhim regressiya modeli — **chiziqli regressiya**: `y = w·x + b`. Bu yerda `w` (qiyalik) `x` belgisi bir birlikka oshganda `y` o'rtacha qanchaga o'zgarishini bildiradi, `b` (siljish yoki intercept) esa `x = 0` bo'lganda chiziq `y` o'qini qayerda kesishini ko'rsatadi. Chiziqli model sodda ko'rinsa-da, talqin qilish osonligi va tezligi tufayli ko'plab amaliy loyihalarda asosiy tayanch model sifatida ishlatiladi.
 
-Slayderlar bilan chiziqni nuqtalarga moslang. Xato (MSE) — nuqtalardan chiziqqacha bo'lgan masofalar kvadratlarining o'rtachasi.
+## Chiziqni qo'lda tanlash va xato
+
+Nuqtalar buluti orasidan eng mos to'g'ri chiziqni qanday tanlaymiz? Har bir nuqta uchun haqiqiy qiymat `yᵢ` va chiziq bashorati `ŷᵢ` orasidagi farq **qoldiq (xato)** deyiladi: `eᵢ = yᵢ - ŷᵢ`. Ayrim xatolar musbat, ayrimlari manfiy bo'lgani uchun ularni shunchaki qo'shsak, bir-birini yo'qotib qo'yadi.
+
+Shuning uchun xatolarning kvadratini olib o'rtachasini hisoblaymiz — bu **MSE (o'rtacha kvadrat xato)**: `MSE = (1/n) · Σ(yᵢ - ŷᵢ)²`. Kvadratga oshirish ikki foyda beradi: hamma xatolar musbat bo'ladi va katta xatolar kichiklariga qaraganda ko'proq jazolanadi. Pastdagi grafikda `w` va `b` slayderlarini o'zgartirib, MSE minimumiga qanday yaqinlashishini sinab ko'ring.
 
 ```visual
 widget: line-fit
@@ -23,51 +26,46 @@ points:
 
 ## Eng kichik kvadratlar usuli
 
-O'qitish — MSE ni eng kichik qiladigan `w` va `b` ni topish. Chiziqli regressiyada buning aniq formulasi bor;
-scikit-learn uni `LinearRegression` ichida hisoblaydi.
+Qo'lda slayder surish bitta belgida tushunish uchun qiziqarli, lekin o'nlab belgi va minglab qator bo'lganda buning amaliy iloji yo'q. Chiziqli regressiyada MSE ni minimal qiladigan `w` va `b` parametrlarini topishning aniq analitik matematik formulasi bor — bu **eng kichik kvadratlar usuli (OLS)** deyiladi. `scikit-learn` kutubxonasidagi `LinearRegression` sinfi shu hisobni bir satr kodda bajaradi.
+
+Model o'qitilgach, topilgan qiyaliklar `model.coef_` atributida, siljish esa `model.intercept_` atributida saqlanadi. Quyidagi kodda sun'iy uy narxlari misolida model haqiqiy qonuniyatni (`w = 2.5`, `b = 40`) shovqin ostida qanchalik aniq tiklay olishini tekshirib ko'ring:
 
 ```python try
 import numpy as np
 from sklearn.linear_model import LinearRegression
+
 rng = np.random.default_rng(0)
-x = rng.uniform(30, 150, 60).reshape(-1, 1)          # uy maydoni, m²
-y = 2.5 * x[:, 0] + 40 + rng.normal(0, 15, 60)      # narx (shartli birlik)
+x = rng.uniform(30, 150, 60).reshape(-1, 1)
+y = 2.5 * x[:, 0] + 40 + rng.normal(0, 15, 60)
 model = LinearRegression().fit(x, y)
-print("w =", model.coef_[0].round(2), " b =", round(model.intercept_, 2))
-print("100 m² uy narxi:", model.predict([[100]]).round(1))
+print("Topilgan w =", model.coef_[0].round(2), "| b =", round(model.intercept_, 2))
+print("100 m² uy narxi bashorati:", model.predict([[100]]).round(1))
 ```
 
-## Sifatni baholash
+## Regressiya sifatini baholash
 
-- **MSE / RMSE** — o'rtacha xato (RMSE nishon birligida).
-- **R²** — model nishon o'zgaruvchanligining qancha qismini tushuntiradi (1 — mukammal, 0 — o'rtacha qiymat darajasida).
+Modelni o'qitgach, uning qanchalik yaxshi ishlashini test to'plamida raqamli metrikalar bilan baholaymiz:
 
-Baholash har doim **test** to'plamida — model ko'rmagan ma'lumotda.
+- **MAE (o'rtacha absolyut xato):** xatolar modullarining o'rtachasi — tushunish eng oson va chetlanuvchilarga kamroq sezgir.
+- **MSE va RMSE:** RMSE = `√MSE` bo'lib, nishon bilan bir xil o'lchov birligida (masalan, million so'm yoki gradus) chiqadi va katta xatolarni qattiqroq jazolaydi.
+- **R² (determinatsiya koeffitsiyenti):** model nishon o'zgaruvchanligining qancha ulushini tushuntirishini ko'rsatadi. `1` — mukammal moslik, `0` — doim o'rtacha qiymatni aytadigan sodda model darajasi, manfiy qiymat esa o'rtachadan ham yomon natija.
 
 ```python try
+import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_squared_error, r2_score
+
+rng = np.random.default_rng(0)
+x = rng.uniform(30, 150, 60).reshape(-1, 1)
+y = 2.5 * x[:, 0] + 40 + rng.normal(0, 15, 60)
 x_tr, x_te, y_tr, y_te = train_test_split(x, y, test_size=0.25, random_state=0)
 m = LinearRegression().fit(x_tr, y_tr)
 bashorat = m.predict(x_te)
-print("RMSE:", np.sqrt(mean_squared_error(y_te, bashorat)).round(2))
+print("MAE:", round(mean_absolute_error(y_te, bashorat), 2))
+print("RMSE:", round(np.sqrt(mean_squared_error(y_te, bashorat)), 2))
 print("R²:", round(r2_score(y_te, bashorat), 3))
 ```
-
-## Ko'p belgili regressiya
-
-Belgilar bir nechta bo'lsa, model `y = w₁x₁ + w₂x₂ + … + b`. Masalan, vino tarkibidan spirt darajasini bashorat qilish:
-
-```python try
-import mlab
-wine = mlab.load("wine")
-X = wine[["color_intensity", "proline", "total_phenols"]]
-m = LinearRegression().fit(X, wine["alcohol"])
-print(dict(zip(X.columns, m.coef_.round(4))))
-print("R² (o'qitish to'plamida):", round(m.score(X, wine["alcohol"]), 3))
-```
-
-## Tezkor savol
 
 ```quiz
 question: Test to'plamida R² = 0 chiqdi. Bu nimani anglatadi?
@@ -77,4 +75,66 @@ options:
   - Model har doim noto'g'ri belgi bilan bashorat qiladi
 answer: B
 explain: R² = 0 — model nishonning o'rtachasini bashorat qilishdan yaxshi emas.
+```
+
+## Ko'p belgili regressiya
+
+Real masalalarda nishon odatda bitta emas, bir nechta belgiga bog'liq bo'ladi. Masalan, uy narxi faqat maydonga emas, xonalar soni, qavat va ta'mir holatiga ham bog'liq. Bunday hollarda model ko'p belgili chiziqli ko'rinish oladi: `y = w₁x₁ + w₂x₂ + … + wₖxₖ + b`.
+
+Har bir `wⱼ` koeffitsiyent qolgan barcha belgilar o'zgarmas qolganda `xⱼ` bir birlikka oshsa `y` qanchaga o'zgarishini bildiradi. E'tibor bering: belgilar turli birliklarda bo'lsa, koeffitsiyentlarni to'g'ridan-to'g'ri solishtirib "qaysi belgi muhimroq" deb bo'lmaydi — avval standartlash kerak. Quyida `wine` datasetida uchta belgidan spirt darajasini bashorat qilamiz:
+
+```python try
+import mlab
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+wine = mlab.load("wine")
+X = wine[["color_intensity", "proline", "total_phenols"]]
+y = wine["alcohol"]
+x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0)
+m = LinearRegression().fit(x_tr, y_tr)
+print("Koeffitsiyentlar:", dict(zip(X.columns, m.coef_.round(4))))
+print("O'qitish R²:", round(m.score(x_tr, y_tr), 3), "| Test R²:", round(m.score(x_te, y_te), 3))
+```
+
+## Qoldiqlar tahlili
+
+Yaxshi chiziqli model faqat yuqori `R²` bilan emas, balki **qoldiqlar (residuals)** ko'rinishi bilan ham tekshiriladi. Qoldiq — bu `y - ŷ`. Agar haqiqiy bog'liqlik chiziqli bo'lsa, qoldiqlar nol atrofida hech qanday aniq naqshsiz, tasodifiy bulut kabi tarqalishi kerak.
+
+Agar qoldiqlar grafikda egri yoy (masalan, U-shakl) hosil qilsa, demak ma'lumotda chiziqli bo'lmagan bog'liqlik bor va oddiy to'g'ri chiziq yetarli emas. Agar nuqtalar bir tomonda zich, ikkinchi tomonda keng yoyilgan bo'lsa, xato kattaligi o'zgarib bormoqda. Quyidagi grafikda model qoldiqlarini ko'zdan kechiring:
+
+```python try
+import matplotlib.pyplot as plt
+import mlab
+from sklearn.linear_model import LinearRegression
+from sklearn.model_selection import train_test_split
+
+wine = mlab.load("wine")
+X = wine[["color_intensity", "proline", "total_phenols"]]
+y = wine["alcohol"]
+x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0)
+m = LinearRegression().fit(x_tr, y_tr)
+pred = m.predict(x_te)
+qoldiq = y_te - pred
+plt.scatter(pred, qoldiq, color="#3a6ea5", s=22)
+plt.axhline(0, color="gray", linestyle="--")
+plt.xlabel("Bashorat qilingan spirt darajasi")
+plt.ylabel("Qoldiq (haqiqiy - bashorat)")
+plt.title("Test to'plamida qoldiqlar taqsimoti")
+```
+
+## Chiziqli regressiya chegaralari
+
+Chiziqli regressiya bir nechta muhim farazlarga tayanadi: kirish va chiqish orasida chiziqli aloqa borligi, katta chetlanuvchi nuqtalar chiziqni o'ziga tortib ketmasligi hamda belgilar bir-birini aynan takrorlamasligi (**multikollinearlik** yo'qligi). Agar ikki belgi deyarli bir xil ma'lumot bersa, koeffitsiyentlar beqaror bo'lib qoladi.
+
+Ma'lumot egri chiziq bo'ylab joylashgan bo'lsa, belgilardan darajali hadlar (`x²`, `x³`) qo'shish — ya'ni **polinomial regressiya** yordam beradi. Lekin daraja haddan tashqari oshib ketsa, model shovqinni yodlab olishi mumkin. Keyingi mavzuda aynan shu overfitting muammosi va regulyarizatsiyani o'rganamiz.
+
+```quiz
+question: Qoldiqlar (residuals) grafigida nuqtalar tasodifiy tarqalish o'rniga aniq egri U-shakl hosil qilsa, bu nimadan darak beradi?
+options:
+  - Model ma'lumotga mukammal mos kelgan
+  - Ma'lumotda chiziqli bo'lmagan bog'liqlik bor va oddiy to'g'ri chiziq yetarli emas
+  - Test to'plamida nuqtalar juda ko'p
+answer: B
+explain: Yaxshi chiziqli modelda qoldiqlar 0 atrofida naqshsiz tarqaladi; egri naqsh nochiziqli bog'liqlikni ko'rsatadi.
 ```

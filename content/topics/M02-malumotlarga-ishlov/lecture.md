@@ -2,62 +2,44 @@
 
 ## Nega tozalash kerak?
 
-Haqiqiy ma'lumot deyarli hech qachon "toza" bo'lmaydi: qiymatlar yetishmaydi, matn va son aralashgan, birliklar har xil.
-Model faqat sonlar bilan ishlaydi va xatoli ma'lumotdan xatoli qonuniyat o'rganadi. Shuning uchun ML loyihasi vaqtining
-katta qismi ma'lumotni tayyorlashga ketadi.
+Haqiqiy ma'lumotlar bazalari, sensor yozuvlari va so'rovnomalar deyarli hech qachon "toza" holda kelmaydi: ayrim katakchalar bo'sh qoladi, ba'zi ustunlarda sonlar bilan matn aralashgan bo'ladi, o'lchov birliklari esa keskin farq qiladi. Mashinali o'qitish modellari esa faqat sonli matritsalar bilan ishlaydi va kirishdagi xatoni haqiqiy qonuniyat deb o'rganib olishi mumkin.
+
+Amaliyotda "axlat kirsa, axlat chiqadi" (garbage in, garbage out) qoidasi qat'iy amal qiladi. Shuning uchun ML muhandislari ish vaqtining katta qismini — ko'pincha 60–70 foizini — aynan ma'lumotni tekshirish, tozalash va modelga mos shaklga keltirishga sarflaydi. Yaxshi tayyorlangan ma'lumot oddiy modelga ham yuqori aniqlik beradi.
 
 ## Pandas bilan tanishuv
 
-**pandas** — jadval ma'lumotlari bilan ishlash kutubxonasi. Asosiy obyekt — `DataFrame` (ustunlari nomlangan jadval).
+Python'da jadval ko'rinishidagi ma'lumotlar bilan ishlashning asosiy vositasi — **pandas** kutubxonasi. Uning markaziy tuzilmasi `DataFrame` bo'lib, u ustunlari nomlangan va har bir ustuni o'z ma'lumot turiga ega bo'lgan ikki o'lchovli jadvaldir. Har bir alohida ustun esa bir o'lchovli `Series` obyekti sifatida qaraladi.
+
+Yangi dataset qo'lingizga tushganda darhol model o'qitishga shoshilmang: avval `shape` orqali qator va ustunlar sonini, `dtypes` orqali qaysi ustun sonli va qaysi biri matnli ekanini, `head()` orqali esa dastlabki beshta qatorni ko'zdan kechiring. Quyidagi kodda `iris` jadvalini yuklab, uning tuzilishini tekshirib ko'ring:
 
 ```python try
 import mlab
 df = mlab.load("iris")
-print(df.shape)        # (qatorlar, ustunlar)
-print(df.dtypes)       # har ustunning turi
+print("O'lchami (qator, ustun):", df.shape)
+print("Ustun turlari:\n", df.dtypes)
 df.head()
 ```
 
 ## Yetishmayotgan qiymatlar
 
-Bo'sh katakchalar `NaN` bo'lib keladi. Ularni topamiz, keyin yo o'chiramiz, yo o'rtacha/median bilan to'ldiramiz.
+Jadvaldagi bo'sh katakchalar pandas'da `NaN` (Not a Number) ko'rinishida saqlanadi. Ko'pchilik scikit-learn modellari `NaN` qiymatni uchratishi bilan xato berib to'xtaydi. Shuning uchun avval `df.isna().sum()` bilan har bir ustunda nechta bo'sh joy borligini aniqlaymiz.
+
+Bo'sh qiymatlar bilan kurashishning ikki asosiy yo'li bor: qatorlarni tashlab yuborish (`dropna`) yoki o'rnini to'ldirish (`fillna`). Agar bo'sh qatorlar juda kam bo'lsa, tashlab yuborish xavfsiz; aks holda qimmatli ma'lumot yo'qoladi. Sonli ustunlarni o'rtacha (`mean`) yoki **median** bilan, kategorik (matnli) ustunlarni esa eng ko'p uchraydigan qiymat (**moda**) bilan to'ldirish odatiy yechimdir.
 
 ```python try
 import numpy as np
 import pandas as pd
-t = pd.DataFrame({"yosh": [21, np.nan, 23, 22], "ball": [80, 75, np.nan, 90]})
-print(t.isna().sum())                  # har ustunda nechta bo'sh
-print(t.dropna())                      # bo'sh qatorlarni tashlash
-print(t.fillna(t.median()))            # median bilan to'ldirish
+t = pd.DataFrame({"yosh": [21, np.nan, 23, 22, 95], "ball": [80, 75, np.nan, 90, 85]})
+print("Bo'shlar soni:\n", t.isna().sum())
+print("\nBo'sh qatorlarsiz:\n", t.dropna())
+print("\nMedian bilan to'ldirilgan:\n", t.fillna(t.median()))
 ```
 
-## Kategorik belgilar
+## O'rtacha yoki median?
 
-"setosa", "versicolor" kabi matnlarni model tushunmaydi. **One-hot** kodlash har toifa uchun alohida 0/1 ustun yaratadi.
+Sonli ustundagi bo'sh qiymatni to'ldirishda ko'pchilik darhol o'rtacha (`mean`) ni tanlaydi, lekin bu har doim ham to'g'ri emas. Yuqoridagi kichik jadvalga e'tibor bering: talabalarning yoshi `21, 22, 23` atrofida, ammo tasodifiy xato tufayli bitta `95` qiymati tushib qolgan. Bu bitta chetlanuvchi son o'rtachani keskin yuqoriga tortib yuboradi.
 
-```python try
-sinf = pd.get_dummies(df["species"], prefix="tur")
-sinf.head()
-```
-
-## Masshtablash
-
-Belgilar har xil oraliqda bo'lsa (masalan, maydon 30–200, xonalar 1–5), ba'zi algoritmlar katta sonli belgiga ko'proq
-"e'tibor" beradi. **Standartlash**: har ustundan o'rtachani ayirib, standart og'ishga bo'lamiz.
-
-```python try
-from sklearn.preprocessing import StandardScaler
-sonlar = df.drop(columns="species")
-standart = StandardScaler().fit_transform(sonlar)
-print(standart.mean(axis=0).round(2), standart.std(axis=0).round(2))
-```
-
-## Chetlanuvchi qiymatlar (outlier)
-
-IQR qoidasi: `Q1 - 1.5·IQR` dan kichik yoki `Q3 + 1.5·IQR` dan katta qiymat — shubhali. Uni o'chirishdan oldin
-tekshiring: ba'zan bu xato emas, eng muhim misol bo'ladi.
-
-## Tezkor savol
+**Median** (tartiblangan qatorning o'rtadagi qiymati) esa bunday chetlanuvchi sonlarga deyarli sezgir emas. Shuning uchun taqsimoti qiyshiq yoki chetlanuvchi qiymatlari bor ustunlarda median bilan to'ldirish ancha ishonchli natija beradi. Muhim eslatma: to'ldirish qiymatini faqat o'qitish to'plamidan hisoblab, test to'plamiga ham aynan o'sha qiymatni qo'llash kerak.
 
 ```quiz
 question: Ustundagi bo'sh qiymatlarni median bilan to'ldirish qachon o'rtacha (mean) dan yaxshiroq?
@@ -67,4 +49,68 @@ options:
   - Hech qachon
 answer: A
 explain: Median chetlanuvchi qiymatlarga sezgir emas, o'rtacha esa ular tomon siljiydi.
+```
+
+## Kategorik belgilar
+
+Jadvalda `"setosa"`, `"versicolor"` yoki `"Toshkent"`, `"Samarqand"` kabi matnli toifalar ko'p uchraydi. Ularni oddiygina `1, 2, 3` deb raqamlab qo'yish xavfli: model `3 > 1` deb noto'g'ri tartib va masofa munosabatini o'ylab topishi mumkin (agar toifalarda tabiiy tartib bo'lmasa).
+
+Tartibsiz kategoriyalar uchun **one-hot kodlash** qo'llanadi: har bir toifa uchun alohida `0` yoki `1` qiymatli ustun yaratiladi. Agar toifalarda tabiiy tartib bo'lsa (masalan, "past", "o'rta", "yuqori"), u holda tartibli kodlash (`OrdinalEncoder`) mos keladi. Quyida `pd.get_dummies` bilan one-hot kodlash qanday ishlashini ko'ring:
+
+```python try
+import mlab
+import pandas as pd
+df = mlab.load("iris")
+sinf = pd.get_dummies(df["species"], prefix="tur", dtype=int)
+print(sinf.iloc[[0, 60, 120]])
+```
+
+## Belgilarni masshtablash
+
+Ko'p jadvalda belgilar mutlaqo turlicha birliklarda keladi: masalan, uy maydoni 30 dan 200 gacha, xonalar soni esa 1 dan 5 gacha. Masofaga yoki gradientga tayanadigan algoritmlar (k-NN, SVM, logistik regressiya, neyron tarmoqlar) katta sonli ustunga ko'proq "vazn" berib yuboradi, natijada kichik diapazondagi muhim belgi e'tiborsiz qoladi.
+
+Eng ko'p qo'llanadigan ikki usul: **standartlash (`StandardScaler`)** har ustundan o'rtachani ayirib standart og'ishga bo'ladi (natijada o'rtacha `0`, standart og'ish `1`), **Min-Max normallash** esa qiymatlarni `[0, 1]` oralig'iga siqadi. Qarorlar daraxti kabi modellarga masshtablash shart emas, lekin masofali modellarda u aniqlikni keskin oshiradi.
+
+```python try
+import mlab
+from sklearn.preprocessing import StandardScaler
+df = mlab.load("iris")
+sonlar = df.drop(columns="species")
+standart = StandardScaler().fit_transform(sonlar)
+print("O'rtachalar:", standart.mean(axis=0).round(2))
+print("Standart og'ishlar:", standart.std(axis=0).round(2))
+```
+
+## Chetlanuvchi qiymatlar (outlier)
+
+**Chetlanuvchi qiymat (outlier)** — qolgan kuzatuvlardan keskin farq qiladigan nuqta. Uni aniqlashning keng tarqalgan statistik usuli — **IQR (kvartillararo oraliq)** qoidasi: `IQR = Q3 - Q1`. Agar qiymat `Q1 - 1.5·IQR` dan kichik yoki `Q3 + 1.5·IQR` dan katta bo'lsa, u shubhali deb belgilanadi.
+
+Biroq chetlanuvchini ko'rishi bilanoq o'chirib tashlash xato bo'lishi mumkin. Avval sababini tekshiring: bu kiritishdagi imlo xatosimi (masalan, inson bo'yi 1750 sm) yoki haqiqiy, o'ta muhim hodisami (masalan, bankdagi firibgarlik tranzaksiyasi)? Birinchi holatda tuzatiladi yoki o'chiriladi, ikkinchisida esa aynan shu nuqta biz qidirayotgan signal bo'ladi.
+
+```python try
+import mlab
+df = mlab.load("iris")
+s = df["sepal_width"]
+q1, q3 = s.quantile(0.25), s.quantile(0.75)
+iqr = q3 - q1
+chegara_past, chegara_yuqori = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+shubhali = s[(s < chegara_past) | (s > chegara_yuqori)]
+print(f"IQR oraliq: [{chegara_past:.2f}, {chegara_yuqori:.2f}]")
+print("Shubhali qiymatlar soni:", len(shubhali), "| qiymatlar:", list(shubhali.values))
+```
+
+## Tozalash zanjiri va ma'lumot sizishi
+
+Amaliy loyihada barcha dastlabki ishlov berish qadamlari (bo'sh qiymatlarni to'ldirish, one-hot kodlash, standartlash) test to'plamiga alohida emas, balki `scikit-learn` ning **`Pipeline`** mexanizmi ichida bajariladi. Buning sababi oddiy: agar `StandardScaler` butun datasetda o'qitilsa, test to'plamining o'rtacha va standart og'ishi o'qitish jarayoniga "sizib" o'tadi (**data leakage**).
+
+Natijada modelning test bahosi haqiqatdan yuqoriroq va aldovchi ko'rinadi, lekin real hayotdagi yangi ma'lumotlarda aniqligi kutilmaganda pasayib ketadi. `Pipeline` har bir tozalash va masshtablash qadamini faqat o'qitish ma'lumotida o'rganib, test ma'lumotiga aynan o'sha tayyor parametrlarni xavfsiz qo'llaydi.
+
+```quiz
+question: Tartibsiz matnli kategoriyalarni ("olma", "banan", "uzum") sonlarga o'tkazishda nega 1, 2, 3 o'rniga one-hot kodlash afzal?
+options:
+  - One-hot kodlash fayl hajmini kichraytiradi
+  - 1, 2, 3 raqamlari mavjud bo'lmagan tartib va masofani bildirib qo'ymasligi uchun
+  - Pandas matn ustunlarini faqat one-hot bilan o'qiydi
+answer: B
+explain: Tartibsiz toifalarga 1, 2, 3 berilsa, model "uzum > olma" kabi noto'g'ri matematik tartibni o'rganishi mumkin.
 ```
