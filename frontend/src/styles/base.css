@@ -475,6 +475,13 @@ textarea:disabled {
   font-size: var(--text-sm);
 }
 
+.integrity-flags {
+  margin: 0;
+  padding-left: var(--space-3);
+  font-size: var(--text-sm);
+  min-width: 12rem;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;

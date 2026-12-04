@@ -2,7 +2,7 @@
 
 O'qituvchi: `GET /api/sections/{id}/labs/{code}/integrity` — o'z guruhidagi talabalar belgilari:
 rad etilgan katta paste'lar, nazorat rejimida tab almashtirish, tushunish savollarida xato,
-juda tez to'liq ball.
+juda tez to'liq ball, koddagi "hook" naqshlari (AGR-05, #211 — `apps.grading.code_flags`).
 `PUT .../students/{student_id}/integrity-note` — izoh (bo'sh matn — o'chiradi).
 
 Avtomatik jazo yo'q (INT-04): belgilar faqat o'qiladi, ball va holat o'zgarmaydi —
@@ -25,6 +25,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.courses.models import Topic
+from apps.grading.code_flags import FLAGS
 from apps.grading.models import Assignment, Submission, SubmissionStatus, Understanding
 from apps.labs.models import NOTE_MAX_LENGTH, IntegrityNote, LabEvent, LabEventKind
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
@@ -69,6 +70,7 @@ def integrity_rows(section: Section, topic: Topic) -> list[dict[str, Any]]:
     )
     failed: dict[int, int] = {}
     fast: set[int] = set()
+    flags: dict[int, set[str]] = {}
     if assignment is not None:
         submissions = Submission.objects.filter(
             student_assignment__assignment=assignment, student_assignment__student_id__in=members
@@ -86,6 +88,10 @@ def integrity_rows(section: Section, topic: Topic) -> list[dict[str, Any]]:
                 created_at__lt=F("student_assignment__created_at") + FAST_FULL_SCORE,
             ).values_list("student_assignment__student_id", flat=True)
         )
+        for student_id, found in submissions.exclude(code_flags=[]).values_list(
+            "student_assignment__student_id", "code_flags"
+        ):
+            flags.setdefault(student_id, set()).update(found)
     notes = {
         n.student_id: n
         for n in IntegrityNote.objects.filter(section=section, topic=topic).select_related("author")
@@ -100,6 +106,7 @@ def integrity_rows(section: Section, topic: Topic) -> list[dict[str, Any]]:
             "tab_hidden": ev.get("tab_hidden", 0),
             "understanding_failed": failed.get(student_id, 0),
             "fast_full_score": student_id in fast,
+            "code_flags": sorted(flags.get(student_id, ())),
             "note": _note_payload(notes[student_id]) if student_id in notes else None,
         }
         flagged = (
@@ -107,6 +114,7 @@ def integrity_rows(section: Section, topic: Topic) -> list[dict[str, Any]]:
             or row["tab_hidden"]
             or row["understanding_failed"]
             or row["fast_full_score"]
+            or row["code_flags"]
         )
         if flagged or row["note"] is not None:
             rows.append(row)
@@ -132,6 +140,7 @@ FlagsOut = inline_serializer(
                 "tab_hidden": serializers.IntegerField(),
                 "understanding_failed": serializers.IntegerField(),
                 "fast_full_score": serializers.BooleanField(),
+                "code_flags": serializers.ListField(child=serializers.ChoiceField(choices=FLAGS)),
                 "note": IntegrityNoteOut(allow_null=True),
             },
             many=True,

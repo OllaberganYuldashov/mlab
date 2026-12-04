@@ -26,6 +26,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from apps.grading.code_flags import code_flags
 from apps.grading.models import (
     AssignmentStep,
     StudentAssignment,
@@ -83,6 +84,7 @@ def enqueue(
             submission = Submission.objects.create(
                 student_assignment=record,
                 code=code,
+                code_flags=code_flags(code),
                 policy=policy,
                 penalty_percent=penalty_percent if policy == SubmissionPolicy.LATE else 0,
             )

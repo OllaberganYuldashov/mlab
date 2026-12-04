@@ -276,6 +276,9 @@ class Submission(models.Model):
     questions = models.JSONField(_("berilgan savollar"), null=True, blank=True)
     answers = models.JSONField(_("javoblar"), null=True, blank=True)
     answered_at = models.DateTimeField(_("javob vaqti"), null=True, blank=True)
+    # AGR-05, INT-04 (#211): koddagi "hook" naqshlari (`code_flags.FLAGS`) — faqat belgi, ballsiz.
+    # db_default: deploy paytida eski kod nusxasi ustunsiz INSERT qilsa ham NOT NULL buzilmaydi.
+    code_flags = models.JSONField(_("kod belgilari"), default=list, db_default=[], blank=True)
     created_at = models.DateTimeField(_("topshirilgan"), default=timezone.now)
     started_at = models.DateTimeField(_("boshlangan"), null=True, blank=True)
     finished_at = models.DateTimeField(_("tugagan"), null=True, blank=True)

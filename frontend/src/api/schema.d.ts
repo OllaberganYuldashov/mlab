@@ -448,6 +448,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labs/{code}/tutor": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ustoz-AI savoli
+         * @description AI-04: talaba savoli server orqali AI provayderiga.
+         */
+        post: operations["labs_tutor_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/labs/{code}/work": {
         parameters: {
             query?: never;
@@ -1251,6 +1271,17 @@ export interface components {
             text: string;
         };
         /**
+         * @description * `trace` - trace
+         *     * `audit_hook` - audit_hook
+         *     * `signal` - signal
+         *     * `frame_access` - frame_access
+         *     * `monkeypatch` - monkeypatch
+         *     * `process` - process
+         *     * `dynamic_code` - dynamic_code
+         * @enum {string}
+         */
+        CodeFlagsEnum: "trace" | "audit_hook" | "signal" | "frame_access" | "monkeypatch" | "process" | "dynamic_code";
+        /**
          * @description * `gray` - gray
          *     * `blue` - blue
          *     * `yellow` - yellow
@@ -1373,6 +1404,7 @@ export interface components {
             tab_hidden: number;
             understanding_failed: number;
             fast_full_score: boolean;
+            code_flags: components["schemas"]["CodeFlagsEnum"][];
             note: components["schemas"]["IntegrityNoteOut"] | null;
         };
         JoinPreview: {
@@ -1886,6 +1918,13 @@ export interface components {
             code: string;
             title: string;
         };
+        TutorAnswerOut: {
+            answer: string;
+        };
+        TutorErrorOut: {
+            code: string;
+            detail: string;
+        };
         UnderstandingDetail: {
             answer: number;
             chosen: number | null;
@@ -1920,6 +1959,11 @@ export interface components {
         };
         _AnswersInRequest: {
             answers: number[];
+        };
+        _AskInRequest: {
+            question: string;
+            /** @default  */
+            code: string;
         };
         _EventInRequest: {
             kind: components["schemas"]["KindEnum"];
@@ -2608,6 +2652,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+        };
+    };
+    labs_tutor_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["_AskInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorAnswerOut"];
+                };
+            };
+            /** @description AI o'chiq yoki guruh a'zosi emas */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorErrorOut"];
+                };
+            };
+            /** @description Oldingi savol javobi kutilmoqda */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorErrorOut"];
+                };
+            };
+            /** @description AI javob bermadi */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorErrorOut"];
                 };
             };
         };
