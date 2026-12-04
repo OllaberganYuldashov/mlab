@@ -2106,6 +2106,24 @@ components:
           maxLength: 1000
       required:
       - text
+    CodeFlagsEnum:
+      enum:
+      - trace
+      - audit_hook
+      - signal
+      - frame_access
+      - monkeypatch
+      - process
+      - dynamic_code
+      type: string
+      description: |-
+        * `trace` - trace
+        * `audit_hook` - audit_hook
+        * `signal` - signal
+        * `frame_access` - frame_access
+        * `monkeypatch` - monkeypatch
+        * `process` - process
+        * `dynamic_code` - dynamic_code
     ColorEnum:
       enum:
       - gray
@@ -2423,11 +2441,16 @@ components:
           type: integer
         fast_full_score:
           type: boolean
+        code_flags:
+          type: array
+          items:
+            $ref: '#/components/schemas/CodeFlagsEnum'
         note:
           allOf:
           - $ref: '#/components/schemas/IntegrityNoteOut'
           nullable: true
       required:
+      - code_flags
       - fast_full_score
       - full_name
       - note

@@ -20,6 +20,7 @@ const FLAGGED: IntegrityRow = {
   tab_hidden: 3,
   understanding_failed: 1,
   fast_full_score: true,
+  code_flags: ["monkeypatch", "trace"],
   note: null,
 };
 const NOTE_URL = "/api/sections/5/labs/M07/students/42/integrity-note";
@@ -66,6 +67,22 @@ describe("shubhali holatlar (INT-04, INT-05)", () => {
     const row = (await scope.findByRole("rowheader", { name: "Aliyev Vali" })).closest("tr") as HTMLElement;
     const cells = within(row).getAllByRole("cell").map((c) => c.textContent);
     expect(cells.slice(0, 4)).toEqual(["2", "3", "1", messages["integrity.yes"]]);
+    // AGR-05 (#211): koddagi hook naqshlari o'qituvchiga tushunarli nom bilan ko'rinadi.
+    const flags = within(within(row).getAllByRole("cell")[4] as HTMLElement).getAllByRole("listitem").map((li) => li.textContent);
+    expect(flags).toEqual([messages["integrity.flag.monkeypatch"], messages["integrity.flag.trace"]]);
+    expect(scope.getByRole("columnheader", { name: messages["integrity.col.code"] })).toHaveAttribute("title", messages["integrity.codeHint"]);
+  });
+
+  it("koddagi naqsh bo'lmasa — chiziqcha", async () => {
+    api(() => [{ ...FLAGGED, code_flags: [] }]);
+    render(<App />);
+    const user = userEvent.setup();
+    const panel = (await screen.findByRole("heading", { name: messages["integrity.title"] })).closest("section") as HTMLElement;
+    const scope = within(panel);
+    await user.selectOptions(await topicSelect(scope, "M07"), "M07");
+    const row = (await scope.findByRole("rowheader", { name: "Aliyev Vali" })).closest("tr") as HTMLElement;
+    expect(within(row).getAllByRole("cell")[4]).toHaveTextContent("—");
+    expect(within(row).queryAllByRole("listitem")).toHaveLength(0);
   });
 
   it("bo'sh ro'yxat xabari", async () => {

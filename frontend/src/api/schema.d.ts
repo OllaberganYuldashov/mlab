@@ -1271,6 +1271,17 @@ export interface components {
             text: string;
         };
         /**
+         * @description * `trace` - trace
+         *     * `audit_hook` - audit_hook
+         *     * `signal` - signal
+         *     * `frame_access` - frame_access
+         *     * `monkeypatch` - monkeypatch
+         *     * `process` - process
+         *     * `dynamic_code` - dynamic_code
+         * @enum {string}
+         */
+        CodeFlagsEnum: "trace" | "audit_hook" | "signal" | "frame_access" | "monkeypatch" | "process" | "dynamic_code";
+        /**
          * @description * `gray` - gray
          *     * `blue` - blue
          *     * `yellow` - yellow
@@ -1393,6 +1404,7 @@ export interface components {
             tab_hidden: number;
             understanding_failed: number;
             fast_full_score: boolean;
+            code_flags: components["schemas"]["CodeFlagsEnum"][];
             note: components["schemas"]["IntegrityNoteOut"] | null;
         };
         JoinPreview: {
