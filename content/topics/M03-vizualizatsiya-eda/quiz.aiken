@@ -15,3 +15,52 @@ A) Model qurishdan oldin
 B) Faqat model ishlamay qolganda
 C) Model joylashtirilgandan keyin
 ANSWER: A
+
+Pandas'da kategorik ustundagi har bir qiymat necha marta uchraganini qaysi metod ko'rsatadi?
+A) df["species"].describe()
+B) df["species"].value_counts()
+C) df["species"].corr()
+D) df["species"].hist()
+ANSWER: B
+
+Ikki son belgi orasidagi bog'liqlik va sinflarning ajralishini ko'rish uchun qaysi grafik eng qulay?
+A) Nuqtali diagramma (scatter plot)
+B) Doiraviy diagramma
+C) Bitta ustunli gistogramma
+D) Faqat jadval ko'rinishi
+ANSWER: A
+
+Gistogrammada ikkita aniq cho'qqi ko'rinsa, bu nimaga ishora qilishi mumkin?
+A) Ma'lumotda barcha qiymatlar bir xil ekaniga
+B) Ma'lumot ichida ikki xil guruh (taqsimot) borligiga
+C) Jadvalda bo'sh qiymatlar yo'qligiga
+D) Korrelyatsiya 1 ga tengligiga
+ANSWER: B
+
+Ikki belgi orasidagi korrelyatsiya -0.92 ga teng bo'lsa, bu nimani anglatadi?
+A) Belgilar orasida hech qanday bog'liqlik yo'q
+B) Biri oshganda ikkinchisi kuchli ravishda kamayadi
+C) Ikkala belgi birga o'sadi
+D) Ma'lumotlarda xato bor
+ANSWER: B
+
+Korrelyatsiya koeffitsiyenti 0 ga teng bo'lsa, qaysi xulosa to'g'ri?
+A) Belgilar orasida umuman bog'liqlik yo'q
+B) Chiziqli bog'liqlik yo'q, lekin nochiziqli bog'liqlik bo'lishi mumkin
+C) Ikkala belgi bir xil qiymatga ega
+D) Ularni modeldan olib tashlash shart
+ANSWER: B
+
+Quti diagrammasi (box plot) bitta rasmda qaysi ko'rsatkichlarni aks ettiradi?
+A) Faqat o'rtacha qiymat va yig'indini
+B) Median, kvartillar va chetlanuvchi qiymatlarni
+C) Faqat korrelyatsiya koeffitsiyentini
+D) Modelning o'qitish vaqtini
+ANSWER: B
+
+df.describe() metodi sonli ustunlar haqida nimani chiqaradi?
+A) Soni, o'rtachasi, standart og'ishi, min, kvartillar va maks kabi tavsifiy statistikani
+B) Faqat birinchi besh qatorni
+C) Grafik faylini
+D) Model parametrlarini
+ANSWER: A

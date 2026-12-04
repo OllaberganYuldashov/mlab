@@ -15,3 +15,52 @@ A) Murakkabroq
 B) Soddaroq
 C) O'zgarmaydi
 ANSWER: B
+
+Underfitting holatining asosiy belgisi qaysi?
+A) O'qitish xatosi kichik, test xatosi katta
+B) Ham o'qitish, ham test xatosi katta
+C) Ham o'qitish, ham test xatosi nolga teng
+D) Faqat test to'plami kichik bo'ladi
+ANSWER: B
+
+Sinusoidaga o'xshash ma'lumotga 12-darajali polinom moslanganda ko'pincha qanday muammo yuz beradi?
+A) Underfitting
+B) Overfitting (shovqinni yod olish)
+C) Belgilar yo'qolib ketishi
+D) Ma'lumot standartlashishi
+ANSWER: B
+
+Ridge (L2) regulyarizatsiyasi xato funksiyasiga qanday jarima qo'shadi?
+A) Koeffitsiyentlar modullari yig'indisini (α·Σ|w|)
+B) Koeffitsiyentlar kvadratlari yig'indisini (α·Σw²)
+C) Belgilar sonining kvadratini
+D) Test qatorlari sonini
+ANSWER: B
+
+Keraksiz belgilarni avtomatik chiqarib tashlash (belgi tanlash) uchun qaysi regulyarizatsiya qulayroq?
+A) Lasso (L1)
+B) Regulyarizatsiyasiz oddiy chiziqli regressiya
+C) Faqat 12-darajali polinom
+D) Ma'lumotlarni aralashtirish
+ANSWER: A
+
+Bias (siljish) va variance (dispersiya) muvozanatida model murakkabligi oshganda nima ro'y beradi?
+A) Bias ham, variance ham kamayadi
+B) Bias oshadi, variance kamayadi
+C) Bias kamayadi, variance oshadi
+D) Ikkalasi ham o'zgarmaydi
+ANSWER: C
+
+Yuqori bias (siljish) qaysi muammoni anglatadi?
+A) Model haddan tashqari murakkab (overfitting)
+B) Model juda sodda bo'lib, qonuniyatni tuta olmayapti (underfitting)
+C) Test to'plami juda katta
+D) Koeffitsiyentlar nolga teng emas
+ANSWER: B
+
+Yuqori variance (dispersiya) nimani ko'rsatadi?
+A) Model o'qitish to'plamining kichik o'zgarishlariga haddan tashqari sezgir
+B) Model barcha ma'lumotlarda bir xil natija beradi
+C) Modelda hech qanday parametr yo'q
+D) O'qitish xatosi juda katta
+ANSWER: A
