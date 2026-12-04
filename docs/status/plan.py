@@ -170,6 +170,9 @@ def _epic(
         "status": status,
         "outcome": outcome,
         "pr": "",
+        "agent": "",
+        "closed": "",
+        "planned": "",
     }
 
 

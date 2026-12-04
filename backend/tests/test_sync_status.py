@@ -153,12 +153,57 @@ def test_build_live_from_milestones_issues_and_pulls() -> None:
         "status": "done",
         "outcome": "A11-A15 amaliy topshiriqlari.",
         "pr": "#195, #201",
+        "agent": "claude",
+        "closed": "",
+        "planned": "",
     }
     assert by_issue["#167"]["status"] == "ready"
     assert by_issue["#167"]["size"] == "S"
     assert by_issue["#245"]["status"] == "in_progress"
     assert by_issue["#245"]["iteration"] == "UI"
     assert by_issue["#211"]["status"] == "blocked"
+
+
+def test_agent_and_closed_date() -> None:
+    gem = _rest_issue(229, labels=("agent:gemini", "iter:I4"))
+    old = {
+        **_rest_issue(150, state="closed", labels=("iter:I3",)),
+        "closed_at": "2026-11-28T20:30:00Z",
+    }
+    assert sync.issue_agent(gem) == "gemini"
+    assert sync.issue_agent(old) == "claude"
+    assert sync.closed_date(old) == "2026-11-29"  # UTC 20:30 → Toshkent 01:30 keyingi kun
+    assert sync.closed_date(gem) == ""
+
+
+def test_run_slots_follow_trigger_schedule() -> None:
+    # 2026-12-05 shanba 12:00 Toshkent: yakshanba 03:23 da run yo'q (haftalik review).
+    from datetime import datetime
+
+    now = datetime(2026, 12, 5, 12, 0, tzinfo=sync.TZ)
+    got = [s.strftime("%a %d %H:%M") for s in sync.run_slots(now)[:4]]
+    assert got == ["Sat 05 23:23", "Sun 06 23:23", "Mon 07 03:23", "Mon 07 23:23"]
+
+
+def test_plan_claude_runs_fills_runs_in_dispatcher_order() -> None:
+    issues = [
+        _rest_issue(233, labels=("status:ready", "agent:claude", "iter:I4", "size:S")),
+        _rest_issue(211, labels=("status:ready", "agent:claude", "iter:I3", "size:M")),
+        _rest_issue(228, labels=("status:ready", "agent:claude", "iter:I4", "size:M")),
+        _rest_issue(278, labels=("status:ready", "agent:claude", "iter:I4", "size:M")),
+        _rest_issue(230, labels=("status:blocked", "agent:claude", "iter:I4", "size:M")),
+        _rest_issue(229, labels=("status:ready", "agent:gemini", "iter:I4", "size:S")),
+        _rest_issue(300, labels=("agent:claude", "iter:I5", "size:M")),
+    ]
+    from datetime import datetime
+
+    now = datetime(2026, 12, 4, 15, 0, tzinfo=sync.TZ)
+    live = sync.build_live(issues, [], [], "2026-12-04", now)
+    planned = {t["issue"]: t["planned"] for t in live["tasks"]}
+    assert planned["#211"] == planned["#228"] == "2026-12-04 23:23"
+    assert planned["#233"] == planned["#278"] == "2026-12-05 03:23"
+    assert planned["#300"] == "2026-12-05 23:23"
+    assert planned["#230"] == planned["#229"] == ""
 
 
 def test_next_task_skips_day_run_and_handles_empty() -> None:
