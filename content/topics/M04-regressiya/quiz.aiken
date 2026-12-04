@@ -15,3 +15,52 @@ A) O'qitish to'plamida
 B) Test to'plamida
 C) Ikkalasi bir xil
 ANSWER: B
+
+Chiziqli regressiyada b (intercept / siljish) nimani anglatadi?
+A) x = 0 bo'lganda chiziqning y o'qini kesish nuqtasini
+B) Xatolar kvadratining yig'indisini
+C) Belgilar sonini
+D) Test to'plami ulushini
+ANSWER: A
+
+RMSE ko'rsatkichining MSE ga nisbatan qulayligi nimada?
+A) Har doim manfiy qiymat oladi
+B) Nishon (y) bilan bir xil o'lchov birligida ifodalanadi
+C) Faqat tasniflashda ishlatiladi
+D) Hisoblash uchun test to'plami kerak emas
+ANSWER: B
+
+Test to'plamida R² = 1 ga yaqin chiqsa, bu nimani bildiradi?
+A) Model o'rtacha qiymat darajasida ishlamoqda
+B) Model nishon o'zgaruvchanligining deyarli barchasini yaxshi tushuntirmoqda
+C) Modelda xatolik juda katta
+D) Belgilar noto'g'ri masshtablangan
+ANSWER: B
+
+Test to'plamida R² = 0 chiqishi nimani anglatadi?
+A) Model har doim aniq bashorat qiladi
+B) Model nishonning o'rtacha qiymatini aytishdan yaxshi emas
+C) Modelda overfitting yo'q
+D) Koeffitsiyentlar cheksiz katta
+ANSWER: B
+
+Scikit-learn'dagi LinearRegression modeli qaysi mezonga ko'ra w va b ni topadi?
+A) Eng kichik kvadratlar usuli (MSE ni minimallashtirish) orqali
+B) Eng katta xatoni maksimallashtirish orqali
+C) Tasodifiy tanlov orqali
+D) Klaster markazlarini topish orqali
+ANSWER: A
+
+Ko'p belgili chiziqli regressiya formulasi qaysi ko'rinishda bo'ladi?
+A) y = w₁x₁ + w₂x₂ + … + b
+B) y = x₁ / x₂
+C) y = max(x₁, x₂)
+D) y = sin(x₁) + cos(x₂)
+ANSWER: A
+
+LinearRegression().fit(x, y) bajarilgach, qiyalik koeffitsiyentlari qaysi atributda saqlanadi?
+A) model.intercept_
+B) model.coef_
+C) model.score_
+D) model.predict_
+ANSWER: B

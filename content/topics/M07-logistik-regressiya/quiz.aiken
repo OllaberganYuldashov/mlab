@@ -15,3 +15,52 @@ A) Ko'proq obyekt 1-sinf deb topiladi
 B) Kamroq obyekt 1-sinf deb topiladi
 C) Hech narsa o'zgarmaydi
 ANSWER: A
+
+Logistik regressiya modelining asosiy chiqishi nimani ifodalaydi?
+A) Obyektning berilgan sinfga tegishlilik ehtimolini
+B) Klaster markazi koordinatasini
+C) Belgilar sonini
+D) O'qitish vaqtini
+ANSWER: A
+
+Sigmoid funksiyasining matematik formulasi qaysi?
+A) σ(z) = z² + 1
+B) σ(z) = 1 / (1 + e⁻ᶻ)
+C) σ(z) = log(z)
+D) σ(z) = max(0, z)
+ANSWER: B
+
+z = 0 bo'lganda sigmoid funksiyasi σ(z) qanday qiymat oladi?
+A) 0
+B) 0.5
+C) 1
+D) -1
+ANSWER: B
+
+Scikit-learn'da logistik regressiyadan har bir sinf ehtimolini olish uchun qaysi metod chaqiriladi?
+A) model.predict_proba(X)
+B) model.score(X)
+C) model.transform(X)
+D) model.fit(X)
+ANSWER: A
+
+Tibbiyotda xavfli kasallikni o'tkazib yubormaslik uchun chegara 0.5 dan pastga tushirilsa, qanday yon ta'sir paydo bo'ladi?
+A) Xavfli holatlar umuman topilmay qoladi
+B) Soxta signallar (false positive) soni ko'payadi
+C) Model regresiyaga aylanadi
+D) Sigmoid qiymati 1 dan oshib ketadi
+ANSWER: B
+
+Sinflar soni 3 va undan ko'p bo'lganda LogisticRegression ehtimollarni hisoblashda nimadan foydalanadi?
+A) Softmax funksiyasidan
+B) Faqat o'rtacha qiymatdan
+C) Evklid masofasidan
+D) IQR qoidasidan
+ANSWER: A
+
+30 ta har xil masshtabdagi belgiga ega breast_cancer datasetida LogisticRegression dan oldin nima qo'yish tavsiya etiladi?
+A) Pipeline ichida StandardScaler
+B) Barcha ustunlarni o'chirish
+C) Nishon ustunini kvadratga oshirish
+D) Faqat 1 ta belgini qoldirish
+ANSWER: A

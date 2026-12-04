@@ -15,3 +15,52 @@ A) 0 va 1
 B) 1 va 0
 C) 0 va 100
 ANSWER: A
+
+Pandas kutubxonasida ustunlari nomlangan jadval ko'rinishidagi asosiy obyekt qaysi?
+A) DataFrame
+B) Dictionary
+C) Tuple
+D) Generator
+ANSWER: A
+
+Pandas'da df.shape ifodasi nimani qaytaradi?
+A) Ustunlarning ma'lumot turlarini
+B) Jadvaldagi qatorlar va ustunlar sonini (qatorlar, ustunlar)
+C) Bo'sh katakchalar sonini
+D) Birinchi beshta qatorni
+ANSWER: B
+
+Ustunda juda katta chetlanuvchi (outlier) qiymatlar bo'lsa, bo'sh katakchalarni nima bilan to'ldirish afzal?
+A) O'rtacha (mean) bilan
+B) Median bilan
+C) Eng katta qiymat bilan
+D) Tasodifiy son bilan
+ANSWER: B
+
+Pandas'da bo'sh qiymatli qatorlarni jadvaldan olib tashlash uchun qaysi metod ishlatiladi?
+A) df.fillna()
+B) df.dropna()
+C) df.isna()
+D) df.dtypes()
+ANSWER: B
+
+Nega turli o'lchov birliklaridagi son belgilarni masshtablash kerak?
+A) Matn ustunlarini sonlarga aylantirish uchun
+B) Katta sonli belgilar masofa va koeffitsiyentlarda ustunlik qilib qolmasligi uchun
+C) Jadvaldagi qatorlar sonini kamaytirish uchun
+D) Bo'sh qiymatlarni topish uchun
+ANSWER: B
+
+IQR qoidasiga ko'ra qaysi qiymatlar chetlanuvchi (outlier) sifatida shubhali hisoblanadi?
+A) O'rtachadan farq qiladigan har qanday qiymat
+B) Q1 - 1.5·IQR dan kichik yoki Q3 + 1.5·IQR dan katta qiymatlar
+C) Faqat manfiy sonlar
+D) Median qiymatiga teng bo'lgan qiymatlar
+ANSWER: B
+
+Chetlanuvchi (outlier) qiymat aniqlanganda birinchi navbatda nima qilish to'g'ri?
+A) Darhol o'ylab o'tirmasdan o'chirib tashlash
+B) Xato yoki haqiqiy muhim misol ekanini tekshirish
+C) Uni nolga almashtirish
+D) Butun ustunni o'chirish
+ANSWER: B

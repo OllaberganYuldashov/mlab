@@ -15,3 +15,52 @@ A) Silliqroq bo'ladi
 B) Yirtiqroq bo'ladi
 C) O'zgarmaydi
 ANSWER: A
+
+k-NN algoritmi yangi obyektning sinfini qanday aniqlaydi?
+A) Eng yaqin k ta o'qitish misolining ko'pchilik ovozi bo'yicha
+B) Chiziqli tenglama koeffitsiyentlarini ko'paytirish orqali
+C) Sigmoid funksiyasi orqali
+D) Qaror daraxti ildizidan boshlab
+ANSWER: A
+
+k-NN da nuqtalar orasidagi masofani hisoblashda eng ko'p qaysi masofa ishlatiladi?
+A) Evklid masofasi
+B) Korrelyatsiya koeffitsiyenti
+C) R² ko'rsatkichi
+D) Sigmoid qiymati
+ANSWER: A
+
+k = 1 tanlanganda k-NN modelida qaysi holat kuzatiladi?
+A) Model juda silliq bo'lib, underfitting yuz beradi
+B) Qaror chegarasi "yirtiq" bo'lib, shovqinga sezgirlik (overfitting) kuchayadi
+C) Algoritm bashorat qila olmaydi
+D) Belgilarni standartlash shart bo'lmay qoladi
+ANSWER: B
+
+k-NN algoritmining bashorat bosqichidagi asosiy kamchiligi nima?
+A) O'qitish bir necha soat davom etadi
+B) Har bir yangi obyekt uchun barcha o'qitish misollarigacha masofa hisoblangani uchun sekin ishlaydi
+C) Faqat ikkita sinf bilan ishlay oladi
+D) Sonli belgilar bilan ishlamaydi
+ANSWER: B
+
+Belgilar soni juda ko'payganda k-NN sifatining pasayishiga nima sabab bo'ladi?
+A) Nuqtalar orasidagi masofalar bir-biriga yaqinlashib, ma'nosini yo'qotadi ("o'lchov la'nati")
+B) O'qitish to'plami avtomatik o'chib ketadi
+C) k qiymati manfiy bo'lib qoladi
+D) Sinflar bittaga qisqaradi
+ANSWER: A
+
+Vino datasetida proline yuzlab birlikda, hue esa 1 atrofida bo'lsa, standartlashsiz k-NN da nima sodir bo'ladi?
+A) Masofani deyarli faqat proline ustuni belgilab qo'yadi
+B) Faqat hue ustuni hisobga olinadi
+C) Ikkala ustun teng ta'sir ko'rsatadi
+D) Scikit-learn xato berib to'xtaydi
+ANSWER: A
+
+k-NN ning asosiy afzalliklari qaysi javobda to'g'ri ko'rsatilgan?
+A) Sodda, o'qitish bir zumda bajariladi va istalgancha sinf bilan ishlaydi
+B) Katta jadvallarda eng tezkor bashorat va eng kam xotira sarfi
+C) Belgilarni masshtablashga umuman sezgir emas
+D) Koeffitsiyentlarni nolga tenglashtirib belgi tanlaydi
+ANSWER: A

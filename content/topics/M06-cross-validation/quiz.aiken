@@ -15,3 +15,52 @@ A) Masshtablashni butun datasetda o'qitish
 B) Barcha qadamlarni Pipeline ichiga qo'yish
 C) Test to'plamini kattalashtirish
 ANSWER: B
+
+Nega kichik datasetda bitta train_test_split natijasiga tayanish xavfli?
+A) Model umuman o'qitilmaydi
+B) Natija tasodifiy bo'linishga (random_state ga) kuchli bog'liq bo'lib qoladi
+C) Python xotirasi to'lib qoladi
+D) Belgilar soni o'zgarib ketadi
+ANSWER: B
+
+k-fold cross-validation natijasi odatda qanday ifodalanadi?
+A) Faqat eng yuqori bitta bo'lak natijasi bilan
+B) k ta bahoning o'rtachasi va standart og'ishi (tarqoqligi) bilan
+C) Faqat o'qitish to'plamidagi xato bilan
+D) Bo'laklar sonining kvadrati bilan
+ANSWER: B
+
+Amaliyotda k-fold cross-validation uchun k qiymati odatda nechaga teng olinadi?
+A) 1
+B) 2
+C) 5 yoki 10
+D) 1000
+ANSWER: C
+
+Giperparametr (masalan, k-NN dagi qo'shnilar soni) nima bilan tanlanishi to'g'ri?
+A) Test to'plamidagi aniqlik bo'yicha
+B) O'qitish to'plamidagi cross-validation (masalan, GridSearchCV) bo'yicha
+C) Tasodifiy son generatori bilan
+D) Faqat birinchi qator natijasi bilan
+ANSWER: B
+
+Scikit-learn'dagi GridSearchCV nima vazifani bajaradi?
+A) Ma'lumotdagi bo'sh qiymatlarni o'chiradi
+B) Berilgan giperparametr variantlarini cross-validation orqali sinab, eng yaxshisini topadi
+C) Yangi belgilar yaratadi
+D) Modelni grafik ko'rinishda chizadi
+ANSWER: B
+
+StandardScaler butun datasetda (bo'linishdan oldin) o'qitilsa, qanday xato yuz beradi?
+A) Model tezroq ishlaydi va baho aniqroq bo'ladi
+B) Test qismi haqidagi statistika o'qitishga sizib o'tadi (data leakage)
+C) Barcha qiymatlar NaN bo'lib qoladi
+D) Sinflar nomi o'zgarib ketadi
+ANSWER: B
+
+Scikit-learn'da cross_val_score tasniflash (classifier) modeli uchun sukut bo'yicha qaysi bo'linishdan foydalanadi?
+A) Stratified k-fold
+B) Faqat bitta bo'linish
+C) Tasodifiy bitta qatorni ajratish
+D) Tartiblanmagan klasterlash
+ANSWER: A

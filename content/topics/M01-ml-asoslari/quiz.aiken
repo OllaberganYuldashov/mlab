@@ -21,3 +21,45 @@ A) Model bashorat qiladigan javob
 B) Misolni tavsiflovchi kirish xususiyati
 C) Modelning xatosi
 ANSWER: B
+
+An'anaviy dasturlashdan farqli ravishda mashinali o'qitishda nima natija sifatida olinadi?
+A) Faqat boshlang'ich ma'lumotlar
+B) Ma'lumot va javoblardan o'rganilgan qoidalar (model)
+C) Qo'lda yozilgan algoritm kodi
+D) Ma'lumotlar bazasi sxemasi
+ANSWER: B
+
+"Nishon" (target) deganda nima tushuniladi?
+A) Modelga kiruvchi ustun nomi
+B) Model bashorat qilishi kerak bo'lgan chiqish qiymati
+C) O'qitish vaqtida ishlatiladigan xotira hajmi
+D) Test to'plamidagi qatorlar soni
+ANSWER: B
+
+Agent muhit bilan o'zaro ta'sirlashib, mukofot orqali o'rganadigan yondashuv qaysi?
+A) Nazoratli o'qitish
+B) Nazoratsiz o'qitish
+C) Mustahkamlovchi o'qitish (reinforcement learning)
+D) Chiziqli regressiya
+ANSWER: C
+
+Spam va "spam emas" deb belgilangan xatlar asosida filtr o'qitish qaysi turga kiradi?
+A) Nazoratli o'qitish
+B) Nazoratsiz o'qitish
+C) Mustahkamlovchi o'qitish
+D) Klasterlash
+ANSWER: A
+
+Nega ma'lumotlar o'qitish va test to'plamlariga ajratiladi?
+A) Fayl hajmini kichraytirish uchun
+B) Model bitta to'plamda o'rganib, ko'rmagan ma'lumotda tekshirilishi uchun
+C) Belgilar sonini ikki barobar oshirish uchun
+D) Faqat grafik chizish uchun
+ANSWER: B
+
+Chiziqli modelda (y = w·x + b) "o'rganish" jarayoni nimadan iborat?
+A) Xato (MSE) eng kichik bo'ladigan w va b parametrlarini topishdan
+B) Barcha kirish qiymatlarini o'chirib tashlashdan
+C) Har bir misol uchun alohida dastur yozishdan
+D) Nishon ustunini tasodifiy almashtirishdan
+ANSWER: A
