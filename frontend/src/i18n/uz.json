@@ -422,5 +422,14 @@
   "announcements.cancel": "Bekor qilish",
   "announcements.delete": "O'chirish",
   "announcements.edited": "tahrirlangan",
-  "announcements.failed": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring."
+  "announcements.failed": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring.",
+  "score.title": "Mening ballarim",
+  "score.total": "Jami (tavsiya)",
+  "score.of": "{points} / {max}",
+  "score.component.practical": "Amaliy",
+  "score.component.independent": "Mustaqil",
+  "score.component.knowledge": "Bilim (testlar)",
+  "score.component.activity": "Faollik",
+  "score.notAvailable": "Hali hisoblanmaydi",
+  "score.provisional": "Tavsiya ball — o'qituvchi tasdiqlaydi"
 }

@@ -581,6 +581,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mening yakuniy (tavsiya) ballim */
+        get: operations["me_score_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/policy": {
         parameters: {
             query?: never;
@@ -1041,6 +1058,23 @@ export interface paths {
         patch: operations["sections_settings_partial_update"];
         trace?: never;
     };
+    "/api/sections/{section_id}/students/{student_id}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Talabaning yakuniy (tavsiya) bali */
+        get: operations["sections_students_score_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/students/{student_id}/tutor-log": {
         parameters: {
             query?: never;
@@ -1362,6 +1396,22 @@ export interface components {
             /** Nomi */
             name: string;
         };
+        FinalScore: {
+            /** Format: decimal */
+            total: string;
+            max: number;
+            components: components["schemas"]["FinalScoreComponent"][];
+        };
+        FinalScoreComponent: {
+            /**
+             * Percent
+             * Format: decimal
+             */
+            points: string;
+            key: components["schemas"]["KeyEnum"];
+            weight: number;
+            available: boolean;
+        };
         HelpSeenInRequest: {
             topic: string;
         };
@@ -1441,6 +1491,14 @@ export interface components {
             token: string;
             join_path: string;
         };
+        /**
+         * @description * `practical` - practical
+         *     * `independent` - independent
+         *     * `knowledge` - knowledge
+         *     * `activity` - activity
+         * @enum {string}
+         */
+        KeyEnum: "practical" | "independent" | "knowledge" | "activity";
         /**
          * @description * `paste` - paste
          *     * `tab_hidden` - tab_hidden
@@ -2932,6 +2990,25 @@ export interface operations {
             };
         };
     };
+    me_score_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalScore"];
+                };
+            };
+        };
+    };
     policy_retrieve: {
         parameters: {
             query?: never;
@@ -3711,6 +3788,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SectionSettings"];
+                };
+            };
+        };
+    };
+    sections_students_score_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalScore"];
                 };
             };
         };
