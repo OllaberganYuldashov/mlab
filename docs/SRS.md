@@ -1,6 +1,6 @@
-# L1 · MLab — Talablar spetsifikatsiyasi (SRS) v2
+# L1 · MLab — Talablar spetsifikatsiyasi (SRS) v2.1
 
-Versiya: v2 · Tasdiqlangan: 2026-11-22 · Asl nusxa: Claude Docs (https://claude.ai/artifact/Hc2ZCzaWKtRwkd1CJzBXTK)
+Versiya: v2.1 (2026-12-04, egasining so'rovi — 12.1-bo'lim) · v2 tasdiqlangan: 2026-11-22 · Asl nusxa: Claude Docs (https://claude.ai/artifact/Hc2ZCzaWKtRwkd1CJzBXTK)
 
 MLab — Machine Learning fanini bakalavr talabalariga amaliyot, o'yin va individual yondashuv orqali o'qitadigan yopiq (private) web platforma. Hujjat ISO/IEC/IEEE 29148 tuzilmasiga tayanadi; talablar ID, MoSCoW ustuvorligi (Must, Should, Could, Won't) va reliz bilan belgilangan. Ish iterativ olib boriladi: avval MVP, keyingi relizlarda takomillashtiriladi. Bu versiya v1 TZ o'rnini bosadi.
 
@@ -138,6 +138,7 @@ Har talab ID, MoSCoW ustuvorligi va reliz bilan berilgan. R1 = MVP. "Must" talab
 | AUTH-06 | Faol sessiyalar ro'yxati, boshqa qurilmalardan chiqish | Should | R2 |
 | AUTH-07 | Google akkaunti orqali kirish | Could | R3 |
 | AUTH-08 | Email orqali parolni tiklash | Could | R3 |
+| AUTH-09 | Profil: rasm, qisqa bio, email, telefon — barchasi ixtiyoriy; foydalanuvchi o'zi tahrirlaydi. Email keyin AUTH-08 uchun ishlatiladi (v2.1) | Should | R1 |
 
 ### 4.2. Guruhlar va a'zolik (SEC)
 
@@ -197,6 +198,8 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | CNT-07 | Super admin Django Admin orqali kontentni ko'radi va kichik tuzatish kiritadi | Should | R1 |
 | CNT-08 | Interaktiv topshiriqlar: tartiblash, moslashtirish, "xatoni top" | Should | R2 |
 | CNT-09 | Vizual kontent muharriri | Could | R3 |
+| CNT-10 | Glossariy: ma'ruzadagi asosiy atamalar havola; bosilganda sahifa o'zgarmasdan qalqib chiquvchi oynada qisqa ta'rif; alohida glossariy sahifasi (v2.1) | Should | R1 |
+| CNT-11 | "O'zing sinab ko'r" kodidan keyin sodda izoh: nima chaqirilgan, nima qiladi, nima qaytaradi (v2.1) | Should | R1 |
 
 ### 4.6. Laboratoriya (LAB)
 
@@ -212,6 +215,8 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | LAB-08 | Brauzerda ishlaydigan Streamlit (stlite) — A15 uchun | Should | R1 |
 | LAB-09 | Vizual neyron to'r konstruktori va unga mos avtomatik kod | Should | R2 |
 | LAB-10 | TensorFlow.js asosidagi CNN va RNN laboratoriyalari | Could | R4 |
+| LAB-11 | Dataset bo'yicha erkin laboratoriya: topshiriqsiz, baholanmaydi, kirish oynasiga bog'liq emas; dataset yuklash kodi tayyor (v2.1) | Should | R1 |
+| LAB-12 | Laboratoriyalar progressi: talaba bajarilgan/bajarilmagan topshiriqlar ulushini ko'radi (v2.1) | Should | R1 |
 
 ### 4.7. Topshiriqlar va avtobaholash (AGR)
 
@@ -268,7 +273,9 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | COM-01 | Guruh chati | Must | R1 |
 | COM-02 | O'qituvchi moderatsiyasi: xabarni o'chirish, chatni yopish | Must | R1 |
 | COM-03 | O'qituvchidan guruhga e'lonlar | Should | R1 |
-| COM-04 | Har mavzu uchun alohida chat kanali | Should | R2 |
+| COM-04 | Har laboratoriya (mavzu) uchun izohlar kanali; o'qituvchi ochadi va yopadi (v2.1: R2 → R1) | Should | R1 |
+| COM-05 | Xabarni bitta yoki bir nechta talabaga yoki o'qituvchiga yo'naltirish (faqat o'z guruhi ichida) (v2.1) | Should | R1 |
+| COM-06 | Chatga rasm (screenshot) biriktirish: PNG/JPEG/WebP, hajm cheklangan, faqat qabul qiluvchilar ko'radi (v2.1) | Should | R1 |
 
 ### 4.12. AI tutor — Ustoz-AI (AI)
 
@@ -397,7 +404,9 @@ Men MLab platformasining Foydalanish va maxfiylik siyosati bilan tanishdim va ro
 - FIO, Hemis ID, yo'nalish va guruhim o'qitish va baholash uchun saqlanadi;
 - platformadagi faolligim (kirish vaqtlari, qurilma, IP manzil, topshiriqlar ustidagi ishim)
   o'qituvchim tomonidan o'quv jarayonini kuzatish uchun ko'riladi;
-- AI tutorga yozgan savollarim va kodim ismimsiz holda Google Gemini xizmatiga yuboriladi.
+- AI tutorga yozgan savollarim va kodim ismimsiz holda Google Gemini xizmatiga yuboriladi;
+- profilimga ixtiyoriy kiritgan rasm, email va telefonimni o'qituvchim va admin ko'radi,
+  guruhdoshlarim faqat ismim va rasmimni ko'radi; ular AI'ga yuborilmaydi.
 ```
 
 **Siyosat tarkibi:**
@@ -405,7 +414,7 @@ Men MLab platformasining Foydalanish va maxfiylik siyosati bilan tanishdim va ro
 | Bo'lim | Mazmuni |
 | --- | --- |
 | Mas'ul shaxs | Platforma egasi (kafedra o'qituvchisi), aloqa ma'lumotlari |
-| Yig'iladigan ma'lumotlar | FIO, Hemis ID, yo'nalish, guruh; o'quv natijalari; faollik jurnali; chat xabarlari; AI tutor murojaatlari |
+| Yig'iladigan ma'lumotlar | FIO, Hemis ID, yo'nalish, guruh; o'quv natijalari; faollik jurnali; chat xabarlari va rasmlari; AI tutor murojaatlari; ixtiyoriy profil ma'lumotlari (rasm, bio, email, telefon — v2.1) |
 | Maqsad | Faqat o'qitish, baholash, akademik halollik va xavfsizlik |
 | Kim ko'radi | Talabaning o'zi; uning guruhi o'qituvchisi; admin va super admin (texnik zarurat bilan). Boshqa talabalar ko'rmaydi |
 | Uchinchi tomon | Faqat Google Gemini: savol va kod matni, ismsiz. Bepul tarifda Google bu matnlarni o'z xizmatlarini yaxshilash uchun ishlatishi mumkinligi ochiq aytiladi |
@@ -460,8 +469,8 @@ Ish iterativ olib boriladi: har iteratsiya 2 hafta, oxirida ishlaydigan demo, qi
 | Reliz | Maqsad | Tarkibi (talablar) | Taxminiy hajm |
 | --- | --- | --- | --- |
 | R0 — Poydevor | Xavfsiz va avtomatlashtirilgan asos | Repo, CI/CD, server (Docker Compose, Caddy, HTTPS, zaxira), Django loyihasi, AUTH-01–05, rollar, Django Admin, kontent import formati (CNT-01), rozilik va siyosat sahifasi | 1 iteratsiya |
-| R1 — MVP | Bir guruh bilan to'liq semestr o'tkazish | SEC, ACC (01–11), SET (01–05), CNT (02–07), LAB (01–08), AGR (01–08), ADP (01–03), INT (01–05), MON (01–07), COM (01–03), AI (01–07), GRD, RPT (01–03, 05), ADM | 5 iteratsiya |
-| R2 — Faollik va o'yin | Jamoaviy ish, chuqur individuallashtirish, kengaytirilgan tahlil | TEAM, ADP-04, MON-08, COM-04, AI-08, INT-06–07, RPT-04, LAB-09, CNT-08, AUTH-06, AGR-09, ACC-12; gVisor baholash | 3 iteratsiya |
+| R1 — MVP | Bir guruh bilan to'liq semestr o'tkazish | SEC, ACC (01–11), SET (01–05), CNT (02–07, 10–11), LAB (01–08, 11–12), AGR (01–08), ADP (01–03), INT (01–05), MON (01–07), COM (01–06), AUTH-09, AI (01–07), GRD, RPT (01–03, 05), ADM | 5 iteratsiya |
+| R2 — Faollik va o'yin | Jamoaviy ish, chuqur individuallashtirish, kengaytirilgan tahlil | TEAM, ADP-04, MON-08, AI-08, INT-06–07, RPT-04, LAB-09, CNT-08, AUTH-06, AGR-09, ACC-12; gVisor baholash | 3 iteratsiya |
 | R3 — Kengayish | Ko'proq o'qituvchi va foydalanuvchi | AUTH-07–08, rus tili, SET-06 (o'qituvchi darajasida sozlash), CNT-09, ADP-05; 250 faol foydalanuvchi | 3 iteratsiya |
 | R4 — Ilg'or ML va mahsulot | Chuqur o'rganish va pullik model | LAB-10 (TensorFlow.js CNN/RNN), GPU imkoniyati, AI-09, bir nechta OTM, to'lov | Pilot natijalariga qarab |
 
@@ -539,11 +548,23 @@ v2 da quyidagi o'zgarishlar kiritildi. Birinchi uchtasi egasining qarori, qolgan
 | 7 | Jamoaviy estafeta, to'liq mastery va faollik tahlili paneli R2 ga | Claude | MVP tezroq chiqadi; asosiy o'quv sikli birinchi |
 | 8 | "Pilot" o'rniga MVP va R0–R4 iterativ relizlar | Egasi | Har 2 haftada ishlaydigan natija |
 
+### 12.1. v2.1 o'zgarishlari (egasining 2026-12-04 so'rovi)
+
+| # | O'zgarish | Talab |
+| --- | --- | --- |
+| 1 | Profil: rasm, bio, email, telefon (ixtiyoriy); rozilik matni va 7-bo'lim yangilandi | AUTH-09, 7 |
+| 2 | Glossariy va "O'zing sinab ko'r" kodi izohlari | CNT-10, CNT-11 |
+| 3 | Dataset bo'yicha erkin laboratoriya va laboratoriyalar progressi | LAB-11, LAB-12 |
+| 4 | Chat: laboratoriya izohlari kanali R1 ga ko'chdi; shaxsiy/bir nechta qabul qiluvchi; rasm biriktirish | COM-04, COM-05, COM-06 |
+
+Interfeys takliflari (yuqori panel, navigatsiya, Colab uslubidagi notebook, vizual vidjetlar, test sessiyasini tiklash)
+mavjud talablar (NFR-12, NFR-13, LAB-01, CNT-03, CNT-06) doirasida bajariladi.
+
 **Ochiq savollar (ish davomida aniqlanadi):**
 
 - Kompyuter xonasidagi monobloklar parametrlari (RAM, brauzer) — I2 dagi sinov uchun.
 - Universitet serveriga domen va HTTPS: alohida domen yoki universitet subdomeni?
-- Rozilik matni va siyosatni universitet yuristi bilan kelishish.
+- Rozilik matni va siyosatni universitet yuristi bilan kelishish (v2.1 dagi ixtiyoriy profil ma'lumotlari ham).
 - Sertifikatda universitet logotipidan foydalanishga ruxsat.
 
 ## 13. Izlanuvchanlik (traceability)
