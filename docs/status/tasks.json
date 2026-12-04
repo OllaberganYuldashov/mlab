@@ -1144,12 +1144,12 @@
    "title": "[I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
    "req": "I3-19",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "I3 ni yopish.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-05 03:23",
    "points": 1
   },
   {
@@ -1224,12 +1224,12 @@
    "title": "[AGR-05] Runner: testlar talaba kodi bilan bir interpretatorda — hook orqali natijani soxtalashtirish (egasining qarori)",
    "req": "AGR-05",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#372",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-04 23:23",
+   "closed": "2026-12-04",
+   "planned": "",
    "points": 2
   },
   {
@@ -1432,12 +1432,12 @@
    "title": "[AI-07] I4-12 Ustoz-AI: provayder qatlami va server proksisi",
    "req": "AI-07",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "AI chaqiruvi faqat server orqali, almashtiriladigan qatlam bilan.",
-   "pr": "",
+   "pr": "#373",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-04 23:23",
+   "closed": "2026-12-04",
+   "planned": "",
    "points": 2
   },
   {
@@ -1464,12 +1464,12 @@
    "title": "[AI-05] I4-14 AI limitlari va murojaatlar logi (o'qituvchiga ko'rinadi)",
    "req": "AI-05",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Xarajat nazoratda, o'qituvchi AI'dan qanday foydalanilganini ko'radi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-05 03:23",
    "points": 2
   },
   {
@@ -1480,7 +1480,7 @@
    "title": "[AI-03] I4-15 Frontend: laboratoriyadagi AI paneli",
    "req": "AI-03",
    "size": "M",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "Talaba laboratoriya ichida Ustoz-AI bilan suhbatlashadi.",
    "pr": "",
    "agent": "gemini",
@@ -1517,7 +1517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 03:23",
+   "planned": "2026-12-05 23:23",
    "points": 1
   },
   {
@@ -1688,7 +1688,7 @@
    "title": "[GRD-05] I5-01 ADR-0009: Excel, PDF va QR kutubxonalari",
    "req": "GRD-05",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Hisobot va sertifikat uchun kutubxonalar tanlanadi (yangi texnologiya faqat ADR bilan).",
    "pr": "",
    "agent": "claude",
@@ -1709,7 +1709,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 03:23",
+   "planned": "2026-12-05 23:23",
    "points": 2
   },
   {
@@ -1885,7 +1885,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 23:23",
+   "planned": "2026-12-06 23:23",
    "points": 2
   },
   {
@@ -1933,7 +1933,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 23:23",
+   "planned": "2026-12-06 23:23",
    "points": 1
   },
   {
@@ -2541,7 +2541,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-06 23:23",
+   "planned": "2026-12-07 03:23",
    "points": 2
   },
   {
@@ -2573,7 +2573,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-06 23:23",
+   "planned": "2026-12-07 03:23",
    "points": 2
   },
   {
