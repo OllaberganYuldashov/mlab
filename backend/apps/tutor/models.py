@@ -1,0 +1,105 @@
+"""Ustoz-AI murojaatlari va kunlik limit hisoblagichlari (AI-05, AI-06; I4-14, #230).
+
+`TutorRequest` — har murojaat (AI-06): savol talaba yozganidek (o'qituvchi ko'radi; provayderga
+esa faqat tozalangan nusxa ketadi — `privacy.redact`), javob, rejim, natija va vaqt. Kod
+saqlanmaydi: u `LabWork` da bor, log hajmi kichik qoladi.
+
+`TutorQuota` — Asia/Tashkent kuni bo'yicha hisoblagich: `student` bor — talabaning kunlik soni,
+`student` NULL — platformaning umumiy soni. Har kun x talaba uchun bitta qator (qisman unikal
+cheklovlar); hisob shartli `UPDATE ... WHERE used < limit` bilan — `quota.py`.
+"""
+
+from __future__ import annotations
+
+from typing import ClassVar
+
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from apps.courses.models import AiMode
+
+
+class TutorOutcome(models.TextChoices):
+    OK = "ok", _("Javob berildi")
+    UNAVAILABLE = "unavailable", _("AI javob bermadi")
+
+
+class TutorRequest(models.Model):
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    section = models.ForeignKey(
+        "sections.Section", on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    topic = models.ForeignKey(
+        "courses.Topic", on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    mode = models.CharField(_("rejim"), max_length=16, choices=AiMode.choices)
+    question = models.TextField(_("savol"))
+    answer = models.TextField(_("javob"), blank=True)
+    outcome = models.CharField(_("natija"), max_length=16, choices=TutorOutcome.choices)
+    prompt_version = models.CharField(_("ko'rsatma versiyasi"), max_length=16)
+    created_at = models.DateTimeField(_("vaqt"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("AI murojaati")
+        verbose_name_plural = _("AI murojaatlari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(condition=Q(mode__in=AiMode.values), name="tutor_request_mode"),
+            models.CheckConstraint(
+                condition=Q(outcome__in=TutorOutcome.values), name="tutor_request_outcome"
+            ),
+            # Javobsiz "ok" yoki javobli "unavailable" bo'lmaydi.
+            models.CheckConstraint(
+                condition=Q(outcome=TutorOutcome.OK, answer__gt="")
+                | Q(outcome=TutorOutcome.UNAVAILABLE, answer=""),
+                name="tutor_request_answer_outcome",
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            # O'qituvchi logi: guruh x talaba, eng yangisi birinchi.
+            models.Index(fields=["section", "student", "-created_at", "-id"], name="tutor_req_log"),
+            # FK'lar uchun (PROTECT tekshiruvi).
+            models.Index(fields=["student"], name="tutor_req_student"),
+            models.Index(fields=["topic"], name="tutor_req_topic"),
+        ]
+
+    def __str__(self) -> str:
+        at = f"{self.created_at:%Y-%m-%d %H:%M}"
+        return f"{self.section_id}/{self.student_id} {at} {self.outcome}"
+
+
+class TutorQuota(models.Model):
+    day = models.DateField(_("kun (Asia/Tashkent)"))
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="+",
+        null=True,
+        blank=True,
+        db_index=False,
+    )
+    used = models.PositiveIntegerField(_("ishlatilgan"), default=0)
+
+    class Meta:
+        verbose_name = _("AI kunlik hisoblagichi")
+        verbose_name_plural = _("AI kunlik hisoblagichlari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["day", "student"],
+                condition=Q(student__isnull=False),
+                name="tutor_quota_student_day_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["day"], condition=Q(student__isnull=True), name="tutor_quota_total_day_uniq"
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["student"], name="tutor_quota_student"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.day} {self.student_id or 'total'}: {self.used}"

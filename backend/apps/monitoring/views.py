@@ -105,11 +105,7 @@ class LabActivityView(APIView):
 
 def _publish(section: Section, topic: Topic, student_id: int) -> dict[str, Any] | None:
     """MON-06: o'qituvchi paneliga shu talabaning yangi plitkasi (Redis yo'q bo'lsa — jim)."""
-    result = None
-    for tile in snapshot.tiles(section, topic, timezone.now(), student_ids=[student_id]):
-        realtime.publish_tile(section.pk, topic.code, tile)
-        result = tile
-    return result
+    return realtime.publish_student(section, topic, student_id)
 
 
 HelpOut = inline_serializer(

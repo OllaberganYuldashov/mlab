@@ -4,29 +4,50 @@ Talaba: `POST /api/labs/{code}/tutor` `{question, code?}` → `{answer}`. Faqat 
 a'zosi, o'z kursidagi mavzu (boshqasi — 404). Guruhda AI o'chiq — 403 `ai_disabled`.
 Provayderga faqat savol, kod va mavzu (AI-04, `privacy.redact`); kalit faqat serverda.
 AI javob bermasa — 503 `ai_unavailable` (ichki sabab faqat logda). Talaba bo'yicha throttle.
-Rejimlar (AI-01) — #229; kunlik limit va murojaatlar logi (AI-05, AI-06) — #230.
+
+AI-05 (#230): kunlik limit — talabaga va platformaga (`quota.py`); tugasa 429 `ai_daily_limit`
+yoki `ai_total_limit`. Javobda `remaining` — bugun qolgan savollar. Provayder javob bermasa urinish
+qaytariladi. AI-06: har murojaat `TutorRequest` ga yoziladi; o'qituvchi —
+`GET /api/sections/{id}/students/{student_id}/tutor-log[?topic=M01]` (faqat o'z guruhi,
+begona — 404). MON-02: plitkadagi AI murojaatlari soni. Rejimlar (AI-01) — #229 (hozircha guruh
+chegarasi yoziladi).
 """
 
 from __future__ import annotations
 
 import logging
 import time
-from typing import Any
+from typing import Any, NamedTuple
 
 from django.conf import settings
 from django.core.cache import cache
-from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
-from rest_framework import serializers, status
+from django.db.models import QuerySet
+from drf_spectacular.utils import (
+    OpenApiParameter,
+    OpenApiResponse,
+    extend_schema,
+    inline_serializer,
+)
+from rest_framework import generics, serializers, status
+from rest_framework.exceptions import NotFound
+from rest_framework.pagination import CursorPagination
 from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
+from apps.courses.models import AiMode, Topic
 from apps.labs.views import _student_context
+from apps.monitoring import realtime
+from apps.monitoring import service as monitoring
+from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
-from apps.tutor import prompts
+from apps.tutor import prompts, quota
+from apps.tutor.models import TutorOutcome, TutorRequest
 from apps.tutor.privacy import redact
 from apps.tutor.providers import AiUnavailable, TutorPrompt, get_provider
 
@@ -38,6 +59,14 @@ MAX_CODE = 20_000
 AI_DISABLED = "Bu guruhda AI yordamchi o'chirilgan."
 AI_UNAVAILABLE = "AI yordamchi hozir javob bera olmadi. Birozdan keyin qayta urinib ko'ring."
 AI_BUSY = "Oldingi savolingizga javob tayyorlanmoqda. Javobni kuting."
+AI_DAILY_LIMIT = (
+    "Bugungi AI savollar limiti tugadi ({limit} ta). Ertaga yana so'rashingiz mumkin — "
+    "hozircha o'qituvchingizdan yordam so'rang."
+)
+AI_TOTAL_LIMIT = (
+    "Bugun platformadagi AI savollarining umumiy limiti tugadi. Ertaga qayta urinib ko'ring — "
+    "hozircha o'qituvchingizdan yordam so'rang."
+)
 # Bitta talaba bir vaqtda bitta so'rov: worker'lar parallel so'rovlar bilan band bo'lmasin.
 # TTL — provayderning eng uzun kutishidan (2 x 20 s + jitter) katta; jarayon o'lsa qulf o'zi ketadi.
 INFLIGHT_TTL = 60
@@ -62,7 +91,10 @@ class _AskIn(serializers.Serializer[dict[str, Any]]):
     )
 
 
-AnswerOut = inline_serializer("TutorAnswerOut", {"answer": serializers.CharField()})
+AnswerOut = inline_serializer(
+    "TutorAnswerOut",
+    {"answer": serializers.CharField(), "remaining": serializers.IntegerField(min_value=0)},
+)
 ErrorOut = inline_serializer(
     "TutorErrorOut", {"code": serializers.CharField(), "detail": serializers.CharField()}
 )
@@ -80,7 +112,11 @@ class TutorAskView(APIView):
         responses={
             200: AnswerOut,
             403: OpenApiResponse(ErrorOut, description="AI o'chiq yoki guruh a'zosi emas"),
-            429: OpenApiResponse(ErrorOut, description="Oldingi savol javobi kutilmoqda"),
+            429: OpenApiResponse(
+                ErrorOut,
+                description="Oldingi savol javobi kutilmoqda (`ai_busy`) yoki kunlik limit "
+                "tugadi (`ai_daily_limit`, `ai_total_limit`)",
+            ),
             503: OpenApiResponse(ErrorOut, description="AI javob bermadi"),
         },
         summary="Ustoz-AI savoli",
@@ -89,13 +125,15 @@ class TutorAskView(APIView):
         student, section, topic = _student_context(request.user, code)
         data = _AskIn(data=request.data)
         data.is_valid(raise_exception=True)
-        if not effective_settings(section).ai_enabled:
+        eff = effective_settings(section)
+        if not eff.ai_enabled:
             return Response(
                 {"code": "ai_disabled", "detail": AI_DISABLED}, status=status.HTTP_403_FORBIDDEN
             )
+        question = data.validated_data["question"]
         prompt = TutorPrompt(
             system=prompts.SYSTEM_PROMPT,
-            question=redact(data.validated_data["question"], student),
+            question=redact(question, student),
             code=redact(data.validated_data["code"], student),
             topic=redact(f"{topic.code}. {topic.title}", student),
         )
@@ -105,16 +143,22 @@ class TutorAskView(APIView):
                 {"code": "ai_busy", "detail": AI_BUSY}, status=status.HTTP_429_TOO_MANY_REQUESTS
             )
         try:
-            return self._answer(prompt, student.pk, topic.code)
+            try:
+                ticket = quota.check(student.pk)
+            except quota.Exhausted as exc:
+                return _limit_response(exc.scope, student.pk)
+            return self._answer(
+                prompt, _Context(student, section, topic, eff.ai_max_mode, question), ticket
+            )
         finally:
             cache.delete(lock)
 
-    def _answer(self, prompt: TutorPrompt, student_id: int, topic_code: str) -> Response:
+    def _answer(self, prompt: TutorPrompt, ctx: _Context, ticket: quota.Ticket) -> Response:
         started = time.monotonic()
         log = {
             "event": "tutor.answer",
-            "student_id": student_id,
-            "topic": topic_code,
+            "student_id": ctx.student.pk,
+            "topic": ctx.topic.code,
             "prompt_version": prompts.VERSION,
         }
         try:
@@ -125,10 +169,98 @@ class TutorAskView(APIView):
                 "tutor.unavailable",
                 extra={**log, "outcome": "unavailable", "reason": exc.reason, "ms": ms},
             )
+            quota.release(ticket)
+            _save(ctx, "", TutorOutcome.UNAVAILABLE)
             return Response(
                 {"code": "ai_unavailable", "detail": AI_UNAVAILABLE},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
         ms = round((time.monotonic() - started) * 1000)
         logger.info("tutor.answer", extra={**log, "outcome": "ok", "ms": ms})
-        return Response({"answer": answer})
+        _save(ctx, answer, TutorOutcome.OK)
+        monitoring.count_ai_request(ctx.student.pk, ctx.section.pk, ctx.topic.pk)
+        realtime.publish_student(ctx.section, ctx.topic, ctx.student.pk)
+        return Response({"answer": answer, "remaining": ticket.remaining})
+
+
+class _Context(NamedTuple):
+    student: User
+    section: Section
+    topic: Topic
+    mode: AiMode
+    question: str
+
+
+def _save(ctx: _Context, answer: str, outcome: TutorOutcome) -> None:
+    TutorRequest.objects.create(
+        student=ctx.student,
+        section=ctx.section,
+        topic=ctx.topic,
+        mode=ctx.mode,
+        question=ctx.question,
+        answer=answer,
+        outcome=outcome,
+        prompt_version=prompts.VERSION,
+    )
+
+
+def _limit_response(scope: str, student_id: int) -> Response:
+    logger.info(
+        "tutor.limit", extra={"event": "tutor.limit", "student_id": student_id, "scope": scope}
+    )
+    if scope == "student":
+        body = {
+            "code": "ai_daily_limit",
+            "detail": AI_DAILY_LIMIT.format(limit=settings.AI_DAILY_LIMIT_PER_STUDENT),
+        }
+    else:
+        body = {"code": "ai_total_limit", "detail": AI_TOTAL_LIMIT}
+    return Response(body, status=status.HTTP_429_TOO_MANY_REQUESTS)
+
+
+# --- O'qituvchi: murojaatlar logi (AI-06) ----------------------------------------------------
+
+
+class _LogItem(serializers.ModelSerializer[TutorRequest]):
+    topic = serializers.CharField(source="topic.code")
+
+    class Meta:
+        model = TutorRequest
+        fields = ("id", "topic", "mode", "question", "answer", "outcome", "created_at")
+        read_only_fields = fields
+
+
+class _LogPagination(CursorPagination):
+    ordering = ("-created_at", "-id")
+    page_size = 50
+    page_size_query_param = "page_size"
+    max_page_size = 200
+
+
+@extend_schema(
+    parameters=[OpenApiParameter("topic", str, required=False, description="Mavzu kodi, M01")],
+    summary="Talabaning AI murojaatlari logi (o'qituvchi)",
+)
+class TutorLogView(generics.ListAPIView[TutorRequest]):
+    """AI-06: o'z guruhi (yoki admin) — tasdiqlangan a'zoning shu guruhdagi murojaatlari."""
+
+    serializer_class = _LogItem
+    permission_classes = STAFF_OR_INSTRUCTOR
+    pagination_class = _LogPagination
+
+    def get_queryset(self) -> QuerySet[TutorRequest]:
+        section_id = _visible_section_id(self.request.user, self.kwargs["section_id"])
+        student_id = self.kwargs["student_id"]
+        if (
+            not Membership.objects.approved()
+            .filter(section_id=section_id, student_id=student_id)
+            .exists()
+        ):
+            raise NotFound
+        rows = TutorRequest.objects.filter(
+            section_id=section_id, student_id=student_id
+        ).select_related("topic")
+        topic = self.request.query_params.get("topic")
+        if topic:
+            rows = rows.filter(topic__code=topic)
+        return rows
