@@ -2,63 +2,20 @@
 
 ## Uzoq xotira muammosi
 
-"Men O'zbekistonda tug'ilganman, … (50 so'z) … shuning uchun ona tilim — ___". Javob uchun boshidagi so'z kerak.
-Oddiy RNN da bu axborot ko'p qadamdan keyin "yuvilib ketadi".
+Quyidagi jumlani o'qing: *"Men bolaligimda Samarqandda ulg'ayganman, ko'p yillar sayohat qildim va har xil tillarni o'rgandim, lekin baribir eng yaxshi ko'rgan taomim — ___"*. Bo'sh o'rinni to'g'ri to'ldirish uchun 15–20 so'z oldindagi *"Samarqand"* konteksti kerak.
 
-## LSTM: darvozalar
+Oddiy RNN da barcha axborot bitta `hₜ` vektoridan qayta-qayta `tanh` va matritsa ko'paytmasi orqali o'tgani uchun uzoqdagi ma'lumot har qadamda "yuvilib ketadi". 1997-yilda Xoxrayter va Shmidxuber bu muammoni hal qiladigan **LSTM (Long Short-Term Memory)** arxitekturasini taklif qildilar.
 
-**LSTM** alohida **hujayra holati** `c` (uzoq xotira "konveyeri") va uchta **darvoza**ga ega (har biri 0..1 — sigmoid):
+## LSTM: hujayra holati va uchta darvoza
 
-- **unutish darvozasi** `f` — eski xotiradan nimani o'chirish;
-- **kirish darvozasi** `i` — yangi axborotdan nimani yozish;
-- **chiqish darvozasi** `o` — xotiradan nimani tashqariga berish.
+LSTM ning bosh g'oyasi — qisqa muddatli holat `hₜ` yoniga alohida **hujayra holati (`cₜ`, cell state)** qo'shishdir. `cₜ` ni tarmoq bo'ylab to'g'ri o'tadigan "xotira konveyeri" deb tasavvur qiling: ma'lumot unga faqat kichik qo'shish amallari bilan yangilanadi, shuning uchun gradient uzoq masofaga so'nmasdan yetib boradi.
 
-`cₜ = f·cₜ₋₁ + i·c̃ₜ`, `hₜ = o·tanh(cₜ)`. Qo'shish (ko'paytirish emas) gradientni uzoq masofaga yetkazadi.
+Bu konveyerni **sigmoid (`0..1`)** chiqishli uchta aqlli **darvoza (gate)** boshqaradi:
+- **Unutish darvozasi (`f`):** eski xotiradan (`cₜ₋₁`) qaysi qismini o'chirish (`0`) yoki saqlash (`1`).
+- **Kirish darvozasi (`i`):** yangi nomzod axborotdan (`c̃ₜ`) qaysi qismini xotiraga yozish.
+- **Chiqish darvozasi (`o`):** hujayra holatidan nimani joriy chiqish `hₜ` ga berish.
 
-```python try
-import numpy as np
-sigmoid = lambda z: 1 / (1 + np.exp(-z))
-rng = np.random.default_rng(0)
-n = 4
-W = {g: rng.normal(0, 0.5, (n, n + 1)) for g in "fioc"}
-h, c = np.zeros(n), np.zeros(n)
-for x in [1.0, 0.0, 0.0, 0.0, 0.0]:
-    z = np.concatenate([h, [x]])
-    f, i, o = sigmoid(W["f"] @ z), sigmoid(W["i"] @ z), sigmoid(W["o"] @ z)
-    c = f * c + i * np.tanh(W["c"] @ z)
-    h = o * np.tanh(c)
-    print("c =", c.round(3), "| unutish o'rtacha:", f.mean().round(2))
-```
-
-## GRU
-
-**GRU** — soddalashtirilgan LSTM: ikki darvoza (**yangilash** `z` va **qayta o'rnatish** `r`), alohida hujayra holati
-yo'q. Parametrlar kamroq, tezroq o'qitiladi, ko'p vazifalarda natijasi LSTM ga yaqin.
-
-## Darvoza qanday ishlaydi?
-
-Darvoza qiymati 1 ga yaqin bo'lsa — axborot o'tadi, 0 ga yaqin — to'xtaydi. Quyida unutish darvozasi har xil bo'lganda
-xotira qanchalik saqlanishini ko'ramiz.
-
-```python try
-import matplotlib.pyplot as plt
-for f in (0.5, 0.9, 0.99):
-    c, iz = 1.0, []
-    for _ in range(50):
-        c = f * c
-        iz.append(c)
-    plt.plot(iz, label=f"f = {f}")
-plt.xlabel("qadam")
-plt.ylabel("xotirada qolgan")
-plt.legend()
-```
-
-## Qaysi birini tanlash?
-
-Boshlash uchun GRU (sodda va tez); juda uzun ketma-ketliklar va ko'p ma'lumot bo'lsa — LSTM. Ikkalasini sinab, cross-
-validation bilan solishtirish eng ishonchli yo'l.
-
-## Tezkor savol
+Asosiy tenglamalar: `cₜ = f · cₜ₋₁ + i · c̃ₜ` va `hₜ = o · tanh(cₜ)`.
 
 ```quiz
 question: LSTM da qaysi darvoza eski xotiradan nimani o'chirishni hal qiladi?
@@ -67,5 +24,88 @@ options:
   - Unutish darvozasi
   - Chiqish darvozasi
 answer: B
-explain: cₜ = f·cₜ₋₁ + … — f eski xotirani qancha qoldirishni belgilaydi.
+explain: "cₜ = f·cₜ₋₁ + i·c̃ₜ formulasida f eski xotirani qancha qoldirishni belgilaydi."
+```
+
+## LSTM qadamini NumPy'da ishga tushirish
+
+LSTM ning ichki mexanizmini amalda ko'rish uchun quyidagi kodda 4 o'lchamli kichik LSTM hujayrasini yozamiz. Birinchi qadamda kuchli signal (`1.0`) beramiz, keyingi to'rt qadamda esa kirish nol (`0.0`) bo'lib turadi. Shunda yangi axborot kirmayotgan paytda ham hujayra holati `c` dastlabki signal izini qanday saqlab qolishini va unutish darvozasi `f` ning o'rtacha qiymati qanday o'zgarishini aniq kuzatish mumkin:
+
+```python try
+import numpy as np
+
+sigmoid = lambda z: 1 / (1 + np.exp(-z))
+rng = np.random.default_rng(0)
+n = 4
+W = {g: rng.normal(0, 0.5, (n, n + 1)) for g in "fioc"}
+h, c = np.zeros(n), np.zeros(n)
+
+for qadam, x in enumerate([1.0, 0.0, 0.0, 0.0, 0.0]):
+    z = np.concatenate([h, [x]])
+    f, i, o = sigmoid(W["f"] @ z), sigmoid(W["i"] @ z), sigmoid(W["o"] @ z)
+    c = f * c + i * np.tanh(W["c"] @ z)
+    h = o * np.tanh(c)
+    print(f"t={qadam} | c = {c.round(3)} | unutish o'rtacha: {f.mean():.2f}")
+```
+
+## Unutish darvozasi xotirani qanday saqlaydi?
+
+Darvoza qiymati `1` ga yaqin bo'lsa "eshik ochiq" (axborot o'tadi), `0` ga yaqin bo'lsa "eshik yopiq" (axborot to'xtaydi). Agar tarmoq biror so'zni uzoq saqlashi kerakligini o'rgansa, unutish darvozasini `f ≈ 0.99` ga yaqin ushlab turadi; yangi mavzu boshlanganda esa `f ≈ 0.1` qilib eski kontekstni tozalaydi.
+
+Quyidagi grafikda `f = 0.5`, `0.9` va `0.99` bo'lganda dastlabki `1.0` xotira 50 qadam davomida qanday saqlanishini taqqoslang:
+
+```python try
+import matplotlib.pyplot as plt
+
+for f in (0.5, 0.9, 0.99):
+    c, iz = 1.0, []
+    for _ in range(50):
+        c = f * c
+        iz.append(c)
+    plt.plot(iz, label=f"f = {f}")
+    print(f"f = {f:<4} | 50-qadamda qolgan xotira: {c:.4f}")
+plt.xlabel("Vaqt qadami")
+plt.ylabel("Xotirada qolgan ulush")
+plt.title("Unutish darvozasining uzoq xotiraga ta'siri")
+plt.legend()
+```
+
+## GRU — ixcham va tezkor muqobil
+
+2014-yilda **GRU (Gated Recurrent Unit)** taklif etildi — bu LSTM ning soddalashtirilgan, ixchamroq ko'rinishi. GRU da alohida `cₜ` hujayra holati yo'q (faqat bitta `hₜ` bor) va uchta o'rniga ikkita darvoza ishlaydi:
+- **Yangilash darvozasi (`z`):** eski holatdan qanchasini saqlab, yangisidan qanchasini qo'shishni birga boshqaradi (`hₜ = (1 - z)·hₜ₋₁ + z·h̃ₜ`).
+- **Qayta o'rnatish darvozasi (`r`):** yangi nomzod holatni hisoblashda o'tmishni qanchalik hisobga olishni belgilaydi.
+
+GRU da og'irlik matritsalari kamroq (LSTM dan ~25% kam parametr), shuning uchun u tezroq o'qitiladi va kichikroq datasetlarda kamroq overfitting qiladi.
+
+## LSTM va GRU ni parametrlar bo'yicha solishtirish
+
+Bir xil kirish (`d`) va yashirin holat (`n`) o'lchamida oddiy RNN, GRU va LSTM nechta o'rgatiladigan parametr talab qilishini hisoblab ko'ramiz. LSTM da to'rtta chiziqli blok (`f, i, o, c̃`), GRU da uchta blok (`z, r, h̃`), oddiy RNN da esa atigi bitta blok bor. Parametrlar soni bevosita GPU xotirasi sarfi, bitta epoxa tezligi va kichik datasetlarda overfitting xavfiga ta'sir qiladi:
+
+```python try
+d, n = 32, 64
+bir_blok = n * (d + n + 1)
+print(f"Kirish d={d}, yashirin n={n}:")
+print(f"  Oddiy RNN: {1 * bir_blok:,} parametr")
+print(f"  GRU (3x):  {3 * bir_blok:,} parametr")
+print(f"  LSTM (4x): {4 * bir_blok:,} parametr")
+```
+
+## Qaysi birini tanlash kerak?
+
+Amaliy loyihada tanlov quyidagi mantiqqa asoslanadi:
+- **Boshlash uchun GRU:** arxitekturasi sodda, parametrlar kamroq va tezroq tajriba o'tkazish imkonini beradi.
+- **Juda uzun va murakkab ketma-ketliklar (ko'p ma'lumot bo'lsa) — LSTM:** alohida `c` xotira kanali qo'shimcha moslashuvchanlik beradi.
+- **Ikki yo'nalishli (Bidirectional) variant:** agar butun jumla oldindan ma'lum bo'lsa (masalan, matn tasnifi), ketma-ketlikni ham chapdan o'ngga, ham o'ngdan chapga o'qish aniqlikni oshiradi.
+
+Eng ishonchli qoida: kichik tajribada GRU va LSTM ni bir xil validatsiya to'plamida solishtirib tanlash.
+
+```quiz
+question: Bir xil kirish va yashirin o'lchamda GRU ning LSTM ga nisbatan asosiy muhandislik ustunligi nimada?
+options:
+  - Parametrlari taxminan 25 foiz kamroq bo'lib, tezroq o'qitiladi va ko'pincha yaqin sifat beradi
+  - Unda umuman darvozalar yo'q
+  - U faqat rasmlarni tasniflash uchun ishlatiladi
+answer: A
+explain: GRU da 3 ta blok (2 darvoza + nomzod), LSTM da esa 4 ta blok bor; shuning uchun GRU ixchamroq va tezroq.
 ```
