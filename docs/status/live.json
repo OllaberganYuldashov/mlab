@@ -31,8 +31,8 @@
    "title": "UI — Dizayn tizimi",
    "iteration": "UI",
    "state": "open",
-   "open_issues": 12,
-   "closed_issues": 5
+   "open_issues": 11,
+   "closed_issues": 6
   },
   {
    "number": 5,
@@ -1392,7 +1392,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 03:23"
+   "planned": "2026-12-04 23:23"
   },
   {
    "release": "R1",
@@ -1647,7 +1647,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 23:23"
+   "planned": "2026-12-05 03:23"
   },
   {
    "release": "R1",
@@ -1857,7 +1857,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-06 23:23"
+   "planned": "2026-12-05 23:23"
   },
   {
    "release": "R1",
@@ -2122,12 +2122,12 @@
    "title": "[SRS] SRS v2.1: profil, chat kengaytmasi, glossariy, erkin laboratoriya",
    "req": "SRS",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Egasining 2026-12-04 so'rovlari SRS'ga kiritiladi (egasining 2026-12-04 so'rovi).",
-   "pr": "",
+   "pr": "#369",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-04 23:23"
+   "closed": "2026-12-04",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2257,7 +2257,7 @@
    "title": "[LAB-04] Dataset bo'yicha erkin laboratoriya",
    "req": "LAB-04",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Datasetlar sahifasidan \"Laboratoriyada ochish\" — topshiriqsiz, mustaqil o'rganish muhiti.",
    "pr": "",
    "agent": "gemini",
@@ -2302,7 +2302,7 @@
    "title": "[CNT-02] Glossariy: atama havolasi va qalqib chiquvchi izoh",
    "req": "CNT-02",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Ma'ruzadagi asosiy atamalar ko'k havola; bosilganda sahifa o'zgarmay, qalqib chiquvchi oynada qisqa ta'rif.",
    "pr": "",
    "agent": "gemini",
@@ -2422,12 +2422,12 @@
    "title": "[AUTH] Profil: rasm, bio, email, telefon (backend)",
    "req": "AUTH",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Foydalanuvchi o'z profilini to'ldiradi; email keyinchalik parol tiklash (AUTH-08) uchun kerak.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-06 23:23"
   },
   {
    "release": "R1",
@@ -2452,12 +2452,12 @@
    "title": "[COM] Chat kengaytmasi: shaxsiy xabarlar, rasm, laboratoriya izohlari (backend)",
    "req": "COM",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Chat haqiqiy muloqot maydoniga aylanadi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-06 23:23"
   },
   {
    "release": "R1",
