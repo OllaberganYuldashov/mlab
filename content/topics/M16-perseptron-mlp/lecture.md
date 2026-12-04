@@ -1,16 +1,20 @@
 # Perseptron va ko'p qatlamli perseptron (MLP)
 
-## Sun'iy neyron
+## Sun'iy neyron qanday ishlaydi?
 
-Neyron kirishlarni og'irliklar bilan yig'adi va **faollashtirish funksiyasi**dan o'tkazadi: `a = f(w·x + b)`.
-Eng oddiy holat — **perseptron**: `f` pog'onali funksiya (0 yoki 1).
+Chuquq o'qitish (Deep Learning) ning eng kichik qurilish g'ishti — **sun'iy neyron**. U miyadagi biologik neyrondan ilhomlangan juda sodda matematik birlikdir: bir nechta kirish signallarini (`x₁, x₂, …`) har birining o'z **og'irligi** (`w₁, w₂, …`) ga ko'paytirib qo'shadi, unga siljish (`b`) qo'shadi va natijani **faollashtirish funksiyasi** `f` dan o'tkazadi: `a = f(w·x + b)`.
 
-## Perseptron o'rganishi
+Eng dastlabki sun'iy neyron modeli **perseptron** (1958, Frank Rozenblatt) bo'lib, unda `f` oddiy pog'onali (step) funksiya: agar `w·x + b > 0` bo'lsa `1`, aks holda `0` chiqaradi. Geometrik jihatdan bitta perseptron tekislikni ikki qismga ajratuvchi to'g'ri chiziqdir.
 
-Xato qilsa, og'irliklarni to'g'ri javob tomon suradi: `w ← w + η·(y - ŷ)·x`.
+## Perseptronning o'rganish qoidasi
+
+Perseptron o'z og'irliklarini xatolar orqali tuzatib boradi. Har bir o'qitish misoli `(x, y)` uchun bashorat `ŷ` hisoblanadi. Agar bashorat to'g'ri bo'lsa (`y - ŷ = 0`), og'irliklar o'zgarmaydi; agar xato bo'lsa, og'irliklar to'g'ri javob tomon kichik `η` (o'rganish tezligi) qadam bilan suriladi: `w ← w + η·(y - ŷ)·x`, `b ← b + η·(y - ŷ)`.
+
+Quyidagi kodda oddiy perseptron mantiqiy **AND** funksiyasini bir necha epoch ichida qanday o'rganishini o'zingiz ishga tushirib ko'ring:
 
 ```python try
 import numpy as np
+
 X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
 y_and = np.array([0, 0, 0, 1])
 w, b, eta = np.zeros(2), 0.0, 0.1
@@ -19,44 +23,24 @@ for epoch in range(10):
         pred = int(w @ xi + b > 0)
         w += eta * (yi - pred) * xi
         b += eta * (yi - pred)
-print("w =", w, "b =", b, "bashorat:", [int(w @ xi + b > 0) for xi in X])
+print("O'rganilgan w =", w.round(2), "| b =", round(b, 2))
+print("AND bashorati:", [int(w @ xi + b > 0) for xi in X])
 ```
 
-## XOR muammosi
+## XOR muammosi — chiziqli chegaraning kuchi yetmaydi
 
-XOR (`[0,1,1,0]`) ni bitta chiziq bilan ajratib bo'lmaydi — perseptron uni o'rgana olmaydi. Yechim — oraliq (yashirin)
-qatlam: **MLP**.
+Perseptron **AND** va **OR** kabi chiziqli ajraladigan masalalarni oson yechadi. Lekin 1969-yilda Minskiy va Papert bitta perseptron eng oddiy **XOR** (`[0, 1, 1, 0]`) funksiyasini ham hech qachon yecha olmasligini isbotladi.
 
-## MLP
+Buning geometrik sababi oddiy: `(0,0)` va `(1,1)` nuqtalar `0` sinfida, `(0,1)` va `(1,0)` nuqtalar esa `1` sinfida — ularni tekislikda bitta to'g'ri chiziq bilan ajratib bo'lmaydi. Bu muammoni hal qilish uchun kirish va chiqish orasiga oraliq **yashirin qatlam (hidden layer)** qo'shish kerak bo'ldi — shu tariqa **ko'p qatlamli perseptron (MLP)** dunyoga keldi.
 
-Bir nechta qatlam: har qatlam oldingisining chiqishini oladi. Yashirin qatlamlarda chiziqli bo'lmagan funksiya
-(**ReLU** `max(0, z)`, **sigmoid**, **tanh**) bo'lmasa, butun tarmoq baribir bitta chiziqli modelga teng bo'lardi.
+## Faollashtirish funksiyalari va MLP
 
-```python try
-from sklearn.neural_network import MLPClassifier
-y_xor = np.array([0, 1, 1, 0])
-mlp = MLPClassifier(hidden_layer_sizes=(4,), activation="tanh", solver="lbfgs", random_state=1, max_iter=1000)
-mlp.fit(X, y_xor)
-print("XOR bashorati:", mlp.predict(X))
-```
+**MLP (Multi-Layer Perceptron)** — ketma-ket ulangan neyron qatlamlari: kirish qatlami → bir yoki bir nechta yashirin qatlam → chiqish qatlami. Har bir yashirin qatlamda **chiziqli bo'lmagan faollashtirish funksiyasi** bo'lishi shart, aks holda o'nta chiziqli qatlamni birlashtirsangiz ham matematik jihatdan bitta chiziqli modelga teng bo'lib qoladi.
 
-## Raqamlarni tanish
-
-8×8 piksel qo'lyozma raqamlar (scikit-learn ichidagi `digits` dataseti).
-
-```python try
-from sklearn.datasets import load_digits
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-digits = load_digits()
-x_tr, x_te, y_tr, y_te = train_test_split(digits.data, digits.target, test_size=0.25, random_state=0)
-model = make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(64,), max_iter=300, random_state=0))
-model.fit(x_tr, y_tr)
-print("Test aniqligi:", round(model.score(x_te, y_te), 3))
-```
-
-## Tezkor savol
+Amaliyotda eng ko'p ishlatiladigan uchta faollashtirish funksiyasi:
+- **ReLU:** `max(0, z)` — zamonaviy tarmoqlarda eng mashhur, tez va gradient yo'qolishini kamaytiradi.
+- **Sigmoid:** `1 / (1 + e⁻ᶻ)` — `(0, 1)` oralig'i (ko'pincha ikki sinfli chiqish qatlamida).
+- **tanh:** `(-1, 1)` oralig'i, nol atrofida simmetrik.
 
 ```quiz
 question: Nega yashirin qatlamlarda chiziqli bo'lmagan faollashtirish funksiyasi kerak?
@@ -65,5 +49,59 @@ options:
   - Tezroq hisoblash uchun
   - Og'irliklarni musbat saqlash uchun
 answer: A
-explain: Chiziqli funksiyalarning kompozitsiyasi ham chiziqli.
+explain: Chiziqli funksiyalarning kompozitsiyasi yana chiziqli funksiya bo'ladi; nochiziqliksiz XOR kabi masalalar yechilmaydi.
+```
+
+## MLP bilan XOR ni yechish
+
+Yashirin qatlam kirish ma'lumotini yangi, chiziqli bo'lmagan fazoga o'tkazadi — u yerda esa XOR ning to'rtta nuqtasi bitta to'g'ri chiziq bilan oson ajraladi! `scikit-learn` dagi `MLPClassifier` da `hidden_layer_sizes=(4,)` deb yozish bitta 4 neyronli yashirin qatlam yaratishni bildiradi; kichik datasetlarda `solver="lbfgs"` juda tez va aniq yaqinlashadi. Quyida MLP ning XOR masalasini 100% aniq yechishini ko'ring:
+
+```python try
+import numpy as np
+from sklearn.neural_network import MLPClassifier
+
+X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y_xor = np.array([0, 1, 1, 0])
+mlp = MLPClassifier(hidden_layer_sizes=(4,), activation="tanh", solver="lbfgs", random_state=1, max_iter=1000)
+mlp.fit(X, y_xor)
+print("Haqiqiy XOR:", list(y_xor))
+print("MLP bashorat:", list(mlp.predict(X)))
+```
+
+## Qo'lyozma raqamlarni tanish
+
+Endi haqiqiyroq amaliy vazifani ko'raylik: `digits` datasetidagi 8×8 pikselli (64 ta sonli belgi) qo'lyozma raqamlarni (0 dan 9 gacha, jami 10 sinf) tanish. Neyron tarmoqlar gradient tushish bilan o'qitilgani uchun kirish belgilarini `Pipeline` ichida `StandardScaler` bilan standartlash ham o'qitish tezligini, ham yakuniy aniqlikni sezilarli oshiradi.
+
+Quyidagi kodda 64 neyronli bitta yashirin qatlamli MLP quramiz va o'qitish jarayonida yo'qotish funksiyasi (`loss_curve_`) boshidan oxirigacha qanday pasayib borishini kuzatamiz:
+
+```python try
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+digits = load_digits()
+x_tr, x_te, y_tr, y_te = train_test_split(digits.data, digits.target, test_size=0.25, stratify=digits.target, random_state=0)
+pipe = make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(64,), max_iter=300, random_state=0))
+pipe.fit(x_tr, y_tr)
+mlp = pipe.named_steps["mlpclassifier"]
+print("Test aniqligi:", round(pipe.score(x_te, y_te), 3))
+print("Iteratsiyalar:", mlp.n_iter_, "| Boshlang'ich loss:", round(mlp.loss_curve_[0], 3), "→ Oxirgi:", round(mlp.loss_curve_[-1], 3))
+```
+
+## MLP ning parametrlar soni va overfitting
+
+Neyron tarmoqlarda parametrlar soni juda tez o'sadi: 64 kirish, 64 yashirin neyron va 10 chiqishli oddiy MLP ning o'zida `64×64 + 64 + 64×10 + 10 = 4 810` ta og'irlik bor! Qatlamlar va neyronlar haddan tashqari ko'paytirilsa, kichik datasetlarda tarmoq tez overfitting bo'ladi.
+
+Shuning uchun `MLPClassifier` da L2 regulyarizatsiya (`alpha`), `early_stopping=True` (tekshiruv xatosi yaxshilanmasa to'xtash) va mos arxitektura tanlash muhim. Keyingi mavzuda esa MLP barcha shu minglab og'irliklarni qanday o'rganishi — **teskari tarqalish (backpropagation)** mexanizmini ichidan ko'rib chiqamiz.
+
+```quiz
+question: MLPClassifier(hidden_layer_sizes=(64, 32)) yozuvi qanday tarmoq arxitekturasini yaratadi?
+options:
+  - 64 kirish va 32 chiqish qatlamini
+  - Birinchisida 64 ta, ikkinchisida 32 ta neyron bo'lgan ikkita yashirin qatlamni
+  - Jami 96 ta test misolini
+answer: B
+explain: hidden_layer_sizes kortejidagi har bir son bitta yashirin qatlamdagi neyronlar sonini belgilaydi.
 ```
