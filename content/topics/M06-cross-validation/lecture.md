@@ -1,61 +1,53 @@
 # Cross-validation
 
-## Bitta bo'linish yetarlimi?
+## Bitta bo'linish nega yetarli emas?
 
-Ma'lumotni bir marta o'qitish/testga bo'lsak, natija qaysi misollar testga tushganiga bog'liq — "omad" aralashadi.
-Kichik datasetlarda bu farq katta bo'ladi.
+Model sifatini tekshirish uchun odatda ma'lumotni bitta `train_test_split` bilan o'qitish va test qismlariga bo'lamiz. Lekin bu yondashuvda muhim zaiflik bor: qaysi misollar testga tushishi tasodifga (`random_state`) bog'liq. Agar test to'plamiga tasodifan "oson" misollar tushsa, aniqlik haqiqatdan balandroq chiqadi; "qiyin" va chegaraviy misollar tushsa — sezilarli darajada pastroq ko'rinadi.
+
+Ayniqsa yuzlab qatorli kichik va o'rta datasetlarda bitta bo'linish natijasi 5–10 foizgacha tebranishi mumkin, shuning uchun bitta tasodifiy son asosida qaysi model yaxshiroq deb qaror chiqarish xavflidir. Quyidagi kodda `iris` datasetini besh xil `random_state` bilan bo'lib, aniqlik qanchalik o'zgarishini o'zingiz ko'ring:
 
 ```python try
 import mlab
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
+
 df = mlab.load("iris")
 X, y = df.drop(columns="species"), df["species"]
 for seed in range(5):
     x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=seed)
     aniqlik = KNeighborsClassifier(15).fit(x_tr, y_tr).score(x_te, y_te)
-    print("seed", seed, "aniqlik:", round(aniqlik, 3))
+    print(f"seed = {seed} | test aniqligi: {aniqlik:.3f}")
 ```
 
-## k-fold cross-validation
+## k-fold cross-validation qanday ishlaydi?
 
-Ma'lumot k qismga bo'linadi. Har safar bitta qism test, qolganlari o'qitish — k marta. Natija — k ta bahoning o'rtachasi
-va tarqoqligi. Odatda k = 5 yoki 10.
+Tasodifiy "omad" ta'sirini kamaytirish uchun **k-fold cross-validation** (k-bo'lakli kesishgan tekshiruv) qo'llanadi. Ma'lumot teng `k` ta bo'lakka (fold) ajratiladi. Keyin `k` marta tajriba o'tkaziladi: har safar bitta bo'lak tekshiruv (validation) uchun olib qo'yiladi, qolgan `k - 1` bo'lakda esa model o'qitiladi.
+
+Shunday qilib har bir misol aynan bir marta tekshiruv to'plamida qatnashadi. Yakuniy sifat bitta son emas, balki `k` ta bahoning **o'rtachasi ± standart og'ishi** sifatida beriladi. Odatda `k = 5` yoki `k = 10` tanlanadi: hisob vaqti ham maqbul, baho ham barqaror bo'ladi.
 
 ```python try
+import mlab
 from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+
+df = mlab.load("iris")
+X, y = df.drop(columns="species"), df["species"]
 baholar = cross_val_score(KNeighborsClassifier(15), X, y, cv=5)
-print(baholar.round(3), "o'rtacha:", baholar.mean().round(3), "±", baholar.std().round(3))
+print("5 ta bo'lak baholari:", baholar.round(3))
+print(f"O'rtacha: {baholar.mean():.3f} ± {baholar.std():.3f}")
 ```
 
-## Stratifikatsiya
+## Stratifikatsiya (Stratified k-fold)
 
-Tasniflashda har bo'lakda sinflar nisbati butun datasetdagidek bo'lishi kerak — **stratified k-fold**. Scikit-learn
-tasniflagichlar uchun buni o'zi qiladi (`cv=5`).
+Oddiy k-fold ma'lumotni ketma-ket yoki tasodifiy bo'laklarga ajratsa, ayrim bo'lakda biror sinf juda kam yoki umuman bo'lmay qolishi mumkin (ayniqsa sinflar nomutanosib bo'lganda). Masalan, `iris` jadvali sinflar bo'yicha tartiblangan: uni aralashtirmasdan 3 bo'lakka bo'lsak, har bo'lakka faqat bitta gul turi tushadi!
 
-## Giperparametr tanlash
+**Stratified k-fold** har bir bo'lakda sinflar ulushi butun datasetdagidek bir xil saqlanishini kafolatlaydi. Yaxshi yangilik: `scikit-learn` dagi `cross_val_score` va `GridSearchCV` tasniflash modellari uchun `cv=5` berilganda avtomatik ravishda **StratifiedKFold** dan foydalanadi. Regressiyada esa oddiy `KFold` ishlatiladi.
 
-`k` (qo'shnilar soni) kabi sozlamalar **giperparametr** — ularni test to'plamida emas, cross-validation bilan tanlaymiz.
+## O'qitish, tekshiruv va test uchligi
 
-```python try
-from sklearn.model_selection import GridSearchCV
-qidiruv = GridSearchCV(KNeighborsClassifier(), {"n_neighbors": [1, 3, 5, 9, 15, 25]}, cv=5).fit(X, y)
-print("eng yaxshi k:", qidiruv.best_params_, "CV aniqlik:", round(qidiruv.best_score_, 3))
-```
+Ko'p yangi boshlovchilar qiladigan jiddiy xato — model parametrlarini (masalan, `k` yoki `alpha` ni) test to'plamidagi natijaga qarab tanlashdir. Agar test to'plami tanlov jarayonida qatnashsa, u endi "ko'rmagan" ma'lumot bo'lmay qoladi va yakuniy baho haqiqatdan haddan tashqari optimistik chiqadi.
 
-## Ma'lumot sizishi (data leakage)
-
-Masshtablash yoki to'ldirish butun datasetda o'qitilsa, test qismidagi ma'lumot o'qitishga "sizib" o'tadi va baho
-haqiqatdan yaxshi chiqadi. Yechim — barcha qadamlarni `Pipeline` ichiga qo'yish: har bo'lakda alohida o'qitiladi.
-
-```python try
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(9))
-print("Pipeline CV:", cross_val_score(pipe, X, y, cv=5).mean().round(3))
-```
-
-## Tezkor savol
+To'g'ri muhandislik yondashuvi: avval butun ma'lumotdan **yakuniy test to'plamini** alohida qulflab olib qo'yamiz (masalan, 20–25%). Qolgan o'qitish qismida esa cross-validation yordamida modellarni xolis solishtiramiz va giperparametrlarni tanlaymiz. Eng oxirida faqat g'olib modelni o'sha tegilmagan test to'plamida bir marta baholaymiz.
 
 ```quiz
 question: Giperparametrni (masalan, k) qaysi ma'lumot bo'yicha tanlash to'g'ri?
@@ -65,4 +57,60 @@ options:
   - Butun datasetdagi aniqlik bo'yicha
 answer: B
 explain: Test to'plami faqat yakuniy baho uchun; u tanlovga aralashsa, baho haddan tashqari optimistik bo'ladi.
+```
+
+## Giperparametr tanlash: GridSearchCV
+
+**Parametrlar** (masalan, chiziqli regressiyadagi `w` va `b`) o'qitish paytida ma'lumotdan avtomatik hisoblab topiladi. **Giperparametrlar** (masalan, k-NN dagi `n_neighbors`, Ridge dagi `alpha`, daraxtdagi `max_depth`) esa o'qitishdan oldin dasturchi tomonidan beriladigan tashqi sozlamalardir.
+
+`GridSearchCV` berilgan barcha giperparametr variantlarini cross-validation orqali birma-bir sinab chiqadi va eng yuqori o'rtacha CV bahosini bergan kombinatsiyani tanlaydi. So'ng u `refit=True` (standart holat) tufayli eng yaxshi parametrlar bilan modelni butun o'qitish to'plamida qayta o'qitib, darhol bashoratga tayyor holda qaytaradi.
+
+```python try
+import mlab
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+
+df = mlab.load("iris")
+X, y = df.drop(columns="species"), df["species"]
+x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+qidiruv = GridSearchCV(KNeighborsClassifier(), {"n_neighbors": [1, 3, 5, 9, 15, 25]}, cv=5).fit(x_tr, y_tr)
+print("Eng yaxshi k:", qidiruv.best_params_, "| CV aniqlik:", round(qidiruv.best_score_, 3))
+print("Yakuniy test aniqligi:", round(qidiruv.score(x_te, y_te), 3))
+```
+
+## Ma'lumot sizishi (data leakage) va Pipeline
+
+Cross-validation bilan ishlashda eng keng tarqalgan va sezilmas yashirin xato — **ma'lumot sizishi (data leakage)**. Agar siz `StandardScaler().fit_transform(X)` yoki bo'sh qiymatlarni to'ldirishni `cross_val_score` dan oldin butun `X` ustida bajarsangiz, tekshiruv bo'lagining o'rtachasi va standart og'ishi o'qitish qismiga aralashib ketadi va baho sun'iy ravishda oshadi.
+
+Buning yagona ishonchli yechimi — barcha ishlov berish qadamlari va modelni bitta **`Pipeline`** ichiga joylashtirishdir. Shunda `cross_val_score` har bir bo'lakda `StandardScaler` ni faqat o'sha bo'lakning o'qitish qismida o'qitib, tekshiruv qismiga faqat `transform` qo'llaydi.
+
+```python try
+import mlab
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+wine = mlab.load("wine")
+Xw, yw = wine.drop(columns="cultivar"), wine["cultivar"]
+pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(9))
+print("Pipeline bilan 5-fold CV:", round(cross_val_score(pipe, Xw, yw, cv=5).mean(), 3))
+```
+
+## Qaysi CV turini qachon tanlash kerak?
+
+Har bir ma'lumot turi o'ziga mos tekshiruv sxemasini talab qiladi, aks holda yashirin ma'lumot sizishi yuzaga kelishi mumkin:
+- **Tasniflash:** `StratifiedKFold(5)` yoki `10` — har bo'lakda sinflar nisbatini aniq saqlaydi.
+- **Regressiya:** oddiy `KFold(5, shuffle=True, random_state=0)` — tartiblangan jadvalda bo'laklar bir xil taqsimlanishi uchun `shuffle=True` berish juda muhim.
+- **Vaqt qatorlari:** kelajak ma'lumoti o'tmishni bashorat qilishga sizmasligi uchun qatorlarni aralashtirib bo'lmaydi — `TimeSeriesSplit` ishlatiladi.
+- **Guruhli ma'lumot (masalan, bitta bemorning bir nechta tahlili):** bir bemor ham o'qitishda, ham testda qatnashmasligi uchun `GroupKFold` tanlanadi.
+
+```quiz
+question: StandardScaler ni cross_val_score dan oldin butun datasetda o'qitib olsak, qanday muammo yuz beradi?
+options:
+  - Test (tekshiruv) bo'lagi statistikasi o'qitishga sizib o'tadi (data leakage)
+  - Model umuman ishga tushmaydi
+  - Sinflar soni kamayib ketadi
+answer: A
+explain: Ma'lumot sizishining oldini olish uchun StandardScaler albatta Pipeline ichida bo'lishi kerak.
 ```
