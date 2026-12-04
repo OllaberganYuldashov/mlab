@@ -15,3 +15,52 @@ A) Axborot o'tmaydi
 B) Axborot to'liq o'tadi
 C) Tarmoq to'xtaydi
 ANSWER: A
+
+LSTM da uzoq muddatli xotirani tashiydigan "konveyer" qanday ataladi?
+A) Hujayra holati (cell state, c)
+B) Belgilar xaritasi
+C) Chalkashlik matritsasi
+D) Tayanch vektor
+ANSWER: A
+
+LSTM da eski xotiradan nimani o'chirish yoki saqlashni qaysi darvoza hal qiladi?
+A) Kirish darvozasi (i)
+B) Unutish darvozasi (f)
+C) Chiqish darvozasi (o)
+D) Softmax qatlami
+ANSWER: B
+
+LSTM da yangi kelgan axborotdan nimani hujayra holatiga yozishni qaysi darvoza boshqaradi?
+A) Unutish darvozasi (f)
+B) Chiqish darvozasi (o)
+C) Kirish darvozasi (i)
+D) Pooling qatlami
+ANSWER: C
+
+LSTM hujayra holatini yangilashda cₜ = f·cₜ₋₁ + i·c̃ₜ ko'rinishidagi qo'shish amali nima uchun muhim?
+A) Gradientni uzoq vaqt qadamlari bo'ylab yo'qotmasdan yetkazishga yordam beradi
+B) Parametrlar sonini nolga tushiradi
+C) Hujayra holatini doim manfiy qiladi
+D) Faollashtirish funksiyasini bekor qiladi
+ANSWER: A
+
+LSTM darvozalari (f, i, o) qiymatlarini 0 va 1 oralig'iga keltirish uchun qaysi faollashtirish funksiyasi ishlatiladi?
+A) ReLU
+B) Sigmoid
+C) Pog'onali funksiya
+D) Kvadrat funksiya
+ANSWER: B
+
+GRU da qaysi ikki darvoza mavjud?
+A) Unutish va chiqish darvozalari
+B) Yangilash (z) va qayta o'rnatish (r) darvozalari
+C) Svertka va pooling darvozalari
+D) Kirish va softmax darvozalari
+ANSWER: B
+
+Unutish darvozasi f = 0.99 bo'lganda xotira f = 0.5 ga nisbatan qanday saqlanadi?
+A) Ancha tez yo'qoladi
+B) Darhol nolga tushadi
+C) Ancha uzoqroq qadamlar davomida saqlanib qoladi
+D) Hech qanday farq bo'lmaydi
+ANSWER: C

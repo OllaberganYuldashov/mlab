@@ -15,3 +15,52 @@ A) Sigmoid o'rniga ReLU
 B) Qatlamlarni ko'paytirish
 C) O'rganish tezligini nolga tenglash
 ANSWER: A
+
+Gradient tushishda w ← w - η·∂L/∂w formulasidagi η nimani bildiradi?
+A) Qatlamlar sonini
+B) O'rganish tezligini (learning rate)
+C) Xatolar kvadratini
+D) Belgilar sonini
+ANSWER: B
+
+O'rganish tezligi η juda katta tanlansa, odatda nima kuzatiladi?
+A) Yo'qotish funksiyasi barqaror nolga tushadi
+B) O'qitish juda sekinlashadi
+C) Har qadam minimumdan o'tib ketib, yo'qotish sakraydi yoki o'sib ketadi
+D) Gradient avtomatik nolga tenglashadi
+ANSWER: C
+
+O'rganish tezligi η juda kichik bo'lsa qanday muammo chiqadi?
+A) Model juda tez overfitting bo'ladi
+B) Og'irliklar juda sekin yangilanib, o'qitish cho'zilib ketadi
+C) Zanjir qoidasi ishlamaydi
+D) Yo'qotish funksiyasi manfiy bo'ladi
+ANSWER: B
+
+Backpropagation jarayonida gradientlar tarmoq bo'ylab qaysi tartibda hisoblanadi?
+A) Chiqishdan kirishga qarab (orqadan oldinga)
+B) Faqat birinchi qatlamda
+C) Tasodifiy tartibda
+D) Faqat test to'plamida
+ANSWER: A
+
+Sigmoid funksiyasi hosilasining eng katta qiymati nechaga teng?
+A) 1.0
+B) 0.5
+C) 2.0
+D) 0.25
+ANSWER: D
+
+Nega chuqur sigmoid tarmoqlarda oldingi qatlamlar deyarli o'rganmay qolishi mumkin?
+A) 0.25 dan kichik hosilalar ko'p marta ko'paytirilib, gradient nolga yaqinlashadi
+B) Oldingi qatlamlarda og'irlik bo'lmaydi
+C) Sigmoid faqat manfiy sonlar qaytaradi
+D) Zanjir qoidasi faqat 1 qatlamda ishlaydi
+ANSWER: A
+
+Amaliyotda oddiy gradient tushish o'rniga ko'p ishlatiladigan moslashuvchan optimizator qaysi?
+A) IQR
+B) Adam
+C) Apriori
+D) DBSCAN
+ANSWER: B

@@ -15,3 +15,52 @@ A) Butun obyektlarni
 B) Chegaralar va oddiy chiziqlarni
 C) Rasm faylining nomini
 ANSWER: B
+
+Kulrang (grayscale) rasm kompyuter xotirasida qanday ko'rinishda saqlanadi?
+A) Faqat bitta butun son sifatida
+B) Piksellar yorqinligidan iborat sonlar matritsasi sifatida
+C) Matn fayli sifatida
+D) Lug'at (dict) sifatida
+ANSWER: B
+
+Oddiy MLP ning rasmlar bilan ishlashdagi asosiy kamchiligi nimada?
+A) Rasmni uzun vektorga yoyib, qo'shni piksellar fazoviy bog'liqligini yo'qotadi
+B) Sonlar bilan ishlay olmaydi
+C) Backpropagation qo'llab bo'lmaydi
+D) Faqat 1 ta sinfni ajratadi
+ANSWER: A
+
+Svertka (convolution) amali natijasida hosil bo'ladigan matritsa nima deb ataladi?
+A) Chalkashlik matritsasi
+B) Korrelyatsiya jadvali
+C) Belgilar xaritasi (feature map)
+D) Dendrogramma
+ANSWER: C
+
+CNN da svertka filtri qiymatlari (og'irliklari) qayerdan olinadi?
+A) Dasturchi har rasm uchun qo'lda yozadi
+B) O'qitish jarayonida backpropagation orqali avtomatik o'rganiladi
+C) Tasodifiy o'zgarmas qoladi
+D) Rasm o'rtacha yorqinligiga tenglanadi
+ANSWER: B
+
+8×8 o'lchamli rasmga padding'siz (chegara qo'shmasdan) 3×3 filtr bilan svertka qo'llansa, chiqish o'lchami qanday bo'ladi?
+A) 8×8
+B) 5×5
+C) 3×3
+D) 6×6
+ANSWER: D
+
+3×3 o'lchamli 16 ta svertka filtrida (har filtrda 1 ta siljish b bilan) jami nechta parametr bor?
+A) 78 400
+B) 160
+C) 48
+D) 900
+ANSWER: B
+
+CNN ning chuqurroq (oxirgi) qatlamlari dastlabki qatlamlardan farqli ravishda nimani taniydi?
+A) Faqat alohida piksellarni
+B) Murakkabroq shakllar, qismlar va butun obyektlarni
+C) Faqat vertikal chiziqlarni
+D) Fayl hajmini
+ANSWER: B
