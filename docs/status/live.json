@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-04",
+ "as_of": "2026-12-05",
  "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
  "milestones": [
   {
@@ -23,8 +23,8 @@
    "title": "I4 — Monitoring, chat, AI tutor",
    "iteration": "I4",
    "state": "open",
-   "open_issues": 6,
-   "closed_issues": 1
+   "open_issues": 5,
+   "closed_issues": 2
   },
   {
    "number": 4,
@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 22,
-   "closed_issues": 1
+   "open_issues": 21,
+   "closed_issues": 2
   }
  ],
  "tasks": [
@@ -1122,7 +1122,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 03:23"
+   "planned": "2026-12-05 23:23"
   },
   {
    "release": "R1",
@@ -1417,12 +1417,12 @@
    "title": "[AI-05] I4-14 AI limitlari va murojaatlar logi (o'qituvchiga ko'rinadi)",
    "req": "AI-05",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Xarajat nazoratda, o'qituvchi AI'dan qanday foydalanilganini ko'radi.",
-   "pr": "",
+   "pr": "#375",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-05 03:23"
+   "closed": "2026-12-05",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1467,7 +1467,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-05 23:23"
+   "planned": "2026-12-06 23:23"
   },
   {
    "release": "R1",
@@ -1627,12 +1627,12 @@
    "title": "[GRD-05] I5-01 ADR-0009: Excel, PDF va QR kutubxonalari",
    "req": "GRD-05",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Hisobot va sertifikat uchun kutubxonalar tanlanadi (yangi texnologiya faqat ADR bilan).",
-   "pr": "",
+   "pr": "#374",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-05 03:23"
+   "closed": "2026-12-04",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1642,7 +1642,7 @@
    "title": "[GRD-01] I5-02 100 ballik yakuniy natija: model va hisob xizmati",
    "req": "GRD-01",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Talabaning yakuniy bali bitta joyda, kurs vaznlari bilan hisoblanadi.",
    "pr": "",
    "agent": "claude",
@@ -1852,12 +1852,12 @@
    "title": "[ADM-03] I5-16 Tizim holati API: navbat, sandbox, AI limiti, disk",
    "req": "ADM-03",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Super admin tizim holatini bitta joyda ko'radi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-06 23:23"
+   "planned": "2026-12-05 23:23"
   },
   {
    "release": "R1",
@@ -2473,6 +2473,21 @@
    "agent": "gemini",
    "closed": "",
    "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#376",
+   "issue": "#376",
+   "title": "[AGR-07] Mustaqil topshiriq: topshirish va avtobaholash (backend)",
+   "req": "AGR-07",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Talaba har mavzuning mustaqil topshirig'ini topshiradi va u avtomatik baholanadi; natija GRD-01 dagi \"Mustaqil\" komponentiga (25 ball) kirad",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-07 23:23"
   }
  ]
 }

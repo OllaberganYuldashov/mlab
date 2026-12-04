@@ -87,9 +87,11 @@
 - `backend/apps/monitoring/routing.py`
 - `backend/apps/monitoring/service.py` — Talaba holatini yangilash (MON-02, MON-06): heartbeat, qadam va xato bitta funksiyada.
 - `backend/apps/monitoring/snapshot.py` — O'qituvchi paneli plitkalari (MON-01, MON-02): guruh x mavzu bo'yicha talabalar holati.
+- `backend/apps/monitoring/system_status.py` — Tizim holati (ADM-03; I5-16, #315): super admin uchun bitta sahifada asosiy ko'rsatkichlar.
 - `backend/apps/monitoring/urls.py`
 - `backend/apps/monitoring/views.py` — Monitoring API (MON-01, MON-02, MON-06, MON-07).
 - `backend/apps/monitoring/views_messages.py` — Shaxsiy xabar (MON-05, I4-07): o'qituvchi plitkadan talabaga qisqa xabar yoki maslahat yuboradi.
+- `backend/apps/monitoring/views_system.py` — Tizim holati API (ADM-03; I5-16, #315): `GET /api/admin/system-status` — faqat super admin.
 
 ## backend/apps/sections
 
@@ -151,7 +153,7 @@
 - `backend/tests/courses/` — 11 fayl
 - `backend/tests/grading/` — 12 fayl
 - `backend/tests/labs/` — 3 fayl
-- `backend/tests/monitoring/` — 5 fayl
+- `backend/tests/monitoring/` — 6 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 14 fayl
 - `backend/tests/tutor/` — 3 fayl

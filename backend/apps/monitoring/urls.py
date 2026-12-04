@@ -1,6 +1,6 @@
 from django.urls import URLPattern, path
 
-from apps.monitoring import views, views_messages
+from apps.monitoring import views, views_messages, views_system
 
 urlpatterns: list[URLPattern] = [
     path("labs/<str:code>/activity", views.LabActivityView.as_view(), name="lab-activity"),
@@ -21,4 +21,5 @@ urlpatterns: list[URLPattern] = [
         views.SectionMonitorView.as_view(),
         name="section-monitoring",
     ),
+    path("admin/system-status", views_system.SystemStatusView.as_view(), name="system-status"),
 ]

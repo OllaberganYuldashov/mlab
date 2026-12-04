@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/admin/system-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tizim holati (super admin) */
+        get: operations["admin_system_status_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/change-password": {
         parameters: {
             query?: never;
@@ -1265,6 +1282,12 @@ export interface components {
             points: number;
             visible_test: string | null;
         };
+        /**
+         * @description * `launcher` - launcher
+         *     * `fake` - fake
+         * @enum {string}
+         */
+        BackendEnum: "launcher" | "fake";
         ChangePasswordRequest: {
             old_password: string;
             new_password: string;
@@ -1290,6 +1313,12 @@ export interface components {
         ChatMessageInRequest: {
             text: string;
         };
+        /**
+         * @description * `ok` - ok
+         *     * `fail` - fail
+         * @enum {string}
+         */
+        CheckEnum: "ok" | "fail";
         /**
          * @description * `trace` - trace
          *     * `audit_hook` - audit_hook
@@ -1362,6 +1391,13 @@ export interface components {
             /** Nomi */
             name: string;
         };
+        /**
+         * @description * `ok` - ok
+         *     * `warn` - warn
+         *     * `fail` - fail
+         * @enum {string}
+         */
+        HealthEnum: "ok" | "warn" | "fail";
         HelpSeenInRequest: {
             topic: string;
         };
@@ -1728,6 +1764,12 @@ export interface components {
         PolicyVersion: {
             version: string;
         };
+        /**
+         * @description * `fake` - fake
+         *     * `gemini` - gemini
+         * @enum {string}
+         */
+        ProviderEnum: "fake" | "gemini";
         QuizAttemptBrief: {
             id: number;
             number: number;
@@ -1942,6 +1984,43 @@ export interface components {
             code_error: string | null;
             steps: components["schemas"]["ResultStep"][];
         };
+        SystemAi: {
+            status: components["schemas"]["HealthEnum"];
+            provider: components["schemas"]["ProviderEnum"];
+            used_today: number;
+            limit_today: number;
+            student_limit: number;
+            students_at_limit: number;
+        };
+        SystemDisk: {
+            status: components["schemas"]["HealthEnum"];
+            total_bytes: number;
+            free_bytes: number;
+            free_percent: number;
+        };
+        SystemQueue: {
+            status: components["schemas"]["HealthEnum"];
+            queued: number;
+            running: number;
+            oldest_queued_seconds: number | null;
+        };
+        SystemSandbox: {
+            status: components["schemas"]["CheckEnum"];
+            backend: components["schemas"]["BackendEnum"];
+        };
+        SystemServices: {
+            /** Db */
+            redis: components["schemas"]["CheckEnum"];
+        };
+        SystemStatus: {
+            /** Format: date-time */
+            checked_at: string;
+            services: components["schemas"]["SystemServices"];
+            queue: components["schemas"]["SystemQueue"];
+            sandbox: components["schemas"]["SystemSandbox"];
+            ai: components["schemas"]["SystemAi"];
+            disk: components["schemas"]["SystemDisk"];
+        };
         TemporaryPassword: {
             readonly temporary_password: string;
         };
@@ -2045,6 +2124,25 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    admin_system_status_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SystemStatus"];
+                };
+            };
+        };
+    };
     auth_change_password_create: {
         parameters: {
             query?: never;

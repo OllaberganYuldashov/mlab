@@ -4,36 +4,31 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-04, tungi run 1/2): main CI yashil (af9d33e), ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Backend 1230 (96,9%), frontend 92,9%, e2e 76 — lokal yashil.
+- Holat: **Yashil** (2026-12-05, tungi run 2/2): main CI yashil (4bb1101), ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Backend 1304+ (96,8%), frontend 235 (92,9%) — lokal yashil.
 - Oxirgi yashil nuqta: `good-*` teglaridan eng yangisi (`git tag -l 'good-*' | tail -1`).
-- Tuzatish urinishlari: 0.
+- Tuzatish urinishlari: 0 (PR #375 da ruff E501 — CI'da ushlandi, 1 urinishda tuzatildi; sabab: ruff'dan keyin izoh qo'shilgan).
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #262, #248 (#245–#247 yopildi).
+- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167); I4 — AI tutor: #228, #230 yopildi; #229 (Gemini), #231, yakuni #233; I5 boshlandi.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (4-dekabr, effort high): #211 AGR-05 — koddagi hook naqshlari AST bilan aniqlanadi va shubhali
-  holatlar panelida ko'rinadi (PR #372); #228 AI-04/AI-07 — `tutor` ilovasi: fake/gemini provayderi, server proksisi
-  `POST /api/labs/{code}/tutor`, PII tozalash, cheklangan retry; security-reviewer — HIGH yo'q, MEDIUM/LOW tuzatildi
-  (PR #373); #300 ADR-0009 — XlsxWriter va ReportLab (QR — ReportLab vidjeti), PR #374. Jami 5 ball.
+- Tungi run 2/2 (5-dekabr, effort high): #230 AI-05/AI-06/MON-02 — talabaga va platformaga kunlik AI limiti (Toshkent kuni,
+  shartli UPDATE — poyga testi bilan), har murojaat logi, o'qituvchi logi API, plitkada AI soni (PR #375); #301 GRD-01 —
+  kurs vaznlari (yig'indisi 100), yakuniy ball xizmati va API (PR #377); #315 ADM-03 — tizim holati API (shu PR). Jami 5 ball.
 - CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude (high): #230 (AI limiti va log — #228 dan keyin ochildi; prod'da AI yoqishdan oldin shart), #167 (#211 yopildi),
-  #278, #301, #312, #365, #367; #315 (medium); so'ng #233 (I4 yakuni).
-- Gemini: #229 (#228 yopildi — tayyor); #231 #229 va #230 ni kutadi (`status:blocked`); javobni oddiy matn sifatida ko'rsatish.
-- I5 va KONTENT issue'larga bo'lindi (2026-12-04, egasining so'rovi — Gemini navbati bo'sh qolgan edi): I5 #300–#320
-  (Milestone `I5 — Baholash va qabul`), kontent #321–#332 (`iter:KONTENT`). Hozir tayyor: Claude #300, #301, #312,
-  #315; Gemini #319 va #321–#332; qolganlari `status:blocked` (bog'liqlik issue tavsifida).
+- Claude (high): #376 (yangi: mustaqil topshiriqni topshirish va avtobaholash — GRD-01 ning 25 bali manbai), #302 (GRD-02,
+  #301 dan keyin ochiladi), #303, #312, #365, #367, #278; #167 (medium); so'ng #233 (I4 yakuni).
+- Gemini: #229; #231 (#230 yopildi — endi faqat #229 ni kutadi); #316 (#315 dan keyin), #317 (#303 ni kutadi); UI/kontent #346–#363.
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
-  ochiladi; bog'liq issue'lar `status:blocked` (#167 ← #211, #230 ← #228). Ulush 50/30/20 — ikkala agent birga.
-
-- Egasining 2026-12-04 UI/kontent so'rovlari — #345–#368: SRS v2.1 (#345, PR #369 — `needs:owner`), Gemini uchun 13 ta
-  tayyor task (#346, #348–#353, #355, #356, #358, #359, #361–#363); profil/chat backend (#365, #367, Claude, high) va
-  erkin lab/glossariy SRS PR'ini kutadi.
+  ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).
+- **AI limitlari (AI-05, #230):** SRS'da raqam yo'q — default talabaga 30/kun, platformaga 1000/kun
+  (`AI_DAILY_LIMIT_PER_STUDENT`, `AI_DAILY_LIMIT_TOTAL`). Mos keladimi? Tavsiya: pilotda shu, keyin loglarga qarab.
+- **Mustaqil topshiriq (#376):** kontentda testlar yo'q; #376 qilinmaguncha tavsiya ball maksimal 75 (sertifikat ≥ 90).
 
 ## Tezlik va MVP prognozi
 > Har yakshanba haftalik review to'ldiradi. Ball: M = 2, S = 1.

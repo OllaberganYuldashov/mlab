@@ -422,5 +422,19 @@
   "announcements.cancel": "Bekor qilish",
   "announcements.delete": "O'chirish",
   "announcements.edited": "tahrirlangan",
-  "announcements.failed": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring."
+  "announcements.failed": "E'lonni saqlab bo'lmadi. Qayta urinib ko'ring.",
+  "system.title": "Tizim holati",
+  "system.refresh": "Yangilash",
+  "system.checkedAt": "Tekshirildi: {time}",
+  "system.status.ok": "Yaxshi",
+  "system.status.warn": "Diqqat",
+  "system.status.fail": "Muammo",
+  "system.services": "Ma'lumotlar bazasi va Redis",
+  "system.queue": "Baholash navbati",
+  "system.queue.detail": "Navbatda: {queued}, tekshirilmoqda: {running}",
+  "system.sandbox": "Sandbox (avtobaholovchi)",
+  "system.ai": "AI kunlik limiti",
+  "system.ai.detail": "Bugun: {used} / {limit}; limitga yetgan talabalar: {students}",
+  "system.disk": "Disk",
+  "system.disk.detail": "Bo'sh: {percent}%"
 }

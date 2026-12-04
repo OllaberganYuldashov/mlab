@@ -111,7 +111,7 @@ ITERATIONS = [
         "release": "R1",
         "order": 6,
         "name": "Baholash va qabul",
-        "est_points": 34,
+        "est_points": 36,  # +2: #376 mustaqil topshiriq (2026-12-05, #301 da aniqlandi)
         "outcome": "100 ballik baholash, Excel jurnal, sertifikat va QR, hisobotlar, yuklama sinovi, sinov darsi.",
     },
     {
