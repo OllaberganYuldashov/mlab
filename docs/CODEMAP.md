@@ -55,6 +55,7 @@
 - `backend/apps/grading/apps.py`
 - `backend/apps/grading/code_flags.py` — Talaba kodidagi "hook" naqshlari (AGR-05, INT-04; #211, egasining A qarori 2026-11-30).
 - `backend/apps/grading/content.py` — `content/labs/` — amaliy topshiriqlar importi (AGR-07, AGR-05; I3-02).
+- `backend/apps/grading/final.py` — 100 ballik yakuniy natija (GRD-01; I5-02, #301): komponentlar va kurs vaznlari bitta joyda.
 - `backend/apps/grading/levels.py` — Moslashuvchan daraja (I3-10; ADP-01).
 - `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
 - `backend/apps/grading/models.py` — Amaliy topshiriqlar (AGR-07; I3-02). Manba — `content/labs/<A##>-<slug>/`.
@@ -66,6 +67,7 @@
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
+- `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01; I5-02, #301). Hisob — `apps.grading.final`.
 - `backend/apps/grading/views_student.py` — Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
 
 ## backend/apps/labs
@@ -151,7 +153,7 @@
 - `backend/tests/audit/` — 2 fayl
 - `backend/tests/chat/` — 4 fayl
 - `backend/tests/courses/` — 11 fayl
-- `backend/tests/grading/` — 12 fayl
+- `backend/tests/grading/` — 13 fayl
 - `backend/tests/labs/` — 3 fayl
 - `backend/tests/monitoring/` — 6 fayl
 - `backend/tests/sandbox/` — 2 fayl

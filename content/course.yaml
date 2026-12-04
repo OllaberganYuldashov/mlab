@@ -18,3 +18,10 @@ defaults:
   # kam bo'lsa asosiy, `level_medium_from` dan — o'rta, `level_advanced_from` dan — ilg'or. Ma'lumot yo'q — asosiy.
   level_medium_from: 60
   level_advanced_from: 85
+  # GRD-01: 100 ballik yakuniy natija vaznlari (yig'indisi 100). R1'da jamoaviy topshiriq yo'q —
+  # weight_team amaliyga qo'shiladi.
+  weight_practical: 35
+  weight_independent: 25
+  weight_knowledge: 20
+  weight_team: 10
+  weight_activity: 10

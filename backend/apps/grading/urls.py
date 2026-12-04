@@ -1,6 +1,6 @@
 from django.urls import URLPattern, path
 
-from apps.grading import views_instructor, views_student
+from apps.grading import views_instructor, views_score, views_student
 
 urlpatterns: list[URLPattern] = [
     path(
@@ -32,5 +32,11 @@ urlpatterns: list[URLPattern] = [
         "sections/<int:section_id>/labs/<str:code>/students/<int:student_id>/level",
         views_instructor.StudentLevelView.as_view(),
         name="section-student-level",
+    ),
+    path("me/score", views_score.MyScoreView.as_view(), name="my-score"),
+    path(
+        "sections/<int:section_id>/students/<int:student_id>/score",
+        views_score.StudentScoreView.as_view(),
+        name="section-student-score",
     ),
 ]
