@@ -1,11 +1,27 @@
-/** CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi. */
+/** CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262, UI-05 #248). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi. */
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { markdown } from "@codemirror/lang-markdown";
 import { python } from "@codemirror/lang-python";
 import { Compartment, EditorState, Prec } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
+import { tags } from "@lezer/highlight";
 import { basicSetup } from "codemirror";
 import { isDarkActive, subscribeTheme } from "../theme";
 import { pasteSize } from "./paste";
+
+/** Yorug' va qorong'i rejimlarda WCAG 2.1 AA kontrastli sintaksis ranglari (tokens.css orqali). */
+const codeHighlight = HighlightStyle.define([
+  { tag: [tags.keyword, tags.definitionKeyword, tags.controlKeyword, tags.operatorKeyword], color: "var(--primary)", fontWeight: "600" },
+  { tag: [tags.string, tags.special(tags.string)], color: "var(--accent)" },
+  { tag: [tags.number, tags.bool, tags.null, tags.atom], color: "var(--ok)" },
+  { tag: [tags.comment, tags.meta], color: "var(--muted)", fontStyle: "italic" },
+  { tag: [tags.function(tags.variableName), tags.className, tags.typeName], color: "var(--primary)" },
+  { tag: [tags.invalid], color: "var(--bad)", textDecoration: "underline" },
+  { tag: [tags.heading], color: "var(--primary)", fontWeight: "700" },
+  { tag: [tags.strong], fontWeight: "700" },
+  { tag: [tags.emphasis], fontStyle: "italic" },
+  { tag: [tags.link, tags.url], color: "var(--primary)", textDecoration: "underline" },
+]);
 
 export interface EditorOptions {
   parent: HTMLElement;
@@ -93,6 +109,7 @@ export function createEditor(options: EditorOptions): { destroy(): void } {
           ]),
         ),
         basicSetup,
+        syntaxHighlighting(codeHighlight),
         themeCompartment.of(editorTheme(isDarkActive())),
         options.language === "python" ? python() : markdown(),
         EditorView.contentAttributes.of({ "aria-label": options.label }),

@@ -1,5 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const chromiumChannel = process.env.PW_CHROMIUM_CHANNEL;
+const chromiumProject = {
+  name: "chromium",
+  use: { ...devices["Desktop Chrome"], ...(chromiumChannel ? { channel: chromiumChannel } : {}) },
+};
+const matrixProjects = [
+  chromiumProject,
+  { name: "edge", use: { ...devices["Desktop Edge"], channel: "msedge" } },
+  { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+];
+
 export default defineConfig({
   testDir: "./e2e",
   forbidOnly: !!process.env.CI,
@@ -9,7 +20,7 @@ export default defineConfig({
     baseURL: "http://localhost:4173",
     trace: "off",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: process.env.PW_MATRIX === "1" ? matrixProjects : [chromiumProject],
   webServer: {
     command: "npm run build && npm run preview",
     url: "http://localhost:4173",
