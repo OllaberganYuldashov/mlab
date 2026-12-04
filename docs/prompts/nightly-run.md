@@ -145,8 +145,11 @@ bo'luvchi run, haftalik review yoki kunduzgi sessiya) bitta label qo'yadi:
 | `effort:medium` | Odatiy feature (label yo'q bo'lsa ham shu) | Yangi endpoint + UI, WebSocket oqimi, hisobot |
 | `effort:high` | Xato qimmatga tushadigan yoki yangi joy | Xavfsizlik, sandbox, auth/ruxsatlar, migratsiya, AI va shaxsiy ma'lumot, yangi texnologiya (ADR), iteratsiya yakuni (security-reviewer) |
 
-Dispetcher (doimiy sessiya) tungi run sessiyasini navbatdagi issue'ning (eng kichik `status:ready`, `run:day`siz)
-label'i bilan ochadi va promptga "Effort: <daraja>" qo'shadi. Haftalik review — medium.
+Dispetcher (doimiy sessiya) tungi run sessiyasini Claude'ga tegishli tayyor issue'lar (`status:ready` +
+`agent:claude`, `run:day`siz) ichidagi **eng yuqori** `effort:*` darajasida ochadi va promptga "Effort: <daraja>"
+qo'shadi (egasining 2026-12-04 qarori; avval eng kichik raqamli issue darajasi olinardi — u boshqa issue'ni kutganda
+run'lar past darajada qolib, high tasklar 3 kun turib qoldi). Shuning uchun boshqa issue'ni kutayotgan issue
+`status:ready` emas, `status:blocked` (izohda qaysi issue kutilayotgani). Haftalik review — medium.
 
 **Ulush: low 50% / medium 30% / high 20%** (egasining 2026-12-01 qarori) — ochiq issue'lar ballida (S = 1, M = 2).
 Label qo'yuvchi (subtask'larga bo'lish, haftalik review, kunduzgi sessiya) shu ulushni saqlaydi: avval eng oddiy

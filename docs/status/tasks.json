@@ -931,7 +931,7 @@
    "title": "[I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
    "req": "I3-19",
    "size": "S",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "I3 ni yopish.",
    "pr": "",
    "points": 1
@@ -1191,7 +1191,7 @@
    "title": "[AI-05] I4-14 AI limitlari va murojaatlar logi (o'qituvchiga ko'rinadi)",
    "req": "AI-05",
    "size": "M",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "Xarajat nazoratda, o'qituvchi AI'dan qanday foydalanilganini ko'radi.",
    "pr": "",
    "points": 2
