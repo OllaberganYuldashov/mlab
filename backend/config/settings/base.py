@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "apps.grading",
     "apps.monitoring",
     "apps.chat",
+    "apps.tutor",
 ]
 
 # ACC-05 (I1-11): WebSocket — Django Channels, kanal qatlami Redis'da (ADR-0001).
@@ -203,6 +204,15 @@ SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
     raise ImproperlyConfigured("SANDBOX_BACKEND: launcher yoki fake")
 SANDBOX_LAUNCHER_URL = env.optional("SANDBOX_LAUNCHER_URL", "")
+# AI tutor (AI-04, AI-07; #228): fake — testlar va bulut; gemini — kalit majburiy (fail fast).
+AI_PROVIDER = env.optional("AI_PROVIDER", "fake")
+if AI_PROVIDER not in ("fake", "gemini"):
+    raise ImproperlyConfigured("AI_PROVIDER: fake yoki gemini")
+GEMINI_API_KEY = env.optional("GEMINI_API_KEY", "")
+if AI_PROVIDER == "gemini" and not GEMINI_API_KEY:
+    raise ImproperlyConfigured("AI_PROVIDER=gemini uchun GEMINI_API_KEY majburiy")
+GEMINI_MODEL = env.optional("GEMINI_MODEL", "gemini-2.5-flash")
+AI_TUTOR_RATE = env.optional("AI_TUTOR_RATE", "10/min")
 # #95: guruh yaratish — o'qituvchi bo'yicha.
 SECTION_CREATE_RATE = env.optional("SECTION_CREATE_RATE", "30/hour")
 # Hamma IP uchun umumiy chegara (taqsimlangan hujum, Argon2 xotira/CPU narxi).

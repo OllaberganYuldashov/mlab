@@ -115,6 +115,15 @@
 - `backend/apps/sections/window_views.py` — Kirish oynalari API (I1-08; ACC-02, ACC-03, ACC-09, ACC-11). Begona guruh — 404, talaba — 403.
 - `backend/apps/sections/windows.py` — Kirish oynalari holati (ACC-01..03). Sof funksiyalar: vaqt tashqaridan beriladi (test va soat).
 
+## backend/apps/tutor
+
+- `backend/apps/tutor/apps.py`
+- `backend/apps/tutor/privacy.py` — AI-04: provayderga shaxsiy ma'lumot ketmasin.
+- `backend/apps/tutor/prompts.py` — Ustoz-AI tizim ko'rsatmasi (AI-02; I4-12). Versiyalangan: o'zgarsa `VERSION` oshiriladi.
+- `backend/apps/tutor/providers.py` — AI provayder qatlami (AI-07, AI-04; I4-12, ADR-0001).
+- `backend/apps/tutor/urls.py`
+- `backend/apps/tutor/views.py` — Ustoz-AI proksisi (AI-04, AI-07; I4-12).
+
 ## backend/config
 
 - `backend/config/api.py` — API darajasidagi umumiy yordamchilar.
@@ -142,6 +151,7 @@
 - `backend/tests/monitoring/` — 5 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 14 fayl
+- `backend/tests/tutor/` — 2 fayl
 
 ## frontend/src
 
