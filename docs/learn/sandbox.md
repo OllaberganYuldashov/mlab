@@ -72,11 +72,26 @@ scikit-learn 1.8.0 ...). Aks holda talaba "Tekshirish"da o'tib, "Topshirish"da y
   - `_Timeout` ni `except BaseException` bilan yutgan kod — ota `time_limit + 5 s` da o'ldiradi;
   - worker (`service._valid_result`) natijadagi (step, kind) to'plami so'rovdagi test fayllari bilan aynan
     bir xilligini tekshiradi — ortiqcha yoki yetishmayotgani `bad_result`.
-- **Qoldiq xavf (#211, egasining qarori kutilmoqda):** testlar talaba kodi ishlagan interpretatorda bajariladi.
-  Python ichki mexanizmlarini biladigan talaba oldindan "hook" (`json.dumps` ni almashtirish, `sys.settrace`) qo'yib
-  bola javobini soxtalashtirishi mumkin — nonce buni to'xtatmaydi. Shuningdek, testlar talaba obyektlarini chaqiradi (`ns["model"].predict(X)`), shuning uchun ataylab
-  yozilgan obyekt (`__eq__` doim `True`, test ichida frame'larni o'zgartirish) testni aldashi mumkin. Bu "tushunish
-  savollari" va o'qituvchi ko'rigi bilan qoplanadi: kod saqlanadi, shubhali holatlar panelida ko'rinadi.
+- **Qoldiq xavf (#211, egasining qarori — A: qabul qilish + aniqlash, 2026-11-30):** testlar talaba kodi ishlagan
+  interpretatorda bajariladi. Python ichki mexanizmlarini biladigan talaba oldindan "hook" (`json.dumps` ni
+  almashtirish, `sys.settrace`) qo'yib bola javobini soxtalashtirishi mumkin — nonce buni to'xtatmaydi. Shuningdek,
+  testlar talaba obyektlarini chaqiradi (`ns["model"].predict(X)`), shuning uchun ataylab yozilgan obyekt (`__eq__`
+  doim `True`, test ichida frame'larni o'zgartirish) testni aldashi mumkin. Bu to'liq yopilmaydi, balki **aniqlanadi**:
+  - `apps/grading/code_flags.py` topshirilgan kodni `ast.parse` qiladi (**bajarmaydi**, AGR-03) va naqshlarni
+    7 belgiga ajratadi: `trace` (`sys.settrace`, `setprofile`, `sys.monitoring`), `audit_hook`, `signal`
+    (`setitimer`, `alarm`, `signal.signal`), `frame_access` (`sys._getframe`, `inspect.stack`, `gc.get_referrers`,
+    `.f_back`, `__globals__`), `monkeypatch` (`json`/`builtins`/`sys`/`unittest` ... ga yozish, `setattr`,
+    `sys.modules`), `process` (`os._exit`, `os.write`, `ctypes`, `subprocess`, `/proc/`), `dynamic_code`
+    (`exec`, `eval`, `__import__` — naqshni yashirish usuli). Import taxalluslari (`import sys as s`,
+    `from sys import settrace as st`) va `getattr(sys, "settrace")` ham yechiladi;
+  - belgilar `Submission.code_flags` ga topshirish paytida yoziladi va o'qituvchining "Shubhali holatlar" panelida
+    (INT-04) "Koddagi xavfli naqshlar" ustunida ko'rinadi. **Ball o'zgarmaydi** — qarorni o'qituvchi kodni ko'rib,
+    tushunish savollari (INT-02) natijasi bilan birga qabul qiladi;
+  - tahlil iterativ (`ast.walk`): juda chuqur ifoda bilan tahlilni yiqitib bo'lmaydi; parser rad etgan kod
+    sandbox'da ham kompilyatsiya bo'lmaydi, demak hook ham ishlamaydi;
+  - cheklov: bu aniqlash, himoya emas — `exec(base64...)` kabi yashirish `dynamic_code` bilan belgilanadi, lekin
+    mazmuni ochilmaydi. Kuchli himoya (**B**: talaba jarayoni faqat ma'lumot qaytaradi, assert'lar talaba kodisiz
+    jarayonda) — R2/R3 backlog'i.
 
 O'zingiz sinash (Docker Desktop, repo ildizida):
 

@@ -119,8 +119,37 @@ def test_int_04_flags_count_events_wrong_answers_and_fast_full_score(
     assert row["full_name"] == lab.student.full_name
     assert (row["paste_blocked"], row["tab_hidden"], row["understanding_failed"]) == (2, 3, 1)
     assert row["fast_full_score"] is True
+    assert row["code_flags"] == []
     assert row["note"] is None
     assert clean.student_id not in [r["student_id"] for r in rows]
+
+
+def test_agr_05_hook_patterns_are_flagged_for_instructor_without_score_change(
+    lab: Membership,
+) -> None:
+    # #211 (egasining A qarori): hook naqshi — faqat belgi; ball sandbox natijasidan o'zgarmaydi.
+    code = "import sys\nsys.settrace(None)\nimport os\nos._exit(0)"
+    first = _post(lab, code).json()["id"]
+    StudentAssignment.objects.update(
+        created_at=Submission.objects.get().created_at - timedelta(hours=1)
+    )
+    service.grade(first)
+    second = _post(lab, "import json\njson.dumps = str").json()["id"]
+    service.grade(second)
+    assert Submission.objects.get(pk=first).code_flags == ["process", "trace"]
+    scores = set(Submission.objects.values_list("score", flat=True))
+    assert scores == {100}  # fake sandbox: hammasi o'tdi — belgi ballni kamaytirmaydi
+    clean = _peer(lab)
+    rows = _flags(lab)
+    assert [r["student_id"] for r in rows] == [lab.student_id]
+    assert rows[0]["code_flags"] == ["monkeypatch", "process", "trace"]
+    assert (rows[0]["paste_blocked"], rows[0]["fast_full_score"]) == (0, False)
+    assert clean.student_id not in [r["student_id"] for r in rows]
+
+
+def test_agr_05_ordinary_code_has_no_flags(lab: Membership) -> None:
+    sid = _post(lab).json()["id"]
+    assert Submission.objects.get(pk=sid).code_flags == []
 
 
 def test_int_04_slow_full_score_is_not_flagged(lab: Membership) -> None:

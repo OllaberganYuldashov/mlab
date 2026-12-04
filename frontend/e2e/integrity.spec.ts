@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import messages from "../src/i18n/uz.json" with { type: "json" };
 
 /**
- * INT-04, INT-05 (I3-14): o'qituvchi mavzu bo'yicha shubhali holatlarni ko'radi va izoh qoldiradi.
+ * INT-04, INT-05 (I3-14), AGR-05 (#211): o'qituvchi mavzu bo'yicha shubhali holatlarni (koddagi hook
+ * naqshlari bilan) ko'radi va izoh qoldiradi.
  * Holatli soxta API: saqlangan izoh qayta yuklangan ro'yxatda ko'rinadi.
  */
 test("INT-04: shubhali holatlar ro'yxati va o'qituvchi izohi", async ({ page }) => {
@@ -18,6 +19,7 @@ test("INT-04: shubhali holatlar ro'yxati va o'qituvchi izohi", async ({ page }) 
     tab_hidden: 3,
     understanding_failed: 0,
     fast_full_score: false,
+    code_flags: ["trace"],
     note,
   });
   await page.context().addCookies([{ name: "csrftoken", value: "e2e", url: "http://localhost:4173" }]);
@@ -49,6 +51,8 @@ test("INT-04: shubhali holatlar ro'yxati va o'qituvchi izohi", async ({ page }) 
   const row = panel.getByRole("row", { name: /Aliyev Vali/ });
   await expect(row).toContainText("2");
   await expect(row).toContainText("3");
+  // AGR-05 (#211): koddagi hook naqshi ko'rinadi.
+  await expect(row.getByRole("listitem")).toHaveText(messages["integrity.flag.trace"]);
   await row.getByRole("textbox", { name: messages["integrity.note"] }).fill("Sinfda so'rab ko'raman");
   await row.getByRole("button", { name: messages["integrity.saveNote"] }).click();
   await expect(row.getByText(/^Ustoz, /)).toBeVisible();

@@ -9,6 +9,16 @@ interface Note {
   updated_at: string;
 }
 
+/** AGR-05 (#211): koddagi "hook" naqshlari — backend `apps/grading/code_flags.py`. */
+export type CodeFlag =
+  | "trace"
+  | "audit_hook"
+  | "signal"
+  | "frame_access"
+  | "monkeypatch"
+  | "process"
+  | "dynamic_code";
+
 export interface IntegrityRow {
   student_id: number;
   full_name: string;
@@ -16,6 +26,7 @@ export interface IntegrityRow {
   tab_hidden: number;
   understanding_failed: number;
   fast_full_score: boolean;
+  code_flags: CodeFlag[];
   note: Note | null;
 }
 
@@ -165,6 +176,9 @@ export default function SectionIntegrityPanel({
                 <th scope="col">{t("integrity.col.tab")}</th>
                 <th scope="col">{t("integrity.col.understanding")}</th>
                 <th scope="col">{t("integrity.col.fast")}</th>
+                <th scope="col" title={t("integrity.codeHint")}>
+                  {t("integrity.col.code")}
+                </th>
                 <th scope="col">{t("integrity.col.note")}</th>
               </tr>
             </thead>
@@ -176,6 +190,17 @@ export default function SectionIntegrityPanel({
                   <td>{row.tab_hidden}</td>
                   <td>{row.understanding_failed}</td>
                   <td>{row.fast_full_score ? t("integrity.yes") : "—"}</td>
+                  <td>
+                    {row.code_flags.length === 0 ? (
+                      "—"
+                    ) : (
+                      <ul className="integrity-flags">
+                        {row.code_flags.map((flag) => (
+                          <li key={flag}>{t(`integrity.flag.${flag}`)}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
                   <td>
                     <NoteEditor
                       key={`${row.student_id}-${row.note?.updated_at ?? ""}`}
