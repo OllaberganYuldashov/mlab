@@ -13,8 +13,10 @@ va 4xx qayta urinilmaydi — ular yukni oshiradi yoki foydasiz. Mijoz (brauzer) 
 
 from __future__ import annotations
 
+import http.client
 import json
 import random
+import re
 import time
 import urllib.error
 import urllib.request
@@ -30,6 +32,18 @@ MAX_ATTEMPTS = 2  # 1 asosiy + 1 qayta urinish
 RETRY_MAX_DELAY = 1.5  # s, jitter yuqori chegarasi
 MAX_RESPONSE = 256_000  # bayt
 MAX_OUTPUT_TOKENS = 1024
+FAKE_HISTORY = 100
+_MODEL = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """3xx ga ergashilmaydi: urllib sarlavhalarni (kalit bilan) yangi manzilga ham yuboradi."""
+
+    def redirect_request(self, *args: object, **kwargs: object) -> None:
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
 _TRANSIENT_HTTP = frozenset({500, 502, 503, 504})
 
 
@@ -79,6 +93,8 @@ class GeminiProvider:
     def __init__(self, api_key: str, model: str) -> None:
         if not api_key.strip():
             raise ValueError("GEMINI_API_KEY sozlanmagan")
+        if not _MODEL.fullmatch(model):
+            raise ValueError("GEMINI_MODEL noto'g'ri")
         self._key = api_key.strip()
         self.url = GEMINI_URL.format(model=model)
 
@@ -97,9 +113,7 @@ class GeminiProvider:
 
     def _once(self, prompt: TutorPrompt) -> bytes:
         try:
-            with urllib.request.urlopen(  # noqa: S310
-                self._request(prompt), timeout=REQUEST_TIMEOUT
-            ) as response:
+            with _OPENER.open(self._request(prompt), timeout=REQUEST_TIMEOUT) as response:
                 body: bytes = response.read(MAX_RESPONSE + 1)
         except urllib.error.HTTPError as exc:
             exc.close()
@@ -107,7 +121,7 @@ class GeminiProvider:
                 raise AiUnavailable("rate_limited") from None
             reason = "retry" if exc.code in _TRANSIENT_HTTP else "upstream"
             raise AiUnavailable(reason) from None
-        except (TimeoutError, urllib.error.URLError, OSError):
+        except (TimeoutError, urllib.error.URLError, OSError, http.client.HTTPException):
             # `from None`: tarmoq xatosi matni loglarga tushmasin (kalit yoki URL bo'lishi mumkin).
             raise AiUnavailable("retry") from None
         if len(body) > MAX_RESPONSE:
@@ -132,7 +146,7 @@ class FakeProvider:
 
     def __init__(self) -> None:
         self.responses: deque[str | Exception] = deque()
-        self.calls: list[TutorPrompt] = []
+        self.calls: deque[TutorPrompt] = deque(maxlen=FAKE_HISTORY)
 
     def answer(self, prompt: TutorPrompt) -> str:
         self.calls.append(prompt)

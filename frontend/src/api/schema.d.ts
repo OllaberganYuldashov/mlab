@@ -2676,6 +2676,15 @@ export interface operations {
                     "application/json": components["schemas"]["TutorErrorOut"];
                 };
             };
+            /** @description Oldingi savol javobi kutilmoqda */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorErrorOut"];
+                };
+            };
             /** @description AI javob bermadi */
             503: {
                 headers: {

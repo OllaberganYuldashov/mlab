@@ -32,8 +32,10 @@ taqiqlangan (talabaga soxta javob ketmasin). R4 da pullik model — faqat yangi 
 
 `TutorPrompt` da faqat `system`, `question`, `code`, `topic` bor — FIO yoki Hemis ID uchun joy yo'q.
 Talaba ularni savolga yoki kod izohiga o'zi yozsa ham `privacy.redact` almashtiradi: o'z FIO qismlari
-(butun so'z), o'z Hemis ID'si, har qanday email → `[ism]`, `[id]`, `[email]`. Testda
-(`tests/tutor/test_ai_04_proxy.py`) provayderga ketgan matnda bular yo'qligi tekshiriladi.
+(butun so'z, pastki chiziq ham chegara), o'z Hemis ID'si (bo'sh joy yoki chiziqcha bilan ham), har qanday
+email → `[ism]`, `[id]`, `[email]`. Testda (`tests/tutor/test_ai_04_proxy.py`) provayderga ketgan matnda
+bular yo'qligi tekshiriladi. Bu eng yaxshi urinish: "Bekzodman" kabi qo'shimchali shakl yoki kirill
+yozuvi tozalanmaydi — asosiy himoya shundaki, server o'zi hech qachon shaxsiy maydon qo'shmaydi.
 
 ## 4. Xatolar va qayta urinish
 
@@ -44,7 +46,14 @@ Talaba ularni savolga yoki kod izohiga o'zi yozsa ham `privacy.redact` almashtir
 - 429 (kvota tugadi) va 4xx (kalit noto'g'ri) — qayta urinilmaydi.
 - Talabaga: 503 `ai_unavailable` va umumiy o'zbekcha xabar. Ichki sabab (`timeout`, `rate_limited` ...)
   faqat `mlab.tutor` logida — savol matni logga yozilmaydi.
-- Throttle: talaba bo'yicha `AI_TUTOR_RATE` (default 10/min). Kunlik limit va murojaatlar logi — #230.
+- Throttle: talaba bo'yicha `AI_TUTOR_RATE` (default 10/min) va **bir vaqtda bitta so'rov** (Redis
+  qulfi `cache.add`, 60 s TTL; ikkinchisi — 429 `ai_busy`): bitta talaba parallel so'rovlar bilan
+  server worker'larini band qila olmaydi. Kunlik limit va murojaatlar logi — #230 (prod'ga chiqishdan oldin).
+- Redirect'ga ergashilmaydi: `urllib` 3xx da sarlavhalarni, jumladan kalitni, yangi manzilga ham
+  yuboradi — shuning uchun maxsus opener (`_NoRedirect`), 3xx — xato.
+- `GEMINI_MODEL` URL yo'liga qo'yiladi — faqat `[A-Za-z0-9._-]`, aks holda ilova ishga tushmaydi.
+- AI javobi ishonchsiz matn (prompt injection HTML yoki havola chiqarishi mumkin): frontend (#231)
+  uni faqat oddiy matn sifatida ko'rsatadi (`dangerouslySetInnerHTML` yo'q).
 
 ## 5. O'zingiz sinab ko'ring
 

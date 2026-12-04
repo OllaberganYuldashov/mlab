@@ -82,6 +82,47 @@ def test_ai_04_personal_data_typed_by_student_is_redacted() -> None:
     assert "loss = 0" in sent
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "fayl: qodirov_bekzod.ipynb",  # pastki chiziq so'z chegarasi
+        "Hemis: 1234 5678 9012",  # bo'sh joy bilan
+        "Hemis: 1234-5678-9012",  # chiziqcha bilan
+        "QODIROV",
+    ],
+)
+def test_ai_04_redaction_variants(text: str) -> None:
+    lab = _approved()
+    student = lab.student
+    student.full_name = "Qodirov Bekzod"
+    student.hemis_id = "123456789012"
+    student.save(update_fields=["full_name", "hemis_id"])
+    response = _client(student).post(URL, {"question": text}, format="json")
+    assert response.status_code == 200
+    sent = _prompt().question.lower()
+    assert "qodirov" not in sent
+    assert "bekzod" not in sent
+    assert "5678" not in sent
+
+
+def test_ai_04_one_request_at_a_time_per_student() -> None:
+    # security-reviewer (#228): bitta talaba parallel so'rovlar bilan worker'larni band qilmasin.
+    lab = _approved()
+    cache.add(f"ai-tutor-inflight:{lab.student_id}", 1, 60)
+    response = _client(lab.student).post(URL, {"question": "Salom"}, format="json")
+    assert response.status_code == 429
+    assert response.json()["code"] == "ai_busy"
+    assert not fake.calls
+
+
+def test_ai_04_inflight_lock_released_after_error() -> None:
+    lab = _approved()
+    client = _client(lab.student)
+    fake.responses.append(AiUnavailable("timeout"))
+    assert client.post(URL, {"question": "a"}, format="json").status_code == 503
+    assert client.post(URL, {"question": "b"}, format="json").status_code == 200
+
+
 def test_ai_04_code_is_optional() -> None:
     lab = _approved()
     response = _client(lab.student).post(URL, {"question": "KNN nima?"}, format="json")
@@ -104,7 +145,7 @@ def test_ai_04_validation(payload: dict[str, object]) -> None:
     lab = _approved()
     response = _client(lab.student).post(URL, payload, format="json")
     assert response.status_code == 400
-    assert fake.calls == []
+    assert not fake.calls
 
 
 def test_ai_04_ai_disabled_for_section_is_403() -> None:
@@ -114,7 +155,7 @@ def test_ai_04_ai_disabled_for_section_is_403() -> None:
     response = _client(lab.student).post(URL, {"question": "Salom"}, format="json")
     assert response.status_code == 403
     assert response.json()["code"] == "ai_disabled"
-    assert fake.calls == []
+    assert not fake.calls
 
 
 @pytest.mark.parametrize("reason", ["timeout", "rate_limited", "upstream", "bad_response"])
@@ -158,7 +199,7 @@ def test_ai_04_only_approved_student_of_course() -> None:
     # Noma'lum mavzu (yoki boshqa kurs mavzusi) — 404
     response = _client(lab.student).post("/api/labs/M99/tutor", {"question": "x"}, format="json")
     assert response.status_code == 404
-    assert fake.calls == []
+    assert not fake.calls
 
 
 def test_ai_04_get_not_allowed() -> None:

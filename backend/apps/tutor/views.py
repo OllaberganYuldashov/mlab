@@ -14,6 +14,7 @@ import time
 from typing import Any
 
 from django.conf import settings
+from django.core.cache import cache
 from drf_spectacular.utils import OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.parsers import JSONParser
@@ -36,6 +37,10 @@ MAX_CODE = 20_000
 
 AI_DISABLED = "Bu guruhda AI yordamchi o'chirilgan."
 AI_UNAVAILABLE = "AI yordamchi hozir javob bera olmadi. Birozdan keyin qayta urinib ko'ring."
+AI_BUSY = "Oldingi savolingizga javob tayyorlanmoqda. Javobni kuting."
+# Bitta talaba bir vaqtda bitta so'rov: worker'lar parallel so'rovlar bilan band bo'lmasin.
+# TTL — provayderning eng uzun kutishidan (2 x 20 s + jitter) katta; jarayon o'lsa qulf o'zi ketadi.
+INFLIGHT_TTL = 60
 
 
 class TutorThrottle(SimpleRateThrottle):
@@ -75,6 +80,7 @@ class TutorAskView(APIView):
         responses={
             200: AnswerOut,
             403: OpenApiResponse(ErrorOut, description="AI o'chiq yoki guruh a'zosi emas"),
+            429: OpenApiResponse(ErrorOut, description="Oldingi savol javobi kutilmoqda"),
             503: OpenApiResponse(ErrorOut, description="AI javob bermadi"),
         },
         summary="Ustoz-AI savoli",
@@ -91,13 +97,24 @@ class TutorAskView(APIView):
             system=prompts.SYSTEM_PROMPT,
             question=redact(data.validated_data["question"], student),
             code=redact(data.validated_data["code"], student),
-            topic=f"{topic.code}. {topic.title}",
+            topic=redact(f"{topic.code}. {topic.title}", student),
         )
+        lock = f"ai-tutor-inflight:{student.pk}"
+        if not cache.add(lock, 1, INFLIGHT_TTL):
+            return Response(
+                {"code": "ai_busy", "detail": AI_BUSY}, status=status.HTTP_429_TOO_MANY_REQUESTS
+            )
+        try:
+            return self._answer(prompt, student.pk, topic.code)
+        finally:
+            cache.delete(lock)
+
+    def _answer(self, prompt: TutorPrompt, student_id: int, topic_code: str) -> Response:
         started = time.monotonic()
         log = {
             "event": "tutor.answer",
-            "student_id": student.pk,
-            "topic": topic.code,
+            "student_id": student_id,
+            "topic": topic_code,
             "prompt_version": prompts.VERSION,
         }
         try:

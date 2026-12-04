@@ -74,7 +74,7 @@ def no_sleep(monkeypatch: pytest.MonkeyPatch) -> list[float]:
 
 def _gemini(monkeypatch: pytest.MonkeyPatch, *results: Any) -> tuple[GeminiProvider, _Urlopen]:
     fake = _Urlopen(*results)
-    monkeypatch.setattr("apps.tutor.providers.urllib.request.urlopen", fake)
+    monkeypatch.setattr(providers._OPENER, "open", fake)
     return GeminiProvider(api_key=KEY, model="gemini-2.5-flash"), fake
 
 
@@ -85,7 +85,7 @@ def test_ai_07_tests_use_fake_provider() -> None:
 def test_ai_07_fake_provider_records_prompt_and_never_calls_network() -> None:
     fake = FakeProvider()
     assert fake.answer(PROMPT)
-    assert fake.calls == [PROMPT]
+    assert list(fake.calls) == [PROMPT]
     fake.responses.append(AiUnavailable("timeout"))
     with pytest.raises(AiUnavailable):
         fake.answer(PROMPT)
@@ -200,3 +200,43 @@ def test_ai_07_multiple_parts_are_joined(
 def test_ai_07_gemini_requires_key() -> None:
     with pytest.raises(ValueError, match="GEMINI_API_KEY"):
         GeminiProvider(api_key=" ", model="gemini-2.5-flash")
+
+
+def test_ai_04_redirect_is_not_followed_key_not_forwarded(
+    monkeypatch: pytest.MonkeyPatch, no_sleep: list[float]
+) -> None:
+    # security-reviewer (#228): urllib 3xx da sarlavhalarni (kalit bilan) yangi manzilga yuboradi.
+    provider, fake = _gemini(monkeypatch, _http(302))
+    with pytest.raises(AiUnavailable) as exc:
+        provider.answer(PROMPT)
+    assert exc.value.reason == "upstream"
+    assert len(fake.requests) == 1
+
+
+def test_ai_04_opener_has_no_redirect_handler() -> None:
+    handlers = {type(h).__name__ for h in getattr(providers._OPENER, "handlers")}  # noqa: B009
+    assert "HTTPRedirectHandler" not in handlers
+    assert "_NoRedirect" in handlers
+
+
+def test_ai_07_incomplete_read_is_transient(
+    monkeypatch: pytest.MonkeyPatch, no_sleep: list[float]
+) -> None:
+    import http.client
+
+    provider, fake = _gemini(monkeypatch, http.client.IncompleteRead(b""), _ok())
+    assert provider.answer(PROMPT) == "Javob"
+    assert len(fake.requests) == 2
+
+
+@pytest.mark.parametrize("model", ["../x", "a/b", "m?key=1", "", "gemini 2"])
+def test_ai_07_model_name_validated(model: str) -> None:
+    with pytest.raises(ValueError, match="GEMINI_MODEL"):
+        GeminiProvider(api_key=KEY, model=model)
+
+
+def test_ai_07_fake_provider_keeps_bounded_history() -> None:
+    fake = FakeProvider()
+    for _ in range(providers.FAKE_HISTORY + 5):
+        fake.answer(PROMPT)
+    assert len(fake.calls) == providers.FAKE_HISTORY

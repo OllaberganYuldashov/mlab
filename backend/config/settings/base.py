@@ -7,6 +7,7 @@ docs/SECURITY.md jadvaliga qo'shiladi.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -208,10 +209,12 @@ SANDBOX_LAUNCHER_URL = env.optional("SANDBOX_LAUNCHER_URL", "")
 AI_PROVIDER = env.optional("AI_PROVIDER", "fake")
 if AI_PROVIDER not in ("fake", "gemini"):
     raise ImproperlyConfigured("AI_PROVIDER: fake yoki gemini")
-GEMINI_API_KEY = env.optional("GEMINI_API_KEY", "")
+GEMINI_API_KEY = env.optional("GEMINI_API_KEY", "")  # optional() bo'sh joyni ham bo'sh deb oladi
 if AI_PROVIDER == "gemini" and not GEMINI_API_KEY:
     raise ImproperlyConfigured("AI_PROVIDER=gemini uchun GEMINI_API_KEY majburiy")
 GEMINI_MODEL = env.optional("GEMINI_MODEL", "gemini-2.5-flash")
+if not re.fullmatch(r"[A-Za-z0-9._-]+", GEMINI_MODEL):  # URL yo'liga qo'yiladi
+    raise ImproperlyConfigured("GEMINI_MODEL: faqat harf, raqam, '.', '_', '-'")
 AI_TUTOR_RATE = env.optional("AI_TUTOR_RATE", "10/min")
 # #95: guruh yaratish — o'qituvchi bo'yicha.
 SECTION_CREATE_RATE = env.optional("SECTION_CREATE_RATE", "30/hour")
