@@ -17,7 +17,10 @@
 
 ## Keyingi task
 - Claude (effort:high run kerak): **#211** (egasi A ni tanlagan, 2026-11-30), **#228**, #278; so'ng #167 (#211 dan keyin), #230 (#228 dan keyin), #233.
-- Gemini: #229, #231, #248.
+- Gemini: #229, #231 (#228 dan keyin); UI yakuni #248 — PR #298 merge (UI iteratsiyasi yopildi, 2026-12-04).
+- I5 va KONTENT issue'larga bo'lindi (2026-12-04, egasining so'rovi — Gemini navbati bo'sh qolgan edi): I5 #300–#320
+  (Milestone `I5 — Baholash va qabul`), kontent #321–#332 (`iter:KONTENT`). Hozir tayyor: Claude #300, #301, #312,
+  #315; Gemini #319 va #321–#332; qolganlari `status:blocked` (bog'liqlik issue tavsifida).
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
   ochiladi; bog'liq issue'lar `status:blocked` (#167 ← #211, #230 ← #228). Ulush 50/30/20 — ikkala agent birga.
 

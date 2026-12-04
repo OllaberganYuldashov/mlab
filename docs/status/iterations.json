@@ -53,7 +53,7 @@
    "release": "R1",
    "order": 6,
    "name": "Baholash va qabul",
-   "est_points": 40,
+   "est_points": 34,
    "outcome": "100 ballik baholash, Excel jurnal, sertifikat va QR, hisobotlar, yuklama sinovi, sinov darsi."
   },
   {
@@ -61,7 +61,7 @@
    "release": "R1",
    "order": 7,
    "name": "Kurs kontenti (parallel)",
-   "est_points": 112,
+   "est_points": 18,
    "outcome": "M01–M22 ma'ruzalar va A1–A15 amaliy topshiriqlar matni — kod bilan parallel, I2–I5 davomida."
   },
   {
