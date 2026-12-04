@@ -18,6 +18,8 @@
 ## Keyingi task
 - Claude (effort:high run kerak): **#211** (egasi A ni tanlagan, 2026-11-30), **#228**, #278; so'ng #167 (#211 dan keyin), #230 (#228 dan keyin), #233.
 - Gemini: #229, #231, #248.
+- Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
+  ochiladi; bog'liq issue'lar `status:blocked` (#167 ← #211, #230 ← #228). Ulush 50/30/20 — ikkala agent birga.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).

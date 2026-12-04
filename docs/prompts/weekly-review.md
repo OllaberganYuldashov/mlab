@@ -11,7 +11,8 @@ Bu haftalik review run. Yangi funksiya yozma.
 2. Oxirgi 7 kunda merge bo'lgan o'zgarishlarni code-review qil (xavfsizlik, test sifati,
    N+1, xatolarni boshqarish). Topilgan har muammo uchun status:ready issue yarat (effort:* label'i bilan —
    nightly-run.md "Effort darajasi"); label'siz ochiq issue'larga ham label qo'y;
-   ulushni (low 50 / medium 30 / high 20 %) tekshir va kerak bo'lsa label'larni qayta taqsimla.
+   ulushni (low 50 / medium 30 / high 20 %) butun loyiha bo'yicha (agent:claude va agent:gemini birga) tekshir
+   va kerak bo'lsa label'larni qayta taqsimla; boshqa issue'ni kutayotgan `status:ready` issue'larni `status:blocked` qil.
 2b. merge-gate orqali avtomatik merge bo'lgan PR'larni alohida tekshir: test o'chirilmaganmi, skip/xfail
    qo'shilmaganmi, coverage tushmaganmi, talab ID'lari to'g'rimi. Shubha bo'lsa — alert:red-light emas,
    status:ready tuzatish issue'si va hisobotda alohida qator.
