@@ -15,3 +15,52 @@ A) Vaqt bo'ylab teskari tarqalish
 B) Ma'lumot bazasi turi
 C) Faollashtirish funksiyasi
 ANSWER: A
+
+RNN qaysi turdagi ma'lumotlar uchun mo'ljallangan?
+A) Tartib ahamiyatsiz bo'lgan tasodifiy jadval ustunlari uchun
+B) Matn, nutq va vaqt qatori kabi tartibi muhim ketma-ketliklar uchun
+C) Faqat statik kulrang rasmlar uchun
+D) Faqat 2×2 matritsalar uchun
+ANSWER: B
+
+RNN da oldingi qadamlardan keladigan "xotira" nima deb ataladi?
+A) Tayanch vektor
+B) Belgilar xaritasi
+C) Yashirin holat (hidden state, h)
+D) Kvartil oralig'i
+ANSWER: C
+
+RNN ning bitta vaqt qadami formulasi qaysi javobda to'g'ri berilgan?
+A) hₜ = tanh(Wₓ·xₜ + Wₕ·hₜ₋₁ + b)
+B) hₜ = max(xₜ, 0)
+C) hₜ = xₜ / t
+D) hₜ = 1 - Σ pᵢ²
+ANSWER: A
+
+Vaqt qatori bashoratida "sirpanuvchi oyna" (sliding window) usuli nimadan iborat?
+A) Oldingi k ta qiymatni kirish sifatida olib, keyingi qiymatni bashorat qilish
+B) Har ikkinchi nuqtani o'chirib tashlash
+C) Ma'lumotni tasodifiy aralashtirish
+D) Barcha qiymatlarni 0 ga tenglashtirish
+ANSWER: A
+
+Uzun ketma-ketlikda BPTT davomida gradientlar ko'p marta ko'paytirilganda qaysi ikki muammo yuzaga kelishi mumkin?
+A) Gradient yo'qolishi yoki gradient portlashi
+B) Ma'lumot standartlashishi yoki klasterlanishi
+C) Fayl o'lchami nolga tushishi
+D) Sinflar soni kamayishi
+ANSWER: A
+
+Oddiy RNN ning uzoq bog'liqliklarni eslash muammosini yechish uchun yaratilgan takomillashgan arxitekturalar qaysilar?
+A) k-means va DBSCAN
+B) LSTM va GRU
+C) Ridge va Lasso
+D) PCA va Apriori
+ANSWER: B
+
+Bugungi kunda matn yaratish va tarjima kabi ko'plab ketma-ketlik vazifalarida RNN o'rnini ko'pincha qaysi arxitektura egallagan?
+A) Perseptron
+B) Transformer
+C) LinearRegression
+D) AgglomerativeClustering
+ANSWER: B

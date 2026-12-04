@@ -15,3 +15,52 @@ A) Overfittingni kamaytirishga
 B) Tarmoqni kichraytirishga
 C) Testni tezlashtirishga
 ANSWER: A
+
+8×8 o'lchamli belgilar xaritasiga 2×2 max pooling qo'llansa, natija qanday o'lchamda bo'ladi?
+A) 6×6
+B) 4×4
+C) 16×16
+D) 2×2
+ANSWER: B
+
+Max pooling qatlamining asosiy foydalari qaysi javobda to'g'ri ko'rsatilgan?
+A) Xarita o'lchamini kichraytiradi, hisobni kamaytiradi va kichik siljishlarga chidamlilikni oshiradi
+B) Parametrlar sonini keskin oshiradi
+C) Rasmni matnga aylantiradi
+D) Sinflar sonini o'zgartiradi
+ANSWER: A
+
+Tipik CNN arxitekturasida qatlamlar ketma-ketligi odatda qanday bo'ladi?
+A) Softmax → pooling → svertka
+B) Yoyish (flatten) → svertka → pooling
+C) [svertka → ReLU → pooling] × N → yoyish (flatten) → to'liq bog'langan qatlamlar → softmax
+D) Faqat pooling qatlamlari
+ANSWER: C
+
+CNN chuqurlashgan sari belgilar xaritasining o'lchami va filtrlar soni odatda qanday o'zgaradi?
+A) Xaritalar kichrayadi, filtrlar soni esa ko'payadi
+B) Xaritalar kattalashadi, filtrlar soni kamayadi
+C) Ikkalasi ham o'zgarmaydi
+D) Filtrlar soni nolga tushadi
+ANSWER: A
+
+100 dan ortiq qatlamli chuqur tarmoqlarni o'qitish imkonini bergan "qoldiq ulanishlar" (residual connections) qaysi arxitekturaga xos?
+A) LeNet
+B) VGG
+C) ResNet
+D) AlexNet
+ANSWER: C
+
+Bir xil 3×3 svertka qatlamlarini ketma-ket ishlatishi bilan mashhur bo'lgan CNN arxitekturasi qaysi?
+A) VGG
+B) k-means
+C) Apriori
+D) DBSCAN
+ANSWER: A
+
+Rasmlarda data augmentation (ma'lumot ko'paytirish) qanday usullar bilan bajariladi?
+A) Rasmlarni o'chirib tashlash bilan
+B) Rasmlarni biroz aylantirish, siljitish yoki yorqinligini o'zgartirish orqali
+C) Faqat bitta rasmni o'qitishda qoldirish orqali
+D) Test to'plamini o'qitishga qo'shish orqali
+ANSWER: B

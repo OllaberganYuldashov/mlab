@@ -15,3 +15,52 @@ A) Yuklashda kod bajarilishi mumkin
 B) Fayl juda katta
 C) U faqat Windows'da ishlaydi
 ANSWER: A
+
+MLOps tushunchasi qaysi ikki soha amaliyotlarini birlashtiradi?
+A) Grafika dizayni va matn tahriri
+B) Dasturiy ta'minot muhandisligi va mashinali o'qitish (ML)
+C) Faqat statistika va chizmachilik
+D) Faqat apparat ta'minoti va tarmoq kabellari
+ANSWER: B
+
+O'qitish va ishlab chiqarishda (production) ma'lumotga bir xil ishlov berilishini ta'minlash uchun eng to'g'ri usul qaysi?
+A) Barcha qadamlarni bitta scikit-learn Pipeline ichiga joylashtirish
+B) Har safar qo'lda yangi skript yozish
+C) Masshtablashni faqat test paytida bajarish
+D) Belgilarni tasodifiy tartiblash
+ANSWER: A
+
+Scikit-learn modellarini faylga saqlash va qayta yuklash uchun amaliyotda ko'pincha qaysi kutubxona ishlatiladi?
+A) matplotlib
+B) seaborn
+C) joblib
+D) itertools
+ANSWER: C
+
+Saqlangan model fayli bilan birga yana qaysi metama'lumotlarni yozib borish muhim?
+A) Faqat fayl yaratilgan kun ob-havosi
+B) Versiya, sana, o'qitish ma'lumoti versiyasi va baholash metrikalari
+C) Foydalanuvchilar parollari
+D) Faqat bitta qator test ma'lumoti
+ANSWER: B
+
+Model API orqali joylashtirilganda har bir kirish so'rovida nimalar tekshirilishi va qayd qilinishi kerak?
+A) Ustunlar, turlar va qiymat oraliqlari tekshiriladi; xatolar va javob kechikishi loglanadi
+B) Hech narsa tekshirilmaydi, hamma so'rov to'g'ridan-to'g'ri yuboriladi
+C) Faqat so'rov yuboruvchining ismi saqlanadi
+D) Har so'rovda model noldan qayta o'qitiladi
+ANSWER: A
+
+Joylashtirilgan model sifati vaqt o'tib asta-sekin pasaysa (data drift aniqlansa), MLOps hayot siklida qaysi qadam bajariladi?
+A) Loglarni o'chirib tashlash
+B) Yangi ma'lumotlar bilan modelni qayta o'qitish, baholash va yangi versiyani joylashtirish
+C) Barcha testlarni o'chirish
+D) Standartlashni olib tashlash
+ANSWER: B
+
+MLOps da model hayot siklining to'g'ri ketma-ketligi qaysi?
+A) Joylashtirish → ma'lumot yig'ish → o'qitish
+B) Ma'lumot → o'qitish → baholash → saqlash → joylashtirish → kuzatish → qayta o'qitish
+C) Saqlash → kuzatish → o'qitish → baholash
+D) Faqat notebook'da o'qitish va tugatish
+ANSWER: B
