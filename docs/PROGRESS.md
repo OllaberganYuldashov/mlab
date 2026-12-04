@@ -13,12 +13,13 @@
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
 - Tungi run 1/2 (4-dekabr, effort high): #211 AGR-05 — koddagi hook naqshlari AST bilan aniqlanadi va shubhali
   holatlar panelida ko'rinadi (PR #372); #228 AI-04/AI-07 — `tutor` ilovasi: fake/gemini provayderi, server proksisi
-  `POST /api/labs/{code}/tutor`, PII tozalash, cheklangan retry; security-reviewer — HIGH yo'q, MEDIUM/LOW tuzatildi.
+  `POST /api/labs/{code}/tutor`, PII tozalash, cheklangan retry; security-reviewer — HIGH yo'q, MEDIUM/LOW tuzatildi
+  (PR #373); #300 ADR-0009 — XlsxWriter va ReportLab (QR — ReportLab vidjeti), PR #374. Jami 5 ball.
 - CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
 - Claude (high): #230 (AI limiti va log — #228 dan keyin ochildi; prod'da AI yoqishdan oldin shart), #167 (#211 yopildi),
-  #278, #300, #301, #312, #365, #367; so'ng #233 (I4 yakuni).
+  #278, #301, #312, #365, #367; #315 (medium); so'ng #233 (I4 yakuni).
 - Gemini: #229 (#228 yopildi — tayyor); #231 #229 va #230 ni kutadi (`status:blocked`); javobni oddiy matn sifatida ko'rsatish.
 - I5 va KONTENT issue'larga bo'lindi (2026-12-04, egasining so'rovi — Gemini navbati bo'sh qolgan edi): I5 #300–#320
   (Milestone `I5 — Baholash va qabul`), kontent #321–#332 (`iter:KONTENT`). Hozir tayyor: Claude #300, #301, #312,
