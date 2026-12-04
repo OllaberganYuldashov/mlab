@@ -99,6 +99,8 @@ def test_nfr_16_prod_starts_secure_with_valid_settings() -> None:
         "SECRET_KEY": STRONG_KEY,
         "ALLOWED_HOSTS": "mlab.example.uz",
         "TRUSTED_PROXY_COUNT": "1",
+        "AI_PROVIDER": "gemini",
+        "GEMINI_API_KEY": secrets.token_urlsafe(24),
     }
     result = run_django("config.settings.prod", env)
     assert result.returncode == 0, result.stderr
@@ -111,3 +113,32 @@ def test_nfr_16_prod_requires_trusted_proxy_count() -> None:
     result = run_django("config.settings.prod", env)
     assert result.returncode != 0
     assert "TRUSTED_PROXY_COUNT" in result.stderr
+
+
+PROD_ENV = {
+    **DEV_ENV,
+    "SECRET_KEY": STRONG_KEY,
+    "ALLOWED_HOSTS": "mlab.example.uz",
+    "TRUSTED_PROXY_COUNT": "1",
+}
+
+
+def test_ai_07_prod_rejects_fake_ai_provider() -> None:
+    # #228: talabaga soxta AI javobi ketmasin — prod'da faqat haqiqiy provayder.
+    result = run_django("config.settings.prod", {**PROD_ENV, "AI_PROVIDER": "fake"})
+    assert result.returncode != 0
+    assert "AI_PROVIDER" in result.stderr
+
+
+@pytest.mark.parametrize("key", ["", "   "])
+def test_ai_07_gemini_without_key_fails_fast(key: str) -> None:
+    for module, env in (("config.settings.dev", DEV_ENV), ("config.settings.prod", PROD_ENV)):
+        result = run_django(module, {**env, "AI_PROVIDER": "gemini", "GEMINI_API_KEY": key})
+        assert result.returncode != 0
+        assert "GEMINI_API_KEY" in result.stderr
+
+
+def test_ai_07_unknown_ai_provider_rejected() -> None:
+    result = run_django("config.settings.dev", {**DEV_ENV, "AI_PROVIDER": "openai"})
+    assert result.returncode != 0
+    assert "AI_PROVIDER" in result.stderr

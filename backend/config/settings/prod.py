@@ -4,7 +4,7 @@ from django.core.exceptions import ImproperlyConfigured
 
 from config import env
 from config.settings.base import *  # noqa: F403
-from config.settings.base import ALLOWED_HOSTS, SANDBOX_BACKEND, SECRET_KEY
+from config.settings.base import AI_PROVIDER, ALLOWED_HOSTS, SANDBOX_BACKEND, SECRET_KEY
 
 env.validate_production(
     secret_key=SECRET_KEY,
@@ -14,6 +14,8 @@ env.validate_production(
 
 if SANDBOX_BACKEND == "fake":  # soxta sandbox baho qo'ymasin (AGR-03)
     raise ImproperlyConfigured("SANDBOX_BACKEND=fake prod'da taqiqlangan")
+if AI_PROVIDER == "fake":  # talabaga soxta AI javobi ketmasin (AI-07)
+    raise ImproperlyConfigured("AI_PROVIDER=fake prod'da taqiqlangan")
 
 DEBUG = False
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
