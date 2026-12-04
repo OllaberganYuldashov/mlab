@@ -548,7 +548,23 @@ _DEFAULTS: dict[str, tuple[type, Any, str]] = {
     # ADP-01: moslashuvchan daraja chegaralari (ko'rsatkich 0..100)
     "level_medium_from": (int, lambda v: 0 <= v <= 100, "0..100"),
     "level_advanced_from": (int, lambda v: 0 <= v <= 100, "0..100"),
+    # GRD-01: yakuniy natija vaznlari (faqat kurs darajasida; yig'indisi 100)
+    **dict.fromkeys(
+        (
+            "weight_practical",
+            "weight_independent",
+            "weight_knowledge",
+            "weight_team",
+            "weight_activity",
+        ),
+        (int, lambda v: 0 <= v <= 100, "0..100"),
+    ),
 }
+WEIGHT_KEYS = tuple(k for k in _DEFAULTS if k.startswith("weight_"))
+
+
+def _model_default(name: str) -> Any:
+    return cast("Field[Any, Any]", Course._meta.get_field(name)).get_default()
 
 
 def _parse_defaults(raw: Any, line: int | None) -> dict[str, Any]:
@@ -567,6 +583,11 @@ def _parse_defaults(raw: Any, line: int | None) -> dict[str, Any]:
         if type(value) is not expected or not valid(value):
             raise ContentError("course.yaml", line, f"defaults.{key}: {hint}")
         result[key] = value
+    weights = {k: result.get(k, _model_default(k)) for k in WEIGHT_KEYS}
+    if sum(weights.values()) != 100:
+        raise ContentError(
+            "course.yaml", line, f"defaults: weight_* yig'indisi 100 bo'lishi kerak ({weights})"
+        )
     medium = result.get("level_medium_from", 60)
     advanced = result.get("level_advanced_from", 85)
     if medium > advanced:
@@ -594,12 +615,7 @@ def apply(data: CourseData) -> ImportReport:
     report = ImportReport()
     course = Course.objects.select_for_update().filter(slug=data.slug).first()
     # Fayldan olib tashlangan default — model default'iga qaytadi (fayl — yagona manba).
-    defaults = {
-        name: data.defaults.get(
-            name, cast("Field[Any, Any]", Course._meta.get_field(name)).get_default()
-        )
-        for name in _DEFAULTS
-    }
+    defaults = {name: data.defaults.get(name, _model_default(name)) for name in _DEFAULTS}
     if course is None:
         course = Course.objects.create(
             slug=data.slug,

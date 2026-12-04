@@ -58,6 +58,22 @@ class Course(models.Model):
     # ADP-01: moslashuvchan daraja chegaralari (ko'rsatkich 0..100: test va oldingi topshiriqlar).
     level_medium_from = models.PositiveSmallIntegerField(_("o'rta daraja chegarasi"), default=60)
     level_advanced_from = models.PositiveSmallIntegerField(_("ilg'or daraja chegarasi"), default=85)
+    # GRD-01: 100 ballik yakuniy natija vaznlari (yig'indisi 100). R1'da jamoaviy topshiriq yo'q —
+    # uning vazni amaliyga qo'shiladi (`apps.grading.final`). db_default: deploy paytida eski kod
+    # ustunsiz INSERT qilsa ham NOT NULL buzilmaydi.
+    weight_practical = models.PositiveSmallIntegerField(
+        _("vazn: amaliy"), default=35, db_default=35
+    )
+    weight_independent = models.PositiveSmallIntegerField(
+        _("vazn: mustaqil"), default=25, db_default=25
+    )
+    weight_knowledge = models.PositiveSmallIntegerField(
+        _("vazn: bilim (testlar)"), default=20, db_default=20
+    )
+    weight_team = models.PositiveSmallIntegerField(_("vazn: jamoaviy"), default=10, db_default=10)
+    weight_activity = models.PositiveSmallIntegerField(
+        _("vazn: faollik"), default=10, db_default=10
+    )
 
     class Meta:
         verbose_name = _("kurs")
@@ -95,6 +111,17 @@ class Course(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(content_hash__regex=r"^[0-9a-f]{64}$"), name="courses_course_hash"
+            ),
+            # GRD-01: vaznlar yig'indisi 100 (manfiy emasligi — PositiveSmallIntegerField).
+            models.CheckConstraint(
+                condition=Q(
+                    weight_practical=100
+                    - models.F("weight_independent")
+                    - models.F("weight_knowledge")
+                    - models.F("weight_team")
+                    - models.F("weight_activity")
+                ),
+                name="courses_course_weights_sum",
             ),
         ]
 
