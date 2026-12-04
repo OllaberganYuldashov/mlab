@@ -162,6 +162,9 @@ SPECTACULAR_SETTINGS = {
         "SubmissionPolicyEnum": ["on_time", "late", "practice"],
         "StatusEnum": "apps.sections.models.MembershipStatus",
         "SubmissionStatusEnum": "apps.grading.models.SubmissionStatus",
+        # Mavjud nomlar barqaror (frontend `schema.d.ts`); #230 da yana bitta "mode" qo'shildi.
+        "AiMaxModeEnum": "apps.courses.models.AiMode",
+        "ModeEnum": "apps.sections.models.WindowMode",
     },
 }
 
@@ -216,6 +219,12 @@ GEMINI_MODEL = env.optional("GEMINI_MODEL", "gemini-2.5-flash")
 if not re.fullmatch(r"[A-Za-z0-9._-]+", GEMINI_MODEL):  # URL yo'liga qo'yiladi
     raise ImproperlyConfigured("GEMINI_MODEL: faqat harf, raqam, '.', '_', '-'")
 AI_TUTOR_RATE = env.optional("AI_TUTOR_RATE", "10/min")
+# AI-05 (#230): kunlik limitlar (Asia/Tashkent kuni). SRS'da raqam yo'q — default, egasiga savol
+# PROGRESS.md'da. Umumiy — xarajat nazorati (butun platforma bo'yicha).
+AI_DAILY_LIMIT_PER_STUDENT = env.optional_int("AI_DAILY_LIMIT_PER_STUDENT", 30)
+AI_DAILY_LIMIT_TOTAL = env.optional_int("AI_DAILY_LIMIT_TOTAL", 1000)
+if AI_DAILY_LIMIT_PER_STUDENT < 1 or AI_DAILY_LIMIT_TOTAL < 1:
+    raise ImproperlyConfigured("AI_DAILY_LIMIT_*: musbat butun son")
 # #95: guruh yaratish — o'qituvchi bo'yicha.
 SECTION_CREATE_RATE = env.optional("SECTION_CREATE_RATE", "30/hour")
 # Hamma IP uchun umumiy chegara (taqsimlangan hujum, Argon2 xotira/CPU narxi).

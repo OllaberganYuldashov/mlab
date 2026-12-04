@@ -670,7 +670,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TutorErrorOut'
-          description: Oldingi savol javobi kutilmoqda
+          description: Oldingi savol javobi kutilmoqda (`ai_busy`) yoki kunlik limit
+            tugadi (`ai_daily_limit`, `ai_total_limit`)
         '503':
           content:
             application/json:
@@ -1707,6 +1708,51 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SectionSettings'
+          description: ''
+  /api/sections/{section_id}/students/{student_id}/tutor-log:
+    get:
+      operationId: sections_students_tutor_log_list
+      description: 'AI-06: o''z guruhi (yoki admin) — tasdiqlangan a''zoning shu guruhdagi
+        murojaatlari.'
+      summary: Talabaning AI murojaatlari logi (o'qituvchi)
+      parameters:
+      - name: cursor
+        required: false
+        in: query
+        description: The pagination cursor value.
+        schema:
+          type: string
+      - name: page_size
+        required: false
+        in: query
+        description: Number of results to return per page.
+        schema:
+          type: integer
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: topic
+        schema:
+          type: string
+        description: Mavzu kodi, M01
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Paginated_LogItemList'
           description: ''
   /api/sections/{section_id}/windows:
     get:
@@ -2968,6 +3014,14 @@ components:
           type: integer
           maximum: 10080
           minimum: 1
+    OutcomeEnum:
+      enum:
+      - ok
+      - unavailable
+      type: string
+      description: |-
+        * `ok` - Javob berildi
+        * `unavailable` - AI javob bermadi
     PaginatedMemberList:
       type: object
       required:
@@ -3006,6 +3060,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Section'
+    Paginated_LogItemList:
+      type: object
+      required:
+      - results
+      properties:
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cD00ODY%3D"
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/_LogItem'
     PatchedAnnouncementInRequest:
       type: object
       properties:
@@ -3704,8 +3777,12 @@ components:
       properties:
         answer:
           type: string
+        remaining:
+          type: integer
+          minimum: 0
       required:
       - answer
+      - remaining
     TutorErrorOut:
       type: object
       properties:
@@ -3830,6 +3907,45 @@ components:
           $ref: '#/components/schemas/LevelEnum'
       required:
       - level
+    _LogItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        topic:
+          type: string
+        mode:
+          allOf:
+          - $ref: '#/components/schemas/AiMaxModeEnum'
+          readOnly: true
+          title: Rejim
+        question:
+          type: string
+          readOnly: true
+          title: Savol
+        answer:
+          type: string
+          readOnly: true
+          title: Javob
+        outcome:
+          allOf:
+          - $ref: '#/components/schemas/OutcomeEnum'
+          readOnly: true
+          title: Natija
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Vaqt
+      required:
+      - answer
+      - created_at
+      - id
+      - mode
+      - outcome
+      - question
+      - topic
     _NoteInRequest:
       type: object
       properties:

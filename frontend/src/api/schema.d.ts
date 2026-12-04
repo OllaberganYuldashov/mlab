@@ -1041,6 +1041,26 @@ export interface paths {
         patch: operations["sections_settings_partial_update"];
         trace?: never;
     };
+    "/api/sections/{section_id}/students/{student_id}/tutor-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Talabaning AI murojaatlari logi (o'qituvchi)
+         * @description AI-06: o'z guruhi (yoki admin) — tasdiqlangan a'zoning shu guruhdagi murojaatlari.
+         */
+        get: operations["sections_students_tutor_log_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/windows": {
         parameters: {
             query?: never;
@@ -1617,6 +1637,12 @@ export interface components {
         OpenNowRequest: {
             minutes?: number;
         };
+        /**
+         * @description * `ok` - Javob berildi
+         *     * `unavailable` - AI javob bermadi
+         * @enum {string}
+         */
+        OutcomeEnum: "ok" | "unavailable";
         PaginatedMemberList: {
             /**
              * Format: uri
@@ -1642,6 +1668,19 @@ export interface components {
              */
             previous?: string | null;
             results: components["schemas"]["Section"][];
+        };
+        Paginated_LogItemList: {
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cD00ODY%3D"
+             */
+            next?: string | null;
+            /**
+             * Format: uri
+             * @example http://api.example.org/accounts/?cursor=cj0xJnA9NDg3
+             */
+            previous?: string | null;
+            results: components["schemas"]["_LogItem"][];
         };
         PatchedAnnouncementInRequest: {
             text?: string;
@@ -1920,6 +1959,7 @@ export interface components {
         };
         TutorAnswerOut: {
             answer: string;
+            remaining: number;
         };
         TutorErrorOut: {
             code: string;
@@ -1972,6 +2012,23 @@ export interface components {
         };
         _LevelInRequest: {
             level: components["schemas"]["LevelEnum"];
+        };
+        _LogItem: {
+            readonly id: number;
+            topic: string;
+            /** Rejim */
+            readonly mode: components["schemas"]["AiMaxModeEnum"];
+            /** Savol */
+            readonly question: string;
+            /** Javob */
+            readonly answer: string;
+            /** Natija */
+            readonly outcome: components["schemas"]["OutcomeEnum"];
+            /**
+             * Vaqt
+             * Format: date-time
+             */
+            readonly created_at: string;
         };
         _NoteInRequest: {
             text: string;
@@ -2688,7 +2745,7 @@ export interface operations {
                     "application/json": components["schemas"]["TutorErrorOut"];
                 };
             };
-            /** @description Oldingi savol javobi kutilmoqda */
+            /** @description Oldingi savol javobi kutilmoqda (`ai_busy`) yoki kunlik limit tugadi (`ai_daily_limit`, `ai_total_limit`) */
             429: {
                 headers: {
                     [name: string]: unknown;
@@ -3654,6 +3711,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SectionSettings"];
+                };
+            };
+        };
+    };
+    sections_students_tutor_log_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /** @description Mavzu kodi, M01 */
+                topic?: string;
+            };
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Paginated_LogItemList"];
                 };
             };
         };
