@@ -10,6 +10,7 @@ from __future__ import annotations
 from datetime import datetime
 
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 
 from apps.monitoring.models import ERROR_MAX_LENGTH, LiveStatus
@@ -94,3 +95,13 @@ def mark_help_seen(
             status.help_requested_at, status.help_seen_at = None, now or timezone.now()
             status.save(update_fields=["help_requested_at", "help_seen_at"])
     return status
+
+
+def count_ai_request(student_id: int, section_id: int, topic_id: int) -> None:
+    """MON-02: plitkadagi AI murojaatlari soni (AI-06 logi bilan birga, #230). Atomar +1."""
+    LiveStatus.objects.get_or_create(
+        student_id=student_id, section_id=section_id, topic_id=topic_id
+    )
+    LiveStatus.objects.filter(
+        student_id=student_id, section_id=section_id, topic_id=topic_id
+    ).update(ai_requests=F("ai_requests") + 1)

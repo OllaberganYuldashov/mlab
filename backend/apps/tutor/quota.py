@@ -1,0 +1,85 @@
+"""AI kunlik limitlari (AI-05; I4-14, #230): talaba va platforma bo'yicha, Asia/Tashkent kuni.
+
+Poyga holati (isolation-anomalies): "o'qi → tekshir → yoz" emas, bitta shartli
+`UPDATE ... SET used = used + 1 WHERE used < limit`. PostgreSQL READ COMMITTED'da parallel UPDATE
+qator qulfini kutadi va shartni yangi qiymat bilan qayta tekshiradi — limitdan oshib ketmaydi.
+Qator yo'q bo'lsa `get_or_create` (unikal cheklov poygani hal qiladi). Ikkala hisoblagich bitta
+tranzaksiyada: umumiy limit tugasa talabaning +1 i ham bekor bo'ladi. Tranzaksiya qisqa —
+provayder chaqiruvi uning tashqarisida (qulf AI javobini kutmaydi).
+
+Kun (clocks-and-time): server UTC vaqti `Asia/Tashkent` ga o'giriladi — limit Toshkent yarim
+tunida yangilanadi, server soat mintaqasiga bog'liq emas.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+from django.conf import settings
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+
+from apps.tutor.models import TutorQuota
+
+TASHKENT = ZoneInfo("Asia/Tashkent")
+
+
+def tashkent_day(now: datetime | None = None) -> date:
+    return (now or timezone.now()).astimezone(TASHKENT).date()
+
+
+@dataclass(frozen=True)
+class Ticket:
+    """Olingan bitta urinish: provayder javob bermasa `release` bilan qaytariladi."""
+
+    day: date
+    student_id: int
+    remaining: int
+
+
+class Exhausted(Exception):
+    def __init__(self, scope: str) -> None:
+        super().__init__(scope)
+        self.scope = scope  # "student" | "total"
+
+
+def _take(day: date, student_id: int | None, limit: int) -> int | None:
+    """+1 va qolgan son; limit tugagan bo'lsa None."""
+    TutorQuota.objects.get_or_create(day=day, student_id=student_id)
+    rows = TutorQuota.objects.filter(day=day, student_id=student_id, used__lt=limit)
+    if rows.update(used=F("used") + 1) != 1:
+        return None
+    used = TutorQuota.objects.values_list("used", flat=True).get(day=day, student_id=student_id)
+    return max(limit - used, 0)
+
+
+def acquire(student_id: int, now: datetime | None = None) -> Ticket | None:
+    """`check` ning soddasi: limit tugagan bo'lsa (qaysi biri farqsiz) — None."""
+    try:
+        return check(student_id, now)
+    except Exhausted:
+        return None
+
+
+def check(student_id: int, now: datetime | None = None) -> Ticket:
+    """Talaba va umumiy hisoblagichni birga oshiradi; birortasi tugagan bo'lsa — `Exhausted`."""
+    day = tashkent_day(now)
+    with transaction.atomic():
+        remaining = _take(day, student_id, settings.AI_DAILY_LIMIT_PER_STUDENT)
+        if remaining is None:
+            raise Exhausted("student")
+        if _take(day, None, settings.AI_DAILY_LIMIT_TOTAL) is None:
+            raise Exhausted("total")  # atomic → talabaning +1 i ham bekor
+    return Ticket(day=day, student_id=student_id, remaining=remaining)
+
+
+def release(ticket: Ticket) -> None:
+    """Javob olinmagan urinishni qaytarish (bir marta chaqiriladi; 0 dan pastga tushmaydi)."""
+    with transaction.atomic():
+        for student_id in (ticket.student_id, None):
+            TutorQuota.objects.filter(day=ticket.day, student_id=student_id, used__gt=0).update(
+                used=F("used") - 1
+            )
