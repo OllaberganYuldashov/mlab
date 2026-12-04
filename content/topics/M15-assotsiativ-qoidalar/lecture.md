@@ -2,19 +2,43 @@
 
 ## "Non olganlar sut ham oladi"
 
-Assotsiativ qoidalar savatlarda birga uchraydigan narsalarni topadi: `{non} → {sut}`. Do'kon javonlarini joylashtirish,
-tavsiya tizimlari, hatto talabalar qaysi mavzularda birga qiynalishini tahlil qilishda ishlatiladi.
+Supermarket cheklarini tahlil qilganda ko'pincha qiziq naqshlar chiqadi: non olgan xaridorlarning katta qismi sut ham oladi, choy olganlar esa shakar qo'shadi. **Assotsiativ qoidalar tahlili (Association Rule Mining)** — katta tranzaksiyalar (savatlar) to'plamida qaysi elementlar birgalikda tez-tez uchrashini avtomatik topadigan nazoratsiz usul.
 
-## Uch o'lchov
+Qoida `{A} → {B}` ko'rinishida yoziladi: `A` — shart (antecedent), `B` — natija (consequent). Bu yondashuv nafaqat do'kon javonlarini joylashtirish va "birga sotib olinadi" tavsiyalarida, balki tibbiyotda alomatlar birikmasini topishda hamda ta'limda talabalar qaysi mavzularda birga qiynalishini tahlil qilishda keng qo'llanadi.
 
-- **Support** — to'plam barcha savatlarning qancha qismida uchraydi.
-- **Confidence** `A → B` — A bor savatlarning qancha qismida B ham bor: `support(A∪B) / support(A)`.
-- **Lift** — `confidence / support(B)`. 1 dan katta — A va B birga tasodifdan ko'ra ko'proq uchraydi.
+## Uch asosiy o'lchov: Support, Confidence, Lift
 
-## Savatlar jadvali
+Har qanday `{A} → {B}` qoidasining haqiqiy foydaliligini baholash uchun uchta aniq ko'rsatkich hisoblanadi:
+
+- **Support (qo'llab-quvvatlash):** `support(A∪B)` — `A` va `B` birga barcha savatlarning qancha ulushida uchraydi? Juda kam uchraydigan tasodifiy juftliklarni filtrlaydi.
+- **Confidence (ishonchlilik):** `support(A∪B) / support(A)` — `A` bor savatlarning qancha qismida `B` ham bor? Bu shartli ehtimol `P(B | A)` ni bildiradi.
+- **Lift (ko'tarilish):** `confidence(A → B) / support(B)` — `A` borligi `B` uchrash ehtimolini tasodifga nisbatan necha marta oshiradi?
+
+## Nega faqat Confidence yetarli emas?
+
+Tasavvur qiling, do'kondagi 90% xaridor non oladi (`support(non) = 0.90`). Shunda hatto butunlay aloqasiz mahsulot (masalan, batareya) olganlarning ham 90% i non olgan bo'lib chiqadi va `{batareya} → {non}` qoidasining confidence qiymati `0.90` bo'ladi!
+
+Aynan shu tuzoqdan **Lift** qutqaradi: bu misolda `lift = 0.90 / 0.90 = 1.0`, ya'ni hech qanday bog'liqlik yo'q. `Lift > 1` bo'lsa ijobiy bog'liqlik (birga olishadi), `Lift = 1` bo'lsa mustaqil, `Lift < 1` bo'lsa salbiy bog'liqlik (biri olinsa, ikkinchisi kamroq olinadi).
+
+```quiz
+question: '"{choy} → {shakar}" qoidasining lift qiymati 2. Bu nimani bildiradi?'
+options:
+  - Choy olganlar shakarni tasodifdagidan 2 marta ko'proq oladi
+  - Shakar choydan 2 marta qimmat
+  - Qoida 2 marta uchragan
+answer: A
+explain: Lift > 1 — ijobiy bog'liqlik; 2 bo'lishi shartli ehtimol umumiy ehtimoldan 2 marta yuqori ekanini bildiradi.
+```
+
+## Savatlar jadvalini tayyorlash
+
+Assotsiativ qoidalarni hisoblash uchun tranzaksiyalar ro'yxati odatda **one-hot (True/False)** matritsa ko'rinishiga keltiriladi: har bir qator bitta savat, har bir ustun bitta mahsulot. Katak `True` bo'lsa, o'sha mahsulot shu savatda bor.
+
+Quyidagi kodda 8 ta kichik savatdan bunday jadval tuzib, har bir yakka mahsulotning `support` qiymatini (ustun o'rtachasini) hisoblaymiz:
 
 ```python try
 import pandas as pd
+
 savatlar = [
     {"non", "sut", "tuxum"},
     {"non", "sut"},
@@ -27,15 +51,35 @@ savatlar = [
 ]
 mahsulotlar = sorted(set().union(*savatlar))
 jadval = pd.DataFrame([[m in s for m in mahsulotlar] for s in savatlar], columns=mahsulotlar)
-print(jadval.mean().round(2))     # har mahsulotning support'i
+print("Yakka mahsulotlar support qiymati:")
+print(jadval.mean().round(3))
 ```
 
-## Qoidalarni hisoblash
+## Qoidalarni hisoblash va saralash
+
+Endi `min_support = 0.25` (kamida 25% savatda uchragan) sharti bilan barcha `{A} → {B}` juftlik qoidalarini chiqaramiz va ularning `support`, `confidence` hamda `lift` qiymatlarini hisoblaymiz.
+
+Natijani `lift` bo'yicha kamayish tartibida saralasak, eng kuchli va tasodifiy bo'lmagan haqiqiy bog'liqliklar jadvalning eng yuqorisiga chiqadi:
 
 ```python try
 from itertools import permutations
+import pandas as pd
+
+savatlar = [
+    {"non", "sut", "tuxum"},
+    {"non", "sut"},
+    {"non", "choy"},
+    {"sut", "tuxum"},
+    {"non", "sut", "choy"},
+    {"choy", "shakar"},
+    {"non", "sut", "shakar"},
+    {"choy", "shakar", "non"},
+]
+mahsulotlar = sorted(set().union(*savatlar))
+jadval = pd.DataFrame([[m in s for m in mahsulotlar] for s in savatlar], columns=mahsulotlar)
+
 def support(*nomlar):
-    return jadval[list(nomlar)].all(axis=1).mean()
+    return float(jadval[list(nomlar)].all(axis=1).mean())
 
 qoidalar = []
 for a, b in permutations(mahsulotlar, 2):
@@ -43,24 +87,51 @@ for a, b in permutations(mahsulotlar, 2):
     if s >= 0.25:
         conf = s / support(a)
         qoidalar.append((a, b, round(s, 2), round(conf, 2), round(conf / support(b), 2)))
+
 natija = pd.DataFrame(qoidalar, columns=["A", "B", "support", "confidence", "lift"])
-natija.sort_values("lift", ascending=False)
+print(natija.sort_values("lift", ascending=False).to_string(index=False))
 ```
 
-## Apriori g'oyasi
+## Apriori algoritmi va qidiruvni qisqartirish
 
-Mahsulotlar ko'p bo'lsa, barcha kombinatsiyalarni tekshirib bo'lmaydi. **Apriori** kuzatuvi: to'plam kam uchrasa, uni
-o'z ichiga olgan katta to'plam ham kam uchraydi. Shuning uchun avval tez-tez uchraydigan kichik to'plamlar topiladi va
-faqat ulardan kattaroqlari quriladi.
+Do'konda 5 ta emas, 10 000 ta mahsulot bo'lsa, mumkin bo'lgan to'plamlar soni `2¹⁰⁰⁰⁰` dan oshib ketadi — barcha kombinatsiyalarni tekshirish jismonan imkonsiz. **Apriori** algoritmi bu muammoni juda oddiy, ammo kuchli tamoyil (**monotonlik xossasi**) bilan hal qiladi:
 
-## Tezkor savol
+Agar `{A}` to'plamining `support` i chegaradan (`min_support`) past bo'lsa, uni o'z ichiga olgan hech bir kattaroq `{A, B}` to'plami ham chegaradan osha olmaydi! Shuning uchun Apriori bosqichma-bosqich ishlaydi: avval 1 elementli tez-tez uchraydigan to'plamlarni topadi, faqat ulardan 2 elementlilarni, keyin 3 elementlilarni quradi va kam uchraydigan butun tarmoqlarni darhol qirqib tashlaydi:
+
+```python try
+from itertools import combinations
+
+savatlar = [
+    {"non", "sut", "tuxum"},
+    {"non", "sut"},
+    {"non", "choy"},
+    {"sut", "tuxum"},
+    {"non", "sut", "choy"},
+    {"choy", "shakar"},
+    {"non", "sut", "shakar"},
+    {"choy", "shakar", "non"},
+]
+min_sup = 0.35
+n = len(savatlar)
+sup = lambda t: sum(t.issubset(s) for s in savatlar) / n
+
+L1 = [{m} for m in sorted(set().union(*savatlar)) if sup({m}) >= min_sup]
+nomzod_2 = [a | b for a, b in combinations(L1, 2)]
+L2 = [t for t in nomzod_2 if sup(t) >= min_sup]
+print("Tez-tez uchraydigan yakka (L1):", [sorted(t) for t in L1])
+print("Tekshirilgan 2-juftliklar:", len(nomzod_2), "| Qolgan (L2):", [sorted(t) for t in L2])
+```
+
+## Amaliy qo'llashda ehtiyot choralari
+
+Assotsiativ qoidalar kuchli va tushunarli natija bersa-da, amaliyotda uchta muhim jihatga e'tibor bering: birinchidan, `min_support` juda katta qo'yilsa foydali, lekin kamroq uchraydigan qoidalar tushib qoladi, juda kichik qo'yilsa minglab tasodifiy shovqin qoidalar chiqib ketadi; ikkinchidan, qoidalar **sabab-oqibatni emas**, faqat birgalikda uchrashishni ko'rsatadi; uchinchidan, millionlab tranzaksiyali bazalarda Apriori o'rniga jadvalni atigi ikki marta o'qiydigan **FP-Growth** algoritmi ancha tezroq ishlaydi.
 
 ```quiz
-question: '"{choy} → {shakar}" qoidasining lift qiymati 2. Bu nimani bildiradi?'
+question: '"{A} → {B}" qoidasining confidence qiymati 0.85, lekin support(B) ham 0.85 ga teng. Lift nechaga teng va bu nimani bildiradi?'
 options:
-  - Choy olganlar shakarni tasodifdagidan 2 marta ko'proq oladi
-  - Shakar choydan 2 marta qimmat
-  - Qoida 2 marta uchragan
+  - Lift = 1.0, ya'ni A va B bir-biridan mustaqil (haqiqiy bog'liqlik yo'q)
+  - Lift = 0.85, ya'ni juda kuchli ijobiy bog'liqlik bor
+  - Lift = 1.70, ya'ni A olinsa B deyarli ikki marta ko'p olinadi
 answer: A
-explain: Lift > 1 — ijobiy bog'liqlik; 1 — bog'liqlik yo'q.
+explain: Lift = confidence / support(B) = 0.85 / 0.85 = 1.0; demak B shundoq ham 85% savatda bor va A bunga ta'sir qilmayapti.
 ```
