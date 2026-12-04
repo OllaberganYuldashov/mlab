@@ -3,6 +3,21 @@ info:
   title: MLab API
   version: 0.1.0
 paths:
+  /api/admin/system-status:
+    get:
+      operationId: admin_system_status_retrieve
+      summary: Tizim holati (super admin)
+      tags:
+      - admin
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatus'
+          description: ''
   /api/auth/change-password:
     post:
       operationId: auth_change_password_create
@@ -2121,6 +2136,14 @@ components:
       - points
       - title
       - visible_test
+    BackendEnum:
+      enum:
+      - launcher
+      - fake
+      type: string
+      description: |-
+        * `launcher` - launcher
+        * `fake` - fake
     ChangePasswordRequest:
       type: object
       properties:
@@ -2193,6 +2216,14 @@ components:
           maxLength: 1000
       required:
       - text
+    CheckEnum:
+      enum:
+      - ok
+      - fail
+      type: string
+      description: |-
+        * `ok` - ok
+        * `fail` - fail
     CodeFlagsEnum:
       enum:
       - trace
@@ -2397,6 +2428,16 @@ components:
       - key
       - points
       - weight
+    HealthEnum:
+      enum:
+      - ok
+      - warn
+      - fail
+      type: string
+      description: |-
+        * `ok` - ok
+        * `warn` - warn
+        * `fail` - fail
     HelpSeenInRequest:
       type: object
       properties:
@@ -3278,6 +3319,14 @@ components:
           type: string
       required:
       - version
+    ProviderEnum:
+      enum:
+      - fake
+      - gemini
+      type: string
+      description: |-
+        * `fake` - fake
+        * `gemini` - gemini
     QuizAttemptBrief:
       type: object
       properties:
@@ -3819,6 +3868,103 @@ components:
       required:
       - code_error
       - steps
+    SystemAi:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthEnum'
+        provider:
+          $ref: '#/components/schemas/ProviderEnum'
+        used_today:
+          type: integer
+        limit_today:
+          type: integer
+        student_limit:
+          type: integer
+        students_at_limit:
+          type: integer
+      required:
+      - limit_today
+      - provider
+      - status
+      - student_limit
+      - students_at_limit
+      - used_today
+    SystemDisk:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthEnum'
+        total_bytes:
+          type: integer
+        free_bytes:
+          type: integer
+        free_percent:
+          type: integer
+      required:
+      - free_bytes
+      - free_percent
+      - status
+      - total_bytes
+    SystemQueue:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/HealthEnum'
+        queued:
+          type: integer
+        running:
+          type: integer
+        oldest_queued_seconds:
+          type: integer
+          nullable: true
+      required:
+      - oldest_queued_seconds
+      - queued
+      - running
+      - status
+    SystemSandbox:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/CheckEnum'
+        backend:
+          $ref: '#/components/schemas/BackendEnum'
+      required:
+      - backend
+      - status
+    SystemServices:
+      type: object
+      properties:
+        redis:
+          allOf:
+          - $ref: '#/components/schemas/CheckEnum'
+          title: Db
+      required:
+      - redis
+    SystemStatus:
+      type: object
+      properties:
+        checked_at:
+          type: string
+          format: date-time
+        services:
+          $ref: '#/components/schemas/SystemServices'
+        queue:
+          $ref: '#/components/schemas/SystemQueue'
+        sandbox:
+          $ref: '#/components/schemas/SystemSandbox'
+        ai:
+          $ref: '#/components/schemas/SystemAi'
+        disk:
+          $ref: '#/components/schemas/SystemDisk'
+      required:
+      - ai
+      - checked_at
+      - disk
+      - queue
+      - sandbox
+      - services
     TemporaryPassword:
       type: object
       properties:

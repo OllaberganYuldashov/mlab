@@ -165,6 +165,9 @@ SPECTACULAR_SETTINGS = {
         # Mavjud nomlar barqaror (frontend `schema.d.ts`); #230 da yana bitta "mode" qo'shildi.
         "AiMaxModeEnum": "apps.courses.models.AiMode",
         "ModeEnum": "apps.sections.models.WindowMode",
+        # ADM-03 (#315): tizim holati kartochkalari.
+        "HealthEnum": ["ok", "warn", "fail"],
+        "CheckEnum": ["ok", "fail"],
     },
 }
 

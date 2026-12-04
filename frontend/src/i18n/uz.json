@@ -431,5 +431,19 @@
   "score.component.knowledge": "Bilim (testlar)",
   "score.component.activity": "Faollik",
   "score.notAvailable": "Hali hisoblanmaydi",
-  "score.provisional": "Tavsiya ball — o'qituvchi tasdiqlaydi"
+  "score.provisional": "Tavsiya ball — o'qituvchi tasdiqlaydi",
+  "system.title": "Tizim holati",
+  "system.refresh": "Yangilash",
+  "system.checkedAt": "Tekshirildi: {time}",
+  "system.status.ok": "Yaxshi",
+  "system.status.warn": "Diqqat",
+  "system.status.fail": "Muammo",
+  "system.services": "Ma'lumotlar bazasi va Redis",
+  "system.queue": "Baholash navbati",
+  "system.queue.detail": "Navbatda: {queued}, tekshirilmoqda: {running}",
+  "system.sandbox": "Sandbox (avtobaholovchi)",
+  "system.ai": "AI kunlik limiti",
+  "system.ai.detail": "Bugun: {used} / {limit}; limitga yetgan talabalar: {students}",
+  "system.disk": "Disk",
+  "system.disk.detail": "Bo'sh: {percent}%"
 }

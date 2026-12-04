@@ -23,6 +23,7 @@ from django.conf import settings
 
 MAX_RESPONSE = 512_000  # bayt: runner natijasi 256 KB gacha (ADR-0007) + zaxira
 LAUNCHER_TIMEOUT = 75  # s: konteyner 60 s da o'ldiriladi + ishga tushish
+HEALTH_TIMEOUT = 3  # s: holat sahifasi launcher osilib qolsa ham tez javob beradi (ADM-03)
 
 
 class SandboxUnavailable(RuntimeError):
@@ -32,12 +33,27 @@ class SandboxUnavailable(RuntimeError):
 class Sandbox(Protocol):
     def run(self, payload: dict[str, Any]) -> dict[str, Any]: ...
 
+    def health(self) -> bool: ...
+
 
 class LauncherSandbox:
     def __init__(self, url: str) -> None:
         if not url.startswith(("http://", "https://")):
             raise SandboxUnavailable("SANDBOX_LAUNCHER_URL sozlanmagan")
-        self.url = url.rstrip("/") + "/run"
+        self.base = url.rstrip("/")
+        self.url = self.base + "/run"
+
+    def health(self) -> bool:
+        """ADM-03: launcher `/healthz` 200 qaytardimi. Xato ko'tarmaydi (holat sahifasi uchun)."""
+        request = urllib.request.Request(self.base + "/healthz", method="GET")  # noqa: S310
+        try:
+            with urllib.request.urlopen(request, timeout=HEALTH_TIMEOUT) as response:  # noqa: S310
+                return bool(response.status == 200)
+        except urllib.error.HTTPError as exc:
+            exc.close()
+            return False
+        except (urllib.error.URLError, TimeoutError, OSError):
+            return False
 
     def run(self, payload: dict[str, Any]) -> dict[str, Any]:
         request = urllib.request.Request(  # noqa: S310 — sxema yuqorida tekshirilgan
@@ -74,6 +90,9 @@ class FakeSandbox:
     def __init__(self) -> None:
         self.responses: deque[dict[str, Any] | Exception] = deque()
         self.calls: list[dict[str, Any]] = []
+
+    def health(self) -> bool:
+        return True
 
     def run(self, payload: dict[str, Any]) -> dict[str, Any]:
         self.calls.append(payload)
