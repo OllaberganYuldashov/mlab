@@ -1,62 +1,37 @@
 # Tayanch vektorlar mashinasi (SVM)
 
-## Eng keng "ko'cha"
+## Eng keng "ko'cha" g'oyasi
 
-Ikki sinfni ajratadigan chiziqlar ko'p. SVM ular orasidan sinflargacha masofa (**margin**) eng katta bo'lganini tanlaydi.
-Chegaraga eng yaqin nuqtalar — **tayanch vektorlar**: chegara faqat ularga bog'liq.
+Ikki sinf nuqtalarini tekislikda bir-biridan ajratadigan cheksiz ko'p to'g'ri chiziq chizish mumkin. Oddiy chiziqli model ularning istalgan birini tanlashi mumkin, lekin yangi test nuqtasi kelganda chegaraga juda yaqin o'tgan chiziq oson xato qiladi. **SVM (Support Vector Machine — tayanch vektorlar mashinasi)** barcha mumkin bo'lgan chiziqlar orasidan ikki sinfgacha masofasi — **margin ("ko'cha" kengligi)** eng katta bo'lgan chegarani topadi.
 
-## Chiziqli SVM
+Eng qiziq jihati shundaki, bu optimal chegaraning joylashuvini hamma nuqtalar emas, balki faqat "ko'cha" chetida yotgan bir nechta eng yaqin nuqta — **tayanch vektorlar (support vectors)** belgilaydi. Qolgan uzoq nuqtalarni olib tashlasangiz ham chegara joyidan siljimaydi.
+
+## Chiziqli SVM amalda
+
+`scikit-learn` da tasniflash uchun `SVC` (Support Vector Classifier) sinfi ishlatiladi. Chiziqli chegara olish uchun `kernel="linear"` beramiz. Model o'qitilgach, topilgan tayanch vektorlar `svm.support_vectors_` atributida saqlanadi.
+
+Quyidagi kodda `iris` datasetidan ikki sinfni (`setosa` va `versicolor`) olib, chiziqli SVM o'qitamiz va tayanch vektorlarni halqalar bilan belgilab chizamiz. Grafikda chegaraning aynan o'sha oz sonli tayanch nuqtalarga suyanib turganini ko'rasiz:
 
 ```python try
 import numpy as np
 import matplotlib.pyplot as plt
 import mlab
 from sklearn.svm import SVC
+
 iris = mlab.load("iris")
 ikki = iris[iris["species"] != "virginica"]
 X = ikki[["petal_length", "petal_width"]].to_numpy()
 y = (ikki["species"] == "versicolor").astype(int).to_numpy()
-svm = SVC(kernel="linear", C=1).fit(X, y)
-print("tayanch vektorlar soni:", len(svm.support_vectors_))
-plt.scatter(X[:, 0], X[:, 1], c=y, cmap="coolwarm", s=15)
-plt.scatter(svm.support_vectors_[:, 0], svm.support_vectors_[:, 1], s=80, facecolors="none", edgecolors="black")
+svm = SVC(kernel="linear", C=1.0).fit(X, y)
+print("Jami misollar:", len(X), "| Tayanch vektorlar soni:", len(svm.support_vectors_))
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap="coolwarm", s=18)
+plt.scatter(svm.support_vectors_[:, 0], svm.support_vectors_[:, 1], s=90, facecolors="none", edgecolors="black")
 w, b = svm.coef_[0], svm.intercept_[0]
-xs = np.linspace(X[:, 0].min(), X[:, 0].max(), 10)
+xs = np.linspace(X[:, 0].min(), X[:, 0].max(), 20)
 plt.plot(xs, -(w[0] * xs + b) / w[1], "k-")
+plt.xlabel("Gulbarg uzunligi")
+plt.ylabel("Gulbarg kengligi")
 ```
-
-## C parametri
-
-**C** — xatoga jarima. Katta C: har bir nuqtani to'g'ri ajratishga urinadi (tor margin, overfitting xavfi). Kichik C:
-ba'zi xatolarga yo'l qo'yib, kengroq va barqarorroq chegara.
-
-## Yadro (kernel) hiylasi
-
-Sinflar chiziq bilan ajralmasa, SVM ma'lumotni yuqoriroq o'lchovga "ko'taradi" va u yerda ajratadi. **RBF** yadrosi —
-eng ko'p ishlatiladigani.
-
-```python try
-from sklearn.datasets import make_moons
-from sklearn.model_selection import cross_val_score
-Xm, ym = make_moons(200, noise=0.2, random_state=0)
-for yadro in ("linear", "rbf"):
-    print(yadro, "CV:", round(cross_val_score(SVC(kernel=yadro), Xm, ym, cv=5).mean(), 3))
-```
-
-## Masshtablash
-
-SVM masofalarga tayanadi — belgilarni standartlash deyarli har doim kerak.
-
-```python try
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-bc = mlab.load("breast_cancer")
-Xb, yb = bc.drop(columns="diagnosis"), bc["diagnosis"]
-print("masshtabsiz:", round(cross_val_score(SVC(), Xb, yb, cv=5).mean(), 3))
-print("standartlangan:", round(cross_val_score(make_pipeline(StandardScaler(), SVC()), Xb, yb, cv=5).mean(), 3))
-```
-
-## Tezkor savol
 
 ```quiz
 question: SVM'da "tayanch vektorlar" nima?
@@ -66,4 +41,85 @@ options:
   - Modelning koeffitsiyentlari
 answer: B
 explain: Chegara faqat shu nuqtalarga bog'liq — qolganlarini olib tashlasa ham o'zgarmaydi.
+```
+
+## Yumshoq margin va C parametri
+
+Real ma'lumotlarda sinflar kamdan-kam hollarda ideal chiziq bilan xatosiz ajraladi — ular biroz ustma-ust tushadi yoki shovqinli nuqtalar bo'ladi. Shuning uchun SVM **yumshoq margin (soft margin)** ishlatadi va ba'zi nuqtalarning "ko'cha" ichiga kirishiga ruxsat beradi.
+
+Xatoga beriladigan jarima kuchi **`C` parametri** bilan boshqariladi:
+- **Katta `C` (masalan, 100):** xatoga qattiq jarima — model har bir nuqtani to'g'ri ajratishga urinadi, margin torayadi, **overfitting** xavfi ortadi.
+- **Kichik `C` (masalan, 0.1):** ayrim chetki nuqtalarni kechirib, kengroq va barqarorroq margin quradi, ammo juda kichik `C` underfitting berishi mumkin.
+
+## Yadro (kernel) hiylasi
+
+Sinflar ikki o'lchovli tekislikda chiziq bilan umuman ajralmasa (masalan, halqalar yoki ikki yarim oy shaklida bo'lsa) nima qilamiz? SVM bu yerda matematik jihatdan nihoyatda go'zal **yadro hiylasidan (kernel trick)** foydalanadi: u nuqtalarni bilvosita yuqoriroq o'lchovli fazoga ko'taradi, u yerda esa sinflar oddiy tekislik bilan ajraladi.
+
+Eng ko'p qo'llanadigan yadro — **RBF (Radial Basis Function)**. Unda `gamma` parametri har bir nuqtaning ta'sir radiusini boshqaradi: katta `gamma` chegarani egri-bugri qiladi (overfitting), kichik `gamma` esa silliq qiladi. Quyida `make_moons` ma'lumotida `linear` va `rbf` yadrolarini taqqoslang:
+
+```python try
+from sklearn.datasets import make_moons
+from sklearn.model_selection import cross_val_score
+from sklearn.svm import SVC
+
+Xm, ym = make_moons(200, noise=0.2, random_state=0)
+for yadro in ("linear", "poly", "rbf"):
+    baho = cross_val_score(SVC(kernel=yadro), Xm, ym, cv=5).mean()
+    print(f"kernel = {yadro:<6} | 5-fold CV: {baho:.3f}")
+```
+
+## Masshtablash nima uchun majburiy?
+
+SVM to'g'ridan-to'g'ri nuqtalar orasidagi Evklid masofasi va skalyar ko'paytmaga tayanadi. Agar bitta belgi minglab birlikda, boshqasi esa `0..1` oralig'ida bo'lsa, katta masshtabli belgi margin yo'nalishini butunlay egallab oladi va RBF yadrosidagi masofa hisoblari deyarli foydasiz bo'lib qoladi.
+
+Shuning uchun SVM dan oldin `Pipeline` ichida `StandardScaler` qo'yish qat'iy va majburiy amaliy qoida hisoblanadi — bu ham ma'lumot sizishining oldini oladi, ham model aniqligini sezilarli oshiradi. `breast_cancer` datasetida masshtablashning farqini o'zingiz ko'ring:
+
+```python try
+import mlab
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+bc = mlab.load("breast_cancer")
+Xb, yb = bc.drop(columns="diagnosis"), bc["diagnosis"]
+print("Masshtabsiz SVC CV:   ", round(cross_val_score(SVC(), Xb, yb, cv=5).mean(), 3))
+print("Standartlangan SVC CV:", round(cross_val_score(make_pipeline(StandardScaler(), SVC()), Xb, yb, cv=5).mean(), 3))
+```
+
+## C va gamma parametrlarini birga sozlash
+
+RBF yadroli SVM da `C` (xatoga jarima kuchi) va `gamma` (har bir tayanch nuqtaning ta'sir doirasi) bir-biri bilan uzviy bog'liq. Agar ularni alohida-alohida tanlasak, eng yaxshi juftlikni o'tkazib yuborishimiz mumkin. Shuning uchun amaliyotda `GridSearchCV` yordamida bu ikki giperparametrni logarifmik qadamlar (`0.1, 1, 10` kabi) bo'ylab juftlik sifatida birgalikda qidirish tavsiya etiladi.
+
+Quyidagi kodda `wine` datasetida `Pipeline` bilan birga `C` va `gamma` kombinatsiyalarini 5-fold cross-validation orqali sinab, eng yuqori aniqlik bergan sozlamani topamiz:
+
+```python try
+import mlab
+from sklearn.model_selection import GridSearchCV
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+
+wine = mlab.load("wine")
+Xw, yw = wine.drop(columns="cultivar"), wine["cultivar"]
+pipe = make_pipeline(StandardScaler(), SVC(kernel="rbf"))
+qidiruv = GridSearchCV(pipe, {"svc__C": [0.1, 1, 10], "svc__gamma": ["scale", 0.01, 0.1]}, cv=5).fit(Xw, yw)
+print("Eng yaxshi parametrlar:", qidiruv.best_params_)
+print("Eng yaxshi CV aniqlik:", round(qidiruv.best_score_, 3))
+```
+
+## SVM ning kuchli va zaif tomonlari
+
+SVM kichik va o'rta hajmdagi (bir necha yuzdan o'n minglab qatorgacha), ayniqsa belgilar soni ko'p bo'lgan murakkab nochiziqli datasetlarda (masalan, matn tasnifi, bioinformatika, tibbiy tashxis) juda yuqori aniqlik beradi va xotirani tejamli ishlatadi, chunki qaror chegarasini saqlash uchun faqat tayanch vektorlar yetarli.
+
+Asosiy kamchiliklari: yuz minglab qatorli juda katta datasetlarda RBF yadroli SVM o'qitilishi sekinlashadi (`O(n²)`–`O(n³)`), standart holatda to'g'ridan-to'g'ri kalibrlangan ehtimol bermaydi (`probability=True` qo'shimcha hisob talab qiladi) hamda `C`, `gamma` va standartlashga juda sezgir.
+
+```quiz
+question: SVM da C parametri juda katta (masalan, 1000) tanlansa, odatda nima kuzatiladi?
+options:
+  - Margin kengayadi va model soddalashadi
+  - Margin torayib, har bir shovqin nuqtasini ajratishga urinadi (overfitting xavfi)
+  - RBF yadrosi avtomatik chiziqli yadroga aylanadi
+answer: B
+explain: Katta C xatolarga qattiq jarima qo'yadi, natijada chegara shovqinli nuqtalarga moslashib ketishi mumkin.
 ```
