@@ -2,64 +2,35 @@
 
 ## Tasniflash masalasi
 
-Nishon son emas, sinf bo'lsa (spam/spam emas, xavfli/xavfsiz) — bu **tasniflash**. Logistik regressiya nomiga qaramay
-tasniflash modeli: u sinfga tegishlilik **ehtimolini** beradi.
+Nishon ustuni uzluksiz son emas, balki chekli toifalar (sinflar) bo'lganda biz **tasniflash (classification)** masalasini yechamiz: xat spammi yoki oddiy, kredit qaytariladimi yoki yo'q, o'sma xavflimi yoki xavfsiz. Agar bu masalaga oddiy chiziqli regressiyani qo'llasak, chiqish `-5` yoki `+12` kabi qiymatlar berib, ehtimol ma'nosini yo'qotadi.
+
+**Logistik regressiya** nomida "regressiya" so'zi bo'lsa-da, aslida eng mashhur va ishonchli **tasniflash** modelidir. U avval belgilarning chiziqli kombinatsiyasini `z = w·x + b` hisoblaydi, so'ng uni `0` va `1` oralig'idagi sinfga tegishlilik **ehtimoliga** aylantiradi.
 
 ## Sigmoid funksiyasi
 
-Chiziqli qiymat `z = w·x + b` ni sigmoid `σ(z) = 1 / (1 + e⁻ᶻ)` 0..1 oralig'iga o'tkazadi — bu ehtimol.
+Chiziqli ifoda `z = w·x + b` cheksiz manfiydan cheksiz musbatgacha istalgan qiymat olishi mumkin. Uni aniq `(0, 1)` ehtimol oralig'iga siqish uchun **sigmoid** (logistik) funksiya qo'llanadi: `σ(z) = 1 / (1 + e⁻ᶻ)`.
+
+Sigmoidning xossalari juda qulay: `z = 0` bo'lganda `σ(0) = 0.5`; `z` katta musbat bo'lsa qiymat `1` ga yaqinlashadi; `z` katta manfiy bo'lsa `0` ga yaqinlashadi. Shuning uchun chiziqli modelning `w·x + b = 0` tenglamasi ikki sinfni ajratuvchi **qaror chegarasini** hosil qiladi.
 
 ```python try
 import numpy as np
 import matplotlib.pyplot as plt
+
 z = np.linspace(-8, 8, 200)
-plt.plot(z, 1 / (1 + np.exp(-z)))
+s = 1 / (1 + np.exp(-z))
+plt.plot(z, s, color="#1d4e89", linewidth=2)
 plt.axhline(0.5, color="gray", linestyle="--")
-plt.title("Sigmoid: 0.5 dan katta — 1-sinf")
+plt.axvline(0.0, color="gray", linestyle=":")
+plt.xlabel("z = w·x + b")
+plt.ylabel("σ(z) — 1-sinf ehtimoli")
+plt.title("Sigmoid funksiyasi: 0.5 dan katta — 1-sinf")
 ```
 
-## Model o'qitish
+## Yo'qotish funksiyasi: Log-Loss
 
-Ko'krak bezi o'smasi datasetida 30 ta belgi bor. Belgilar har xil masshtabda — standartlash bilan Pipeline.
+Chiziqli regressiyada MSE ishlatdik, lekin logistik regressiyada sigmoid sabab MSE qavariq bo'lmay qoladi va optimallashtirish qiyinlashadi. Buning o'rniga **binaar kross-entropiya (log-loss)** qo'llanadi: `L = -[y·log(p) + (1 - y)·log(1 - p)]`.
 
-```python try
-import mlab
-from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-df = mlab.load("breast_cancer")
-X, y = df.drop(columns="diagnosis"), df["diagnosis"]
-x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
-model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(x_tr, y_tr)
-print("Test aniqligi:", round(model.score(x_te, y_te), 3))
-```
-
-## Ehtimol va chegara
-
-`predict_proba` har sinf ehtimolini beradi. Odatda chegara 0.5, lekin tibbiyotda xavfli holatni o'tkazib yubormaslik
-uchun chegarani pasaytirish mumkin — bunda soxta signallar ko'payadi.
-
-```python try
-ehtimol = model.predict_proba(x_te)
-sinflar = list(model.classes_)
-p_xavfli = ehtimol[:, sinflar.index("malignant")]
-for chegara in (0.5, 0.3):
-    topildi = ((p_xavfli >= chegara) & (y_te == "malignant")).sum()
-    print("chegara", chegara, ": xavfli holatlardan topildi", topildi, "/", (y_te == "malignant").sum())
-```
-
-## Ko'p sinfli tasniflash
-
-Sinflar uchta va undan ko'p bo'lsa ham `LogisticRegression` ishlaydi (softmax).
-
-```python try
-iris = mlab.load("iris")
-m = LogisticRegression(max_iter=1000).fit(iris.drop(columns="species"), iris["species"])
-print(m.predict(iris.drop(columns="species").iloc[[0, 60, 120]]))
-```
-
-## Tezkor savol
+Log-loss ning mantiqi juda kuchli: agar haqiqiy sinf `y = 1` bo'lib, model `p = 0.98` desa, jarima deyarli nol; lekin model `p = 0.01` deb ishonch bilan xato qilsa, `-log(0.01)` juda katta jarima beradi. Shuning uchun logistik regressiya nafaqat to'g'ri sinfni topishga, balki yaxshi kalibrlangan ehtimol berishga ham intiladi.
 
 ```quiz
 question: Logistik regressiya natijasi 0.8 chiqdi. Bu nimani bildiradi?
@@ -69,4 +40,87 @@ options:
   - Nishon qiymati 0.8
 answer: A
 explain: Sigmoid chiqishi — sinfga tegishlilik ehtimoli.
+```
+
+## Modelni o'qitish va standartlash
+
+Amaliyotda ko'krak bezi o'smasini aniqlash (`breast_cancer`) datasetida 30 ta har xil o'lchov birligidagi sonli belgi bor. Logistik regressiya ichki optimizator va L2 regulyarizatsiya (`C` parametri) bilan ishlagani uchun belgilarni `StandardScaler` bilan standartlash ham o'qitish tezligini, ham optimizator yaqinlashish barqarorligini keskin oshiradi.
+
+`C` parametri regulyarizatsiya kuchiga teskari ishlaydi: `C` kichik bo'lsa regulyarizatsiya kuchli (og'irliklar kichrayadi, model soddaroq), `C` katta bo'lsa regulyarizatsiya kuchsiz. Quyidagi kodda `Pipeline` orqali modelni o'qitib, o'qitish va test to'plamidagi aniqliklarni taqqoslab ko'ring:
+
+```python try
+import mlab
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+df = mlab.load("breast_cancer")
+X, y = df.drop(columns="diagnosis"), df["diagnosis"]
+x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(x_tr, y_tr)
+print("O'qitish aniqligi:", round(model.score(x_tr, y_tr), 3))
+print("Test aniqligi:", round(model.score(x_te, y_te), 3))
+```
+
+## Ehtimol va qaror chegarasi (threshold)
+
+`model.predict(X)` sukut bo'yicha `0.5` chegarasidan foydalanadi: ehtimol `≥ 0.5` bo'lsa 1-sinf, aks holda 0-sinf beriladi. Lekin real hayotdagi masalalarda barcha xatolar bir xil narxda emas! Tibbiyotda xavfli o'smani "xavfsiz" deb o'tkazib yuborish xatosi qo'shimcha tekshiruvga yuborish xatosidan ancha og'irroq va xavfliroq.
+
+Shuning uchun `predict_proba` yordamida har bir obyektning sinf ehtimolini olib, qaror chegarasini soha talabiga moslab tanlash mumkin. Chegarani `0.5` dan `0.3` ga tushirsak, xavfli holatlar ko'proq ushlanadi (recall oshadi), ammo buning evaziga soxta signallar (false positive) soni ham ko'payadi.
+
+```python try
+import mlab
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+df = mlab.load("breast_cancer")
+X, y = df.drop(columns="diagnosis"), df["diagnosis"]
+x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(x_tr, y_tr)
+ehtimol = model.predict_proba(x_te)
+sinflar = list(model.classes_)
+p_xavfli = ehtimol[:, sinflar.index("malignant")]
+jami_xavfli = int((y_te == "malignant").sum())
+for chegara in (0.7, 0.5, 0.3):
+    topildi = int(((p_xavfli >= chegara) & (y_te == "malignant")).sum())
+    soxta = int(((p_xavfli >= chegara) & (y_te != "malignant")).sum())
+    print(f"chegara {chegara} | topildi: {topildi}/{jami_xavfli} | soxta signal: {soxta}")
+```
+
+## Ko'p sinfli tasniflash (Softmax)
+
+Logistik regressiya faqat ikkita sinf bilan cheklanib qolmaydi. Sinflar uchta va undan ko'p bo'lganda (masalan, `iris` dagi uch gul turi yoki 0–9 qo'lyozma raqamlar) sigmoid funksiyasi o'rniga uning ko'p sinfli umumlashmasi — **softmax** funksiyasi ishlatiladi: u har bir sinf uchun musbat ehtimol hisoblaydi va barcha sinflar ehtimollari yig'indisi har qator bo'yicha aynan `1` ga teng bo'ladi.
+
+`scikit-learn` dagi `LogisticRegression` ko'p sinfli nishon ustunini o'zi avtomatik taniydi. Quyidagi misolda uchta gul turi uchun model qanday ehtimollar taqsimotini qaytarishini ko'rib chiqing:
+
+```python try
+import mlab
+from sklearn.linear_model import LogisticRegression
+
+iris = mlab.load("iris")
+X_i, y_i = iris.drop(columns="species"), iris["species"]
+m = LogisticRegression(max_iter=1000).fit(X_i, y_i)
+namunalar = X_i.iloc[[0, 60, 120]]
+print("Sinflar tartibi:", list(m.classes_))
+print("Bashorat:", list(m.predict(namunalar)))
+print("Ehtimollar:\n", m.predict_proba(namunalar).round(3))
+```
+
+## Afzallik va chegaralari
+
+Logistik regressiya ko'plab sanoat tizimlarida (bank skoringi, tibbiy skrining, reklama bosilish ehtimoli) birinchi tayanch model sifatida qo'llanadi: u juda tez o'qitiladi, yaxshi ehtimol beradi va koeffitsiyentlar ishorasi orqali har bir belgi xavfni oshiradimi yoki kamaytiradimi — tushuntirish oson.
+
+Asosiy cheklovi shundaki, uning qaror chegarasi **chiziqli** (tekislik). Agar sinflar halqa yoki yarim oy shaklida murakkab joylashgan bo'lsa, oddiy logistik regressiya yetarli bo'lmaydi — unda polinomial belgilar qo'shish yoki k-NN, daraxt va SVM kabi nochiziqli modellarga o'tish kerak.
+
+```quiz
+question: Tasniflash chegarasini 0.5 dan 0.3 ga pasaytirganda odatda nima o'zgaradi?
+options:
+  - Ko'proq haqiqiy musbat holatlar topiladi, lekin soxta signallar ham ko'payadi
+  - Kamroq obyekt 1-sinf deb belgilanadi va soxta signallar yo'qoladi
+  - Model ehtimollari o'zi o'zgarib ketadi
+answer: A
+explain: Pastki chegara 1-sinfga kiritishni osonlashtiradi — recall oshadi, ammo FP (soxta signal) ham ortishi mumkin.
 ```
