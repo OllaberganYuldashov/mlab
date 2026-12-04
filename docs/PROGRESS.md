@@ -24,6 +24,10 @@
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
   ochiladi; bog'liq issue'lar `status:blocked` (#167 ← #211, #230 ← #228). Ulush 50/30/20 — ikkala agent birga.
 
+- Egasining 2026-12-04 UI/kontent so'rovlari — #345–#368: SRS v2.1 (#345, PR #369 — `needs:owner`), Gemini uchun 13 ta
+  tayyor task (#346, #348–#353, #355, #356, #358, #359, #361–#363); profil/chat backend (#365, #367, Claude, high) va
+  erkin lab/glossariy SRS PR'ini kutadi.
+
 ## Bloklar (egasining javobi yoki harakati kerak)
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).
