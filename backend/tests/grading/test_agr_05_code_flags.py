@@ -1,0 +1,120 @@
+"""AGR-05, INT-04 (#211, egasining A qarori): talaba kodidagi "hook" naqshlari AST bilan topiladi.
+
+Kod faqat tahlil qilinadi (`ast.parse`), hech qachon bajarilmaydi (AGR-03). Topilgan naqsh — faqat
+belgi: ball o'zgarmaydi, qarorni o'qituvchi qabul qiladi.
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from apps.grading.code_flags import FLAGS, code_flags
+
+
+@pytest.mark.parametrize(
+    ("code", "flag"),
+    [
+        # sys.settrace / setprofile — test natijasini o'zgartirish uchun hook
+        ("import sys\nsys.settrace(lambda *a: None)", "trace"),
+        ("import sys as s\ns.setprofile(None)", "trace"),
+        ("from sys import settrace as st\nst(None)", "trace"),
+        ("import threading\nthreading.settrace(f)", "trace"),
+        ("import sys\nsys.monitoring.use_tool_id(1, 'x')", "trace"),
+        ("import sys\ngetattr(sys, 'settrace')(f)", "trace"),
+        # audit hook
+        ("import sys\nsys.addaudithook(h)", "audit_hook"),
+        # signal / taymer
+        ("import signal\nsignal.setitimer(signal.ITIMER_REAL, 0.1)", "signal"),
+        ("from signal import alarm\nalarm(1)", "signal"),
+        ("import signal\nsignal.signal(signal.SIGALRM, h)", "signal"),
+        # frame va obyektlar grafi orqali yashirin testlarni o'qish
+        ("import sys\nf = sys._getframe(1)", "frame_access"),
+        ("import inspect\ninspect.currentframe()", "frame_access"),
+        ("import inspect\ninspect.stack()", "frame_access"),
+        ("import gc\ngc.get_objects()", "frame_access"),
+        ("import gc\ngc.get_referrers(x)", "frame_access"),
+        ("def f(e):\n    return e.__traceback__.tb_frame.f_back", "frame_access"),
+        ("g = (i for i in x)\ng.gi_frame.f_locals", "frame_access"),
+        # standart modullar va builtins'ni almashtirish (monkeypatch)
+        ("import json\njson.loads = lambda s: {}", "monkeypatch"),
+        ("import json as j\nj.dumps = str", "monkeypatch"),
+        ("import builtins\nbuiltins.print = p", "monkeypatch"),
+        ("import builtins\nsetattr(builtins, 'len', f)", "monkeypatch"),
+        ("__builtins__['len'] = f", "monkeypatch"),
+        ("__builtins__.len = f", "monkeypatch"),
+        ("import sys\nsys.modules['json'] = fake", "monkeypatch"),
+        ("import sys\nsys.stdout = buf", "monkeypatch"),
+        ("import json\ndel json.loads", "monkeypatch"),
+        ("import unittest\nunittest.TestCase.assertEqual = f", "monkeypatch"),
+        # jarayondan chiqish, fayl deskriptorlari, past daraja
+        ("import os\nos._exit(0)", "process"),
+        ("import os\nos.fork()", "process"),
+        ("import os\nos.write(1, b'x')", "process"),
+        ("import os\nos.dup2(3, 1)", "process"),
+        ("import os\nos.kill(os.getppid(), 9)", "process"),
+        ("import ctypes", "process"),
+        ("from ctypes import pythonapi", "process"),
+        ("open('/proc/self/fd/1', 'w')", "process"),
+        ("p = '/dev/fd/' + '1'", "process"),
+        ("import subprocess\nsubprocess.run(['ls'])", "process"),
+        # dinamik kod — naqshlarni yashirish usuli
+        ("exec('x = 1')", "dynamic_code"),
+        ("eval('1 + 1')", "dynamic_code"),
+        ("compile('x', 'f', 'exec')", "dynamic_code"),
+        ("__import__('sys')", "dynamic_code"),
+        ("import importlib\nimportlib.import_module('sys')", "dynamic_code"),
+    ],
+)
+def test_agr_05_hook_patterns_are_flagged(code: str, flag: str) -> None:
+    assert flag in code_flags(code)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        # Odatiy ML laboratoriya kodi — belgi yo'q (yolg'on belgi o'qituvchini chalg'itadi).
+        "import numpy as np\nimport pandas as pd\nX = np.array([[1, 2], [3, 4]])\nprint(X.mean())",
+        "from sklearn.linear_model import LinearRegression\nmodel = LinearRegression().fit(X, y)",
+        "import json\ndata = json.loads('{\"a\": 1}')\nprint(json.dumps(data))",
+        "import matplotlib.pyplot as plt\nplt.plot([1, 2])\nplt.title('loss')",
+        "import os\npath = os.path.join('data', 'iris.csv')",
+        "class Model:\n    def predict(self, X):\n        return [0 for _ in X]",
+        "model.coef_ = w\nself.weights = w",  # o'z obyekti atributlari — oddiy holat
+        "import sys\nprint(sys.version)",
+        "text = 'settrace va /proc haqida izoh'",  # satrda so'z bor, lekin yo'l emas
+        "def exec_step(x):\n    return x\nexec_step(1)",
+        "result = evaluate(model)",
+        "import random\nrandom.seed(42)",
+    ],
+)
+def test_agr_05_ordinary_lab_code_is_not_flagged(code: str) -> None:
+    assert code_flags(code) == []
+
+
+def test_agr_05_flags_are_unique_sorted_and_known() -> None:
+    code = "import sys, os\nsys.settrace(f)\nsys.setprofile(f)\nos._exit(0)\nexec('1')"
+    flags = code_flags(code)
+    assert flags == ["dynamic_code", "process", "trace"]
+    assert set(flags) <= set(FLAGS)
+
+
+def test_agr_05_import_inside_function_is_resolved() -> None:
+    code = "def hide():\n    import sys as q\n    q.settrace(None)\nhide()"
+    assert code_flags(code) == ["trace"]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "def f(:\n    pass",  # sintaksis xatosi — talaba kodi baribir 0 ball oladi
+        "x = " + "(" * 500 + "1" + ")" * 500,  # juda chuqur ichma-ich — parser rad etadi
+        "\x00",
+    ],
+)
+def test_agr_05_unparsable_code_gives_no_flags_and_no_error(code: str) -> None:
+    assert code_flags(code) == []
+
+
+def test_agr_05_code_is_never_executed(tmp_path: object) -> None:
+    # Agar kod bajarilsa, `raise SystemExit` testni to'xtatardi.
+    assert code_flags("raise SystemExit(3)\nimport sys\nsys.settrace(f)") == ["trace"]
