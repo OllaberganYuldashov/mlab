@@ -4,20 +4,22 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-03, tungi run 2/2): main CI yashil, ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Frontend 234 (93,0%), e2e 74 — lokal yashil.
+- Holat: **Yashil** (2026-12-04, tungi run 1/2): main CI yashil (af9d33e), ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Backend 1230 (96,9%), frontend 92,9%, e2e 76 — lokal yashil.
 - Oxirgi yashil nuqta: `good-*` teglaridan eng yangisi (`git tag -l 'good-*' | tail -1`).
 - Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167, #214); I4 — AI tutor (#228 → #229–#231), yakuni #233; UI — #262, #248 (#245–#247 yopildi).
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (3-dekabr): Gemini #282, #283, #284, #286, #288, #289 merge; Claude #276 (PR #292), #285 (PR #293).
-- Tungi run 2/2 (effort medium): Gemini #290 (UI-03 e2e mock'lari API shakliga moslandi) va #291 (main bilan konflikt, LAB-07 havolalari saqlandi) — Claude tuzatdi va ikkalasi merge (#246, #247 yopildi). Medium'da olinadigan `agent:claude` issue yo'q.
+- Tungi run 1/2 (4-dekabr, effort high): #211 AGR-05 — koddagi hook naqshlari AST bilan aniqlanadi va shubhali
+  holatlar panelida ko'rinadi (PR #372); #228 AI-04/AI-07 — `tutor` ilovasi: fake/gemini provayderi, server proksisi
+  `POST /api/labs/{code}/tutor`, PII tozalash, cheklangan retry; security-reviewer — HIGH yo'q, MEDIUM/LOW tuzatildi.
 - CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude (effort:high run kerak): **#211** (egasi A ni tanlagan, 2026-11-30), **#228**, #278; so'ng #167 (#211 dan keyin), #230 (#228 dan keyin), #233.
-- Gemini: #229, #231 (#228 dan keyin); UI yakuni #248 — PR #298 merge (UI iteratsiyasi yopildi, 2026-12-04).
+- Claude (high): #230 (AI limiti va log — #228 dan keyin ochildi; prod'da AI yoqishdan oldin shart), #167 (#211 yopildi),
+  #278, #300, #301, #312, #365, #367; so'ng #233 (I4 yakuni).
+- Gemini: #229 (#228 yopildi — tayyor); #231 #229 va #230 ni kutadi (`status:blocked`); javobni oddiy matn sifatida ko'rsatish.
 - I5 va KONTENT issue'larga bo'lindi (2026-12-04, egasining so'rovi — Gemini navbati bo'sh qolgan edi): I5 #300–#320
   (Milestone `I5 — Baholash va qabul`), kontent #321–#332 (`iter:KONTENT`). Hozir tayyor: Claude #300, #301, #312,
   #315; Gemini #319 va #321–#332; qolganlari `status:blocked` (bog'liqlik issue tavsifida).
