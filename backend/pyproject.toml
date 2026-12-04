@@ -16,6 +16,8 @@ dependencies = [
     "channels-redis>=4.2,<5",
     "websockets>=13,<16",
     "celery[redis]>=5.5,<6",
+    "xlsxwriter>=3.2,<4",
+    "reportlab>=4.4,<5",
 ]
 
 [dependency-groups]
@@ -31,6 +33,7 @@ dev = [
     "faker>=40",
     "types-pyyaml>=6.0",
     "celery-types>=0.23",
+    "types-reportlab>=4.4",
 ]
 
 [tool.uv]
@@ -59,6 +62,11 @@ exclude = ["^\\.venv/"]
 
 [[tool.mypy.overrides]]
 module = ["environ", "environ.*", "channels.*", "channels_redis.*"]
+ignore_missing_imports = true
+
+# XlsxWriter tiplanmagan va stub paketi yo'q (ADR-0009); ReportLab — types-reportlab.
+[[tool.mypy.overrides]]
+module = ["xlsxwriter", "xlsxwriter.*"]
 ignore_missing_imports = true
 
 # asgiref.testing tiplanmagan — faqat WebSocket testlari ishlatadi.
