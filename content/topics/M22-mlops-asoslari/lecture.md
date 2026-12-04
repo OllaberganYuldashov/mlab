@@ -1,69 +1,88 @@
 # MLOps asoslari
 
-## Model — bu dastur
+## Notebook'dagi model hali mahsulot emas
 
-Notebook'da ishlagan model hali mahsulot emas. **MLOps** — modelni ishonchli o'qitish, saqlash, joylashtirish va
-kuzatish amaliyotlari: dasturiy ta'minot muhandisligi + ML.
+Ko'plab talabalar model test to'plamida 95% aniqlik bergach ish tugadi deb o'ylaydi. Aslida esa haqiqiy hayotda modelni foydalanuvchilarga yetkazish va oylar davomida barqaror ishlatish — alohida katta muhandislik sohasi. **MLOps (Machine Learning Operations)** — dasturiy ta'minot muhandisligi (DevOps) va mashinali o'qitishni birlashtiruvchi amaliyotlar majmuasidir.
 
-## Takrorlanuvchanlik
+MLOps ning maqsadi oddiy: modelni har safar bir xil natija beradigan qilib o'qitish, xavfsiz saqlash, API orqali joylashtirish, uning ishlab chiqarishdagi sifatini uzluksiz kuzatish va kerak bo'lganda avtomatik qayta o'qitish.
 
-Bir xil kod va ma'lumot — bir xil natija bo'lishi kerak: `random_state`, kutubxona versiyalari, ma'lumot versiyasi.
-Hamma qadamlar bitta `Pipeline` da — o'qitishda ham, ishlatishda ham bir xil.
+## Takrorlanuvchanlik (Reproducibility)
+
+Agar ikki hafta oldin o'qitilgan a'lo modelni bugun qaytadan o'qitib bo'lmasa, bu jiddiy muammo. **Takrorlanuvchanlik** uchun to'rt narsa qat'iy qayd etilishi kerak: `random_state` (tasodifiy urug'), barcha kutubxonalar versiyasi (`uv.lock` / `requirements.txt`), aynan qaysi ma'lumot versiyasi ishlatilgani hamda barcha oldindan ishlov berish qadamlarining bitta **`Pipeline`** da jamlanganligi.
+
+`Pipeline` ishlatilsa, o'qitishda qo'llangan `StandardScaler` yoki kodlash qoidalari ishlab chiqarishda ham xuddi shunday xatosiz takrorlanadi:
 
 ```python try
 import mlab
 from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
+
 df = mlab.load("breast_cancer")
 X, y = df.drop(columns="diagnosis"), df["diagnosis"]
-pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, random_state=0)).fit(X, y)
-print(pipe)
+x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, random_state=0)).fit(x_tr, y_tr)
+print("Pipeline qadamlari:", [nom for nom, _ in pipe.steps])
+print("Test aniqligi:", round(pipe.score(x_te, y_te), 4))
 ```
 
-## Modelni saqlash va yuklash
+## Modelni saqlash, yuklash va xavfsizlik
 
-O'qitilgan model faylga saqlanadi (scikit-learn uchun odatda `joblib`) va xizmatda yuklanadi. Fayl bilan birga versiya,
-sana, ma'lumot va metrikalar yoziladi.
+O'qitilgan `Pipeline` har so'rovda qaytadan o'qitilmaydi — u diskka artefakt sifatida saqlanadi (scikit-learn uchun odatda **`joblib`**), veb-servis esa ishga tushganda uni bir marta xotiraga yuklab oladi. Model fayli yonida albatta metama'lumotlar (versiya, sana, ma'lumot xeshi, test metrikalari) saqlanishi kerak.
+
+**Xavfsizlik ogohlantirishi:** `pickle` va `joblib` fayllarini yuklash paytida ixtiyoriy Python kodi bajarilishi mumkin! Shuning uchun noma'lum yoki tashqi manbadan kelgan `.pkl` / `.joblib` faylini hech qachon yuklamang — faqat o'zingizning ishonchli o'qitish tizimingiz yaratgan fayllardan foydalaning:
 
 ```python try
 import io
 import joblib
+import mlab
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+df = mlab.load("breast_cancer")
+X, y = df.drop(columns="diagnosis"), df["diagnosis"]
+pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, random_state=0)).fit(X, y)
+
 buf = io.BytesIO()
 joblib.dump(pipe, buf)
-print("model hajmi:", len(buf.getvalue()), "bayt")
+print("Saqlangan model hajmi:", len(buf.getvalue()), "bayt")
 buf.seek(0)
 yuklangan = joblib.load(buf)
-print("bir xil bashorat:", (yuklangan.predict(X) == pipe.predict(X)).all())
+print("Bashoratlar 100% mosmi:", bool((yuklangan.predict(X) == pipe.predict(X)).all()))
 ```
 
-Eslatma: pickle/joblib faylini faqat ishonchli manbadan yuklang — u kod bajarishi mumkin.
+## Modelni API orqali joylashtirish
 
-## Joylashtirish
+Saqlangan model foydalanuvchilarga odatda REST API (masalan, Django/FastAPI) orqali taqdim etiladi: mijoz JSON yuboradi → servis kirish ma'lumotini qat'iy tekshiradi (kerakli ustunlar bormi, sonli turdami, mantiqiy oraliqdami, `NaN` yo'qmi) → `pipe.predict_proba` chaqiriladi → natija qaytariladi.
 
-Model odatda API orqali beriladi: so'rov → belgilar → `predict` → javob. Kirish ma'lumoti tekshiriladi (ustunlar,
-turlar, oraliqlar), xatolar va kechikish loglanadi.
+Shuningdek, har bir so'rovning javob vaqti (latency), xatolar soni va model versiyasi strukturali loglarga yozib boriladi (shaxsiy ma'lumotlarsiz!). Kirish tekshiruvi bo'lmasa, bitta noto'g'ri satr butun servisni ishdan chiqarishi mumkin.
 
-## Kuzatish va drift
+## Data Drift va Concept Drift
 
-Vaqt o'tib real ma'lumot o'qitishdagidan farq qila boshlaydi (**data drift**) va sifat pasayadi. Belgilar taqsimotini
-muntazam solishtiramiz.
+Model joylashtirilgach, dunyo to'xtab qolmaydi — vaqt o'tishi bilan real ma'lumot o'zgaradi va model sifati asta-sekin pasayadi. Ikki asosiy hodisa farqlanadi:
+
+- **Data drift:** kirish belgilari taqsimoti o'zgarishi (masalan, sensor almashgani yoki narxlar inflyatsiya sabab oshgani).
+- **Concept drift:** kirish va nishon orasidagi bog'liqlikning o'zi o'zgarishi (masalan, yangi turdagi spam yoki xaridorlar didining o'zgarishi).
+
+Quyidagi kodda o'qitish va yangi kelgan ma'lumotlar o'rtachasi orasidagi standartlashgan siljish orqali oddiy drift tekshiruvini sinab ko'ring:
 
 ```python try
 import numpy as np
+import mlab
+
+df = mlab.load("breast_cancer")
 rng = np.random.default_rng(0)
-oqitish = X["mean_radius"].to_numpy()
-yangi = oqitish * 1.15 + rng.normal(0, 0.5, len(oqitish))   # o'lchov uskunasi almashgan
-siljish = (yangi.mean() - oqitish.mean()) / oqitish.std()
-print("standartlashgan siljish:", round(siljish, 2), "→", "drift!" if abs(siljish) > 0.3 else "normal")
+oqitish = df["mean_radius"].to_numpy()
+yangi_normal = oqitish + rng.normal(0, 0.2, len(oqitish))
+yangi_drift = oqitish * 1.15 + rng.normal(0, 0.5, len(oqitish))
+
+for nom, namuna in [("Normal oqim", yangi_normal), ("Uskuna almashgan", yangi_drift)]:
+    siljish = (namuna.mean() - oqitish.mean()) / oqitish.std()
+    holat = "DRIFT ANIQLANDI!" if abs(siljish) > 0.3 else "Normal"
+    print(f"{nom:18s} | siljish = {siljish:+.2f} → {holat}")
 ```
-
-## Hayot sikli
-
-Ma'lumot → o'qitish → baholash → saqlash → joylashtirish → kuzatish → (drift bo'lsa) qayta o'qitish. Bu siklni
-avtomatlashtirish — MLOps ning asosiy maqsadi.
-
-## Tezkor savol
 
 ```quiz
 question: Model joylashtirilgandan keyin sifati asta-sekin pasaydi. Eng ehtimolli sabab?
@@ -72,5 +91,28 @@ options:
   - Model fayli eskirgan
   - Server soati noto'g'ri
 answer: A
-explain: Ma'lumot taqsimoti o'zgarsa, eski qonuniyatlar ishlamay qoladi — qayta o'qitish kerak.
+explain: Ma'lumot taqsimoti o'zgarsa, eski qonuniyatlar ishlamay qoladi va modelni qayta o'qitish kerak bo'ladi.
+```
+
+## Sinovlar, monitoring va yangilash
+
+Ishonchli MLOps tizimida yangi model eski modelni ko'r-ko'rona almashtirmaydi. Avval avtomatik testlar (kod, ma'lumot sxemasi, minimal metrika chegarasi) o'tadi. Keyin yangi versiya xavfsiz sinovdan o'tkaziladi: masalan, **shadow mode** (yangi model fonda bashorat yozadi, foydalanuvchi hali eskisini ko'radi) yoki **canary / A-B** (avval 10% trafik yangi modelga beriladi).
+
+Agar yangi model real trafikda ham barqaror va sifatli bo'lsa, u to'liq yoqiladi; muammo chiqsa, darhol oldingi versiyaga qaytiladi (**rollback**).
+
+## ML tizimining to'liq hayot sikli
+
+Endi butun kursimiz — M01 dagi ML asoslaridan tortib neyron tarmoqlar va ishlab chiqarishgacha — bitta yaxlit muhandislik halqasiga bog'landi:
+`Muammo qo'yish → Ma'lumot va EDA → Tozalash va Pipeline → O'qitish va CV baholash → Saqlash va versiyalash → API orqali joylashtirish → Monitoring va drift → Qayta o'qitish`.
+
+Ushbu halqani avtomatlashtirish, sinovlar bilan himoyalash va har bir qadamni shaffof kuzatish — notebook prototipini ishonchli mahsulotga aylantiruvchi zamonaviy ML muhandisining asosiy mahoratidir.
+
+```quiz
+question: Yangi o'qitilgan model versiyasini foydalanuvchilarga ta'sir qilmasdan real trafikda yashirin sinab ko'rish usuli qanday ataladi?
+options:
+  - Shadow mode (soya rejimi)
+  - Data augmentation
+  - One-hot kodlash
+answer: A
+explain: Shadow mode da yangi model real so'rovlarga fonda javob hisoblaydi va natijasi eski model bilan solishtiriladi.
 ```
