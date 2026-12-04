@@ -16,7 +16,7 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -55,6 +55,14 @@ MILESTONE_ALIASES = {"R0": "I0"}
 
 # PR sarlavhasi yoki tavsifidagi yopish kalit so'zlari: "Closes #165", "fixes #12, resolves #13".
 CLOSING = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b:?\s+#(\d+)", re.IGNORECASE)
+# Tungi run jadvali (Asia/Tashkent, triggerlar bilan mos): 1/2 — har kuni 23:23,
+# 2/2 — 03:23 dushanba-shanba (yakshanba 03:23 da haftalik review).
+# Bir run ~4 ball oladi (nightly-run.md).
+RUN1 = (23, 23)
+RUN2 = (3, 23)
+RUN_POINTS = 4
+PLAN_HORIZON_DAYS = 60
+SIZE_POINTS = {"S": 1, "M": 2}
 REQ_PREFIX = re.compile(r"^\[([^\]]+)\]")
 GOAL_HEADING = re.compile(r"^##\s+Maqsad\s*$", re.IGNORECASE)
 
@@ -153,6 +161,57 @@ def issue_size(issue: dict[str, Any]) -> str:
     return ""
 
 
+def issue_agent(issue: dict[str, Any]) -> str:
+    """`agent:gemini` → gemini; qolganlari (shu jumladan label'siz eski tasklar) → claude."""
+    return "gemini" if "agent:gemini" in _label_names(issue) else "claude"
+
+
+def closed_date(issue: dict[str, Any]) -> str:
+    """Yopilgan sana (Asia/Tashkent, YYYY-MM-DD) yoki bo'sh."""
+    raw = issue.get("closed_at")
+    if not raw or str(issue.get("state", "")).lower() != "closed":
+        return ""
+    return datetime.fromisoformat(str(raw).replace("Z", "+00:00")).astimezone(TZ).date().isoformat()
+
+
+def run_slots(now: datetime) -> list[datetime]:
+    """`now` dan keyingi tungi run vaqtlari (Asia/Tashkent), xronologik tartibda."""
+    now = now.astimezone(TZ)
+    slots: list[datetime] = []
+    start = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    for day in range(PLAN_HORIZON_DAYS):
+        base = start + timedelta(days=day)
+        run2 = base.replace(hour=RUN2[0], minute=RUN2[1])
+        if run2.weekday() != 6:  # yakshanba 03:23 — haftalik review
+            slots.append(run2)
+        slots.append(base.replace(hour=RUN1[0], minute=RUN1[1]))
+    return [s for s in slots if s > now]
+
+
+def plan_claude_runs(tasks: list[dict[str, str]], now: datetime) -> None:
+    """Claude'ning ochiq tasklariga taxminiy tungi run vaqtini (`planned`) yozadi.
+
+    Navbat dispetcher kabi: avval jarayondagilar, so'ng `ready` (eng kichik raqam birinchi),
+    so'ng `planned`.
+    Har run ~RUN_POINTS ball oladi. `blocked` va Gemini tasklari rejalashtirilmaydi (bo'sh qoladi).
+    """
+    order = {"in_progress": 0, "ready": 1, "planned": 2}
+    queue = sorted(
+        (t for t in tasks if t["agent"] == "claude" and t["status"] in order),
+        key=lambda t: (order[t["status"]], int(t["issue"].lstrip("#"))),
+    )
+    slots = iter(run_slots(now))
+    slot, used = next(slots, None), 0
+    for task in queue:
+        pts = SIZE_POINTS.get(task["size"], 1)
+        if slot is not None and used and used + pts > RUN_POINTS:
+            slot, used = next(slots, None), 0
+        if slot is None:
+            break
+        task["planned"] = slot.strftime("%Y-%m-%d %H:%M")
+        used += pts
+
+
 def issue_req(title: str) -> str:
     match = REQ_PREFIX.match(title.strip())
     return match.group(1).strip() if match else "—"
@@ -199,8 +258,12 @@ def build_live(
     pulls: list[dict[str, Any]],
     milestones: list[dict[str, Any]],
     today: str,
+    now: datetime | None = None,
 ) -> dict[str, Any]:
-    """GitHub REST javoblaridan `live.json` tuzilmasini yig'adi (reja + holat bitta manbada)."""
+    """GitHub REST javoblaridan `live.json` tuzilmasini yig'adi (reja + holat bitta manbada).
+
+    `now` — tungi run rejasi uchun joriy vaqt (berilmasa `today` 12:00, Asia/Tashkent).
+    """
     real_issues = [i for i in issues if "pull_request" not in i]
     refs = closing_refs(pulls)
 
@@ -223,8 +286,12 @@ def build_live(
                 "status": issue_status(issue),
                 "outcome": issue_outcome(issue.get("body")),
                 "pr": merged_prs(refs.get(number, [])),
+                "agent": issue_agent(issue),
+                "closed": closed_date(issue),
+                "planned": "",
             }
         )
+    plan_claude_runs(tasks, now or datetime.fromisoformat(f"{today}T12:00").replace(tzinfo=TZ))
 
     ms_rows = [
         {
@@ -260,7 +327,8 @@ def main(argv: list[str]) -> int:
     if "--offline" not in argv:
         owner, name = repo_slug()
         issues, pulls, milestones = fetch(owner, name)
-        live = build_live(issues, pulls, milestones, datetime.now(TZ).date().isoformat())
+        now = datetime.now(TZ)
+        live = build_live(issues, pulls, milestones, now.date().isoformat(), now)
         LIVE.write_text(json.dumps(live, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         print(
             f"live.json: {len(live['tasks'])} issue, {len(live['milestones'])} milestone, "

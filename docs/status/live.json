@@ -54,7 +54,10 @@
    "size": "M",
    "status": "done",
    "outcome": "`backend/` da Django 5 loyihasi: sozlamalar muhitdan o'qiladi va yo'q bo'lsa darhol to'xtaydi, `/healthz` ishlaydi; ruff, mypy, pytest sozla",
-   "pr": "#22"
+   "pr": "#22",
+   "agent": "claude",
+   "closed": "2026-11-22",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -66,7 +69,10 @@
    "size": "M",
    "status": "done",
    "outcome": "`frontend/` da Vite + React + TypeScript skeleti, interfeys matnlari `src/i18n/uz.json` da, Vitest, ESLint, bitta Playwright smoke test; `ci",
-   "pr": "#23"
+   "pr": "#23",
+   "agent": "claude",
+   "closed": "2026-11-22",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -78,7 +84,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Egasining kompyuterida lokal servislar bitta buyruq bilan ishga tushadi.",
-   "pr": "#29"
+   "pr": "#29",
+   "agent": "claude",
+   "closed": "2026-11-22",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -90,7 +99,10 @@
    "size": "M",
    "status": "done",
    "outcome": "`accounts` ilovasida custom User: login — Hemis ID, FIO, yo'nalish, rol. Parollar Argon2. **Bu loyihaning birinchi migratsiyasi bo'ladi.**",
-   "pr": "#28"
+   "pr": "#28",
+   "agent": "claude",
+   "closed": "2026-11-22",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -102,7 +114,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Rollar (super admin, admin, instructor, student) uchun DRF permission sinflari va Django Admin'ga kirish qoidalari.",
-   "pr": "#33"
+   "pr": "#33",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -114,7 +129,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba FIO, Hemis ID, yo'nalish va parol bilan ro'yxatdan o'tadi; rozilik belgisi majburiy, siyosat versiyasi va vaqti saqlanadi.",
-   "pr": "#37"
+   "pr": "#37",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -126,7 +144,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Hemis ID va parol bilan kirish, chiqish; sessiya cookie (HttpOnly, Secure, SameSite=Lax) + CSRF; 5 muvaffaqiyatsiz urinishdan keyin 15 daqiq",
-   "pr": "#39"
+   "pr": "#39",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -138,7 +159,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi (o'z guruhi talabasi uchun) yoki admin parolni tiklaydi: tizim bir martalik vaqtinchalik parol beradi, talaba birinchi kirishda y",
-   "pr": "#44"
+   "pr": "#44",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -150,7 +174,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Admin o'qituvchi akkauntini yaratadi (vaqtinchalik parol bilan) va unga umumiy talaba limitini belgilaydi.",
-   "pr": "#45"
+   "pr": "#45",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -162,7 +189,10 @@
    "size": "M",
    "status": "done",
    "outcome": "React'da kirish, ro'yxatdan o'tish (rozilik belgisi bilan), majburiy parol almashtirish sahifalari; backend API bilan bog'langan.",
-   "pr": "#48"
+   "pr": "#48",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -174,7 +204,10 @@
    "size": "S",
    "status": "done",
    "outcome": "SRS 7-bo'limdagi rozilik matni va siyosat bo'limlari asosida ochiq (autentifikatsiyasiz) siyosat sahifasi; versiya raqami bilan.",
-   "pr": "#49"
+   "pr": "#49",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -186,7 +219,10 @@
    "size": "S",
    "status": "done",
    "outcome": "`audit` ilovasi: kim, nima, qachon, obyekt, oldingi va yangi qiymat; bitta `audit.record(...)` yordamchisi.",
-   "pr": "#31"
+   "pr": "#31",
+   "agent": "claude",
+   "closed": "2026-11-22",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -198,7 +234,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Kurs kontenti Markdown + YAML formatida (`content/`), ADR-0002 bilan formati aniqlanadi; `import_content` buyrug'i uni bazaga yuklaydi.",
-   "pr": "#35"
+   "pr": "#35",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -210,7 +249,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Har so'rov uchun request id, JSON loglar; `/readyz` DB va Redis'ni tekshiradi; loglarda shaxsiy ma'lumot maskalanadi.",
-   "pr": "#30"
+   "pr": "#30",
+   "agent": "claude",
+   "closed": "2026-11-22",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -222,7 +264,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Prod uchun image'lar va compose: `caddy` (frontend build + statik), `web` (ASGI), `worker` (Celery), `db`, `redis`; deploy usuli ADR-0003 da",
-   "pr": "#53"
+   "pr": "#53",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -234,7 +279,10 @@
    "size": "M",
    "status": "done",
    "outcome": "GitHub Actions deploy workflow'i (ADR-0003 usuli bo'yicha, istalgan `good-*` tegni qayta deploy qila oladi), deploy'dan keyingi smoke test, ",
-   "pr": "#54, #56"
+   "pr": "#54, #56",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R0",
@@ -246,7 +294,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Egasi uchun R0 texnologiyalari bo'yicha darslar (`docs/learn/README.md` shabloni bo'yicha). `django.md` R0-01 da yoziladi.",
-   "pr": "#46"
+   "pr": "#46",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -258,7 +309,10 @@
    "size": "M",
    "status": "done",
    "outcome": "`apps/sections` ilovasi (ARCHITECTURE: guruh, a'zolik, token, sozlamalar, oynalar). Faqat modellar va invariantlar — API keyingi issue'larda",
-   "pr": "#73"
+   "pr": "#73",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -270,7 +324,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi o'z guruhlarini boshqaradi; admin barcha guruhlarni ko'radi. `policies.instructor_teaches` haqiqiy a'zolik bilan ishlaydi.",
-   "pr": "#74"
+   "pr": "#74",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -282,7 +339,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Har guruh uchun noyob, taxmin qilib bo'lmaydigan qo'shilish tokeni.",
-   "pr": "#75"
+   "pr": "#75",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -294,7 +354,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba havola yoki QR orqali guruhni ko'radi va a'zolik so'rovini yuboradi.",
-   "pr": "#76"
+   "pr": "#76",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -306,7 +369,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi so'rovlarni ko'radi va qaror qiladi; tasdiqlangan talaba kursga avtomatik yoziladi.",
-   "pr": "#78"
+   "pr": "#78",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -318,7 +384,10 @@
    "size": "S",
    "status": "done",
    "outcome": "O'qituvchi talabani o'zining boshqa guruhiga o'tkazadi yoki chiqaradi; natijalar yo'qolmaydi.",
-   "pr": "#79"
+   "pr": "#79",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -330,7 +399,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Sozlamalar ikki darajada (ARCHITECTURE): kurs default (`content/course.yaml`) → guruh override. Qolgan modullar faqat `effective_settings(se",
-   "pr": "#80"
+   "pr": "#80",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -342,7 +414,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Guruh × mavzu laboratoriyasi uchun kirish oynasi. Qolgan modullar faqat `window_state(section, topic, at)` ni chaqiradi.",
-   "pr": "#81"
+   "pr": "#81",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -354,7 +429,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi haftalik slot (masalan, seshanba 10:00, 80 daqiqa) va boshlanish sanasini kiritadi — mavzular tartib bilan keyingi slotlarga `sch",
-   "pr": "#83"
+   "pr": "#83",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -366,7 +444,10 @@
    "size": "M",
    "status": "done",
    "outcome": "I3 dagi avtobaholovchi va topshirishlar shu qarorni chaqiradi: \"bu lahzada topshirish mumkinmi va qanday belgi bilan?\"",
-   "pr": "#84"
+   "pr": "#84",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -378,7 +459,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba keyingi ochiladigan mavzu va qolgan vaqtni ko'radi; oyna ochilganda xabar real vaqtda keladi. Channels — ADR-0001 stack'ida bor (I4 m",
-   "pr": "#87"
+   "pr": "#87",
+   "agent": "claude",
+   "closed": "2026-11-23",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -390,7 +474,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi brauzerda guruh yaratadi, havola/QR ni ko'rsatadi (proyektorga), so'rovlarni bittalab va ommaviy tasdiqlaydi.",
-   "pr": "#89"
+   "pr": "#89",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -402,7 +489,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba havolani ochadi → kerak bo'lsa ro'yxatdan o'tadi/kiradi va shu sahifaga qaytadi → so'rov yuboradi → holatini va keyingi mavzu vaqtini",
-   "pr": "#91"
+   "pr": "#91",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -414,7 +504,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi guruh sozlamalarini va mavzular bo'yicha oynalarni bitta sahifada boshqaradi.",
-   "pr": "#92"
+   "pr": "#92",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -426,7 +519,10 @@
    "size": "S",
    "status": "done",
    "outcome": "I1 ni yopish: sxema va xavfsizlik ko'rigi, uchidan-uchiga oqim, egasi uchun darslar.",
-   "pr": "#94"
+   "pr": "#94",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -438,7 +534,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Laboratoriya texnologiyasini (ADR-0001 dagi Pyodide va CodeMirror 6) aniq versiya, yetkazish usuli va monoblok byudjeti bilan qayd etish.",
-   "pr": "#117"
+   "pr": "#117",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -450,7 +549,10 @@
    "size": "M",
    "status": "done",
    "outcome": "`lecture.md` qadamlarida rasm, sinab ko'riladigan kod bloki va tezkor savolni qo'llab-quvvatlash (ADR-0002 kengaytmasi).",
-   "pr": "#118"
+   "pr": "#118",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -462,7 +564,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba va o'qituvchi ma'ruzalarni API orqali oladi; ruxsat `can_access_course` bo'yicha.",
-   "pr": "#121"
+   "pr": "#121",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -474,7 +579,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba mavzular ro'yxatidan ma'ruzani ochadi va qadamma-qadam o'qiydi.",
-   "pr": "#124"
+   "pr": "#124",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -486,7 +594,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Ma'ruzada slayderni surib grafik qanday o'zgarishini ko'rsatish (masalan, regressiya chizig'i qiyaligi, k-NN dagi k).",
-   "pr": "#139"
+   "pr": "#139",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -498,7 +609,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Egasining Aiken testlari `content/topics/<M>/quiz.txt` dan mavzu savollar bankiga yuklanadi.",
-   "pr": "#120"
+   "pr": "#120",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -510,7 +624,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba mavzu testini boshlaydi, savollar bankdan tasodifiy tanlanadi, vaqt va urinish chegarasi serverda.",
-   "pr": "#125"
+   "pr": "#125",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -522,7 +639,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba testni ishlaydi va natijasini ko'radi.",
-   "pr": "#127"
+   "pr": "#127",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -534,7 +654,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Super admin ma'ruza qadamlari va savollarni admin'da ko'radi va matndagi kichik xatoni tuzatadi.",
-   "pr": "#130"
+   "pr": "#130",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -546,7 +669,10 @@
    "size": "M",
    "status": "done",
    "outcome": "M02–M08 uchun sodda va minimal ma'ruzalar (`content/README.md` jadvali).",
-   "pr": "#141"
+   "pr": "#141",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -558,7 +684,10 @@
    "size": "M",
    "status": "done",
    "outcome": "M09–M15 uchun minimal ma'ruzalar.",
-   "pr": "#142"
+   "pr": "#142",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -570,7 +699,10 @@
    "size": "M",
    "status": "done",
    "outcome": "M16–M22 uchun minimal ma'ruzalar.",
-   "pr": "#144"
+   "pr": "#144",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -582,7 +714,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Brauzerda alohida Web Worker'da Python bajarish; asosiy oqim bloklanmaydi.",
-   "pr": "#129"
+   "pr": "#129",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -594,7 +729,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Laboratoriya sahifasida Jupyter'ga o'xshash notebook.",
-   "pr": "#134"
+   "pr": "#134",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -606,7 +744,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Cheksiz sikl yoki uzoq hisobda talaba to'xtatish tugmasini bosadi.",
-   "pr": "#132"
+   "pr": "#132",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -618,7 +759,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talabaning notebook holati serverda saqlanadi; eski versiya yangisini ustidan yozmaydi.",
-   "pr": "#123"
+   "pr": "#123",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -630,7 +774,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Tarmoq uzilsa ish yo'qolmaydi va tiklanganda yuboriladi.",
-   "pr": "#136"
+   "pr": "#136",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -642,7 +789,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Laboratoriya sahifasining umumiy ko'rinishi.",
-   "pr": "#135"
+   "pr": "#135",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -654,7 +804,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Kichik datasetlar platformadan yuklanadi va har birining manbasi ko'rinadi.",
-   "pr": "#138"
+   "pr": "#138",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -666,7 +819,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Laboratoriya monoblok profilida (8 GB, Chrome) talabga mos ekanini o'lchash.",
-   "pr": "#146"
+   "pr": "#146",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -678,7 +834,10 @@
    "size": "S",
    "status": "done",
    "outcome": "I2 ni yopish.",
-   "pr": "#148"
+   "pr": "#148",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -690,7 +849,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Avtobaholovchi arxitekturasini qaror sifatida yozish: talaba kodi faqat izolyatsiyalangan konteynerda.",
-   "pr": "#168"
+   "pr": "#168",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -702,7 +864,10 @@
    "size": "M",
    "status": "done",
    "outcome": "`content/labs/<A##>-<slug>/` dan topshiriqlarni bazaga yuklash; yashirin testlar faqat serverda.",
-   "pr": "#170"
+   "pr": "#170",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -714,7 +879,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Har talabaga topshiriq va daraja bo'yicha barqaror variant.",
-   "pr": "#176"
+   "pr": "#176",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -726,7 +894,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba \"Tekshirish\" bossa, ko'rinadigan testlar darhol brauzerda ishlaydi.",
-   "pr": "#179"
+   "pr": "#179",
+   "agent": "claude",
+   "closed": "2026-11-25",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -738,7 +909,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba kodi va yashirin testlarni izolyatsiyada bajaradigan konteyner.",
-   "pr": "#177"
+   "pr": "#177",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -750,7 +924,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Topshirilgan kod navbat orqali sandbox'da baholanadi.",
-   "pr": "#180"
+   "pr": "#180",
+   "agent": "claude",
+   "closed": "2026-11-25",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -762,7 +939,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba \"Topshirish\" bosadi va navbatdagi o'rnini real vaqtda ko'radi.",
-   "pr": "#182"
+   "pr": "#182",
+   "agent": "claude",
+   "closed": "2026-11-25",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -774,7 +954,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba natijani tushunarli ko'radi; rasmiy ball — eng yuqorisi.",
-   "pr": "#183"
+   "pr": "#183",
+   "agent": "claude",
+   "closed": "2026-11-25",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -786,7 +969,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Laboratoriya sahifasida to'liq baholash oqimi.",
-   "pr": "#185"
+   "pr": "#185",
+   "agent": "claude",
+   "closed": "2026-11-26",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -798,7 +984,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Har talabaga mos daraja (asosiy, o'rta, ilg'or).",
-   "pr": "#188"
+   "pr": "#188",
+   "agent": "claude",
+   "closed": "2026-11-26",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -810,7 +999,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Topshiriqni tez va to'liq bajargan talabaga qo'shimcha challenge.",
-   "pr": "#189"
+   "pr": "#189",
+   "agent": "claude",
+   "closed": "2026-11-26",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -822,7 +1014,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Tashqaridan katta matn joylashtirish cheklanadi va qayd qilinadi.",
-   "pr": "#171"
+   "pr": "#171",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -834,7 +1029,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba o'z kodini tushunganini tekshirish.",
-   "pr": "#190"
+   "pr": "#190",
+   "agent": "claude",
+   "closed": "2026-11-27",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -846,7 +1044,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi shubhali holatlarni ko'radi; avtomatik jazo yo'q.",
-   "pr": "#197"
+   "pr": "#197",
+   "agent": "claude",
+   "closed": "2026-11-28",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -858,7 +1059,10 @@
    "size": "M",
    "status": "done",
    "outcome": "A1–A5 amaliy topshiriqlari.",
-   "pr": "#186"
+   "pr": "#186",
+   "agent": "claude",
+   "closed": "2026-11-26",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -870,7 +1074,10 @@
    "size": "M",
    "status": "done",
    "outcome": "A6–A10 amaliy topshiriqlari.",
-   "pr": "#196"
+   "pr": "#196",
+   "agent": "claude",
+   "closed": "2026-11-27",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -882,7 +1089,10 @@
    "size": "M",
    "status": "done",
    "outcome": "A11–A15 amaliy topshiriqlari.",
-   "pr": "#201"
+   "pr": "#201",
+   "agent": "claude",
+   "closed": "2026-11-28",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -894,7 +1104,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Prod'da baholash ishlashi.",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -906,7 +1119,10 @@
    "size": "S",
    "status": "blocked",
    "outcome": "I3 ni yopish.",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -918,7 +1134,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Egasi serverni kutmasdan har merge'dan keyin o'zgarishlarni o'z kompyuterida (Windows, Docker Desktop) ko'radi. Egasining 2026-11-24 so'rovi",
-   "pr": "#174"
+   "pr": "#174",
+   "agent": "claude",
+   "closed": "2026-11-24",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -930,7 +1149,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Worker talaba kodini `POST {SANDBOX_LAUNCHER_URL}/run` orqali bajartiradi (`apps/grading/sandbox.py: LauncherSandbox`), lekin xizmatning o'z",
-   "pr": "#205"
+   "pr": "#205",
+   "agent": "claude",
+   "closed": "2026-11-28",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -942,7 +1164,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Prod'da (va lokal demoda) baholash ishlashi.",
-   "pr": "#210"
+   "pr": "#210",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -954,7 +1179,10 @@
    "size": "M",
    "status": "done",
    "outcome": "",
-   "pr": "#212"
+   "pr": "#212",
+   "agent": "claude",
+   "closed": "2026-11-29",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -966,7 +1194,10 @@
    "size": "M",
    "status": "ready",
    "outcome": "",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-04 23:23"
   },
   {
    "release": "R1",
@@ -978,7 +1209,10 @@
    "size": "S",
    "status": "done",
    "outcome": "",
-   "pr": "#280"
+   "pr": "#280",
+   "agent": "claude",
+   "closed": "2026-12-03",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -990,7 +1224,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi paneli uchun har talabaning joriy holatini bitta joyda hisoblash.",
-   "pr": "#235"
+   "pr": "#235",
+   "agent": "claude",
+   "closed": "2026-11-29",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1002,7 +1239,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Laboratoriyadagi talaba holati serverga 5 soniyadan kechikmay yetib borishi.",
-   "pr": "#236"
+   "pr": "#236",
+   "agent": "claude",
+   "closed": "2026-11-30",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1014,7 +1254,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Panel ochilganda guruhning to'liq holati, keyin faqat o'zgarishlar keladi.",
-   "pr": "#237"
+   "pr": "#237",
+   "agent": "claude",
+   "closed": "2026-11-30",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1026,7 +1269,10 @@
    "size": "M",
    "status": "done",
    "outcome": "O'qituvchi sinfni bir ekranda ko'radi.",
-   "pr": "#239"
+   "pr": "#239",
+   "agent": "claude",
+   "closed": "2026-11-30",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1038,7 +1284,10 @@
    "size": "S",
    "status": "done",
    "outcome": "O'qituvchi talaba kodini kuzatadi, tahrirlay olmaydi.",
-   "pr": "#240"
+   "pr": "#240",
+   "agent": "claude",
+   "closed": "2026-11-30",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1050,7 +1299,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Talaba yordam so'raydi, o'qituvchi navbat bo'yicha javob beradi.",
-   "pr": "#241"
+   "pr": "#241",
+   "agent": "claude",
+   "closed": "2026-12-01",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1062,7 +1314,10 @@
    "size": "S",
    "status": "done",
    "outcome": "O'qituvchi plitkadan talabaga qisqa xabar yuboradi.",
-   "pr": "#242"
+   "pr": "#242",
+   "agent": "claude",
+   "closed": "2026-12-01",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1074,7 +1329,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Butun guruhning progressini bir qarashda ko'rish.",
-   "pr": "#240"
+   "pr": "#240",
+   "agent": "claude",
+   "closed": "2026-11-30",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1086,7 +1344,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Guruh a'zolari va o'qituvchi umumiy chatda yozishadi.",
-   "pr": "#243"
+   "pr": "#243",
+   "agent": "claude",
+   "closed": "2026-12-01",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1098,7 +1359,10 @@
    "size": "S",
    "status": "done",
    "outcome": "O'qituvchi chatni boshqaradi.",
-   "pr": "#252"
+   "pr": "#252",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1110,7 +1374,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Muhim xabar chatda yo'qolib ketmasligi.",
-   "pr": "#252"
+   "pr": "#252",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1122,7 +1389,10 @@
    "size": "M",
    "status": "ready",
    "outcome": "AI chaqiruvi faqat server orqali, almashtiriladigan qatlam bilan.",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-04 23:23"
   },
   {
    "release": "R1",
@@ -1134,7 +1404,10 @@
    "size": "S",
    "status": "ready",
    "outcome": "AI yechimni bermaydi, rejimga mos yo'naltiradi.",
-   "pr": ""
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1146,7 +1419,10 @@
    "size": "M",
    "status": "blocked",
    "outcome": "Xarajat nazoratda, o'qituvchi AI'dan qanday foydalanilganini ko'radi.",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1158,7 +1434,10 @@
    "size": "M",
    "status": "ready",
    "outcome": "Talaba laboratoriya ichida Ustoz-AI bilan suhbatlashadi.",
-   "pr": ""
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1170,7 +1449,10 @@
    "size": "M",
    "status": "done",
    "outcome": "A15 (Streamlit ilova) brauzerda, serversiz ishlaydi.",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1182,7 +1464,10 @@
    "size": "S",
    "status": "ready",
    "outcome": "I4 ni yopish.",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-05 03:23"
   },
   {
    "release": "R1",
@@ -1194,7 +1479,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Egasi platformaning vizual uslubini tanlaydi: 3 ta dizayn varianti (mock-up).",
-   "pr": ""
+   "pr": "",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1206,7 +1494,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Tanlangan variant bo'yicha yagona dizayn tizimi: hamma sahifa bir xil uslubda.",
-   "pr": "#282"
+   "pr": "#282",
+   "agent": "gemini",
+   "closed": "2026-12-03",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1218,7 +1509,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Eng ko'p ishlatiladigan ikki ekran — laboratoriya va jonli panel — tanlangan dizaynda.",
-   "pr": "#290"
+   "pr": "#290",
+   "agent": "gemini",
+   "closed": "2026-12-04",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1230,7 +1524,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Qolgan sahifalar dizayn tizimiga o'tkaziladi (tayyor naqsh bo'yicha mexanik ish).",
-   "pr": "#291"
+   "pr": "#291",
+   "agent": "gemini",
+   "closed": "2026-12-04",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1240,9 +1537,12 @@
    "title": "[NFR-13] UI-05 UI yakuni: WCAG tekshiruvi, brauzer matritsasi, egasi ko'rigi",
    "req": "NFR-13",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "UI iteratsiyasini yopish: qulaylik va moslik tekshiruvi, egasi ko'rigi.",
-   "pr": ""
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1254,7 +1554,10 @@
    "size": "S",
    "status": "done",
    "outcome": "stlite'ni qo'shishdan oldin texnik qaror: versiya, o'z serverdan yetkazish, xotira byudjeti.",
-   "pr": "#258"
+   "pr": "#258",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1266,7 +1569,10 @@
    "size": "M",
    "status": "done",
    "outcome": "A15 (model → mini-veb ilova) sahifasida talaba Streamlit ilovasini brauzerda ishga tushiradi.",
-   "pr": "#260"
+   "pr": "#260",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1278,7 +1584,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Prod'da stlite ishlashi uchun `deploy/Caddyfile` (CSP va `/stlite/<versiya>/` keshi) — himoyalangan fayl, `needs:owner`.",
-   "pr": "#259"
+   "pr": "#259",
+   "agent": "claude",
+   "closed": "2026-12-02",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1290,7 +1599,10 @@
    "size": "M",
    "status": "done",
    "outcome": "Yorug' rejim — A (sokin akademik), qorong'i rejim — C (\"IDE\") palitrasi. Talaba va o'qituvchi rejimni tanlay oladi.",
-   "pr": "#289"
+   "pr": "#289",
+   "agent": "gemini",
+   "closed": "2026-12-03",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1302,7 +1614,10 @@
    "size": "S",
    "status": "done",
    "outcome": "Bulut sessiyasida Docker yo'q, shuning uchun baholash zanjiri haqiqiy sandbox bilan hech qachon uchidan-uchiga sinalmagan. Egasining kompyut",
-   "pr": "#283"
+   "pr": "#283",
+   "agent": "gemini",
+   "closed": "2026-12-03",
+   "planned": ""
   }
  ]
 }

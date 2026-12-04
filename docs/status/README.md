@@ -40,6 +40,12 @@ GraphQL ishlatilmaydi: Claude Code sessiyalarida u bloklangan (2026-11-30).
 | `status:ready` | `ready` |
 | ochiq, status label'i yo'q | `planned` |
 
+- **Ijrochi AI (`agent`):** `agent:gemini` → Gemini, qolganlari → Claude.
+- **Sana:** yopiq issue → `closed` (yopilgan kun, Asia/Tashkent). Claude'ning ochiq taski → `planned` — taxminiy tungi
+  run vaqti: navbat dispetcher kabi (jarayondagi → `ready` eng kichik raqam → `planned`), bir run ~4 ball, jadval
+  triggerlar bilan mos (1/2 — har kuni 23:23, 2/2 — 03:23 dushanba–shanba). `blocked` va Gemini tasklarida bo'sh.
+- **Iteratsiya foizi** faqat o'z tasklari bali bo'yicha; kurs kontenti (`KONTENT`) alohida qator, prognozda esa
+  uning qolgan bali I2–I5 ga ulushiga qarab qo'shiladi.
 - **Hajm va talab ID:** `size:S` → 1 ball, `size:M` → 2 ball; sarlavha boshidagi `[REQ-ID]` → `req`; tavsifdagi `## Maqsad`
   ostidagi birinchi qator → `outcome`.
 - `META.as_of` — bugungi sana (`Asia/Tashkent`).
