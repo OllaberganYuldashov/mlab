@@ -162,7 +162,7 @@ SPECTACULAR_SETTINGS = {
         "SubmissionPolicyEnum": ["on_time", "late", "practice"],
         "StatusEnum": "apps.sections.models.MembershipStatus",
         "SubmissionStatusEnum": "apps.grading.models.SubmissionStatus",
-        # Mavjud nomlar barqaror qoladi (frontend `schema.d.ts`); #230 da yana bitta "mode" qo'shildi.
+        # Mavjud nomlar barqaror (frontend `schema.d.ts`); #230 da yana bitta "mode" qo'shildi.
         "AiMaxModeEnum": "apps.courses.models.AiMode",
         "ModeEnum": "apps.sections.models.WindowMode",
     },
