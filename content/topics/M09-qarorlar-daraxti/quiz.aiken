@@ -15,3 +15,52 @@ A) Bitta juda chuqur daraxt quradi
 B) Ko'p daraxtni tasodifiy qismlarda o'qitib, ovoz beradi
 C) Daraxtlarni ketma-ket bir-birining xatosiga o'qitadi
 ANSWER: B
+
+Qarorlar daraxti har bir tugunda qanday bo'linishni tanlaydi?
+A) Tasodifiy belgini
+B) Nopoklik (Gini yoki entropiya) eng ko'p kamayadigan belgi va chegarani
+C) Faqat birinchi ustunni
+D) Eng ko'p bo'sh qiymatli belgini
+ANSWER: B
+
+Gini nopokligi formulasi qaysi javobda to'g'ri yozilgan?
+A) G = 1 - Σ pᵢ²
+B) G = Σ pᵢ²
+C) G = 1 + Σ pᵢ
+D) G = max(pᵢ)
+ANSWER: A
+
+Qarorlar daraxtida max_depth cheklanmasa, odatda qanday muammo yuz beradi?
+A) Daraxt umuman qurilmaydi
+B) Har bir misolni yod olib, overfitting yuz beradi
+C) O'qitish aniqligi 0 ga tushadi
+D) Belgilar muhimligi hisoblanmaydi
+ANSWER: B
+
+Scikit-learn'da o'qitilgan qarorlar daraxtining qoidalarini matn ko'rinishida chiqarish uchun qaysi funksiya ishlatiladi?
+A) export_text
+B) confusion_matrix
+C) cross_val_score
+D) train_test_split
+ANSWER: A
+
+Qarorlar daraxtida qaysi belgilar ajratishda ko'proq rol o'ynaganini qaysi atribut ko'rsatadi?
+A) model.coef_
+B) model.feature_importances_
+C) model.cluster_centers_
+D) model.support_vectors_
+ANSWER: B
+
+Bitta qarorlar daraxtining asosiy zaif tomoni nimada?
+A) Qoidalarini odam o'qiy olmaydi
+B) Ma'lumot biroz o'zgarsa, daraxt tuzilmasi keskin o'zgarib ketishi mumkin (beqarorlik)
+C) Faqat ikkita sinf bilan ishlaydi
+D) Belgilarni standartlashsiz ishlamaydi
+ANSWER: B
+
+Gini nopokligidan tashqari qarorlar daraxtida tugun aralashligini o'lchash uchun yana qaysi mezon ishlatiladi?
+A) Entropiya
+B) R² ko'rsatkichi
+C) Evklid masofasi
+D) Korrelyatsiya koeffitsiyenti
+ANSWER: A

@@ -15,3 +15,52 @@ A) Birlashganda klaster ichidagi tarqoqlik oshishini
 B) Klasterlar sonini
 C) Eng uzoq nuqtalar masofasini
 ANSWER: A
+
+Dendrogrammani balandroq joydan gorizontal kesish natijasida nima olinadi?
+A) Ko'proq klaster
+B) Kamroq klaster
+C) Faqat shovqin nuqtalar
+D) Yangi belgilar
+ANSWER: B
+
+Agglomerativ klasterlashda har bir qadamda qaysi amal bajariladi?
+A) Eng katta klaster ikkiga bo'linadi
+B) Eng yaqin ikki klaster bitta klasterga birlashtiriladi
+C) Eng uzoq nuqta o'chirib tashlanadi
+D) Klaster markazi tasodifiy ko'chiriladi
+ANSWER: B
+
+Single linkage usulida ikki klaster orasidagi masofa qanday aniqlanadi?
+A) Eng uzoq ikki nuqta orasidagi masofa bilan
+B) Barcha juftliklar o'rtachasi bilan
+C) Eng yaqin ikki nuqta orasidagi masofa bilan
+D) Faqat markazlar kvadratlari bilan
+ANSWER: C
+
+Complete linkage usulida klasterlar orasidagi masofa nimaga teng?
+A) Eng yaqin nuqtalar orasidagi masofaga
+B) Nuqtalar soni ayirmasiga
+C) Ichki dispersiyalar yig'indisiga
+D) Ikki klasterdagi eng uzoq nuqtalar orasidagi masofaga
+ANSWER: D
+
+Single linkage usulining ko'p uchraydigan o'ziga xos xususiyati qaysi?
+A) Cho'ziq "zanjir" ko'rinishidagi klasterlar hosil qilishi mumkin
+B) Har doim faqat 2 ta klaster qaytaradi
+C) Standartlashsiz ishlamaydi
+D) O(1) vaqtda bajariladi
+ANSWER: A
+
+Ierarxik klasterlash juda katta datasetlarda nega sekin ishlaydi?
+A) Faqat Python 2 da ishlagani uchun
+B) Hisoblash murakkabligi kamida O(n²) bo'lgani uchun
+C) Har qadamda internetdan ma'lumot olgani uchun
+D) Dendrogramma chizmasdan hisoblay olmagani uchun
+ANSWER: B
+
+Scikit-learn'da agglomerativ klasterlash uchun qaysi sinf ishlatiladi?
+A) KMeans
+B) DBSCAN
+C) AgglomerativeClustering
+D) PCA
+ANSWER: C

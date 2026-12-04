@@ -15,3 +15,52 @@ A) Chiziq bilan ajralmaydigan sinflarni ajratish uchun
 B) O'qitishni tezlashtirish uchun
 C) Belgilarni masshtablash uchun
 ANSWER: A
+
+SVM'da "tayanch vektorlar" (support vectors) nima?
+A) O'qitish to'plamidagi barcha nuqtalar
+B) Ajratuvchi chegaraga eng yaqin bo'lib, uning joylashuvini belgilaydigan misollar
+C) Test to'plamidagi noto'g'ri topilgan nuqtalar
+D) Faqat markaziy nuqtalar
+ANSWER: B
+
+SVM'da tayanch vektorlardan tashqari uzoqroqdagi nuqtalarni olib tashlasak, ajratuvchi chegara qanday o'zgaradi?
+A) Butunlay o'zgarib ketadi
+B) O'zgarmaydi, chunki chegara faqat tayanch vektorlarga bog'liq
+C) Margin nolga teng bo'ladi
+D) Model regressiyaga o'tadi
+ANSWER: B
+
+SVM'da C parametri kichik tanlansa nima sodir bo'ladi?
+A) Har bir nuqta qat'iy ajratiladi va margin juda torayadi
+B) Ba'zi xatolarga yo'l qo'yilib, kengroq va barqarorroq margin olinadi
+C) Yadro avtomatik o'chiriladi
+D) Tayanch vektorlar soni nolga tushadi
+ANSWER: B
+
+Yadro (kernel) hiylasining asosiy g'oyasi nimadan iborat?
+A) Ma'lumotni yuqoriroq o'lchovli fazoga ko'tarib, u yerda chiziqli ajratish
+B) Belgilarning yarmini tasodifiy o'chirish
+C) Nuqtalarni klasterlarga bo'lish
+D) Barcha qiymatlarni 0 va 1 ga aylantirish
+ANSWER: A
+
+Nega SVM (SVC) ishlatishdan oldin belgilarni StandardScaler bilan standartlash muhim?
+A) SVM masofalarga tayanadi, katta masshtabli belgilar chegarani buzib qo'yishi mumkin
+B) SVM faqat 0 va 1 qiymatlar bilan ishlaydi
+C) Standartlashsiz SVC sinf nomlarini o'qiy olmaydi
+D) Standartlash yadroni linear dan rbf ga almashtiradi
+ANSWER: A
+
+Yarim oy shaklidagi (make_moons) nochiziqli ma'lumotlarda qaysi SVM yadrosi yaxshiroq natija beradi?
+A) linear
+B) rbf
+C) Ikkalasi bir xil natija beradi
+D) Hech qaysisi ishlamaydi
+ANSWER: B
+
+Scikit-learn'dagi SVC modelida topilgan tayanch vektorlar qaysi atributda saqlanadi?
+A) svm.support_vectors_
+B) svm.feature_importances_
+C) svm.cluster_centers_
+D) svm.explained_variance_ratio_
+ANSWER: A

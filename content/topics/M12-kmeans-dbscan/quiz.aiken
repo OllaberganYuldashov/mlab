@@ -15,3 +15,52 @@ A) eps
 B) Klasterlar soni k
 C) O'qitish to'plami hajmi
 ANSWER: B
+
+Klasterlash qaysi turdagi mashinali o'qitish masalasiga kiradi?
+A) Nazoratli tasniflash
+B) Nazoratsiz o'qitish (unsupervised)
+C) Mustahkamlovchi o'qitish
+D) Chiziqli regressiya
+ANSWER: B
+
+k-means algoritmining har bir iteratsiyasida nuqtalar qaysi klasterga biriktiriladi?
+A) Eng yaqin markaz (centroid) joylashgan klasterga
+B) Eng uzoq markazga
+C) Tasodifiy klasterga
+D) Eng ko'p nuqtali klasterga
+ANSWER: A
+
+k-means'dagi inertia nimani o'lchaydi?
+A) Nuqtalardan o'z klaster markazigacha bo'lgan masofalar kvadratlari yig'indisini
+B) Sinflar orasidagi korrelyatsiyani
+C) Shovqin nuqtalar sonini
+D) Modelning aniqligini (accuracy)
+ANSWER: A
+
+k-means'da klasterlar soni k oshib borganda inertia qanday o'zgaradi?
+A) Doim oshib boradi
+B) Doim kamayib boradi
+C) O'zgarmasdan qoladi
+D) Faqat juft k larda kamayadi
+ANSWER: B
+
+DBSCAN algoritmida qaysi ikki asosiy parametr beriladi?
+A) n_clusters va max_depth
+B) eps (radius) va min_samples (eng kam qo'shnilar soni)
+C) C va gamma
+D) alpha va l1_ratio
+ANSWER: B
+
+Klasterlar yarim oy (make_moons) shaklida bo'lib, orasida shovqin nuqtalar mavjud bo'lsa, qaysi algoritm mosroq?
+A) k-means
+B) DBSCAN
+C) LinearRegression
+D) StandardScaler
+ANSWER: B
+
+DBSCAN algoritmining k-means ga nisbatan muhim farqi qaysi?
+A) Klasterlar sonini oldindan berish shart emas va zichlik bo'yicha ixtiyoriy shakldagi klasterlarni topadi
+B) Faqat dumaloq klasterlar bilan ishlaydi
+C) Har bir nuqtani albatta biron klasterga kiritadi, shovqin ajratmaydi
+D) Nazoratli sinf yorliqlarini talab qiladi
+ANSWER: A

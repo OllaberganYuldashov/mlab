@@ -15,3 +15,52 @@ A) Kirish va chiqish orasidagi oraliq qatlam
 B) Test to'plami
 C) Faollashtirish funksiyasi
 ANSWER: A
+
+Sun'iy neyron chiqishini hisoblaydigan umumiy formula qaysi?
+A) a = w / (x + b)
+B) a = f(w·x + b)
+C) a = max(w, b)
+D) a = x² - b²
+ANSWER: B
+
+Oddiy perseptron qaysi turdagi faollashtirish funksiyasidan foydalanadi?
+A) Softmax funksiyasi
+B) Logarifmik funksiya
+C) Pog'onali (step) funksiya: 0 yoki 1
+D) Kvadrat ildiz funksiyasi
+ANSWER: C
+
+Perseptron xato qilganda og'irliklarni yangilash qoidasi qanday?
+A) w ← w · 0
+B) w ← x / y
+C) w ← w - b²
+D) w ← w + η·(y - ŷ)·x
+ANSWER: D
+
+Nega oddiy bir qatlamli perseptron XOR masalasini yecha olmaydi?
+A) XOR sinflarini tekislikda bitta to'g'ri chiziq bilan ajratib bo'lmagani uchun
+B) XOR da 4 ta emas, 1000 ta sinf borligi uchun
+C) Perseptron faqat matn ma'lumotlari bilan ishlagani uchun
+D) XOR da chiqish qiymatlari manfiy bo'lgani uchun
+ANSWER: A
+
+Nega MLP ning yashirin qatlamlarida ReLU, sigmoid yoki tanh kabi chiziqli bo'lmagan faollashtirish funksiyasi shart?
+A) U bo'lmasa Python kodi sintaksis xato beradi
+B) Busiz ko'p qatlamli tarmoq matematik jihatdan bitta chiziqli modelga teng bo'lib qoladi
+C) Faqat og'irliklarni 1 ga tenglashtirish uchun
+D) Test to'plami hajmini kamaytirish uchun
+ANSWER: B
+
+Scikit-learn'da ko'p qatlamli perseptron (tasniflash uchun) qaysi sinf bilan yaratiladi?
+A) DecisionTreeClassifier
+B) KMeans
+C) MLPClassifier
+D) LinearRegression
+ANSWER: C
+
+MLPClassifier(hidden_layer_sizes=(64,)) parametrida (64,) nimani bildiradi?
+A) 64 ta kirish belgisi o'chirilishini
+B) 64 ta neyrondan iborat bitta yashirin qatlam borligini
+C) 64 ta sinf borligini
+D) O'qitish 64 soniya davom etishini
+ANSWER: B
