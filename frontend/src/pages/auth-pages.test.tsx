@@ -278,7 +278,8 @@ describe("chiqish va noma'lum sahifa", () => {
     visit("/");
     render(<App />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: messages["nav.logout"] }));
+    await user.click(await screen.findByRole("button", { name: messages["header.userMenu"] }));
+    await user.click(screen.getByRole("menuitem", { name: messages["nav.logout"] }));
     await waitFor(() => expect(window.location.pathname).toBe("/login"));
     expect(calls.find((c) => c.path === "/api/auth/logout")?.csrf).toBe("tok123");
   });
@@ -291,7 +292,8 @@ describe("chiqish va noma'lum sahifa", () => {
     visit("/");
     render(<App />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: messages["nav.logout"] }));
+    await user.click(await screen.findByRole("button", { name: messages["header.userMenu"] }));
+    await user.click(screen.getByRole("menuitem", { name: messages["nav.logout"] }));
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["common.unexpectedError"]);
     expect(window.location.pathname).toBe("/");
   });
