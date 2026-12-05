@@ -34,6 +34,37 @@ interface Summary {
 
 const LETTERS = "ABCDEF";
 
+function queueKey(attemptId: number): string {
+  return `mlab:quiz:queue:${attemptId}`;
+}
+
+function readQueue(attemptId: number): Record<number, number> {
+  try {
+    const raw = window.localStorage.getItem(queueKey(attemptId));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const out: Record<number, number> = {};
+    for (const [k, v] of Object.entries(parsed)) {
+      const pos = Number(k);
+      if (Number.isInteger(pos) && typeof v === "number" && Number.isInteger(v)) {
+        out[pos] = v;
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function writeQueue(attemptId: number, queue: Record<number, number>): void {
+  try {
+    if (Object.keys(queue).length === 0) window.localStorage.removeItem(queueKey(attemptId));
+    else window.localStorage.setItem(queueKey(attemptId), JSON.stringify(queue));
+  } catch {
+    // yopiq brauzer rejimida e'tiborsiz
+  }
+}
+
 function refusal(data: unknown): string {
   const code = (data as { code?: string } | null)?.code;
   if (code === "no_attempts") return t("quiz.noAttempts");
@@ -42,25 +73,68 @@ function refusal(data: unknown): string {
   return t("common.unexpectedError");
 }
 
-/** CNT-06: mavzu testi — boshlash, taymer (server vaqti bilan), topshirish, natija. */
+/** CNT-06 (#349): mavzu testi — javoblarni saqlash, oflayn navbat, taymer (server vaqti bilan), topshirish. */
 export default function QuizPage({ code }: { code: string }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [saveState, setSaveState] = useState<"idle" | "saved" | "offline">("idle");
   const [error, setError] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const submitting = useRef(false);
 
-  const showAttempt = useCallback((data: Attempt) => {
-    // Yangi ochiq urinish — yana topshirish mumkin; topshirilgan bo'lsa qayta yuborilmaydi.
-    submitting.current = data.submitted_at !== null;
-    setAttempt(data);
-    setOffset(new Date(data.server_time).getTime() - Date.now());
-    const chosen: Record<number, number> = {};
-    for (const q of data.questions) if (q.chosen != null) chosen[q.position] = q.chosen;
-    setAnswers(chosen);
+  const flushQueue = useCallback(async (attemptId: number) => {
+    const queued = readQueue(attemptId);
+    if (Object.keys(queued).length === 0) return;
+    try {
+      const res = await api<{ saved: number; server_time: string }>(
+        `/api/course/quiz/attempts/${attemptId}/answers`,
+        { method: "PATCH", body: { answers: queued } },
+      );
+      if (res.ok) {
+        if (res.data?.server_time) {
+          setOffset(new Date(res.data.server_time).getTime() - Date.now());
+        }
+        const latest = readQueue(attemptId);
+        const remaining: Record<number, number> = {};
+        for (const [k, v] of Object.entries(latest)) {
+          const pos = Number(k);
+          if (queued[pos] !== v) remaining[pos] = v;
+        }
+        writeQueue(attemptId, remaining);
+        setSaveState(Object.keys(remaining).length === 0 ? "saved" : "offline");
+      } else if (res.status === 409) {
+        writeQueue(attemptId, {});
+        setSaveState("idle");
+      } else {
+        setSaveState("offline");
+      }
+    } catch {
+      setSaveState("offline");
+    }
   }, []);
+
+  const showAttempt = useCallback(
+    (data: Attempt) => {
+      submitting.current = data.submitted_at !== null;
+      setAttempt(data);
+      setOffset(new Date(data.server_time).getTime() - Date.now());
+      const chosen: Record<number, number> = {};
+      for (const q of data.questions) if (q.chosen != null) chosen[q.position] = q.chosen;
+      if (data.submitted_at === null) {
+        const queued = readQueue(data.id);
+        Object.assign(chosen, queued);
+        setAnswers(chosen);
+        if (Object.keys(queued).length > 0) void flushQueue(data.id);
+      } else {
+        writeQueue(data.id, {});
+        setAnswers(chosen);
+        setSaveState("idle");
+      }
+    },
+    [flushQueue],
+  );
 
   const loadSummary = useCallback(async () => {
     const result = await api<Summary>(`/api/course/topics/${code}/quiz`);
@@ -77,16 +151,36 @@ export default function QuizPage({ code }: { code: string }) {
     void (async () => {
       const data = await loadSummary();
       if (!active || !data?.active_attempt) return;
-      const open = await api<Attempt>(`/api/course/quiz/attempts/${data.active_attempt}`);
-      if (active && open.ok) showAttempt(open.data);
+      const openAttempt = await api<Attempt>(`/api/course/quiz/attempts/${data.active_attempt}`);
+      if (active && openAttempt.ok) showAttempt(openAttempt.data);
     })();
     return () => {
       active = false;
     };
   }, [loadSummary, showAttempt]);
 
+  const open = attempt !== null && attempt.submitted_at === null;
+  const openId = open ? attempt.id : null;
+
+  useEffect(() => {
+    if (openId === null) return;
+    const onOnline = () => void flushQueue(openId);
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [openId, flushQueue]);
+
+  function selectAnswer(position: number, optionIndex: number) {
+    setAnswers((prev) => ({ ...prev, [position]: optionIndex }));
+    if (openId !== null) {
+      const next = { ...readQueue(openId), [position]: optionIndex };
+      writeQueue(openId, next);
+      void flushQueue(openId);
+    }
+  }
+
   async function start() {
     setError(null);
+    setSaveState("idle");
     const result = await api<Attempt>(`/api/course/topics/${code}/quiz/attempts`, { method: "POST" });
     if (result.ok) showAttempt(result.data);
     else setError(refusal(result.data));
@@ -109,7 +203,6 @@ export default function QuizPage({ code }: { code: string }) {
     await loadSummary();
   }, [attempt, answers, showAttempt, loadSummary]);
 
-  const open = attempt !== null && attempt.submitted_at === null;
   const left = open ? new Date(attempt.deadline).getTime() - (now + offset) : 0;
 
   // Har soniya taymer; vaqt tugasa — avtomatik topshirish (server 30 s imtiyoz beradi).
@@ -157,6 +250,16 @@ export default function QuizPage({ code }: { code: string }) {
           <p className="timer badge badge-warn" aria-live="off">
             {t("quiz.left", { time: formatLeft(left) })}
           </p>
+          {saveState === "offline" && (
+            <p role="status" className="alert alert-warn">
+              {t("quiz.offline")}
+            </p>
+          )}
+          {saveState === "saved" && (
+            <p className="muted" role="status">
+              {t("quiz.saved")}
+            </p>
+          )}
           {attempt.questions.map((q) => (
             <fieldset key={q.position} className="quick-question card">
               <legend>
@@ -168,7 +271,7 @@ export default function QuizPage({ code }: { code: string }) {
                     type="radio"
                     name={`q-${q.position}`}
                     checked={answers[q.position] === i}
-                    onChange={() => setAnswers((prev) => ({ ...prev, [q.position]: i }))}
+                    onChange={() => selectAnswer(q.position, i)}
                   />{" "}
                   {LETTERS[i]}) {option}
                 </label>

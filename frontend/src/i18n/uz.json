@@ -213,6 +213,8 @@
   "quiz.retry": "Yana urinish",
   "quiz.left": "Qolgan vaqt: {time}",
   "quiz.answered": "Javob berilgan: {n} / {total}",
+  "quiz.saved": "Javoblar saqlandi",
+  "quiz.offline": "Aloqa uzildi — javoblar brauzerda saqlanmoqda, internet qaytgach yuboriladi.",
   "quiz.submit": "Topshirish",
   "quiz.result": "Natija: {score} / {max}",
   "quiz.right": "to'g'ri",

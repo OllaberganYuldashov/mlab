@@ -160,6 +160,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course/quiz/attempts/{attempt_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Test javoblarini oraliq saqlash
+         * @description CNT-06 (#349): ochiq urinishda belgilangan javoblarni oraliq saqlash (idempotent).
+         */
+        patch: operations["course_quiz_attempts_answers_partial_update"];
+        trace?: never;
+    };
     "/api/course/quiz/attempts/{attempt_id}/submit": {
         parameters: {
             query?: never;
@@ -1790,6 +1810,11 @@ export interface components {
             late_hours?: number | null;
             chat_enabled?: boolean | null;
         };
+        PatchedQuizAnswersInRequest: {
+            answers?: {
+                [key: string]: number;
+            };
+        };
         PatchedSectionUpdateRequest: {
             /** Nomi */
             name?: string;
@@ -1828,6 +1853,11 @@ export interface components {
          * @enum {string}
          */
         ProviderEnum: "fake" | "gemini";
+        QuizAnswersOut: {
+            saved: number;
+            /** Format: date-time */
+            server_time: string;
+        };
         QuizAttemptBrief: {
             id: number;
             number: number;
@@ -2385,6 +2415,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuizAttemptOut"];
+                };
+            };
+        };
+    };
+    course_quiz_attempts_answers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedQuizAnswersInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAnswersOut"];
                 };
             };
         };
