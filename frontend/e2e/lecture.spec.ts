@@ -72,3 +72,37 @@ test("CNT-03: interaktiv vizual qadam", async ({ page }) => {
   await page.getByRole("button", { name: messages["visual.lineFit.best"] }).click();
   await expect(mse).toHaveText("O'rtacha kvadrat xato (MSE): 0.00");
 });
+
+/** UI-08 (#348; CNT-02, LAB-01): "O'zing sinab ko'r" natijasi keyingi qadamga o'tib ketmaydi. */
+test("UI-08 (#348): O'zing sinab ko'r natijasi faqat o'z qadamida ko'rinadi", async ({ page }) => {
+  await page.route("**/ws/**", (route) => route.abort());
+  await page.route("**/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const json = (status: number, body: unknown) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (path === "/api/auth/me")
+      return json(200, { hemis_id: "123456789012", full_name: "Sinov Talaba", role: "student", direction: 1, must_change_password: false });
+    if (path === "/api/course/topics/M01/lecture")
+      return json(200, {
+        topic: { code: "M01", title: "ML" },
+        title: "ML",
+        prev: null,
+        next: null,
+        steps: [
+          { order: 1, title: "1-qadam", body: "```python try\nprint('qadam-1-natija')\n```", question: null },
+          { order: 2, title: "2-qadam", body: "```python try\nprint('qadam-2-natija')\n```", question: null },
+        ],
+      });
+    return json(404, {});
+  });
+
+  await page.goto("/topics/M01");
+  await page.getByRole("button", { name: messages["lab.run"] }).click();
+  await expect(page.getByTestId("run-output")).toContainText("qadam-1-natija", { timeout: 30_000 });
+
+  // Qorong'i rejimga o'tib keyingi qadamga o'tamiz — eski natija ko'rinmasligi shart
+  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await page.getByRole("button", { name: messages["lecture.next"] }).click();
+  await expect(page.getByRole("heading", { name: "2-qadam" })).toBeVisible();
+  await expect(page.getByTestId("run-output")).toHaveCount(0);
+});
