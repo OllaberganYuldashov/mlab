@@ -62,7 +62,8 @@ test("CNT-06: mavzu testi va uzilishdan keyin davom etish (yorug' va qorong'i re
   await expect(page.getByText(messages["quiz.saved"])).toBeVisible();
 
   // Qorong'i rejimga o'tib sahifani yangilaymiz — belgilangan javob saqlangan!
-  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await page.getByRole("button", { name: messages["theme.label"] }).click();
+  await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await page.reload();
   await expect(page.getByRole("radio", { name: "B) 4" })).toBeChecked();
 
