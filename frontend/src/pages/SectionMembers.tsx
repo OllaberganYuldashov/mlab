@@ -1,15 +1,15 @@
-/** SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07). */
+/** SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355). */
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n";
 import type { Section } from "./SectionsPage";
-
 
 interface Member {
   id: number;
   status: string;
   student: { id: number; hemis_id: string; full_name: string };
 }
+
 export function Members({
   section,
   others,
@@ -23,6 +23,7 @@ export function Members({
 }) {
   const [rows, setRows] = useState<Member[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pendingRemove, setPendingRemove] = useState<Member | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -37,6 +38,15 @@ export function Members({
     };
   }, [section.id, version]);
 
+  useEffect(() => {
+    if (!pendingRemove) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPendingRemove(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [pendingRemove]);
+
   async function act(member: Member, path: string, body?: unknown) {
     setError(null);
     const result = await api(`/api/sections/${section.id}/members/${member.id}/${path}`, {
@@ -48,6 +58,13 @@ export function Members({
       const detail = (result.data as { detail?: unknown } | null)?.detail;
       setError(typeof detail === "string" ? detail : t("common.unexpectedError"));
     }
+  }
+
+  async function confirmRemove() {
+    if (!pendingRemove) return;
+    const target = pendingRemove;
+    setPendingRemove(null);
+    await act(target, "remove");
   }
 
   return (
@@ -95,7 +112,7 @@ export function Members({
                     <button
                       type="button"
                       className="btn-danger btn-sm"
-                      onClick={() => void act(m, "remove")}
+                      onClick={() => setPendingRemove(m)}
                     >
                       {t("section.members.remove")}
                     </button>
@@ -104,6 +121,39 @@ export function Members({
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+      {pendingRemove && (
+        <div className="confirm-backdrop">
+          <div
+            className="card confirm-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-remove-title"
+          >
+            <h3 id="confirm-remove-title">{t("section.members.removeConfirmTitle")}</h3>
+            <p>
+              {t("section.members.removeConfirmBody", {
+                name: pendingRemove.student.full_name,
+              })}
+            </p>
+            <div className="links">
+              <button
+                type="button"
+                className="btn-danger"
+                onClick={() => void confirmRemove()}
+              >
+                {t("section.members.removeConfirmOk")}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setPendingRemove(null)}
+              >
+                {t("announcements.cancel")}
+              </button>
+            </div>
+          </div>
         </div>
       )}
       {error && (

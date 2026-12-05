@@ -2014,6 +2014,12 @@ export interface components {
             join_enabled?: boolean;
             /** @default 0 */
             readonly approved_count: number;
+            /** @default 0 */
+            readonly pending_count: number;
+            /** @default 0 */
+            readonly open_windows_count: number;
+            /** @default 0 */
+            readonly help_queue_count: number;
             readonly has_join_token: boolean;
             /**
              * Yaratilgan
@@ -2064,6 +2070,12 @@ export interface components {
             join_enabled?: boolean;
             /** @default 0 */
             readonly approved_count: number;
+            /** @default 0 */
+            readonly pending_count: number;
+            /** @default 0 */
+            readonly open_windows_count: number;
+            /** @default 0 */
+            readonly help_queue_count: number;
             readonly has_join_token: boolean;
             /**
              * Yaratilgan

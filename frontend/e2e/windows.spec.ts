@@ -37,8 +37,8 @@ test("ACC-04: haftalik jadval va hozir ochish", async ({ page }) => {
     return json(404, {});
   });
 
-  await page.goto("/sections/5");
-  await page.getByLabel(messages["plan.start"]).fill("2026-12-01");
+  await page.goto("/sections/5/windows");
+  await page.getByLabel(messages["plan.start"]).fill("01.12.2026");
   await page.getByRole("button", { name: messages["plan.preview"] }).click();
   await expect(page.getByText(/M02: /)).toBeVisible();
   await page.getByRole("button", { name: messages["plan.apply"] }).click();
