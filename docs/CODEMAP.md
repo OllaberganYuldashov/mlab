@@ -203,7 +203,7 @@
 - `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili: faqat ichki yo'l (open redirect'ga qarshi).
 - `frontend/src/pages/ChangePasswordPage.tsx`
-- `frontend/src/pages/DatasetsPage.tsx` — DAT-02: datasetlar — tavsif, ustunlar, rasmiy manba va litsenziya; `mlab.load()` namunasi.
+- `frontend/src/pages/DatasetsPage.tsx` — DAT-02 (#353): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali, rasmiy manba va litsenziya.
 - `frontend/src/pages/JoinPage.tsx` — SEC-03: havola yoki QR orqali qo'shilish. Token URL'da; javobda faqat guruh nomi va o'qituvchi.
 - `frontend/src/pages/LabPage.tsx` — LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa.
 - `frontend/src/pages/LecturePage.tsx` — CNT-02 tezkor savol: baholanmaydi, javob darhol tekshiriladi.
@@ -222,6 +222,7 @@
 - `frontend/src/pages/SectionsPage.tsx`
 - `frontend/src/pages/StudentHome.tsx` — ACC-05: a'zolik holati va laboratoriya vaqti. Soat farqi server vaqti bilan tuzatiladi.
 - `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01: mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati talabaga ko'rinadi.
+- `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
@@ -242,6 +243,7 @@
 - `frontend/e2e/chat.spec.ts` — COM-01, SET-05 (I4-09): talaba bosh sahifasidagi va o'qituvchi guruh sahifasidagi chat bitta tarixni
 - `frontend/e2e/check.spec.ts` — AGR-01, LAB-07 (I3-04): "Tekshirish" — ko'rinadigan testlar haqiqiy Pyodide'da. Talaba kodi numpy import
 - `frontend/e2e/content-code.spec.ts` — CNT-04: `content/topics/*` dagi har bir "O'zing sinab ko'r" (```python try) bloki haqiqiy Pyodide'da xatosiz
+- `frontend/e2e/datasets.spec.ts` — DAT (#353): datasetlar sahifasida rasmlar (<= 500 KB, naturalWidth > 0), head(5) jadvali, yorug' va qorong'i rejim.
 - `frontend/e2e/flow.spec.ts` — I1 uchidan-uchiga oqimi (SEC-01..04, ACC-01/05/07): o'qituvchi guruh yaratadi → talaba havola orqali
 - `frontend/e2e/help.spec.ts` — MON-04 (I4-06): talaba laboratoriyada "✋ Yordam so'rash" ni bosadi → o'qituvchi panelida plitka qizil va
 - `frontend/e2e/i2-flow.spec.ts` — I2 uchidan-uchiga (CNT-02, CNT-06, LAB-01, LAB-04, LAB-05): talaba mavzular ro'yxatidan ma'ruzani ochadi, "O'zing
@@ -274,4 +276,5 @@
 
 - `scripts/changelog.py` — `docs/CHANGELOG.md` ning [Unreleased] bo'limini merge bo'lgan PR sarlavhalaridan yig'adi (#276).
 - `scripts/codemap.py` — docs/CODEMAP.md ni yasaydi: har modul uchun bitta qator (fayl izohining birinchi qatori).
+- `scripts/generate_dataset_images.py` — DAT (#353): datasetlar uchun vizual sxema rasmlarini generatsiya qiladi (PNG <= 500 KB).
 - `scripts/sync_status.py` — Dashboard holatini GitHub Milestones va Issues'dan olib `build.py` ni chaqiradi (#267).
