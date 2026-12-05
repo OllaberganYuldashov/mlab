@@ -13,9 +13,7 @@ def _write_lecture(root: Path, visual_yaml: str) -> Path:
     (root / "course.yaml").write_text("slug: ml\ntitle: ML\nversion: '1'\n", encoding="utf-8")
     topic = root / "topics" / "M04-regressiya"
     topic.mkdir(parents=True)
-    (topic / "meta.yaml").write_text(
-        "code: M04\ntitle: Regressiya\norder: 1\n", encoding="utf-8"
-    )
+    (topic / "meta.yaml").write_text("code: M04\ntitle: Regressiya\norder: 1\n", encoding="utf-8")
     (topic / "lecture.md").write_text(
         f"# Regressiya\n\n## Vizual qadam\n\n```visual\n{visual_yaml}\n```\n",
         encoding="utf-8",
