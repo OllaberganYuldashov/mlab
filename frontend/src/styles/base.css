@@ -894,3 +894,72 @@ main section {
   margin: 0;
   color: var(--muted);
 }
+
+/* Guruh sahifasi tablari (UI-11 #355) */
+.section-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.section-tab {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius) var(--radius) 0 0;
+  padding: var(--space-2) var(--space-3);
+  font-weight: 600;
+  margin-bottom: -1px;
+}
+
+.section-tab:hover {
+  color: var(--text);
+  background: var(--surface-subtle);
+}
+
+.section-tab-active {
+  color: var(--primary);
+  background: var(--surface);
+  border-color: var(--line) var(--line) var(--primary);
+}
+
+/* Tasdiqlash oynasi (UI-11 #355) */
+.confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.confirm-dialog {
+  width: min(26rem, 100%);
+  box-shadow: var(--shadow-md);
+}
+
+.confirm-dialog h3 {
+  margin-top: 0;
+}
+
+/* O'zbekcha sana/vaqt maydonlari (UI-11 #355) */
+.uz-datetime {
+  width: 11rem;
+  font-family: var(--font-mono);
+}
+
+.uz-date {
+  width: 8rem;
+  font-family: var(--font-mono);
+}
+
+.uz-time {
+  width: 5.5rem;
+  font-family: var(--font-mono);
+}
+
