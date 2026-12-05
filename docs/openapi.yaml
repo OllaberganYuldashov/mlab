@@ -173,6 +173,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/QuizAttemptOut'
           description: ''
+  /api/course/quiz/attempts/{attempt_id}/answers:
+    patch:
+      operationId: course_quiz_attempts_answers_partial_update
+      description: 'CNT-06 (#349): ochiq urinishda belgilangan javoblarni oraliq saqlash
+        (idempotent).'
+      summary: Test javoblarini oraliq saqlash
+      parameters:
+      - in: path
+        name: attempt_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - course
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedQuizAnswersInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAnswersOut'
+          description: ''
   /api/course/quiz/attempts/{attempt_id}/submit:
     post:
       operationId: course_quiz_attempts_submit_create
@@ -3339,6 +3367,13 @@ components:
         chat_enabled:
           type: boolean
           nullable: true
+    PatchedQuizAnswersInRequest:
+      type: object
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: integer
     PatchedSectionUpdateRequest:
       type: object
       properties:
@@ -3420,6 +3455,17 @@ components:
       description: |-
         * `fake` - fake
         * `gemini` - gemini
+    QuizAnswersOut:
+      type: object
+      properties:
+        saved:
+          type: integer
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - saved
+      - server_time
     QuizAttemptBrief:
       type: object
       properties:

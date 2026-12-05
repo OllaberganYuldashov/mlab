@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from django.utils import timezone
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -16,7 +17,13 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Course, Question, QuizAttempt, Topic
-from apps.courses.quiz import QuizRefused, attempt_payload, start_attempt, submit_attempt
+from apps.courses.quiz import (
+    QuizRefused,
+    attempt_payload,
+    save_answers,
+    start_attempt,
+    submit_attempt,
+)
 from apps.courses.views import _course_for
 
 _POSITION_RE = re.compile(r"[0-9]{1,3}")
@@ -161,6 +168,51 @@ class QuizAttemptView(APIView):
         return Response(attempt_payload(_own_attempt(request.user, attempt_id)))
 
 
+def _parse_answers(data: Any) -> dict[int, int]:
+    raw = data.get("answers") if isinstance(data, dict) else None
+    if not isinstance(raw, dict):
+        raise ValidationError({"answers": ["{tartib: variant} obyekti"]})
+    if len(raw) > MAX_ANSWERS:
+        raise ValidationError({"answers": [f"ko'pi bilan {MAX_ANSWERS} ta javob"]})
+    answers: dict[int, int] = {}
+    for key, value in raw.items():
+        # Faqat ASCII raqamlar: "²" kabi Unicode raqam `int()` da 500 berardi.
+        if not _POSITION_RE.fullmatch(str(key)) or type(value) is not int:
+            raise ValidationError({"answers": ["kalit — savol tartibi, qiymat — variant raqami"]})
+        answers[int(key)] = value
+    return answers
+
+
+class QuizAnswersView(APIView):
+    """CNT-06 (#349): ochiq urinishda belgilangan javoblarni oraliq saqlash (idempotent)."""
+
+    permission_classes = (IsStudent,)
+    parser_classes = (JSONParser,)
+
+    @extend_schema(
+        request=inline_serializer(
+            "QuizAnswersIn", {"answers": serializers.DictField(child=serializers.IntegerField())}
+        ),
+        responses={
+            200: inline_serializer(
+                "QuizAnswersOut",
+                {"saved": serializers.IntegerField(), "server_time": serializers.DateTimeField()},
+            )
+        },
+        summary="Test javoblarini oraliq saqlash",
+    )
+    def patch(self, request: Request, attempt_id: int) -> Response:
+        attempt = _own_attempt(request.user, attempt_id)
+        answers = _parse_answers(request.data)
+        try:
+            save_answers(attempt.pk, attempt.student, answers)
+        except QuizRefused as exc:
+            return _refused(exc)
+        except ValueError as exc:
+            raise ValidationError({"answers": [str(exc)]}) from exc
+        return Response({"saved": len(answers), "server_time": timezone.now()})
+
+
 class QuizSubmitView(APIView):
     permission_classes = (IsStudent,)
     parser_classes = (JSONParser,)
@@ -174,19 +226,7 @@ class QuizSubmitView(APIView):
     )
     def post(self, request: Request, attempt_id: int) -> Response:
         attempt = _own_attempt(request.user, attempt_id)
-        raw = request.data.get("answers") if isinstance(request.data, dict) else None
-        if not isinstance(raw, dict):
-            raise ValidationError({"answers": ["{tartib: variant} obyekti"]})
-        if len(raw) > MAX_ANSWERS:
-            raise ValidationError({"answers": [f"ko'pi bilan {MAX_ANSWERS} ta javob"]})
-        answers: dict[int, int] = {}
-        for key, value in raw.items():
-            # Faqat ASCII raqamlar: "²" kabi Unicode raqam `int()` da 500 berardi.
-            if not _POSITION_RE.fullmatch(str(key)) or type(value) is not int:
-                raise ValidationError(
-                    {"answers": ["kalit — savol tartibi, qiymat — variant raqami"]}
-                )
-            answers[int(key)] = value
+        answers = _parse_answers(request.data)
         try:
             done = submit_attempt(attempt.pk, attempt.student, answers)
         except QuizRefused as exc:

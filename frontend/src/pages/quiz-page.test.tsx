@@ -49,7 +49,10 @@ function visit(path: string) {
   window.history.replaceState(null, "", path);
 }
 
-beforeEach(() => vi.stubGlobal("WebSocket", undefined));
+beforeEach(() => {
+  window.localStorage.clear();
+  vi.stubGlobal("WebSocket", undefined);
+});
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
@@ -183,5 +186,66 @@ describe("mavzu testi (CNT-06)", () => {
     const links = await screen.findAllByRole("link", { name: messages["topics.quiz"] });
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute("href", "/topics/M01/quiz");
+  });
+
+  it("CNT-06 (#349): har tanlov serverga saqlanadi va qayta yuklanganda tiklanadi", async () => {
+    const saved: Record<number, number> = {};
+    const calls = mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/course/topics/M01/quiz": () => ({ status: 200, body: summary({ used_attempts: 1, active_attempt: 7 }) }),
+      "GET /api/course/quiz/attempts/7": () => ({
+        status: 200,
+        body: attempt({
+          questions: [
+            { position: 1, text: "2 + 2?", options: ["3", "4"], chosen: saved[1] ?? null },
+            { position: 2, text: "ML nima?", options: ["Ma'lumotdan o'rganish", "Qo'lda qoida"], chosen: saved[2] ?? null },
+          ],
+        }),
+      }),
+      "PATCH /api/course/quiz/attempts/7/answers": (call) => {
+        Object.assign(saved, (call.body as { answers: Record<number, number> }).answers);
+        return { status: 200, body: { saved: 1, server_time: new Date().toISOString() } };
+      },
+    });
+    const user = userEvent.setup();
+    visit("/topics/M01/quiz");
+    render(<App />);
+    await user.click(await screen.findByRole("radio", { name: "B) 4" }));
+    expect(await screen.findByText(messages["quiz.saved"])).toBeInTheDocument();
+    expect(calls.some((c) => c.method === "PATCH" && c.path.endsWith("/answers"))).toBe(true);
+
+    // Sahifa qayta yuklanganda belgilangan javob saqlanib turadi
+    cleanup();
+    render(<App />);
+    expect(await screen.findByRole("radio", { name: "B) 4" })).toBeChecked();
+  });
+
+  it("CNT-06 (#349): tarmoq uzilsa javob localStorage navbatiga tushadi va online bo'lganda yuboriladi", async () => {
+    let online = false;
+    const synced: Record<string, number>[] = [];
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/course/topics/M01/quiz": () => ({ status: 200, body: summary({ used_attempts: 1, active_attempt: 7 }) }),
+      "GET /api/course/quiz/attempts/7": () => ({ status: 200, body: attempt() }),
+      "PATCH /api/course/quiz/attempts/7/answers": (call) => {
+        if (!online) return { status: 503, body: { detail: "offline" } };
+        synced.push((call.body as { answers: Record<string, number> }).answers);
+        return { status: 200, body: { saved: 1, server_time: new Date().toISOString() } };
+      },
+    });
+    const user = userEvent.setup();
+    visit("/topics/M01/quiz");
+    render(<App />);
+    await user.click(await screen.findByRole("radio", { name: "B) 4" }));
+    expect(await screen.findByText(messages["quiz.offline"])).toBeInTheDocument();
+    expect(window.localStorage.getItem("mlab:quiz:queue:7")).toBe('{"1":1}');
+
+    online = true;
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(await screen.findByText(messages["quiz.saved"])).toBeInTheDocument();
+    expect(synced).toEqual([{ "1": 1 }]);
+    expect(window.localStorage.getItem("mlab:quiz:queue:7")).toBeNull();
   });
 });
