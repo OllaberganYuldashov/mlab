@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import { Markdown } from "../Markdown.view";
-import CodeEditor from "./CodeEditor";
+import CodeEditor, { type RunAction } from "./CodeEditor";
 import {
   type Cell,
   type CellType,
   MAX_CELLS,
   type Notebook as NotebookState,
   addCell,
+  duplicateCell,
   moveCell,
   removeCell,
   setSource,
@@ -16,6 +17,7 @@ import { type RunEvent, getRuntime } from "./runtime";
 
 interface CellOutput {
   count: number | null; // bajarilish tartibi; null — navbatda/bajarilmoqda
+  durationMs: number | null;
   events: RunEvent[];
   result: string | null;
   error: string | null;
@@ -23,24 +25,60 @@ interface CellOutput {
 
 /** Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti). */
 const MAX_OUTPUT_CHARS = 1_000_000;
+const COLLAPSE_LINES = 12;
+
+function nowMs(): number {
+  return performance.now();
+}
+
+function formatDuration(ms: number): string {
+  if (ms < 1000) return `${Math.max(1, Math.round(ms))}ms`;
+  return `${(ms / 1000).toFixed(1)}s`;
+}
 
 function OutputView({ output }: { output: CellOutput }) {
-  let text = output.events
-    .filter(
-      (e): e is { kind: "stdout" | "stderr"; text: string } =>
-        e.kind !== "figure",
-    )
+  const [expanded, setExpanded] = useState(false);
+
+  let stdout = output.events
+    .filter((e): e is { kind: "stdout"; text: string } => e.kind === "stdout")
     .map((e) => e.text)
     .join("\n");
-  if (text.length > MAX_OUTPUT_CHARS)
-    text = `${text.slice(0, MAX_OUTPUT_CHARS)}\n${t("lab.truncated")}`;
+  let stderr = output.events
+    .filter((e): e is { kind: "stderr"; text: string } => e.kind === "stderr")
+    .map((e) => e.text)
+    .join("\n");
+  if (stdout.length > MAX_OUTPUT_CHARS)
+    stdout = `${stdout.slice(0, MAX_OUTPUT_CHARS)}\n${t("lab.truncated")}`;
+  if (stderr.length > MAX_OUTPUT_CHARS)
+    stderr = `${stderr.slice(0, MAX_OUTPUT_CHARS)}\n${t("lab.truncated")}`;
+
+  const lines = stdout ? stdout.split("\n") : [];
+  const collapsible = lines.length > COLLAPSE_LINES;
+  const shownStdout =
+    collapsible && !expanded ? `${lines.slice(0, COLLAPSE_LINES).join("\n")}\n…` : stdout;
+
+  const hasError = Boolean(output.error || stderr);
   return (
-    <div className="output" aria-live="polite" data-testid="cell-output">
-      {text && <pre>{text}</pre>}
+    <div
+      className={`output${hasError ? " output-has-error" : ""}`}
+      aria-live="polite"
+      data-testid="cell-output"
+    >
+      {shownStdout && <pre className="output-stdout">{shownStdout}</pre>}
+      {collapsible && (
+        <button
+          type="button"
+          className="btn-secondary btn-sm output-toggle"
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded
+            ? t("lab.output.collapse")
+            : t("lab.output.expand", { lines: lines.length })}
+        </button>
+      )}
+      {stderr && <pre className="output-stderr">{stderr}</pre>}
       {output.events
-        .filter(
-          (e): e is { kind: "figure"; png: string } => e.kind === "figure",
-        )
+        .filter((e): e is { kind: "figure"; png: string } => e.kind === "figure")
         .map((e, i) => (
           <img
             key={i}
@@ -50,7 +88,7 @@ function OutputView({ output }: { output: CellOutput }) {
         ))}
       {output.result !== null && <pre className="result">{output.result}</pre>}
       {output.error && (
-        <pre role="alert" className="error">
+        <pre role="alert" className="error output-traceback">
           {output.error}
         </pre>
       )}
@@ -58,7 +96,7 @@ function OutputView({ output }: { output: CellOutput }) {
   );
 }
 
-/** Bajarilish tartib raqami (Jupyter'dagi [n]). */
+/** Bajarilish tartib raqami (Jupyter/Colab'dagi [n]). */
 function nextCount(ref: { current: number }): number {
   ref.current += 1;
   return ref.current;
@@ -73,15 +111,18 @@ interface Props {
   onPaste?: (cellId: string, size: number) => boolean;
   /** MON-02: ishga tushirish xatosi (matn) — o'qituvchi plitkasi uchun. */
   onError?: (error: string) => void;
+  /** UI-09 (#350): yuqori panelda ko'rsatiladigan saqlanish holati. */
+  saveIndicator?: ReactNode;
 }
 
-/** LAB-01: notebook — kod va matn kataklari, ▶ va Shift+Enter, chiqish va grafiklar. */
+/** LAB-01 / UI-09 (#350): Colab uslubidagi notebook — chap ▶/[n]/vaqt, hover panel, Ctrl/Shift/Alt+Enter. */
 export default function NotebookView({
   initial,
   onChange,
   onRun,
   onPaste,
   onError,
+  saveIndicator,
 }: Props) {
   const runtime = getRuntime();
   const [notebook, setNotebook] = useState(initial);
@@ -104,32 +145,44 @@ export default function NotebookView({
     current.current = notebook;
   }, [notebook]);
 
-  async function runCell(id: string) {
-    const cell = current.current.cells.find((c) => c.id === id);
+  function add(index: number, type: CellType) {
+    const next = addCell(current.current, index, type);
+    const added = next.cells[index + 1];
+    if (added && type === "markdown") setEditing((e) => ({ ...e, [added.id]: true }));
+    update(next);
+  }
+
+  async function runCell(id: string, action: RunAction = "stay") {
+    const index = current.current.cells.findIndex((c) => c.id === id);
+    const cell = current.current.cells[index];
     if (!cell) return;
     if (cell.type === "markdown") {
       setEditing((e) => ({ ...e, [id]: false }));
+      if (action === "insert") add(index, "code");
       return;
     }
     onRun?.(current.current);
     setRunning((n) => n + 1);
+    const startedAt = nowMs();
     const events: RunEvent[] = [];
     setOutputs((o) => ({
       ...o,
-      [id]: { count: null, events: [], result: null, error: null },
+      [id]: { count: null, durationMs: null, events: [], result: null, error: null },
     }));
     const result = await runtime.run(cell.source, (event) => {
       events.push(event);
       setOutputs((o) => ({
         ...o,
-        [id]: { count: null, events: [...events], result: null, error: null },
+        [id]: { count: null, durationMs: null, events: [...events], result: null, error: null },
       }));
     });
     const count = nextCount(counter);
+    const durationMs = nowMs() - startedAt;
     setOutputs((o) => ({
       ...o,
       [id]: {
         count,
+        durationMs,
         events: [...events],
         result: result.result,
         error: result.interrupted ? t("lab.interrupted") : result.error,
@@ -137,50 +190,39 @@ export default function NotebookView({
     }));
     setRunning((n) => n - 1);
     if (result.error && !result.interrupted) onError?.(result.error);
+    if (action === "insert") {
+      add(index, "code");
+    }
   }
 
-  function add(index: number, type: CellType) {
-    const next = addCell(current.current, index, type);
-    const added = next.cells[index + 1];
-    if (added && type === "markdown")
-      setEditing((e) => ({ ...e, [added.id]: true }));
-    update(next);
+  async function runAll() {
+    const ids = current.current.cells.filter((c) => c.type === "code").map((c) => c.id);
+    for (const id of ids) {
+      await runCell(id, "stay");
+    }
+  }
+
+  function restartKernel() {
+    runtime.restart();
+    counter.current = 0;
+    setOutputs({});
   }
 
   const renderCell = (cell: Cell, index: number) => {
     const output = outputs[cell.id];
+    const isRunningCell = output !== undefined && output.count === null;
     const isMarkdownView =
-      cell.type === "markdown" &&
-      !editing[cell.id] &&
-      cell.source.trim() !== "";
-    const label = t(
-      cell.type === "code" ? "lab.cell.code" : "lab.cell.markdown",
-      { n: index + 1 },
-    );
+      cell.type === "markdown" && !editing[cell.id] && cell.source.trim() !== "";
+    const label = t(cell.type === "code" ? "lab.cell.code" : "lab.cell.markdown", {
+      n: index + 1,
+    });
     return (
-      <section
-        key={cell.id}
-        className={`cell cell-${cell.type}`}
-        aria-label={label}
-      >
-        <div className="cell-toolbar">
-          <span className="cell-count" aria-hidden="true">
-            {cell.type === "code"
-              ? `[${output ? (output.count ?? "*") : " "}]`
-              : "¶"}
-          </span>
-          {cell.type === "code" && (
-            <button
-              type="button"
-              onClick={() => void runCell(cell.id)}
-              aria-label={t("lab.cell.run", { n: index + 1 })}
-            >
-              ▶
-            </button>
-          )}
+      <section key={cell.id} className={`cell cell-${cell.type}`} aria-label={label}>
+        <div className="cell-actions">
           {isMarkdownView && (
             <button
               type="button"
+              className="btn-secondary btn-sm"
               onClick={() => setEditing((e) => ({ ...e, [cell.id]: true }))}
             >
               {t("lab.cell.edit")}
@@ -188,6 +230,7 @@ export default function NotebookView({
           )}
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={() => update(moveCell(current.current, index, -1))}
             disabled={index === 0}
             aria-label={t("lab.cell.up", { n: index + 1 })}
@@ -196,6 +239,7 @@ export default function NotebookView({
           </button>
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={() => update(moveCell(current.current, index, 1))}
             disabled={index === notebook.cells.length - 1}
             aria-label={t("lab.cell.down", { n: index + 1 })}
@@ -204,6 +248,16 @@ export default function NotebookView({
           </button>
           <button
             type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => update(duplicateCell(current.current, index))}
+            disabled={notebook.cells.length >= MAX_CELLS}
+            aria-label={t("lab.cell.duplicate", { n: index + 1 })}
+          >
+            ⧉
+          </button>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
             onClick={() => update(removeCell(current.current, index))}
             disabled={notebook.cells.length <= 1}
             aria-label={t("lab.cell.delete", { n: index + 1 })}
@@ -211,28 +265,61 @@ export default function NotebookView({
             ✕
           </button>
         </div>
-        {isMarkdownView ? (
-          <div className="markdown-view">
-            <Markdown text={cell.source} />
+
+        <div className="cell-row">
+          <div className="cell-gutter">
+            {cell.type === "code" ? (
+              <button
+                type="button"
+                className={`cell-run-btn${isRunningCell ? " is-running" : ""}`}
+                onClick={() => void runCell(cell.id)}
+                aria-label={t("lab.cell.run", { n: index + 1 })}
+              >
+                {isRunningCell ? <span className="cell-spinner" aria-hidden="true" /> : "▶"}
+              </button>
+            ) : (
+              <span className="cell-md-mark" aria-hidden="true">
+                ¶
+              </span>
+            )}
+            {cell.type === "code" && (
+              <span className="cell-count" aria-hidden="true">
+                {`[${output ? (output.count ?? "*") : " "}]`}
+              </span>
+            )}
+            {output?.durationMs !== undefined && output.durationMs !== null && (
+              <span className="cell-duration" data-testid="cell-duration">
+                {formatDuration(output.durationMs)}
+              </span>
+            )}
           </div>
-        ) : (
-          <CodeEditor
-            value={cell.source}
-            language={cell.type === "code" ? "python" : "markdown"}
-            label={label}
-            onChange={(source) =>
-              update(setSource(current.current, cell.id, source))
-            }
-            onRun={() => void runCell(cell.id)}
-            {...(onPaste
-              ? { onPaste: (size: number) => onPaste(cell.id, size) }
-              : {})}
-          />
-        )}
-        {output && <OutputView output={output} />}
+
+          <div className="cell-body">
+            {isMarkdownView ? (
+              <div
+                className="markdown-view"
+                onDoubleClick={() => setEditing((e) => ({ ...e, [cell.id]: true }))}
+              >
+                <Markdown text={cell.source} />
+              </div>
+            ) : (
+              <CodeEditor
+                value={cell.source}
+                language={cell.type === "code" ? "python" : "markdown"}
+                label={label}
+                onChange={(source) => update(setSource(current.current, cell.id, source))}
+                onRun={(action) => void runCell(cell.id, action)}
+                {...(onPaste ? { onPaste: (size: number) => onPaste(cell.id, size) } : {})}
+              />
+            )}
+            {output && <OutputView output={output} />}
+          </div>
+        </div>
+
         <div className="cell-add">
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={() => add(index, "code")}
             disabled={notebook.cells.length >= MAX_CELLS}
           >
@@ -240,6 +327,7 @@ export default function NotebookView({
           </button>
           <button
             type="button"
+            className="btn-secondary btn-sm"
             onClick={() => add(index, "markdown")}
             disabled={notebook.cells.length >= MAX_CELLS}
           >
@@ -253,16 +341,36 @@ export default function NotebookView({
   return (
     <div className="notebook">
       <div className="notebook-bar">
+        <button
+          type="button"
+          className="btn-primary btn-sm"
+          disabled={running > 0}
+          onClick={() => void runAll()}
+        >
+          {t("lab.runAll")}
+        </button>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={restartKernel}
+        >
+          {t("lab.restart")}
+        </button>
         {running > 0 && (
           <button
             type="button"
-            className="secondary"
+            className="btn-danger btn-sm"
             onClick={() => runtime.restart()}
           >
             {t("lab.stop")}
           </button>
         )}
-        <span className="muted">{t("lab.hint")}</span>
+        <span className="muted notebook-hint">{t("lab.hint")}</span>
+        {saveIndicator && (
+          <span className="save-status-inline" aria-live="polite">
+            {saveIndicator}
+          </span>
+        )}
       </div>
       {notebook.cells.map(renderCell)}
     </div>
