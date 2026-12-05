@@ -106,4 +106,16 @@ describe("UI-06: yuqori panel (#346)", () => {
     await user.click(screen.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }));
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
   });
+
+  it("admin va super_admin ham yuqori panelda Guruhlarim havolasini ko'radi (#420)", () => {
+    for (const role of ["admin", "super_admin"] as const) {
+      render(<SiteHeader me={{ ...INSTRUCTOR, role }} path="/sections" />);
+      const nav = screen.getByRole("navigation", { name: messages["nav.main"] });
+      expect(within(nav).getByRole("link", { name: messages["nav.sections"] })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      cleanup();
+    }
+  });
 });

@@ -22,7 +22,7 @@ interface Direction {
   name: string;
 }
 
-export default function SectionsPage() {
+export default function SectionsPage({ canCreate = true }: { canCreate?: boolean }) {
   const [sections, setSections] = useState<Section[] | null>(null);
   const [directions, setDirections] = useState<Direction[]>([]);
   const [loadError, setLoadError] = useState(false);
@@ -38,12 +38,12 @@ export default function SectionsPage() {
       try {
         const [list, dirs] = await Promise.all([
           api<{ results: Section[] }>("/api/sections"),
-          api<Direction[]>("/api/directions"),
+          canCreate ? api<Direction[]>("/api/directions") : Promise.resolve(null),
         ]);
         if (!active) return;
         if (list.ok) setSections(list.data.results);
         else setLoadError(true);
-        if (dirs.ok) setDirections(dirs.data);
+        if (dirs?.ok) setDirections(dirs.data);
       } catch {
         if (active) setLoadError(true);
       }
@@ -51,7 +51,7 @@ export default function SectionsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canCreate]);
 
   async function create(event: FormEvent) {
     event.preventDefault();
@@ -110,64 +110,66 @@ export default function SectionsPage() {
           ))}
         </ul>
       )}
-      <form
-        className="card section-panel"
-        onSubmit={create}
-        noValidate
-        aria-labelledby="create-title"
-      >
-        <h2 id="create-title">{t("sections.create.title")}</h2>
-        <div className="field">
-          <label htmlFor="section-name">{t("sections.field.name")}</label>
-          <input id="section-name" value={name} onChange={(e) => setName(e.target.value)} required />
-          {errors.name && <p className="field-error error">{errors.name}</p>}
-        </div>
-        <div className="field">
-          <label htmlFor="section-direction">{t("field.direction")}</label>
-          <select
-            id="section-direction"
-            value={direction}
-            onChange={(e) => setDirection(e.target.value)}
-            required
-          >
-            <option value="">{t("field.direction.choose")}</option>
-            {directions.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-          {errors.direction && (
-            <p className="field-error error">{errors.direction}</p>
-          )}
-        </div>
-        <div className="field">
-          <label htmlFor="section-capacity">{t("sections.field.capacity")}</label>
-          <input
-            id="section-capacity"
-            type="number"
-            min={1}
-            max={500}
-            value={capacity}
-            onChange={(e) => setCapacity(e.target.value)}
-          />
-          {errors.capacity && (
-            <p className="field-error error">{errors.capacity}</p>
-          )}
-        </div>
-        {(errors.form || errors.course) && (
-          <p role="alert" className="alert alert-error">
-            {errors.form || errors.course}
-          </p>
-        )}
-        <button
-          type="submit"
-          className="btn-primary"
-          disabled={busy || !name.trim() || !direction}
+      {canCreate && (
+        <form
+          className="card section-panel"
+          onSubmit={create}
+          noValidate
+          aria-labelledby="create-title"
         >
-          {t("sections.create.submit")}
-        </button>
-      </form>
+          <h2 id="create-title">{t("sections.create.title")}</h2>
+          <div className="field">
+            <label htmlFor="section-name">{t("sections.field.name")}</label>
+            <input id="section-name" value={name} onChange={(e) => setName(e.target.value)} required />
+            {errors.name && <p className="field-error error">{errors.name}</p>}
+          </div>
+          <div className="field">
+            <label htmlFor="section-direction">{t("field.direction")}</label>
+            <select
+              id="section-direction"
+              value={direction}
+              onChange={(e) => setDirection(e.target.value)}
+              required
+            >
+              <option value="">{t("field.direction.choose")}</option>
+              {directions.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </select>
+            {errors.direction && (
+              <p className="field-error error">{errors.direction}</p>
+            )}
+          </div>
+          <div className="field">
+            <label htmlFor="section-capacity">{t("sections.field.capacity")}</label>
+            <input
+              id="section-capacity"
+              type="number"
+              min={1}
+              max={500}
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+            />
+            {errors.capacity && (
+              <p className="field-error error">{errors.capacity}</p>
+            )}
+          </div>
+          {(errors.form || errors.course) && (
+            <p role="alert" className="alert alert-error">
+              {errors.form || errors.course}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="btn-primary"
+            disabled={busy || !name.trim() || !direction}
+          >
+            {t("sections.create.submit")}
+          </button>
+        </form>
+      )}
     </main>
   );
 }

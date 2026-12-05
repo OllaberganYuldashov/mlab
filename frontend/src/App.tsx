@@ -28,6 +28,10 @@ import "./styles/content.css";
 import "./styles/lab.css";
 import "./styles/monitor.css";
 
+function isStaffRole(role: Me["role"] | undefined): boolean {
+  return role === "instructor" || role === "admin" || role === "super_admin";
+}
+
 function Home({ me }: { me: Me | null }) {
   return (
     <main className="app">
@@ -43,7 +47,7 @@ function Home({ me }: { me: Me | null }) {
               <Link className="btn btn-primary" to="/topics">
                 {t("nav.topics")}
               </Link>
-              {me.role === "instructor" && (
+              {isStaffRole(me.role) && (
                 <Link className="btn btn-secondary" to="/sections">
                   {t("nav.sections")}
                 </Link>
@@ -70,9 +74,7 @@ function Home({ me }: { me: Me | null }) {
         )}
       </div>
       {me?.role === "student" && <StudentHome />}
-      {(me?.role === "instructor" || me?.role === "admin" || me?.role === "super_admin") && (
-        <TeacherHome />
-      )}
+      {isStaffRole(me?.role) && <TeacherHome canCreate={me?.role === "instructor"} />}
     </main>
   );
 }
@@ -167,13 +169,13 @@ export default function App() {
       return <LecturePage key={topicMatch[1]} code={topicMatch[1]} isStudent={me.role === "student"} />;
     }
     const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
-    if (monitorMatch && me?.role === "instructor") {
+    if (monitorMatch && isStaffRole(me?.role)) {
       return <MonitorPage key={monitorMatch[1]} sectionId={Number(monitorMatch[1])} />;
     }
     const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|integrity))?$/.exec(
       forcedPath,
     );
-    if (sectionMatch && me?.role === "instructor") {
+    if (sectionMatch && isStaffRole(me?.role)) {
       return (
         <SectionPage
           key={sectionMatch[1]}
@@ -223,7 +225,7 @@ export default function App() {
         if (me) return <TopicsPage />;
         return <NotFound />;
       case "/sections":
-        if (me?.role === "instructor") return <SectionsPage />;
+        if (isStaffRole(me?.role)) return <SectionsPage canCreate={me?.role === "instructor"} />;
         return <NotFound />;
       case "/system-status":
         if (me?.role === "super_admin") return <SystemStatusPage />;

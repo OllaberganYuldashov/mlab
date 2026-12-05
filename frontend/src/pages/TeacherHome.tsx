@@ -5,7 +5,7 @@ import { t } from "../i18n";
 import { Link } from "../Link";
 import type { Section } from "./SectionsPage";
 
-export default function TeacherHome() {
+export default function TeacherHome({ canCreate = true }: { canCreate?: boolean }) {
   const [sections, setSections] = useState<Section[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -47,9 +47,11 @@ export default function TeacherHome() {
       {sections && sections.length === 0 && (
         <div className="card">
           <p className="status">{t("teacherHome.empty")}</p>
-          <Link className="btn btn-primary btn-sm" to="/sections">
-            {t("sections.create.title")}
-          </Link>
+          {canCreate && (
+            <Link className="btn btn-primary btn-sm" to="/sections">
+              {t("sections.create.title")}
+            </Link>
+          )}
         </div>
       )}
       {sections && sections.length > 0 && (
