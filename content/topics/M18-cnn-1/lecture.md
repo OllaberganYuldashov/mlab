@@ -18,6 +18,12 @@ print("Matritsa o'lchami:", rasm.shape)
 print(rasm.astype(int))
 ```
 
+**Kod izohi:**
+- `digits.images[0]` — birinchi qo'lyozma raqamni `8×8` o'lchamli 2D piksel matritsasi (qiymatlar `0..16`) sifatida oladi.
+- `plt.imshow(rasm, cmap="gray_r")` — raqamli matritsani teskari kulrang palitrada (`0` — oq, `16` — qora) tasvir sifatida chizadi.
+- `rasm.astype(int)` — har bir pikselning aniq butun son qiymatini matn ko'rinishida chop etadi.
+- **Kutilayotgan natija:** `0` raqami tasviri hamda unga mos `8×8` sonlar jadvali chiqadi.
+
 ## Svertka (convolution) amali
 
 **Svertkali neyron tarmoq (CNN)** rasmni yoymasdan, uning ustida kichik **filtr (kernel)** — masalan, `3×3` oyna — bilan qadamma-qadam siljiydi. Har bir pozitsiyada oynaning 9 ta qiymati rasmning mos 9 ta pikseli bilan elementma-element ko'paytirilib qo'shiladi va bitta natija soni hosil qilinadi.
@@ -44,6 +50,12 @@ ax[1].set_title("Vertikal chegaralar (6×6)")
 ax[2].imshow(svertka(digits.images[0], gorizontal), cmap="coolwarm")
 ax[2].set_title("Gorizontal chegaralar (6×6)")
 ```
+
+**Kod izohi:**
+- `svertka(rasm, filtr)` — `3×3` filtr oynasini `8×8` rasm bo'ylab sirg'altirib, har joyda elementma-element ko'paytma yig'indisini hisoblaydi va `6×6` xususiyat xaritasini qaytaradi.
+- `vertikal` va `gorizontal = vertikal.T` — chap-o'ng (vertikal) va yuqori-past (gorizontal) yorqinlik sakrashlarini aniqlovchi filtr matritsalari.
+- `plt.subplots(1, 3, ...)` — asl rasm va ikki filtr natijasini yonma-yon chizadi.
+- **Kutilayotgan natija:** `0` raqamining chap/o'ng qirralari vertikal filtrda, yuqori/pastki qirralari esa gorizontal filtrda yorqin ajralib chiqadi.
 
 ## Padding va Stride tushunchalari
 
@@ -88,6 +100,11 @@ print(f"28×28 rasmda MLP (100 neyron): {mlp_param:,} parametr")
 print(f"28×28 rasmda CNN (16 ta 3×3):  {cnn_param:,} parametr")
 print(f"CNN {mlp_param / cnn_param:.0f} marta kamroq parametr ishlatadi!")
 ```
+
+**Kod izohi:**
+- `(rasm_h * rasm_w * kanallar + 1) * mlp_neyron` — to'liq bog'langan (MLP) qatlamda har bir piksel har neyronga ulangani uchun zarur og'irlik + bias parametrlarini hisoblaydi.
+- `filtr_soni * (k * k * kanallar + 1)` — CNN da bitta `3×3` filtr butun rasm bo'ylab umumiy (weight sharing) ishlatilgani uchun jami parametrlar sonini hisoblaydi.
+- **Kutilayotgan natija:** MLP `78,500` ta parametr, CNN esa atigi `160` ta parametr (~491 marta kam) ishlatishi chop etiladi.
 
 ## Ko'p kanalli (RGB) svertka
 

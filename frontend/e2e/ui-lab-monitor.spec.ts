@@ -151,7 +151,25 @@ for (const viewport of VIEWPORTS) {
     await expect(resizer).toBeVisible();
     await resizer.focus();
     await page.keyboard.press("ArrowRight");
-    await expect(resizer).toHaveAttribute("aria-valuenow", "364");
+    await expect(resizer).toHaveAttribute("aria-valuenow", "314");
+
+    // Chap va o'ng panellarni yig'ish kod yozish maydonini kengaytiradi.
+    const widthOpen = (await main.boundingBox())?.width ?? 0;
+    await page.getByRole("button", { name: `« ${messages["lab.panel.collapseTask"]}` }).click();
+    await expect(task).toHaveCount(0);
+    const widthNoTask = (await main.boundingBox())?.width ?? 0;
+    expect(widthNoTask).toBeGreaterThan(widthOpen + 200);
+
+    await page.getByRole("button", { name: `${messages["lab.panel.collapseTutor"]} »` }).click();
+    await expect(tutor).toHaveCount(0);
+    const widthFull = (await main.boundingBox())?.width ?? 0;
+    expect(widthFull).toBeGreaterThan(widthNoTask + 150);
+
+    await page.getByRole("button", { name: `» ${messages["lab.panel.expandTask"]}` }).click();
+    await page.getByRole("button", { name: `« ${messages["lab.panel.expandTutor"]}` }).click();
+    await expect(task).toBeVisible();
+    await expect(tutor).toBeVisible();
+
     await page.getByRole("button", { name: messages["theme.label"] }).click();
     await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
