@@ -335,6 +335,11 @@ def grade(submission_id: int) -> str:
         rng = random.Random(submission.pk)  # noqa: S311 — xavfsizlik emas, xilma-xillik
         done["understanding"] = Understanding.PENDING
         done["questions"] = sorted(rng.sample(range(len(pool)), QUESTIONS_PER_ATTEMPT))
+        # AGR-05 (#409): savollar nusxasi — daraja/kontent keyin o'zgarsa ham urinish o'zgarmaydi.
+        done["question_snapshot"] = [
+            {"text": pool[i]["text"], "options": pool[i]["options"], "answer": pool[i]["answer"]}
+            for i in done["questions"]
+        ]
     if _finish(submission, **done):
         _notify_by_id(submission.pk)
         _log("grading.done", submission, started, score=score, runner_status=result["status"])
@@ -391,8 +396,9 @@ def answer(submission_id: int, student_id: int, answers: list[int]) -> Submissio
             or submission.understanding != Understanding.PENDING
         ):
             raise NotAwaitingAnswers
-        pool = submission.student_assignment.variant.questions
-        chosen = [pool[i] for i in submission.questions or []]
+        chosen = submission.asked_questions()
+        if chosen is None:  # #409 dan oldingi yozuv, variant almashgan — savol tiklanmaydi
+            raise NotAwaitingAnswers
         if len(answers) != len(chosen) or not all(
             type(a) is int and 0 <= a < len(q["options"])
             for a, q in zip(answers, chosen, strict=True)

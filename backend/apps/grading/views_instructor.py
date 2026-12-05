@@ -71,19 +71,21 @@ def _understanding_detail(
     submission: Submission, record: StudentAssignment | None
 ) -> list[dict[str, Any]] | None:
     """O'qituvchiga: berilgan savollar, to'g'ri javob va talaba javobi (INT-02)."""
-    if record is None or not submission.questions:
+    if record is None:
         return None
-    pool = record.variant.questions
+    submission.student_assignment = record  # o'sha yozuv — eski (nusxasiz) urinishda so'rovsiz
+    asked = submission.asked_questions()  # AGR-05 (#409): talabaga berilgan savollar nusxasi
+    if asked is None:
+        return None
     answers = submission.answers or []
     return [
         {
-            "text": pool[i]["text"],
-            "options": pool[i]["options"],
-            "answer": pool[i]["answer"],
+            "text": q["text"],
+            "options": q["options"],
+            "answer": q["answer"],
             "chosen": answers[k] if k < len(answers) else None,
         }
-        for k, i in enumerate(submission.questions)
-        if i < len(pool)
+        for k, q in enumerate(asked)
     ]
 
 

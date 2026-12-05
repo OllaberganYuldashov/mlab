@@ -371,10 +371,10 @@ def _pending_questions(submission: Submission) -> list[dict[str, Any]] | None:
     """INT-02: javob kutilayotgan savollar — matn va variantlar, to'g'ri javobsiz."""
     if submission.understanding != Understanding.PENDING:
         return None
-    pool = submission.student_assignment.variant.questions
-    return [
-        {"text": pool[i]["text"], "options": pool[i]["options"]} for i in submission.questions or []
-    ]
+    asked = submission.asked_questions()  # AGR-05 (#409): urinish paytidagi nusxa
+    if asked is None:
+        return None
+    return [{"text": q["text"], "options": q["options"]} for q in asked]
 
 
 class _AnswersIn(serializers.Serializer[dict[str, Any]]):
