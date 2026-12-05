@@ -47,6 +47,7 @@
 - `backend/apps/courses/models.py` — Kurs kontenti (CNT-01, ADR-0002): Course → Topic → Lecture → LectureStep.
 - `backend/apps/courses/quiz.py` — Mavzu testi (I2-07; CNT-06): urinish boshlash, topshirish, muddati o'tganini yakunlash.
 - `backend/apps/courses/quiz_views.py` — Mavzu testi API (I2-07; CNT-06). Faqat kursga a'zo talaba; boshqa talabaning urinishi — 404.
+- `backend/apps/courses/tasks.py` — Kurs Celery vazifalari (CNT-06; #421): muddati o'tgan test urinishlarini yopish.
 - `backend/apps/courses/urls.py`
 - `backend/apps/courses/views.py` — Ma'ruza API (I2-03; CNT-02, ACC-01, SEC-05).
 

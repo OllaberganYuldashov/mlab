@@ -18,6 +18,7 @@ from apps.grading.models import (
     Submission,
     SubmissionPolicy,
     SubmissionStatus,
+    Understanding,
     Variant,
 )
 from apps.labs.models import LabWork
@@ -154,3 +155,81 @@ def test_lab_05_progress_permissions_and_idor() -> None:
     stranger_instructor = make_instructor()
     assert _client(stranger_instructor).get(sec_url).status_code == 404
     assert _client(student).get(sec_url).status_code == 403
+
+
+def test_lab_05_progress_ignores_incomplete_and_pending_understanding() -> None:
+    """#421: QUEUED/RUNNING/FAILED va understanding=PENDING urinishlar rasmiy ballga kirmaydi."""
+    course = make_course()
+    section = make_section(course=course)
+    student = make_user()
+    _approve(section, student)
+
+    _, a1, v1 = _setup_assignment(course, 1)
+    _, a2, v2 = _setup_assignment(course, 2)
+    _, a3, v3 = _setup_assignment(course, 3)
+
+    # A01: faqat QUEUED (final_score=None) — hali topshirilgan/tugallangan hisoblanmaydi.
+    sa1 = StudentAssignment.objects.create(
+        student=student, assignment=a1, variant=v1, level=Level.BASIC, seed=1
+    )
+    Submission.objects.create(
+        student_assignment=sa1,
+        code="x = 1",
+        status=SubmissionStatus.QUEUED,
+        policy=SubmissionPolicy.ON_TIME,
+    )
+
+    # A02: DONE 100 ball, lekin understanding=PENDING — hali rasmiy emas (INT-02).
+    sa2 = StudentAssignment.objects.create(
+        student=student, assignment=a2, variant=v2, level=Level.BASIC, seed=1
+    )
+    Submission.objects.create(
+        student_assignment=sa2,
+        code="x = 1",
+        status=SubmissionStatus.DONE,
+        score=100,
+        final_score=Decimal("100"),
+        result={"steps": []},
+        policy=SubmissionPolicy.ON_TIME,
+        understanding=Understanding.PENDING,
+        finished_at=timezone.now() + timedelta(seconds=1),
+    )
+
+    # A03: eski 70 ball (rasmiy) + yangi 100 ball (understanding=PENDING) -> 70 ball va submitted.
+    _submit(student, a3, v3, 70)
+    sa3 = StudentAssignment.objects.get(student=student, assignment=a3)
+    Submission.objects.create(
+        student_assignment=sa3,
+        code="x = 2",
+        status=SubmissionStatus.DONE,
+        score=100,
+        final_score=Decimal("100"),
+        result={"steps": []},
+        policy=SubmissionPolicy.ON_TIME,
+        understanding=Understanding.PENDING,
+        finished_at=timezone.now() + timedelta(seconds=2),
+    )
+
+    me_body = _client(student).get(ME_URL).json()
+    by_code = {item["assignment_code"]: item for item in me_body["items"]}
+    assert me_body["completed"] == 0
+    assert me_body["submitted"] == 1
+    assert by_code["A01"] == {
+        **by_code["A01"],
+        "status": "not_started",
+        "best_score": None,
+    }
+    assert by_code["A02"] == {
+        **by_code["A02"],
+        "status": "not_started",
+        "best_score": None,
+    }
+    assert by_code["A03"] == {
+        **by_code["A03"],
+        "status": "submitted",
+        "best_score": "70.00",
+    }
+
+    sec_body = _client(section.instructor).get(f"/api/sections/{section.pk}/labs/progress").json()
+    assert sec_body["students"][0]["completed"] == 0
+    assert sec_body["students"][0]["submitted"] == 1

@@ -170,3 +170,43 @@ def test_adm_03_disk_thresholds() -> None:
     assert system_status.disk_card(100, 14)["status"] == "warn"
     assert system_status.disk_card(100, 4)["status"] == "fail"
     assert system_status.disk_card(100, 50)["free_percent"] == 50
+
+
+def test_adm_03_degraded_cards_return_200_without_leaking_errors() -> None:
+    """#421: DB yoki disk xatosida tizim holati 500 bermaydi va xato matnini sizdirmaydi."""
+    from django.db import OperationalError
+
+    with (
+        mock.patch.object(
+            Submission.objects, "filter", side_effect=OperationalError("secret-db-host-5432")
+        ),
+        mock.patch.object(
+            TutorQuota.objects, "filter", side_effect=OperationalError("secret-ai-table")
+        ),
+        mock.patch(
+            "apps.monitoring.system_status.shutil.disk_usage",
+            side_effect=OSError("/mnt/secret"),
+        ),
+    ):
+        response = _super().get(URL)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["queue"] == {
+        "status": "fail",
+        "queued": 0,
+        "running": 0,
+        "oldest_queued_seconds": None,
+    }
+    assert body["ai"]["status"] == "fail"
+    assert body["ai"]["used_today"] == 0
+    assert body["ai"]["students_at_limit"] == 0
+    assert body["disk"] == {
+        "status": "fail",
+        "total_bytes": 0,
+        "free_bytes": 0,
+        "free_percent": 0,
+    }
+    raw = json.dumps(body)
+    for leaked in ("secret-db-host-5432", "secret-ai-table", "/mnt/secret", "OperationalError"):
+        assert leaked not in raw
