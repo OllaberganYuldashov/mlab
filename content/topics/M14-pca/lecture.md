@@ -49,6 +49,12 @@ print("Har komponent ulushi:", pca.explained_variance_ratio_.round(3))
 print("Jami saqlangan dispersiya:", round(pca.explained_variance_ratio_.sum(), 3))
 ```
 
+**Kod izohi:**
+- `StandardScaler().fit_transform(...)` — katta birlikli ustunlar PCA yo'nalishini bosib ketmasligi uchun barcha 13 belgini standartlaydi.
+- `PCA(n_components=2).fit(X)` — eng ko'p dispersiya saqlovchi 2 ta o'zaro perpendikulyar o'qni (`PC1`, `PC2`) topadi; `pca.transform(X)` esa nuqtalarni 2D koordinatalarga (`Z`) proyeksiyalaydi.
+- `pca.explained_variance_ratio_` — har bir bosh komponent asl ma'lumot dispersiyasining qancha ulushini saqlab qolganini qaytaradi.
+- **Kutilayotgan natija:** 3 ta uzum navi 2D grafikda aniq guruhlarga ajraladi va ikkita komponent jami dispersiyaning `~55%` ini saqlab qoladi.
+
 ## Nechta komponent qoldirish kerak?
 
 Vizualizatsiya uchun `n_components=2` yoki `3` tanlaymiz. Lekin keyingi model uchun belgilarni siqayotganda nechta komponent yetarli? Buning uchun `explained_variance_ratio_` ning **kumulyativ (yig'ma) yig'indisini** chizamiz.
@@ -76,6 +82,12 @@ plt.ylabel("Yig'ma tushuntirilgan dispersiya")
 plt.legend()
 ```
 
+**Kod izohi:**
+- `PCA().fit(X)` — `n_components` ko'rsatilmasa barcha 13 ta komponentni kamayish tartibida hisoblaydi.
+- `np.cumsum(toliq.explained_variance_ratio_)` — birinchi `k` ta komponent birgalikda saqlaydigan yig'ma dispersiya massivini qaytaradi.
+- `np.argmax(kumulyativ >= 0.90) + 1` — yig'ma dispersiya ilk bor `90%` (va `95%`) dan oshadigan komponentlar sonini topadi.
+- **Kutilayotgan natija:** 13 ta asl belgidan 8 tasi `90%`, 10 tasi esa `95%` dispersiyani saqlashi son va grafikda ko'rinadi.
+
 ## PCA dan keyin tasniflash modeli
 
 PCA natijasini `Pipeline` ichida boshqa modelga (masalan, k-NN, SVM yoki logistik regressiyaga) kirish qilib ulash juda qulay: kamroq ustun tufayli o'qitish tezlashadi, kuchli korrelyatsiyalangan belgilar birlashib shovqin kamayadi. Muhimi — ma'lumot sizmasligi uchun `PCA` ham `StandardScaler` kabi albatta `Pipeline` ichida bo'lishi kerak!
@@ -97,6 +109,12 @@ p_pca = make_pipeline(StandardScaler(), PCA(n_components=20), KNeighborsClassifi
 print("64 belgi (PCA siz) CV:", round(cross_val_score(p_toliq, X_d, y_d, cv=5).mean(), 3))
 print("20 komponent (PCA) CV:", round(cross_val_score(p_pca, X_d, y_d, cv=5).mean(), 3))
 ```
+
+**Kod izohi:**
+- `load_digits()` — `8×8` (64 pikselli) qo'lyozma raqamlar datasetini yuklaydi.
+- `make_pipeline(StandardScaler(), PCA(n_components=20), KNeighborsClassifier(5))` — har fold ichida 64 pikselni 20 ta bosh komponentga siqib, so'ng k-NN o'qitadi (ma'lumot sizishisiz).
+- `cross_val_score(..., cv=5).mean()` — to'liq 64 belgi va 20 komponentli PCA modelining aniqligini solishtiradi.
+- **Kutilayotgan natija:** o'lcham 3 barobar kamayganiga qaramay, PCA li modelning CV aniqligi to'liq 64 belgili modelga juda yaqin (`~0.94–0.95`) chiqadi.
 
 ## Axborot yo'qolishi va qayta tiklash
 
