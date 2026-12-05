@@ -14,6 +14,7 @@ import TopicsPage from "./pages/TopicsPage";
 import SectionPage from "./pages/SectionPage";
 import MonitorPage from "./pages/MonitorPage";
 import StudentHome from "./pages/StudentHome";
+import SystemStatusPage from "./pages/SystemStatusPage";
 import { nextParam } from "./nav";
 import SectionsPage from "./pages/SectionsPage";
 import { Link } from "./Link";
@@ -52,6 +53,11 @@ function Home({
               {me.role === "instructor" && (
                 <Link className="btn btn-secondary" to="/sections">
                   {t("nav.sections")}
+                </Link>
+              )}
+              {me.role === "super_admin" && (
+                <Link className="btn btn-secondary" to="/system-status">
+                  {t("system.title")}
                 </Link>
               )}
               <Link to="/change-password">{t("password.title")}</Link>
@@ -221,6 +227,9 @@ export default function App() {
         return <NotFound />;
       case "/sections":
         if (me?.role === "instructor") return <SectionsPage />;
+        return <NotFound />;
+      case "/system-status":
+        if (me?.role === "super_admin") return <SystemStatusPage />;
         return <NotFound />;
       default:
         return <NotFound />;

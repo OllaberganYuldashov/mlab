@@ -592,3 +592,67 @@ main section {
 .scroll-x {
   overflow-x: auto;
 }
+
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.status-card {
+  margin: 0;
+  border-left: 4px solid var(--line);
+}
+
+.status-card-ok {
+  border-left-color: var(--ok);
+}
+
+.status-card-warn {
+  border-left-color: var(--warn);
+}
+
+.status-card-fail {
+  border-left-color: var(--bad);
+}
+
+.status-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.status-card-head h2 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.status-card-body p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+}
+
+.status-kv {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.status-kv div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.status-kv dt {
+  color: var(--muted);
+}
+
+.status-kv dd {
+  margin: 0;
+  font-weight: 600;
+}
