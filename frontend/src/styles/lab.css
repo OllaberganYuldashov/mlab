@@ -624,3 +624,125 @@
   border-radius: var(--radius-md);
   overflow: auto;
 }
+
+/* AI-01, AI-03 (#231): laboratoriyadagi Ustoz-AI paneli */
+.tutor-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.tutor-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tutor-limit {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.tutor-disabled {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: var(--radius);
+}
+
+.tutor-history {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.tutor-empty {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.tutor-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tutor-role {
+  display: block;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: var(--space-1);
+}
+
+.tutor-question {
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.tutor-question-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tutor-answer {
+  padding: var(--space-2) var(--space-3);
+  background: var(--info-bg);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius);
+}
+
+/* AI-03: AI javobidan nusxa olish o'chirilgan (CSS + JS copy/cut/contextmenu) */
+.tutor-answer-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tutor-notice {
+  margin: 0;
+  padding: var(--space-2);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+}
+
+.tutor-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-3);
+}
+
+.tutor-label {
+  font-weight: 600;
+}
+
+.tutor-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.tutor-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.tutor-submit {
+  align-self: flex-start;
+}

@@ -505,6 +505,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labs/{code}/tutor/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ustoz-AI holati (rejim va qolgan kunlik limit)
+         * @description AI-01, AI-03, AI-05 (#231): talabaga joriy AI rejimi va kunlik qolgan limit.
+         */
+        get: operations["labs_tutor_status_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/labs/{code}/work": {
         parameters: {
             query?: never;
@@ -2218,6 +2238,20 @@ export interface components {
             code: string;
             detail: string;
         };
+        TutorStatusOut: {
+            mode: components["schemas"]["TutorStatusOutModeEnum"];
+            remaining: number;
+            limit: number;
+            reason: string | null;
+        };
+        /**
+         * @description * `off` - off
+         *     * `guide` - guide
+         *     * `explain` - explain
+         *     * `full` - full
+         * @enum {string}
+         */
+        TutorStatusOutModeEnum: "off" | "guide" | "explain" | "full";
         UnderstandingDetail: {
             answer: number;
             chosen: number | null;
@@ -3058,6 +3092,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TutorErrorOut"];
+                };
+            };
+        };
+    };
+    labs_tutor_status_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TutorStatusOut"];
                 };
             };
         };
