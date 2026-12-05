@@ -33,6 +33,8 @@ PROBE = (
 
 def run_django(settings_module: str, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
     clean_env = {"PATH": os.environ.get("PATH", ""), "DJANGO_SETTINGS_MODULE": settings_module}
+    if sys.platform == "win32" and "SYSTEMROOT" in os.environ:
+        clean_env["SYSTEMROOT"] = os.environ["SYSTEMROOT"]
     clean_env.update(env)
     return subprocess.run(
         [sys.executable, "-c", PROBE],
@@ -142,3 +144,21 @@ def test_ai_07_unknown_ai_provider_rejected() -> None:
     result = run_django("config.settings.dev", {**DEV_ENV, "AI_PROVIDER": "openai"})
     assert result.returncode != 0
     assert "AI_PROVIDER" in result.stderr
+
+
+@pytest.mark.parametrize("var", ["AUTH_LOGIN_RATE", "AUTH_LOGIN_GLOBAL_RATE"])
+@pytest.mark.parametrize("bad_value", ["120/min", "120/s", "0/minute", "-5/minute", "bad"])
+def test_nfr_16_invalid_login_rate_fails_fast(var: str, bad_value: str) -> None:
+    """#421: lockout._PERIODS ga mos kelmaydigan login rate startda rad etiladi."""
+    result = run_django("config.settings.dev", {**DEV_ENV, var: bad_value})
+    assert result.returncode != 0
+    assert "ImproperlyConfigured" in result.stderr
+    assert var in result.stderr
+
+
+def test_nfr_16_valid_login_rates_accepted() -> None:
+    result = run_django(
+        "config.settings.dev",
+        {**DEV_ENV, "AUTH_LOGIN_RATE": "10/second", "AUTH_LOGIN_GLOBAL_RATE": "1000/hour"},
+    )
+    assert result.returncode == 0, result.stderr

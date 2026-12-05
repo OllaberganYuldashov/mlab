@@ -76,6 +76,12 @@ def test_com_01_history_uses_keyset_pagination() -> None:
     assert [m["text"] for m in second["messages"]] == [f"m{i}" for i in range(4, -1, -1)]
     assert second["next_before"] is None
     assert client.get(f"{ME_URL}?before=abc").status_code == 400
+    # #421: ASCII bo'lmagan raqam (²) va bigint chegarasidan katta son -> 400 (500 emas).
+    for bad in ("²", "0", "-1", "99999999999999999999999"):
+        assert client.get(f"{ME_URL}?before={bad}").status_code == 400
+    staff = _client(membership.section.instructor)
+    for bad in ("²", "99999999999999999999999"):
+        assert staff.get(f"{_staff_url(membership.section)}?before={bad}").status_code == 400
 
 
 def test_com_01_deleted_message_text_hidden() -> None:

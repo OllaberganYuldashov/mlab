@@ -21,7 +21,13 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
-from apps.grading.models import Assignment, Submission, SubmissionPolicy
+from apps.grading.models import (
+    Assignment,
+    Submission,
+    SubmissionPolicy,
+    SubmissionStatus,
+    Understanding,
+)
 from apps.labs.models import LabWork
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
@@ -98,8 +104,10 @@ def student_lab_progress(student: User, section: Section) -> dict[str, Any]:
         Submission.objects.filter(
             student_assignment__student=student,
             student_assignment__assignment__course_id=section.course_id,
+            status=SubmissionStatus.DONE,
         )
         .exclude(policy=SubmissionPolicy.PRACTICE)
+        .exclude(understanding=Understanding.PENDING)  # INT-02: javobsiz — hali rasmiy emas
         .values("student_assignment__assignment_id")
         .annotate(best=Max("final_score"), total=Count("id"))
     )
@@ -164,8 +172,10 @@ def section_lab_progress(section: Section) -> dict[str, Any]:
             Submission.objects.filter(
                 student_assignment__student_id__in=student_ids,
                 student_assignment__assignment__course_id=section.course_id,
+                status=SubmissionStatus.DONE,
             )
             .exclude(policy=SubmissionPolicy.PRACTICE)
+            .exclude(understanding=Understanding.PENDING)  # INT-02: javobsiz — hali rasmiy emas
             .values("student_assignment__student_id", "student_assignment__assignment_id")
             .annotate(best=Max("final_score"), total=Count("id"))
         ):
