@@ -4,22 +4,25 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-05, tungi run 2/2): main CI yashil (4bb1101), ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Backend 1304+ (96,8%), frontend 235 (92,9%) — lokal yashil.
+- Holat: **Yashil** (2026-12-05, tungi run 1/2): main CI yashil (3a16912 dan keyin #423–#427 merge), ochiq `alert:red-light`
+  yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Audit #404 topilmalari (#409–#421) — yashirin eski nuqsonlar,
+  regressiya emas. Backend 1406+ (96,7%) — lokal yashil.
 - Oxirgi yashil nuqta: `good-*` teglaridan eng yangisi (`git tag -l 'good-*' | tail -1`).
-- Tuzatish urinishlari: 0 (PR #375 da ruff E501 — CI'da ushlandi, 1 urinishda tuzatildi; sabab: ruff'dan keyin izoh qo'shilgan).
+- Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167); I4 — AI tutor: #228, #230 yopildi; #229 (Gemini), #231, yakuni #233; I5 boshlandi.
+- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167); I4 — AI tutor: #229, #231 Gemini'da yopildi, yakuni #233; I5 boshlandi.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 2/2 (5-dekabr, effort high): #230 AI-05/AI-06/MON-02 — talabaga va platformaga kunlik AI limiti (Toshkent kuni,
-  shartli UPDATE — poyga testi bilan), har murojaat logi, o'qituvchi logi API, plitkada AI soni (PR #375); #301 GRD-01 —
-  kurs vaznlari (yig'indisi 100), yakuniy ball xizmati va API (PR #377); #315 ADM-03 — tizim holati API (shu PR). Jami 5 ball.
+- Tungi run 1/2 (5-dekabr, effort high) — audit #404 tuzatishlari: #409 AGR-05/CNT-06 P0 — urinish savollari nusxasi
+  (daraja/import o'zgarsa ham buzilmaydi, migratsiya + backfill; PR #428), #411 AI-04 — boshqa ID/telefon va apostrof
+  variantlari (PR #429), #412 AGR-05 — `code_flags` taxalluslari Python sohasi bo'yicha (PR #430), #413 SEC-07 —
+  chiqarilgan talaba yoza olmaydi (shu PR). Jami 5 ball. Gemini audit PR'lari #423–#427 dispetcherda ko'rilib merge bo'ldi.
 - CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude (high): #376 (yangi: mustaqil topshiriqni topshirish va avtobaholash — GRD-01 ning 25 bali manbai), #302 (GRD-02,
-  #301 dan keyin ochiladi), #303, #312, #365, #367, #278; #167 (medium); so'ng #233 (I4 yakuni).
-- Gemini: #229; #231 (#230 yopildi — endi faqat #229 ni kutadi); #316 (#315 dan keyin), #317 (#303 ni kutadi); UI/kontent #346–#363.
+- Claude (audit qoldig'i): #414 (NFR-08 P0, OpenAPI), #410 (AGR-03, navbat retry), #415 (SEC-07, LabWork ko'chirish),
+  #416 (NFR-01). So'ng (high): #376, #302, #303, #312, #365, #367, #278; #167 (medium); #233 (I4 yakuni).
+- Gemini: `needs:claude` savollari #354 (LAB-04 model), #357 (CNT-02 glossariy) — Claude javobi kerak; UI/kontent qoldig'i.
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
   ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga.
 
