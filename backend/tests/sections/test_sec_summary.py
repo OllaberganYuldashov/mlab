@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from typing import Any
 
 import pytest
 from django.db.models.functions import Now
@@ -20,7 +21,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_section_list_includes_summary_counts_without_n_plus_1(
-    django_assert_max_num_queries,
+    django_assert_max_num_queries: Any,
 ) -> None:
     instructor = make_instructor()
     other = make_instructor()
