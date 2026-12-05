@@ -1,11 +1,13 @@
 import { useEffect, useRef } from "react";
 
+export type RunAction = "stay" | "next" | "insert";
+
 interface Props {
   value: string;
   language: "python" | "markdown";
   label: string;
   onChange: (value: string) => void;
-  onRun: () => void;
+  onRun: (action?: RunAction) => void;
   onPaste?: (size: number) => boolean;
   readOnly?: boolean;
 }
@@ -38,7 +40,7 @@ export default function CodeEditor({
         language,
         label,
         onChange: (v) => latest.current.onChange(v),
-        onRun: () => latest.current.onRun(),
+        onRun: (action) => latest.current.onRun(action),
         readOnly,
         ...(guarded
           ? {

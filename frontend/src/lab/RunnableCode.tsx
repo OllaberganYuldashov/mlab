@@ -9,28 +9,42 @@ interface Output {
 }
 
 /** CNT-02 "O'zing sinab ko'r": kod brauzerdagi Pyodide'da bajariladi (LAB-02, AGR-03). */
-export default function RunnableCode({ code }: { code: string }) {
+export default function RunnableCode({ code, blockId }: { code: string; blockId?: string }) {
   const runtime = getRuntime();
+  const key = blockId ?? code;
   const [status, setStatus] = useState<RuntimeStatus>(runtime.status);
-  const [running, setRunning] = useState(false);
-  const [output, setOutput] = useState<Output | null>(null);
+  const [runningKey, setRunningKey] = useState<string | null>(null);
+  const [outputs, setOutputs] = useState<Record<string, Output>>({});
 
   useEffect(() => runtime.onStatus(setStatus), [runtime]);
 
+  const running = runningKey === key;
+  const output = outputs[key] ?? null;
+
   async function run() {
-    setRunning(true);
+    const targetKey = key;
+    setRunningKey(targetKey);
     const events: RunEvent[] = [];
-    setOutput({ events, result: null, error: null });
+    setOutputs((prev) => ({
+      ...prev,
+      [targetKey]: { events, result: null, error: null },
+    }));
     const result = await runtime.run(code, (event) => {
       events.push(event);
-      setOutput({ events: [...events], result: null, error: null });
+      setOutputs((prev) => ({
+        ...prev,
+        [targetKey]: { events: [...events], result: null, error: null },
+      }));
     });
-    setOutput({
-      events: [...events],
-      result: result.result,
-      error: result.interrupted ? t("lab.interrupted") : result.error,
-    });
-    setRunning(false);
+    setOutputs((prev) => ({
+      ...prev,
+      [targetKey]: {
+        events: [...events],
+        result: result.result,
+        error: result.interrupted ? t("lab.interrupted") : result.error,
+      },
+    }));
+    setRunningKey((current) => (current === targetKey ? null : current));
   }
 
   const text = output?.events
@@ -38,7 +52,7 @@ export default function RunnableCode({ code }: { code: string }) {
     .map((e) => ("text" in e ? e.text : ""))
     .join("\n");
   return (
-    <div className="runnable">
+    <div className="runnable" data-block-id={key}>
       <pre>
         <code>{code}</code>
       </pre>

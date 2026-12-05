@@ -31,7 +31,7 @@ interface Lecture {
 
 const LETTERS = "ABCDEF";
 
-function TryBlock({ info }: { info: CodeBlockInfo }) {
+function TryBlock({ info, blockId }: { info: CodeBlockInfo; blockId: string }) {
   if (info.language === "visual") return <VisualBlock source={info.code} />;
   if (!info.tryable) {
     return (
@@ -43,7 +43,7 @@ function TryBlock({ info }: { info: CodeBlockInfo }) {
   return (
     <figure className="try-block">
       <figcaption>{t("lecture.try")}</figcaption>
-      <RunnableCode code={info.code} />
+      <RunnableCode code={info.code} blockId={blockId} />
     </figure>
   );
 }
@@ -173,7 +173,17 @@ export default function LecturePage({ code }: { code: string }) {
           <h2 id="step-title" tabIndex={-1} ref={heading}>
             {step.title}
           </h2>
-          <Markdown text={step.body} renderCode={(info) => <TryBlock info={info} />} />
+          <Markdown
+            key={`${code}-${step.order}`}
+            text={step.body}
+            renderCode={(info, blockIndex) => (
+              <TryBlock
+                key={`${code}-${step.order}-${blockIndex}`}
+                blockId={`${code}-s${step.order}-b${blockIndex}`}
+                info={info}
+              />
+            )}
+          />
           {step.question && (
             <QuickQuestionBox key={step.order} question={step.question} name={`q-${step.order}`} />
           )}
