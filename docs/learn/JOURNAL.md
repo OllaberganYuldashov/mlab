@@ -2,6 +2,19 @@
 
 > Har run oxirida Claude qo'shadi. Eng yangisi yuqorida.
 
+### 2026-12-06 — haftalik review
+- **Nimalar qurildi (hafta):** I4 deyarli tugadi — jonli monitoring, yordam navbati, chat va moderatsiya, AI tutor
+  (provayder qatlami, limitlar, rejimlar, laboratoriyadagi panel), stlite (A15). UI: dizayn tizimi, qorong'i rejim,
+  sarlavha, breadcrumbs, notebook va topshiriq paneli qayta dizayni. Kontent: M01–M22 ma'ruzalari to'liq, 10 tadan test
+  savoli, vizual vidjetlar. I5 boshlandi: 100 ballik yakuniy baho, tizim holati. Audit #404 → 17 tuzatish.
+- **Review natijasi:** auto-merge PR'lar toza; audit qoldig'i #434–#447 issue qilindi, tech-debt #448–#450.
+- **O'rganish uchun:** (1) expand-contract migratsiya (#428: nullable ustun → backfill); (2) ASGI va sinxron I/O —
+  nega bitta sekin tashqi API butun serverni sekinlashtiradi (#448, `performance-and-scaling`); (3) OpenAPI shartnoma
+  testi (#414) va undan frontend tiplari (#450).
+- **Keyingi hafta rejasi:** Claude — audit P0/P1 (#414, #410, #415, #416), review high'lari, I5 backend (#302, #303,
+  #304, #306, #312), I4 yakuni #233. Gemini — #441–#447, #449, so'ng ochilgan I5 frontend'lari.
+- **Savollar / bloklar:** server/domen/HTTPS, `GEMINI_API_KEY`, AI limitlari 30/1000 (#230), logotip ruxsati.
+
 ### 2026-12-01 — tungi run 1/2 (kechki)
 - **Nima:** chat moderatsiyasi va e'lonlar (COM-02/03), UI-01 mock-up'lari, stlite uchun ADR-0008.
 - **Muhim qaror:** A15 uchun stlite — o'z serverdan, bir vaqtda bitta Python (monoblok xotirasi); #232 uchga bo'lindi.
