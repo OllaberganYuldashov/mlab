@@ -35,6 +35,10 @@ Qadam ichida ```` ```visual ```` YAML bloki — oldindan tayyorlangan vidjet (ix
 
 - `widget: line-fit` — chiziqli regressiya: qiyalik va siljish slayderlari, MSE; ixtiyoriy `points: [[x, y], ...]` (2..50).
 - `widget: knn` — k-NN qaror hududlari, k slayderi; ixtiyoriy `seed` (0..1000), `k_max` (3..25).
+- `widget: kmeans-steps` — k-means klasterlash qadamlari (k va "Keyingi qadam"); ixtiyoriy `seed` (0..1000), `k_max` (2..6).
+- `widget: pca-project` — 2D nuqtalar, bosh komponent o'qi va proyeksiya; ixtiyoriy `seed` (0..1000).
+- `widget: tree-depth` — qarorlar daraxti chuqurligi va qaror hududlari; ixtiyoriy `seed` (0..1000), `max_depth` (1..6).
+- `widget: neuron` — bitta neyron (og'irlik, bias, aktivatsiya funksiyasi va chiqish grafigi).
 - `widget: gradient-descent` — gradient tushish: o'rganish tezligi va qadamlar; ixtiyoriy `start_x` (-4..4), `lr` (0.01..1.2), `steps` (1..50).
 - `widget: poly-fit` — polinom darajasi (underfitting/overfitting, o'qitish va test MSE); ixtiyoriy `seed` (0..1000), `max_degree` (2..10).
 - `widget: decision-boundary` — logistik regressiya qaror chegarasi (`C` va `threshold` slayderlari); ixtiyoriy `seed` (0..1000).

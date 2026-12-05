@@ -246,6 +246,10 @@ VISUAL_WIDGETS = (
     "gradient-descent",
     "poly-fit",
     "decision-boundary",
+    "kmeans-steps",
+    "pca-project",
+    "tree-depth",
+    "neuron",
 )
 
 _VISUAL_ALLOWED: dict[str, set[str]] = {
@@ -254,6 +258,10 @@ _VISUAL_ALLOWED: dict[str, set[str]] = {
     "gradient-descent": {"widget", "title", "start_x", "lr", "steps"},
     "poly-fit": {"widget", "title", "seed", "max_degree"},
     "decision-boundary": {"widget", "title", "seed"},
+    "kmeans-steps": {"widget", "title", "seed", "k_max"},
+    "pca-project": {"widget", "title", "seed"},
+    "tree-depth": {"widget", "title", "seed", "max_depth"},
+    "neuron": {"widget", "title"},
 }
 
 
@@ -296,9 +304,11 @@ def _parse_visual(rel: str, line: int, text: str) -> dict[str, Any]:
         ):
             raise ContentError(rel, line, "visual: points — 2..50 ta [x, y] son juftligi")
         spec["points"] = points
+    k_bounds = (2, 6) if widget == "kmeans-steps" else (3, 25)
     for key, low, high in (
         ("seed", 0, 1000),
-        ("k_max", 3, 25),
+        ("k_max", k_bounds[0], k_bounds[1]),
+        ("max_depth", 1, 6),
         ("steps", 1, 50),
         ("max_degree", 2, 10),
     ):

@@ -153,7 +153,7 @@
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 2 fayl
 - `backend/tests/chat/` — 4 fayl
-- `backend/tests/courses/` — 12 fayl
+- `backend/tests/courses/` — 13 fayl
 - `backend/tests/grading/` — 13 fayl
 - `backend/tests/labs/` — 4 fayl
 - `backend/tests/monitoring/` — 6 fayl
@@ -235,12 +235,17 @@
 - `frontend/src/time.ts` — Qolgan vaqt matni (uz.json formatlari). Manfiy — 0.
 - `frontend/src/visual/DecisionBoundary.tsx` — CNT-03 `decision-boundary` (#358): logistik regressiya — C va chegara (threshold) slayderlari.
 - `frontend/src/visual/GradientDescent.tsx` — CNT-03 `gradient-descent` (#358): o'rganish tezligi va qadamlar — yo'qotish egri chizig'ida nuqta harakati.
+- `frontend/src/visual/KMeansSteps.tsx` — CNT-03 `kmeans-steps` (#359): k-means klasterlash — k slayderi va "Keyingi qadam" bilan markazlar siljishi.
 - `frontend/src/visual/Knn.tsx` — CNT-03 `knn`: k slayderi — qaror hududlari qanday o'zgaradi (kichik k — shovqinga sezgir, katta k — silliq).
 - `frontend/src/visual/LineFit.tsx` — CNT-03 `line-fit`: qiyalik (w) va siljish (b) slayderlari, chiziq va o'rtacha kvadrat xato (MSE).
+- `frontend/src/visual/Neuron.tsx` — CNT-03 `neuron` (#359): og'irlik (w), siljish (b) va aktivatsiya funksiyasi — chiqish grafigi.
+- `frontend/src/visual/PcaProject.tsx` — CNT-03 `pca-project` (#359): 2D nuqtalar, bosh komponent o'qi va proyeksiya dispersiyasi.
 - `frontend/src/visual/PolyFit.tsx` — CNT-03 `poly-fit` (#358): polinom darajasi slayderi — underfitting/overfitting, o'qitish va test MSE.
+- `frontend/src/visual/TreeDepth.tsx` — CNT-03 `tree-depth` (#359): qarorlar daraxti chuqurligi slayderi va qaror hududlari.
 - `frontend/src/visual/VisualBlock.tsx` — CNT-03: ```visual bloki (backend importda tekshirib JSON qilgan) → mos vidjet.
 - `frontend/src/visual/math.ts` — Vizual qadamlar uchun sof hisoblar (CNT-03). Pyodide kerak emas — hammasi TS'da, darhol.
 - `frontend/src/visual/mathWidgets.ts` — CNT-03 (#358): gradient tushish, polinom regressiya va logistik chegara uchun sof hisoblar.
+- `frontend/src/visual/mathWidgets2.ts` — CNT-03 (#359): k-means, PCA, qarorlar daraxti va neyron uchun sof hisoblar.
 
 ## frontend/e2e
 
@@ -274,6 +279,7 @@
 - `frontend/e2e/theme.spec.ts` — NFR-13, NFR-15 (#262, #346): dark rejim (C palitrasi) almashtirgich menyusi ishlaydi va qayta yuklashda saqlanadi.
 - `frontend/e2e/ui-lab-monitor.spec.ts` — UI-03 (#246; LAB-07, MON-01, MON-02, NFR-12, NFR-13): laboratoriya va jonli panel maketi (1280 va 1920 px).
 - `frontend/e2e/ui-wcag.spec.ts` — UI-05 (#248; NFR-12, NFR-13, NFR-15): asosiy sahifalarda yorug' va qorong'i rejimda
+- `frontend/e2e/visual-widgets-2.spec.ts` — CNT-03 (#359): k-means, PCA, daraxt chuqurligi va neyron vidjetlari (yorug' va qorong'i rejim).
 - `frontend/e2e/visual-widgets.spec.ts` — CNT-03 (#358): gradient tushish, polinom darajasi va qaror chegarasi vidjetlari (yorug' va qorong'i rejim).
 - `frontend/e2e/windows.spec.ts` — ACC-03/04: haftalik slot bilan rejalashtirish va bitta mavzuni "Hozir ochish". Holatli soxta API.
 
