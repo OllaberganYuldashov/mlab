@@ -131,6 +131,14 @@ export default function NotebookView({
   const [running, setRunning] = useState(0);
   const counter = useRef(0);
   const current = useRef(notebook);
+  const cellNodes = useRef(new Map<string, HTMLElement>());
+
+  function focusCell(cellId: string) {
+    const host = cellNodes.current.get(cellId);
+    if (!host) return;
+    const target = host.querySelector<HTMLElement>(".cm-content, textarea");
+    target?.focus();
+  }
 
   const update = useCallback(
     (next: NotebookState) => {
@@ -153,13 +161,17 @@ export default function NotebookView({
   }
 
   async function runCell(id: string, action: RunAction = "stay") {
-    const index = current.current.cells.findIndex((c) => c.id === id);
-    const cell = current.current.cells[index];
-    if (!cell) return;
+    const startIdx = current.current.cells.findIndex((c) => c.id === id);
+    const cell = current.current.cells[startIdx];
+    if (!cell) return null;
     if (cell.type === "markdown") {
       setEditing((e) => ({ ...e, [id]: false }));
-      if (action === "insert") add(index, "code");
-      return;
+      if (action === "insert") add(startIdx, "code");
+      else if (action === "next") {
+        const nextCell = current.current.cells[startIdx + 1];
+        if (nextCell) focusCell(nextCell.id);
+      }
+      return null;
     }
     onRun?.(current.current);
     setRunning((n) => n + 1);
@@ -190,15 +202,23 @@ export default function NotebookView({
     }));
     setRunning((n) => n - 1);
     if (result.error && !result.interrupted) onError?.(result.error);
-    if (action === "insert") {
-      add(index, "code");
+    const nowIdx = current.current.cells.findIndex((c) => c.id === id);
+    if (nowIdx !== -1) {
+      if (action === "insert") {
+        add(nowIdx, "code");
+      } else if (action === "next") {
+        const nextCell = current.current.cells[nowIdx + 1];
+        if (nextCell) focusCell(nextCell.id);
+      }
     }
+    return result;
   }
 
   async function runAll() {
     const ids = current.current.cells.filter((c) => c.type === "code").map((c) => c.id);
     for (const id of ids) {
-      await runCell(id, "stay");
+      const result = await runCell(id, "stay");
+      if (result?.interrupted) break;
     }
   }
 
@@ -217,7 +237,15 @@ export default function NotebookView({
       n: index + 1,
     });
     return (
-      <section key={cell.id} className={`cell cell-${cell.type}`} aria-label={label}>
+      <section
+        key={cell.id}
+        ref={(el) => {
+          if (el) cellNodes.current.set(cell.id, el);
+          else cellNodes.current.delete(cell.id);
+        }}
+        className={`cell cell-${cell.type}`}
+        aria-label={label}
+      >
         <div className="cell-actions">
           {isMarkdownView && (
             <button

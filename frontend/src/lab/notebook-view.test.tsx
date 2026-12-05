@@ -212,4 +212,60 @@ describe("Notebook (LAB-01)", () => {
     expect(fake.restarted).toBe(1);
     expect(screen.queryByTestId("cell-output")).toBeNull();
   });
+
+  it("#419: Hammasini ishga tushirish Stop bosilganda to'xtaydi, Shift+Enter fokusni keyingi katakka o'tkazadi", async () => {
+    fake.restarted = 0;
+    const executed: string[] = [];
+    let releaseFirst: (r: RunResult) => void = () => undefined;
+    fake.run = (code) => {
+      executed.push(code);
+      if (code === "cell_1") {
+        return new Promise<RunResult>((resolve) => {
+          releaseFirst = resolve;
+        });
+      }
+      return Promise.resolve({ ok: true, result: code, error: null });
+    };
+    const user = userEvent.setup();
+    render(
+      <NotebookView
+        initial={{
+          format: 1,
+          cells: [
+            { id: "c1", type: "code", source: "cell_1" },
+            { id: "c2", type: "code", source: "cell_2" },
+          ],
+        }}
+      />,
+    );
+
+    // 1. Hammasini ishga tushirish -> Stop -> 2-katak bajarilmaydi!
+    await user.click(screen.getByRole("button", { name: messages["lab.runAll"] }));
+    expect(executed).toEqual(["cell_1"]);
+    await user.click(screen.getByRole("button", { name: messages["lab.stop"] }));
+    releaseFirst({ ok: false, result: null, error: null, interrupted: true });
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["lab.interrupted"]);
+    expect(executed).toEqual(["cell_1"]);
+
+    // 2. Shift+Enter 1-katakni ishga tushirib, fokusni 2-katakka o'tkazadi
+    fake.run = async (code) => ({ ok: true, result: code, error: null });
+    const firstEditor = screen.getByRole("textbox", { name: "Kod katagi 1" });
+    const secondEditor = screen.getByRole("textbox", { name: "Kod katagi 2" });
+    firstEditor.focus();
+    fireEvent.keyDown(firstEditor, { key: "Enter", shiftKey: true });
+    await waitFor(() => expect(secondEditor).toHaveFocus());
+
+    // 3. Worker xatosi foydalanuvchiga ko'rinadi va Muhitni qayta ishga tushirish tiklaydi
+    fake.run = async () => ({
+      ok: false,
+      result: null,
+      error: "Python muhiti to'xtadi. Muhitni qayta ishga tushiring.",
+    });
+    await user.click(screen.getByRole("button", { name: "1-katakni ishga tushirish" }));
+    expect(
+      await screen.findByText("Python muhiti to'xtadi. Muhitni qayta ishga tushiring."),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: messages["lab.restart"] }));
+    expect(screen.queryByTestId("cell-output")).toBeNull();
+  });
 });
