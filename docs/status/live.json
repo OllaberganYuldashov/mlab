@@ -2317,11 +2317,11 @@
    "title": "[CNT-03] Yangi vizual vidjetlar (1): gradient tushish, polinom darajasi, qaror chegarasi",
    "req": "CNT-03",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Ko'rib o'rganish: slayder bilan parametr o'zgartirib natijani ko'rish (M04 `line-fit` kabi).",
-   "pr": "",
+   "pr": "#395",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-05",
    "planned": ""
   },
   {
@@ -2332,11 +2332,11 @@
    "title": "[CNT-03] Yangi vizual vidjetlar (2): k-means qadamlari, PCA, daraxt chuqurligi, neyron",
    "req": "CNT-03",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Klasterlash, o'lchamni kamaytirish va neyron tarmoqlarni ko'rib tushunish.",
-   "pr": "",
+   "pr": "#396",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-05",
    "planned": ""
   },
   {
@@ -2347,7 +2347,7 @@
    "title": "[CNT-03] Ma'ruzalarga vizual qadamlarni qo'shish (M01–M22)",
    "req": "CNT-03",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Har mavzuda kamida bitta mos vizual qadam bo'ladi.",
    "pr": "",
    "agent": "gemini",
@@ -2362,11 +2362,11 @@
    "title": "[CNT-02] \"O'zing sinab ko'r\" kodlari uchun izohlar: M01–M08",
    "req": "CNT-02",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Har kod blokidan keyin sodda izoh: nima chaqirildi, nima qiladi, nima qaytaradi.",
-   "pr": "",
+   "pr": "#397",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-05",
    "planned": ""
   },
   {
@@ -2377,11 +2377,11 @@
    "title": "[CNT-02] \"O'zing sinab ko'r\" kodlari uchun izohlar: M09–M15",
    "req": "CNT-02",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Har kod blokidan keyin sodda izoh: nima chaqirildi, nima qiladi, nima qaytaradi.",
-   "pr": "",
+   "pr": "#398",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-05",
    "planned": ""
   },
   {
@@ -2392,11 +2392,11 @@
    "title": "[CNT-02] \"O'zing sinab ko'r\" kodlari uchun izohlar: M16–M22",
    "req": "CNT-02",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Har kod blokidan keyin sodda izoh: nima chaqirildi, nima qiladi, nima qaytaradi.",
-   "pr": "",
+   "pr": "#399",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-05",
    "planned": ""
   },
   {
