@@ -5,6 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import messages from "../i18n/uz.json";
@@ -252,5 +253,47 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     await screen.findByRole("textbox", { name: "Kod katagi 1" });
     hide();
     await waitFor(() => expect(events).toEqual([{ kind: "tab_hidden" }]));
+  });
+
+  it("UI-10 (#351): chap va o'ng panellarni yig'ib-ochish va localStorage saqlanishi", async () => {
+    window.localStorage.removeItem("mlab.lab.taskCollapsed");
+    window.localStorage.removeItem("mlab.lab.tutorCollapsed");
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/labs/M01/work": () => ({
+        status: 200,
+        body: {
+          version: 0,
+          notebook: null,
+          saved_at: null,
+          policy: "on_time",
+          paste_limit: 200,
+          proctored: false,
+        },
+      }),
+      "GET /api/course/topics": () =>
+        topics({ status: "open", opens_at: null, closes_at: null }),
+    });
+    visit("/labs/M01");
+    render(<App />);
+    const user = userEvent.setup();
+    await screen.findByRole("heading", { name: messages["lab.task.title"] });
+    expect(screen.getByRole("heading", { name: messages["lab.tutor.title"] })).toBeInTheDocument();
+
+    // Chap panelni yig'ish.
+    await user.click(screen.getByRole("button", { name: `« ${messages["lab.panel.collapseTask"]}` }));
+    expect(screen.queryByRole("heading", { name: messages["lab.task.title"] })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("mlab.lab.taskCollapsed")).toBe("1");
+
+    // O'ng panelni yig'ish.
+    await user.click(screen.getByRole("button", { name: `${messages["lab.panel.collapseTutor"]} »` }));
+    expect(screen.queryByRole("heading", { name: messages["lab.tutor.title"] })).not.toBeInTheDocument();
+    expect(window.localStorage.getItem("mlab.lab.tutorCollapsed")).toBe("1");
+
+    // Qayta ochish.
+    await user.click(screen.getByRole("button", { name: new RegExp(messages["lab.panel.expandTask"]) }));
+    await user.click(screen.getByRole("button", { name: new RegExp(messages["lab.panel.expandTutor"]) }));
+    expect(screen.getByRole("heading", { name: messages["lab.task.title"] })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: messages["lab.tutor.title"] })).toBeInTheDocument();
   });
 });
