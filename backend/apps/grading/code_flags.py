@@ -10,13 +10,16 @@ panelida ko'radi va qarorni o'zi qabul qiladi. Bu himoya emas, aniqlash: `exec` 
 kod `dynamic_code` belgisini oladi.
 Kuchli himoya (testlar talaba kodisiz jarayonda) — R2/R3 backlog'i.
 
-Tahlil iterativ (`ast.walk`, rekursiyasiz): juda chuqur ifoda tahlilni yiqitib, belgidan qochishga
-imkon bermaydi. Parser rad etgan kod (sintaksis xatosi) sandbox'da ham ishlamaydi — belgi yo'q.
+Import taxalluslari Python sohasi bo'yicha yechiladi (#412): funksiya ichidagi
+`import math as exec` butun faylga tarqalmaydi. Tahlil iterativ (oshkor stek, rekursiyasiz):
+juda chuqur ifoda tahlilni yiqitib, belgidan qochishga imkon bermaydi. Parser rad etgan kod
+(sintaksis xatosi) sandbox'da ham ishlamaydi — belgi yo'q.
 """
 
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterator
 
 TRACE = "trace"
 AUDIT_HOOK = "audit_hook"
@@ -144,25 +147,79 @@ _BARE_DYNAMIC = frozenset({"exec", "eval", "compile", "__import__"})
 _PATH_MARKERS = ("/proc/", "/dev/fd")
 
 
-def _aliases(tree: ast.AST) -> dict[str, str]:
-    """Import qilingan nomlar → to'liq nom (`import sys as s` → `s: sys`), funksiya ichida ham."""
-    names = {"__builtins__": "builtins"}
-    for node in ast.walk(tree):
+Aliases = dict[str, frozenset[str]]
+_SCOPES = (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)
+
+
+def _inner(scope: ast.AST) -> list[ast.AST]:
+    """Soha ichida bajariladigan qism (tana)."""
+    if isinstance(scope, ast.Lambda):
+        return [scope.body]
+    return list(getattr(scope, "body", []))
+
+
+def _outer(scope: ast.AST) -> list[ast.AST]:
+    """Tashqi sohada hisoblanadigan qism: dekorator, argument default/annotatsiya, bazalar."""
+    if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        parts: list[ast.AST] = [*scope.decorator_list, scope.args]
+        return [*parts, scope.returns] if scope.returns else parts
+    if isinstance(scope, ast.ClassDef):
+        return [*scope.decorator_list, *scope.bases, *scope.keywords]
+    if isinstance(scope, ast.Lambda):
+        return [scope.args]
+    return []
+
+
+def _own_imports(scope: ast.AST) -> Aliases:
+    """Shu sohaning o'zidagi importlar (ichki funksiya/sinfnikisiz): nom → to'liq nomlar.
+
+    Bir nom bir sohada bir necha marta import qilinsa — hammasi saqlanadi (`import sys`,
+    keyin `import math as sys`): qaysi biri ishlashini statik bilib bo'lmaydi, hammasi tekshiriladi.
+    """
+    found: dict[str, set[str]] = {}
+    stack = _inner(scope)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, _SCOPES):
+            continue  # ichki soha — o'z importlari o'ziga
         if isinstance(node, ast.Import):
             for alias in node.names:
                 if alias.asname:
-                    names[alias.asname] = alias.name
+                    found.setdefault(alias.asname, set()).add(alias.name)
                 else:
                     root = alias.name.split(".", 1)[0]
-                    names[root] = root
+                    found.setdefault(root, set()).add(root)
         elif isinstance(node, ast.ImportFrom) and node.module and not node.level:
             for alias in node.names:
-                names[alias.asname or alias.name] = f"{node.module}.{alias.name}"
-    return names
+                name = alias.asname or alias.name
+                found.setdefault(name, set()).add(f"{node.module}.{alias.name}")
+        stack.extend(ast.iter_child_nodes(node))
+    return {name: frozenset(targets) for name, targets in found.items()}
 
 
-def _qualname(node: ast.AST, aliases: dict[str, str]) -> str | None:
-    """`s.settrace` → `sys.settrace`; `getattr(sys, "settrace")` ham. Modul bo'lmasa — None."""
+def _scoped(tree: ast.AST) -> Iterator[tuple[ast.AST, Aliases]]:
+    """Har tugun va unda ko'rinadigan import taxalluslari (#412: Python sohasi qoidasi).
+
+    Funksiya ichidagi `import math as exec` faylning qolganiga tarqalmaydi; sinf tanasidagi
+    import metodlarga ko'rinmaydi; dekorator va default'lar tashqi sohada. Iterativ — rekursiyasiz.
+    """
+    base: Aliases = {"__builtins__": frozenset({"builtins"})}
+    # (tugun, shu yerdagi taxalluslar, ichki soha meros oladigan taxalluslar)
+    stack: list[tuple[ast.AST, Aliases, Aliases]] = [(tree, base, base)]
+    while stack:
+        node, aliases, enclosing = stack.pop()
+        yield node, aliases
+        if isinstance(node, _SCOPES):
+            inner = {**enclosing, **_own_imports(node)}
+            nested = enclosing if isinstance(node, ast.ClassDef) else inner
+            stack.extend((child, aliases, enclosing) for child in _outer(node))
+            stack.extend((child, inner, nested) for child in _inner(node))
+        else:
+            stack.extend((child, aliases, enclosing) for child in ast.iter_child_nodes(node))
+
+
+def _qualnames(node: ast.AST, aliases: Aliases) -> list[str]:
+    """`s.settrace` → `sys.settrace`; `getattr(sys, "settrace")` ham. Modul bo'lmasa — []."""
     parts: list[str] = []
     while True:
         if isinstance(node, ast.Attribute):
@@ -179,12 +236,10 @@ def _qualname(node: ast.AST, aliases: dict[str, str]) -> str | None:
             parts.append(node.args[1].value)
             node = node.args[0]
         elif isinstance(node, ast.Name):
-            base = aliases.get(node.id)
-            if base is None:
-                return None
-            return ".".join([base, *reversed(parts)])
+            tail = list(reversed(parts))
+            return [".".join([base, *tail]) for base in sorted(aliases.get(node.id, ()))]
         else:
-            return None
+            return []
 
 
 def _name_flag(name: str) -> str | None:
@@ -201,8 +256,8 @@ def _name_flag(name: str) -> str | None:
     return None
 
 
-def _protected(name: str | None) -> bool:
-    if name is None or name in _WRITABLE:
+def _protected(name: str) -> bool:
+    if name in _WRITABLE:
         return False
     return name.split(".", 1)[0] in _PROTECTED_ROOTS or name.startswith(_PROTECTED_PREFIX)
 
@@ -223,9 +278,8 @@ def code_flags(code: str) -> list[str]:
         tree = ast.parse(code)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
         return []
-    aliases = _aliases(tree)
     found: set[str] = set()
-    for node in ast.walk(tree):
+    for node, aliases in _scoped(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
                 if flag := _name_flag(alias.name):
@@ -248,12 +302,12 @@ def code_flags(code: str) -> list[str]:
                 and isinstance(node.func, ast.Name)
                 and node.func.id in {"setattr", "delattr"}
                 and node.args
-                and _protected(_qualname(node.args[0], aliases))
+                and any(_protected(n) for n in _qualnames(node.args[0], aliases))
             ):
                 found.add(MONKEYPATCH)
-            name = _qualname(node, aliases)
-            if name and (flag := _name_flag(name)):
-                found.add(flag)
+            for name in _qualnames(node, aliases):
+                if flag := _name_flag(name):
+                    found.add(flag)
         elif (
             isinstance(node, ast.Constant)
             and isinstance(node.value, str)
@@ -261,8 +315,8 @@ def code_flags(code: str) -> list[str]:
         ):
             found.add(PROCESS)
         for target in _write_targets(node):
-            if isinstance(target, (ast.Attribute, ast.Subscript)) and _protected(
-                _qualname(target.value, aliases)
+            if isinstance(target, (ast.Attribute, ast.Subscript)) and any(
+                _protected(n) for n in _qualnames(target.value, aliases)
             ):
                 found.add(MONKEYPATCH)
     return sorted(found)

@@ -118,3 +118,41 @@ def test_agr_05_unparsable_code_gives_no_flags_and_no_error(code: str) -> None:
 def test_agr_05_code_is_never_executed(tmp_path: object) -> None:
     # Agar kod bajarilsa, `raise SystemExit` testni to'xtatardi.
     assert code_flags("raise SystemExit(3)\nimport sys\nsys.settrace(f)") == ["trace"]
+
+
+@pytest.mark.parametrize(
+    ("code", "flag"),
+    [
+        # #412: funksiya ichidagi taxallus butun faylga tarqalmaydi (Python sohasi qoidasi).
+        ("def _():\n    import math as exec\nexec('1')", "dynamic_code"),
+        ("def _():\n    from re import compile\ncompile('1', 'f', 'exec')", "dynamic_code"),
+        ("import sys\ndef _():\n    import math as sys\nsys.settrace(f)", "trace"),
+        ("import sys\nclass A:\n    import math as sys\nsys.settrace(f)", "trace"),
+        # Sinf tanasidagi import metodlarga ko'rinmaydi.
+        (
+            "import sys\nclass A:\n    import math as sys\n"
+            "    def m(self):\n        sys.settrace(f)",
+            "trace",
+        ),
+        # Bir sohada ikki xil ma'no — ikkalasi ham tekshiriladi.
+        ("import sys\nsys.settrace(f)\nimport math as sys", "trace"),
+        ("import sys as s\nimport math as s\nsetattr(s, 'x', 1)", "monkeypatch"),
+        ("import json as j\nimport math as j\nj.dumps = f", "monkeypatch"),
+        # Dekorator tashqi sohada hisoblanadi.
+        ("import sys\n@sys.settrace\ndef g():\n    import math as sys", "trace"),
+    ],
+)
+def test_agr_05_alias_scope_bypass_is_flagged(code: str, flag: str) -> None:
+    assert flag in code_flags(code)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "from re import compile\npattern = compile(r'a+')",
+        "def f():\n    from re import compile\n    return compile('a')",
+        "import math\ndef f():\n    import numpy as math\n    return math.sqrt(2)",
+    ],
+)
+def test_agr_05_local_import_of_ordinary_names_not_flagged(code: str) -> None:
+    assert code_flags(code) == []
