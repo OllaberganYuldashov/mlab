@@ -1,4 +1,5 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import messages from "../i18n/uz.json";
@@ -8,6 +9,22 @@ const TEACHER = {
   hemis_id: "100000000001",
   full_name: "Ustoz Karimov",
   role: "instructor",
+  direction: null,
+  must_change_password: false,
+};
+
+const ADMIN = {
+  hemis_id: "200000000001",
+  full_name: "Admin Alimova",
+  role: "admin",
+  direction: null,
+  must_change_password: false,
+};
+
+const SUPER_ADMIN = {
+  hemis_id: "200000000002",
+  full_name: "Bosh Admin",
+  role: "super_admin",
   direction: null,
   must_change_password: false,
 };
@@ -133,5 +150,79 @@ describe("o'qituvchi bosh sahifasi (UI-12 #356)", () => {
     render(<App />);
     await screen.findByText(messages["membership.none"]);
     expect(screen.queryByRole("heading", { name: messages["teacherHome.title"] })).not.toBeInTheDocument();
+  });
+
+  it("admin va super_admin /sections, /sections/:id va /sections/:id/monitor sahifalarini 404 siz ochadi (#420)", async () => {
+    const section = {
+      id: 5,
+      name: "ML-21",
+      direction: 1,
+      capacity: 30,
+      join_enabled: true,
+      approved_count: 18,
+      pending_count: 2,
+      open_windows_count: 1,
+      help_queue_count: 0,
+      has_join_token: true,
+    };
+
+    for (const userProfile of [ADMIN, SUPER_ADMIN]) {
+      window.history.replaceState(null, "", "/");
+      mockApi({
+        "GET /api/auth/me": () => ({ status: 200, body: userProfile }),
+        "GET /api/sections": () => ({ status: 200, body: { results: [section] } }),
+        "GET /api/sections/5": () => ({ status: 200, body: section }),
+        "GET /api/sections/5/members": () => ({ status: 200, body: { results: [] } }),
+        "GET /api/sections/5/windows": () => ({
+          status: 200,
+          body: { server_time: "2026-12-01T05:00:00Z", windows: [] },
+        }),
+      });
+
+      const user = userEvent.setup();
+      render(<App />);
+
+      const panel = (
+        await screen.findByRole("heading", { name: messages["teacherHome.title"] })
+      ).closest("section") as HTMLElement;
+
+      // /sections sahifasiga o'tadi — 404 yo'q, lekin guruh yaratish formasi ko'rinmaydi (faqat instructor uchun).
+      await user.click(within(panel).getByRole("link", { name: messages["teacherHome.manageAll"] }));
+      expect(await screen.findByRole("heading", { name: messages["sections.title"] })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: messages["notFound.title"] })).toBeNull();
+      expect(screen.queryByRole("heading", { name: messages["sections.create.title"] })).toBeNull();
+
+      // /sections/5 sahifasiga o'tadi
+      await user.click(screen.getByRole("link", { name: messages["sections.open"] }));
+      expect(await screen.findByRole("heading", { name: "ML-21" })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: messages["notFound.title"] })).toBeNull();
+
+      // /sections/5/monitor sahifasiga o'tadi
+      await user.click(screen.getByRole("link", { name: messages["monitor.open"] }));
+      expect(await screen.findByRole("heading", { name: /ML-21/ })).toBeInTheDocument();
+      expect(screen.queryByRole("heading", { name: messages["notFound.title"] })).toBeNull();
+
+      cleanup();
+    }
+  });
+
+  it("admin uchun bo'sh guruhlar holatida yaratish tugmasi ko'rinmaydi; talaba /sections da 404 oladi (#420)", async () => {
+    window.history.replaceState(null, "", "/");
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: ADMIN }),
+      "GET /api/sections": () => ({ status: 200, body: { results: [] } }),
+    });
+    render(<App />);
+    expect(await screen.findByText(messages["teacherHome.empty"])).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: messages["sections.create.title"] })).toBeNull();
+    cleanup();
+
+    window.history.replaceState(null, "", "/sections");
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/me/announcements": () => ({ status: 200, body: { announcements: [] } }),
+    });
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: messages["notFound.title"] })).toBeInTheDocument();
   });
 });

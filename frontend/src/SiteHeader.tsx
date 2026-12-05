@@ -192,7 +192,7 @@ export default function SiteHeader({
               <Link to="/datasets" aria-current={isDatasets ? "page" : undefined} onClick={() => setOpenMenu(null)}>
                 {t("datasets.title")}
               </Link>
-              {me.role === "instructor" && (
+              {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
                 <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
                   {t("nav.sections")}
                 </Link>
