@@ -14,6 +14,7 @@ import TopicsPage from "./pages/TopicsPage";
 import SectionPage, { type SectionTab } from "./pages/SectionPage";
 import MonitorPage from "./pages/MonitorPage";
 import StudentHome from "./pages/StudentHome";
+import TeacherHome from "./pages/TeacherHome";
 import { nextParam } from "./nav";
 import SectionsPage from "./pages/SectionsPage";
 import { Link } from "./Link";
@@ -26,15 +27,7 @@ import "./styles/content.css";
 import "./styles/lab.css";
 import "./styles/monitor.css";
 
-function Home({
-  me,
-  onLogout,
-  failed,
-}: {
-  me: Me | null;
-  onLogout: () => void;
-  failed: boolean;
-}) {
+function Home({ me }: { me: Me | null }) {
   return (
     <main className="app">
       <div className="card home-hero">
@@ -54,20 +47,7 @@ function Home({
                   {t("nav.sections")}
                 </Link>
               )}
-              <Link to="/change-password">{t("password.title")}</Link>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={onLogout}
-              >
-                {t("nav.logout")}
-              </button>
             </div>
-            {failed && (
-              <p role="alert" className="alert alert-error">
-                {t("common.unexpectedError")}
-              </p>
-            )}
           </>
         ) : (
           <>
@@ -84,6 +64,9 @@ function Home({
         )}
       </div>
       {me?.role === "student" && <StudentHome />}
+      {(me?.role === "instructor" || me?.role === "admin" || me?.role === "super_admin") && (
+        <TeacherHome />
+      )}
     </main>
   );
 }
@@ -188,7 +171,7 @@ export default function App() {
     }
     switch (forcedPath) {
       case "/":
-        return <Home me={me} onLogout={logout} failed={logoutFailed} />;
+        return <Home me={me} />;
       case "/login":
         return (
           <>
@@ -236,7 +219,14 @@ export default function App() {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader me={me} path={path} onLogout={logout} />
+      {logoutFailed && (
+        <div className="app">
+          <p role="alert" className="alert alert-error">
+            {t("common.unexpectedError")}
+          </p>
+        </div>
+      )}
       {renderPage()}
     </>
   );

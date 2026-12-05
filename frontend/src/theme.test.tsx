@@ -57,32 +57,34 @@ describe("mavzu boshqaruvi va almashtirgich (NFR-13, NFR-15, #262)", () => {
     expect(seen).toEqual([true, false]);
   });
 
-  it("SiteHeader almashtirgichi: Tizim / Yorug' / Qorong'i tugmalari ishlaydi", async () => {
+  it("SiteHeader almashtirgichi: Tizim / Yorug' / Qorong'i menyusi ishlaydi", async () => {
     const user = userEvent.setup();
     render(<SiteHeader />);
 
-    const group = screen.getByRole("group", { name: messages["theme.label"] });
-    expect(group).toBeInTheDocument();
+    const trigger = screen.getByRole("button", { name: messages["theme.label"] });
+    expect(trigger).toBeInTheDocument();
 
-    const sysBtn = screen.getByRole("button", { name: messages["theme.system"] });
-    const lightBtn = screen.getByRole("button", { name: messages["theme.light"] });
-    const darkBtn = screen.getByRole("button", { name: messages["theme.dark"] });
+    await user.click(trigger);
+    expect(screen.getByRole("menuitemradio", { name: messages["theme.system"] })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
 
-    expect(sysBtn).toHaveAttribute("aria-pressed", "true");
-
-    await user.click(darkBtn);
-    expect(darkBtn).toHaveAttribute("aria-pressed", "true");
-    expect(sysBtn).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getByRole("menuitemradio", { name: messages["theme.dark"] }));
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("dark");
 
-    await user.click(lightBtn);
-    expect(lightBtn).toHaveAttribute("aria-pressed", "true");
+    await user.click(trigger);
+    expect(screen.getByRole("menuitemradio", { name: messages["theme.dark"] })).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await user.click(screen.getByRole("menuitemradio", { name: messages["theme.light"] }));
     expect(document.documentElement.dataset.theme).toBe("light");
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe("light");
 
-    await user.click(sysBtn);
-    expect(sysBtn).toHaveAttribute("aria-pressed", "true");
+    await user.click(trigger);
+    await user.click(screen.getByRole("menuitemradio", { name: messages["theme.system"] }));
     expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 });

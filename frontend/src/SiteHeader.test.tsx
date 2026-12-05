@@ -1,0 +1,109 @@
+import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Me } from "./api";
+import messages from "./i18n/uz.json";
+import SiteHeader from "./SiteHeader";
+import { mockApi } from "./test-utils";
+
+const STUDENT: Me = {
+  hemis_id: "300000000001",
+  full_name: "Aliyev Vali",
+  role: "student",
+  direction: 1,
+  must_change_password: false,
+};
+
+const INSTRUCTOR: Me = {
+  hemis_id: "100000000001",
+  full_name: "Karimova Dilnoza",
+  role: "instructor",
+  direction: null,
+  must_change_password: false,
+};
+
+const ANNOUNCEMENTS = [
+  {
+    id: 11,
+    author: "Karimova Dilnoza",
+    text: "Ertaga nazorat ishi bor.",
+    created_at: "2026-12-05T04:00:00Z",
+    updated_at: "2026-12-05T04:00:00Z",
+  },
+  {
+    id: 10,
+    author: "Karimova Dilnoza",
+    text: "A04 topshirig'i ochildi.",
+    created_at: "2026-12-04T04:00:00Z",
+    updated_at: "2026-12-04T04:00:00Z",
+  },
+];
+
+beforeEach(() => {
+  window.localStorage.clear();
+  document.documentElement.removeAttribute("data-theme");
+});
+
+afterEach(() => cleanup());
+
+describe("UI-06: yuqori panel (#346)", () => {
+  it("talaba uchun navigatsiya, o'qilmagan e'lonlar qo'ng'irog'i va avatar menyusi ishlaydi", async () => {
+    mockApi({
+      "GET /api/me/announcements": () => ({ status: 200, body: { announcements: ANNOUNCEMENTS } }),
+    });
+    const onLogout = vi.fn();
+    render(<SiteHeader me={STUDENT} path="/topics" onLogout={onLogout} />);
+
+    const nav = screen.getByRole("navigation", { name: messages["nav.main"] });
+    expect(within(nav).getByRole("link", { name: messages["nav.lectures"] })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(nav).getByRole("link", { name: messages["nav.labs"] })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: messages["datasets.title"] })).toBeInTheDocument();
+    expect(within(nav).queryByRole("link", { name: messages["nav.sections"] })).toBeNull();
+
+    // O'qilmagan e'lonlar soni ko'rinadi
+    expect(await screen.findByTestId("unread-count")).toHaveTextContent("2");
+
+    const user = userEvent.setup();
+    const bell = screen.getByRole("button", { name: new RegExp(messages["header.announcements"]) });
+    await user.click(bell);
+    expect(screen.queryByTestId("unread-count")).toBeNull();
+    expect(screen.getByText("Ertaga nazorat ishi bor.")).toBeInTheDocument();
+
+    // Escape bosilganda yopiladi va fokus tugmaga qaytadi
+    await user.keyboard("{Escape}");
+    expect(screen.queryByText("Ertaga nazorat ishi bor.")).toBeNull();
+    expect(document.activeElement).toBe(bell);
+
+    // Avatar menyusi: ism, rol, parol, chiqish
+    const avatarBtn = screen.getByRole("button", { name: messages["header.userMenu"] });
+    await user.click(avatarBtn);
+    const menu = screen.getByRole("menu", { name: messages["header.userMenu"] });
+    expect(within(menu).getByText("Aliyev Vali")).toBeInTheDocument();
+    expect(within(menu).getByText(messages["role.student"])).toBeInTheDocument();
+    expect(within(menu).getByRole("menuitem", { name: messages["password.title"] })).toHaveAttribute(
+      "href",
+      "/change-password",
+    );
+    await user.click(within(menu).getByRole("menuitem", { name: messages["nav.logout"] }));
+    expect(onLogout).toHaveBeenCalledTimes(1);
+  });
+
+  it("o'qituvchi Guruhlarim havolasini ko'radi va mavzu menyusini almashtira oladi", async () => {
+    render(<SiteHeader me={INSTRUCTOR} path="/sections" />);
+    const nav = screen.getByRole("navigation", { name: messages["nav.main"] });
+    expect(within(nav).getByRole("link", { name: messages["nav.sections"] })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.queryByRole("button", { name: new RegExp(messages["header.announcements"]) })).toBeNull();
+
+    const user = userEvent.setup();
+    const themeBtn = screen.getByRole("button", { name: messages["theme.label"] });
+    await user.click(themeBtn);
+    await user.click(screen.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }));
+    expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+  });
+});
