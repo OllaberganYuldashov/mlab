@@ -236,6 +236,8 @@ if AI_DAILY_LIMIT_PER_STUDENT < 1 or AI_DAILY_LIMIT_TOTAL < 1:
 SECTION_CREATE_RATE = env.optional("SECTION_CREATE_RATE", "30/hour")
 # Hamma IP uchun umumiy chegara (taqsimlangan hujum, Argon2 xotira/CPU narxi).
 AUTH_REGISTER_GLOBAL_RATE = env.optional("AUTH_REGISTER_GLOBAL_RATE", "300/hour")
+
+
 def _validate_login_rate(name: str, value: str) -> str:
     # apps.accounts.lockout._PERIODS bilan bir xil: second | minute | hour (#421, NFR-16).
     if not re.fullmatch(r"[1-9][0-9]*/(second|minute|hour)", value):
