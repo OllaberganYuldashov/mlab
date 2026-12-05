@@ -63,3 +63,86 @@ test("SEC-01/02/04: guruh yaratish, havola va QR, so'rovni tasdiqlash", async ({
   await expect(page.getByText(messages["section.requests.empty"])).toBeVisible();
   await expect(page.getByRole("cell", { name: "Ali Valiyev" })).toBeVisible();
 });
+
+test("UI-11 (#355): guruh tablari URL/ortga, o'zbekcha sana/vaqt, chiqarish tasdig'i (yorug' va qorong'i)", async ({ page }) => {
+  const section = { id: 5, name: "ML-21", direction: 1, capacity: 30, join_enabled: true, approved_count: 1, has_join_token: false };
+  let approved = [
+    { id: 13, status: "approved", student: { id: 3, hemis_id: "333333333333", full_name: "Hasan Husanov" } },
+  ];
+  const values = { ai_enabled: true, ai_max_mode: "explain", practice_after_close: false, late_hours: 0, chat_enabled: true };
+  const windows = [
+    { topic: { code: "M01", title: "Kirish", order: 1 }, mode: "closed", proctored: false, state: { status: "closed", opens_at: null, closes_at: null } },
+  ];
+  let scheduledBody: Record<string, unknown> | null = null;
+
+  await page.context().addCookies([{ name: "csrftoken", value: "e2e", url: "http://localhost:4173" }]);
+  await page.route("**/api/**", async (route) => {
+    const req = route.request();
+    const url = new URL(req.url());
+    const json = (status: number, body: unknown) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    const key = `${req.method()} ${url.pathname}`;
+    if (key === "GET /api/auth/me")
+      return json(200, { hemis_id: "100000000001", full_name: "Ustoz", role: "instructor", direction: null, must_change_password: false });
+    if (key === "GET /api/sections") return json(200, { results: [section] });
+    if (key === "GET /api/sections/5") return json(200, { ...section, approved_count: approved.length });
+    if (key === "GET /api/sections/5/members")
+      return json(200, { results: url.searchParams.get("status") === "approved" ? approved : [] });
+    if (key === "POST /api/sections/5/members/13/remove") {
+      approved = [];
+      return route.fulfill({ status: 204, body: "" });
+    }
+    if (key === "GET /api/sections/5/settings")
+      return json(200, { course_defaults: values, overrides: {}, effective: values });
+    if (key === "GET /api/sections/5/windows")
+      return json(200, { server_time: "2026-12-01T05:00:00Z", windows });
+    if (key === "PUT /api/sections/5/windows/M01") {
+      scheduledBody = req.postDataJSON();
+      return json(200, windows[0]);
+    }
+    if (key === "GET /api/sections/5/deadlines") return json(200, { deadlines: [] });
+    return json(404, {});
+  });
+
+  await page.goto("/sections/5");
+  await expect(page.getByRole("tab", { name: messages["section.tab.members"] })).toHaveAttribute("aria-selected", "true");
+
+  // Chiqarish — tasdiqlash oynasi: avval bekor qilish, keyin tasdiqlash.
+  await page.getByRole("button", { name: messages["section.members.remove"] }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Hasan Husanov");
+  await dialog.getByRole("button", { name: messages["announcements.cancel"] }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("cell", { name: "Hasan Husanov" })).toBeVisible();
+
+  await page.getByRole("button", { name: messages["section.members.remove"] }).click();
+  await page.getByRole("button", { name: messages["section.members.removeConfirmOk"] }).click();
+  await expect(page.getByText(messages["section.members.empty"])).toBeVisible();
+
+  // Tablar URL ni yangilaydi va brauzer ortga tugmasi ishlaydi.
+  await page.getByRole("tab", { name: messages["section.tab.settings"] }).click();
+  await expect(page).toHaveURL(/\/sections\/5\/settings$/);
+  await expect(page.getByRole("heading", { name: messages["section.settings"] })).toBeVisible();
+
+  await page.getByRole("tab", { name: messages["section.tab.windows"] }).click();
+  await expect(page).toHaveURL(/\/sections\/5\/windows$/);
+
+  // O'zbekcha sana/vaqt kiritish (kk.oo.yyyy SS:DD, 24 soat).
+  await page.getByLabel(`${messages["windows.opensAt"]}: M01`).fill("25.12.2026 14:30");
+  await page.getByLabel(`${messages["windows.closesAt"]}: M01`).fill("25.12.2026 16:00");
+  await page.getByRole("button", { name: messages["windows.schedule"] }).click();
+  await expect.poll(() => scheduledBody).toMatchObject({
+    mode: "scheduled",
+    opens_at: "2026-12-25T09:30:00.000Z",
+    closes_at: "2026-12-25T11:00:00.000Z",
+  });
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sections\/5\/settings$/);
+  await expect(page.getByRole("heading", { name: messages["section.settings"] })).toBeVisible();
+
+  // Qorong'i rejimda tablar va sahifa to'g'ri ko'rinadi (gorizontal siljish yo'q).
+  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "dark"));
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});

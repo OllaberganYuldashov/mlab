@@ -56,7 +56,8 @@ test("ADM-03: super admin tizim holati kartochkalarini ko'radi va yangilaydi", a
   await expect(ai).toHaveAttribute("data-status", "fail");
 
   // Qorong'i rejimda ham ko'rinadi
-  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await page.getByRole("button", { name: messages["theme.label"] }).click();
+  await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(ai).toBeVisible();
 

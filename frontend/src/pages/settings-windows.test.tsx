@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
-import { localToIso, showTime } from "../datetime";
+import { localToIso, showTime, uzDateToIso } from "../datetime";
 import messages from "../i18n/uz.json";
 import { mockApi } from "../test-utils";
 
@@ -48,16 +48,26 @@ afterEach(() => {
 });
 
 describe("datetime yordamchilari", () => {
-  it("Asia/Tashkent'da ko'rsatadi; bo'sh qiymat", () => {
-    expect(showTime("2026-12-01T05:00:00Z")).toContain("10:00");
+  it("Asia/Tashkent'da kk.oo.yyyy SS:DD formatida ko'rsatadi va o'zbekcha kiritishni o'qiydi", () => {
+    expect(showTime("2026-12-01T05:00:00Z")).toBe("01.12.2026 10:00");
+    expect(showTime("2026-12-01T19:05:00Z")).toBe("02.12.2026 00:05");
     expect(showTime(null)).toBe("—");
+    expect(showTime("not-a-date")).toBe("—");
     expect(localToIso("")).toBeNull();
     expect(localToIso("emas")).toBeNull();
+    expect(localToIso("31.02.2026 10:00")).toBeNull();
+    expect(localToIso("25.12.2026 14:30")).toBe("2026-12-25T09:30:00.000Z");
     expect(localToIso("2026-12-01T10:00")).toMatch(/^2026-12-01T/);
+    expect(uzDateToIso("01.12.2026")).toBe("2026-12-01");
+    expect(uzDateToIso("2026-12-01")).toBe("2026-12-01");
   });
 });
 
 describe("guruh sozlamalari (SET-01..05)", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/sections/5/settings");
+  });
+
   it("AI tutorni bir tugmada o'chiradi (SET-02)", async () => {
     const calls = api({
       "POST /api/sections/5/ai/disable": () => ({ status: 200, body: settings({ ...NULLS, ai_enabled: false }, { ...VALUES, ai_enabled: false }) }),
@@ -110,6 +120,10 @@ describe("guruh sozlamalari (SET-01..05)", () => {
 });
 
 describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/sections/5/windows");
+  });
+
   it("har mavzu holati ko'rinadi", async () => {
     api();
     render(<App />);
@@ -132,8 +146,8 @@ describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
     await user.click(within(m01).getByRole("button", { name: messages["windows.openNow"] }));
     const m02 = screen.getByText("M02 Regressiya").closest("tr") as HTMLElement;
     await user.click(within(m02).getByRole("button", { name: messages["windows.close"] }));
-    await user.type(screen.getByLabelText(`${messages["windows.opensAt"]}: M01`), "2026-12-01T10:00");
-    await user.type(screen.getByLabelText(`${messages["windows.closesAt"]}: M01`), "2026-12-01T11:20");
+    await user.type(screen.getByLabelText(`${messages["windows.opensAt"]}: M01`), "01.12.2026 10:00");
+    await user.type(screen.getByLabelText(`${messages["windows.closesAt"]}: M01`), "01.12.2026 11:20");
     await user.click(within(m01).getByLabelText(messages["windows.proctored"]));
     await user.click(within(m01).getByRole("button", { name: messages["windows.schedule"] }));
     await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
@@ -174,7 +188,7 @@ describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
     });
     render(<App />);
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText(messages["plan.start"]), "2026-12-01");
+    await user.type(await screen.findByLabelText(messages["plan.start"]), "01.12.2026");
     expect(screen.getByRole("button", { name: messages["plan.apply"] })).toBeDisabled();
     await user.click(screen.getByRole("button", { name: messages["plan.preview"] }));
     expect(await screen.findByText(/M01: .*10:00/)).toBeInTheDocument();
@@ -195,6 +209,10 @@ describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
 });
 
 describe("mustaqil topshiriq muddatlari (ACC-10)", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/sections/5/windows");
+  });
+
   it("muddat qo'yish va olib tashlash; xato", async () => {
     let list: { assignment: string; due_at: string }[] = [];
     const calls = api({
@@ -213,7 +231,7 @@ describe("mustaqil topshiriq muddatlari (ACC-10)", () => {
     const user = userEvent.setup();
     expect(await screen.findByText(messages["deadlines.empty"])).toBeInTheDocument();
     await user.type(screen.getByLabelText(messages["deadlines.code"]), "a01");
-    await user.type(screen.getByLabelText(messages["deadlines.due"]), "2026-12-10T23:59");
+    await user.type(screen.getByLabelText(messages["deadlines.due"]), "10.12.2026 23:59");
     await user.click(screen.getByRole("button", { name: messages["deadlines.save"] }));
     expect(await screen.findByText(/A01: /)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: messages["deadlines.remove"] }));
