@@ -240,7 +240,23 @@ def _parse_quiz(rel: str, line: int, text: str) -> dict[str, Any]:
     }
 
 
-VISUAL_WIDGETS = ("line-fit", "knn")
+VISUAL_WIDGETS = (
+    "line-fit",
+    "knn",
+    "kmeans-steps",
+    "pca-project",
+    "tree-depth",
+    "neuron",
+)
+
+_VISUAL_ALLOWED: dict[str, set[str]] = {
+    "line-fit": {"widget", "title", "points"},
+    "knn": {"widget", "title", "seed", "k_max"},
+    "kmeans-steps": {"widget", "title", "seed", "k_max"},
+    "pca-project": {"widget", "title", "seed"},
+    "tree-depth": {"widget", "title", "seed", "max_depth"},
+    "neuron": {"widget", "title"},
+}
 
 
 def _number(value: Any) -> bool:
@@ -262,7 +278,7 @@ def _parse_visual(rel: str, line: int, text: str) -> dict[str, Any]:
     widget = data.get("widget")
     if widget not in VISUAL_WIDGETS:
         raise ContentError(rel, line, f"visual: widget bittasi: {', '.join(VISUAL_WIDGETS)}")
-    allowed = {"widget", "title"} | ({"points"} if widget == "line-fit" else {"seed", "k_max"})
+    allowed = _VISUAL_ALLOWED[widget]
     unknown = set(data) - allowed
     if unknown:
         raise ContentError(rel, line, f"visual: noma'lum kalit '{sorted(map(str, unknown))[0]}'")
@@ -282,7 +298,12 @@ def _parse_visual(rel: str, line: int, text: str) -> dict[str, Any]:
         ):
             raise ContentError(rel, line, "visual: points — 2..50 ta [x, y] son juftligi")
         spec["points"] = points
-    for key, low, high in (("seed", 0, 1000), ("k_max", 3, 25)):
+    k_bounds = (2, 6) if widget == "kmeans-steps" else (3, 25)
+    for key, low, high in (
+        ("seed", 0, 1000),
+        ("k_max", k_bounds[0], k_bounds[1]),
+        ("max_depth", 1, 6),
+    ):
         if key in data:
             value = data[key]
             if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:

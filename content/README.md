@@ -35,7 +35,11 @@ Qadam ichida ```` ```visual ```` YAML bloki — oldindan tayyorlangan vidjet (ix
 
 - `widget: line-fit` — chiziqli regressiya: qiyalik va siljish slayderlari, MSE; ixtiyoriy `points: [[x, y], ...]` (2..50).
 - `widget: knn` — k-NN qaror hududlari, k slayderi; ixtiyoriy `seed` (0..1000), `k_max` (3..25).
-- Ikkalasida ham ixtiyoriy `title`. Import blokni tekshiradi va JSON ko'rinishida saqlaydi.
+- `widget: kmeans-steps` — k-means klasterlash qadamlari (k va "Keyingi qadam"); ixtiyoriy `seed` (0..1000), `k_max` (2..6).
+- `widget: pca-project` — 2D nuqtalar, bosh komponent o'qi va proyeksiya; ixtiyoriy `seed` (0..1000).
+- `widget: tree-depth` — qarorlar daraxti chuqurligi va qaror hududlari; ixtiyoriy `seed` (0..1000), `max_depth` (1..6).
+- `widget: neuron` — bitta neyron (og'irlik, bias, aktivatsiya funksiyasi va chiqish grafigi).
+- Barchasida ixtiyoriy `title`. Import blokni tekshiradi va JSON ko'rinishida saqlaydi.
 
 ## Mavzu testi (CNT-05, Aiken)
 
