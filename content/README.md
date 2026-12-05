@@ -39,6 +39,9 @@ Qadam ichida ```` ```visual ```` YAML bloki — oldindan tayyorlangan vidjet (ix
 - `widget: pca-project` — 2D nuqtalar, bosh komponent o'qi va proyeksiya; ixtiyoriy `seed` (0..1000).
 - `widget: tree-depth` — qarorlar daraxti chuqurligi va qaror hududlari; ixtiyoriy `seed` (0..1000), `max_depth` (1..6).
 - `widget: neuron` — bitta neyron (og'irlik, bias, aktivatsiya funksiyasi va chiqish grafigi).
+- `widget: gradient-descent` — gradient tushish: o'rganish tezligi va qadamlar; ixtiyoriy `start_x` (-4..4), `lr` (0.01..1.2), `steps` (1..50).
+- `widget: poly-fit` — polinom darajasi (underfitting/overfitting, o'qitish va test MSE); ixtiyoriy `seed` (0..1000), `max_degree` (2..10).
+- `widget: decision-boundary` — logistik regressiya qaror chegarasi (`C` va `threshold` slayderlari); ixtiyoriy `seed` (0..1000).
 - Barchasida ixtiyoriy `title`. Import blokni tekshiradi va JSON ko'rinishida saqlaydi.
 
 ## Mavzu testi (CNT-05, Aiken)

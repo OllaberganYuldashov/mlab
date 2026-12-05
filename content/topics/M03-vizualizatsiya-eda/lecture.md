@@ -20,6 +20,12 @@ print("\nTavsifiy statistika:")
 df.describe().round(2)
 ```
 
+**Kod izohi:**
+- `df["species"].value_counts()` — har bir sinf necha marta uchrashini sanab `Series` qaytaradi (sinf muvozanatini tekshirish).
+- `df.describe()` — raqamli ustunlar uchun `count`, `mean`, `std`, `min`, kvartillar va `max` statistikalarini hisoblab jadval qaytaradi.
+- `.round(2)` — jadvaldagi barcha sonlarni 2 kasr xonagacha yaxlitlaydi.
+- **Kutilayotgan natija:** har sinfda 50 tadan misol borligi va 4 ta belgining asosiy statistik jadvali ko'rinadi.
+
 ## Gistogramma — bitta belgi taqsimoti
 
 **Gistogramma** sonli belgi qiymatlari qaysi oraliqlarda ko'p, qaysilarida esa kam uchrashini ustunlar ko'rinishida yaqqol ko'rsatadi. U orqali taqsimot simmetrik (qo'ng'iroqsimon) ekanini, chap yoki o'ng tomonga qiyshayganini hamda nechta cho'qqiga ega ekanini darhol aniqlash mumkin.
@@ -35,6 +41,11 @@ plt.xlabel("Gulbarg uzunligi (sm)")
 plt.ylabel("Misollar soni")
 plt.title("Ikki cho'qqi — ma'lumotda aniq ajraluvchi guruh bor")
 ```
+
+**Kod izohi:**
+- `plt.hist(df["petal_length"], bins=20, ...)` — `petal_length` ustunini 20 ta teng oraliqqa bo'lib gistogramma chizadi; `color` ustun rangini, `edgecolor` chet chizig'ini belgilaydi.
+- `plt.xlabel(...)`, `plt.ylabel(...)`, `plt.title(...)` — X/Y o'q nomlari va grafik sarlavhasini o'rnatadi.
+- **Kutilayotgan natija:** `1–2 sm` atrofida alohida cho'qqi (`setosa`) va `3–7 sm` oralig'ida ikkinchi katta guruh ko'rinadigan gistogramma chiqadi.
 
 ## Nuqtali diagramma — bog'liqlik va sinflar
 
@@ -55,6 +66,13 @@ plt.title("Gulbarg o'lchamlari bo'yicha sinflar ajralishi")
 plt.legend()
 ```
 
+**Kod izohi:**
+- `zip([...], [...])` — har bir gul turini o'z rangi bilan juftlab siklda aylanadi.
+- `df[df["species"] == tur]` — jadvaldan faqat joriy sinf qatorlarini filtrlab oladi.
+- `plt.scatter(x, y, label=tur, color=rang, s=18)` — ikki belgi kesishmasiga nuqtalar chizadi (`s=18` — nuqta o'lchami).
+- `plt.legend()` — grafikda `label` nomlari bo'yicha ranglar izohini chiqaradi.
+- **Kutilayotgan natija:** `setosa` pastki chapda aniq ajralgan, `versicolor` va `virginica` esa o'ng yuqorida ketma-ket joylashgan nuqtali diagramma chiqadi.
+
 ## Korrelyatsiya tahlili
 
 **Korrelyatsiya koeffitsiyenti** `-1` dan `+1` gacha qiymat olib, ikki sonli belgi orasidagi **chiziqli** bog'liqlik kuchini o'lchaydi. `+1` ga yaqin qiymat ikkala belgi birgalikda oshishini, `-1` ga yaqin qiymat esa biri oshganda ikkinchisi kamayishini bildiradi. `0` atrofidagi qiymat chiziqli bog'liqlik yo'qligini ko'rsatadi.
@@ -67,6 +85,12 @@ df = mlab.load("iris")
 korr = df.drop(columns="species").corr().round(2)
 print("Korrelyatsiya matritsasi:\n", korr)
 ```
+
+**Kod izohi:**
+- `df.drop(columns="species")` — faqat 4 ta raqamli ustunni qoldiradi.
+- `.corr()` — barcha ustun juftliklari orasida Pirson chiziqli korrelyatsiyasini (`-1` dan `+1` gacha) hisoblab `4×4` jadval qaytaradi.
+- `.round(2)` — koeffitsiyentlarni 2 kasr xonagacha yaxlitlaydi.
+- **Kutilayotgan natija:** diagonalda `1.0`, `petal_length` va `petal_width` orasida esa kuchli ijobiy bog'liqlik (`0.96`) ko'rinadi.
 
 ```quiz
 question: Ikki belgi orasidagi korrelyatsiya 0 ga teng. Bu nimani anglatadi?
@@ -92,6 +116,11 @@ df = mlab.load("iris")
 sns.boxplot(data=df, x="species", y="sepal_width")
 plt.title("Sinflar bo'yicha kosabarg kengligi taqsimoti")
 ```
+
+**Kod izohi:**
+- `sns.boxplot(data=df, x="species", y="sepal_width")` — har bir sinf uchun `sepal_width` taqsimotini quti diagrammasi (median, Q1–Q3 qutisi, mo'ylovlar va tashqi nuqtalar) ko'rinishida chizadi.
+- `plt.title(...)` — diagramma sarlavhasini belgilaydi.
+- **Kutilayotgan natija:** uchta sinf yonma-yon quti ko'rinishida chiqadi; `setosa` o'rtacha kengroq ekani va alohida chetlanuvchi nuqtalar darhol ko'rinadi.
 
 ## EDA chek-listi va xulosalar
 

@@ -97,6 +97,36 @@ def start_attempt(student: User, course: Course, topic: Topic) -> tuple[QuizAtte
     return attempt, True
 
 
+def save_answers(attempt_id: int, student: User, answers: dict[int, int]) -> QuizAttempt:
+    """Belgilangan javoblarni muddat ichida saqlaydi (idempotent). Kech bo'lsa yopadi."""
+    now = timezone.now()
+    with transaction.atomic():
+        attempt = (
+            QuizAttempt.objects.select_for_update().filter(pk=attempt_id, student=student).first()
+        )
+        if attempt is None:
+            raise QuizAttempt.DoesNotExist
+        if attempt.submitted_at is not None:
+            raise QuizRefused("already_submitted", "Test allaqachon topshirilgan.")
+        late = now > attempt.deadline + GRACE
+        if not late:
+            items = {item.position: item for item in attempt.items.all()}
+            to_update: list[QuizItem] = []
+            for position, chosen in answers.items():
+                item = items.get(position)
+                if item is None or not 0 <= chosen < len(item.order):
+                    raise ValueError(f"{position}-savol uchun noto'g'ri javob")
+                item.chosen = chosen
+                to_update.append(item)
+            if to_update:
+                QuizItem.objects.bulk_update(to_update, ["chosen"])
+        else:
+            _finalize(attempt, now)
+    if late:
+        raise QuizRefused("time_over", "Test vaqti tugagan — javoblar qabul qilinmadi.")
+    return attempt
+
+
 def submit_attempt(attempt_id: int, student: User, answers: dict[int, int]) -> QuizAttempt:
     """Javoblarni yozib, ballni hisoblaydi. Takror topshirish — o'sha natija. Kech — `time_over`."""
     now = timezone.now()
@@ -133,10 +163,11 @@ def attempt_payload(attempt: QuizAttempt) -> dict[str, Any]:
             "position": item.position,
             "text": item.question.text,
             "options": options,
+            "chosen": item.chosen,
         }
         if submitted:
             answer = item.order.index(item.question.answer)
-            row |= {"chosen": item.chosen, "answer": answer, "correct": item.chosen == answer}
+            row |= {"answer": answer, "correct": item.chosen == answer}
         questions.append(row)
     return {
         "id": attempt.pk,

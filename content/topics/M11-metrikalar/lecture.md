@@ -34,6 +34,11 @@ cm = confusion_matrix(y_te, bashorat, labels=[1, 0])
 print("Chalkashlik matritsasi [[TP, FN], [FP, TN]]:\n", cm)
 ```
 
+**Kod izohi:**
+- `(bc["diagnosis"] == "malignant").astype(int)` — xavfli (`malignant`) holatni `1`, xavfsizni `0` qilib binar nishonga aylantiradi.
+- `confusion_matrix(y_te, bashorat, labels=[1, 0])` — `1` sinfini birinchi qator/ustunga qo'yib `[[TP, FN], [FP, TN]]` ko'rinishidagi `2×2` jadval qaytaradi.
+- **Kutilayotgan natija:** asosiy diagonalda (`TP` va `TN`) ko'pchilik to'g'ri bashoratlar, qarama-qarshi diagonalda (`FN` va `FP`) esa juda kam xatolar ko'rinadi.
+
 ## Precision, Recall va F1
 
 Chalkashlik matritsasidan uchta eng muhim tasniflash metrikasi kelib chiqadi:
@@ -57,6 +62,11 @@ model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(x
 bashorat = model.predict(x_te)
 print(classification_report(y_te, bashorat, target_names=["benign", "malignant"], digits=3))
 ```
+
+**Kod izohi:**
+- `classification_report(y_te, bashorat, target_names=[...], digits=3)` — har bir sinf uchun `precision`, `recall`, `f1-score` va `support` (misollar soni) jadvalini matn shaklida qaytaradi.
+- `target_names=["benign", "malignant"]` — `0` va `1` raqamlari o'rniga tushunarli sinf nomlarini yozadi; `digits=3` 3 kasr xonasini ko'rsatadi.
+- **Kutilayotgan natija:** har ikki sinf uchun `0.95` dan yuqori Precision/Recall/F1 hamda `macro avg` va `weighted avg` satrlari chiqadi.
 
 ```quiz
 question: Kasallikni aniqlashda eng xavfli xato qaysi va uni qaysi metrika nazorat qiladi?
@@ -103,6 +113,13 @@ plt.ylabel("TPR (recall)")
 plt.legend()
 print("ROC-AUC:", round(auc, 4))
 ```
+
+**Kod izohi:**
+- `model.predict_proba(x_te)[:, 1]` — `1`-sinf (`malignant`) ehtimollari vektorini oladi (ROC chizish uchun qat'iy sinf emas, ehtimol kerak).
+- `roc_curve(y_te, p)` — barcha mumkin bo'lgan chegaralar bo'yicha `(fpr, tpr, thresholds)` massivlarini qaytaradi.
+- `roc_auc_score(y_te, p)` — ROC egri chizig'i ostidagi yuzani (`0.5` — tasodifiy, `1.0` — ideal) hisoblaydi.
+- `plt.plot([0, 1], [0, 1], "--")` — tasodifiy modelning diagonal chizig'ini taqqoslash uchun chizadi.
+- **Kutilayotgan natija:** chap yuqori burchakka yaqin egri chiziq va `0.99` ga yaqin `ROC-AUC` qiymati chiqadi.
 
 ## Ko'p sinfli masalada o'rtachalash
 

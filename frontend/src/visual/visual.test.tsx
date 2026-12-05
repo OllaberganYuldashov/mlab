@@ -4,6 +4,16 @@ import { afterEach, describe, expect, it } from "vitest";
 import messages from "../i18n/uz.json";
 import { type Point, knnPredict, leastSquares, mse, seeded, trainingAccuracy, twoClasses } from "./math";
 import {
+  classificationMetrics,
+  evalPoly,
+  fitPoly,
+  gradientDescentPath,
+  polyMse,
+  sigmoid,
+  sineDataset,
+  trainLogistic,
+} from "./mathWidgets";
+import {
   activate,
   assignClusters,
   correlatedPoints,
@@ -72,6 +82,58 @@ describe("vidjetlar", () => {
   it("noma'lum yoki buzuq spetsifikatsiya", () => {
     render(<VisualBlock source="{buzuq" />);
     expect(screen.getByText(messages["visual.unknown"])).toBeInTheDocument();
+  });
+
+  it("gradient-descent: o'rganish tezligi va qadamlar nuqta harakatini boshqaradi (#358)", () => {
+    const path = gradientDescentPath(-3, 0.25, 5);
+    expect(path).toHaveLength(6);
+    expect(Math.abs(path[5]?.x ?? 0)).toBeLessThan(Math.abs(path[0]?.x ?? 0));
+    const div = gradientDescentPath(-2, 1.15, 6);
+    expect(Math.abs(div[6]?.x ?? 0)).toBeGreaterThan(Math.abs(div[0]?.x ?? 0));
+
+    render(<VisualBlock source={'{"widget":"gradient-descent","title":"Gradient","start_x":-3,"lr":0.25,"steps":4}'} />);
+    expect(screen.getByText("Gradient")).toBeInTheDocument();
+    const before = screen.getByTestId("gd-status").textContent;
+    fireEvent.change(screen.getByRole("slider", { name: /Qadamlar soni/ }), { target: { value: "12" } });
+    expect(screen.getByTestId("gd-status").textContent).not.toBe(before);
+    fireEvent.change(screen.getByRole("slider", { name: /Boshlang'ich nuqta/ }), { target: { value: "2.5" } });
+    fireEvent.change(screen.getByRole("slider", { name: /O'rganish tezligi/ }), { target: { value: "1.15" } });
+    expect(screen.getByTestId("gd-status")).toHaveTextContent(messages["visual.gd.diverged"]);
+  });
+
+  it("poly-fit: daraja slayderi train/test MSE va holatni yangilaydi (#358)", () => {
+    const { train, test } = sineDataset(7);
+    expect(train).toHaveLength(12);
+    expect(test).toHaveLength(10);
+    const c1 = fitPoly(train, 1);
+    const c5 = fitPoly(train, 5);
+    expect(polyMse(train, c5)).toBeLessThan(polyMse(train, c1));
+    expect(evalPoly([2, 3], 4)).toBeCloseTo(14);
+
+    render(<VisualBlock source={'{"widget":"poly-fit","title":"Polinom","seed":7,"max_degree":9}'} />);
+    expect(screen.getByText("Polinom")).toBeInTheDocument();
+    expect(screen.getByTestId("poly-metrics")).toHaveTextContent(messages["visual.poly.underfit"]);
+    const slider = screen.getByRole("slider", { name: /Polinom darajasi/ });
+    fireEvent.change(slider, { target: { value: "3" } });
+    expect(screen.getByTestId("poly-metrics")).toHaveTextContent(messages["visual.poly.balanced"]);
+    fireEvent.change(slider, { target: { value: "9" } });
+    expect(screen.getByRole("img", { name: /9-darajali/ })).toBeInTheDocument();
+  });
+
+  it("decision-boundary: C va chegara slayderlari metrikalarni yangilaydi (#358)", () => {
+    expect(sigmoid(0)).toBeCloseTo(0.5);
+    expect(sigmoid(-5)).toBeLessThan(0.01);
+    const train = twoClasses(42);
+    const model = trainLogistic(train, 2);
+    const m = classificationMetrics(train, model, 0.5);
+    expect(m.accuracy).toBeGreaterThan(0.75);
+
+    render(<VisualBlock source={'{"widget":"decision-boundary","title":"Chegara","seed":42}'} />);
+    expect(screen.getByText("Chegara")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("slider", { name: /Regulyarizatsiya/ }), { target: { value: "6" } });
+    fireEvent.change(screen.getByRole("slider", { name: /Chegara/ }), { target: { value: "0.75" } });
+    expect(screen.getByTestId("boundary-metrics")).toHaveTextContent(/Aniqlik: \d+%/);
+    expect(screen.getByRole("img", { name: /C = 10, chegara = 0\.75/ })).toBeInTheDocument();
   });
 
   it("kmeans-steps: k slayderi, keyingi qadam inersiyani kamaytiradi, qayta boshlash (#359)", async () => {

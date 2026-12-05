@@ -243,6 +243,9 @@ def _parse_quiz(rel: str, line: int, text: str) -> dict[str, Any]:
 VISUAL_WIDGETS = (
     "line-fit",
     "knn",
+    "gradient-descent",
+    "poly-fit",
+    "decision-boundary",
     "kmeans-steps",
     "pca-project",
     "tree-depth",
@@ -252,6 +255,9 @@ VISUAL_WIDGETS = (
 _VISUAL_ALLOWED: dict[str, set[str]] = {
     "line-fit": {"widget", "title", "points"},
     "knn": {"widget", "title", "seed", "k_max"},
+    "gradient-descent": {"widget", "title", "start_x", "lr", "steps"},
+    "poly-fit": {"widget", "title", "seed", "max_degree"},
+    "decision-boundary": {"widget", "title", "seed"},
     "kmeans-steps": {"widget", "title", "seed", "k_max"},
     "pca-project": {"widget", "title", "seed"},
     "tree-depth": {"widget", "title", "seed", "max_depth"},
@@ -303,12 +309,20 @@ def _parse_visual(rel: str, line: int, text: str) -> dict[str, Any]:
         ("seed", 0, 1000),
         ("k_max", k_bounds[0], k_bounds[1]),
         ("max_depth", 1, 6),
+        ("steps", 1, 50),
+        ("max_degree", 2, 10),
     ):
         if key in data:
             value = data[key]
             if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
                 raise ContentError(rel, line, f"visual: {key} — {low}..{high} butun son")
             spec[key] = value
+    for key, low_f, high_f in (("start_x", -4.0, 4.0), ("lr", 0.01, 1.2)):
+        if key in data:
+            value = data[key]
+            if not _number(value) or not low_f <= float(value) <= high_f:
+                raise ContentError(rel, line, f"visual: {key} — {low_f}..{high_f} son")
+            spec[key] = float(value)
     return spec
 
 

@@ -4,7 +4,7 @@
  */
 .app.lab {
   max-width: none;
-  padding: var(--space-4);
+  padding: var(--space-3);
 }
 
 .lab-closed {
@@ -19,17 +19,51 @@
 
 .lab-layout {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* 1280×768, 1366×768 va 1920×1080: uch ustun, gorizontal scroll yo'q */
+.lab-resizer {
+  display: none;
+}
+
+/* 1280×768, 1366×768 va 1920×1080: yig'iladigan yon panellar, asosiy e'tibor — keng kod maydoni */
 @media (min-width: 1200px) {
   .lab-layout {
     grid-template-columns:
-      minmax(15rem, 19rem)
+      minmax(13.75rem, var(--task-width, 18.125rem))
+      6px
       minmax(0, 1fr)
-      minmax(12rem, 15rem);
+      minmax(11rem, 13.5rem);
+  }
+
+  .lab-layout[data-task-collapsed="true"][data-tutor-collapsed="false"] {
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 13.5rem);
+  }
+
+  .lab-layout[data-task-collapsed="false"][data-tutor-collapsed="true"] {
+    grid-template-columns:
+      minmax(13.75rem, var(--task-width, 18.125rem))
+      6px
+      minmax(0, 1fr);
+  }
+
+  .lab-layout[data-task-collapsed="true"][data-tutor-collapsed="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-resizer {
+    display: block;
+    width: 6px;
+    cursor: col-resize;
+    border-radius: var(--radius-pill);
+    background: var(--line);
+    transition: background-color 0.15s ease;
+  }
+
+  .lab-resizer:hover,
+  .lab-resizer:focus-visible {
+    background: var(--primary);
   }
 }
 
@@ -38,19 +72,40 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: var(--space-4);
+  padding: var(--space-3);
   box-shadow: var(--shadow-sm);
   align-self: start;
   min-width: 0;
   overflow-wrap: break-word;
 }
 
-.lab-task h2,
-.lab-tutor h2 {
+.lab-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   margin: 0 0 var(--space-3);
-  font-size: var(--text-lg);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
+}
+
+.lab-task h2,
+.lab-tutor h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.lab-main-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-2);
+}
+
+.lab-panel-toggle {
+  white-space: nowrap;
 }
 
 .lab-task h3 {
@@ -64,21 +119,35 @@
 
 .save-status {
   min-height: 1.5rem;
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-size: var(--text-sm);
 }
 
-/* Notebook kataklari va chiqish */
+/* Notebook kataklari va chiqish (UI-09 #350: Colab uslubi) */
 .notebook-bar {
   display: flex;
   gap: var(--space-2);
   align-items: center;
   flex-wrap: wrap;
   margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   font-size: var(--text-sm);
 }
 
+.notebook-hint {
+  font-size: var(--text-xs);
+}
+
+.save-status-inline {
+  margin-left: auto;
+  font-size: var(--text-xs);
+}
+
 .notebook .cell {
+  position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -86,6 +155,11 @@
   padding: var(--space-3);
   margin: 0 0 var(--space-3);
   min-width: 0;
+}
+
+.notebook .cell:hover,
+.notebook .cell:focus-within {
+  border-color: var(--border);
 }
 
 .notebook .cell-code {
@@ -96,27 +170,91 @@
   border-left: 3px solid var(--border);
 }
 
-.cell-toolbar,
+.cell-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  margin-bottom: var(--space-1);
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
+}
+
+.notebook .cell:hover .cell-actions,
+.notebook .cell:focus-within .cell-actions {
+  opacity: 1;
+}
+
+.cell-row {
+  display: grid;
+  grid-template-columns: 3.25rem minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+}
+
+.cell-gutter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+}
+
+.cell-run-btn {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+}
+
+.cell-spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--line);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  display: inline-block;
+  animation: mlab-spin 0.8s linear infinite;
+}
+
+@keyframes mlab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cell-duration {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.cell-body {
+  min-width: 0;
+}
+
+.markdown-view {
+  padding: var(--space-1) var(--space-2);
+  cursor: text;
+}
+
 .cell-add {
   display: flex;
+  justify-content: center;
   gap: var(--space-2);
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.cell-toolbar {
-  padding-bottom: var(--space-2);
-  margin-bottom: var(--space-2);
-  border-bottom: 1px solid var(--line);
-}
-
-.cell-add {
   margin-top: var(--space-2);
   padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
+  border-top: 1px dashed var(--line);
+  opacity: 0.35;
+  transition: opacity 0.15s ease;
 }
 
-.cell-toolbar button,
+.notebook .cell:hover .cell-add,
+.notebook .cell:focus-within .cell-add {
+  opacity: 1;
+}
+
+.cell-actions button,
 .cell-add button {
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
@@ -125,16 +263,21 @@
 .cell-count {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  min-width: 2.5rem;
   color: var(--muted);
 }
 
 .code-editor {
-  margin: var(--space-2) 0;
+  margin: 0 0 var(--space-2);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--code-bg);
   overflow: hidden;
+}
+
+.code-editor .cm-editor {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  min-height: 5.5rem;
 }
 
 .output {
@@ -147,11 +290,27 @@
   overflow-x: auto;
 }
 
+.output-has-error {
+  border-left-color: var(--bad);
+}
+
 .output pre {
   margin: var(--space-1) 0;
   white-space: pre-wrap;
   word-break: break-word;
   font-size: var(--text-sm);
+}
+
+.output pre.output-stderr,
+.output pre.output-traceback {
+  padding: var(--space-2);
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-radius: var(--radius-sm);
+}
+
+.output-toggle {
+  margin-top: var(--space-1);
 }
 
 .output pre.result {
@@ -197,14 +356,73 @@
   max-width: 22rem;
 }
 
-/* AGR-01: Topshiriq sharti va "Tekshirish" */
-.task-steps {
-  padding-left: var(--space-5);
-  margin: var(--space-3) 0;
+/* AGR-01 / UI-10 (#351): Topshiriq sharti, qadam kartochkalari, kod bloki va amallar paneli */
+.task-statement pre,
+.lab-task pre {
+  overflow-x: auto;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  padding: var(--space-2) var(--space-3);
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
 }
 
-.task-steps li {
-  margin-bottom: var(--space-1);
+.task-statement pre code,
+.lab-task pre code {
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.task-code-block {
+  margin: var(--space-2) 0;
+}
+
+.task-insert-btn {
+  margin-top: var(--space-1);
+}
+
+.task-steps {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.task-step-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.task-step-passed {
+  border-left-color: var(--ok);
+}
+
+.task-step-failed {
+  border-left-color: var(--bad);
+}
+
+.lab-action-bar {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .task-params {

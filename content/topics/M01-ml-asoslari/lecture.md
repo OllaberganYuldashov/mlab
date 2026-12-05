@@ -50,6 +50,12 @@ print("Belgilar (X):", belgilar)
 print("Nishon (y) sinflari:", sorted(df["species"].unique()))
 ```
 
+**Kod izohi:**
+- `mlab.load("iris")` — `iris` datasetini `pandas.DataFrame` jadvali ko'rinishida yuklaydi.
+- `df.columns` — jadvaldagi barcha ustun nomlarini beradi; ro'yxat generatori `"species"` nishon ustunidan boshqa 4 ta belgi nomini ajratadi.
+- `len(df)` — jami qatorlar (misollar) sonini, `df["species"].unique()` esa takrorlanmas sinf nomlarini qaytaradi.
+- **Kutilayotgan natija:** 150 ta misol, 4 ta raqamli belgi nomi va 3 ta sinf (`setosa`, `versicolor`, `virginica`) chop etiladi.
+
 ## Eng oddiy tayanch model (baseline)
 
 Murakkab algoritmlarga o'tishdan oldin har doim juda sodda **tayanch model (baseline)** qurish foydali. Masalan, uylarning faqat narxlari berilgan bo'lsa, eng sodda bashorat — barcha ma'lum narxlarning o'rtacha qiymatini aytishdir. Bu model uy maydoni yoki joylashuviga umuman qaramaydi, shuning uchun xatosi katta bo'ladi.
@@ -63,6 +69,12 @@ mse = sum((y - bashorat) ** 2 for y in narxlar) / len(narxlar)
 print(f"Yangi uy narxi taxminan: {bashorat:.1f}")
 print(f"Tayanch model MSE xatosi: {mse:.2f}")
 ```
+
+**Kod izohi:**
+- `sum(narxlar) / len(narxlar)` — barcha narxlarning o'rtacha qiymatini hisoblab, doimiy tayanch bashoratni (`bashorat`) qaytaradi.
+- `(y - bashorat) ** 2` — har bir haqiqiy qiymat va bashorat orasidagi kvadrat xatoni topadi; ularning o'rtachasi `mse` (o'rtacha kvadrat xato) bo'ladi.
+- `f"...{bashorat:.1f}"` — natijani kasr qismini 1 va 2 xonagacha yaxlitlab chiqaradi.
+- **Kutilayotgan natija:** taxminiy narx `133.2` va tayanch MSE xatosi `122.19` ko'rinadi.
 
 **O'ylab ko'ring:** agar uy maydoni 40 m² bo'lsa ham, 160 m² bo'lsa ham bu model bir xil `133.2` narxni aytadi — demak bizga belgini hisobga oladigan model kerak.
 
@@ -96,6 +108,13 @@ print("Haqiqiy test narxlari:", y_te)
 print("Model bashorati:", model.predict(x_te).round(1))
 print("Test R²:", round(model.score(x_te, y_te), 4))
 ```
+
+**Kod izohi:**
+- `np.array(...)` — kirish belgisini 2D massiv (`(8, 1)` shakl — scikit-learn talabi) va nishonni 1D massiv sifatida tuzadi.
+- `train_test_split(maydon, narx, test_size=0.25, random_state=0)` — ma'lumotning 25% ini testga, 75% ini o'qitishga takrorlanadigan tarzda ajratib 4 ta massiv qaytaradi.
+- `LinearRegression().fit(x_tr, y_tr)` — o'qitish qismida eng mos chiziq parametrlarini o'rganadi va o'qitilgan modelni qaytaradi.
+- `model.predict(x_te)` test uchun bashorat massivini, `model.score(x_te, y_te)` esa $R^2$ ko'rsatkichini beradi.
+- **Kutilayotgan natija:** test narxlariga juda yaqin bashoratlar va `0.99` dan yuqori $R^2$ qiymati chiqadi.
 
 ## ML loyihasining asosiy bosqichlari
 

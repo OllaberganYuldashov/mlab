@@ -44,7 +44,7 @@ test("INT-04: shubhali holatlar ro'yxati va o'qituvchi izohi", async ({ page }) 
     return json(404, {});
   });
 
-  await page.goto("/sections/5");
+  await page.goto("/sections/5/integrity");
   const panel = page.getByRole("region", { name: messages["integrity.title"] });
   await expect(panel.getByText(messages["integrity.hint"])).toBeVisible();
   await panel.getByRole("combobox").selectOption("M07");
