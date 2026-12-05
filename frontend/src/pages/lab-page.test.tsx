@@ -238,21 +238,36 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     });
     const hide = () => {
       Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
-      fireEvent(document, new Event("visibilitychange"));
-      Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+      try {
+        fireEvent(document, new Event("visibilitychange"));
+      } finally {
+        Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+      }
     };
-    visit("/labs/M01");
-    render(<App />);
-    await screen.findByRole("textbox", { name: "Kod katagi 1" });
-    hide();
-    expect(events).toEqual([]);
+    // React 19 passive useEffect (visibilitychange tinglovchisi) DOM commit'dan keyin asinxron
+    // birikadi (#401): yuklamada `findByRole` effekt ishga tushmasidan oldin tugashi mumkin.
+    const addListener = vi.spyOn(document, "addEventListener");
+    const visibilityAdds = () =>
+      addListener.mock.calls.filter(([name]) => name === "visibilitychange").length;
+    try {
+      visit("/labs/M01");
+      render(<App />);
+      await screen.findByRole("textbox", { name: "Kod katagi 1" });
+      await waitFor(() => expect(visibilityAdds()).toBe(1));
+      hide();
+      expect(events).toEqual([]);
 
-    cleanup();
-    proctored = true;
-    render(<App />);
-    await screen.findByRole("textbox", { name: "Kod katagi 1" });
-    hide();
-    await waitFor(() => expect(events).toEqual([{ kind: "tab_hidden" }]));
+      cleanup();
+      addListener.mockClear();
+      proctored = true;
+      render(<App />);
+      await screen.findByText(messages["lab.proctored"]);
+      await waitFor(() => expect(visibilityAdds()).toBe(2));
+      hide();
+      await waitFor(() => expect(events).toEqual([{ kind: "tab_hidden" }]));
+    } finally {
+      addListener.mockRestore();
+    }
   });
 
   it("UI-10 (#351): chap va o'ng panellarni yig'ib-ochish va localStorage saqlanishi", async () => {
