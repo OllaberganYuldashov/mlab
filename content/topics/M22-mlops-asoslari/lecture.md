@@ -27,6 +27,12 @@ print("Pipeline qadamlari:", [nom for nom, _ in pipe.steps])
 print("Test aniqligi:", round(pipe.score(x_te, y_te), 4))
 ```
 
+**Kod izohi:**
+- `make_pipeline(StandardScaler(), LogisticRegression(..., random_state=0))` — dastlabki ishlov va modelni bitta qayta takrorlanadigan artefaktga birlashtiradi.
+- `pipe.steps` — zanjir ichidagi barcha qadamlarning `(nom, obyekt)` juftliklarini qaytaradi.
+- `pipe.score(x_te, y_te)` — yangi ma'lumotga xuddi o'sha standartlash qoidasini qo'llab yakuniy test aniqligini hisoblaydi.
+- **Kutilayotgan natija:** `['standardscaler', 'logisticregression']` qadamlari va `~0.96+` test aniqligi chop etiladi.
+
 ## Modelni saqlash, yuklash va xavfsizlik
 
 O'qitilgan `Pipeline` har so'rovda qaytadan o'qitilmaydi — u diskka artefakt sifatida saqlanadi (scikit-learn uchun odatda **`joblib`**), veb-servis esa ishga tushganda uni bir marta xotiraga yuklab oladi. Model fayli yonida albatta metama'lumotlar (versiya, sana, ma'lumot xeshi, test metrikalari) saqlanishi kerak.
@@ -52,6 +58,13 @@ buf.seek(0)
 yuklangan = joblib.load(buf)
 print("Bashoratlar 100% mosmi:", bool((yuklangan.predict(X) == pipe.predict(X)).all()))
 ```
+
+**Kod izohi:**
+- `io.BytesIO()` — diskka fayl yozmasdan xotirada vaqtinchalik binar bufer yaratadi.
+- `joblib.dump(pipe, buf)` — o'qitilgan butun `Pipeline` (scaler + model) ni baytlarga seriyalaydi; `buf.getvalue()` uning hajmini beradi.
+- `buf.seek(0)` va `joblib.load(buf)` — o'qish kursorini boshiga qaytarib modelni xotiradan qayta tiklaydi.
+- `(yuklangan.predict(X) == pipe.predict(X)).all()` — tiklangan model asl model bilan aynan bir xil bashorat berishini tasdiqlaydi.
+- **Kutilayotgan natija:** bir necha kilobaytli model hajmi va `Bashoratlar 100% mosmi: True` chiqadi.
 
 ## Modelni API orqali joylashtirish
 
@@ -83,6 +96,12 @@ for nom, namuna in [("Normal oqim", yangi_normal), ("Uskuna almashgan", yangi_dr
     holat = "DRIFT ANIQLANDI!" if abs(siljish) > 0.3 else "Normal"
     print(f"{nom:18s} | siljish = {siljish:+.2f} → {holat}")
 ```
+
+**Kod izohi:**
+- `yangi_normal` va `yangi_drift` — ishlab chiqarishga keladigan ikki xil oqimni (barqaror va `15%` ga siljigan ma'lumot) taqlid qiladi.
+- `(namuna.mean() - oqitish.mean()) / oqitish.std()` — yangi oqim o'rtachasi o'qitish taqsimotidan nechta standart og'ishga siljiganini hisoblaydi.
+- `abs(siljish) > 0.3` — belgilangan chegaradan oshsa ma'lumot siljishi (`DRIFT`) haqida ogohlantirish chiqaradi.
+- **Kutilayotgan natija:** `Normal oqim` da siljish `~0.00` (`Normal`), `Uskuna almashgan` da esa `+0.60` atrofida (`DRIFT ANIQLANDI!`) chiqadi.
 
 ```quiz
 question: Model joylashtirilgandan keyin sifati asta-sekin pasaydi. Eng ehtimolli sabab?

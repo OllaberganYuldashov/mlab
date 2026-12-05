@@ -48,6 +48,12 @@ for qadam, x in enumerate([1.0, 0.0, 0.0, 0.0, 0.0]):
     print(f"t={qadam} | c = {c.round(3)} | unutish o'rtacha: {f.mean():.2f}")
 ```
 
+**Kod izohi:**
+- `W = {g: rng.normal(...) for g in "fioc"}` — LSTM ning 4 ta bloki (`f` — unutish, `i` — kirish, `o` — chiqish darvozalari va `c` — nomzod xotira) uchun og'irlik matritsalarini yaratadi.
+- `z = np.concatenate([h, [x]])` — oldingi yashirin holat `h` va joriy kirish `x` ni bitta vektorga birlashtiradi.
+- `c = f * c + i * np.tanh(W["c"] @ z)` — eski xotiraning `f` ulushini saqlab, yangi axborotning `i` ulushini qo'shadi; `h = o * np.tanh(c)` esa chiqish holatini hisoblaydi.
+- **Kutilayotgan natija:** birinchi qadamda `x=1.0` kirgandan keyin ham keyingi `0.0` qadamlar davomida xotira `c` darrov yo'qolib ketmasligi ko'rinadi.
+
 ## Unutish darvozasi xotirani qanday saqlaydi?
 
 Darvoza qiymati `1` ga yaqin bo'lsa "eshik ochiq" (axborot o'tadi), `0` ga yaqin bo'lsa "eshik yopiq" (axborot to'xtaydi). Agar tarmoq biror so'zni uzoq saqlashi kerakligini o'rgansa, unutish darvozasini `f ≈ 0.99` ga yaqin ushlab turadi; yangi mavzu boshlanganda esa `f ≈ 0.1` qilib eski kontekstni tozalaydi.
@@ -70,6 +76,11 @@ plt.title("Unutish darvozasining uzoq xotiraga ta'siri")
 plt.legend()
 ```
 
+**Kod izohi:**
+- `c = f * c` — har vaqt qadamida xotira hujayrasidan qancha ulush (`f`) saqlanib qolishini 50 qadam davomida hisoblaydi va `iz` ro'yxatiga yig'adi.
+- `plt.plot(iz, label=f"f = {f}")` — uchta unutish darvozasi qiymati (`0.5`, `0.9`, `0.99`) uchun pasayish egri chiziqlarini bitta grafikda solishtiradi.
+- **Kutilayotgan natija:** `f = 0.5` da xotira bir necha qadamda nolga tushadi, `f = 0.99` da esa 50-qadamda ham `~60.5%` saqlanib qoladi.
+
 ## GRU — ixcham va tezkor muqobil
 
 2014-yilda **GRU (Gated Recurrent Unit)** taklif etildi — bu LSTM ning soddalashtirilgan, ixchamroq ko'rinishi. GRU da alohida `cₜ` hujayra holati yo'q (faqat bitta `hₜ` bor) va uchta o'rniga ikkita darvoza ishlaydi:
@@ -90,6 +101,11 @@ print(f"  Oddiy RNN: {1 * bir_blok:,} parametr")
 print(f"  GRU (3x):  {3 * bir_blok:,} parametr")
 print(f"  LSTM (4x): {4 * bir_blok:,} parametr")
 ```
+
+**Kod izohi:**
+- `bir_blok = n * (d + n + 1)` — bitta chiziqli darvoza bloki (`d` ta kirish + `n` ta yashirin holat + `1` ta bias) uchun o'rganiladigan parametrlar sonini hisoblaydi.
+- `1x`, `3x`, `4x` — oddiy RNN (1 blok), GRU (3 darvoza bloki) va LSTM (4 blok) o'rtasidagi hisoblash narxi farqini ko'rsatadi.
+- **Kutilayotgan natija:** `d=32, n=64` da oddiy RNN `6,208`, GRU `18,624`, LSTM esa `24,832` ta parametrga ega ekani chiqadi.
 
 ## Qaysi birini tanlash kerak?
 

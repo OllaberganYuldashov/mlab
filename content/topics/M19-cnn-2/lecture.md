@@ -18,6 +18,12 @@ print("4×4 kirish xaritasi:\n", x)
 print("\n2×2 Max Pooling natijasi (2×2):\n", max_pool(x))
 ```
 
+**Kod izohi:**
+- `np.arange(16).reshape(4, 4)` — `0` dan `15` gacha sonlardan `4×4` sinov matritsasini tuzadi.
+- `.reshape(h, k, w, k)` — matritsani o'zaro kesishmaydigan `2×2` bloklarga ajratadi.
+- `.max(axis=(1, 3))` — har bir `2×2` blok ichidan eng katta qiymatni tanlab `2×2` kichraytirilgan xaritani qaytaradi.
+- **Kutilayotgan natija:** 4 ta blokning eng katta elementlari `[[5, 7], [13, 15]]` chiqadi.
+
 ```quiz
 question: 2×2 max pooling 8×8 xaritani qanday o'lchamga keltiradi?
 options:
@@ -66,6 +72,13 @@ print("Chiqarilgan belgilar soni:", F.shape[1], "| Xom piksellar:", digits.data.
 print("CNN belgilari bilan CV aniqlik:", round(cross_val_score(LogisticRegression(max_iter=2000), F, digits.target, cv=5).mean(), 3))
 ```
 
+**Kod izohi:**
+- `filtrlar` — vertikal, gorizontal va ikki diagonal qirralarni ajratuvchi 4 ta `3×3` filtr ro'yxati.
+- `np.maximum(svertka(rasm, f), 0)` — svertka natijasiga ReLU aktivatsiyasini (manfiy qiymatlarni `0` ga tushirish) qo'llaydi, so'ng `max_pool` `6×6` xaritani `3×3` ga siqadi.
+- `belgilar(rasm)` — 4 ta filtrning `3×3` xaritalarini bitta `36` uzunlikdagi vektorga (`np.concatenate`) birlashtiradi.
+- `cross_val_score(LogisticRegression(...), F, digits.target, cv=5)` — chiqarilgan CNN belgilari asosida oddiy chiziqli tasniflagich sifatini baholaydi.
+- **Kutilayotgan natija:** xom 64 pikseldan atigi 36 ta belgi chiqarilib, `~0.92+` CV aniqlikka erishiladi.
+
 ## Mashhur CNN arxitekturalari evolyutsiyasi
 
 Kompyuter ko'rish sohasi bir nechta tarixiy CNN arxitekturalari orqali rivojlandi:
@@ -103,6 +116,12 @@ for a, r, sarlavha in zip(ax, [rasm, siljigan, shovqinli], ["Asl rasm", "1 px o'
     a.imshow(r, cmap="gray_r")
     a.set_title(sarlavha)
 ```
+
+**Kod izohi:**
+- `np.roll(rasm, shift=1, axis=1)` — rasm ustunlarini gorizontal o'q bo'ylab 1 piksel o'ngga siljitadi (data augmentation misoli).
+- `np.clip(rasm + rng.normal(0, 1.2, rasm.shape), 0, 16)` — piksellarga yengil normal shovqin qo'shib, qiymatlarni ruxsat etilgan `0..16` oralig'ida ushlab turadi.
+- `plt.subplots(1, 3, ...)` — asl rasm va 2 ta kengaytirilgan (augmented) ko'rinishni yonma-yon chizadi.
+- **Kutilayotgan natija:** uchta tasvir ham inson uchun bir xil `3` raqami bo'lib ko'rinadi, bu esa modelni chidamliroq qilishga xizmat qiladi.
 
 ## Qachon CNN tanlanadi va amaliy chegaralar
 
