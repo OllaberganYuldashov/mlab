@@ -5,7 +5,7 @@ Manba — `content/` dagi fayllar; bazadagi nusxa `import_content` bilan yangila
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django.conf import settings
 from django.db import models
@@ -329,6 +329,9 @@ class QuizItem(models.Model):
     # Talabaga ko'rsatilgan tartib: order[i] — i-o'rindagi variantning savoldagi indeksi.
     order = models.JSONField(_("variantlar tartibi"))
     chosen = models.PositiveSmallIntegerField(_("tanlangan (ko'rsatilgan indeks)"), null=True)
+    # CNT-06 (#409): boshlash paytidagi savol {text, options, answer} — import savolni joyida
+    # o'zgartirsa ham ochiq urinish o'sha variantlar bilan baholanadi. Null — #409 dan oldingi.
+    question_snapshot = models.JSONField(_("savol nusxasi"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("test savoli")
@@ -341,6 +344,13 @@ class QuizItem(models.Model):
 
     def __str__(self) -> str:
         return f"{self.attempt_id}/{self.position}"
+
+    def asked(self) -> dict[str, Any]:
+        """Talabaga berilgan savol: nusxa yoki (eski yozuv) joriy savol."""
+        if self.question_snapshot is not None:
+            return dict(self.question_snapshot)
+        q = self.question
+        return {"text": q.text, "options": q.options, "answer": q.answer}
 
 
 MAX_DATASET_BYTES = 5 * 1024 * 1024  # DAT-01: R1 da faqat kichik datasetlar
