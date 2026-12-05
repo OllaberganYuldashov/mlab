@@ -170,7 +170,7 @@
 - `frontend/src/chat/AnnouncementsPanel.tsx` — COM-03: guruh e'lonlari. Talaba — `/api/me/announcements` (bosh sahifa va laboratoriya, faqat
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
 - `frontend/src/chat/chat.ts` — Guruh chati (COM-01): xabar turlari va ro'yxatni birlashtirish. Server tarixi eng yangisidan
-- `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da ko'rsatiladi (SRS); server ISO (offset bilan) qaytaradi.
+- `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da kk.oo.yyyy SS:DD (24 soat) ko'rsatiladi (SRS, UI-11 #355).
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04; AGR-01, LAB-07): shart (talaba varianti bilan), qadamlar va "Tekshirish".
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
@@ -213,7 +213,7 @@
 - `frontend/src/pages/QuizPage.tsx` — CNT-06: mavzu testi — boshlash, taymer (server vaqti bilan), topshirish, natija.
 - `frontend/src/pages/RegisterPage.tsx`
 - `frontend/src/pages/SectionIntegrityPanel.tsx` — AGR-05 (#211): koddagi "hook" naqshlari — backend `apps/grading/code_flags.py`.
-- `frontend/src/pages/SectionMembers.tsx` — SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07).
+- `frontend/src/pages/SectionMembers.tsx` — SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355).
 - `frontend/src/pages/SectionPage.tsx`
 - `frontend/src/pages/SectionRequests.tsx` — SectionPage qismi: a'zolik so'rovlarini tasdiqlash yoki rad etish (SEC-04).
 - `frontend/src/pages/SectionSchedule.tsx` — Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10) — SectionWindowsPanel qismlari.

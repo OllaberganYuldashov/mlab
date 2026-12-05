@@ -1,8 +1,9 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { api, fieldErrors } from "../api";
-import { t } from "../i18n";
+import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
 import { qrDataUrl } from "../qr";
+import { navigate } from "../router";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import SectionIntegrityPanel from "./SectionIntegrityPanel";
@@ -11,6 +12,16 @@ import type { Section } from "./SectionsPage";
 import SectionWindowsPanel from "./SectionWindowsPanel";
 import { Members } from "./SectionMembers";
 import { Requests } from "./SectionRequests";
+
+export type SectionTab = "members" | "settings" | "windows" | "chat" | "integrity";
+
+const TABS: readonly { id: SectionTab; labelKey: MessageKey }[] = [
+  { id: "members", labelKey: "section.tab.members" },
+  { id: "settings", labelKey: "section.tab.settings" },
+  { id: "windows", labelKey: "section.tab.windows" },
+  { id: "chat", labelKey: "section.tab.chat" },
+  { id: "integrity", labelKey: "section.tab.integrity" },
+];
 
 function JoinLink({
   section,
@@ -187,7 +198,13 @@ function Settings({
   );
 }
 
-export default function SectionPage({ sectionId }: { sectionId: number }) {
+export default function SectionPage({
+  sectionId,
+  tab = "members",
+}: {
+  sectionId: number;
+  tab?: SectionTab;
+}) {
   const [section, setSection] = useState<Section | null>(null);
   const [others, setOthers] = useState<Section[]>([]);
   const [missing, setMissing] = useState(false);
@@ -250,34 +267,65 @@ export default function SectionPage({ sectionId }: { sectionId: number }) {
             {t("monitor.open")}
           </Link>
         </div>
+        <div className="section-tabs" role="tablist" aria-label={t("section.tabs")}>
+          {TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`tab-${item.id}`}
+              aria-selected={tab === item.id}
+              aria-controls={`panel-${item.id}`}
+              className={`section-tab${tab === item.id ? " section-tab-active" : ""}`}
+              onClick={() => navigate(`/sections/${section.id}/${item.id}`)}
+            >
+              {t(item.labelKey)}
+            </button>
+          ))}
+        </div>
       </header>
-      <JoinLink section={section} onChange={refresh} />
-      <Requests sectionId={section.id} onDecided={refresh} />
-      <Members
-        section={section}
-        others={others}
-        version={version}
-        onChanged={refresh}
-      />
-      <Settings
-        key={`${section.id}-${version}`}
-        section={section}
-        onSaved={setSection}
-      />
-      <SectionSettingsPanel sectionId={section.id} />
-      <SectionWindowsPanel sectionId={section.id} />
-      <SectionIntegrityPanel sectionId={section.id} />
-      <AnnouncementsPanel
-        url={`/api/sections/${section.id}/announcements`}
-        socketPath={`/ws/sections/${section.id}/chat`}
-        staff
-      />
-      <ChatPanel
-        url={`/api/sections/${section.id}/chat`}
-        socketPath={`/ws/sections/${section.id}/chat`}
-        settingsUrl={`/api/sections/${section.id}/settings`}
-        staff
-      />
+
+      <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        {tab === "members" && (
+          <>
+            <JoinLink section={section} onChange={refresh} />
+            <Requests sectionId={section.id} onDecided={refresh} />
+            <Members
+              section={section}
+              others={others}
+              version={version}
+              onChanged={refresh}
+            />
+          </>
+        )}
+        {tab === "settings" && (
+          <>
+            <Settings
+              key={`${section.id}-${version}`}
+              section={section}
+              onSaved={setSection}
+            />
+            <SectionSettingsPanel sectionId={section.id} />
+          </>
+        )}
+        {tab === "windows" && <SectionWindowsPanel sectionId={section.id} />}
+        {tab === "chat" && (
+          <>
+            <AnnouncementsPanel
+              url={`/api/sections/${section.id}/announcements`}
+              socketPath={`/ws/sections/${section.id}/chat`}
+              staff
+            />
+            <ChatPanel
+              url={`/api/sections/${section.id}/chat`}
+              socketPath={`/ws/sections/${section.id}/chat`}
+              settingsUrl={`/api/sections/${section.id}/settings`}
+              staff
+            />
+          </>
+        )}
+        {tab === "integrity" && <SectionIntegrityPanel sectionId={section.id} />}
+      </div>
     </main>
   );
 }

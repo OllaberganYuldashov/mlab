@@ -11,7 +11,7 @@ import LabPage from "./pages/LabPage";
 import LecturePage from "./pages/LecturePage";
 import QuizPage from "./pages/QuizPage";
 import TopicsPage from "./pages/TopicsPage";
-import SectionPage from "./pages/SectionPage";
+import SectionPage, { type SectionTab } from "./pages/SectionPage";
 import MonitorPage from "./pages/MonitorPage";
 import StudentHome from "./pages/StudentHome";
 import { nextParam } from "./nav";
@@ -175,9 +175,16 @@ export default function App() {
     if (monitorMatch && me?.role === "instructor") {
       return <MonitorPage sectionId={Number(monitorMatch[1])} />;
     }
-    const sectionMatch = /^\/sections\/(\d+)$/.exec(forcedPath);
+    const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|integrity))?$/.exec(
+      forcedPath,
+    );
     if (sectionMatch && me?.role === "instructor") {
-      return <SectionPage sectionId={Number(sectionMatch[1])} />;
+      return (
+        <SectionPage
+          sectionId={Number(sectionMatch[1])}
+          tab={(sectionMatch[2] as SectionTab | undefined) ?? "members"}
+        />
+      );
     }
     switch (forcedPath) {
       case "/":

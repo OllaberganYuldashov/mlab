@@ -172,7 +172,7 @@ test("COM-01: talaba va o'qituvchi guruh chatida yozishadi; SET-05: yopiq chat",
     studentChat.getByRole("list", { name: messages["chat.log"] }),
   ).toContainText("<b>Savol</b>: 2-qadam?");
 
-  await teacher.goto("/sections/5");
+  await teacher.goto("/sections/5/chat");
   const teacherChat = teacher.getByRole("region", {
     name: messages["chat.title"],
   });
@@ -215,7 +215,7 @@ test("COM-02, COM-03: o'qituvchi xabarni o'chiradi, chatni yopadi va e'lon berad
   await mock(student, "student");
   await mock(teacher, "instructor");
 
-  await teacher.goto("/sections/5");
+  await teacher.goto("/sections/5/chat");
   const teacherChat = teacher.getByRole("region", {
     name: messages["chat.title"],
   });
