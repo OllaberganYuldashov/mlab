@@ -240,7 +240,21 @@ def _parse_quiz(rel: str, line: int, text: str) -> dict[str, Any]:
     }
 
 
-VISUAL_WIDGETS = ("line-fit", "knn")
+VISUAL_WIDGETS = (
+    "line-fit",
+    "knn",
+    "gradient-descent",
+    "poly-fit",
+    "decision-boundary",
+)
+
+_VISUAL_ALLOWED: dict[str, set[str]] = {
+    "line-fit": {"widget", "title", "points"},
+    "knn": {"widget", "title", "seed", "k_max"},
+    "gradient-descent": {"widget", "title", "start_x", "lr", "steps"},
+    "poly-fit": {"widget", "title", "seed", "max_degree"},
+    "decision-boundary": {"widget", "title", "seed"},
+}
 
 
 def _number(value: Any) -> bool:
@@ -262,7 +276,7 @@ def _parse_visual(rel: str, line: int, text: str) -> dict[str, Any]:
     widget = data.get("widget")
     if widget not in VISUAL_WIDGETS:
         raise ContentError(rel, line, f"visual: widget bittasi: {', '.join(VISUAL_WIDGETS)}")
-    allowed = {"widget", "title"} | ({"points"} if widget == "line-fit" else {"seed", "k_max"})
+    allowed = _VISUAL_ALLOWED[widget]
     unknown = set(data) - allowed
     if unknown:
         raise ContentError(rel, line, f"visual: noma'lum kalit '{sorted(map(str, unknown))[0]}'")
@@ -282,12 +296,23 @@ def _parse_visual(rel: str, line: int, text: str) -> dict[str, Any]:
         ):
             raise ContentError(rel, line, "visual: points — 2..50 ta [x, y] son juftligi")
         spec["points"] = points
-    for key, low, high in (("seed", 0, 1000), ("k_max", 3, 25)):
+    for key, low, high in (
+        ("seed", 0, 1000),
+        ("k_max", 3, 25),
+        ("steps", 1, 50),
+        ("max_degree", 2, 10),
+    ):
         if key in data:
             value = data[key]
             if not isinstance(value, int) or isinstance(value, bool) or not low <= value <= high:
                 raise ContentError(rel, line, f"visual: {key} — {low}..{high} butun son")
             spec[key] = value
+    for key, low_f, high_f in (("start_x", -4.0, 4.0), ("lr", 0.01, 1.2)):
+        if key in data:
+            value = data[key]
+            if not _number(value) or not low_f <= float(value) <= high_f:
+                raise ContentError(rel, line, f"visual: {key} — {low_f}..{high_f} son")
+            spec[key] = float(value)
     return spec
 
 
