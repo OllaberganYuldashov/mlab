@@ -36,6 +36,15 @@ export function removeCell(nb: Notebook, index: number): Notebook {
   return { ...nb, cells: nb.cells.filter((_, i) => i !== index) };
 }
 
+export function duplicateCell(nb: Notebook, index: number): Notebook {
+  if (nb.cells.length >= MAX_CELLS) return nb;
+  const source = nb.cells[index];
+  if (!source) return nb;
+  const cells = [...nb.cells];
+  cells.splice(index + 1, 0, { id: newCellId(), type: source.type, source: source.source });
+  return { ...nb, cells };
+}
+
 export function moveCell(nb: Notebook, index: number, delta: -1 | 1): Notebook {
   const target = index + delta;
   if (target < 0 || target >= nb.cells.length) return nb;

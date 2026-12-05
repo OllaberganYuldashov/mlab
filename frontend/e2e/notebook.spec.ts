@@ -42,4 +42,12 @@ test("LAB-01: notebook", async ({ page }) => {
   await page.keyboard.type("**Xulosa:** ishladi");
   await page.keyboard.press("Shift+Enter");
   await expect(page.getByRole("region", { name: "Matn katagi 3" }).locator("strong")).toHaveText("Xulosa:");
+
+  // UI-09 (#350): Markdown katak ikki marta bosilganda tahrirga o'tadi; qorong'i rejim va yuqori panel ishlaydi
+  await page.getByRole("region", { name: "Matn katagi 3" }).locator("strong").dblclick();
+  await expect(page.getByRole("textbox", { name: "Matn katagi 3" })).toBeVisible();
+  await expect(page.getByRole("button", { name: messages["lab.runAll"] })).toBeVisible();
+  await expect(page.getByRole("button", { name: messages["lab.restart"] })).toBeVisible();
+  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

@@ -476,7 +476,7 @@ export interface paths {
         put?: never;
         /**
          * Ustoz-AI savoli
-         * @description AI-04: talaba savoli server orqali AI provayderiga.
+         * @description AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga.
          */
         post: operations["labs_tutor_create"];
         delete?: never;
@@ -2966,7 +2966,7 @@ export interface operations {
                     "application/json": components["schemas"]["TutorAnswerOut"];
                 };
             };
-            /** @description AI o'chiq yoki guruh a'zosi emas */
+            /** @description AI o'chiq (`ai_disabled`), nazorat rejimi (`ai_proctored`) yoki guruh a'zosi emas */
             403: {
                 headers: {
                     [name: string]: unknown;

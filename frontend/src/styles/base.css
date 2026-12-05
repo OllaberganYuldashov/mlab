@@ -628,3 +628,66 @@ main section {
   border-radius: var(--radius-pill);
   transition: width 0.25s ease;
 }
+
+.dataset-list {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.dataset-card h2 {
+  margin: 0;
+}
+
+.dataset-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.dataset-figure {
+  margin: var(--space-3) 0;
+}
+
+.dataset-img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: var(--plot-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-2);
+}
+
+.dataset-block {
+  margin: var(--space-3) 0;
+}
+
+.dataset-block h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+.dataset-columns {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.dataset-columns div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dataset-columns dt {
+  font-weight: 600;
+}
+
+.dataset-columns dd {
+  margin: 0;
+  color: var(--muted);
+}
