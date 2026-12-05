@@ -130,6 +130,34 @@ print("Shubhali qiymatlar soni:", len(shubhali), "| qiymatlar:", list(shubhali.v
 - `s[(s < ...) | (s > ...)]` — mantiqiy "yoki" (`|`) filtri bilan chegaradan tashqaridagi qiymatlarni ajratib qaytaradi.
 - **Kutilayotgan natija:** `[2.05, 4.05]` oralig'idan tashqaridagi 4 ta chetlanuvchi qiymat (`4.4`, `4.1`, `4.2`, `2.0`) chop etiladi.
 
+## Interaktiv tajriba: chetki qiymat (outlier) modelga ta'siri
+
+Ma'lumotni tozalamasdan modelga uzatsak, bitta keskin chetki qiymat (outlier) butun modelni og'dirib yuborishi mumkin. Quyidagi nuqtalar orasida bitta keskin yuqori nuqta (`[5, 16]`) bor.
+
+**Nimaga e'tibor bering:** "Eng yaxshi chiziq" tugmasini bosganingizda bitta chetki nuqta chiziqni asosiy nuqtalardan qanday yuqoriga tortib ketishini va MSE qanchalik kattalashishini kuzating.
+
+```visual
+widget: line-fit
+title: Chetki qiymatning (outlier) chiziqqa ta'siri
+points:
+  - [1, 2.0]
+  - [2, 4.1]
+  - [3, 5.9]
+  - [4, 8.0]
+  - [5, 16.0]
+  - [6, 12.1]
+```
+
+```quiz
+question: Bitta keskin chetki qiymat (outlier) eng kichik kvadratlar chizig'iga qanday ta'sir qiladi?
+options:
+  - Hech qanday ta'sir qilmaydi
+  - Chiziqni o'ziga tortib, qolgan nuqtalardagi bashorat aniqligini pasaytiradi
+  - Har doim MSE ni nolga tushiradi
+answer: B
+explain: Kvadrat xato katta og'ishlarga juda sezgir, shuning uchun tozalanmagan outlier chiziq qiyaligini buzadi.
+```
+
 ## Tozalash zanjiri va ma'lumot sizishi
 
 Amaliy loyihada barcha dastlabki ishlov berish qadamlari (bo'sh qiymatlarni to'ldirish, one-hot kodlash, standartlash) test to'plamiga alohida emas, balki `scikit-learn` ning **`Pipeline`** mexanizmi ichida bajariladi. Buning sababi oddiy: agar `StandardScaler` butun datasetda o'qitilsa, test to'plamining o'rtacha va standart og'ishi o'qitish jarayoniga "sizib" o'tadi (**data leakage**).

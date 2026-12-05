@@ -132,6 +132,29 @@ answer: B
 explain: DBSCAN ixtiyoriy shakldagi zich hududlarni topadi va siyrak nuqtalarni shovqin (-1) deb belgilaydi.
 ```
 
+## Interaktiv tajriba: k-means klasterlash qadamma-qadam
+
+k-means ikki oddiy bosqichni takrorlaydi: avval har bir nuqtani eng yaqin markazga (sentroidga) biriktiradi, so'ng har bir klaster markazini o'z nuqtalarining o'rtachasiga ko'chiradi.
+
+**Nimaga e'tibor bering:** `k` klasterlar sonini o'zgartiring va **"Keyingi qadam"** tugmasini bosib, markazlar bir necha qadamda barqaror holatga kelishini hamda klaster ichidagi masofa (inersiya) qanday kamayishini kuzating.
+
+```visual
+widget: kmeans-steps
+title: "k-means: markazlar siljishi (k va qadamlar)"
+seed: 42
+k_max: 6
+```
+
+```quiz
+question: k-means algoritmida "Keyingi qadam" (iteratsiya) bajarilganda markazlar qayerga siljiydi?
+options:
+  - Tasodifiy yangi koordinataga
+  - O'z klasteriga biriktirilgan nuqtalarning o'rtacha nuqtasiga
+  - Har doim koordinata boshiga (0, 0)
+answer: B
+explain: Har qadamda sentroid o'z klasteridagi nuqtalarning arifmetik o'rtachasiga ko'chiriladi va markazlar to'xtaganda algoritm yakunlanadi.
+```
+
 ## Qaysi algoritmni qachon tanlash kerak?
 
 - **k-means:** katta datasetlarda tez ishlaydi, klasterlar taxminan dumaloq va taxminiy soni `k` ma'lum bo'lsa eng yaxshi birinchi tanlov.

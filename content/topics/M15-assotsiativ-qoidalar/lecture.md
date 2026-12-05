@@ -142,6 +142,29 @@ print("Tekshirilgan 2-juftliklar:", len(nomzod_2), "| Qolgan (L2):", [sorted(t) 
 - `L2` — nomzodlardan haqiqatan `min_sup` dan o'tgan 2-elementli to'plamlarni saqlab qoladi.
 - **Kutilayotgan natija:** `tuxum` erta chiqarib tashlanib faqat 6 ta juftlik tekshiriladi va 2 ta tez-tez uchraydigan juftlik (`L2`) qoladi.
 
+## Interaktiv tajriba: qoidalar soni va qamrov–aniqlik muvozanati
+
+Assotsiativ qoidalar ham, qarorlar daraxti ham ma'lumotdan tushunarli **"Agar … bo'lsa, unda …"** qoidalarini chiqaradi. Qoidalar haddan tashqari ko'p va tor bo'lsa, ular faqat bir nechta tasodifiy savat/namunani qamrab oladi (past Support).
+
+**Nimaga e'tibor bering:** chuqurlik (qoidalar murakkabligi) `1` dan `4` gacha oshganda hududlar qanday maydalashishini va sodda keng qoidalar bilan tor qoidalar o'rtasidagi farqni kuzating.
+
+```visual
+widget: tree-depth
+title: Qoidalar murakkabligi va hududlar qamrovi
+seed: 29
+max_depth: 4
+```
+
+```quiz
+question: Juda tor shartli (masalan, 6 ta mahsulot birga keladigan) assotsiativ qoida amalda nega ko'pincha foydasiz bo'ladi?
+options:
+  - Uning Support (uchrash chastotasi) juda kichik bo'lib, tasodifiy bo'lishi mumkin
+  - Uni Python'da hisoblab bo'lmaydi
+  - Bunday qoidaning Confidence qiymati har doim 0 bo'ladi
+answer: A
+explain: Minimal Support chegarasi tasodifiy va juda kam uchraydigan qoidalarni chiqarib tashlash uchun qo'yiladi.
+```
+
 ## Amaliy qo'llashda ehtiyot choralari
 
 Assotsiativ qoidalar kuchli va tushunarli natija bersa-da, amaliyotda uchta muhim jihatga e'tibor bering: birinchidan, `min_support` juda katta qo'yilsa foydali, lekin kamroq uchraydigan qoidalar tushib qoladi, juda kichik qo'yilsa minglab tasodifiy shovqin qoidalar chiqib ketadi; ikkinchidan, qoidalar **sabab-oqibatni emas**, faqat birgalikda uchrashishni ko'rsatadi; uchinchidan, millionlab tranzaksiyali bazalarda Apriori o'rniga jadvalni atigi ikki marta o'qiydigan **FP-Growth** algoritmi ancha tezroq ishlaydi.

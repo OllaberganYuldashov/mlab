@@ -135,6 +135,28 @@ print("Ehtimollar:\n", m.predict_proba(namunalar).round(3))
 - `m.predict(namunalar)` — eng katta ehtimolli sinf nomlarini, `m.predict_proba(namunalar)` esa har sinf uchun ehtimollar jadvalini qaytaradi.
 - **Kutilayotgan natija:** uchta namuna mos ravishda 3 xil sinfga ajratiladi va har qatorning ehtimollar yig'indisi `1.0` bo'ladi.
 
+## Interaktiv tajriba: C regulyarizatsiyasi va qaror chegarasi (threshold)
+
+Logistik regressiya har bir nuqta uchun sinf ehtimolini hisoblaydi. `C` regulyarizatsiya kuchini, `threshold` (chegara) esa qaysi ehtimoldan boshlab `1` sinf deb e'lon qilishni belgilaydi.
+
+**Nimaga e'tibor bering:** `threshold` ni `0.5` dan yuqoriga (`0.7–0.8`) va pastga (`0.2–0.3`) surganingizda ajratuvchi chiziq qay tomonga siljishini hamda aniqlik/xatolar qanday o'zgarishini kuzating.
+
+```visual
+widget: decision-boundary
+title: "Logistik regressiya: C va threshold"
+seed: 11
+```
+
+```quiz
+question: Logistik regressiyada qaror chegarasini (threshold) 0.5 dan 0.8 ga ko'tarsak nima bo'ladi?
+options:
+  - Model faqat juda ishonchli (ehtimoli >= 0.8) holatlarnigina ijobiy sinf deb belgilaydi
+  - Hamma nuqtalar ijobiy sinfga o'tadi
+  - Ajratuvchi chegara umuman siljimaydi
+answer: A
+explain: Chegara ko'tarilganda ijobiy sinf uchun talab kuchayadi — noto'g'ri ijobiy (FP) kamayadi, ammo ayrim haqiqiy ijobiylar (FN) o'tkazib yuborilishi mumkin.
+```
+
 ## Afzallik va chegaralari
 
 Logistik regressiya ko'plab sanoat tizimlarida (bank skoringi, tibbiy skrining, reklama bosilish ehtimoli) birinchi tayanch model sifatida qo'llanadi: u juda tez o'qitiladi, yaxshi ehtimol beradi va koeffitsiyentlar ishorasi orqali har bir belgi xavfni oshiradimi yoki kamaytiradimi — tushuntirish oson.

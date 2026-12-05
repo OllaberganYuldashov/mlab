@@ -112,6 +112,27 @@ Rangli rasm 3 ta kanalga ega (`H × W × 3` — Qizil, Yashil, Ko'k). Bunday ras
 
 Agar qatlamda `32` ta filtr bo'lsa, natijada `32` ta kanaldan iborat hajmli tensor chiqadi va keyingi svertka qatlami aynan shu 32 kanal ustida ishlaydi. Har svertkadan so'ng manfiy qiymatlarni nolga aylantiruvchi **ReLU** faollashtirish funksiyasi qo'llanadi.
 
+## Interaktiv tajriba: svertka chiqishi va ReLU aktivatsiyasi
+
+CNN dagi har bir filtr piksel bo'lagining og'irlikli yig'indisini (`w·x + b`) hisoblaydi va natijani ReLU orqali o'tkazadi — shunda faqat mos kelgan belgi (chegara, burchak) musbat signal beradi, mos kelmaganlari nolga tushadi.
+
+**Nimaga e'tibor bering:** aktivatsiya sifatida **ReLU** ni tanlang, `w` va `b` ni o'zgartiring — bias (`b`) ni manfiy qilganda neyron faqat kuchliroq kirish signallaridagina faollashishini (boshqalari 0 bo'lishini) kuzating.
+
+```visual
+widget: neuron
+title: CNN filtri chiqishi va ReLU faollashtirish
+```
+
+```quiz
+question: CNN qatlamidan keyin ReLU aktivatsiyasi nima uchun qo'llaniladi?
+options:
+  - Rasm o'lchamini ikki baravar kattalashtirish uchun
+  - Nochiziqlilik qo'shish va manfiy (mos kelmagan) javoblarni nolga tushirish uchun
+  - Filtr og'irliklarini tasodifiy almashtirish uchun
+answer: B
+explain: ReLU tarmoqqa murakkab nochiziq tasvir belgilarini o'rganish imkonini beradi va manfiy qiymatlarni kesadi.
+```
+
 ## Qisqa xulosa va keyingi qadam
 
 Birinchi qismda biz svertkali neyron tarmoqlarning asosiy g'oyalarini ko'rib chiqdik: kulrang va RGB rasmlar sonlar matritsasi sifatida qaraladi, **svertka filtrlari** mahalliy naqshlarni topib belgilar xaritasini quradi, **padding va stride** chiqish o'lchamini boshqaradi, **og'irliklarni bo'lishish** esa parametrlar sonini yuzlab marta tejaydi.

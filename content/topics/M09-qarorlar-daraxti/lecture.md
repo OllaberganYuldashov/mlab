@@ -124,6 +124,29 @@ print(f"Random Forest CV: {rf_cv:.3f}")
 - `cross_val_score(..., cv=5).mean()` — ikkala modelning o'rtacha tekshiruv aniqligini solishtirish uchun qaytaradi.
 - **Kutilayotgan natija:** `Random Forest` CV aniqligi (`~0.96`) bitta daraxtnikidan (`~0.92–0.93`) sezilarli yuqori chiqadi.
 
+## Interaktiv tajriba: daraxt chuqurligi va qaror hududlari
+
+Qarorlar daraxti tekislikni o'qlarga parallel to'rtburchaklarga ajratadi. `max_depth` qanchalik katta bo'lsa, daraxt shunchalik mayda hududlarga bo'lib yuboradi.
+
+**Nimaga e'tibor bering:** chuqurlikni `1` dan `6` gacha oshiring — `1` da faqat bitta to'g'ri kesim borligini, `5–6` da esa daraxt ayrim yakka nuqtalarni ham alohida to'rtburchak bilan o'rab overfittingga moyil bo'lishini kuzating.
+
+```visual
+widget: tree-depth
+title: Qarorlar daraxti chuqurligi (max_depth)
+seed: 5
+max_depth: 6
+```
+
+```quiz
+question: Qarorlar daraxtida max_depth cheklanmasa yoki juda katta qo'yilsa qanday xavf yuzaga keladi?
+options:
+  - Daraxt birorta ham bo'linish qila olmaydi
+  - Daraxt o'qitish ma'lumotidagi shovqinni yodlab olib, overfittingga uchraydi
+  - Barcha belgilar avtomatik standartlanadi
+answer: B
+explain: Haddan tashqari chuqur daraxt yakka shovqin nuqtalari uchun ham barg yaratadi va yangi ma'lumotda xato qiladi.
+```
+
 ## Qachon daraxt, qachon o'rmon?
 
 Agar asosiy maqsadingiz mijozga yoki mutaxassisga aniq "agar-aks holda" qoidalarini ko'rsatish (masalan, tibbiy qaror sxemasi yoki kredit qoidalari) bo'lsa, kichik chuqurlikdagi bitta **Decision Tree** eng qulay vositadir. Agar esa asosiy maqsad jadval ma'lumotlarida maksimal aniqlik va barqarorlik olish bo'lsa, **Random Forest** (yoki gradient boosting) deyarli har doim bitta daraxtdan ustun chiqadi.

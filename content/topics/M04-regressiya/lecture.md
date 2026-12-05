@@ -10,7 +10,7 @@ Eng sodda va muhim regressiya modeli — **chiziqli regressiya**: `y = w·x + b`
 
 Nuqtalar buluti orasidan eng mos to'g'ri chiziqni qanday tanlaymiz? Har bir nuqta uchun haqiqiy qiymat `yᵢ` va chiziq bashorati `ŷᵢ` orasidagi farq **qoldiq (xato)** deyiladi: `eᵢ = yᵢ - ŷᵢ`. Ayrim xatolar musbat, ayrimlari manfiy bo'lgani uchun ularni shunchaki qo'shsak, bir-birini yo'qotib qo'yadi.
 
-Shuning uchun xatolarning kvadratini olib o'rtachasini hisoblaymiz — bu **MSE (o'rtacha kvadrat xato)**: `MSE = (1/n) · Σ(yᵢ - ŷᵢ)²`. Kvadratga oshirish ikki foyda beradi: hamma xatolar musbat bo'ladi va katta xatolar kichiklariga qaraganda ko'proq jazolanadi. Pastdagi grafikda `w` va `b` slayderlarini o'zgartirib, MSE minimumiga qanday yaqinlashishini sinab ko'ring.
+Shuning uchun xatolarning kvadratini olib o'rtachasini hisoblaymiz — bu **MSE (o'rtacha kvadrat xato)**: `MSE = (1/n) · Σ(yᵢ - ŷᵢ)²`. Kvadratga oshirish ikki foyda beradi: hamma xatolar musbat bo'ladi va katta xatolar kichiklariga qaraganda ko'proq jazolanadi. **Nimaga e'tibor bering:** `w` va `b` slayderlarini o'zgartirganda qaysi parametr chiziqning burchagini, qaysi biri esa balandligini siljitishini va MSE minimumiga qanday yaqinlashishini kuzating.
 
 ```visual
 widget: line-fit
@@ -22,6 +22,40 @@ points:
   - [4, 7.8]
   - [5, 10.1]
   - [6, 12.2]
+```
+
+```quiz
+question: Chiziqli regressiyada w (qiyalik) slayderini o'zgartirish grafikda nimani o'zgartiradi?
+options:
+  - Chiziqning og'ish burchagini
+  - Nuqtalarning joylashuvini
+  - Faqat o'qlar nomini
+answer: A
+explain: y = w·x + b tenglamasida w chiziqning qiyaligini (burchagini), b esa y-o'qi bo'yicha yuqoriga-pastga siljishini boshqaradi.
+```
+
+## Gradient tushish: xato minimumini topish
+
+Katta ma'lumotlarda analitik formula o'rniga ko'pincha **gradient tushish (Gradient Descent)** ishlatiladi: model boshlang'ich nuqtadan yo'qotish funksiyasi kamayadigan yo'nalishda qadamma-qadam pastga tushadi. Har qadamning kattaligini **o'rganish tezligi (`lr`)** belgilaydi.
+
+**Nimaga e'tibor bering:** avval kichik (`0.05`) va o'rtacha (`0.25`) o'rganish tezligida nuqta minimumga qanday silliq tushishini, so'ng juda katta `lr` (masalan `1.0` dan yuqori) qo'yganda nuqta minimumdan sakrab uzoqlashib ketishini kuzating.
+
+```visual
+widget: gradient-descent
+title: Gradient tushish va o'rganish tezligi
+start_x: -3.0
+lr: 0.2
+steps: 15
+```
+
+```quiz
+question: Gradient tushishda o'rganish tezligi (lr) haddan tashqari katta tanlansa nima sodir bo'ladi?
+options:
+  - Nuqta doimo birinchi qadamda aniq minimumga tushadi
+  - Qadamlar minimumdan oshib sakraydi va yo'qotish hatto oshib ketishi mumkin
+  - O'rganish tezligi natijaga ta'sir qilmaydi
+answer: B
+explain: Juda katta qadam minimum chuqurligidan o'tib ketadi, natijada jarayon tebranadi yoki uzoqlashadi.
 ```
 
 ## Eng kichik kvadratlar usuli
