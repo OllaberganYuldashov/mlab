@@ -30,6 +30,12 @@ print(export_text(daraxt, feature_names=list(X.columns)))
 print("O'qitish aniqligi:", round(daraxt.score(X, y), 3))
 ```
 
+**Kod izohi:**
+- `DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)` — chuqurligi 2 dan oshmaydigan qarorlar daraxtini o'qitadi (`random_state=0` natijani takrorlanadigan qiladi).
+- `export_text(daraxt, feature_names=list(X.columns))` — daraxt ichidagi barcha `if/else` chegara qoidalarini o'qilishi oson matn ko'rinishida qaytaradi.
+- `daraxt.score(X, y)` — o'qitish to'plamidagi to'g'ri tasniflash ulushini hisoblaydi.
+- **Kutilayotgan natija:** 2 qavatli `petal_width` shartlari daraxti va `0.96` o'qitish aniqligi chiqadi.
+
 E'tibor bering: atigi ikkita oddiy chegara savoli (`petal_width` bo'yicha) bilan uchta gul turining 96 foizini hech qanday murakkab formulasiz ajratish mumkin ekan! Bu daraxtlarning asosiy tushunarlilik kuchini ko'rsatadi.
 
 ## Chuqurlik va overfitting
@@ -51,6 +57,12 @@ for depth in (1, 3, 5, 8, None):
     cv = cross_val_score(m, Xb, yb, cv=5).mean()
     print(f"max_depth = {str(depth):<4} | o'qitish: {oqitish:.3f} | 5-fold CV: {cv:.3f}")
 ```
+
+**Kod izohi:**
+- `max_depth=depth` — daraxtning ruxsat etilgan chuqurligini cheklaydi; `None` bo'lsa barcha barglar sof bo'lguncha cheksiz o'sadi.
+- `m.fit(Xb, yb).score(Xb, yb)` — modelning o'qitish to'plamidagi aniqligini qaytaradi.
+- `cross_val_score(m, Xb, yb, cv=5).mean()` — 5-fold cross-validation bo'yicha o'rtacha test aniqligini hisoblaydi.
+- **Kutilayotgan natija:** chuqurlik oshganda o'qitish aniqligi `1.000` ga yetadi, ammo `CV` o'rtacha chuqurlikda (`3–5`) eng barqaror bo'ladi.
 
 ```quiz
 question: Qarorlar daraxtida max_depth cheklanmasa, odatda nima bo'ladi?
@@ -81,6 +93,11 @@ for qiymat, nom in muhim:
     print(f"  {nom:25s} {qiymat:.3f}")
 ```
 
+**Kod izohi:**
+- `m.feature_importances_` — har bir belgi daraxt bo'linishlarida noaniqlikni (Gini) qanchalik kamaytirganini `0..1` ulushlarda (yig'indisi `1`) qaytaradi.
+- `sorted(zip(..., Xb.columns), reverse=True)[:5]` — belgilarni muhimligi bo'yicha kamayish tartibida saralab eng kuchli 5 tasini oladi.
+- **Kutilayotgan natija:** `breast_cancer` datasetida tashxisga eng katta ta'sir qiluvchi 5 ta belgi va ularning ulushlari chiqadi.
+
 ## Bitta daraxtning beqarorligi va Random Forest
 
 Bitta qarorlar daraxtining jiddiy kamchiligi bor: u **beqaror** (yuqori variance). O'qitish to'plamidan atigi bir nechta qator o'zgarsa yoki olib tashlansa, ildiz tugundagi birinchi bo'linish boshqacha chiqishi va butun daraxt tuzilmasi tamoman o'zgarib ketishi mumkin.
@@ -100,6 +117,12 @@ rf_cv = cross_val_score(RandomForestClassifier(n_estimators=100, random_state=0)
 print(f"Bitta daraxt CV:  {dt_cv:.3f}")
 print(f"Random Forest CV: {rf_cv:.3f}")
 ```
+
+**Kod izohi:**
+- `DecisionTreeClassifier(max_depth=4, random_state=0)` — bitta qarorlar daraxtini 5-fold CV da baholaydi.
+- `RandomForestClassifier(n_estimators=100, random_state=0)` — tasodifiy tanlangan 100 ta daraxtdan iborat ansambl tuzib, ko'pchilik ovozi bilan qaror chiqaradi.
+- `cross_val_score(..., cv=5).mean()` — ikkala modelning o'rtacha tekshiruv aniqligini solishtirish uchun qaytaradi.
+- **Kutilayotgan natija:** `Random Forest` CV aniqligi (`~0.96`) bitta daraxtnikidan (`~0.92–0.93`) sezilarli yuqori chiqadi.
 
 ## Qachon daraxt, qachon o'rmon?
 

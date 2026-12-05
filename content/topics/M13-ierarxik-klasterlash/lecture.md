@@ -35,6 +35,12 @@ plt.ylabel("Birlashish masofasi")
 plt.title("Wine dataseti uchun Ward dendrogrammasi")
 ```
 
+**Kod izohi:**
+- `X[::4]` — grafik chigal bo'lmasligi uchun har 4-namunani tanlab oladi; `StandardScaler` oldindan belgilarni bir masshtabga keltiradi.
+- `linkage(X[::4], method="ward")` — nuqtalarni eng kichik ichki dispersiya o'sishi (`ward`) bo'yicha ketma-ket birlashtirib ierarxiya matritsasini (`Z`) qaytaradi.
+- `dendrogram(Z, no_labels=True)` — birlashish tarixini daraxt shaklida chizadi; vertikal chiziq balandligi birlashish masofasini bildiradi.
+- **Kutilayotgan natija:** yuqori qismida 3 ta katta shoxga ajraluvchi Ward dendrogrammasi chiqadi.
+
 ```quiz
 question: Dendrogrammani balandroq joydan kesish nima beradi?
 options:
@@ -64,6 +70,11 @@ print("Klasterlar va haqiqiy navlar mosligi:")
 print(pd.crosstab(labels, wine["cultivar"]))
 ```
 
+**Kod izohi:**
+- `AgglomerativeClustering(n_clusters=3, linkage="ward").fit_predict(X)` — pastdan yuqoriga ierarxik birlashtirishni 3 ta klaster qolguncha bajarib klaster yorliqlarini qaytaradi.
+- `pd.crosstab(labels, wine["cultivar"])` — o'qituvchisiz topilgan klaster raqamlari va haqiqiy uzum navlari orasidagi kesishma jadvalini tuzadi.
+- **Kutilayotgan natija:** har bir klaster asosan bitta haqiqiy navga mos tushadigan `3×3` jadval chiqadi.
+
 ## Turli linkage usullarini taqqoslash
 
 Bitta datasetning o'zida `ward`, `complete`, `average` va `single` linkage usullari bir-biridan keskin farqli klasterlar berishi mumkin: masalan, `single` zanjir effekti tufayli ko'pchilik nuqtani bitta katta klasterga yig'ib qo'yishi ehtimoli bor. Nazoratsiz masalada qaysi linkage maqbul ekanini **Silhouette koeffitsiyenti** va dendrogramma shakli orqali solishtirish eng to'g'ri amaliyotdir.
@@ -82,6 +93,12 @@ for usul in ("ward", "complete", "average", "single"):
     labels = AgglomerativeClustering(n_clusters=3, linkage=usul).fit_predict(X)
     print(f"linkage = {usul:<8} | Silhouette: {silhouette_score(X, labels):.3f}")
 ```
+
+**Kod izohi:**
+- `for usul in ("ward", "complete", "average", "single")` — klasterlar orasidagi masofani o'lchashning 4 xil qoidasini ketma-ket tekshiradi.
+- `AgglomerativeClustering(n_clusters=3, linkage=usul).fit_predict(X)` — tanlangan usul bilan 3 ta klaster yorlig'ini topadi.
+- `silhouette_score(X, labels)` — har usulda hosil bo'lgan klasterlar sifatini solishtirish uchun baholaydi.
+- **Kutilayotgan natija:** `ward` odatda eng muvozanatli va yuqori Silhouette bahosini beradi, `single` esa zanjir effekti tufayli pastroq chiqadi.
 
 ## Afzalliklari va hisoblash narxi
 

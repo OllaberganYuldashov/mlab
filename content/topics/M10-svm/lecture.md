@@ -33,6 +33,13 @@ plt.xlabel("Gulbarg uzunligi")
 plt.ylabel("Gulbarg kengligi")
 ```
 
+**Kod izohi:**
+- `iris[iris["species"] != "virginica"]` — 2D tekislikda aniq chiziqli ajraladigan 2 ta sinfni (`setosa` va `versicolor`, 100 ta misol) ajratadi.
+- `SVC(kernel="linear", C=1.0).fit(X, y)` — eng keng bo'shliq (margin) qoldiruvchi chiziqli ajratuvchi tekislikni topadi.
+- `svm.support_vectors_` — chegarani belgilovchi tayanch nuqtalar koordinatalarini qaytaradi; ular grafikda qora halqa bilan belgilangan.
+- `-(w[0] * xs + b) / w[1]` — $w_0 x_0 + w_1 x_1 + b = 0$ qaror chegarasi to'g'ri chizig'ining $y$ qiymatlarini hisoblaydi.
+- **Kutilayotgan natija:** 100 ta nuqtadan atigi bir nechtasi tayanch vektor ekani va qora chiziq ikki sinfni toza ajratishi ko'rinadi.
+
 ```quiz
 question: SVM'da "tayanch vektorlar" nima?
 options:
@@ -68,6 +75,12 @@ for yadro in ("linear", "poly", "rbf"):
     print(f"kernel = {yadro:<6} | 5-fold CV: {baho:.3f}")
 ```
 
+**Kod izohi:**
+- `make_moons(200, noise=0.2, random_state=0)` — ikkita yarim oy shaklidagi chiziqli ajralmaydigan 200 ta sun'iy nuqta va yorliqlar qaytaradi.
+- `SVC(kernel=yadro)` — `linear` (to'g'ri chiziq), `poly` (polinomial) va `rbf` (egri hudud) yadrolarini navbat bilan sinaydi.
+- `cross_val_score(..., cv=5).mean()` — har bir yadro uchun 5-fold o'rtacha aniqlikni hisoblaydi.
+- **Kutilayotgan natija:** `rbf` yadrosi egri chegara tuza olgani uchun `linear` va `poly` dan yuqori (`~0.95+`) aniqlik beradi.
+
 ## Masshtablash nima uchun majburiy?
 
 SVM to'g'ridan-to'g'ri nuqtalar orasidagi Evklid masofasi va skalyar ko'paytmaga tayanadi. Agar bitta belgi minglab birlikda, boshqasi esa `0..1` oralig'ida bo'lsa, katta masshtabli belgi margin yo'nalishini butunlay egallab oladi va RBF yadrosidagi masofa hisoblari deyarli foydasiz bo'lib qoladi.
@@ -86,6 +99,12 @@ Xb, yb = bc.drop(columns="diagnosis"), bc["diagnosis"]
 print("Masshtabsiz SVC CV:   ", round(cross_val_score(SVC(), Xb, yb, cv=5).mean(), 3))
 print("Standartlangan SVC CV:", round(cross_val_score(make_pipeline(StandardScaler(), SVC()), Xb, yb, cv=5).mean(), 3))
 ```
+
+**Kod izohi:**
+- `SVC()` (default `kernel="rbf"`) — masofalarga tayanuvchi yadro bilan standartlanmagan belgilarda baholanadi.
+- `make_pipeline(StandardScaler(), SVC())` — har fold ichida barcha belgilarni o'rtacha `0`, standart og'ish `1` ga keltirib keyin SVM o'qitadi.
+- `cross_val_score(..., cv=5).mean()` — ikki yondashuvning 5-fold CV aniqligini qaytaradi.
+- **Kutilayotgan natija:** standartlangan `SVC` (`~0.97+`) masshtabsiz `SVC` (`~0.91`) dan sezilarli yaxshi ishlaydi.
 
 ## C va gamma parametrlarini birga sozlash
 
@@ -107,6 +126,12 @@ qidiruv = GridSearchCV(pipe, {"svc__C": [0.1, 1, 10], "svc__gamma": ["scale", 0.
 print("Eng yaxshi parametrlar:", qidiruv.best_params_)
 print("Eng yaxshi CV aniqlik:", round(qidiruv.best_score_, 3))
 ```
+
+**Kod izohi:**
+- `make_pipeline(StandardScaler(), SVC(kernel="rbf"))` — standartlash va RBF-SVM ni zanjirga ulaydi; `svc__C` va `svc__gamma` zanjir ichidagi `svc` qadami parametrlariga murojaat qiladi.
+- `GridSearchCV(pipe, {...}, cv=5).fit(Xw, yw)` — `C` va `gamma` ning `3 × 3 = 9` ta juftligini 5-fold CV da tekshiradi.
+- `qidiruv.best_params_` va `qidiruv.best_score_` — eng yuqori natija bergan parametr juftligi va uning o'rtacha aniqligini qaytaradi.
+- **Kutilayotgan natija:** optimal `svc__C`, `svc__gamma` va `~0.98` atrofidagi CV aniqlik chop etiladi.
 
 ## SVM ning kuchli va zaif tomonlari
 
