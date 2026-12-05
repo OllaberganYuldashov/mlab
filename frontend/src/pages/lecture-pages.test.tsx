@@ -134,6 +134,7 @@ describe("ma'ruzalar (CNT-02)", () => {
     });
     visit("/");
     render(<App />);
-    expect(await screen.findByRole("link", { name: messages["nav.topics"] })).toHaveAttribute("href", "/topics");
+    const links = await screen.findAllByRole("link", { name: messages["nav.topics"] });
+    expect(links.some((link) => link.getAttribute("href") === "/topics")).toBe(true);
   });
 });
