@@ -125,7 +125,7 @@
 - `backend/apps/tutor/apps.py`
 - `backend/apps/tutor/models.py` — Ustoz-AI murojaatlari va kunlik limit hisoblagichlari (AI-05, AI-06; I4-14, #230).
 - `backend/apps/tutor/privacy.py` — AI-04: provayderga shaxsiy ma'lumot ketmasin.
-- `backend/apps/tutor/prompts.py` — Ustoz-AI tizim ko'rsatmasi (AI-02; I4-12). Versiyalangan: o'zgarsa `VERSION` oshiriladi.
+- `backend/apps/tutor/prompts.py` — Ustoz-AI tizim ko'rsatmasi (AI-01, AI-02; I4-12, I4-13). Versiyalangan (`VERSION`).
 - `backend/apps/tutor/providers.py` — AI provayder qatlami (AI-07, AI-04; I4-12, ADR-0001).
 - `backend/apps/tutor/quota.py` — AI kunlik limitlari (AI-05; I4-14, #230): talaba va platforma bo'yicha, Asia/Tashkent kuni.
 - `backend/apps/tutor/urls.py`
@@ -158,7 +158,7 @@
 - `backend/tests/monitoring/` — 6 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 14 fayl
-- `backend/tests/tutor/` — 3 fayl
+- `backend/tests/tutor/` — 4 fayl
 
 ## frontend/src
 

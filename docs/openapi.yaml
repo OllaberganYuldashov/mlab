@@ -649,7 +649,7 @@ paths:
   /api/labs/{code}/tutor:
     post:
       operationId: labs_tutor_create
-      description: 'AI-04: talaba savoli server orqali AI provayderiga.'
+      description: 'AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga.'
       summary: Ustoz-AI savoli
       parameters:
       - in: path
@@ -679,7 +679,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TutorErrorOut'
-          description: AI o'chiq yoki guruh a'zosi emas
+          description: AI o'chiq (`ai_disabled`), nazorat rejimi (`ai_proctored`)
+            yoki guruh a'zosi emas
         '429':
           content:
             application/json:

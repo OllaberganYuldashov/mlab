@@ -44,8 +44,8 @@ from apps.labs.views import _student_context
 from apps.monitoring import realtime
 from apps.monitoring import service as monitoring
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
-from apps.sections.models import Membership, Section
-from apps.sections.settings import effective_settings
+from apps.sections.models import AccessWindow, Membership, Section
+from apps.sections.settings import effective_ai_mode
 from apps.tutor import prompts, quota
 from apps.tutor.models import TutorOutcome, TutorRequest
 from apps.tutor.privacy import redact
@@ -57,6 +57,7 @@ MAX_QUESTION = 2_000
 MAX_CODE = 20_000
 
 AI_DISABLED = "Bu guruhda AI yordamchi o'chirilgan."
+AI_PROCTORED = "Nazorat rejimida AI yordamchi o'chirilgan."
 AI_UNAVAILABLE = "AI yordamchi hozir javob bera olmadi. Birozdan keyin qayta urinib ko'ring."
 AI_BUSY = "Oldingi savolingizga javob tayyorlanmoqda. Javobni kuting."
 AI_DAILY_LIMIT = (
@@ -100,8 +101,20 @@ ErrorOut = inline_serializer(
 )
 
 
+def resolve_ai_mode(
+    section: Section, topic: Topic, task_mode: AiMode | str = AiMode.FULL
+) -> tuple[AiMode, str | None]:
+    """AI-01, ACC-09: samarali AI rejimi va rad etish kodi (`ai_proctored` / `ai_disabled`)."""
+    if AccessWindow.objects.filter(section=section, topic=topic, proctored=True).exists():
+        return AiMode.OFF, "ai_proctored"
+    mode = effective_ai_mode(section, task_mode)
+    if mode == AiMode.OFF:
+        return AiMode.OFF, "ai_disabled"
+    return mode, None
+
+
 class TutorAskView(APIView):
-    """AI-04: talaba savoli server orqali AI provayderiga."""
+    """AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga."""
 
     permission_classes = (IsStudent,)
     parser_classes = (JSONParser,)
@@ -111,7 +124,11 @@ class TutorAskView(APIView):
         request=_AskIn,
         responses={
             200: AnswerOut,
-            403: OpenApiResponse(ErrorOut, description="AI o'chiq yoki guruh a'zosi emas"),
+            403: OpenApiResponse(
+                ErrorOut,
+                description="AI o'chiq (`ai_disabled`), nazorat rejimi (`ai_proctored`) "
+                "yoki guruh a'zosi emas",
+            ),
             429: OpenApiResponse(
                 ErrorOut,
                 description="Oldingi savol javobi kutilmoqda (`ai_busy`) yoki kunlik limit "
@@ -125,14 +142,13 @@ class TutorAskView(APIView):
         student, section, topic = _student_context(request.user, code)
         data = _AskIn(data=request.data)
         data.is_valid(raise_exception=True)
-        eff = effective_settings(section)
-        if not eff.ai_enabled:
-            return Response(
-                {"code": "ai_disabled", "detail": AI_DISABLED}, status=status.HTTP_403_FORBIDDEN
-            )
+        mode, deny_code = resolve_ai_mode(section, topic)
+        if mode == AiMode.OFF:
+            detail = AI_PROCTORED if deny_code == "ai_proctored" else AI_DISABLED
+            return Response({"code": deny_code, "detail": detail}, status=status.HTTP_403_FORBIDDEN)
         question = data.validated_data["question"]
         prompt = TutorPrompt(
-            system=prompts.SYSTEM_PROMPT,
+            system=prompts.build_system_prompt(mode),
             question=redact(question, student),
             code=redact(data.validated_data["code"], student),
             topic=redact(f"{topic.code}. {topic.title}", student),
@@ -147,9 +163,7 @@ class TutorAskView(APIView):
                 ticket = quota.check(student.pk)
             except quota.Exhausted as exc:
                 return _limit_response(exc.scope, student.pk)
-            return self._answer(
-                prompt, _Context(student, section, topic, eff.ai_max_mode, question), ticket
-            )
+            return self._answer(prompt, _Context(student, section, topic, mode, question), ticket)
         finally:
             cache.delete(lock)
 
@@ -159,6 +173,7 @@ class TutorAskView(APIView):
             "event": "tutor.answer",
             "student_id": ctx.student.pk,
             "topic": ctx.topic.code,
+            "mode": ctx.mode.value,
             "prompt_version": prompts.VERSION,
         }
         try:
