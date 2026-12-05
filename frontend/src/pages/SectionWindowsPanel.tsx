@@ -97,13 +97,19 @@ function WindowRow({
         <div className="links window-actions">
           <input
             aria-label={`${t("windows.opensAt")}: ${code}`}
-            type="datetime-local"
+            type="text"
+            inputMode="numeric"
+            placeholder={t("datetime.placeholder")}
+            className="uz-datetime"
             value={opens}
             onChange={(e) => setOpens(e.target.value)}
           />
           <input
             aria-label={`${t("windows.closesAt")}: ${code}`}
-            type="datetime-local"
+            type="text"
+            inputMode="numeric"
+            placeholder={t("datetime.placeholder")}
+            className="uz-datetime"
             value={closes}
             onChange={(e) => setCloses(e.target.value)}
           />

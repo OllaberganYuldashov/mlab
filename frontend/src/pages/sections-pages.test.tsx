@@ -204,6 +204,19 @@ describe("/sections/:id (SEC-02, SEC-04, SEC-07)", () => {
       expect(calls.find((c) => c.path.endsWith("/move"))?.body).toEqual({ target_section: 6 }),
     );
     await user.click(screen.getByRole("button", { name: messages["section.members.remove"] }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Hasan Husanov");
+    await user.click(within(dialog).getByRole("button", { name: messages["announcements.cancel"] }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(calls.some((c) => c.path.endsWith("/remove"))).toBe(false);
+
+    await user.click(screen.getByRole("button", { name: messages["section.members.remove"] }));
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(calls.some((c) => c.path.endsWith("/remove"))).toBe(false);
+
+    await user.click(screen.getByRole("button", { name: messages["section.members.remove"] }));
+    await user.click(screen.getByRole("button", { name: messages["section.members.removeConfirmOk"] }));
     await waitFor(() => expect(calls.some((c) => c.path.endsWith("/remove"))).toBe(true));
   });
 
@@ -211,7 +224,7 @@ describe("/sections/:id (SEC-02, SEC-04, SEC-07)", () => {
     const calls = sectionApi({
       "PATCH /api/sections/5": () => ({ status: 200, body: { ...SECTION, capacity: 40, join_enabled: false } }),
     });
-    visit("/sections/5");
+    visit("/sections/5/settings");
     render(<App />);
     const user = userEvent.setup();
     const capacity = await screen.findByLabelText(messages["sections.field.capacity"]);
@@ -221,6 +234,48 @@ describe("/sections/:id (SEC-02, SEC-04, SEC-07)", () => {
     await user.click(screen.getByRole("button", { name: messages["section.save"] }));
     expect(await screen.findByText(messages["section.saved"])).toBeInTheDocument();
     expect(calls.find((c) => c.method === "PATCH")?.body).toEqual({ capacity: 40, join_enabled: false });
+  });
+
+  it("tablar URL ni yangilaydi va brauzer ortga tugmasi ishlaydi (UI-11)", async () => {
+    sectionApi({
+      "GET /api/sections/5/settings": () => ({
+        status: 200,
+        body: {
+          course_defaults: { ai_enabled: true, ai_max_mode: "explain", practice_after_close: false, late_hours: 0, chat_enabled: true, late_penalty_percent: 0 },
+          overrides: { ai_enabled: null, ai_max_mode: null, practice_after_close: null, late_hours: null, chat_enabled: null },
+          effective: { ai_enabled: true, ai_max_mode: "explain", practice_after_close: false, late_hours: 0, chat_enabled: true, late_penalty_percent: 0 },
+        },
+      }),
+      "GET /api/sections/5/windows": () => ({ status: 200, body: { server_time: "2026-12-01T05:10:00Z", windows: [] } }),
+      "GET /api/sections/5/deadlines": () => ({ status: 200, body: { deadlines: [] } }),
+      "GET /api/sections/5/announcements": () => ({ status: 200, body: { announcements: [] } }),
+      "GET /api/sections/5/chat": () => ({ status: 200, body: { messages: [], next_before: null, chat_enabled: true } }),
+    });
+    visit("/sections/5");
+    render(<App />);
+    const user = userEvent.setup();
+    const membersTab = await screen.findByRole("tab", { name: messages["section.tab.members"] });
+    expect(membersTab).toHaveAttribute("aria-selected", "true");
+
+    await user.click(screen.getByRole("tab", { name: messages["section.tab.settings"] }));
+    expect(window.location.pathname).toBe("/sections/5/settings");
+    expect(await screen.findByRole("heading", { name: messages["section.settings"] })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: messages["section.tab.windows"] }));
+    expect(window.location.pathname).toBe("/sections/5/windows");
+    expect(await screen.findByRole("heading", { name: messages["windows.title"] })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: messages["section.tab.chat"] }));
+    expect(window.location.pathname).toBe("/sections/5/chat");
+    expect(await screen.findByRole("heading", { name: messages["announcements.title"] })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: messages["section.tab.integrity"] }));
+    expect(window.location.pathname).toBe("/sections/5/integrity");
+    expect(await screen.findByRole("heading", { name: messages["integrity.title"] })).toBeInTheDocument();
+
+    window.history.replaceState(null, "", "/sections/5/settings");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(await screen.findByRole("heading", { name: messages["section.settings"] })).toBeInTheDocument();
   });
 
   it("begona yoki yo'q guruh — 'topilmadi'", async () => {
@@ -317,15 +372,17 @@ describe("xato yo'llari", () => {
     visit("/sections/5");
     render(<App />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: messages["section.save"] }));
-    expect(await screen.findByText("Kam.")).toBeInTheDocument();
     await user.click(await screen.findByLabelText("Ali Valiyev"));
     await user.click(screen.getByLabelText("Ali Valiyev"));
     await user.click(screen.getByLabelText("Ali Valiyev"));
     await user.click(screen.getByRole("button", { name: messages["section.requests.reject"] }));
     expect(await screen.findByText(messages["common.unexpectedError"])).toBeInTheDocument();
     await user.click(await screen.findByRole("button", { name: messages["section.members.remove"] }));
+    await user.click(screen.getByRole("button", { name: messages["section.members.removeConfirmOk"] }));
     expect(await screen.findByText("Mumkin emas.")).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: messages["section.tab.settings"] }));
+    await user.click(await screen.findByRole("button", { name: messages["section.save"] }));
+    expect(await screen.findByText("Kam.")).toBeInTheDocument();
   });
 
   it("saqlashda umumiy xato; bo'sh so'rov va a'zo ro'yxati; tanlovni bekor qilish", async () => {
@@ -339,7 +396,8 @@ describe("xato yo'llari", () => {
     const user = userEvent.setup();
     expect(await screen.findByText(messages["section.requests.empty"])).toBeInTheDocument();
     expect(await screen.findByText(messages["section.members.empty"])).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: messages["section.save"] }));
+    await user.click(screen.getByRole("tab", { name: messages["section.tab.settings"] }));
+    await user.click(await screen.findByRole("button", { name: messages["section.save"] }));
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["common.unexpectedError"]);
   });
 

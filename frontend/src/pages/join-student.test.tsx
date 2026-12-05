@@ -247,10 +247,11 @@ describe("talaba bosh sahifasi (SEC-04, ACC-05)", () => {
     await waitFor(() => expect(FakeSocket.last?.url).toMatch(/\/ws\/student$/));
     opened = true;
     act(() => FakeSocket.last?.onmessage?.({ data: "{}" }));
-    expect(await screen.findByRole("link", { name: /Hozir ochiq: M02 Regressiya/ })).toHaveAttribute(
+    expect(await screen.findByRole("link", { name: "M02 Regressiya" })).toHaveAttribute(
       "href",
       "/labs/M02",
     );
+    expect(screen.getByText(messages["topics.lab.open"])).toBeInTheDocument();
     expect(screen.getByText(/yopilishiga/)).toBeInTheDocument();
     expect(calls.filter((c) => c.path === "/api/me/next-window").length).toBeGreaterThanOrEqual(2);
   });

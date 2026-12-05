@@ -18,6 +18,11 @@ urlpatterns: list[URLPattern] = [
         name="quiz-attempt",
     ),
     path(
+        "course/quiz/attempts/<int:attempt_id>/answers",
+        quiz_views.QuizAnswersView.as_view(),
+        name="quiz-answers",
+    ),
+    path(
         "course/quiz/attempts/<int:attempt_id>/submit",
         quiz_views.QuizSubmitView.as_view(),
         name="quiz-submit",
