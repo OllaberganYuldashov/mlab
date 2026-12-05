@@ -24,6 +24,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Topic
 from apps.grading import results, service, variants
@@ -372,10 +373,10 @@ def _pending_questions(submission: Submission) -> list[dict[str, Any]] | None:
     """INT-02: javob kutilayotgan savollar — matn va variantlar, to'g'ri javobsiz."""
     if submission.understanding != Understanding.PENDING:
         return None
-    pool = submission.student_assignment.variant.questions
-    return [
-        {"text": pool[i]["text"], "options": pool[i]["options"]} for i in submission.questions or []
-    ]
+    asked = submission.asked_questions()  # AGR-05 (#409): urinish paytidagi nusxa
+    if asked is None:
+        return None
+    return [{"text": q["text"], "options": q["options"]} for q in asked]
 
 
 class _AnswersIn(serializers.Serializer[dict[str, Any]]):
@@ -404,7 +405,10 @@ class SubmissionAnswersView(APIView):
         if own is None:
             raise NotFound
         # #413, SEC-07: guruhdan chiqarilgan talaba natijani ko'radi, lekin javob bera olmaydi.
-        if not can_access_course(request.user, own.student_assignment.assignment.course):
+        user = request.user
+        if not isinstance(user, User) or not can_access_course(
+            user, own.student_assignment.assignment.course
+        ):
             raise PermissionDenied("Siz endi bu kurs guruhida emassiz.")
         try:
             submission = service.answer(

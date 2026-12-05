@@ -35,7 +35,7 @@ def _finalize(attempt: QuizAttempt, at: datetime) -> None:
     attempt.score = sum(
         1
         for item in attempt.items.select_related("question")
-        if item.chosen is not None and item.order[item.chosen] == item.question.answer
+        if item.chosen is not None and item.order[item.chosen] == item.asked()["answer"]
     )
     attempt.submitted_at = at
     attempt.save(update_fields=["score", "submitted_at"])
@@ -75,7 +75,11 @@ def start_attempt(student: User, course: Course, topic: Topic) -> tuple[QuizAtte
                 _finalize(attempt, now)
         if len(attempts) >= course.quiz_attempts:
             raise QuizRefused("no_attempts", "Urinishlar tugagan.")
-        bank = list(Question.objects.filter(topic=topic, is_active=True).only("id", "options"))
+        bank = list(
+            Question.objects.filter(topic=topic, is_active=True).only(
+                "id", "text", "options", "answer"
+            )
+        )
         if not bank:
             raise QuizRefused("no_questions", "Bu mavzuda hali test savollari yo'q.")
         chosen = _random.sample(bank, min(course.quiz_questions, len(bank)))
@@ -90,8 +94,20 @@ def start_attempt(student: User, course: Course, topic: Topic) -> tuple[QuizAtte
         for position, question in enumerate(chosen, start=1):
             order = list(range(len(question.options)))
             _random.shuffle(order)
+            # #409: savol nusxasi — import savolni joyida o'zgartirsa ham urinish buzilmaydi.
+            snapshot = {
+                "text": question.text,
+                "options": question.options,
+                "answer": question.answer,
+            }
             items.append(
-                QuizItem(attempt=attempt, question=question, position=position, order=order)
+                QuizItem(
+                    attempt=attempt,
+                    question=question,
+                    position=position,
+                    order=order,
+                    question_snapshot=snapshot,
+                )
             )
         QuizItem.objects.bulk_create(items)
     return attempt, True
@@ -158,15 +174,16 @@ def attempt_payload(attempt: QuizAttempt) -> dict[str, Any]:
     submitted = attempt.submitted_at is not None
     questions = []
     for item in items:
-        options = [item.question.options[i] for i in item.order]
+        asked = item.asked()  # #409: boshlash paytidagi nusxa
+        options = [asked["options"][i] for i in item.order]
         row: dict[str, Any] = {
             "position": item.position,
-            "text": item.question.text,
+            "text": asked["text"],
             "options": options,
             "chosen": item.chosen,
         }
         if submitted:
-            answer = item.order.index(item.question.answer)
+            answer = item.order.index(asked["answer"])
             row |= {"answer": answer, "correct": item.chosen == answer}
         questions.append(row)
     return {

@@ -1122,7 +1122,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 03:23"
+   "planned": "2026-12-06 23:23"
   },
   {
    "release": "R1",
@@ -1467,7 +1467,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 03:23"
+   "planned": "2026-12-06 23:23"
   },
   {
    "release": "R1",
@@ -1662,7 +1662,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23"
+   "planned": "2026-12-07 03:23"
   },
   {
    "release": "R1",
@@ -1677,7 +1677,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23"
+   "planned": "2026-12-07 03:23"
   },
   {
    "release": "R1",
@@ -1692,7 +1692,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-07 23:23"
   },
   {
    "release": "R1",
@@ -1767,7 +1767,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-07 23:23"
   },
   {
    "release": "R1",
@@ -1812,7 +1812,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -2260,9 +2260,9 @@
    "status": "ready",
    "outcome": "Datasetlar sahifasidan \"Laboratoriyada ochish\" — topshiriqsiz, mustaqil o'rganish muhiti.",
    "pr": "",
-   "agent": "gemini",
+   "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -2305,9 +2305,9 @@
    "status": "ready",
    "outcome": "Ma'ruzadagi asosiy atamalar ko'k havola; bosilganda sahifa o'zgarmay, qalqib chiquvchi oynada qisqa ta'rif.",
    "pr": "",
-   "agent": "gemini",
+   "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -2557,12 +2557,12 @@
    "title": "[AGR-05] Daraja o'zgarganda javob kutilayotgan urinish savollari buziladi (audit P0)",
    "req": "AGR-05",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#428",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-06 23:23"
+   "closed": "2026-12-05",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2587,12 +2587,12 @@
    "title": "[AI-04] PII tozalash: boshqa ID/telefonlar va apostrof variantlari (audit P1)",
    "req": "AI-04",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#429",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-06 23:23"
+   "closed": "2026-12-05",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2602,12 +2602,12 @@
    "title": "[AGR-05] code_flags: import alias funksiya sohasidan butun faylga tarqaladi (audit P1)",
    "req": "AGR-05",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#430",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-06 23:23"
+   "closed": "2026-12-05",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2622,7 +2622,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 03:23"
+   "planned": "2026-12-06 23:23"
   },
   {
    "release": "R1",

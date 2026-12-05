@@ -6,7 +6,7 @@ qaytarmaydi (AGR-05).
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django.conf import settings
 from django.db import models
@@ -274,6 +274,10 @@ class Submission(models.Model):
         _("tushunish"), max_length=8, choices=Understanding.choices, default=Understanding.NONE
     )
     questions = models.JSONField(_("berilgan savollar"), null=True, blank=True)
+    # AGR-05 (#409): berilgan savollar nusxasi [{text, options, answer}] — daraja almashsa yoki
+    # kontent qayta import qilinsa ham urinish o'sha savollar bilan baholanadi. Null — #409 dan
+    # oldingi yozuv: `asked_questions()` variantdan indeks bo'yicha (chegarasi tekshirilib) oladi.
+    question_snapshot = models.JSONField(_("savollar nusxasi"), null=True, blank=True)
     answers = models.JSONField(_("javoblar"), null=True, blank=True)
     answered_at = models.DateTimeField(_("javob vaqti"), null=True, blank=True)
     # AGR-05, INT-04 (#211): koddagi "hook" naqshlari (`code_flags.FLAGS`) — faqat belgi, ballsiz.
@@ -351,3 +355,18 @@ class Submission(models.Model):
 
     def __str__(self) -> str:
         return f"{self.pk} {self.status}"
+
+    def asked_questions(self) -> list[dict[str, Any]] | None:
+        """INT-02: talabaga berilgan savollar (to'g'ri javob bilan) yoki None.
+
+        Nusxa bo'lmasa (#409 dan oldingi yozuv) — joriy variantdan indeks bo'yicha; indeks
+        chegaradan chiqsa (variant almashgan) — None: savol taxmin qilinmaydi.
+        """
+        if self.question_snapshot is not None:
+            return list(self.question_snapshot)
+        if not self.questions:
+            return None
+        pool = self.student_assignment.variant.questions
+        if not all(type(i) is int and 0 <= i < len(pool) for i in self.questions):
+            return None
+        return [pool[i] for i in self.questions]
