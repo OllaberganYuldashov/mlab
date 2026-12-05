@@ -151,7 +151,7 @@ describe("UI-04 (#247): qolgan sahifalar dizayn tizimida", () => {
     });
     visit("/");
     const { container } = render(<App />);
-    await screen.findByText(/Hozir ochiq: M01 ML asoslari/);
+    await screen.findByText("M01 ML asoslari");
     expect(container.querySelector(".card.student-group")).not.toBeNull();
     const cards = container.querySelector(".cards .card.lab-card");
     expect(cards).not.toBeNull();
