@@ -76,6 +76,7 @@
 - `backend/apps/labs/integrity.py` — Shubhali holatlar (I3-14; INT-04, INT-05, ACC-09).
 - `backend/apps/labs/models.py` — Laboratoriya ishi (LAB-05): talaba x guruh x mavzu uchun bitta yozuv.
 - `backend/apps/labs/notebook.py` — Notebook holatining shakli (LAB-01, LAB-05).
+- `backend/apps/labs/progress.py` — Laboratoriyalar progressi (LAB-05, AGR-05, MON-01; #352): talaba va o'qituvchi uchun.
 - `backend/apps/labs/urls.py`
 - `backend/apps/labs/views.py` — Laboratoriya ishi API (I2-16; LAB-05, ACC-06).
 
@@ -154,7 +155,7 @@
 - `backend/tests/chat/` — 4 fayl
 - `backend/tests/courses/` — 11 fayl
 - `backend/tests/grading/` — 13 fayl
-- `backend/tests/labs/` — 3 fayl
+- `backend/tests/labs/` — 4 fayl
 - `backend/tests/monitoring/` — 6 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 14 fayl
@@ -221,7 +222,7 @@
 - `frontend/src/pages/SectionWindowsPanel.tsx` — ACC-03, ACC-04, ACC-09, ACC-10: mavzular bo'yicha oynalar, haftalik jadval va mustaqil muddatlar.
 - `frontend/src/pages/SectionsPage.tsx`
 - `frontend/src/pages/StudentHome.tsx` — ACC-05: a'zolik holati va laboratoriya vaqti. Soat farqi server vaqti bilan tuzatiladi.
-- `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01: mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati talabaga ko'rinadi.
+- `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
