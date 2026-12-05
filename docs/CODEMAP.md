@@ -221,6 +221,7 @@
 - `frontend/src/pages/SectionWindowsPanel.tsx` — ACC-03, ACC-04, ACC-09, ACC-10: mavzular bo'yicha oynalar, haftalik jadval va mustaqil muddatlar.
 - `frontend/src/pages/SectionsPage.tsx`
 - `frontend/src/pages/StudentHome.tsx` — ACC-05: a'zolik holati va laboratoriya vaqti. Soat farqi server vaqti bilan tuzatiladi.
+- `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
 - `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01: mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati talabaga ko'rinadi.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
@@ -259,6 +260,7 @@
 - `frontend/e2e/smoke.spec.ts`
 - `frontend/e2e/stlite.spec.ts` — LAB-08 (ADR-0008): A15 — `# app.py` katagi brauzerdagi Streamlit'da (stlite) prod CSP bilan ishga tushadi.
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —
+- `frontend/e2e/teacher-home.spec.ts` — UI-12 (#356; MON-01, SEC, NFR-12): o'qituvchi bosh sahifasi — guruhlar xulosasi (yorug' va qorong'i rejim).
 - `frontend/e2e/theme.spec.ts` — NFR-13, NFR-15 (#262): dark rejim (C palitrasi) almashtirgichi ishlaydi va qayta yuklashda saqlanadi.
 - `frontend/e2e/ui-lab-monitor.spec.ts` — UI-03 (#246; LAB-07, MON-01, MON-02, NFR-12, NFR-13): laboratoriya va jonli panel maketi (1280 va 1920 px).
 - `frontend/e2e/ui-wcag.spec.ts` — UI-05 (#248; NFR-12, NFR-13, NFR-15): asosiy sahifalarda yorug' va qorong'i rejimda

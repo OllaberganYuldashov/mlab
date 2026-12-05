@@ -3582,6 +3582,18 @@ components:
           type: integer
           readOnly: true
           default: 0
+        pending_count:
+          type: integer
+          readOnly: true
+          default: 0
+        open_windows_count:
+          type: integer
+          readOnly: true
+          default: 0
+        help_queue_count:
+          type: integer
+          readOnly: true
+          default: 0
         has_join_token:
           type: boolean
           readOnly: true
@@ -3596,9 +3608,12 @@ components:
       - created_at
       - direction
       - has_join_token
+      - help_queue_count
       - id
       - instructor
       - name
+      - open_windows_count
+      - pending_count
     SectionRequest:
       type: object
       properties:
@@ -3664,6 +3679,18 @@ components:
           type: integer
           readOnly: true
           default: 0
+        pending_count:
+          type: integer
+          readOnly: true
+          default: 0
+        open_windows_count:
+          type: integer
+          readOnly: true
+          default: 0
+        help_queue_count:
+          type: integer
+          readOnly: true
+          default: 0
         has_join_token:
           type: boolean
           readOnly: true
@@ -3678,9 +3705,12 @@ components:
       - created_at
       - direction
       - has_join_token
+      - help_queue_count
       - id
       - instructor
       - name
+      - open_windows_count
+      - pending_count
     SlotRequest:
       type: object
       properties:
