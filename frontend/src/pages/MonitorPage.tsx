@@ -104,8 +104,12 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
         ),
       ]);
       if (!active) return;
-      if (one.ok) setName(one.data.name);
-      else setMissing(true);
+      if (one.ok) {
+        setName(one.data.name);
+        setMissing(false);
+      } else {
+        setMissing(true);
+      }
       if (windows.ok) setTopics(windows.data.windows.map((w) => w.topic));
     })();
     return () => {

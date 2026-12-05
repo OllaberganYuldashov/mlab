@@ -10,6 +10,7 @@ qaytadi. Chegaralar (warn/fail) — shu fayldagi konstantalar, sababi izohda.
 
 from __future__ import annotations
 
+import logging
 import shutil
 from datetime import datetime
 from typing import Any
@@ -24,6 +25,8 @@ from apps.grading.sandbox import SandboxUnavailable, get_sandbox
 from apps.tutor import quota
 from apps.tutor.models import TutorQuota
 from config import observability
+
+logger = logging.getLogger("mlab.system_status")
 
 # Navbat: 2 ta parallel konteyner (ADR-0007), bitta tekshiruv ~5-60 s. 20 ta kutayotgan yoki
 # 2 daqiqa (requeue chegarasi — STALE_QUEUED) kutish — sariq; 10 daqiqa — worker ishlamayapti.
@@ -48,12 +51,23 @@ def queue_card(depth: dict[str, int], oldest_seconds: int | None) -> dict[str, A
     return {"status": status, **depth, "oldest_queued_seconds": oldest_seconds}
 
 
+def _log_failure(check: str, exc: Exception) -> None:
+    logger.warning(
+        "system_status.check_failed",
+        extra={"event": "system_status.check_failed", "check": check, "error": type(exc).__name__},
+    )
+
+
 def _queue(now: datetime) -> dict[str, Any]:
-    oldest = Submission.objects.filter(status=SubmissionStatus.QUEUED).aggregate(
-        oldest=Min("created_at")
-    )["oldest"]
-    seconds = int((now - oldest).total_seconds()) if oldest else None
-    return queue_card(grading.queue_depth(), seconds)
+    try:
+        oldest = Submission.objects.filter(status=SubmissionStatus.QUEUED).aggregate(
+            oldest=Min("created_at")
+        )["oldest"]
+        seconds = int((now - oldest).total_seconds()) if oldest else None
+        return queue_card(grading.queue_depth(), seconds)
+    except Exception as exc:
+        _log_failure("queue", exc)
+        return {"status": "fail", "queued": 0, "running": 0, "oldest_queued_seconds": None}
 
 
 def _sandbox() -> dict[str, Any]:
@@ -61,6 +75,9 @@ def _sandbox() -> dict[str, Any]:
     try:
         healthy = get_sandbox().health()
     except SandboxUnavailable:  # URL sozlanmagan — sababi javobga chiqmaydi
+        healthy = False
+    except Exception as exc:
+        _log_failure("sandbox", exc)
         healthy = False
     return {"status": "ok" if healthy else "fail", "backend": backend}
 
@@ -77,19 +94,31 @@ def _ai(now: datetime) -> dict[str, Any]:
     day = quota.tashkent_day(now)
     per_student = int(settings.AI_DAILY_LIMIT_PER_STUDENT)
     limit = int(settings.AI_DAILY_LIMIT_TOTAL)
-    stats = TutorQuota.objects.filter(day=day).aggregate(
-        total_used=Max("used", filter=Q(student__isnull=True)),
-        at_limit=Count("pk", filter=Q(student__isnull=False, used__gte=per_student)),
-    )
-    used = stats["total_used"] or 0
-    return {
-        "status": ai_status(used, limit),
-        "provider": str(settings.AI_PROVIDER),
-        "used_today": used,
-        "limit_today": limit,
-        "student_limit": per_student,
-        "students_at_limit": stats["at_limit"],
-    }
+    provider = str(settings.AI_PROVIDER)
+    try:
+        stats = TutorQuota.objects.filter(day=day).aggregate(
+            total_used=Max("used", filter=Q(student__isnull=True)),
+            at_limit=Count("pk", filter=Q(student__isnull=False, used__gte=per_student)),
+        )
+        used = stats["total_used"] or 0
+        return {
+            "status": ai_status(used, limit),
+            "provider": provider,
+            "used_today": used,
+            "limit_today": limit,
+            "student_limit": per_student,
+            "students_at_limit": stats["at_limit"],
+        }
+    except Exception as exc:
+        _log_failure("ai", exc)
+        return {
+            "status": "fail",
+            "provider": provider,
+            "used_today": 0,
+            "limit_today": limit,
+            "student_limit": per_student,
+            "students_at_limit": 0,
+        }
 
 
 def disk_card(total: int, free: int) -> dict[str, Any]:
@@ -103,8 +132,12 @@ def disk_card(total: int, free: int) -> dict[str, Any]:
 
 
 def _disk() -> dict[str, Any]:
-    usage = shutil.disk_usage(settings.BASE_DIR)
-    return disk_card(usage.total, usage.free)
+    try:
+        usage = shutil.disk_usage(settings.BASE_DIR)
+        return disk_card(usage.total, usage.free)
+    except Exception as exc:
+        _log_failure("disk", exc)
+        return {"status": "fail", "total_bytes": 0, "free_bytes": 0, "free_percent": 0}
 
 
 def collect(now: datetime | None = None) -> dict[str, Any]:

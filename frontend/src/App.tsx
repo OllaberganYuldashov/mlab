@@ -155,18 +155,22 @@ export default function App() {
 
     const forcedPath = me?.must_change_password ? "/change-password" : path;
     const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
-    if (joinMatch?.[1]) return <JoinPage token={joinMatch[1]} me={me} />;
+    if (joinMatch?.[1]) return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
     const labMatch = /^\/labs\/([A-Z][0-9]{2})$/.exec(forcedPath);
-    if (labMatch?.[1] && me?.role === "student") return <LabPage code={labMatch[1]} />;
+    if (labMatch?.[1] && me?.role === "student") {
+      return <LabPage key={labMatch[1]} code={labMatch[1]} />;
+    }
     const quizMatch = /^\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(forcedPath);
-    if (quizMatch?.[1] && me?.role === "student") return <QuizPage code={quizMatch[1]} />;
+    if (quizMatch?.[1] && me?.role === "student") {
+      return <QuizPage key={quizMatch[1]} code={quizMatch[1]} />;
+    }
     const topicMatch = /^\/topics\/([A-Z][0-9]{2})$/.exec(forcedPath);
     if (topicMatch?.[1] && me) {
-      return <LecturePage code={topicMatch[1]} isStudent={me.role === "student"} />;
+      return <LecturePage key={topicMatch[1]} code={topicMatch[1]} isStudent={me.role === "student"} />;
     }
     const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
     if (monitorMatch && isStaffRole(me?.role)) {
-      return <MonitorPage sectionId={Number(monitorMatch[1])} />;
+      return <MonitorPage key={monitorMatch[1]} sectionId={Number(monitorMatch[1])} />;
     }
     const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|integrity))?$/.exec(
       forcedPath,
@@ -174,6 +178,7 @@ export default function App() {
     if (sectionMatch && isStaffRole(me?.role)) {
       return (
         <SectionPage
+          key={sectionMatch[1]}
           sectionId={Number(sectionMatch[1])}
           tab={(sectionMatch[2] as SectionTab | undefined) ?? "members"}
         />
@@ -232,7 +237,7 @@ export default function App() {
 
   return (
     <>
-      <SiteHeader me={me} path={path} onLogout={logout} />
+      <SiteHeader key={me?.hemis_id ?? "anon"} me={me} path={path} onLogout={logout} />
       {logoutFailed && (
         <div className="app">
           <p role="alert" className="alert alert-error">

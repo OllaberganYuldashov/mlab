@@ -219,8 +219,12 @@ export default function SectionPage({
         api<{ results: Section[] }>("/api/sections"),
       ]);
       if (!active) return;
-      if (one.ok) setSection(one.data);
-      else setMissing(true);
+      if (one.ok) {
+        setSection(one.data);
+        setMissing(false);
+      } else {
+        setMissing(true);
+      }
       if (all.ok) setOthers(all.data.results.filter((s) => s.id !== sectionId));
     })();
     return () => {

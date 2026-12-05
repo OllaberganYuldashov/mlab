@@ -198,7 +198,11 @@ export default function LecturePage({
             )}
           />
           {step.question && (
-            <QuickQuestionBox key={step.order} question={step.question} name={`q-${step.order}`} />
+            <QuickQuestionBox
+              key={`q-${code}-${step.order}`}
+              question={step.question}
+              name={`q-${code}-${step.order}`}
+            />
           )}
         </article>
       )}

@@ -200,10 +200,14 @@ CELERY_TASK_TIME_LIMIT = 90  # s: launcher 75 s + zaxira
 CELERY_TASK_SOFT_TIME_LIMIT = 85
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
-# Beat (#203): osilib qolgan `running` urinishlar qayta navbatga (service.requeue_stale).
+# Beat (#203, #421): osilib qolgan `running` urinishlar va muddati o'tgan test urinishlari.
 CELERY_BEAT_SCHEDULE = {
     "requeue-stale-submissions": {
         "task": "apps.grading.tasks.requeue_stale_submissions",
+        "schedule": 60.0,
+    },
+    "finalize-expired-quizzes": {
+        "task": "apps.courses.tasks.finalize_expired_quizzes",
         "schedule": 60.0,
     },
 }
@@ -232,10 +236,25 @@ if AI_DAILY_LIMIT_PER_STUDENT < 1 or AI_DAILY_LIMIT_TOTAL < 1:
 SECTION_CREATE_RATE = env.optional("SECTION_CREATE_RATE", "30/hour")
 # Hamma IP uchun umumiy chegara (taqsimlangan hujum, Argon2 xotira/CPU narxi).
 AUTH_REGISTER_GLOBAL_RATE = env.optional("AUTH_REGISTER_GLOBAL_RATE", "300/hour")
+
+
+def _validate_login_rate(name: str, value: str) -> str:
+    # apps.accounts.lockout._PERIODS bilan bir xil: second | minute | hour (#421, NFR-16).
+    if not re.fullmatch(r"[1-9][0-9]*/(second|minute|hour)", value):
+        raise ImproperlyConfigured(
+            f"{name}: '<musbat son>/(second|minute|hour)' formatida bo'lishi kerak"
+        )
+    return value
+
+
 # AUTH-02: login so'rovlari IP bo'yicha (Hemis ID + IP lockout'dan tashqari; xona bitta NAT ortida).
-AUTH_LOGIN_RATE = env.optional("AUTH_LOGIN_RATE", "120/minute")
+AUTH_LOGIN_RATE = _validate_login_rate(
+    "AUTH_LOGIN_RATE", env.optional("AUTH_LOGIN_RATE", "120/minute")
+)
 # Hamma IP uchun umumiy login chegarasi (Argon2 xotira/CPU narxi; dars boshida 30 talaba bemalol).
-AUTH_LOGIN_GLOBAL_RATE = env.optional("AUTH_LOGIN_GLOBAL_RATE", "600/minute")
+AUTH_LOGIN_GLOBAL_RATE = _validate_login_rate(
+    "AUTH_LOGIN_GLOBAL_RATE", env.optional("AUTH_LOGIN_GLOBAL_RATE", "600/minute")
+)
 # AUTH-04: parol almashtirish urinishlari (foydalanuvchi bo'yicha; eski parolni taxminlashga).
 AUTH_CHANGE_PASSWORD_RATE = env.optional("AUTH_CHANGE_PASSWORD_RATE", "10/hour")
 # AUTH-04: tiklovchi bo'yicha (o'qituvchi bir guruhni bemalol; ommaviy tiklashga qarshi).
