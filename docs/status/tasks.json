@@ -1517,7 +1517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-06 23:23",
+   "planned": "2026-12-05 23:23",
    "points": 1
   },
   {
@@ -1704,12 +1704,12 @@
    "title": "[GRD-01] I5-02 100 ballik yakuniy natija: model va hisob xizmati",
    "req": "GRD-01",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Talabaning yakuniy bali bitta joyda, kurs vaznlari bilan hisoblanadi.",
-   "pr": "",
+   "pr": "#377",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-05 23:23",
+   "closed": "2026-12-05",
+   "planned": "",
    "points": 2
   },
   {
@@ -1720,12 +1720,12 @@
    "title": "[GRD-02] I5-03 Faollik balli: oynalar, muddat, muntazamlik",
    "req": "GRD-02",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Faollik balli (10) qatnashish, muddatida topshirish va muntazamlikdan hisoblanadi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-05 23:23",
    "points": 2
   },
   {
@@ -1736,12 +1736,12 @@
    "title": "[GRD-03] I5-04 Tavsiya ball: o'qituvchi tasdiqlaydi yoki sabab bilan o'zgartiradi",
    "req": "GRD-03",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Tavsiya ball istalgan paytda ko'rinadi; yakuniy ballni faqat o'qituvchi tasdiqlaydi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-06 23:23",
    "points": 2
   },
   {
@@ -1752,12 +1752,12 @@
    "title": "[GRD-04] I5-05 Baholash jurnali API va Excel eksport",
    "req": "GRD-04",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "O'qituvchi guruh × topshiriqlar jadvalini ko'radi va Excel'da yuklab oladi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-06 23:23",
    "points": 2
   },
   {
@@ -1832,12 +1832,12 @@
    "title": "[RPT-01] I5-10 Talaba va guruh hisobotlari (Excel)",
    "req": "RPT-01",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "O'qituvchi natija, topshiriq va faollik hisobotini Excel'da oladi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-07 03:23",
    "points": 2
   },
   {
@@ -1885,7 +1885,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-06 23:23",
+   "planned": "2026-12-07 03:23",
    "points": 2
   },
   {
@@ -1928,12 +1928,12 @@
    "title": "[ADM-03] I5-16 Tizim holati API: navbat, sandbox, AI limiti, disk",
    "req": "ADM-03",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Super admin tizim holatini bitta joyda ko'radi.",
-   "pr": "",
+   "pr": "#378",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-05 23:23",
+   "closed": "2026-12-05",
+   "planned": "",
    "points": 1
   },
   {
@@ -1944,7 +1944,7 @@
    "title": "[ADM-03] I5-17 Frontend: tizim holati sahifasi",
    "req": "ADM-03",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Super admin uchun holat kartochkalari.",
    "pr": "",
    "agent": "gemini",
@@ -2541,7 +2541,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 03:23",
+   "planned": "2026-12-07 23:23",
    "points": 2
   },
   {
@@ -2573,7 +2573,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 03:23",
+   "planned": "2026-12-07 23:23",
    "points": 2
   },
   {
@@ -2605,7 +2605,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23",
+   "planned": "2026-12-08 03:23",
    "points": 2
   },
   {
