@@ -45,7 +45,9 @@ test("DAT (#353): datasetlar rasmlari va head(5) jadvali yorug' va qorong'i reji
   const table = page.getByRole("table", { name: `Iris gullari — ${messages["datasets.previewTitle"]}` });
   await expect(table.getByRole("row")).toHaveCount(6);
 
-  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await page.getByRole("button", { name: messages["theme.label"] }).click();
+
+  await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(irisImg).toBeVisible();
 });

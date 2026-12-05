@@ -31,7 +31,7 @@ test("CNT-02: ma'ruza qadamlari va tezkor savol", async ({ page }) => {
   });
 
   await page.goto("/");
-  await page.getByRole("link", { name: messages["nav.topics"] }).click();
+  await page.getByRole("main").getByRole("link", { name: messages["nav.topics"] }).click();
   await page.getByRole("link", { name: "M01. ML asoslari" }).click();
   await expect(page.getByRole("heading", { name: "Kirish" })).toBeVisible();
   await page.getByRole("button", { name: messages["lecture.next"] }).focus();
@@ -101,7 +101,8 @@ test("UI-08 (#348): O'zing sinab ko'r natijasi faqat o'z qadamida ko'rinadi", as
   await expect(page.getByTestId("run-output")).toContainText("qadam-1-natija", { timeout: 30_000 });
 
   // Qorong'i rejimga o'tib keyingi qadamga o'tamiz — eski natija ko'rinmasligi shart
-  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await page.getByRole("button", { name: messages["theme.label"] }).click();
+  await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await page.getByRole("button", { name: messages["lecture.next"] }).click();
   await expect(page.getByRole("heading", { name: "2-qadam" })).toBeVisible();
   await expect(page.getByTestId("run-output")).toHaveCount(0);
@@ -142,7 +143,8 @@ test("LAB-05 (#352): laboratoriyalar progressi va holat belgilari", async ({ pag
   await page.goto("/topics");
   await expect(page.getByText("3 / 15 bajarildi (20%)")).toBeVisible();
   await expect(page.getByText(messages["progress.status.completed"])).toBeVisible();
-  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await page.getByRole("button", { name: messages["theme.label"] }).click();
+  await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await page.goto("/");
   await expect(page.getByText("3 / 15 bajarildi (20%)")).toBeVisible();
 });
