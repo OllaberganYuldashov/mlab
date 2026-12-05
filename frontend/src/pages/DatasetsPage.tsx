@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { api, type DatasetOut } from "../api";
 import { t } from "../i18n";
 import { Link } from "../Link";
+import { DATASETS_META } from "./datasetsMeta";
 
-/** DAT-02: datasetlar — tavsif, ustunlar, rasmiy manba va litsenziya; `mlab.load()` namunasi. */
+/** DAT-02 (#353): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali, rasmiy manba va litsenziya. */
 export default function DatasetsPage() {
   const [items, setItems] = useState<DatasetOut[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,33 +37,98 @@ export default function DatasetsPage() {
       {items?.length === 0 && <p className="status">{t("datasets.empty")}</p>}
       {items && items.length > 0 && (
         <div className="dataset-list">
-          {items.map((d) => (
-            <article key={d.name} className="card" aria-labelledby={`ds-${d.name}`}>
-              <h2 id={`ds-${d.name}`}>{d.title}</h2>
-              <p>{d.description}</p>
-              <pre>
-                <code>{`df = mlab.load("${d.name}")`}</code>
-              </pre>
-              <p className="muted">
-                {t("datasets.shape", { rows: d.rows, columns: d.columns.length })}:{" "}
-                {d.columns.join(", ")}
-              </p>
-              <p className="links">
-                <span>
-                  {t("datasets.source")}:{" "}
-                  <a href={d.source_url} target="_blank" rel="noopener noreferrer">
-                    {d.source_url}
-                  </a>
-                </span>
-                <span>
-                  {t("datasets.license")}:{" "}
-                  <a href={d.license_url} target="_blank" rel="noopener noreferrer">
-                    {d.license}
-                  </a>
-                </span>
-              </p>
-            </article>
-          ))}
+          {items.map((d) => {
+            const meta = DATASETS_META[d.name];
+            return (
+              <article key={d.name} className="card dataset-card" aria-labelledby={`ds-${d.name}`}>
+                <div className="dataset-head">
+                  <h2 id={`ds-${d.name}`}>{d.title}</h2>
+                  <span className="badge badge-info">
+                    {t("datasets.shape", { rows: d.rows, columns: d.columns.length })}
+                  </span>
+                </div>
+                <p>{d.description}</p>
+                <pre>
+                  <code>{`df = mlab.load("${d.name}")`}</code>
+                </pre>
+
+                {meta && (
+                  <figure className="dataset-figure">
+                    <img
+                      src={meta.image}
+                      alt={t(meta.altKey)}
+                      className="dataset-img"
+                      loading="lazy"
+                    />
+                  </figure>
+                )}
+
+                {meta ? (
+                  <>
+                    <div className="dataset-block">
+                      <h3>{t("datasets.columnsTitle")}</h3>
+                      <dl className="dataset-columns">
+                        {meta.columns.map((col) => (
+                          <div key={col.name}>
+                            <dt>
+                              <code>{col.name}</code>
+                            </dt>
+                            <dd>{col.desc}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+
+                    <div className="dataset-block">
+                      <h3>{t("datasets.previewTitle")}</h3>
+                      <div className="scroll-x compact-table-wrap">
+                        <table className="table table-compact" aria-label={`${d.title} — ${t("datasets.previewTitle")}`}>
+                          <thead>
+                            <tr>
+                              {meta.previewColumns.map((col) => (
+                                <th key={col} scope="col">
+                                  <code>{col}</code>
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {meta.previewRows.map((row, idx) => (
+                              <tr key={idx}>
+                                {row.map((cell, cIdx) => (
+                                  <td key={cIdx}>{cell}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  <p className="muted">
+                    {t("datasets.shape", { rows: d.rows, columns: d.columns.length })}:{" "}
+                    {d.columns.join(", ")}
+                  </p>
+                )}
+
+                <p className="links">
+                  <span>
+                    {t("datasets.source")}:{" "}
+                    <a href={d.source_url} target="_blank" rel="noopener noreferrer">
+                      {d.source_url}
+                    </a>
+                  </span>
+                  <span>
+                    {t("datasets.license")}:{" "}
+                    <a href={d.license_url} target="_blank" rel="noopener noreferrer">
+                      {d.license}
+                    </a>
+                  </span>
+                </p>
+              </article>
+            );
+          })}
         </div>
       )}
     </main>

@@ -136,4 +136,49 @@ describe("ma'ruzalar (CNT-02)", () => {
     render(<App />);
     expect(await screen.findByRole("link", { name: messages["nav.topics"] })).toHaveAttribute("href", "/topics");
   });
+
+  it("LAB-05 (#352): Ma'ruzalar ro'yxati va Bosh sahifada laboratoriyalar progressi ko'rinadi", async () => {
+    const progress = {
+      total: 15,
+      completed: 3,
+      submitted: 5,
+      percent: 20,
+      items: [
+        { topic_code: "M01", assignment_code: "A01", title: "ML asoslari", status: "completed", best_score: "100.00" },
+        { topic_code: "M02", assignment_code: "A02", title: "Tozalash", status: "in_progress", best_score: null },
+      ],
+    };
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/me/membership": () => ({
+        status: 200,
+        body: { membership: { status: "approved", section: "ML-21", instructor: "Ustoz" } },
+      }),
+      "GET /api/me/next-window": () => ({
+        status: 200,
+        body: { server_time: new Date().toISOString(), open: [], next: null },
+      }),
+      "GET /api/me/labs/progress": () => ({ status: 200, body: progress }),
+      "GET /api/course/topics": () => ({
+        status: 200,
+        body: {
+          course: { slug: "ml", title: "ML" },
+          topics: [
+            { code: "M01", title: "ML asoslari", order: 1, steps: 2, questions: 0, lab: { status: "open", opens_at: null, closes_at: null } },
+            { code: "M02", title: "Tozalash", order: 2, steps: 2, questions: 0, lab: { status: "closed", opens_at: null, closes_at: null } },
+          ],
+        },
+      }),
+    });
+    visit("/topics");
+    render(<App />);
+    expect(await screen.findByText("3 / 15 bajarildi (20%)")).toBeInTheDocument();
+    expect(screen.getByText(messages["progress.status.completed"])).toBeInTheDocument();
+    expect(screen.getByText(messages["progress.status.in_progress"])).toBeInTheDocument();
+
+    cleanup();
+    visit("/");
+    render(<App />);
+    expect(await screen.findByText("3 / 15 bajarildi (20%)")).toBeInTheDocument();
+  });
 });
