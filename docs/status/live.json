@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-05",
+ "as_of": "2026-12-06",
  "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
  "milestones": [
   {
@@ -39,7 +39,7 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 21,
+   "open_issues": 38,
    "closed_issues": 5
   }
  ],
@@ -1662,7 +1662,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 03:23"
+   "planned": "2026-12-06 23:23"
   },
   {
    "release": "R1",
@@ -1692,7 +1692,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23"
+   "planned": "2026-12-07 03:23"
   },
   {
    "release": "R1",
@@ -1812,7 +1812,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-07 23:23"
   },
   {
    "release": "R1",
@@ -2307,7 +2307,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -2457,7 +2457,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -2577,7 +2577,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -2617,12 +2617,12 @@
    "title": "[ACC-04] Guruhdan chiqarilgan talaba test/topshiriq urinishini davom ettira oladi (audit P1)",
    "req": "ACC-04",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#431",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-06 23:23"
+   "closed": "2026-12-06",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2652,7 +2652,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -2742,6 +2742,261 @@
    "pr": "#427",
    "agent": "gemini",
    "closed": "2026-12-05",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#434",
+   "issue": "#434",
+   "title": "[AI-05] Tutor: kvota faqat AiUnavailable'da qaytariladi, inflight qulf tokensiz (review)",
+   "req": "AI-05",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Provayder yoki `_save` kutilmagan istisno bersa ham talaba kvotasi yo'qolmasin; uzun so'rov boshqa so'rovning qulfini o'chirmasin.",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#435",
+   "issue": "#435",
+   "title": "[NFR-16] Sozlamalar fail-fast: Celery default, SANDBOX_LAUNCHER_URL, ASGI takrori, CONN_HEALTH_CHECKS (review)",
+   "req": "NFR-16",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Prod'da noto'g'ri yoki bo'sh sozlama bilan servis jim ishlab ketmasin.",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#436",
+   "issue": "#436",
+   "title": "[MON-01] Baholash natijasi jonli monitoringga yuborilmaydi; window.changed'da proctored yo'q (review)",
+   "req": "MON-01",
+   "size": "S",
+   "status": "ready",
+   "outcome": "O'qituvchi plitkasi baho tugashi bilan yangilansin; nazorat rejimi o'zgarishi WS orqali ko'rinsin.",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 23:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#437",
+   "issue": "#437",
+   "title": "[NFR-16] Throttle yo'q endpoint'lar va LabHelpView GET cheklovi (review)",
+   "req": "NFR-16",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Yozuvchi endpoint'lar suiiste'moldan himoyalansin; heartbeat yordam navbati GET'i bilan bloklanmasin.",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 23:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#438",
+   "issue": "#438",
+   "title": "[ADM-02] Audit jurnali: IntegrityNote, Announcement va DirectionAdmin amallari yozilmaydi (review)",
+   "req": "ADM-02",
+   "size": "S",
+   "status": "ready",
+   "outcome": "CLAUDE.md 5.7: muhim harakatlar auditga yozilsin.",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 23:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#439",
+   "issue": "#439",
+   "title": "[MON-01] WebSocket consumer: connect xatosida slot/guruh bo'shatilmaydi, MonitorConsumer qayta tekshiruvi yo'q (review)",
+   "req": "MON-01",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Ulanish hisoblagichi manfiyga tushmasin va sizib qolmasin; ruxsati olingan foydalanuvchi guruhda qolmasin.",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 23:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#440",
+   "issue": "#440",
+   "title": "[AGR-03] Sandbox: runner sink FD yopilmaydi, test faylida def test_ yo'qligi tekshirilmaydi (review)",
+   "req": "AGR-03",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Sandbox resurslari sizmasin; testsiz topshiriq jim 'passed' bo'lmasin.",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-11 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#441",
+   "issue": "#441",
+   "title": "[ACC-03] Yarim tundan o'tuvchi juftlik ustma-ustligi va CloseView vaqti (review)",
+   "req": "ACC-03",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Jadval to'qnashuvi yarim tundan o'tuvchi slotlarda ham ushlansin; yopish vaqti qulfdan keyin olinsin.",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#442",
+   "issue": "#442",
+   "title": "[NFR-01] LectureImageAdmin changelist barcha rasmlarni RAM'ga yuklaydi (review)",
+   "req": "NFR-01",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Admin ro'yxati BinaryField'ni yuklamasin.",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#443",
+   "issue": "#443",
+   "title": "[NFR-12] Frontend WebSocket: TeacherMessages qayta ulanmaydi, StudentHome type filtri, live.ts onopen (review)",
+   "req": "NFR-12",
+   "size": "S",
+   "status": "ready",
+   "outcome": "WS uzilsa sahifalar o'zi tiklansin va begona xabar turlarini e'tiborsiz qoldirsin.",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#444",
+   "issue": "#444",
+   "title": "[NFR-12] Frontend chekka buglar: router hash/query, ErrorBoundary, resize cleanup va boshqalar (review)",
+   "req": "NFR-12",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Audit #404 2.1 P2 ro'yxatini yopish.",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#445",
+   "issue": "#445",
+   "title": "[NFR-15] A11y: modal focus trap, menyu/tab klaviaturasi, aria-live taymer, vidjet ranglari (review)",
+   "req": "NFR-15",
+   "size": "M",
+   "status": "ready",
+   "outcome": "WCAG 2.1 AA bo'yicha audit #404 2.2 P1 a11y bandlari.",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#446",
+   "issue": "#446",
+   "title": "[NFR-14] Frontend test bo'shliqlari: codemirror.ts, CodeEditor, LabPage, WebSocket mock (review)",
+   "req": "NFR-14",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Kam qamrovli muhim fayllarni testlash (coverage chegarasini o'zgartirmasdan).",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#447",
+   "issue": "#447",
+   "title": "[NFR-14] Backend test gigiyenasi: decided_at soati va ishlatilmagan SUBMITTED (review)",
+   "req": "NFR-14",
+   "size": "S",
+   "status": "ready",
+   "outcome": "Docker/Windows soat siljishida beqaror testlarni oldini olish.",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#448",
+   "issue": "#448",
+   "title": "[AI-07] Tech-debt: Tutor provayderi ASGI threadpool'ni bloklaydi (sync urllib + 41 s gacha sleep)",
+   "req": "AI-07",
+   "size": "M",
+   "status": "ready",
+   "outcome": "30+ parallel AI so'rovida boshqa HTTP so'rovlar qotmasin (dars paytida 60 talaba).",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-11 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#449",
+   "issue": "#449",
+   "title": "[NFR-01] Tech-debt: frontend bundle va WS — route lazy-loading, stlite import, umumiy /ws/student",
+   "req": "NFR-01",
+   "size": "M",
+   "status": "ready",
+   "outcome": "Birinchi yuklanish va parallel WS ulanishlarini kamaytirish (kompyuter xonasi tarmog'i).",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#450",
+   "issue": "#450",
+   "title": "[NFR-08] Tech-debt: qo'lda yozilgan 25+ API tipini schema.d.ts ga o'tkazish",
+   "req": "NFR-08",
+   "size": "M",
+   "status": "blocked",
+   "outcome": "OpenAPI va frontend tiplari bitta manbadan (drift yo'q).",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
    "planned": ""
   }
  ]
