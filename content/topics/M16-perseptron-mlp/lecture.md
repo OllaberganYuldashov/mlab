@@ -27,6 +27,12 @@ print("O'rganilgan w =", w.round(2), "| b =", round(b, 2))
 print("AND bashorati:", [int(w @ xi + b > 0) for xi in X])
 ```
 
+**Kod izohi:**
+- `X` va `y_and` — mantiqiy `AND` jadvalining 4 ta kirish juftligi va haqiqiy chiqishini (`[0, 0, 0, 1]`) belgilaydi.
+- `w @ xi + b > 0` — og'irliklar (`w`) va kirish (`xi`) skalyar ko'paytmasiga siljish (`b`) qo'shib qadam funksiyasi orqali `0` yoki `1` bashorat beradi.
+- `w += eta * (yi - pred) * xi` — perseptron xato qilganda og'irlik va siljishni o'rganish tezligi `eta = 0.1` bo'yicha tuzatadi.
+- **Kutilayotgan natija:** 10 davr (epoch) ichida ijobiy `w` va manfiy `b` topilib, `AND` jadvalining barcha 4 ta qiymati `[0, 0, 0, 1]` to'g'ri chiqadi.
+
 ## XOR muammosi — chiziqli chegaraning kuchi yetmaydi
 
 Perseptron **AND** va **OR** kabi chiziqli ajraladigan masalalarni oson yechadi. Lekin 1969-yilda Minskiy va Papert bitta perseptron eng oddiy **XOR** (`[0, 1, 1, 0]`) funksiyasini ham hech qachon yecha olmasligini isbotladi.
@@ -68,6 +74,12 @@ print("Haqiqiy XOR:", list(y_xor))
 print("MLP bashorat:", list(mlp.predict(X)))
 ```
 
+**Kod izohi:**
+- `MLPClassifier(hidden_layer_sizes=(4,), activation="tanh", solver="lbfgs", ...)` — 4 ta neyronli bitta yashirin qatlam va no-chiziqli `tanh` aktivatsiyali ko'p qatlamli perseptronni tuzadi (`lbfgs` kichik datasetda tez yaqinlashadi).
+- `mlp.fit(X, y_xor)` — bitta to'g'ri chiziq bilan ajralmaydigan `XOR` funksiyasini yashirin qatlam yordamida o'rganadi.
+- `mlp.predict(X)` — o'qitilgan tarmoq bashoratlarini qaytaradi.
+- **Kutilayotgan natija:** MLP bashorati haqiqiy `[0, 1, 1, 0]` bilan 100% mos tushadi.
+
 ## Qo'lyozma raqamlarni tanish
 
 Endi haqiqiyroq amaliy vazifani ko'raylik: `digits` datasetidagi 8×8 pikselli (64 ta sonli belgi) qo'lyozma raqamlarni (0 dan 9 gacha, jami 10 sinf) tanish. Neyron tarmoqlar gradient tushish bilan o'qitilgani uchun kirish belgilarini `Pipeline` ichida `StandardScaler` bilan standartlash ham o'qitish tezligini, ham yakuniy aniqlikni sezilarli oshiradi.
@@ -89,6 +101,12 @@ mlp = pipe.named_steps["mlpclassifier"]
 print("Test aniqligi:", round(pipe.score(x_te, y_te), 3))
 print("Iteratsiyalar:", mlp.n_iter_, "| Boshlang'ich loss:", round(mlp.loss_curve_[0], 3), "→ Oxirgi:", round(mlp.loss_curve_[-1], 3))
 ```
+
+**Kod izohi:**
+- `make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(64,), max_iter=300, ...))` — 64 pikselli raqam tasvirlarini standartlab, 64 neyronli yashirin qatlamga ega neyron tarmoqni o'qitadi.
+- `pipe.named_steps["mlpclassifier"]` — zanjir ichidagi `MLPClassifier` obyektiga murojaat qiladi.
+- `mlp.n_iter_` va `mlp.loss_curve_` — nechta davr o'qitilganini va yo'qotish funksiyasi boshidan oxirigacha qanday pasayganini qaytaradi.
+- **Kutilayotgan natija:** test aniqligi `~0.97+`, yo'qotish esa `~2.0` dan `0.01` atrofida keskin pasaygani ko'rinadi.
 
 ## MLP ning parametrlar soni va overfitting
 

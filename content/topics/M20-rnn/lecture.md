@@ -24,6 +24,12 @@ for t, x in enumerate(ketma_ketlik):
     print(f"t = {t} | x = {x:4.1f} | h = {h.round(3)}")
 ```
 
+**Kod izohi:**
+- `Wx`, `Wh`, `b` — joriy kirish `x` va oldingi yashirin holat `h` uchun umumiy (hamma vaqt qadamida bir xil) og'irlik matritsalari.
+- `h = np.zeros(3)` — 0-qadam oldidan 3 o'lchovli boshlang'ich xotira vektorini nol bilan yaratadi.
+- `h = np.tanh(Wx @ [x] + Wh @ h + b)` — yangi kirish va oldingi holatni birlashtirib `(-1, 1)` oralig'idagi yangi yashirin holatni hisoblaydi.
+- **Kutilayotgan natija:** har vaqt qadamida (`t = 0..4`) yangilangan 3 elementli `h` vektori chop etiladi.
+
 ```quiz
 question: RNN ning oddiy tarmoqdan asosiy farqi nimada?
 options:
@@ -69,6 +75,13 @@ plt.legend()
 print("Test MAE:", round(float(np.mean(np.abs(y[220:] - bashorat))), 4))
 ```
 
+**Kod izohi:**
+- `qator[i:i + k]` (sirg'aluvchi oyna, `k = 10`) — oxirgi 10 ta qiymatdan kirish vektori `X`, keyingi 11-qiymatdan esa nishon `y` tuzadi.
+- `X[:220]` va `X[220:]` — vaqt tartibini buzmasdan dastlabki qismini o'qitishga, oxirgi qismini testga ajratadi (kelajakdan o'tmishga sizish yo'q).
+- `MLPRegressor(hidden_layer_sizes=(32,), ...).fit(...)` — 10 ta o'tmish nuqtadan keyingi qiymatni bashoratlovchi neyron regressorni o'qitadi.
+- `np.mean(np.abs(y[220:] - bashorat))` — test oralig'idagi o'rtacha mutlaq xatoni (`MAE`) hisoblaydi.
+- **Kutilayotgan natija:** bashorat chizig'i haqiqiy sinusoidani yaqindan takrorlaydi va `Test MAE` taxminan `0.05–0.07` chiqadi.
+
 ## Vaqt bo'ylab teskari tarqalish (BPTT)
 
 RNN ni o'qitish uchun u barcha vaqt qadamlari bo'ylab uzun zanjir kabi "yoyib" chiqiladi va odatiy backpropagation qo'llanadi — bu **BPTT (Backpropagation Through Time)** deyiladi.
@@ -80,6 +93,11 @@ for k in (0.7, 1.0, 1.3):
     qiymatlar = [round(k ** qadam, 4) for qadam in (1, 5, 15, 30)]
     print(f"ko'paytuvchi = {k} | 1, 5, 15, 30-qadamda: {qiymatlar}")
 ```
+
+**Kod izohi:**
+- `k ** qadam` — teskari tarqalishda bir xil og'irlik ko'paytuvchisi `qadam` marta ko'paytirilganda gradient kattaligi qanday o'zgarishini modellashtiradi.
+- `for k in (0.7, 1.0, 1.3)` — `1` dan kichik, `1` ga teng va `1` dan katta holatlarni `1, 5, 15, 30`-qadamlarda solishtiradi.
+- **Kutilayotgan natija:** `0.7` da gradient nolga so'nib ketadi (vanishing), `1.3` da esa 30-qadamda `2620` gacha portlab ketadi (exploding).
 
 ## Oddiy RNN ning qisqa xotira cheklovi
 

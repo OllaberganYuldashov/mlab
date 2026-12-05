@@ -17,6 +17,12 @@ for qadam in range(1, 26):
         print(f"{qadam:2d}-qadam | w = {w:.4f} | f(w) = {(w - 3) ** 2:.5f}")
 ```
 
+**Kod izohi:**
+- `grad = 2 * (w - 3)` — $f(w) = (w - 3)^2$ funksiyasining hosilasini (eng tez o'sish yo'nalishini) hisoblaydi.
+- `w -= eta * grad` — gradientga qarshi yo'nalishda `eta = 0.1` qadam tashlab `w` ni minimum (`3`) tomon yangilaydi.
+- `if qadam in (1, 5, 10, 25)` — tanlangan qadamlarda `w` va yo'qotish qiymatini chop etadi.
+- **Kutilayotgan natija:** 25-qadamga kelib `w` `~2.989` ga, xato `f(w)` esa deyarli `0` ga tushadi.
+
 ## Zanjir qoidasi va teskari tarqalish
 
 Ko'p qatlamli tarmoqda minglab og'irlik bor — har bir og'irlikning oxirgi xatoga ta'sirini qanday hisoblaymiz? Tarmoq aslida murakkab funksiyalar zanjiri: `x → z = w·x + b → a = σ(z) → L`. Matematik tahlildagi **zanjir qoidasi (chain rule)** bo'yicha hosila bo'laklarga ajraladi: `∂L/∂w = (∂L/∂a) · (∂a/∂z) · (∂z/∂w)`.
@@ -51,6 +57,12 @@ print("Haqiqiy XOR: ", y.ravel().tolist())
 print("Tarmoq javobi:", out.ravel().round(2).tolist())
 ```
 
+**Kod izohi:**
+- `W1, b1` va `W2, b2` — 2→3→1 arxitekturali ikki qatlamli neyron tarmoq og'irliklarini tasodifiy qiymatlar bilan ishga tushiradi.
+- Oldinga o'tish (`h = np.tanh(...)`, `out = sigmoid(...)`) — kirishdan yashirin qatlam va yakuniy chiqish ehtimolini hisoblaydi.
+- Teskari tarqalish (`d_out`, `d_h`) — zanjir qoidasi bilan chiqish va yashirin qatlam gradientlarini topadi; `W2`, `b2`, `W1`, `b1` shu gradientlar bo'yicha yangilanadi.
+- **Kutilayotgan natija:** 4000 davrdan keyin tarmoq javobi `[0.0, 1.0, 1.0, 0.0]` ga juda yaqin (`~[0.01, 0.99, 0.99, 0.01]`) chiqadi.
+
 ## O'rganish tezligi (learning rate) ta'siri
 
 O'rganish tezligi `η` — neyron tarmoqlardagi eng sezgir giperparametrdir. Agar `η` juda kichik tanlansa, tarmoq juda mayda qadamlar tashlab, o'qitish nihoyatda sekinlashadi va ko'p vaqt yo'qotiladi. Agar `η` juda katta bo'lsa, har qadam minimum nuqtasidan nariga sakrab o'tib ketadi va yo'qotish funksiyasi pasayish o'rniga keskin o'sib (tarqalib) ketishi mumkin.
@@ -64,6 +76,11 @@ for eta in (0.01, 0.1, 1.05):
         w -= eta * 2 * (w - 3)
     print(f"eta = {eta:<4} → w = {w:8.3f} | xato = {(w - 3) ** 2:.4f}")
 ```
+
+**Kod izohi:**
+- `for eta in (0.01, 0.1, 1.05)` — juda kichik, muvozanatli va haddan tashqari katta o'rganish tezliklarini 25 qadamda solishtiradi.
+- `w -= eta * 2 * (w - 3)` — har qadamda $(w - 3)^2$ bo'yicha gradient tushish yangilashini bajaradi.
+- **Kutilayotgan natija:** `eta=0.01` juda sekin siljiydi, `eta=0.1` aniq `3.0` ga yaqinlashadi, `eta=1.05` esa tebranib uzoqlashib ketadi (divergensiya).
 
 ```quiz
 question: O'rganish tezligi juda katta bo'lsa, odatda nima kuzatiladi?
