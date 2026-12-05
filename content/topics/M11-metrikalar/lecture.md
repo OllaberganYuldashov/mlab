@@ -129,6 +129,28 @@ Uchta va undan ortiq sinf bo'lganda (masalan, `iris` dagi uch gul turi yoki `win
 
 Nomutanosib ko'p sinfli datasetlarda kichik sinf sifatini yashirmaslik uchun odatda **macro F1** asosiy ko'rsatkich sifatida kuzatiladi.
 
+## Interaktiv tajriba: qaror chegarasi (threshold) va Precision–Recall murosasi
+
+Tasniflash modelini qayta o'qitmasdan ham, faqat `threshold` (chegara) ni siljitish orqali Precision va Recall o'rtasidagi muvozanatni o'zgartirish mumkin.
+
+**Nimaga e'tibor bering:** `threshold` ni pastga (`0.2`) tushirganingizda ko'proq nuqta ijobiy deb belgilanib Recall oshishini (ammo FP ko'payishini), yuqoriga (`0.8`) ko'targaningizda esa aksincha Precision kuchayishini kuzating.
+
+```visual
+widget: decision-boundary
+title: Threshold o'zgarganda tasniflash natijasi
+seed: 19
+```
+
+```quiz
+question: Tibbiy skriningda kasallikni o'tkazib yubormaslik (Recall yuqori bo'lishi) uchun threshold qaysi tomonga siljitiladi?
+options:
+  - Pastga (masalan, 0.5 dan 0.25–0.3 ga)
+  - Yuqoriga (masalan, 0.95 ga)
+  - Threshold Recall ga ta'sir qilmaydi
+answer: A
+explain: Chegarani pasaytirish ehtimoli o'rtacha bo'lgan bemorlarni ham qo'shimcha tekshiruvga kiritadi va o'tkazib yuborishni (FN) kamaytiradi.
+```
+
 ## Regressiya va tasniflash metrikalarini tanlash
 
 Har bir masala turiga to'g'ri baholash metrikasini tanlash muvaffaqiyatning yarmidir, chunki noto'g'ri metrika sizni noto'g'ri model tanlashga yetaklaydi:

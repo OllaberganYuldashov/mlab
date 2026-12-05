@@ -82,11 +82,21 @@ print(f"Tayanch model MSE xatosi: {mse:.2f}")
 
 Endi belgini (`x` — uy maydoni) hisobga oluvchi chiziqli modelni ko'raylik: `y = w·x + b`. Bu yerda `w` (qiyalik) maydon 1 birlikka oshganda narx qanchaga ko'tarilishini, `b` (siljish) esa boshlang'ich darajani bildiradi. Boshida `w` va `b` ning to'g'ri qiymatini bilmaymiz, shuning uchun har bir tanlovning sifatini **yo'qotish funksiyasi** — o'rtacha kvadrat xato (MSE) bilan o'lchaymiz.
 
-Modelning "o'rganishi" aslida sehrli jarayon emas: u MSE eng kichik bo'ladigan `w` va `b` juftligini topishdan iborat. Pastdagi interaktiv grafikda slayderlarni surib, chiziq siljiganda MSE qanday kamayishi yoki oshishini o'zingiz kuzating, so'ng "Eng yaxshi chiziq" tugmasini bosing.
+Modelning "o'rganishi" aslida sehrli jarayon emas: u MSE eng kichik bo'ladigan `w` va `b` juftligini topishdan iborat. **Nimaga e'tibor bering:** `w` va `b` slayderlarini surib, chiziq nuqtalardan uzoqlashganda MSE qanday tez oshishini, yaqinlashganda esa qanday kamayishini kuzating, so'ng "Eng yaxshi chiziq" tugmasini bosing.
 
 ```visual
 widget: line-fit
 title: Uy maydoni (x) va narxi (y)
+```
+
+```quiz
+question: Model parametrlarini (w va b) moslaganda MSE ko'rsatkichi qaysi holatda eng yaxshi hisoblanadi?
+options:
+  - MSE imkon qadar katta bo'lganda
+  - MSE imkon qadar kichik bo'lganda
+  - MSE har doim 100 ga teng bo'lganda
+answer: B
+explain: MSE (o'rtacha kvadrat xato) bashorat bilan haqiqiy qiymat orasidagi farqni o'lchaydi — u qanchalik kichik bo'lsa, chiziq nuqtalarga shunchalik mos tushadi.
 ```
 
 ## O'qitish va testda baholash

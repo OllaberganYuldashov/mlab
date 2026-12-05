@@ -106,6 +106,29 @@ Ierarxik klasterlashning eng katta afzalligi — natija **deterministik** (k-mea
 
 Asosiy cheklovi — **hisoblash va xotira murakkabligi**: barcha nuqta juftliklari orasidagi masofa matritsasini saqlash va yangilash kamida `O(n²)` xotira hamda vaqt talab qiladi. Shuning uchun bir necha ming qatorgacha bo'lgan datasetlarda a'lo ishlaydi, lekin yuz minglab qatorlarda k-means yoki MiniBatchKMeans afzal.
 
+## Interaktiv tajriba: klasterlar sonini (k) tanlash va guruhlar ajralishi
+
+Dendrogrammani turli balandliklarda kesganimizda turlicha klasterlar soni (`k`) hosil bo'ladi. Kichik `k` bir nechta yaqin to'dani birlashtirsa, juda katta `k` bitta tabiiy guruhni bo'lib yuboradi.
+
+**Nimaga e'tibor bering:** `k` slayderini `2` dan `5` gacha o'zgartirib va qadamlarni yurgizib, tabiiy to'dalar qaysi `k` da eng mantiqiy ajralishini kuzating.
+
+```visual
+widget: kmeans-steps
+title: Klasterlar soni (k) ning guruhlashga ta'siri
+seed: 17
+k_max: 5
+```
+
+```quiz
+question: Dendrogrammani juda past balandlikda kessak (klasterlar soni k juda katta bo'lsa) nima yuz beradi?
+options:
+  - Barcha nuqtalar bitta klasterga birlashadi
+  - Tabiiy bir guruh ham mayda bo'laklarga ajralib ketadi
+  - Klasterlash natijasi o'zgarmaydi
+answer: B
+explain: Past kesim ko'p sonli mayda klasterlar hosil qiladi, shuning uchun dendrogrammada eng uzun vertikal sakrash joyidan kesish tavsiya etiladi.
+```
+
 ## Amaliy eslatmalar va xulosa
 
 Ierarxik klasterlashni qo'llashdan oldin uchta muhim qoidani yodda tuting: birinchidan, `ward` faqat Evklid masofasi bilan ishlaydi va barcha linkage usullari oldidan `StandardScaler` bilan standartlash zarur; ikkinchidan, `AgglomerativeClustering` da yangi nuqta uchun `.predict()` metodi yo'q (faqat `.fit_predict()`), chunki har yangi nuqta daraxtni o'zgartirishi mumkin; uchinchidan, chetlanuvchi nuqtalar `complete` va `ward` usullarida alohida kichik klaster hosil qilishi mumkin.

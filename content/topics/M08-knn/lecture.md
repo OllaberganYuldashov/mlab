@@ -19,7 +19,7 @@ Masofaning muhim xususiyati — u o'lchov birligiga bevosita bog'liq. Agar bitta
 
 `k` (qo'shnilar soni) — k-NN ning eng muhim giperparametri. `k = 1` bo'lganda har bir nuqta faqat bitta eng yaqin qo'shnisiga qaraydi, natijada qaror chegarasi juda "yirtiq" bo'lib, tasodifiy shovqin nuqtalariga moslashib ketadi (**overfitting**).
 
-`k` kattalashgani sari ko'proq qo'shni ovoz beradi va chegara silliqlashadi. Biroq `k` haddan tashqari katta bo'lsa (masalan, deyarli butun datasetga teng), model mayda tuzilmalarni ko'rmay qoladi va **underfitting** yuz beradi. Ikki sinfli masalada teng ovoz chiqib qolmasligi uchun ko'pincha toq `k` (3, 5, 7) tanlanadi.
+`k` kattalashgani sari ko'proq qo'shni ovoz beradi va chegara silliqlashadi. Biroq `k` haddan tashqari katta bo'lsa (masalan, deyarli butun datasetga teng), model mayda tuzilmalarni ko'rmay qoladi va **underfitting** yuz beradi. Ikki sinfli masalada teng ovoz chiqib qolmasligi uchun ko'pincha toq `k` (3, 5, 7) tanlanadi. **Nimaga e'tibor bering:** `k = 1` da qaror hududlari qanday mayda orolchalarga bo'linishini va `k` oshgani sari chegara qanday tekislanishini solishtiring.
 
 ```visual
 widget: knn

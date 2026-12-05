@@ -107,6 +107,27 @@ print(f"  LSTM (4x): {4 * bir_blok:,} parametr")
 - `1x`, `3x`, `4x` — oddiy RNN (1 blok), GRU (3 darvoza bloki) va LSTM (4 blok) o'rtasidagi hisoblash narxi farqini ko'rsatadi.
 - **Kutilayotgan natija:** `d=32, n=64` da oddiy RNN `6,208`, GRU `18,624`, LSTM esa `24,832` ta parametrga ega ekani chiqadi.
 
+## Interaktiv tajriba: LSTM/GRU darvozalaridagi Sigmoid va Tanh
+
+LSTM va GRU darvozalari (unutish, kirish, chiqish) **Sigmoid** funksiyasidan foydalanadi — uning chiqishi `0` (butunlay yopiq/unutish) va `1` (to'liq ochiq/saqlash) oralig'ida bo'ladi. Yangi nomzod xotira esa **Tanh** (`-1` dan `+1` gacha) orqali hisoblanadi.
+
+**Nimaga e'tibor bering:** aktivatsiyani **Sigmoid** va **Tanh** o'rtasida almashtiring — Sigmoid chiqishi hech qachon `0` dan tushmasligi va `1` dan oshmasligini (darvoza koeffitsiyenti), Tanh esa `-1..+1` oralig'ida simmetrik ekanini kuzating.
+
+```visual
+widget: neuron
+title: "LSTM/GRU darvozalari: Sigmoid (0..1) va Tanh (-1..1)"
+```
+
+```quiz
+question: LSTM dagi unutish darvozasi (forget gate) nima uchun Sigmoid aktivatsiyasidan foydalanadi?
+options:
+  - Chiqish 0 va 1 oralig'ida bo'lib, eski xotiraning qancha qismini saqlashni foizdek boshqaradi
+  - Chiqishni manfiy cheksizlikka tushirish uchun
+  - Faqat butun sonlar qaytarish uchun
+answer: A
+explain: Sigmoid qiymati 0 bo'lsa eski xotira unutiladi, 1 bo'lsa to'liq saqlanadi, oraliq qiymatda esa qisman saqlanadi.
+```
+
 ## Qaysi birini tanlash kerak?
 
 Amaliy loyihada tanlov quyidagi mantiqqa asoslanadi:
