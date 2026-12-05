@@ -70,23 +70,29 @@ let booting: Promise<Pyodide> | null = null;
 
 function boot(): Promise<Pyodide> {
   booting ??= (async () => {
-    post({ type: "status", status: "loading" });
-    const module = (await import(
-      /* @vite-ignore */ `${PYODIDE_BASE}pyodide.mjs`
-    )) as {
-      loadPyodide(options: { indexURL: string }): Promise<Pyodide>;
-    };
-    const py = await module.loadPyodide({ indexURL: PYODIDE_BASE });
-    py.setStdout({
-      batched: (text) => post({ type: "stdout", id: current, text }),
-    });
-    py.setStderr({
-      batched: (text) => post({ type: "stderr", id: current, text }),
-    });
-    py.runPython("import os; os.environ['MPLBACKEND'] = 'AGG'");
-    py.runPython(MLAB_MODULE);
-    post({ type: "status", status: "ready" });
-    return py;
+    try {
+      post({ type: "status", status: "loading" });
+      const module = (await import(
+        /* @vite-ignore */ `${PYODIDE_BASE}pyodide.mjs`
+      )) as {
+        loadPyodide(options: { indexURL: string }): Promise<Pyodide>;
+      };
+      const py = await module.loadPyodide({ indexURL: PYODIDE_BASE });
+      py.setStdout({
+        batched: (text) => post({ type: "stdout", id: current, text }),
+      });
+      py.setStderr({
+        batched: (text) => post({ type: "stderr", id: current, text }),
+      });
+      py.runPython("import os; os.environ['MPLBACKEND'] = 'AGG'");
+      py.runPython(MLAB_MODULE);
+      post({ type: "status", status: "ready" });
+      return py;
+    } catch (error) {
+      booting = null;
+      post({ type: "status", status: "idle" });
+      throw error;
+    }
   })();
   return booting;
 }
