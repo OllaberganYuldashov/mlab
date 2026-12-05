@@ -95,7 +95,8 @@ test("AUTH-01/02: ro'yxatdan o'tish → chiqish → kirish (faqat klaviatura bil
   await page.keyboard.press("Enter");
   await expect(page.getByText("Salom, Sinov Talaba!")).toBeVisible();
 
-  await page.getByRole("button", { name: messages["nav.logout"] }).click();
+  await page.getByRole("button", { name: messages["header.userMenu"] }).click();
+  await page.getByRole("menuitem", { name: messages["nav.logout"] }).click();
   await expect(page).toHaveURL(/\/login$/);
 
   // Noto'g'ri parol — xabar; to'g'ri parol — kiradi.

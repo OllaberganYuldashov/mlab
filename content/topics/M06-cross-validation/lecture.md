@@ -19,6 +19,12 @@ for seed in range(5):
     print(f"seed = {seed} | test aniqligi: {aniqlik:.3f}")
 ```
 
+**Kod izohi:**
+- `range(5)` — `random_state` qiymatini `0` dan `4` gacha o'zgartirib 5 xil tasodifiy bo'linishni sinaydi.
+- `train_test_split(X, y, test_size=0.2, random_state=seed)` — ma'lumotning 20% ini testga ajratadi.
+- `KNeighborsClassifier(15).fit(x_tr, y_tr).score(x_te, y_te)` — `k=15` li k-NN modelini o'qitib test aniqligini (`0..1`) qaytaradi.
+- **Kutilayotgan natija:** bitta modelning o'zi turli bo'linishlarda turlicha aniqlik berishi (bitta split ishonchsiz ekani) ko'rinadi.
+
 ## k-fold cross-validation qanday ishlaydi?
 
 Tasodifiy "omad" ta'sirini kamaytirish uchun **k-fold cross-validation** (k-bo'lakli kesishgan tekshiruv) qo'llanadi. Ma'lumot teng `k` ta bo'lakka (fold) ajratiladi. Keyin `k` marta tajriba o'tkaziladi: har safar bitta bo'lak tekshiruv (validation) uchun olib qo'yiladi, qolgan `k - 1` bo'lakda esa model o'qitiladi.
@@ -36,6 +42,11 @@ baholar = cross_val_score(KNeighborsClassifier(15), X, y, cv=5)
 print("5 ta bo'lak baholari:", baholar.round(3))
 print(f"O'rtacha: {baholar.mean():.3f} ± {baholar.std():.3f}")
 ```
+
+**Kod izohi:**
+- `cross_val_score(KNeighborsClassifier(15), X, y, cv=5)` — ma'lumotni 5 ta teng bo'lakka bo'lib, har bir bo'lakni navbat bilan tekshiruvga olib 5 ta aniqlik bahosidan iborat NumPy massivini qaytaradi.
+- `baholar.mean()` va `baholar.std()` — 5 ta bahoning o'rtacha qiymati hamda tarqalishini (barqarorligini) hisoblaydi.
+- **Kutilayotgan natija:** 5 ta alohida bo'lak aniqligi va ularning umumiy `o'rtacha ± std` ko'rsatkichi (`~0.967`) chop etiladi.
 
 ## Stratifikatsiya (Stratified k-fold)
 
@@ -78,6 +89,13 @@ print("Eng yaxshi k:", qidiruv.best_params_, "| CV aniqlik:", round(qidiruv.best
 print("Yakuniy test aniqligi:", round(qidiruv.score(x_te, y_te), 3))
 ```
 
+**Kod izohi:**
+- `train_test_split(..., stratify=y)` — har ikki to'plamda sinflar nisbatini saqlab qolgan holda yakuniy test qismini ajratadi.
+- `GridSearchCV(KNeighborsClassifier(), {"n_neighbors": [...]}, cv=5)` — berilgan har bir `k` qiymatini faqat o'qitish qismida 5-fold CV bilan sinab, eng yaxshisini tanlaydi.
+- `qidiruv.best_params_` va `qidiruv.best_score_` — eng yuqori CV natija bergan giperparametr va uning o'rtacha bahosini qaytaradi.
+- `qidiruv.score(x_te, y_te)` — eng yaxshi modelni ilgari ko'rilmagan test to'plamida yakuniy baholaydi.
+- **Kutilayotgan natija:** tanlangan eng yaxshi `n_neighbors`, CV aniqligi va unga yaqin yakuniy test aniqligi chiqadi.
+
 ## Ma'lumot sizishi (data leakage) va Pipeline
 
 Cross-validation bilan ishlashda eng keng tarqalgan va sezilmas yashirin xato — **ma'lumot sizishi (data leakage)**. Agar siz `StandardScaler().fit_transform(X)` yoki bo'sh qiymatlarni to'ldirishni `cross_val_score` dan oldin butun `X` ustida bajarsangiz, tekshiruv bo'lagining o'rtachasi va standart og'ishi o'qitish qismiga aralashib ketadi va baho sun'iy ravishda oshadi.
@@ -96,6 +114,12 @@ Xw, yw = wine.drop(columns="cultivar"), wine["cultivar"]
 pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(9))
 print("Pipeline bilan 5-fold CV:", round(cross_val_score(pipe, Xw, yw, cv=5).mean(), 3))
 ```
+
+**Kod izohi:**
+- `make_pipeline(StandardScaler(), KNeighborsClassifier(9))` — standartlashtirish va k-NN modelini bitta obyektga birlashtiradi.
+- `cross_val_score(pipe, Xw, yw, cv=5)` — har bir fold ichida `StandardScaler` ni faqat o'qitish bo'lagida `fit` qilib, tekshiruv bo'lagiga `transform` qo'llaydi (ma'lumot sizishini oldini oladi).
+- `.mean()` — 5 ta fold bo'yicha o'rtacha aniqlikni qaytaradi.
+- **Kutilayotgan natija:** `wine` datasetida `0.95` dan yuqori halol CV aniqligi chop etiladi.
 
 ## Qaysi CV turini qachon tanlash kerak?
 

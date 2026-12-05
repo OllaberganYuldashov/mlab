@@ -94,7 +94,7 @@ describe("AssignmentPanel (AGR-01, LAB-07)", () => {
       await screen.findByText("Ko'rinadigan testlar: 1 / 2 o'tdi"),
     ).toBeInTheDocument();
     expect(screen.getByText(/150 qator kutilgan/)).toBeInTheDocument();
-    expect(screen.getByLabelText("o'tmadi")).toBeInTheDocument();
+    expect(screen.getAllByLabelText("o'tmadi").length).toBeGreaterThanOrEqual(1);
     // Faqat ko'rinadigan test va notebook kodi yuboriladi.
     expect(fake.args.slice(1)).toEqual([
       "df = 1",
@@ -192,5 +192,50 @@ describe("AssignmentPanel (AGR-01, LAB-07)", () => {
     expect(
       calls.filter((c) => c.path === "/api/labs/M01/assignment"),
     ).toHaveLength(2);
+  });
+
+  it("UI-10 (#351): kodni katakka qo'yish, qadam holati kartochkasi va pastki amallar paneli", async () => {
+    const inserted: string[] = [];
+    fake.next = async () => ({
+      status: "ok",
+      error: null,
+      stdout: "",
+      tests: [{ step: "load", name: "test_loaded", passed: true, message: "", ms: 1 }],
+    });
+    mockApi({
+      "GET /api/labs/M01/assignment": () => ({
+        status: 200,
+        body: {
+          ...ASSIGNMENT,
+          statement: "Boshlash kodi:\n```python\ndf = mlab.load('iris')\n```",
+        },
+      }),
+    });
+    render(
+      <AssignmentPanel
+        code="M01"
+        getNotebook={() => notebook}
+        onInsertCode={(c) => inserted.push(c)}
+        helpSlot={<button type="button">Yordam</button>}
+      />,
+    );
+    const insertBtn = await screen.findByRole("button", { name: messages["lab.task.insertCode"] });
+    await userEvent.click(insertBtn);
+    expect(inserted).toEqual(["df = mlab.load('iris')"]);
+    expect(screen.getByRole("button", { name: messages["lab.task.inserted"] })).toBeInTheDocument();
+
+    // Pastki amallar panelida Tekshirish, Topshirish va Yordam birga
+    const bar = screen.getByRole("region", { name: messages["lab.task.actions"] });
+    expect(bar).toContainElement(screen.getByRole("button", { name: messages["lab.check.button"] }));
+    expect(bar).toContainElement(screen.getByRole("button", { name: messages["lab.submit.button"] }));
+    expect(bar).toContainElement(screen.getByRole("button", { name: "Yordam" }));
+
+    // Tekshirishdan keyin qadam kartochkasi ✓ holatiga o'tadi
+    await userEvent.click(screen.getByRole("button", { name: messages["lab.check.button"] }));
+    expect(await screen.findByText("Ko'rinadigan testlar: 1 / 1 o'tdi")).toBeInTheDocument();
+    expect(screen.getByText("Yuklash — 40 ball").closest("li")).toHaveAttribute(
+      "data-step-status",
+      "passed",
+    );
   });
 });

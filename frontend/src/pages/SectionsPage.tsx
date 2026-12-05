@@ -10,6 +10,9 @@ export interface Section {
   capacity: number;
   join_enabled: boolean;
   approved_count: number;
+  pending_count?: number;
+  open_windows_count?: number;
+  help_queue_count?: number;
   has_join_token: boolean;
 }
 

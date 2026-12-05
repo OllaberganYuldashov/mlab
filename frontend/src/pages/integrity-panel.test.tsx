@@ -50,7 +50,7 @@ async function topicSelect(scope: ReturnType<typeof within>, code: string): Prom
 
 beforeEach(() => {
   document.cookie = "csrftoken=tok";
-  window.history.replaceState(null, "", "/sections/5");
+  window.history.replaceState(null, "", "/sections/5/integrity");
 });
 afterEach(() => cleanup());
 

@@ -151,7 +151,7 @@ describe("UI-04 (#247): qolgan sahifalar dizayn tizimida", () => {
     });
     visit("/");
     const { container } = render(<App />);
-    await screen.findByText(/Hozir ochiq: M01 ML asoslari/);
+    await screen.findByText("M01 ML asoslari");
     expect(container.querySelector(".card.student-group")).not.toBeNull();
     const cards = container.querySelector(".cards .card.lab-card");
     expect(cards).not.toBeNull();
@@ -330,23 +330,21 @@ describe("UI-04 (#247): qolgan sahifalar dizayn tizimida", () => {
 
     visit("/sections/5");
     const { container } = render(<App />);
+    const user = userEvent.setup();
     await screen.findByRole("heading", { name: "ML-21" });
     await screen.findByText("Ali Valiyev");
     await screen.findByText("Hasan Husanov");
-    await screen.findByText(/M01 Kirish/);
 
-    // Sarlavha va jonli panel tugmasi.
+    // Sarlavha, tablar va jonli panel tugmasi.
     expect(container.querySelector(".card.section-header")).not.toBeNull();
+    expect(screen.getAllByRole("tab")).toHaveLength(5);
     expect(
       screen.getByRole("link", { name: messages["monitor.open"] }),
     ).toHaveClass("btn", "btn-primary");
 
-    // Ajralgan bo'limlar (.section-panel.card).
-    const panels = container.querySelectorAll(".section-panel.card");
-    expect(panels.length).toBeGreaterThanOrEqual(7);
-
-    // Ixcham jadvallar va xavfli amallar ajralgan.
-    expect(container.querySelectorAll("table.table-compact").length).toBeGreaterThanOrEqual(3);
+    // A'zolar tabidagi bo'limlar (.section-panel.card) va ixcham jadvallar.
+    expect(container.querySelectorAll(".section-panel.card").length).toBe(3);
+    expect(container.querySelectorAll("table.table-compact").length).toBe(2);
     const membersRegion = screen.getByRole("region", {
       name: messages["section.members.title"],
     });
@@ -355,5 +353,10 @@ describe("UI-04 (#247): qolgan sahifalar dizayn tizimida", () => {
         name: messages["section.members.remove"],
       }),
     ).toHaveClass("btn-danger");
+
+    // Kirish oynalari tabiga o'tilganda mavzu jadvali ko'rinadi.
+    await user.click(screen.getByRole("tab", { name: messages["section.tab.windows"] }));
+    await screen.findByText(/M01 Kirish/);
+    expect(container.querySelectorAll("table.table-compact").length).toBeGreaterThanOrEqual(1);
   });
 });

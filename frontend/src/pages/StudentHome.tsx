@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
 import { Link } from "../Link";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import { formatLeft } from "../time";
+
+type LabProgress = ApiSchema<"MyLabProgressResponse">;
 
 interface Membership {
   status: "pending" | "approved" | "rejected" | "removed";
@@ -29,6 +31,7 @@ export default function StudentHome() {
     undefined,
   );
   const [windows, setWindows] = useState<NextWindow | null>(null);
+  const [progress, setProgress] = useState<LabProgress | null>(null);
   const [offset, setOffset] = useState(0); // server - mijoz (ms)
   const [now, setNow] = useState(() => Date.now());
   const socket = useRef<WebSocket | null>(null);
@@ -49,8 +52,11 @@ export default function StudentHome() {
       );
       if (!active) return;
       setMembership(result.ok ? result.data.membership : null);
-      if (result.ok && result.data.membership?.status === "approved")
+      if (result.ok && result.data.membership?.status === "approved") {
         await loadWindows();
+        const prog = await api<LabProgress>("/api/me/labs/progress");
+        if (active && prog.ok) setProgress(prog.data);
+      }
     })();
     return () => {
       active = false;
@@ -139,6 +145,30 @@ export default function StudentHome() {
             })}
           </p>
         )}
+        {membership?.status === "approved" && progress && progress.total > 0 && (
+          <div className="progress-box" role="region" aria-label={t("progress.title")}>
+            <div className="progress-head">
+              <strong>{t("progress.title")}</strong>
+              <span className="muted">
+                {t("progress.summary", {
+                  completed: progress.completed,
+                  total: progress.total,
+                  percent: progress.percent,
+                })}
+              </span>
+            </div>
+            <div
+              className="progress-track"
+              role="progressbar"
+              aria-label={t("progress.title")}
+              aria-valuemin={0}
+              aria-valuemax={progress.total}
+              aria-valuenow={progress.completed}
+            >
+              <div className="progress-fill" style={{ width: `${progress.percent}%` }} />
+            </div>
+          </div>
+        )}
         {membership?.status === "approved" && windows && (
           <div className="student-labs" aria-live="polite">
             <h3>{t("lab.title")}</h3>
@@ -147,10 +177,9 @@ export default function StudentHome() {
                 {windows.open.map((w) => (
                   <li key={w.topic.code} className="card lab-card">
                     <p className="lab-card-title">
+                      <span className="badge badge-open">{t("topics.lab.open")}</span>{" "}
                       <Link to={`/labs/${w.topic.code}`}>
-                        {t("lab.open", {
-                          topic: `${w.topic.code} ${w.topic.title}`,
-                        })}
+                        {w.topic.code} {w.topic.title}
                       </Link>
                     </p>
                     {w.state.closes_at && (

@@ -160,6 +160,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course/quiz/attempts/{attempt_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Test javoblarini oraliq saqlash
+         * @description CNT-06 (#349): ochiq urinishda belgilangan javoblarni oraliq saqlash (idempotent).
+         */
+        patch: operations["course_quiz_attempts_answers_partial_update"];
+        trace?: never;
+    };
     "/api/course/quiz/attempts/{attempt_id}/submit": {
         parameters: {
             query?: never;
@@ -476,7 +496,7 @@ export interface paths {
         put?: never;
         /**
          * Ustoz-AI savoli
-         * @description AI-04: talaba savoli server orqali AI provayderiga.
+         * @description AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga.
          */
         post: operations["labs_tutor_create"];
         delete?: never;
@@ -550,6 +570,26 @@ export interface paths {
          * @description Talaba: faqat tasdiqlangan guruhining muddatlari.
          */
         get: operations["me_deadlines_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/labs/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mening laboratoriyalarim progressi
+         * @description LAB-05 (#352): talabaning o'z laboratoriyalari progressi (IDOR: faqat o'ziniki).
+         */
+        get: operations["me_labs_progress_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -928,6 +968,26 @@ export interface paths {
         };
         /** Talabaning laboratoriya ishi (o'qituvchiga) */
         get: operations["sections_labs_works_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/labs/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Guruhning laboratoriyalar progressi (o'qituvchi)
+         * @description LAB-05 (#352): o'qituvchining guruh bo'yicha laboratoriya progressi.
+         */
+        get: operations["sections_labs_progress_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1554,6 +1614,21 @@ export interface components {
         LabMessages: {
             messages: components["schemas"]["InstructorMessage"][];
         };
+        LabProgressItemRow: {
+            topic_code: string;
+            assignment_code: string;
+            title: string;
+            status: components["schemas"]["LabProgressItemRowStatusEnum"];
+            best_score: string | null;
+        };
+        /**
+         * @description * `not_started` - not_started
+         *     * `in_progress` - in_progress
+         *     * `submitted` - submitted
+         *     * `completed` - completed
+         * @enum {string}
+         */
+        LabProgressItemRowStatusEnum: "not_started" | "in_progress" | "submitted" | "completed";
         LabSaveInRequest: {
             version: number;
             notebook: unknown;
@@ -1707,6 +1782,13 @@ export interface components {
         MyDeadlines: {
             deadlines: components["schemas"]["IndependentDeadline"];
         };
+        MyLabProgressResponse: {
+            total: number;
+            completed: number;
+            submitted: number;
+            percent: number;
+            items: components["schemas"]["LabProgressItemRow"][];
+        };
         MyMembership: {
             id: number;
             status: string;
@@ -1790,6 +1872,11 @@ export interface components {
             late_hours?: number | null;
             chat_enabled?: boolean | null;
         };
+        PatchedQuizAnswersInRequest: {
+            answers?: {
+                [key: string]: number;
+            };
+        };
         PatchedSectionUpdateRequest: {
             /** Nomi */
             name?: string;
@@ -1828,6 +1915,11 @@ export interface components {
          * @enum {string}
          */
         ProviderEnum: "fake" | "gemini";
+        QuizAnswersOut: {
+            saved: number;
+            /** Format: date-time */
+            server_time: string;
+        };
         QuizAttemptBrief: {
             id: number;
             number: number;
@@ -1922,12 +2014,22 @@ export interface components {
             join_enabled?: boolean;
             /** @default 0 */
             readonly approved_count: number;
+            /** @default 0 */
+            readonly pending_count: number;
+            /** @default 0 */
+            readonly open_windows_count: number;
+            /** @default 0 */
+            readonly help_queue_count: number;
             readonly has_join_token: boolean;
             /**
              * Yaratilgan
              * Format: date-time
              */
             readonly created_at: string;
+        };
+        SectionLabProgressResponse: {
+            total: number;
+            students: components["schemas"]["SectionStudentProgress"][];
         };
         SectionRequest: {
             /** Nomi */
@@ -1948,6 +2050,14 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        SectionStudentProgress: {
+            student_id: number;
+            full_name: string;
+            completed: number;
+            submitted: number;
+            in_progress: number;
+            percent: number;
+        };
         SectionUpdate: {
             readonly id: number;
             /** Nomi */
@@ -1960,6 +2070,12 @@ export interface components {
             join_enabled?: boolean;
             /** @default 0 */
             readonly approved_count: number;
+            /** @default 0 */
+            readonly pending_count: number;
+            /** @default 0 */
+            readonly open_windows_count: number;
+            /** @default 0 */
+            readonly help_queue_count: number;
             readonly has_join_token: boolean;
             /**
              * Yaratilgan
@@ -2385,6 +2501,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuizAttemptOut"];
+                };
+            };
+        };
+    };
+    course_quiz_attempts_answers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedQuizAnswersInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAnswersOut"];
                 };
             };
         };
@@ -2892,7 +3033,7 @@ export interface operations {
                     "application/json": components["schemas"]["TutorAnswerOut"];
                 };
             };
-            /** @description AI o'chiq yoki guruh a'zosi emas */
+            /** @description AI o'chiq (`ai_disabled`), nazorat rejimi (`ai_proctored`) yoki guruh a'zosi emas */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3046,6 +3187,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyDeadlines"];
+                };
+            };
+        };
+    };
+    me_labs_progress_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLabProgressResponse"];
                 };
             };
         };
@@ -3658,6 +3818,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabWorkOut"];
+                };
+            };
+        };
+    };
+    sections_labs_progress_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionLabProgressResponse"];
                 };
             };
         };

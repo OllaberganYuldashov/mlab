@@ -173,6 +173,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/QuizAttemptOut'
           description: ''
+  /api/course/quiz/attempts/{attempt_id}/answers:
+    patch:
+      operationId: course_quiz_attempts_answers_partial_update
+      description: 'CNT-06 (#349): ochiq urinishda belgilangan javoblarni oraliq saqlash
+        (idempotent).'
+      summary: Test javoblarini oraliq saqlash
+      parameters:
+      - in: path
+        name: attempt_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - course
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedQuizAnswersInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAnswersOut'
+          description: ''
   /api/course/quiz/attempts/{attempt_id}/submit:
     post:
       operationId: course_quiz_attempts_submit_create
@@ -649,7 +677,7 @@ paths:
   /api/labs/{code}/tutor:
     post:
       operationId: labs_tutor_create
-      description: 'AI-04: talaba savoli server orqali AI provayderiga.'
+      description: 'AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga.'
       summary: Ustoz-AI savoli
       parameters:
       - in: path
@@ -679,7 +707,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TutorErrorOut'
-          description: AI o'chiq yoki guruh a'zosi emas
+          description: AI o'chiq (`ai_disabled`), nazorat rejimi (`ai_proctored`)
+            yoki guruh a'zosi emas
         '429':
           content:
             application/json:
@@ -811,6 +840,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyDeadlines'
+          description: ''
+  /api/me/labs/progress:
+    get:
+      operationId: me_labs_progress_retrieve
+      description: 'LAB-05 (#352): talabaning o''z laboratoriyalari progressi (IDOR:
+        faqat o''ziniki).'
+      summary: Mening laboratoriyalarim progressi
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyLabProgressResponse'
           description: ''
   /api/me/membership:
     get:
@@ -1477,6 +1523,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LabWorkOut'
+          description: ''
+  /api/sections/{section_id}/labs/progress:
+    get:
+      operationId: sections_labs_progress_retrieve
+      description: 'LAB-05 (#352): o''qituvchining guruh bo''yicha laboratoriya progressi.'
+      summary: Guruhning laboratoriyalar progressi (o'qituvchi)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionLabProgressResponse'
           description: ''
   /api/sections/{section_id}/members:
     get:
@@ -2711,6 +2779,38 @@ components:
             $ref: '#/components/schemas/InstructorMessage'
       required:
       - messages
+    LabProgressItemRow:
+      type: object
+      properties:
+        topic_code:
+          type: string
+        assignment_code:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/LabProgressItemRowStatusEnum'
+        best_score:
+          type: string
+          nullable: true
+      required:
+      - assignment_code
+      - best_score
+      - status
+      - title
+      - topic_code
+    LabProgressItemRowStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - submitted
+      - completed
+      type: string
+      description: |-
+        * `not_started` - not_started
+        * `in_progress` - in_progress
+        * `submitted` - submitted
+        * `completed` - completed
     LabSaveInRequest:
       type: object
       properties:
@@ -3089,6 +3189,27 @@ components:
           $ref: '#/components/schemas/IndependentDeadline'
       required:
       - deadlines
+    MyLabProgressResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+        completed:
+          type: integer
+        submitted:
+          type: integer
+        percent:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabProgressItemRow'
+      required:
+      - completed
+      - items
+      - percent
+      - submitted
+      - total
     MyMembership:
       type: object
       properties:
@@ -3246,6 +3367,13 @@ components:
         chat_enabled:
           type: boolean
           nullable: true
+    PatchedQuizAnswersInRequest:
+      type: object
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: integer
     PatchedSectionUpdateRequest:
       type: object
       properties:
@@ -3327,6 +3455,17 @@ components:
       description: |-
         * `fake` - fake
         * `gemini` - gemini
+    QuizAnswersOut:
+      type: object
+      properties:
+        saved:
+          type: integer
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - saved
+      - server_time
     QuizAttemptBrief:
       type: object
       properties:
@@ -3582,6 +3721,18 @@ components:
           type: integer
           readOnly: true
           default: 0
+        pending_count:
+          type: integer
+          readOnly: true
+          default: 0
+        open_windows_count:
+          type: integer
+          readOnly: true
+          default: 0
+        help_queue_count:
+          type: integer
+          readOnly: true
+          default: 0
         has_join_token:
           type: boolean
           readOnly: true
@@ -3596,9 +3747,24 @@ components:
       - created_at
       - direction
       - has_join_token
+      - help_queue_count
       - id
       - instructor
       - name
+      - open_windows_count
+      - pending_count
+    SectionLabProgressResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionStudentProgress'
+      required:
+      - students
+      - total
     SectionRequest:
       type: object
       properties:
@@ -3634,6 +3800,28 @@ components:
       - course_defaults
       - effective
       - overrides
+    SectionStudentProgress:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        full_name:
+          type: string
+        completed:
+          type: integer
+        submitted:
+          type: integer
+        in_progress:
+          type: integer
+        percent:
+          type: integer
+      required:
+      - completed
+      - full_name
+      - in_progress
+      - percent
+      - student_id
+      - submitted
     SectionUpdate:
       type: object
       properties:
@@ -3664,6 +3852,18 @@ components:
           type: integer
           readOnly: true
           default: 0
+        pending_count:
+          type: integer
+          readOnly: true
+          default: 0
+        open_windows_count:
+          type: integer
+          readOnly: true
+          default: 0
+        help_queue_count:
+          type: integer
+          readOnly: true
+          default: 0
         has_join_token:
           type: boolean
           readOnly: true
@@ -3678,9 +3878,12 @@ components:
       - created_at
       - direction
       - has_join_token
+      - help_queue_count
       - id
       - instructor
       - name
+      - open_windows_count
+      - pending_count
     SlotRequest:
       type: object
       properties:

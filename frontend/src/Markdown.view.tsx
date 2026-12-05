@@ -7,7 +7,7 @@ export function Markdown({
   renderCode,
 }: {
   text: string;
-  renderCode?: (info: CodeBlockInfo) => ReactNode;
+  renderCode?: (info: CodeBlockInfo, blockIndex: number) => ReactNode;
 }) {
   return (
     <>
@@ -30,7 +30,7 @@ export function Markdown({
             return (
               <Fragment key={key}>
                 {renderCode ? (
-                  renderCode(block.info)
+                  renderCode(block.info, i)
                 ) : (
                   <pre>
                     <code>{block.info.code}</code>

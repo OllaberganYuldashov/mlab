@@ -11,6 +11,7 @@ from typing import Any
 from django.conf import settings
 from django.db import transaction
 from django.db.models import Count, Q, QuerySet
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
 from rest_framework import generics, serializers, status
@@ -27,7 +28,7 @@ from apps.accounts.permissions import IsAdmin, IsInstructor, IsSuperAdmin
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import Course
-from apps.sections.models import Membership, MembershipStatus, Section
+from apps.sections.models import Membership, MembershipStatus, Section, WindowMode
 from apps.sections.serializers import (
     JoinTokenSerializer,
     SectionSerializer,
@@ -47,8 +48,26 @@ class SectionCursorPagination(CursorPagination):
 
 def sections_for(user: User) -> QuerySet[Section]:
     """Foydalanuvchi ko'ra oladigan guruhlar (bitta joyda — har endpoint shu yerdan)."""
+    now = timezone.now()
     qs = Section.objects.select_related("instructor").annotate(
-        approved_count=Count("memberships", filter=Q(memberships__status=MembershipStatus.APPROVED))
+        approved_count=Count(
+            "memberships", filter=Q(memberships__status=MembershipStatus.APPROVED), distinct=True
+        ),
+        pending_count=Count(
+            "memberships", filter=Q(memberships__status=MembershipStatus.PENDING), distinct=True
+        ),
+        open_windows_count=Count(
+            "windows",
+            filter=~Q(windows__mode=WindowMode.CLOSED)
+            & Q(windows__opens_at__lte=now)
+            & (Q(windows__closes_at__isnull=True) | Q(windows__closes_at__gt=now)),
+            distinct=True,
+        ),
+        help_queue_count=Count(
+            "live_statuses",
+            filter=Q(live_statuses__help_requested_at__isnull=False),
+            distinct=True,
+        ),
     )
     if user.role == Role.INSTRUCTOR:
         return qs.filter(instructor=user)
@@ -106,6 +125,9 @@ class SectionListCreateView(generics.ListCreateAPIView[Section]):
                 after=_snapshot(section),
             )
         section.approved_count = 0  # type: ignore[attr-defined]
+        section.pending_count = 0  # type: ignore[attr-defined]
+        section.open_windows_count = 0  # type: ignore[attr-defined]
+        section.help_queue_count = 0  # type: ignore[attr-defined]
 
 
 class SectionDetailView(generics.RetrieveUpdateAPIView[Section]):
