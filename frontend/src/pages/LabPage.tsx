@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Activity, HEARTBEAT_MS } from "../lab/activity";
@@ -312,10 +313,14 @@ export default function LabPage({ code }: { code: string }) {
   const lab = loaded?.topic?.lab;
   return (
     <main className="app lab">
-      <p className="links">
-        <Link to={`/topics/${code}`}>{t("quiz.backToLecture")}</Link>
-        <Link to="/topics">{t("topics.back")}</Link>
-      </p>
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("nav.topics"), to: "/topics" },
+          { label: code, to: `/topics/${code}` },
+          { label: t("nav.lab") },
+        ]}
+      />
       <h1>{t("lab.title.page", { code: title })}</h1>
       {error && (
         <p role="alert" className="error">

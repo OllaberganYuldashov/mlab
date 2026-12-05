@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { api, fieldErrors } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
 import { qrDataUrl } from "../qr";
@@ -246,10 +247,14 @@ export default function SectionPage({
   }
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("nav.sections"), to: "/sections" },
+          { label: section.name },
+        ]}
+      />
       <header className="card section-header">
-        <p className="links">
-          <Link to="/sections">{t("section.back")}</Link>
-        </p>
         <div className="section-header-row">
           <div>
             <h1>{section.name}</h1>

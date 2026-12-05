@@ -159,7 +159,9 @@ export default function App() {
     const quizMatch = /^\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(forcedPath);
     if (quizMatch?.[1] && me?.role === "student") return <QuizPage code={quizMatch[1]} />;
     const topicMatch = /^\/topics\/([A-Z][0-9]{2})$/.exec(forcedPath);
-    if (topicMatch?.[1] && me) return <LecturePage code={topicMatch[1]} />;
+    if (topicMatch?.[1] && me) {
+      return <LecturePage code={topicMatch[1]} isStudent={me.role === "student"} />;
+    }
     const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
     if (monitorMatch && me?.role === "instructor") {
       return <MonitorPage sectionId={Number(monitorMatch[1])} />;
@@ -244,10 +246,15 @@ export default function App() {
 function NotFound() {
   return (
     <main className="app">
-      <h1>{t("notFound.title")}</h1>
-      <p>
-        <Link to="/">{t("notFound.back")}</Link>
-      </p>
+      <div className="card not-found-card">
+        <h1>{t("notFound.title")}</h1>
+        <p className="status">{t("notFound.hint")}</p>
+        <p className="links">
+          <Link className="btn btn-primary" to="/">
+            {t("notFound.back")}
+          </Link>
+        </p>
+      </div>
     </main>
   );
 }

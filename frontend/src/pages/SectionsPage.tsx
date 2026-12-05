@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { api, fieldErrors } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
 
@@ -77,6 +78,12 @@ export default function SectionsPage() {
 
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("nav.sections") },
+        ]}
+      />
       <h1>{t("sections.title")}</h1>
       {loadError && (
         <p role="alert" className="alert alert-error">
