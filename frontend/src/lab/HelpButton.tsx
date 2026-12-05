@@ -38,15 +38,19 @@ export default function HelpButton({ code }: { code: string }) {
   async function toggle() {
     setBusy(true);
     setFailed(null);
-    const res = await api<HelpState>(url, {
-      method: waiting ? "DELETE" : "POST",
-    });
-    setBusy(false);
-    if (res.ok) setState(res.data);
-    else {
-      const closed =
-        (res.data as { code?: string } | null)?.code === "lab_closed";
-      setFailed(closed ? t("lab.closed.now") : t("lab.help.failed"));
+    try {
+      const res = await api<HelpState>(url, {
+        method: waiting ? "DELETE" : "POST",
+      });
+      if (res.ok) setState(res.data);
+      else if (res.networkError) setFailed(t("common.networkError"));
+      else {
+        const closed =
+          (res.data as { code?: string } | null)?.code === "lab_closed";
+        setFailed(closed ? t("lab.closed.now") : t("lab.help.failed"));
+      }
+    } finally {
+      setBusy(false);
     }
   }
 

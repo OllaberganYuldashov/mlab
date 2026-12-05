@@ -123,6 +123,7 @@ function SaveIndicator({
 export default function LabPage({ code }: { code: string }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -134,14 +135,17 @@ export default function LabPage({ code }: { code: string }) {
       if (!active) return;
       if (!work.ok) {
         setError(
-          work.status === 404
-            ? t("lecture.notFound")
-            : work.status === 403
-              ? t("topics.noAccess")
-              : t("common.unexpectedError"),
+          work.networkError
+            ? t("common.networkError")
+            : work.status === 404
+              ? t("lecture.notFound")
+              : work.status === 403
+                ? t("topics.noAccess")
+                : t("common.unexpectedError"),
         );
         return;
       }
+      setError(null);
       const start = Autosave.initial(code, work.data, emptyNotebook());
       setLoaded({
         work: work.data,
@@ -154,7 +158,7 @@ export default function LabPage({ code }: { code: string }) {
     return () => {
       active = false;
     };
-  }, [code]);
+  }, [code, reload]);
 
   // LAB-05: avtosaqlash — har 10 s (o'zgarish bo'lsa), har ishga tushirishda, tarmoq qaytganda, sahifadan chiqishda.
   const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
@@ -324,9 +328,19 @@ export default function LabPage({ code }: { code: string }) {
       />
       <h1>{t("lab.title.page", { code: title })}</h1>
       {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
+        <div role="alert" className="alert alert-error error">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => {
+              setError(null);
+              setReload((n) => n + 1);
+            }}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
       )}
       {!loaded && !error && <p role="status">{t("common.loading")}</p>}
       {loaded && policy === "closed" && (

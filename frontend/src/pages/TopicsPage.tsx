@@ -47,28 +47,34 @@ export default function TopicsPage() {
   const [data, setData] = useState<CourseTopics | null>(null);
   const [progress, setProgress] = useState<LabProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
     void (async () => {
       const [result, prog] = await Promise.all([
         api<CourseTopics>("/api/course/topics"),
-        api<LabProgress>("/api/me/labs/progress").catch(() => null),
+        api<LabProgress>("/api/me/labs/progress"),
       ]);
       if (!active) return;
-      if (result.ok) setData(result.data);
-      else
+      if (result.ok) {
+        setData(result.data);
+        setError(null);
+      } else {
         setError(
-          result.status === 403
-            ? t("topics.noAccess")
-            : t("common.unexpectedError"),
+          result.networkError
+            ? t("common.networkError")
+            : result.status === 403
+              ? t("topics.noAccess")
+              : t("common.unexpectedError"),
         );
-      if (prog && prog.ok) setProgress(prog.data);
+      }
+      if (prog.ok) setProgress(prog.data);
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [reload]);
 
   const progressByTopic = new Map(
     (progress?.items ?? []).map((item) => [item.topic_code, item]),
@@ -87,9 +93,19 @@ export default function TopicsPage() {
         <Link to="/datasets">{t("datasets.title")}</Link>
       </p>
       {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
+        <div role="alert" className="alert alert-error">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => {
+              setError(null);
+              setReload((n) => n + 1);
+            }}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
       )}
       {!data && !error && <p role="status">{t("common.loading")}</p>}
       {progress && progress.total > 0 && (

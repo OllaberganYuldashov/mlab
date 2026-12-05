@@ -29,6 +29,7 @@ export default function RegisterPage() {
         if (!active) return;
         if (dirs.ok) setDirections(dirs.data);
         if (policy.ok) setPolicyVersion(policy.data.version);
+        else if (policy.networkError) setFormError(t("common.networkError"));
         else setFormError(t("register.policyUnavailable"));
       } catch {
         if (active) setFormError(t("common.networkError"));
@@ -60,6 +61,8 @@ export default function RegisterPage() {
       if (result.ok) {
         const next = nextParam();
         navigate(next ? `/login?registered=1&next=${encodeURIComponent(next)}` : "/login?registered=1");
+      } else if (result.networkError) {
+        setFormError(t("common.networkError"));
       } else if (result.status === 400) {
         const found = fieldErrors(result.data);
         setErrors(found);

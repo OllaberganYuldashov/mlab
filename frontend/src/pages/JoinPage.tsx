@@ -26,6 +26,7 @@ export default function JoinPage({ token, me }: { token: string; me: Me | null }
         const result = await api<Preview>(`/api/join/${encodeURIComponent(token)}`);
         if (!active) return;
         if (result.ok) setPreview(result.data);
+        else if (result.networkError) setError(t("common.networkError"));
         else setInvalid(true);
       } catch {
         if (active) setError(t("common.networkError"));
@@ -42,6 +43,7 @@ export default function JoinPage({ token, me }: { token: string; me: Me | null }
     try {
       const result = await api(`/api/join/${encodeURIComponent(token)}`, { method: "POST" });
       if (result.ok) setMessage(t("join.sent"));
+      else if (result.networkError) setError(t("common.networkError"));
       else if (result.status === 404) setInvalid(true);
       else {
         const detail = (result.data as { detail?: unknown } | null)?.detail;

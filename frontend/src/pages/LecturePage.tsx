@@ -104,6 +104,7 @@ export default function LecturePage({
 }) {
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
   const [index, setIndex] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -120,18 +121,20 @@ export default function LecturePage({
       } else {
         setLecture(null);
         setError(
-          result.status === 404
-            ? t("lecture.notFound")
-            : result.status === 403
-              ? t("topics.noAccess")
-              : t("common.unexpectedError"),
+          result.networkError
+            ? t("common.networkError")
+            : result.status === 404
+              ? t("lecture.notFound")
+              : result.status === 403
+                ? t("topics.noAccess")
+                : t("common.unexpectedError"),
         );
       }
     })();
     return () => {
       active = false;
     };
-  }, [code]);
+  }, [code, reload]);
 
   // Qadam almashganda fokus sarlavhaga — ekran o'quvchi yangi qadamni o'qiydi (NFR-13).
   useEffect(() => {
@@ -148,9 +151,19 @@ export default function LecturePage({
     return (
       <main className="app">
         <Breadcrumbs items={crumbs} />
-        <p role="alert" className="error">
-          {error}
-        </p>
+        <div role="alert" className="alert alert-error error">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => {
+              setError(null);
+              setReload((n) => n + 1);
+            }}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
         <p className="links">
           <Link to="/topics">{t("topics.back")}</Link>
         </p>

@@ -9,19 +9,30 @@ import { DATASETS_META } from "./datasetsMeta";
 export default function DatasetsPage() {
   const [items, setItems] = useState<DatasetOut[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
     void (async () => {
       const result = await api<DatasetOut[]>("/api/datasets");
       if (!active) return;
-      if (result.ok) setItems(result.data);
-      else setError(result.status === 403 ? t("topics.noAccess") : t("common.unexpectedError"));
+      if (result.ok) {
+        setItems(result.data);
+        setError(null);
+      } else {
+        setError(
+          result.networkError
+            ? t("common.networkError")
+            : result.status === 403
+              ? t("topics.noAccess")
+              : t("common.unexpectedError"),
+        );
+      }
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [reload]);
 
   return (
     <main className="app">
@@ -36,9 +47,19 @@ export default function DatasetsPage() {
       </p>
       <h1>{t("datasets.title")}</h1>
       {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
+        <div role="alert" className="alert alert-error">
+          <p>{error}</p>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => {
+              setError(null);
+              setReload((n) => n + 1);
+            }}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
       )}
       {!items && !error && <p role="status">{t("common.loading")}</p>}
       {items?.length === 0 && <p className="status">{t("datasets.empty")}</p>}

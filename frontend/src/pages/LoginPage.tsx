@@ -20,6 +20,7 @@ export default function LoginPage({ onLogin }: { onLogin: (me: Me) => void }) {
         body: { hemis_id: hemisId, password },
       });
       if (result.ok) onLogin(result.data);
+      else if (result.networkError) setError(t("common.networkError"));
       else if (result.status === 429) setError(t("login.locked"));
       else if (result.status === 400) setError(t("login.failed"));
       else setError(t("common.unexpectedError"));
