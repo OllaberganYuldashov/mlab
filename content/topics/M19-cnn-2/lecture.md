@@ -123,6 +123,29 @@ for a, r, sarlavha in zip(ax, [rasm, siljigan, shovqinli], ["Asl rasm", "1 px o'
 - `plt.subplots(1, 3, ...)` — asl rasm va 2 ta kengaytirilgan (augmented) ko'rinishni yonma-yon chizadi.
 - **Kutilayotgan natija:** uchta tasvir ham inson uchun bir xil `3` raqami bo'lib ko'rinadi, bu esa modelni chidamliroq qilishga xizmat qiladi.
 
+## Interaktiv tajriba: chuqur tarmoq sig'imi va overfitting
+
+Chuqur CNN tarmoqlarida millionlab parametrlar bo'ladi. Kichik tasvir to'plamida katta sig'imli modelni regulyarizatsiyasiz (Dropout, Data Augmentation, Transfer Learning) o'qitsak, u o'qitish rasmlarini yodlab oladi.
+
+**Nimaga e'tibor bering:** model murakkabligini (darajani) oshirganda o'qitish xatosi nolga yaqinlashsa ham, yangi (test) namunalarda xato keskin oshib ketishini kuzating.
+
+```visual
+widget: poly-fit
+title: Model murakkabligi oshganda overfitting xavfi
+seed: 55
+max_degree: 9
+```
+
+```quiz
+question: Kichik tasvir to'plamida chuqur CNN overfitting qilmasligi uchun eng samarali amaliy usul qaysi?
+options:
+  - Transfer Learning (oldindan o'qitilgan model) va Data Augmentation qo'llash
+  - Test to'plamini o'qitishga qo'shib yuborish
+  - Epoxalar sonini cheksiz oshirish
+answer: A
+explain: Oldindan o'qitilgan filtrlar va tasvirlarni boyitish (augmentation) kichik datasetda overfittingni keskin kamaytiradi.
+```
+
 ## Qachon CNN tanlanadi va amaliy chegaralar
 
 CNN har qanday fazoviy tuzilmaga ega ma'lumotlarda — fotosuratlar, tibbiy rentgen/MRT tasvirlari, sun'iy yo'ldosh xaritalari va hatto ovoz spektrogrammalarida — asosiy tanlovdir. Lekin oddiy jadval ma'lumotlari (masalan, bank mijozlari jadvali) uchun CNN emas, Random Forest yoki gradient boosting samaraliroq.

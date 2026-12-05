@@ -104,6 +104,30 @@ Chuqur tarmoqlarda backpropagation ko'p qatlamlarning hosilalarini ketma-ket ko'
 
 Bu **yo'qolayotgan gradient (vanishing gradient)** muammosi deyiladi: chiqishga yaqin qatlamlar o'rganadi, lekin kirishga yaqin boshlang'ich qatlamlar deyarli qimirlamaydi. Teskarisi — katta og'irliklar ko'payib ketsa, **portlayotgan gradient (exploding gradient)** yuz beradi va sonlar `NaN` ga aylanadi.
 
+## Interaktiv tajriba: gradient tushish va o'rganish tezligi (lr)
+
+Backpropagation har bir og'irlik bo'yicha gradientni hisoblab beradi, optimizator esa shu gradientning teskari yo'nalishida `lr` (o'rganish tezligi) qadami bilan og'irlikni yangilaydi.
+
+**Nimaga e'tibor bering:** `lr` ni juda kichik (`0.02`), o'rtacha (`0.25`) va juda katta (`1.05`) qilib sinab ko'ring — kichik `lr` da qadamlar sekin yurishini, katta `lr` da esa nuqta minimumdan sakrab chiqib ketishini (portlash) kuzating.
+
+```visual
+widget: gradient-descent
+title: "Backpropagation qadami: learning rate ta'siri"
+start_x: -3.2
+lr: 0.25
+steps: 15
+```
+
+```quiz
+question: O'rganish tezligi (learning rate) juda kichik tanlansa (masalan, 0.0001) o'qitishda nima kuzatiladi?
+options:
+  - Tarmoq juda sekin o'rganadi va minimumga yetish uchun ko'p qadam (epoxa) kerak bo'ladi
+  - Yo'qotish darhol cheksizlikka sakraydi
+  - Gradientlar hisoblanmay qoladi
+answer: A
+explain: Juda kichik qadam yo'nalishni to'g'ri saqlaydi, lekin minimumga juda sekin yaqinlashadi.
+```
+
 ## Zamonaviy yechimlar
 
 Chuqur neyron tarmoqlarni barqaror o'qitish uchun bugungi kunda to'rtta asosiy texnika birgalikda ishlatiladi:

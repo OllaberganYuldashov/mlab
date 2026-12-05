@@ -133,6 +133,28 @@ print("Eng yaxshi CV aniqlik:", round(qidiruv.best_score_, 3))
 - `qidiruv.best_params_` va `qidiruv.best_score_` — eng yuqori natija bergan parametr juftligi va uning o'rtacha aniqligini qaytaradi.
 - **Kutilayotgan natija:** optimal `svc__C`, `svc__gamma` va `~0.98` atrofidagi CV aniqlik chop etiladi.
 
+## Interaktiv tajriba: C parametri va chiziqli chegara
+
+Chiziqli tasniflagichlarda (SVM va logistik regressiya) `C` parametri xatolarga beriladigan jarima kuchini boshqaradi: kichik `C` kengroq va silliqroq chegarani (kuchli regulyarizatsiya), katta `C` esa o'qitish nuqtalariga qattiq moslashishni tanlaydi.
+
+**Nimaga e'tibor bering:** `C` slayderini kichik va katta qiymatlar o'rtasida o'zgartirganda ajratuvchi chiziqning og'ishi va xato tasniflangan nuqtalar soni qanday o'zgarishini kuzating.
+
+```visual
+widget: decision-boundary
+title: Chiziqli chegara va C regulyarizatsiyasi
+seed: 33
+```
+
+```quiz
+question: SVM da C parametri juda kichik tanlanganda model qanday xatti-harakat qiladi?
+options:
+  - Kengroq "ko'cha" (margin) tanlaydi va bir nechta xato nuqtaga ruxsat beradi (kuchli regulyarizatsiya)
+  - Barcha nuqtalarni 100% xatosiz ajratishga urinadi
+  - Chiziqli modeldan daraxtga o'tib ketadi
+answer: A
+explain: Kichik C xatolarga kamroq jarima beradi, shuning uchun model shovqinga berilmaydi va kengroq margin saqlaydi.
+```
+
 ## SVM ning kuchli va zaif tomonlari
 
 SVM kichik va o'rta hajmdagi (bir necha yuzdan o'n minglab qatorgacha), ayniqsa belgilar soni ko'p bo'lgan murakkab nochiziqli datasetlarda (masalan, matn tasnifi, bioinformatika, tibbiy tashxis) juda yuqori aniqlik beradi va xotirani tejamli ishlatadi, chunki qaror chegarasini saqlash uchun faqat tayanch vektorlar yetarli.

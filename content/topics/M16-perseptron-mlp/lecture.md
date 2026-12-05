@@ -108,6 +108,27 @@ print("Iteratsiyalar:", mlp.n_iter_, "| Boshlang'ich loss:", round(mlp.loss_curv
 - `mlp.n_iter_` va `mlp.loss_curve_` — nechta davr o'qitilganini va yo'qotish funksiyasi boshidan oxirigacha qanday pasayganini qaytaradi.
 - **Kutilayotgan natija:** test aniqligi `~0.97+`, yo'qotish esa `~2.0` dan `0.01` atrofida keskin pasaygani ko'rinadi.
 
+## Interaktiv tajriba: bitta sun'iy neyron (og'irlik, bias va aktivatsiya)
+
+Har bir neyron ikki bosqich bajaradi: avval kirishni chiziqli o'zgartiradi (`z = w·x + b`), keyin esa unga nochiziq aktivatsiya funksiyasini (ReLU, Sigmoid yoki Tanh) qo'llaydi.
+
+**Nimaga e'tibor bering:** `w` (og'irlik) qiyalik va ishorani, `b` (bias) egri chiziqni chapga-o'ngga siljitishini, aktivatsiyani almashtirganda esa chiqish shakli (masalan, ReLU da manfiy qism 0 bo'lishi, Sigmoid da `0..1` oralig'i) qanday o'zgarishini kuzating.
+
+```visual
+widget: neuron
+title: "Bitta neyron: w, b va aktivatsiya funksiyasi"
+```
+
+```quiz
+question: Neyronda ReLU aktivatsiya funksiyasi tanlanganda z = w·x + b manfiy bo'lsa, neyron chiqishi nechaga teng bo'ladi?
+options:
+  - -1 ga
+  - 0 ga
+  - +1 ga
+answer: B
+explain: ReLU(z) = max(0, z) — barcha manfiy qiymatlarni nolga tushiradi, musbatlarni esa o'zgarishsiz o'tkazadi.
+```
+
 ## MLP ning parametrlar soni va overfitting
 
 Neyron tarmoqlarda parametrlar soni juda tez o'sadi: 64 kirish, 64 yashirin neyron va 10 chiqishli oddiy MLP ning o'zida `64×64 + 64 + 64×10 + 10 = 4 810` ta og'irlik bor! Qatlamlar va neyronlar haddan tashqari ko'paytirilsa, kichik datasetlarda tarmoq tez overfitting bo'ladi.

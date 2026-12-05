@@ -119,6 +119,28 @@ Ishonchli MLOps tizimida yangi model eski modelni ko'r-ko'rona almashtirmaydi. A
 
 Agar yangi model real trafikda ham barqaror va sifatli bo'lsa, u to'liq yoqiladi; muammo chiqsa, darhol oldingi versiyaga qaytiladi (**rollback**).
 
+## Interaktiv tajriba: ishlab chiqarishda qaror chegarasini (threshold) sozlash
+
+Model API orqali ishlab chiqarishga chiqarilgach, biznes talabiga qarab qaror chegarasini (`threshold`) modelni qayta o'qitmasdan sozlash mumkin (masalan, firibgarlikni aniqlashda yoki spam filtrida).
+
+**Nimaga e'tibor bering:** `threshold` slayderini surib, bitta o'qitilgan modelning o'zida xatolar turi (FP va FN) qanday o'zgarishini kuzating — shuning uchun MLOps da chegara va model metrikalari doimiy monitoring qilinadi.
+
+```visual
+widget: decision-boundary
+title: Ishlab chiqarishda threshold sozlash va sifat nazorati
+seed: 77
+```
+
+```quiz
+question: Ishlab chiqarishdagi (production) tasniflash modelida noto'g'ri ogohlantirishlar (FP) haddan ko'p bo'lsa, modelni qayta o'qitmasdan qaysi parametrni sozlash mumkin?
+options:
+  - Qaror chegarasini (threshold) yuqoriroqqa ko'tarish
+  - O'qitish ma'lumotini o'chirib tashlash
+  - Server vaqt mintaqasini o'zgartirish
+answer: A
+explain: Threshold'ni ko'tarish modelni faqat yuqori ishonch bilan ijobiy qaror chiqarishga undaydi va noto'g'ri ogohlantirishlarni kamaytiradi.
+```
+
 ## ML tizimining to'liq hayot sikli
 
 Endi butun kursimiz — M01 dagi ML asoslaridan tortib neyron tarmoqlar va ishlab chiqarishgacha — bitta yaxlit muhandislik halqasiga bog'landi:

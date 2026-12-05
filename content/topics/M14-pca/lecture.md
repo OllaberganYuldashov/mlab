@@ -122,6 +122,28 @@ PCA ma'lumotni siqqanda kichik dispersiyali komponentlarni tashlab yuboradi — 
 
 Buning foydali tomoni shundaki, agar model normal ma'lumotda o'qitilgan bo'lsa, g'ayrioddiy anomaliya nuqtalarning tiklash xatosi juda katta chiqadi — shu usul bilan PCA anomaliyalarni aniqlashda ham ishlatiladi.
 
+## Interaktiv tajriba: 2D nuqtalarni 1-bosh komponentga proyeksiyalash
+
+PCA nuqtalar eng ko'p yoyilgan yo'nalishni (1-bosh komponent — `PC1`) topadi va barcha nuqtalarni shu o'qqa perpendikulyar tushiradi. Bunda nuqtalar orasidagi asosiy farqlar saqlanib, ikkinchi o'q bo'ylab mayda tebranishlar olib tashlanadi.
+
+**Nimaga e'tibor bering:** asosiy o'qqa tushirilgan proyeksiya nuqtalarini va saqlangan dispersiya (axborot) foizini kuzating; perpendikulyar chiziqlar qanchalik qisqa bo'lsa, axborot shunchalik kam yo'qoladi.
+
+```visual
+widget: pca-project
+title: "PCA: bosh komponent o'qi va proyeksiya"
+seed: 12
+```
+
+```quiz
+question: PCA da 1-bosh komponent (PC1) o'qi qaysi tamoyil bo'yicha tanlanadi?
+options:
+  - Nuqtalar proyeksiyasining dispersiyasi (tarqalishi) eng katta bo'lgan yo'nalish
+  - Har doim gorizontal x-o'qi
+  - Nuqtalar soni eng kam bo'lgan yo'nalish
+answer: A
+explain: PC1 ma'lumotdagi maksimal dispersiyani (eng ko'p axborotni) saqlab qoladigan chiziqli yo'nalishdir.
+```
+
 ## PCA ning chegaralari
 
 PCA kuchli va tezkor vosita bo'lsa-da, uchta muhim cheklovni unutmang:

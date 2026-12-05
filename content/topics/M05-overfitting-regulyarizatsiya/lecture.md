@@ -124,6 +124,29 @@ for alpha in (0.01, 0.1, 0.3):
 - `int((coef != 0).sum())` — nolga teng bo'lmagan (faol qolgan) belgilar sonini sanaydi.
 - **Kutilayotgan natija:** `alpha` oshgani sari faol belgilar soni bosqichma-bosqich kamayib boradi.
 
+## Interaktiv tajriba: polinom darajasi va overfitting
+
+Model murakkabligi (polinom darajasi) oshgani sari u o'qitish nuqtalariga tobora yaqinroq o'tadi, ammo ma'lum chegaradan keyin haqiqiy qonuniyat o'rniga shovqinni yodlab oladi.
+
+**Nimaga e'tibor bering:** darajani `1` dan `9` gacha oshirib boring — `1` da ikkala xato ham yuqori (**underfitting**), o'rtacha darajada (`2–3`) test MSE minimal, yuqori darajada (`7–9`) esa o'qitish MSE pasaysa ham test MSE keskin oshib ketishini (**overfitting**) kuzating.
+
+```visual
+widget: poly-fit
+title: Polinom darajasi — o'qitish va test MSE
+seed: 7
+max_degree: 9
+```
+
+```quiz
+question: Polinom darajasi haddan tashqari oshirilganda o'qitish MSE va test MSE qanday o'zgaradi?
+options:
+  - Ikkalasi ham birdek nolga tushadi
+  - O'qitish MSE pasayadi, ammo test MSE keskin oshib ketadi (overfitting)
+  - O'qitish MSE oshadi, test MSE pasayadi
+answer: B
+explain: Juda murakkab polinom o'qitish nuqtalaridagi shovqinni ham yodlab oladi va yangi (test) nuqtalarda katta xato qiladi.
+```
+
 ## Overfittingga qarshi amaliy choralar
 
 Regulyarizatsiya — overfittingga qarshi yagona qurol emas. Amaliyotda quyidagi to'rtta chora eng katta samara beradi:

@@ -105,6 +105,30 @@ Gradient yo'qolishi tufayli oddiy RNN oxirgi 5–10 qadamdagi yaqin kontekstni y
 
 Gradient portlashini **gradient clipping** (gradient normasini chegaralash) bilan jilovlash oson, lekin gradient yo'qolishini yengish uchun tarmoq ichki tuzilmasini o'zgartirish — ya'ni **darvozali (gated)** xotira qo'shish talab etildi.
 
+## Interaktiv tajriba: gradient qadami va portlash (exploding) hodisasi
+
+RNN da vaqt bo'ylab teskari tarqalish (BPTT) paytida gradientlar ko'p marta ko'paytiriladi. Qadam kattaligi nazoratdan chiqsa, yangilanishlar haddan tashqari katta bo'lib **portlovchi gradient (exploding gradient)** yuz beradi.
+
+**Nimaga e'tibor bering:** katta `lr` (`0.9–1.1`) da qadamlar qanday keskin sakrab tebranishini, keyin `lr` ni `0.2` ga tushirib (yoki amalda gradient clipping qo'llaganda) jarayon qanday barqarorlashishini kuzating.
+
+```visual
+widget: gradient-descent
+title: Katta qadam (tebranish/portlash) vs barqaror o'qitish
+start_x: 3.2
+lr: 0.9
+steps: 12
+```
+
+```quiz
+question: RNN o'qitishda gradientlar haddan tashqari kattalashib (exploding) ketishiga qarshi qaysi usul ishlatiladi?
+options:
+  - Gradient clipping (gradient uzunligini chegaralash) va mos o'rganish tezligi
+  - Barcha og'irliklarni 0 ga tenglash
+  - Vaqt qatorini aralashtirib tashlash
+answer: A
+explain: Gradient clipping haddan tashqari katta gradientlarni chegaralab, o'qitishning barqaror davom etishini ta'minlaydi.
+```
+
 ## RNN dan LSTM, GRU va Transformerlargacha
 
 Bugungi kunda katta til modellari (LLM) va mashina tarjimasida barcha so'zlarni bir vaqtda parallel ko'ra oladigan **Transformer** (attention mexanizmi) yetakchilik qilmoqda. Shunga qaramay, RNN dan kelib chiqqan yashirin holat, BPTT va sirpanuvchi oyna tushunchalari vaqt qatorlari, audio va oqimli sensor ma'lumotlarida hamon asosiy poydevor bo'lib qolmoqda. Keyingi mavzuda oddiy RNN ning xotira muammosini yechgan **LSTM** va **GRU** ni o'rganamiz.

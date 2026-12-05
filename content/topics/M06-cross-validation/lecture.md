@@ -121,6 +121,29 @@ print("Pipeline bilan 5-fold CV:", round(cross_val_score(pipe, Xw, yw, cv=5).mea
 - `.mean()` — 5 ta fold bo'yicha o'rtacha aniqlikni qaytaradi.
 - **Kutilayotgan natija:** `wine` datasetida `0.95` dan yuqori halol CV aniqligi chop etiladi.
 
+## Interaktiv tajriba: nima uchun faqat o'qitish xatosiga ishonib bo'lmaydi?
+
+Cross-validation giperparametrlarni (masalan, model murakkabligini) faqat o'qitish natijasiga emas, balki model ko'rmagan tekshiruv qismidagi xatoga qarab tanlash imkonini beradi.
+
+**Nimaga e'tibor bering:** slayderni surib, faqat o'qitish MSE ga qarasangiz eng katta daraja eng yaxshi ko'rinishini, ammo test/tekshiruv MSE eng kichik bo'ladigan daraja ancha sodda ekanini solishtiring.
+
+```visual
+widget: poly-fit
+title: O'qitish xatosi va tekshiruv xatosi farqi
+seed: 21
+max_degree: 8
+```
+
+```quiz
+question: Model giperparametrini tanlashda qaysi ko'rsatkichga tayanish to'g'ri?
+options:
+  - Faqat o'qitish to'plamidagi eng kichik xatoga
+  - Cross-validation (tekshiruv bo'laklari) bo'yicha o'rtacha natijaga
+  - Eng ko'p parametrli modelga
+answer: B
+explain: O'qitish xatosi murakkab modellarda har doim kichrayadi; haqiqiy umumlashtirish qobiliyatini faqat tekshiruv/CV baholaydi.
+```
+
 ## Qaysi CV turini qachon tanlash kerak?
 
 Har bir ma'lumot turi o'ziga mos tekshiruv sxemasini talab qiladi, aks holda yashirin ma'lumot sizishi yuzaga kelishi mumkin:

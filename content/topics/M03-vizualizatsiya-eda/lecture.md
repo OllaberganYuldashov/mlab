@@ -122,6 +122,28 @@ plt.title("Sinflar bo'yicha kosabarg kengligi taqsimoti")
 - `plt.title(...)` — diagramma sarlavhasini belgilaydi.
 - **Kutilayotgan natija:** uchta sinf yonma-yon quti ko'rinishida chiqadi; `setosa` o'rtacha kengroq ekani va alohida chetlanuvchi nuqtalar darhol ko'rinadi.
 
+## Interaktiv tajriba: 2D ma'lumotdagi asosiy yo'nalish (EDA)
+
+Nuqtali diagrammada (scatter plot) ikki belgi orasida kuchli bog'lanish bo'lsa, nuqtalar ma'lum bitta asosiy o'q bo'ylab cho'zilgan bo'ladi. Bu asosiy yo'nalish ma'lumotdagi eng katta tarqalishni (dispersiyani) o'zida jamlaydi.
+
+**Nimaga e'tibor bering:** nuqtalar buluti bo'ylab chizilgan asosiy o'qqa nuqtalar qanday tushishini (proyeksiya) va bu o'q umumiy tarqalishning necha foizini tushuntirishini kuzating.
+
+```visual
+widget: pca-project
+title: Nuqtalar bulutidagi asosiy tarqalish yo'nalishi
+seed: 7
+```
+
+```quiz
+question: 2D nuqtali diagrammada nuqtalar bitta qiya chiziq bo'ylab cho'zilgan bo'lsa, bu EDA da nimani bildiradi?
+options:
+  - Ikki belgi o'zaro kuchli bog'langan (korrelyatsiya yuqori)
+  - Ma'lumotda hech qanday qonuniyat yo'q
+  - Barcha qiymatlar bir-biriga teng
+answer: A
+explain: Nuqtalar bitta o'q bo'ylab cho'zilishi ikki belgi birgalikda o'zgarishini (kuchli chiziqli bog'liqlikni) ko'rsatadi.
+```
+
 ## EDA chek-listi va xulosalar
 
 Har bir yangi datasetda EDA o'tkazayotganda quyidagi qisqa tartibga rioya qilish yaxshi odatdir:
