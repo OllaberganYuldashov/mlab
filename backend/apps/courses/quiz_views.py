@@ -25,6 +25,7 @@ from apps.courses.quiz import (
     submit_attempt,
 )
 from apps.courses.views import _course_for
+from apps.sections.access import can_access_course
 
 _POSITION_RE = re.compile(r"[0-9]{1,3}")
 MAX_ANSWERS = 100
@@ -149,12 +150,20 @@ class QuizStartView(APIView):
         )
 
 
-def _own_attempt(user: Any, attempt_id: int) -> QuizAttempt:
+def _own_attempt(user: Any, attempt_id: int, *, write: bool = False) -> QuizAttempt:
+    """O'z urinishi; begonaniki — 404. Yozish (#413, SEC-07): faqat kursga hali a'zo bo'lsa —
+    guruhdan chiqarilgan talaba natijasini ko'radi, lekin javob saqlay/topshira olmaydi (403)."""
     if not isinstance(user, User):
         raise PermissionDenied
-    attempt = QuizAttempt.objects.filter(pk=attempt_id, student=user).first()
+    attempt = (
+        QuizAttempt.objects.filter(pk=attempt_id, student=user)
+        .select_related("topic__course")
+        .first()
+    )
     if attempt is None:
         raise NotFound
+    if write and not can_access_course(user, attempt.topic.course):
+        raise PermissionDenied("Siz endi bu kurs guruhida emassiz.")
     return attempt
 
 
@@ -202,7 +211,7 @@ class QuizAnswersView(APIView):
         summary="Test javoblarini oraliq saqlash",
     )
     def patch(self, request: Request, attempt_id: int) -> Response:
-        attempt = _own_attempt(request.user, attempt_id)
+        attempt = _own_attempt(request.user, attempt_id, write=True)
         answers = _parse_answers(request.data)
         try:
             save_answers(attempt.pk, attempt.student, answers)
@@ -225,7 +234,7 @@ class QuizSubmitView(APIView):
         summary="Testni topshirish",
     )
     def post(self, request: Request, attempt_id: int) -> Response:
-        attempt = _own_attempt(request.user, attempt_id)
+        attempt = _own_attempt(request.user, attempt_id, write=True)
         answers = _parse_answers(request.data)
         try:
             done = submit_attempt(attempt.pk, attempt.student, answers)
