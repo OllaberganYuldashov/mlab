@@ -246,6 +246,12 @@ class MyLabEventView(APIView):
         student, section, topic = _student_context(request.user, code)
         data = _EventIn(data=request.data)
         data.is_valid(raise_exception=True)
+        # #413: oyna yopiq — hodisa yozilmaydi (autosave bilan bir xil javob).
+        if submission_policy(section, topic, timezone.now()) == SubmissionStatus.CLOSED:
+            return Response(
+                {"code": "lab_closed", "detail": "Laboratoriya yopiq."},
+                status=status.HTTP_403_FORBIDDEN,
+            )
         limit, proctored = paste_rules(section, topic)
         if data.validated_data["kind"] == "tab_hidden":
             # INT-05: faqat nazorat rejimida; oddiy rejimda tab almashtirish talabaning ishi.

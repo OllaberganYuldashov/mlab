@@ -17,7 +17,7 @@ from django.db.models import Prefetch
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
-from rest_framework.exceptions import NotFound, ValidationError
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -39,6 +39,7 @@ from apps.grading.models import (
 )
 from apps.grading.models import SubmissionStatus as SubmissionState
 from apps.labs.views import _student_context
+from apps.sections.access import can_access_course
 from apps.sections.models import Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 from apps.sections.settings import effective_settings
@@ -393,6 +394,18 @@ class SubmissionAnswersView(APIView):
     def post(self, request: Request, submission_id: int) -> Response:
         data = _AnswersIn(data=request.data)
         data.is_valid(raise_exception=True)
+        own = (
+            Submission.objects.filter(
+                pk=submission_id, student_assignment__student_id=request.user.pk
+            )
+            .select_related("student_assignment__assignment__course")
+            .first()
+        )
+        if own is None:
+            raise NotFound
+        # #413, SEC-07: guruhdan chiqarilgan talaba natijani ko'radi, lekin javob bera olmaydi.
+        if not can_access_course(request.user, own.student_assignment.assignment.course):
+            raise PermissionDenied("Siz endi bu kurs guruhida emassiz.")
         try:
             submission = service.answer(
                 submission_id, int(request.user.pk or 0), data.validated_data["answers"]
