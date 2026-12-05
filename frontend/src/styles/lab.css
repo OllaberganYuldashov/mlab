@@ -4,7 +4,7 @@
  */
 .app.lab {
   max-width: none;
-  padding: var(--space-4);
+  padding: var(--space-3);
 }
 
 .lab-closed {
@@ -19,7 +19,7 @@
 
 .lab-layout {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -27,14 +27,29 @@
   display: none;
 }
 
-/* 1280×768, 1366×768 va 1920×1080: uch ustun + o'lcham o'zgartirgich, gorizontal scroll yo'q */
+/* 1280×768, 1366×768 va 1920×1080: yig'iladigan yon panellar, asosiy e'tibor — keng kod maydoni */
 @media (min-width: 1200px) {
   .lab-layout {
     grid-template-columns:
-      minmax(16rem, var(--task-width, 21.25rem))
+      minmax(13.75rem, var(--task-width, 18.125rem))
       6px
       minmax(0, 1fr)
-      minmax(12rem, 15rem);
+      minmax(11rem, 13.5rem);
+  }
+
+  .lab-layout[data-task-collapsed="true"][data-tutor-collapsed="false"] {
+    grid-template-columns: minmax(0, 1fr) minmax(11rem, 13.5rem);
+  }
+
+  .lab-layout[data-task-collapsed="false"][data-tutor-collapsed="true"] {
+    grid-template-columns:
+      minmax(13.75rem, var(--task-width, 18.125rem))
+      6px
+      minmax(0, 1fr);
+  }
+
+  .lab-layout[data-task-collapsed="true"][data-tutor-collapsed="true"] {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .lab-resizer {
@@ -57,19 +72,40 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: var(--space-4);
+  padding: var(--space-3);
   box-shadow: var(--shadow-sm);
   align-self: start;
   min-width: 0;
   overflow-wrap: break-word;
 }
 
-.lab-task h2,
-.lab-tutor h2 {
+.lab-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
   margin: 0 0 var(--space-3);
-  font-size: var(--text-lg);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
+}
+
+.lab-task h2,
+.lab-tutor h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.lab-main-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-2);
+}
+
+.lab-panel-toggle {
+  white-space: nowrap;
 }
 
 .lab-task h3 {
@@ -83,7 +119,7 @@
 
 .save-status {
   min-height: 1.5rem;
-  margin: 0 0 var(--space-2);
+  margin: 0;
   font-size: var(--text-sm);
 }
 
@@ -238,6 +274,12 @@
   overflow: hidden;
 }
 
+.code-editor .cm-editor {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  min-height: 5.5rem;
+}
+
 .output {
   margin-top: var(--space-2);
   padding: var(--space-2) var(--space-3);
@@ -374,8 +416,6 @@
 }
 
 .lab-action-bar {
-  position: sticky;
-  bottom: 0;
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   background: var(--surface);
