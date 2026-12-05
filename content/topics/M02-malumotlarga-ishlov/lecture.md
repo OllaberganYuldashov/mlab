@@ -20,6 +20,13 @@ print("Ustun turlari:\n", df.dtypes)
 df.head()
 ```
 
+**Kod izohi:**
+- `mlab.load("iris")` — datasetni `DataFrame` shaklida yuklaydi.
+- `df.shape` — `(qatorlar_soni, ustunlar_soni)` kortejini qaytaradi.
+- `df.dtypes` — har bir ustunning ma'lumot turini (`float64`, `object` va h.k.) ko'rsatadi.
+- `df.head()` — jadvalning birinchi 5 ta qatorini ko'rib chiqish uchun qaytaradi.
+- **Kutilayotgan natija:** `(150, 5)` o'lcham, 4 ta `float64` va 1 ta matn ustuni hamda ilk 5 qator chiqadi.
+
 ## Yetishmayotgan qiymatlar
 
 Jadvaldagi bo'sh katakchalar pandas'da `NaN` (Not a Number) ko'rinishida saqlanadi. Ko'pchilik scikit-learn modellari `NaN` qiymatni uchratishi bilan xato berib to'xtaydi. Shuning uchun avval `df.isna().sum()` bilan har bir ustunda nechta bo'sh joy borligini aniqlaymiz.
@@ -34,6 +41,13 @@ print("Bo'shlar soni:\n", t.isna().sum())
 print("\nBo'sh qatorlarsiz:\n", t.dropna())
 print("\nMedian bilan to'ldirilgan:\n", t.fillna(t.median()))
 ```
+
+**Kod izohi:**
+- `pd.DataFrame(...)` — lug'atdan ikki ustunli jadval yaratadi; `np.nan` yetishmayotgan qiymatni bildiradi.
+- `t.isna().sum()` — har ustundagi bo'sh (`NaN`) kataklar sonini hisoblab `Series` qaytaradi.
+- `t.dropna()` — kamida bitta `NaN` bor qatorlarni olib tashlab yangi jadval qaytaradi.
+- `t.fillna(t.median())` — har ustundagi bo'sh joyni shu ustunning medianasi bilan to'ldiradi (`95` chetlanuvchi qiymat medianani buzmaydi).
+- **Kutilayotgan natija:** har ustunda 1 tadan bo'sh katak, `dropna()` dan keyin 3 qator, `fillna()` da esa `yosh=22.5` va `ball=82.5` bilan to'ldirilgan 5 qator chiqadi.
 
 ## O'rtacha yoki median?
 
@@ -65,6 +79,11 @@ sinf = pd.get_dummies(df["species"], prefix="tur", dtype=int)
 print(sinf.iloc[[0, 60, 120]])
 ```
 
+**Kod izohi:**
+- `pd.get_dummies(df["species"], prefix="tur", dtype=int)` — kategorial ustunni har bir sinf uchun alohida `0/1` ustunlarga (one-hot encoding) aylantiradi; `prefix` ustun nomiga `"tur_"` qo'shadi.
+- `sinf.iloc[[0, 60, 120]]` — uchta turli sinfga tegishli qatorlarni indeks raqami bo'yicha ajratib qaytaradi.
+- **Kutilayotgan natija:** 3 qator × 3 ustun (`tur_setosa`, `tur_versicolor`, `tur_virginica`) — har qatorda aynan bitta `1` va ikkita `0` ko'rinadi.
+
 ## Belgilarni masshtablash
 
 Ko'p jadvalda belgilar mutlaqo turlicha birliklarda keladi: masalan, uy maydoni 30 dan 200 gacha, xonalar soni esa 1 dan 5 gacha. Masofaga yoki gradientga tayanadigan algoritmlar (k-NN, SVM, logistik regressiya, neyron tarmoqlar) katta sonli ustunga ko'proq "vazn" berib yuboradi, natijada kichik diapazondagi muhim belgi e'tiborsiz qoladi.
@@ -80,6 +99,12 @@ standart = StandardScaler().fit_transform(sonlar)
 print("O'rtachalar:", standart.mean(axis=0).round(2))
 print("Standart og'ishlar:", standart.std(axis=0).round(2))
 ```
+
+**Kod izohi:**
+- `df.drop(columns="species")` — matnli nishon ustunini olib tashlab faqat raqamli belgilar jadvalini qaytaradi.
+- `StandardScaler().fit_transform(sonlar)` — har ustundan o'rtachani ayirib standart og'ishga bo'ladi va NumPy 2D massivini qaytaradi.
+- `mean(axis=0)` va `std(axis=0)` — ustunlar bo'yicha yangi o'rtacha va standart og'ishni tekshiradi.
+- **Kutilayotgan natija:** barcha 4 ustun uchun o'rtacha `0.0` va standart og'ish `1.0` chiqadi.
 
 ## Chetlanuvchi qiymatlar (outlier)
 
@@ -98,6 +123,12 @@ shubhali = s[(s < chegara_past) | (s > chegara_yuqori)]
 print(f"IQR oraliq: [{chegara_past:.2f}, {chegara_yuqori:.2f}]")
 print("Shubhali qiymatlar soni:", len(shubhali), "| qiymatlar:", list(shubhali.values))
 ```
+
+**Kod izohi:**
+- `s.quantile(0.25)` va `s.quantile(0.75)` — 1-kvartil (`Q1`) va 3-kvartil (`Q3`) qiymatlarini hisoblaydi; `iqr = Q3 - Q1` kvartillararo kenglikni beradi.
+- `q1 - 1.5 * iqr` va `q3 + 1.5 * iqr` — normal qiymatlar uchun pastki va yuqori chegarani belgilaydi.
+- `s[(s < ...) | (s > ...)]` — mantiqiy "yoki" (`|`) filtri bilan chegaradan tashqaridagi qiymatlarni ajratib qaytaradi.
+- **Kutilayotgan natija:** `[2.05, 4.05]` oralig'idan tashqaridagi 4 ta chetlanuvchi qiymat (`4.4`, `4.1`, `4.2`, `2.0`) chop etiladi.
 
 ## Tozalash zanjiri va ma'lumot sizishi
 
