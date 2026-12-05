@@ -14,6 +14,7 @@ import TopicsPage from "./pages/TopicsPage";
 import SectionPage from "./pages/SectionPage";
 import MonitorPage from "./pages/MonitorPage";
 import StudentHome from "./pages/StudentHome";
+import TeacherHome from "./pages/TeacherHome";
 import { nextParam } from "./nav";
 import SectionsPage from "./pages/SectionsPage";
 import { Link } from "./Link";
@@ -84,6 +85,9 @@ function Home({
         )}
       </div>
       {me?.role === "student" && <StudentHome />}
+      {(me?.role === "instructor" || me?.role === "admin" || me?.role === "super_admin") && (
+        <TeacherHome />
+      )}
     </main>
   );
 }

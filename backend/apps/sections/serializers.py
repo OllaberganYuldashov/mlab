@@ -22,6 +22,9 @@ class InstructorBriefSerializer(serializers.Serializer[Any]):
 class SectionSerializer(serializers.ModelSerializer[Section]):
     instructor = InstructorBriefSerializer(read_only=True)
     approved_count = serializers.IntegerField(read_only=True, default=0)
+    pending_count = serializers.IntegerField(read_only=True, default=0)
+    open_windows_count = serializers.IntegerField(read_only=True, default=0)
+    help_queue_count = serializers.IntegerField(read_only=True, default=0)
     has_join_token = serializers.SerializerMethodField()
     capacity = serializers.IntegerField(
         min_value=MIN_CAPACITY, max_value=MAX_CAPACITY, required=False
@@ -38,6 +41,9 @@ class SectionSerializer(serializers.ModelSerializer[Section]):
             "capacity",
             "join_enabled",
             "approved_count",
+            "pending_count",
+            "open_windows_count",
+            "help_queue_count",
             "has_join_token",
             "created_at",
         )
@@ -46,6 +52,9 @@ class SectionSerializer(serializers.ModelSerializer[Section]):
             "course",
             "instructor",
             "approved_count",
+            "pending_count",
+            "open_windows_count",
+            "help_queue_count",
             "has_join_token",
             "created_at",
         )
