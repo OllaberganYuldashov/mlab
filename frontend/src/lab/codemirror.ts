@@ -23,13 +23,15 @@ const codeHighlight = HighlightStyle.define([
   { tag: [tags.link, tags.url], color: "var(--primary)", textDecoration: "underline" },
 ]);
 
+export type RunAction = "stay" | "next" | "insert";
+
 export interface EditorOptions {
   parent: HTMLElement;
   value: string;
   language: "python" | "markdown";
   label: string;
   onChange: (value: string) => void;
-  onRun: () => void;
+  onRun: (action?: RunAction) => void;
   /** INT-01: joylashtirilayotgan matn hajmi; `false` — rad etiladi. Berilmasa cheklov yo'q (ma'ruza). */
   onPaste?: (size: number) => boolean;
   /** MON-03: o'qituvchi talaba kodini ko'radi — tahrirlab bo'lmaydi. */
@@ -96,13 +98,34 @@ export function createEditor(options: EditorOptions): { destroy(): void } {
     state: EditorState.create({
       doc: options.value,
       extensions: [
-        // Shift+Enter — katakni ishga tushirish (Jupyter odati), boshqa tugmalardan oldin.
+        // Ctrl+Enter / Shift+Enter / Alt+Enter — Colab/Jupyter qisqa tugmalari (UI-09).
         Prec.highest(
           keymap.of([
             {
+              key: "Mod-Enter",
+              run: () => {
+                options.onRun("stay");
+                return true;
+              },
+            },
+            {
+              key: "Ctrl-Enter",
+              run: () => {
+                options.onRun("stay");
+                return true;
+              },
+            },
+            {
               key: "Shift-Enter",
               run: () => {
-                options.onRun();
+                options.onRun("next");
+                return true;
+              },
+            },
+            {
+              key: "Alt-Enter",
+              run: () => {
+                options.onRun("insert");
                 return true;
               },
             },

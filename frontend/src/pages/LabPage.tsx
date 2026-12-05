@@ -287,9 +287,6 @@ export default function LabPage({ code }: { code: string }) {
             </p>
           </aside>
           <section className="lab-main" aria-label={t("lab.notebook")}>
-            <p className="save-status" aria-live="polite">
-              <SaveIndicator status={status} onResolve={resolve} />
-            </p>
             {loaded.work.proctored && (
               <p className="badge">{t("lab.proctored")}</p>
             )}
@@ -301,6 +298,7 @@ export default function LabPage({ code }: { code: string }) {
             <NotebookView
               key={notebookKey}
               initial={shown ?? loaded.notebook}
+              saveIndicator={<SaveIndicator status={status} onResolve={resolve} />}
               onChange={(nb) => {
                 latest.current = nb;
                 saver.current?.change(nb);
