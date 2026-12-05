@@ -722,6 +722,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/TutorErrorOut'
           description: AI javob bermadi
+  /api/labs/{code}/tutor/status:
+    get:
+      operationId: labs_tutor_status_retrieve
+      description: 'AI-01, AI-03, AI-05 (#231): talabaga joriy AI rejimi va kunlik
+        qolgan limit.'
+      summary: Ustoz-AI holati (rejim va qolgan kunlik limit)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TutorStatusOut'
+          description: ''
   /api/labs/{code}/work:
     get:
       operationId: labs_work_retrieve
@@ -4231,6 +4254,37 @@ components:
       required:
       - code
       - detail
+    TutorStatusOut:
+      type: object
+      properties:
+        mode:
+          $ref: '#/components/schemas/TutorStatusOutModeEnum'
+        remaining:
+          type: integer
+          minimum: 0
+        limit:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          nullable: true
+      required:
+      - limit
+      - mode
+      - reason
+      - remaining
+    TutorStatusOutModeEnum:
+      enum:
+      - 'off'
+      - guide
+      - explain
+      - full
+      type: string
+      description: |-
+        * `off` - off
+        * `guide` - guide
+        * `explain` - explain
+        * `full` - full
     UnderstandingDetail:
       type: object
       properties:

@@ -159,7 +159,7 @@
 - `backend/tests/monitoring/` — 6 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 15 fayl
-- `backend/tests/tutor/` — 4 fayl
+- `backend/tests/tutor/` — 5 fayl
 
 ## frontend/src
 
@@ -182,6 +182,7 @@
 - `frontend/src/lab/StreamlitPanel.tsx` — LAB-08 (ADR-0008): "Veb ilova" — notebook'dagi `# app.py` katagini brauzerdagi Streamlit'da (stlite) ishga tushiradi.
 - `frontend/src/lab/SubmitPanel.tsx` — "Topshirish" paneli (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): kod serverga, navbatdagi o'rin va holat real vaqtda,
 - `frontend/src/lab/TeacherMessages.tsx` — MON-05: o'qituvchidan kelgan shaxsiy xabarlar (laboratoriya sahifasida). Manba — `GET /api/labs/{code}/messages`
+- `frontend/src/lab/TutorPanel.tsx` — AI-01, AI-03, LAB-07 (I4-15, #231): laboratoriyadagi Ustoz-AI paneli.
 - `frontend/src/lab/activity.ts` — Laboratoriyadagi faollik (I4-02; MON-02, MON-06). Server: `POST /api/labs/{code}/activity` (204).
 - `frontend/src/lab/autosave.ts` — Laboratoriya avtosaqlashi (I2-17; LAB-05). Server: `PUT /api/labs/{code}/work` (optimistik `version`).
 - `frontend/src/lab/checker.ts` — "Tekshirish" (I3-04; AGR-01, LAB-07): ko'rinadigan testlar brauzerdagi Python'da (Pyodide worker).
@@ -279,6 +280,7 @@
 - `frontend/e2e/system-status.spec.ts` — ADM-03 (I5-17, #316): super admin tizim holati kartochkalari (yorug' va qorong'i rejim) va yangilash.
 - `frontend/e2e/teacher-home.spec.ts` — UI-12 (#356; MON-01, SEC, NFR-12): o'qituvchi bosh sahifasi — guruhlar xulosasi (yorug' va qorong'i rejim).
 - `frontend/e2e/theme.spec.ts` — NFR-13, NFR-15 (#262, #346): dark rejim (C palitrasi) almashtirgich menyusi ishlaydi va qayta yuklashda saqlanadi.
+- `frontend/e2e/tutor-panel.spec.ts` — AI-01, AI-03, LAB-07 (#231): laboratoriyadagi AI paneli — rejim, limit, paste/copy cheklovi (yorug'/qorong'i).
 - `frontend/e2e/ui-lab-monitor.spec.ts` — UI-03 (#246; LAB-07, MON-01, MON-02, NFR-12, NFR-13): laboratoriya va jonli panel maketi (1280 va 1920 px).
 - `frontend/e2e/ui-wcag.spec.ts` — UI-05 (#248; NFR-12, NFR-13, NFR-15): asosiy sahifalarda yorug' va qorong'i rejimda
 - `frontend/e2e/visual-widgets-2.spec.ts` — CNT-03 (#359): k-means, PCA, daraxt chuqurligi va neyron vidjetlari (yorug' va qorong'i rejim).

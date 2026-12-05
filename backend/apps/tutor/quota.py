@@ -76,6 +76,19 @@ def check(student_id: int, now: datetime | None = None) -> Ticket:
     return Ticket(day=day, student_id=student_id, remaining=remaining)
 
 
+def remaining(student_id: int, now: datetime | None = None) -> int:
+    """Talabaning bugungi qolgan savollari (faqat o'qish, hisoblagichni oshirmaydi)."""
+    day = tashkent_day(now)
+    limit = int(settings.AI_DAILY_LIMIT_PER_STUDENT)
+    used = (
+        TutorQuota.objects.filter(day=day, student_id=student_id)
+        .values_list("used", flat=True)
+        .first()
+        or 0
+    )
+    return max(limit - used, 0)
+
+
 def release(ticket: Ticket) -> None:
     """Javob olinmagan urinishni qaytarish (bir marta chaqiriladi; 0 dan pastga tushmaydi)."""
     with transaction.atomic():

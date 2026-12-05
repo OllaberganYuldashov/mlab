@@ -92,6 +92,15 @@ class _AskIn(serializers.Serializer[dict[str, Any]]):
     )
 
 
+StatusOut = inline_serializer(
+    "TutorStatusOut",
+    {
+        "mode": serializers.ChoiceField(choices=AiMode.values),
+        "remaining": serializers.IntegerField(min_value=0),
+        "limit": serializers.IntegerField(min_value=1),
+        "reason": serializers.CharField(allow_null=True),
+    },
+)
 AnswerOut = inline_serializer(
     "TutorAnswerOut",
     {"answer": serializers.CharField(), "remaining": serializers.IntegerField(min_value=0)},
@@ -111,6 +120,28 @@ def resolve_ai_mode(
     if mode == AiMode.OFF:
         return AiMode.OFF, "ai_disabled"
     return mode, None
+
+
+class TutorStatusView(APIView):
+    """AI-01, AI-03, AI-05 (#231): talabaga joriy AI rejimi va kunlik qolgan limit."""
+
+    permission_classes = (IsStudent,)
+
+    @extend_schema(
+        responses={200: StatusOut},
+        summary="Ustoz-AI holati (rejim va qolgan kunlik limit)",
+    )
+    def get(self, request: Request, code: str) -> Response:
+        student, section, topic = _student_context(request.user, code)
+        mode, deny_code = resolve_ai_mode(section, topic)
+        return Response(
+            {
+                "mode": mode.value,
+                "remaining": quota.remaining(student.pk),
+                "limit": int(settings.AI_DAILY_LIMIT_PER_STUDENT),
+                "reason": deny_code,
+            }
+        )
 
 
 class TutorAskView(APIView):

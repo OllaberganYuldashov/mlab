@@ -14,6 +14,7 @@ import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
 import { getRuntime } from "../lab/runtime";
 import { findAppSource } from "../lab/stlite";
 import StreamlitPanel from "../lab/StreamlitPanel";
+import TutorPanel from "../lab/TutorPanel";
 import { type Notebook as NotebookState, emptyNotebook, newCellId } from "../lab/notebook";
 import { Link } from "../Link";
 import type { LabState } from "./TopicsPage";
@@ -465,7 +466,16 @@ export default function LabPage({ code }: { code: string }) {
                   »
                 </button>
               </div>
-              <p className="muted">{t("lab.tutor.soon")}</p>
+              <TutorPanel
+                key={code}
+                code={code}
+                getCode={() =>
+                  (latest.current ?? loaded.notebook).cells
+                    .filter((c) => c.type === "code" && c.source.trim())
+                    .map((c) => c.source)
+                    .join("\n\n")
+                }
+              />
             </aside>
           )}
         </div>
