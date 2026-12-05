@@ -26,13 +26,16 @@ export default function MessageForm({
     if (!text.trim()) return;
     setBusy(true);
     setResult(null);
-    const res = await api(`/api/sections/${sectionId}/monitoring/messages`, {
-      method: "POST",
-      body: { student: student.id, topic, text },
-    });
-    setBusy(false);
-    setResult(res.ok ? "sent" : "failed");
-    if (res.ok) setText("");
+    try {
+      const res = await api(`/api/sections/${sectionId}/monitoring/messages`, {
+        method: "POST",
+        body: { student: student.id, topic, text },
+      });
+      setResult(res.ok ? "sent" : "failed");
+      if (res.ok) setText("");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (

@@ -109,7 +109,7 @@ export async function putWork(
       };
     if (result.status === 403 && data.code === "lab_closed")
       return { kind: "closed" };
-    if (result.status >= 500 || result.status === 429)
+    if (result.networkError || result.status >= 500 || result.status === 429)
       return { kind: "offline" };
     return { kind: "error" };
   } catch {

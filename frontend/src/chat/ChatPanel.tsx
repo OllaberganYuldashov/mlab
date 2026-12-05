@@ -123,26 +123,31 @@ export default function ChatPanel({
     if (!text.trim()) return;
     setBusy(true);
     setError(null);
-    const res = await api<ChatMessage>(url, {
-      method: "POST",
-      body: { text },
-    });
-    setBusy(false);
-    if (res.ok) {
-      const sent = res.data;
-      setMessages((prev) => mergeMessages(prev, [sent]));
-      setText("");
-      return;
+    try {
+      const res = await api<ChatMessage>(url, {
+        method: "POST",
+        body: { text },
+      });
+      if (res.ok) {
+        const sent = res.data;
+        setMessages((prev) => mergeMessages(prev, [sent]));
+        setText("");
+        return;
+      }
+      const code = (res.data as { code?: string } | null)?.code;
+      if (code === "chat_disabled") setEnabled(false);
+      setError(
+        res.networkError
+          ? t("common.networkError")
+          : res.status === 429
+            ? t("chat.tooFast")
+            : code === "chat_disabled"
+              ? t("chat.disabled")
+              : t("chat.failed"),
+      );
+    } finally {
+      setBusy(false);
     }
-    const code = (res.data as { code?: string } | null)?.code;
-    if (code === "chat_disabled") setEnabled(false);
-    setError(
-      res.status === 429
-        ? t("chat.tooFast")
-        : code === "chat_disabled"
-          ? t("chat.disabled")
-          : t("chat.failed"),
-    );
   }
 
   async function remove(id: number) {

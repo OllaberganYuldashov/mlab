@@ -28,13 +28,16 @@ export default function HelpQueue({
   async function seen(studentId: number) {
     setBusy(studentId);
     setFailed(false);
-    const res = await api<MonitorTile>(
-      `/api/sections/${sectionId}/monitoring/help/${studentId}/seen`,
-      { method: "POST", body: { topic } },
-    );
-    setBusy(null);
-    if (res.ok) onSeen(res.data);
-    else setFailed(true);
+    try {
+      const res = await api<MonitorTile>(
+        `/api/sections/${sectionId}/monitoring/help/${studentId}/seen`,
+        { method: "POST", body: { topic } },
+      );
+      if (res.ok) onSeen(res.data);
+      else setFailed(true);
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (

@@ -183,24 +183,34 @@ export default function QuizPage({ code }: { code: string }) {
     setSaveState("idle");
     const result = await api<Attempt>(`/api/course/topics/${code}/quiz/attempts`, { method: "POST" });
     if (result.ok) showAttempt(result.data);
-    else setError(refusal(result.data));
+    else setError(result.networkError ? t("common.networkError") : refusal(result.data));
   }
 
   const submit = useCallback(async () => {
     if (!attempt || submitting.current) return;
     submitting.current = true;
     setError(null);
-    const result = await api<Attempt>(`/api/course/quiz/attempts/${attempt.id}/submit`, {
-      method: "POST",
-      body: { answers },
-    });
-    if (result.ok) showAttempt(result.data);
-    else {
-      setError(refusal(result.data));
-      setAttempt(null);
-      submitting.current = false;
+    let succeeded = false;
+    try {
+      const result = await api<Attempt>(`/api/course/quiz/attempts/${attempt.id}/submit`, {
+        method: "POST",
+        body: { answers },
+      });
+      if (result.ok) {
+        succeeded = true;
+        showAttempt(result.data);
+        await loadSummary();
+        return;
+      }
+      setError(result.networkError ? t("common.networkError") : refusal(result.data));
+      const transient = result.networkError || result.status >= 500 || result.status === 429;
+      if (!transient) {
+        setAttempt(null);
+        await loadSummary();
+      }
+    } finally {
+      if (!succeeded) submitting.current = false;
     }
-    await loadSummary();
   }, [attempt, answers, showAttempt, loadSummary]);
 
   const left = open ? new Date(attempt.deadline).getTime() - (now + offset) : 0;
@@ -237,9 +247,21 @@ export default function QuizPage({ code }: { code: string }) {
       />
       <h1>{t("quiz.title", { code })}</h1>
       {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
+        <div role="alert" className="alert alert-error">
+          <p>{error}</p>
+          {!summary && (
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => {
+                setError(null);
+                void loadSummary();
+              }}
+            >
+              {t("common.retry")}
+            </button>
+          )}
+        </div>
       )}
       {!summary && !error && <p role="status">{t("common.loading")}</p>}
 

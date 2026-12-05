@@ -61,10 +61,13 @@ function Questions({
   async function send() {
     setSending(true);
     setError(null);
-    const res = await answerQuestions(submission.id, chosen as number[]);
-    setSending(false);
-    if (res.ok) onAnswered({ ...submission, ...res.data, questions: null });
-    else setError(t("common.unexpectedError"));
+    try {
+      const res = await answerQuestions(submission.id, chosen as number[]);
+      if (res.ok) onAnswered({ ...submission, ...res.data, questions: null });
+      else setError(res.networkError ? t("common.networkError") : t("common.unexpectedError"));
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -236,13 +239,15 @@ export default function SubmitPanel({
       }
       const reason = (res.data as { code?: string } | null)?.code;
       setMessage(
-        reason === "submission_pending"
-          ? t("lab.submit.pending")
-          : reason === "lab_closed"
-            ? t("save.closed")
-            : res.status === 429
-              ? t("lab.submit.tooMany")
-              : t("common.unexpectedError"),
+        res.networkError
+          ? t("common.networkError")
+          : reason === "submission_pending"
+            ? t("lab.submit.pending")
+            : reason === "lab_closed"
+              ? t("save.closed")
+              : res.status === 429
+                ? t("lab.submit.tooMany")
+                : t("common.unexpectedError"),
       );
     } finally {
       setSending(false);
