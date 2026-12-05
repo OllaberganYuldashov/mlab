@@ -59,7 +59,7 @@ export default function ChatPanel({
     const refresh = async () => {
       const res = await api<ChatHistory>(url);
       if (!active || !res.ok) return;
-      setMessages((prev) => mergeMessages(prev, res.data.messages));
+      setMessages((prev) => mergeMessages(first ? [] : prev, res.data.messages));
       setEnabled(res.data.chat_enabled);
       if (first) setBefore(res.data.next_before);
       first = false;

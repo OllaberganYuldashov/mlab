@@ -11,7 +11,7 @@ export type ToWorker =
   | { type: "warmup" };
 
 export type FromWorker =
-  | { type: "status"; status: "loading" | "ready" }
+  | { type: "status"; status: "idle" | "loading" | "ready" }
   | { type: "stdout"; id: number; text: string }
   | { type: "stderr"; id: number; text: string }
   | { type: "figure"; id: number; png: string }

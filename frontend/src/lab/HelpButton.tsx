@@ -15,17 +15,21 @@ export interface HelpState {
 }
 
 export default function HelpButton({ code }: { code: string }) {
-  const [state, setState] = useState<HelpState | null>(null);
+  const [loaded, setLoaded] = useState<{
+    code: string;
+    data: HelpState;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
   const url = `/api/labs/${encodeURIComponent(code)}/help`;
 
+  const state = loaded?.code === code ? loaded.data : null;
   const waiting = state?.requested_at != null;
   useEffect(() => {
     let active = true;
     const load = async () => {
       const res = await api<HelpState>(url);
-      if (active && res.ok) setState(res.data);
+      if (active && res.ok) setLoaded({ code, data: res.data });
     };
     if (!waiting) void load();
     const timer = waiting ? setInterval(() => void load(), HEARTBEAT_MS) : null;
@@ -33,7 +37,7 @@ export default function HelpButton({ code }: { code: string }) {
       active = false;
       if (timer) clearInterval(timer);
     };
-  }, [url, waiting]);
+  }, [code, url, waiting]);
 
   async function toggle() {
     setBusy(true);
@@ -42,7 +46,7 @@ export default function HelpButton({ code }: { code: string }) {
       const res = await api<HelpState>(url, {
         method: waiting ? "DELETE" : "POST",
       });
-      if (res.ok) setState(res.data);
+      if (res.ok) setLoaded({ code, data: res.data });
       else if (res.networkError) setFailed(t("common.networkError"));
       else {
         const closed =

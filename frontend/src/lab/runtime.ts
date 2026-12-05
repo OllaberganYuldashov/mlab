@@ -19,6 +19,8 @@ interface WorkerLike {
   postMessage(message: ToWorker): void;
   terminate(): void;
   onmessage: ((event: MessageEvent<FromWorker>) => void) | null;
+  onerror?: ((event: ErrorEvent) => void) | null;
+  onmessageerror?: ((event: MessageEvent) => void) | null;
 }
 
 interface Pending {
@@ -51,10 +53,26 @@ export class PythonRuntime {
     for (const listener of this.listeners) listener(status);
   }
 
+  private failWorker(message: string) {
+    this.worker?.terminate();
+    this.worker = null;
+    for (const pending of this.pending.values()) {
+      pending.resolve({ ok: false, result: null, error: message });
+    }
+    this.pending.clear();
+    this.setStatus("idle");
+  }
+
   private ensure(): WorkerLike {
     if (this.worker) return this.worker;
     const worker = this.factory();
     worker.onmessage = (event) => this.handle(event.data);
+    worker.onerror = (event) =>
+      this.failWorker(
+        event?.message || "Python muhiti to'xtadi. Muhitni qayta ishga tushiring.",
+      );
+    worker.onmessageerror = () =>
+      this.failWorker("Python muhiti bilan aloqa uzildi. Muhitni qayta ishga tushiring.");
     this.worker = worker;
     return worker;
   }

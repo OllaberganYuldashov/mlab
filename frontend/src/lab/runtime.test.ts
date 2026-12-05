@@ -12,6 +12,8 @@ class FakeWorker {
   sent: ToWorker[] = [];
   terminated = false;
   onmessage: ((event: MessageEvent<FromWorker>) => void) | null = null;
+  onerror: ((event: ErrorEvent) => void) | null = null;
+  onmessageerror: ((event: MessageEvent) => void) | null = null;
   postMessage(message: ToWorker) {
     this.sent.push(message);
   }
@@ -20,6 +22,12 @@ class FakeWorker {
   }
   emit(message: FromWorker) {
     this.onmessage?.({ data: message } as MessageEvent<FromWorker>);
+  }
+  crash(message = "WASM OOM") {
+    this.onerror?.({ message } as ErrorEvent);
+  }
+  messageError() {
+    this.onmessageerror?.({} as MessageEvent);
   }
 }
 
@@ -98,5 +106,32 @@ describe("PythonRuntime (LAB-02)", () => {
     expect(runtime.status).toBe("idle");
     void runtime.run("1");
     expect(workers).toHaveLength(2);
+  });
+
+  it("onerror va onmessageerror (#419): kutilayotgan ishlar xato bilan yopiladi va yangi worker ochiladi", async () => {
+    const { runtime, workers } = setup();
+    const first = runtime.run("import numpy");
+    workers[0]?.crash("Pyodide yuklanmadi");
+    expect(workers[0]?.terminated).toBe(true);
+    expect(await first).toEqual({
+      ok: false,
+      result: null,
+      error: "Pyodide yuklanmadi",
+    });
+    expect(runtime.status).toBe("idle");
+
+    // Keyingi ishga tushirishda yangi worker ochiladi va ishlaydi
+    const second = runtime.run("1 + 1");
+    expect(workers).toHaveLength(2);
+    workers[1]?.emit({ type: "done", id: 2, result: "2" });
+    expect(await second).toEqual({ ok: true, result: "2", error: null });
+
+    // onmessageerror ham pending promise'ni osiltirmaydi
+    const third = runtime.run("3");
+    workers[1]?.messageError();
+    const res = await third;
+    expect(res.ok).toBe(false);
+    expect(res.error).toBeTruthy();
+    expect(runtime.status).toBe("idle");
   });
 });

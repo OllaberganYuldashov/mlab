@@ -35,16 +35,21 @@ interface LocalCopy {
 }
 
 const PREFIX = "mlab:lab:";
+const SESSION_PREFIXES = [PREFIX, "mlab:quiz:queue:"];
+const SESSION_KEYS = new Set(["mlab:announcements:seen"]);
 const key = (code: string) => `${PREFIX}${code}`;
 
-/** Chiqish va kirishda: umumiy kompyuterda keyingi talaba oldingisining yuborilmagan ishini ko'rmasin. */
+/** Chiqish va kirishda: umumiy kompyuterda keyingi talaba oldingisining qoralama va holatini ko'rmasin. */
 export function clearLabDrafts(): void {
   try {
     const keys = Array.from({ length: window.localStorage.length }, (_, i) =>
       window.localStorage.key(i),
     );
-    for (const k of keys)
-      if (k?.startsWith(PREFIX)) window.localStorage.removeItem(k);
+    for (const k of keys) {
+      if (k && (SESSION_PREFIXES.some((p) => k.startsWith(p)) || SESSION_KEYS.has(k))) {
+        window.localStorage.removeItem(k);
+      }
+    }
   } catch {
     // localStorage yo'q — tozalaydigan narsa ham yo'q.
   }
@@ -187,6 +192,7 @@ export class Autosave {
     const sent = this.notebook;
     const outcome = await this.deps.save(this.version, sent);
     this.saving = false;
+    if (this.stopped) return;
     switch (outcome.kind) {
       case "saved":
         this.failures = 0;
