@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api, fieldErrors } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 
 export default function ChangePasswordPage({
@@ -47,6 +48,14 @@ export default function ChangePasswordPage({
 
   return (
     <main className="app">
+      {!forced && (
+        <Breadcrumbs
+          items={[
+            { label: t("nav.home"), to: "/" },
+            { label: t("password.title") },
+          ]}
+        />
+      )}
       <div className="card auth-card">
         <h1>{t("password.title")}</h1>
         {forced && (

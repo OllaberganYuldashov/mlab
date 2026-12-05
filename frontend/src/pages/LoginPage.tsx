@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api, type Me } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
 
@@ -31,6 +32,12 @@ export default function LoginPage({ onLogin }: { onLogin: (me: Me) => void }) {
 
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("nav.login") },
+        ]}
+      />
       <div className="card auth-card">
         <h1>{t("login.title")}</h1>
         <form onSubmit={submit} noValidate>

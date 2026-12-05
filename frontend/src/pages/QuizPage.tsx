@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
-import { Link } from "../Link";
 import { formatLeft } from "../time";
 
 interface QuizQuestion {
@@ -227,10 +227,14 @@ export default function QuizPage({ code }: { code: string }) {
 
   return (
     <main className="app">
-      <p className="links">
-        <Link to={`/topics/${code}`}>{t("quiz.backToLecture")}</Link>
-        <Link to="/topics">{t("topics.back")}</Link>
-      </p>
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("nav.topics"), to: "/topics" },
+          { label: code, to: `/topics/${code}` },
+          { label: t("topics.quiz") },
+        ]}
+      />
       <h1>{t("quiz.title", { code })}</h1>
       {error && (
         <p role="alert" className="alert alert-error">

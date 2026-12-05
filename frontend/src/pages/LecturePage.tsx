@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import RunnableCode from "../lab/RunnableCode";
 import { Link } from "../Link";
@@ -94,7 +95,13 @@ function QuickQuestionBox({ question, name }: { question: QuickQuestion; name: s
 }
 
 /** CNT-02: ma'ruza qadamlari — oldingi/keyingi qadam, rasm, "O'zing sinab ko'r", tezkor savol. */
-export default function LecturePage({ code }: { code: string }) {
+export default function LecturePage({
+  code,
+  isStudent = true,
+}: {
+  code: string;
+  isStudent?: boolean;
+}) {
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
@@ -131,9 +138,16 @@ export default function LecturePage({ code }: { code: string }) {
     if (moved.current) heading.current?.focus();
   }, [index]);
 
+  const crumbs = [
+    { label: t("nav.home"), to: "/" },
+    { label: t("nav.topics"), to: "/topics" },
+    { label: code },
+  ];
+
   if (error) {
     return (
       <main className="app">
+        <Breadcrumbs items={crumbs} />
         <p role="alert" className="error">
           {error}
         </p>
@@ -146,6 +160,7 @@ export default function LecturePage({ code }: { code: string }) {
   if (!lecture) {
     return (
       <main className="app">
+        <Breadcrumbs items={crumbs} />
         <p role="status">{t("common.loading")}</p>
       </main>
     );
@@ -159,9 +174,7 @@ export default function LecturePage({ code }: { code: string }) {
 
   return (
     <main className="app lecture">
-      <p className="links">
-        <Link to="/topics">{t("topics.back")}</Link>
-      </p>
+      <Breadcrumbs items={crumbs} />
       <h1>
         {lecture.topic.code}. {lecture.title}
       </h1>
@@ -214,6 +227,16 @@ export default function LecturePage({ code }: { code: string }) {
           <span className="muted">{t("lecture.end")}</span>
         )}
       </nav>
+      {index === total - 1 && isStudent && (
+        <div className="lecture-finish">
+          <Link className="btn btn-primary" to={`/labs/${code}`}>
+            {t("lecture.goLab")}
+          </Link>
+          <Link className="btn btn-secondary" to={`/topics/${code}/quiz`}>
+            {t("topics.quiz")}
+          </Link>
+        </div>
+      )}
     </main>
   );
 }

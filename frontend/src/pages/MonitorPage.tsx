@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { api } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t, type MessageKey } from "../i18n";
 import { Link } from "../Link";
 import HelpQueue from "../monitor/HelpQueue";
@@ -127,6 +128,13 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
   if (missing) {
     return (
       <main className="app">
+        <Breadcrumbs
+          items={[
+            { label: t("nav.home"), to: "/" },
+            { label: t("nav.sections"), to: "/sections" },
+            { label: t("section.notFound") },
+          ]}
+        />
         <h1>{t("section.notFound")}</h1>
         <Link to="/sections">{t("section.back")}</Link>
       </main>
@@ -134,6 +142,14 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
   }
   return (
     <main className="monitor">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("nav.sections"), to: "/sections" },
+          { label: name ?? "…", to: `/sections/${sectionId}` },
+          { label: t("nav.monitor") },
+        ]}
+      />
       <header className="monitor-head">
         <Link to={`/sections/${sectionId}`}>{t("monitor.back")}</Link>
         <h1>{t("monitor.title", { name: name ?? "…" })}</h1>

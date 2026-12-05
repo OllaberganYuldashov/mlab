@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type Me } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
 
@@ -56,6 +57,12 @@ export default function JoinPage({ token, me }: { token: string; me: Me | null }
   const back = encodeURIComponent(`/join/${token}`);
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("join.title") },
+        ]}
+      />
       <div className="card auth-card">
         <h1>{t("join.title")}</h1>
         {invalid && (
