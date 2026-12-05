@@ -172,7 +172,7 @@
 - `frontend/src/chat/chat.ts` — Guruh chati (COM-01): xabar turlari va ro'yxatni birlashtirish. Server tarixi eng yangisidan
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da ko'rsatiladi (SRS); server ISO (offset bilan) qaytaradi.
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
-- `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04; AGR-01, LAB-07): shart (talaba varianti bilan), qadamlar va "Tekshirish".
+- `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
 - `frontend/src/lab/HelpButton.tsx` — MON-04: "✋ Yordam so'rash" — talaba qo'l ko'taradi yoki bekor qiladi. Server: `/api/labs/{code}/help`.
 - `frontend/src/lab/NotebookView.tsx` — Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti).

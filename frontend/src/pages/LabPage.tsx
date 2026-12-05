@@ -13,7 +13,7 @@ import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
 import { getRuntime } from "../lab/runtime";
 import { findAppSource } from "../lab/stlite";
 import StreamlitPanel from "../lab/StreamlitPanel";
-import { type Notebook as NotebookState, emptyNotebook } from "../lab/notebook";
+import { type Notebook as NotebookState, emptyNotebook, newCellId } from "../lab/notebook";
 import { Link } from "../Link";
 import type { LabState } from "./TopicsPage";
 
@@ -140,6 +140,7 @@ export default function LabPage({ code }: { code: string }) {
   const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
   const [notebookKey, setNotebookKey] = useState(0);
   const [shown, setShown] = useState<NotebookState | null>(null);
+  const [taskWidth, setTaskWidth] = useState(340);
   const saver = useRef<Autosave | null>(null);
   // AGR-01: "Tekshirish" notebook'ning eng so'nggi holatini oladi (saqlanmagan o'zgarishlar ham).
   const latest = useRef<NotebookState | null>(null);
@@ -240,6 +241,36 @@ export default function LabPage({ code }: { code: string }) {
     }
   }
 
+  const insertCode = useCallback(
+    (snippet: string) => {
+      if (!loaded) return;
+      const base = latest.current ?? loaded.notebook;
+      const next: NotebookState = {
+        ...base,
+        cells: [...base.cells, { id: newCellId(), type: "code", source: snippet }],
+      };
+      latest.current = next;
+      saver.current?.change(next);
+      setShown(next);
+      setNotebookKey((k) => k + 1);
+    },
+    [loaded],
+  );
+
+  function startResize(event: React.PointerEvent<HTMLDivElement>) {
+    const startX = event.clientX;
+    const startW = taskWidth;
+    const onMove = (e: PointerEvent) => {
+      setTaskWidth(Math.max(260, Math.min(540, startW + (e.clientX - startX))));
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+  }
+
   const title = loaded?.topic ? `${code}. ${loaded.topic.title}` : code;
   const policy = loaded?.work.policy;
   const lab = loaded?.topic?.lab;
@@ -264,7 +295,10 @@ export default function LabPage({ code }: { code: string }) {
         </p>
       )}
       {loaded && policy && policy !== "closed" && (
-        <div className="lab-layout">
+        <div
+          className="lab-layout"
+          style={{ ["--task-width" as string]: `${taskWidth}px` }}
+        >
           <aside className="lab-task" aria-labelledby="lab-task-title">
             <h2 id="lab-task-title">{t("lab.task.title")}</h2>
             {policy !== "on_time" && (
@@ -275,8 +309,9 @@ export default function LabPage({ code }: { code: string }) {
               getNotebook={() => latest.current ?? loaded.notebook}
               onStep={onStep}
               onError={onRunError}
+              onInsertCode={insertCode}
+              helpSlot={<HelpButton code={code} />}
             />
-            <HelpButton code={code} />
             <TeacherMessages code={code} />
             <AnnouncementsPanel
               url="/api/me/announcements"
@@ -286,6 +321,21 @@ export default function LabPage({ code }: { code: string }) {
               <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
             </p>
           </aside>
+          <div
+            className="lab-resizer"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={t("lab.task.resize")}
+            aria-valuemin={260}
+            aria-valuemax={540}
+            aria-valuenow={taskWidth}
+            tabIndex={0}
+            onPointerDown={startResize}
+            onKeyDown={(e) => {
+              if (e.key === "ArrowRight") setTaskWidth((w) => Math.min(540, w + 24));
+              if (e.key === "ArrowLeft") setTaskWidth((w) => Math.max(260, w - 24));
+            }}
+          />
           <section className="lab-main" aria-label={t("lab.notebook")}>
             <p className="save-status" aria-live="polite">
               <SaveIndicator status={status} onResolve={resolve} />

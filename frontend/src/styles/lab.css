@@ -23,13 +23,32 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-/* 1280×768, 1366×768 va 1920×1080: uch ustun, gorizontal scroll yo'q */
+.lab-resizer {
+  display: none;
+}
+
+/* 1280×768, 1366×768 va 1920×1080: uch ustun + o'lcham o'zgartirgich, gorizontal scroll yo'q */
 @media (min-width: 1200px) {
   .lab-layout {
     grid-template-columns:
-      minmax(15rem, 19rem)
+      minmax(16rem, var(--task-width, 21.25rem))
+      6px
       minmax(0, 1fr)
       minmax(12rem, 15rem);
+  }
+
+  .lab-resizer {
+    display: block;
+    width: 6px;
+    cursor: col-resize;
+    border-radius: var(--radius-pill);
+    background: var(--line);
+    transition: background-color 0.15s ease;
+  }
+
+  .lab-resizer:hover,
+  .lab-resizer:focus-visible {
+    background: var(--primary);
   }
 }
 
@@ -197,14 +216,75 @@
   max-width: 22rem;
 }
 
-/* AGR-01: Topshiriq sharti va "Tekshirish" */
-.task-steps {
-  padding-left: var(--space-5);
-  margin: var(--space-3) 0;
+/* AGR-01 / UI-10 (#351): Topshiriq sharti, qadam kartochkalari, kod bloki va amallar paneli */
+.task-statement pre,
+.lab-task pre {
+  overflow-x: auto;
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+  padding: var(--space-2) var(--space-3);
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
 }
 
-.task-steps li {
-  margin-bottom: var(--space-1);
+.task-statement pre code,
+.lab-task pre code {
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.task-code-block {
+  margin: var(--space-2) 0;
+}
+
+.task-insert-btn {
+  margin-top: var(--space-1);
+}
+
+.task-steps {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.task-step-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+}
+
+.task-step-passed {
+  border-left-color: var(--ok);
+}
+
+.task-step-failed {
+  border-left-color: var(--bad);
+}
+
+.lab-action-bar {
+  position: sticky;
+  bottom: 0;
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .task-params {

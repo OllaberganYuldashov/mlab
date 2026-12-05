@@ -28,7 +28,7 @@ const ASSIGNMENT = {
   code: "A01",
   title: "Pandas bilan ma'lumotlarni tozalash",
   level: "basic",
-  statement: "`iris` jadvalidagi bo'sh qiymatlarni to'ldiring.",
+  statement: "`iris` jadvalidagi bo'sh qiymatlarni to'ldiring.\n```python\ndf = mlab.load('iris')\nprint(df.head())\n```",
   params: { dataset: "iris", column: "sepal_length" },
   steps: [
     {
@@ -143,6 +143,17 @@ for (const viewport of VIEWPORTS) {
     await expect(
       page.getByRole("button", { name: messages["lab.help.ask"] }),
     ).toHaveClass(/btn-help/);
+
+    // UI-10 (#351): kodni katakka qo'yish, kenglik o'zgartirgich va qorong'i rejim
+    await page.getByRole("button", { name: messages["lab.task.insertCode"] }).click();
+    await expect(page.getByRole("region", { name: "Kod katagi 2" })).toBeVisible();
+    const resizer = page.getByRole("separator", { name: messages["lab.task.resize"] });
+    await expect(resizer).toBeVisible();
+    await resizer.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(resizer).toHaveAttribute("aria-valuenow", "364");
+    await page.getByRole("button", { name: messages["theme.dark"] }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     // Gorizontal scroll yo'q.
     expect(
