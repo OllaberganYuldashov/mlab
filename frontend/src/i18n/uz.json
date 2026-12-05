@@ -27,6 +27,7 @@
   "theme.dark": "Qorong'i",
   "common.loading": "Yuklanmoqda…",
   "common.networkError": "Server bilan aloqa yo'q. Birozdan keyin qayta urinib ko'ring.",
+  "common.retry": "Qayta urinish",
   "common.unexpectedError": "Kutilmagan xato. Qayta urinib ko'ring.",
   "field.hemisId": "Hemis ID",
   "field.hemisId.hint": "12 ta raqam",

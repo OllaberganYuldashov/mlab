@@ -8,15 +8,21 @@ export type { components, paths };
 export type ApiSchema<K extends keyof components["schemas"]> = components["schemas"][K];
 
 export type ApiResult<T> =
-  | { ok: true; status: number; data: T }
-  | { ok: false; status: number; data: unknown };
+  | { ok: true; status: number; data: T; networkError?: false }
+  | { ok: false; status: number; data: unknown; networkError?: boolean };
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 function readCookie(name: string): string | null {
   for (const part of document.cookie.split("; ")) {
     const [key, ...rest] = part.split("=");
-    if (key === name) return decodeURIComponent(rest.join("="));
+    if (key === name) {
+      try {
+        return decodeURIComponent(rest.join("="));
+      } catch {
+        return null;
+      }
+    }
   }
   return null;
 }
@@ -34,26 +40,30 @@ export async function api<T = unknown>(
 ): Promise<ApiResult<T>> {
   const method = options.method ?? "GET";
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (!SAFE_METHODS.has(method)) {
-    headers["X-CSRFToken"] = await ensureCsrf();
-  }
-  const init: RequestInit = { method, headers, credentials: "same-origin" };
-  if (options.body !== undefined) {
-    headers["Content-Type"] = "application/json";
-    init.body = JSON.stringify(options.body);
-  }
-  const response = await fetch(path, init);
-  const text = await response.text();
-  let data: unknown = null;
-  if (text) {
-    try {
-      data = JSON.parse(text);
-    } catch {
-      data = null;
+  try {
+    if (!SAFE_METHODS.has(method)) {
+      headers["X-CSRFToken"] = await ensureCsrf();
     }
+    const init: RequestInit = { method, headers, credentials: "same-origin" };
+    if (options.body !== undefined) {
+      headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(options.body);
+    }
+    const response = await fetch(path, init);
+    const text = await response.text();
+    let data: unknown = null;
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+    }
+    if (response.ok) return { ok: true, status: response.status, data: data as T };
+    return { ok: false, status: response.status, data };
+  } catch {
+    return { ok: false, status: 0, data: null, networkError: true };
   }
-  if (response.ok) return { ok: true, status: response.status, data: data as T };
-  return { ok: false, status: response.status, data };
 }
 
 /** DRF maydon xatolari: `{field: ["xabar", ...]}` → `{field: "xabar"}` (faqat satrlar). */

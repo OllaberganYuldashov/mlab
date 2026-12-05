@@ -32,6 +32,8 @@ export default function ChangePasswordPage({
         setOldPassword("");
         setNewPassword("");
         onChanged();
+      } else if (result.networkError) {
+        setFormError(t("common.networkError"));
       } else if (result.status === 400) {
         const found = fieldErrors(result.data);
         setErrors(found);

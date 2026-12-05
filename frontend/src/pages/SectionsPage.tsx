@@ -65,6 +65,8 @@ export default function SectionsPage() {
       if (result.ok) {
         setSections((prev) => [result.data, ...(prev ?? [])]);
         setName("");
+      } else if (result.networkError) {
+        setErrors({ form: t("common.networkError") });
       } else {
         const found = fieldErrors(result.data);
         setErrors(Object.keys(found).length ? found : { form: t("common.unexpectedError") });
