@@ -53,6 +53,12 @@ for k in (1, 3, 5, 11, 25, 50):
     print(f"k = {k:<2} | 5-fold CV aniqlik: {baho:.3f}")
 ```
 
+**Kod izohi:**
+- `KNeighborsClassifier(k)` — yangi nuqtani eng yaqin `k` ta qo'shnisi ovozi bilan tasniflovchi modelni yaratadi.
+- `cross_val_score(..., X, y, cv=5).mean()` — har bir `k` uchun 5-fold cross-validation o'rtacha aniqligini qaytaradi.
+- `for k in (1, 3, 5, 11, 25, 50)` — kichik (shovqinga sezgir) va juda katta (haddan tashqari silliq) `k` qiymatlarini solishtiradi.
+- **Kutilayotgan natija:** `k = 5..11` atrofida eng yuqori (`~0.97–0.98`) aniqlik, `k = 50` da esa pasayish ko'rinadi.
+
 E'tibor bering: `k = 50` bo'lganda bitta sinfda jami 50 ta misol (5-fold ichida har o'qitish bo'lagida atigi 40 ta) borligi sababli qo'shnilar orasiga boshqa sinflar ham majburan aralashib, aniqlik sezilarli tushib ketadi.
 
 ## Masshtablashning amaliy ta'siri
@@ -76,6 +82,12 @@ print(f"Masshtabsiz CV:   {oddiy:.3f}")
 print(f"Standartlangan:   {standart:.3f}")
 ```
 
+**Kod izohi:**
+- `wine.drop(columns="cultivar")` — turlicha birliklardagi (`proline` yuzlab, boshqalari `0..5`) 13 ta belgini ajratadi.
+- `KNeighborsClassifier(5)` (masshtabsiz) — katta sonli ustunlar Evklid masofasini bosib ketishi natijasida aniqlik pasayishini ko'rsatadi.
+- `make_pipeline(StandardScaler(), KNeighborsClassifier(5))` — har fold ichida barcha belgilarni bir xil masshtabga keltirib k-NN ni baholaydi.
+- **Kutilayotgan natija:** masshtabsiz CV (`~0.69`) dan standartlangan CV (`~0.95+`) ga keskin o'sish ko'rinadi.
+
 ## Masofaga qarab og'irlik berish
 
 Oddiy k-NN (`weights="uniform"`) tanlangan barcha `k` ta qo'shniga mutlaqo teng ovoz beradi: yangi nuqtadan `0.1` masofadagi juda yaqin qo'shni ham, `2.5` masofadagi ancha uzoq qo'shni ham bir xil `1` ta ovozga ega bo'ladi. `weights="distance"` rejimida esa yaqinroq qo'shnilar masofaga teskari proporsional (`1 / d`) kuchliroq ovoz oladi, bu ayniqsa sinflar chegarasida foydali.
@@ -95,6 +107,12 @@ for ogirlik in ("uniform", "distance"):
     pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=7, weights=ogirlik))
     print(f"weights = {ogirlik:<8} | CV aniqlik: {cross_val_score(pipe, Xb, yb, cv=5).mean():.3f}")
 ```
+
+**Kod izohi:**
+- `KNeighborsClassifier(n_neighbors=7, weights=ogirlik)` — 7 ta qo'shnini oladi; `"uniform"` barcha qo'shniga teng ovoz beradi, `"distance"` esa yaqinroq qo'shniga ko'proq vazn beradi.
+- `make_pipeline(StandardScaler(), ...)` — masofa hisobidan oldin belgilarni standartlaydi.
+- `cross_val_score(pipe, Xb, yb, cv=5).mean()` — har ikki vazn usuli uchun 5-fold o'rtacha aniqlikni qaytaradi.
+- **Kutilayotgan natija:** har ikki rejim uchun `~0.96–0.97` atrofidagi CV aniqliklari yonma-yon chiqadi.
 
 ## O'lchov la'nati va k-NN chegaralari
 

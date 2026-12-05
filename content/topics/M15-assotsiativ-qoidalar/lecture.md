@@ -55,6 +55,12 @@ print("Yakka mahsulotlar support qiymati:")
 print(jadval.mean().round(3))
 ```
 
+**Kod izohi:**
+- `set().union(*savatlar)` — barcha 8 ta xarid savatidagi takrorlanmas mahsulotlar to'plamini yig'adi va `sorted(...)` alifbo bo'yicha tartiblaydi.
+- `pd.DataFrame([[m in s ...]], columns=mahsulotlar)` — har savatda har mahsulot bor (`True`) yoki yo'qligini (`False`) ko'rsatuvchi binar jadval tuzadi.
+- `jadval.mean()` — `True=1, False=0` bo'lgani uchun har bir mahsulot uchragan savatlar ulushini (`support`) qaytaradi.
+- **Kutilayotgan natija:** `non` (`0.75`), `sut` (`0.625`) kabi eng ommabop mahsulotlarning `support` qiymatlari chiqadi.
+
 ## Qoidalarni hisoblash va saralash
 
 Endi `min_support = 0.25` (kamida 25% savatda uchragan) sharti bilan barcha `{A} → {B}` juftlik qoidalarini chiqaramiz va ularning `support`, `confidence` hamda `lift` qiymatlarini hisoblaymiz.
@@ -92,6 +98,13 @@ natija = pd.DataFrame(qoidalar, columns=["A", "B", "support", "confidence", "lif
 print(natija.sort_values("lift", ascending=False).to_string(index=False))
 ```
 
+**Kod izohi:**
+- `support(*nomlar)` — berilgan barcha mahsulotlar bitta savatda birga uchragan qatorlar ulushini (`all(axis=1).mean()`) hisoblaydi.
+- `permutations(mahsulotlar, 2)` — barcha yo'naltirilgan `A → B` juftliklarini hosil qiladi (`support >= 0.25` filtri bilan).
+- `conf = s / support(a)` — shartli ehtimolni (`confidence`), `conf / support(b)` esa tasodifiy uchrashga nisbatan bog'liqlik kuchini (`lift`) qaytaradi.
+- `natija.sort_values("lift", ascending=False)` — eng foydali (`lift > 1`) qoidalarni jadval boshiga chiqaradi.
+- **Kutilayotgan natija:** `tuxum → sut`, `shakar → choy` kabi `lift > 1` bo'lgan kuchli qoidalar yuqorida ko'rinadi.
+
 ## Apriori algoritmi va qidiruvni qisqartirish
 
 Do'konda 5 ta emas, 10 000 ta mahsulot bo'lsa, mumkin bo'lgan to'plamlar soni `2¹⁰⁰⁰⁰` dan oshib ketadi — barcha kombinatsiyalarni tekshirish jismonan imkonsiz. **Apriori** algoritmi bu muammoni juda oddiy, ammo kuchli tamoyil (**monotonlik xossasi**) bilan hal qiladi:
@@ -121,6 +134,13 @@ L2 = [t for t in nomzod_2 if sup(t) >= min_sup]
 print("Tez-tez uchraydigan yakka (L1):", [sorted(t) for t in L1])
 print("Tekshirilgan 2-juftliklar:", len(nomzod_2), "| Qolgan (L2):", [sorted(t) for t in L2])
 ```
+
+**Kod izohi:**
+- `sup = lambda t: sum(t.issubset(s) for s in savatlar) / n` — `t` to'plami nechta savat ichida borligini sanab `support` ulushini qaytaradi.
+- `L1` — `min_sup = 0.35` chegarasidan o'tgan tez-tez uchraydigan yakka mahsulotlarni tanlaydi (`tuxum` shu bosqichda chiqib ketadi).
+- `combinations(L1, 2)` — faqat `L1` elementlaridan `a | b` birlashma juftlik nomzodlarini (`nomzod_2`) yaratadi (Apriori qisqartirishi).
+- `L2` — nomzodlardan haqiqatan `min_sup` dan o'tgan 2-elementli to'plamlarni saqlab qoladi.
+- **Kutilayotgan natija:** `tuxum` erta chiqarib tashlanib faqat 6 ta juftlik tekshiriladi va 2 ta tez-tez uchraydigan juftlik (`L2`) qoladi.
 
 ## Amaliy qo'llashda ehtiyot choralari
 

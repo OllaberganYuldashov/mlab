@@ -75,7 +75,7 @@ test("I2: ma'ruza → kod → test → laboratoriya → saqlash", async ({ page,
 
   // 1. Ma'ruza va "O'zing sinab ko'r".
   await page.goto("/");
-  await page.getByRole("link", { name: messages["nav.topics"] }).click();
+  await page.getByRole("main").getByRole("link", { name: messages["nav.topics"] }).click();
   await page.getByRole("link", { name: "M01. ML asoslari" }).click();
   await page.getByRole("button", { name: messages["lab.run"] }).click();
   await expect(page.getByTestId("run-output")).toContainText("6", { timeout: 90_000 });

@@ -3,6 +3,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -41,7 +42,7 @@ vi.mock("./CodeEditor", () => ({
     value: string;
     label: string;
     onChange: (v: string) => void;
-    onRun: () => void;
+    onRun: (action?: "stay" | "next" | "insert") => void;
   }) => (
     <textarea
       aria-label={label}
@@ -50,7 +51,13 @@ vi.mock("./CodeEditor", () => ({
       onKeyDown={(e) => {
         if (e.key === "Enter" && e.shiftKey) {
           e.preventDefault();
-          onRun();
+          onRun("next");
+        } else if (e.key === "Enter" && e.altKey) {
+          e.preventDefault();
+          onRun("insert");
+        } else if (e.key === "Enter" && e.ctrlKey) {
+          e.preventDefault();
+          onRun("stay");
         }
       }}
     />
@@ -149,5 +156,60 @@ describe("Notebook (LAB-01)", () => {
       screen.getByRole("button", { name: "1-katakni ishga tushirish" }),
     );
     expect(await screen.findByText("NameError: x")).toBeInTheDocument();
+  });
+
+  it("UI-09 (#350): nusxa olish, Markdown double-click, Hammasini ishga tushirish, qayta ishga tushirish, uzun chiqish yig'iladi", async () => {
+    fake.restarted = 0;
+    const executed: string[] = [];
+    const manyLines = Array.from({ length: 20 }, (_, i) => `qator-${i + 1}`).join("\n");
+    fake.run = async (code, emit) => {
+      executed.push(code);
+      emit({ kind: "stdout", text: manyLines });
+      return { ok: true, result: null, error: null };
+    };
+    const user = userEvent.setup();
+    render(
+      <NotebookView
+        initial={{
+          format: 1,
+          cells: [
+            { id: "c1", type: "code", source: "x = 1" },
+            { id: "m1", type: "markdown", source: "**Eslatma**" },
+          ],
+        }}
+        saveIndicator={<span>Saqlandi</span>}
+      />,
+    );
+
+    // Yuqori panelda saqlanish holati ko'rinadi
+    expect(screen.getByText("Saqlandi")).toBeInTheDocument();
+
+    // Markdown katak ikki marta bosilganda tahrirga o'tadi
+    fireEvent.doubleClick(screen.getByText("Eslatma"));
+    expect(screen.getByRole("textbox", { name: "Matn katagi 2" })).toBeInTheDocument();
+
+    // Katakdan nusxa olish
+    await user.click(screen.getByRole("button", { name: "1-katakdan nusxa olish" }));
+    expect(screen.getAllByRole("region")).toHaveLength(3);
+
+    // Hammasini ishga tushirish: ikkala kod katagini bajaradi, uzun chiqish yig'iladi
+    await user.click(screen.getByRole("button", { name: messages["lab.runAll"] }));
+    expect(await screen.findAllByTestId("cell-duration")).toHaveLength(2);
+    expect(executed).toEqual(["x = 1", "x = 1"]);
+    const expandBtn = screen.getAllByRole("button", { name: "To'liq ko'rish (20 qator)" })[0];
+    expect(expandBtn).toBeDefined();
+    if (expandBtn) await user.click(expandBtn);
+    expect(screen.getByText(/qator-20/)).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: messages["lab.output.collapse"] }));
+
+    // Alt+Enter yangi katak qo'shadi
+    const editor = screen.getByRole("textbox", { name: "Kod katagi 1" });
+    fireEvent.keyDown(editor, { key: "Enter", altKey: true });
+    await waitFor(() => expect(screen.getAllByRole("region")).toHaveLength(4));
+
+    // Muhitni qayta ishga tushirish chiqishlarni tozalaydi
+    await user.click(screen.getByRole("button", { name: messages["lab.restart"] }));
+    expect(fake.restarted).toBe(1);
+    expect(screen.queryByTestId("cell-output")).toBeNull();
   });
 });

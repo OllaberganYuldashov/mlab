@@ -120,4 +120,26 @@ describe("RunnableCode (CNT-02, LAB-02)", () => {
       screen.getByRole("button", { name: messages["lab.run"] }),
     ).toBeEnabled();
   });
+
+  it("UI-08 (#348): boshqa qadam/blokka o'tilganda eski matn va matplotlib grafigi ko'rinmaydi", async () => {
+    fake.next = async (emit) => {
+      emit({ kind: "stdout", text: "qadam-1-chiqish" });
+      emit({ kind: "figure", png: "PLOT_STEP_1" });
+      return { ok: true, result: "101", error: null };
+    };
+    const user = userEvent.setup();
+    const { rerender } = render(<RunnableCode blockId="M01-s1-b0" code="print('qadam-1-chiqish')" />);
+    await user.click(screen.getByRole("button", { name: messages["lab.run"] }));
+    expect(await screen.findByText("qadam-1-chiqish")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Grafik 1" })).toHaveAttribute(
+      "src",
+      "data:image/png;base64,PLOT_STEP_1",
+    );
+
+    // Keyingi qadamdagi blok (xuddi o'sha DOM o'rnida rerender bo'lsa ham) — natija ko'rinmaydi
+    rerender(<RunnableCode blockId="M01-s2-b0" code="print('qadam-2')" />);
+    expect(screen.queryByTestId("run-output")).toBeNull();
+    expect(screen.queryByText("qadam-1-chiqish")).toBeNull();
+    expect(screen.queryByRole("img")).toBeNull();
+  });
 });

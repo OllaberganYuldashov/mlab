@@ -30,6 +30,12 @@ plt.title("k-means (k=3) klasterlari va markazlari")
 print("Markazlar:\n", km.cluster_centers_.round(2))
 ```
 
+**Kod izohi:**
+- `KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)` — ma'lumotni 3 ta klasterga ajratadi; `n_init=10` algoritmni 10 xil boshlang'ich markazdan ishga tushirib eng yaxshisini tanlaydi.
+- `km.labels_` — har bir nuqtaning klaster raqamini (`0, 1, 2`), `km.cluster_centers_` esa 3 ta klaster markazining koordinatalarini qaytaradi.
+- Ikkinchi `plt.scatter(..., marker="x", color="red")` — topilgan markazlarni qizil xoch belgisi bilan ajratib ko'rsatadi.
+- **Kutilayotgan natija:** uchta rangli guruh va ularning o'rtasidagi qizil markazlar grafigi hamda koordinatalari chiqadi.
+
 ## k ni tanlash: "tirsak" (Elbow) usuli
 
 k-means ning eng muhim savoli: klasterlar soni `k` ni nechaga teng olish kerak? Buni baholash uchun **inertia** (klaster ichidagi masofalar kvadratlari yig'indisi) hisoblanadi. `k` oshgani sari markazlar ko'payib, inertia doim kamayib boradi (`k = n` bo'lganda inertia `0` bo'ladi).
@@ -53,6 +59,12 @@ for k, val in zip(ks, inertia):
     print(f"k = {k} | inertia = {val:.1f}")
 ```
 
+**Kod izohi:**
+- `range(1, 8)` — `k` ni `1` dan `7` gacha sinab ko'rish uchun ro'yxat tuzadi.
+- `.inertia_` — har bir nuqtaning o'z klaster markazigacha bo'lgan kvadrat masofalari yig'indisini qaytaradi.
+- `plt.plot(ks, inertia, "o-")` — `k` oshgani sari inersiyaning pasayish egri chizig'ini chizadi.
+- **Kutilayotgan natija:** `k = 1 → 2 → 3` da keskin pasayish, `k = 3` dan keyin esa sekinlashish ("tirsak") yaqqol ko'rinadi.
+
 ## Silhouette koeffitsiyenti
 
 Tirsak grafigi ba'zan silliq bo'lib, aniq burilish nuqtasi ko'rinmay qolishi mumkin. Bunday paytda **Silhouette koeffitsiyenti** yordam beradi: u har bir nuqta uchun o'z klasteri ichidagi o'rtacha masofa (`a`) bilan eng yaqin qo'shni klastergacha masofani (`b`) solishtiradi: `s = (b - a) / max(a, b)`.
@@ -70,6 +82,11 @@ for k in range(2, 6):
     labels = KMeans(k, n_init=10, random_state=0).fit_predict(X)
     print(f"k = {k} | Silhouette = {silhouette_score(X, labels):.3f}")
 ```
+
+**Kod izohi:**
+- `KMeans(k, ...).fit_predict(X)` — klasterlashni bajarib har nuqtaning klaster raqamini bir yo'la qaytaradi (`k >= 2` bo'lishi shart).
+- `silhouette_score(X, labels)` — klasterlar ichki zichligi va o'zaro uzoqligini `-1..+1` oralig'ida baholaydi (`1` ga yaqin — eng aniq ajralish).
+- **Kutilayotgan natija:** `k = 2` (ikki katta guruh) va `k = 3` da eng yuqori (`~0.66–0.76`) Silhouette baholari chiqadi.
 
 ## k-means cheklovlari va standartlash
 
@@ -98,6 +115,12 @@ ax[1].scatter(Xm[:, 0], Xm[:, 1], c=db_labels, s=10)
 ax[1].set_title("DBSCAN")
 print("DBSCAN yorliqlari:", sorted(set(db_labels)))
 ```
+
+**Kod izohi:**
+- `make_moons(300, noise=0.06, random_state=0)` — ikkita yoy shaklidagi no-sferik 300 ta nuqtani hosil qiladi.
+- `DBSCAN(eps=0.2, min_samples=5).fit_predict(Xm)` — `eps` radiusida kamida 5 ta qo'shnisi bor zich hududlarni bitta klasterga birlashtiradi; shovqin nuqtalarga `-1` yorlig'ini beradi.
+- `plt.subplots(1, 2, figsize=(8, 3))` — ikkala algoritm natijasini yonma-yon solishtirish uchun 2 ta panel yaratadi.
+- **Kutilayotgan natija:** `k-means` yoylarni noto'g'ri to'g'ri chiziq bilan kesadi, `DBSCAN` esa ikkala yoyni aniq ajratib chiqadi.
 
 ```quiz
 question: Klasterlar yarim oy shaklida va shovqin nuqtalar bor. Qaysi algoritm mosroq?

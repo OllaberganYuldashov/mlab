@@ -42,6 +42,13 @@ print("Topilgan w =", model.coef_[0].round(2), "| b =", round(model.intercept_, 
 print("100 m² uy narxi bashorati:", model.predict([[100]]).round(1))
 ```
 
+**Kod izohi:**
+- `np.random.default_rng(0)` — bir xil natija beruvchi tasodifiy sonlar generatorini yaratadi.
+- `rng.uniform(30, 150, 60).reshape(-1, 1)` — `30..150` oralig'ida 60 ta maydon qiymatini `(60, 1)` matritsaga o'giradi; `rng.normal(0, 15, 60)` esa haqiqiy chiziqqa normal shovqin qo'shadi.
+- `LinearRegression().fit(x, y)` — eng kichik kvadratlar usuli bilan `coef_` (`w`) va `intercept_` (`b`) parametrlarini topadi.
+- `model.predict([[100]])` — 100 m² uy uchun bashorat massivini qaytaradi.
+- **Kutilayotgan natija:** asl `w=2.5, b=40` ga yaqin koeffitsiyentlar va taxminan `290` atrofidagi bashorat chop etiladi.
+
 ## Regressiya sifatini baholash
 
 Modelni o'qitgach, uning qanchalik yaxshi ishlashini test to'plamida raqamli metrikalar bilan baholaymiz:
@@ -66,6 +73,12 @@ print("MAE:", round(mean_absolute_error(y_te, bashorat), 2))
 print("RMSE:", round(np.sqrt(mean_squared_error(y_te, bashorat)), 2))
 print("R²:", round(r2_score(y_te, bashorat), 3))
 ```
+
+**Kod izohi:**
+- `train_test_split(..., test_size=0.25, random_state=0)` — 60 ta nuqtaning 15 tasini test, 45 tasini o'qitish to'plamiga ajratadi.
+- `mean_absolute_error(y_te, bashorat)` — o'rtacha mutlaq xatoni (`MAE`), `np.sqrt(mean_squared_error(...))` — ildiz o'rtacha kvadrat xatoni (`RMSE`) hisoblaydi.
+- `r2_score(y_te, bashorat)` — model ma'lumotdagi o'zgaruvchanlikning qancha ulushini tushuntirganini (`R²`) qaytaradi.
+- **Kutilayotgan natija:** `MAE` va `RMSE` shovqin darajasi (`~15`) atrofida, `R²` esa `0.95` dan yuqori chiqadi.
 
 ```quiz
 question: Test to'plamida R² = 0 chiqdi. Bu nimani anglatadi?
@@ -97,6 +110,13 @@ print("Koeffitsiyentlar:", dict(zip(X.columns, m.coef_.round(4))))
 print("O'qitish R²:", round(m.score(x_tr, y_tr), 3), "| Test R²:", round(m.score(x_te, y_te), 3))
 ```
 
+**Kod izohi:**
+- `wine[["color_intensity", "proline", "total_phenols"]]` — 3 ta belgi ustunidan ko'p o'lchovli `X` jadvalini tuzadi; `y` esa `alcohol` nishoni.
+- `LinearRegression().fit(x_tr, y_tr)` — har bir belgi uchun alohida og'irlik (`m.coef_`) o'rganadi.
+- `dict(zip(X.columns, m.coef_.round(4)))` — har bir belgi nomini uning koeffitsiyenti bilan lug'atga birlashtiradi.
+- `m.score(...)` — o'qitish va test to'plamidagi $R^2$ qiymatlarini qaytaradi.
+- **Kutilayotgan natija:** uchta belgining og'irliklari hamda o'qitish va test $R^2$ ko'rsatkichlari (`~0.5–0.6` atrofida) chop etiladi.
+
 ## Qoldiqlar tahlili
 
 Yaxshi chiziqli model faqat yuqori `R²` bilan emas, balki **qoldiqlar (residuals)** ko'rinishi bilan ham tekshiriladi. Qoldiq — bu `y - ŷ`. Agar haqiqiy bog'liqlik chiziqli bo'lsa, qoldiqlar nol atrofida hech qanday aniq naqshsiz, tasodifiy bulut kabi tarqalishi kerak.
@@ -122,6 +142,12 @@ plt.xlabel("Bashorat qilingan spirt darajasi")
 plt.ylabel("Qoldiq (haqiqiy - bashorat)")
 plt.title("Test to'plamida qoldiqlar taqsimoti")
 ```
+
+**Kod izohi:**
+- `qoldiq = y_te - pred` — har test misoli uchun haqiqiy qiymat va bashorat orasidagi xatoni (qoldiqni) hisoblaydi.
+- `plt.scatter(pred, qoldiq, ...)` — gorizontal o'qqa bashoratni, vertikal o'qqa esa qoldiqni chizadi.
+- `plt.axhline(0, color="gray", linestyle="--")` — nol xato chizig'ini qo'shadi (ideal holatda nuqtalar shu chiziq atrofida tekis sochiladi).
+- **Kutilayotgan natija:** nol chizig'ining yuqori va pastida tarqalgan qoldiqlar nuqtali grafigi chiqadi.
 
 ## Chiziqli regressiya chegaralari
 
