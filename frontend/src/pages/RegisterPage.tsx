@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { api, fieldErrors, type Direction, type PolicyVersion } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
 import { nextParam } from "../nav";
@@ -86,6 +87,12 @@ export default function RegisterPage() {
 
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("nav.register") },
+        ]}
+      />
       <div className="card auth-card auth-card-wide">
         <h1>{t("register.title")}</h1>
         <form onSubmit={submit} noValidate>

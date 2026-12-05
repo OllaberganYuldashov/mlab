@@ -1,9 +1,9 @@
 /** ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`). */
 import { type ReactNode, useEffect, useState } from "react";
 import { api } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
-import { Link } from "../Link";
 
 export type CardLevel = "ok" | "warn" | "fail";
 type CheckLevel = "ok" | "fail";
@@ -126,10 +126,13 @@ export default function SystemStatusPage() {
 
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("system.title") },
+        ]}
+      />
       <div className="section-header">
-        <p className="muted">
-          <Link to="/">{t("nav.home")}</Link>
-        </p>
         <div className="section-header-row">
           <div>
             <h1>{t("system.title")}</h1>

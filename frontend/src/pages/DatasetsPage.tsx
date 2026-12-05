@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type DatasetOut } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
 import { DATASETS_META } from "./datasetsMeta";
@@ -24,6 +25,12 @@ export default function DatasetsPage() {
 
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("datasets.title") },
+        ]}
+      />
       <p className="links">
         <Link to="/topics">{t("topics.back")}</Link>
       </p>

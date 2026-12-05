@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type PolicyVersion } from "../api";
+import Breadcrumbs from "../Breadcrumbs";
 import { Link } from "../Link";
 import { t } from "../i18n";
 
@@ -26,6 +27,12 @@ export default function PolicyPage() {
 
   return (
     <main className="app">
+      <Breadcrumbs
+        items={[
+          { label: t("nav.home"), to: "/" },
+          { label: t("policy.title") },
+        ]}
+      />
       <article className="card policy-doc">
         <h1>{t("policy.title")}</h1>
         {version && (
