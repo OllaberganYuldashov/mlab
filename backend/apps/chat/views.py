@@ -47,6 +47,8 @@ from apps.sections.settings import effective_settings
 PAGE_SIZE = 50
 # COM-03: e'lonlar kam va qisqa umrli — eng yangilari, sahifalashsiz.
 ANNOUNCEMENTS_LIMIT = 20
+# PostgreSQL signed bigint chegarasi: `before` parametri bundan katta bo'lsa 500 emas, 400 (#421).
+MAX_BEFORE_ID = (1 << 63) - 1
 
 
 class ChatThrottle(UserRateThrottle):
@@ -127,9 +129,12 @@ def _history(section: Section, request: Request) -> Response:
         .order_by("-id")
     )
     if raw is not None:
-        if not raw.isdigit():
+        if not (raw.isascii() and raw.isdigit()):
             raise ValidationError({"before": ["Butun son bo'lishi kerak."]})
-        rows = rows.filter(id__lt=int(raw))
+        before_id = int(raw)
+        if before_id < 1 or before_id > MAX_BEFORE_ID:
+            raise ValidationError({"before": ["Butun son bo'lishi kerak."]})
+        rows = rows.filter(id__lt=before_id)
     page = list(rows[: PAGE_SIZE + 1])
     more = len(page) > PAGE_SIZE
     page = page[:PAGE_SIZE]

@@ -360,3 +360,28 @@ def test_cnt_06_save_answers_expired_and_already_submitted(course: Course) -> No
     again = client.patch(url, {"answers": {1: 0}}, format="json")
     assert again.status_code == 409
     assert again.json()["code"] == "already_submitted"
+
+
+def test_cnt_06_finalize_expired_celery_task_and_beat_schedule(
+    course: Course, settings: Any
+) -> None:
+    """#421: muddati o'tgan testlarni yopuvchi Celery vazifa va beat jadvali ulangan."""
+    from apps.courses.tasks import finalize_expired_quizzes
+
+    schedule = settings.CELERY_BEAT_SCHEDULE
+    assert "finalize-expired-quizzes" in schedule
+    assert (
+        schedule["finalize-expired-quizzes"]["task"]
+        == "apps.courses.tasks.finalize_expired_quizzes"
+    )
+
+    client = _client(_student(course))
+    attempt = client.post(START).json()
+    aid = attempt["id"]
+    QuizAttempt.objects.filter(pk=aid).update(deadline=timezone.now() - timedelta(minutes=5))
+
+    closed_count = finalize_expired_quizzes()
+    assert closed_count == 1
+    reloaded = QuizAttempt.objects.get(pk=aid)
+    assert reloaded.submitted_at is not None
+    assert reloaded.score == 0
