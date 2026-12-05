@@ -3,6 +3,18 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-05 (sessiyada)
+- **AI limitlari (#230): A** — talabaga 30/kun, platformaga 1000/kun; pilotdan keyin loglarga qarab `.env` da.
+- **Mustaqil topshiriq (#376): A** — avtomatik baholanadi (SRS 8); kontent testlari Gemini'ga (#380–#382).
+- **AI prod'da yoqiladi** (`AI_PROVIDER=gemini`): `off`-rejim kerak emas. Egasi `GEMINI_API_KEY`ni ~2 kun ichida
+  serverga qo'yadi; so'raganda Claude qadamma-qadam tushuntiradi (kalit chatga yozilmaydi).
+
+## 2026-12-04 (sessiyada)
+- Model doim Opus, effort ish murakkabligiga qarab; ulush low/medium/high = 50/30/20 (faqat Yashil holatda).
+- Dispetcher tungi run'ni Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort bilan ochadi; bog'liq issue —
+  `status:blocked`.
+- I5 va kontent issue'larga bo'lindi (#300–#332); UI/kontent so'rovlari — #345–#368; SRS v2.1 (#369) egasi merge qildi.
+
 ## 2026-12-02 (sessiyada, kechki)
 - **Gemini lokal:** Antigravity'da bulut avtopiloti yo'q — Gemini run'larini egasi o'z kompyuterida (Windows, Docker
   Desktop) qulay vaqtda ishga tushiradi. Afzallik: Docker bor — lokal smoke (`docker compose`), sandbox bilan
