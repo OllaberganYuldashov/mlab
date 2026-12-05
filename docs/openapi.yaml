@@ -677,7 +677,7 @@ paths:
   /api/labs/{code}/tutor:
     post:
       operationId: labs_tutor_create
-      description: 'AI-04: talaba savoli server orqali AI provayderiga.'
+      description: 'AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga.'
       summary: Ustoz-AI savoli
       parameters:
       - in: path
@@ -707,7 +707,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TutorErrorOut'
-          description: AI o'chiq yoki guruh a'zosi emas
+          description: AI o'chiq (`ai_disabled`), nazorat rejimi (`ai_proctored`)
+            yoki guruh a'zosi emas
         '429':
           content:
             application/json:
@@ -839,6 +840,23 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyDeadlines'
+          description: ''
+  /api/me/labs/progress:
+    get:
+      operationId: me_labs_progress_retrieve
+      description: 'LAB-05 (#352): talabaning o''z laboratoriyalari progressi (IDOR:
+        faqat o''ziniki).'
+      summary: Mening laboratoriyalarim progressi
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyLabProgressResponse'
           description: ''
   /api/me/membership:
     get:
@@ -1505,6 +1523,28 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/LabWorkOut'
+          description: ''
+  /api/sections/{section_id}/labs/progress:
+    get:
+      operationId: sections_labs_progress_retrieve
+      description: 'LAB-05 (#352): o''qituvchining guruh bo''yicha laboratoriya progressi.'
+      summary: Guruhning laboratoriyalar progressi (o'qituvchi)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionLabProgressResponse'
           description: ''
   /api/sections/{section_id}/members:
     get:
@@ -2739,6 +2779,38 @@ components:
             $ref: '#/components/schemas/InstructorMessage'
       required:
       - messages
+    LabProgressItemRow:
+      type: object
+      properties:
+        topic_code:
+          type: string
+        assignment_code:
+          type: string
+        title:
+          type: string
+        status:
+          $ref: '#/components/schemas/LabProgressItemRowStatusEnum'
+        best_score:
+          type: string
+          nullable: true
+      required:
+      - assignment_code
+      - best_score
+      - status
+      - title
+      - topic_code
+    LabProgressItemRowStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - submitted
+      - completed
+      type: string
+      description: |-
+        * `not_started` - not_started
+        * `in_progress` - in_progress
+        * `submitted` - submitted
+        * `completed` - completed
     LabSaveInRequest:
       type: object
       properties:
@@ -3117,6 +3189,27 @@ components:
           $ref: '#/components/schemas/IndependentDeadline'
       required:
       - deadlines
+    MyLabProgressResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+        completed:
+          type: integer
+        submitted:
+          type: integer
+        percent:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LabProgressItemRow'
+      required:
+      - completed
+      - items
+      - percent
+      - submitted
+      - total
     MyMembership:
       type: object
       properties:
@@ -3645,6 +3738,18 @@ components:
       - id
       - instructor
       - name
+    SectionLabProgressResponse:
+      type: object
+      properties:
+        total:
+          type: integer
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/SectionStudentProgress'
+      required:
+      - students
+      - total
     SectionRequest:
       type: object
       properties:
@@ -3680,6 +3785,28 @@ components:
       - course_defaults
       - effective
       - overrides
+    SectionStudentProgress:
+      type: object
+      properties:
+        student_id:
+          type: integer
+        full_name:
+          type: string
+        completed:
+          type: integer
+        submitted:
+          type: integer
+        in_progress:
+          type: integer
+        percent:
+          type: integer
+      required:
+      - completed
+      - full_name
+      - in_progress
+      - percent
+      - student_id
+      - submitted
     SectionUpdate:
       type: object
       properties:
