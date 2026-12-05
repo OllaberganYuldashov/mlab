@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import messages from "../i18n/uz.json";
@@ -12,8 +12,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("datasetlar (DAT-02)", () => {
-  it("manba, litsenziya, ustunlar va mlab.load namunasi", async () => {
+describe("datasetlar (DAT-02, #353)", () => {
+  it("rasm sxemasi, ustun izohlari, 5 qatorlik head() jadvali, manba va litsenziya", async () => {
     mockApi({
       "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
       "GET /api/datasets": () => ({
@@ -27,8 +27,19 @@ describe("datasetlar (DAT-02)", () => {
             license: "CC-BY-4.0",
             license_url: "https://creativecommons.org/licenses/by/4.0/",
             rows: 150,
-            columns: ["sepal_length", "species"],
+            columns: ["sepal_length", "sepal_width", "petal_length", "petal_width", "species"],
             size: 3858,
+          },
+          {
+            name: "digits",
+            title: "Qo'lda yozilgan raqamlar (8×8)",
+            description: "1797 ta tasvir",
+            source_url: "https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits",
+            license: "CC-BY-4.0",
+            license_url: "https://creativecommons.org/licenses/by/4.0/",
+            rows: 1797,
+            columns: ["p0", "digit"],
+            size: 264964,
           },
         ],
       }),
@@ -37,9 +48,29 @@ describe("datasetlar (DAT-02)", () => {
     render(<App />);
     expect(await screen.findByRole("heading", { name: "Iris gullari" })).toBeInTheDocument();
     expect(screen.getByText('df = mlab.load("iris")')).toBeInTheDocument();
-    expect(screen.getByText(/150 qator, 2 ustun: sepal_length, species/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "CC-BY-4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
-    expect(screen.getByRole("link", { name: "https://archive.ics.uci.edu/dataset/53/iris" })).toHaveAttribute("rel", "noopener noreferrer");
+    expect(screen.getByText("150 qator, 5 ustun")).toBeInTheDocument();
+
+    // Vizual sxema rasmi va alt matni
+    const irisImg = screen.getByRole("img", { name: messages["datasets.alt.iris"] });
+    expect(irisImg).toHaveAttribute("src", "/datasets/iris.png");
+    expect(screen.getByRole("img", { name: messages["datasets.alt.digits"] })).toHaveAttribute(
+      "src",
+      "/datasets/digits.png",
+    );
+
+    // O'zbekcha ustun izohi va 5 qatorlik head() jadvali
+    expect(screen.getByText("Kosachabarg uzunligi (sm)")).toBeInTheDocument();
+    const table = screen.getByRole("table", { name: `Iris gullari — ${messages["datasets.previewTitle"]}` });
+    expect(within(table).getAllByRole("row")).toHaveLength(6); // 1 sarlavha + 5 qator
+
+    expect(screen.getAllByRole("link", { name: "CC-BY-4.0" })[0]).toHaveAttribute(
+      "href",
+      "https://creativecommons.org/licenses/by/4.0/",
+    );
+    expect(screen.getByRole("link", { name: "https://archive.ics.uci.edu/dataset/53/iris" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer",
+    );
   });
 
   it("bo'sh va ruxsatsiz", async () => {
