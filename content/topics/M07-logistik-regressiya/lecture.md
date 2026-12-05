@@ -26,6 +26,12 @@ plt.ylabel("σ(z) — 1-sinf ehtimoli")
 plt.title("Sigmoid funksiyasi: 0.5 dan katta — 1-sinf")
 ```
 
+**Kod izohi:**
+- `np.linspace(-8, 8, 200)` — `-8` dan `+8` gacha teng oraliqli 200 ta son massivini qaytaradi.
+- `1 / (1 + np.exp(-z))` — har bir `z` qiymatini `(0, 1)` oralig'idagi ehtimolga o'tkazuvchi sigmoid funksiyasini vektor tarzda hisoblaydi.
+- `plt.axhline(0.5, ...)` va `plt.axvline(0.0, ...)` — `z = 0` da ehtimol aynan `0.5` bo'lishini ko'rsatuvchi yordamchi chiziqlarni qo'shadi.
+- **Kutilayotgan natija:** 0 dan 1 gacha silliq ko'tariluvchi S-simon sigmoid grafigi chiziladi.
+
 ## Yo'qotish funksiyasi: Log-Loss
 
 Chiziqli regressiyada MSE ishlatdik, lekin logistik regressiyada sigmoid sabab MSE qavariq bo'lmay qoladi va optimallashtirish qiyinlashadi. Buning o'rniga **binaar kross-entropiya (log-loss)** qo'llanadi: `L = -[y·log(p) + (1 - y)·log(1 - p)]`.
@@ -63,6 +69,13 @@ print("O'qitish aniqligi:", round(model.score(x_tr, y_tr), 3))
 print("Test aniqligi:", round(model.score(x_te, y_te), 3))
 ```
 
+**Kod izohi:**
+- `mlab.load("breast_cancer")` — ikki sinfli tibbiy diagnostika datasetini yuklaydi; `"diagnosis"` nishon ustuni.
+- `train_test_split(..., stratify=y)` — `benign` va `malignant` ulushini o'qitish hamda test qismlarida bir xil saqlaydi.
+- `make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))` — belgilarni standartlab, optimizatsiya yaqinlashishi uchun yetarli iteratsiya (`1000`) bilan logistik regressiyani o'qitadi.
+- `model.score(...)` — to'g'ri tasniflangan misollar ulushini (accuracy) qaytaradi.
+- **Kutilayotgan natija:** o'qitish va test aniqliklari bir-biriga yaqin (`~0.96–0.98`) chiqadi.
+
 ## Ehtimol va qaror chegarasi (threshold)
 
 `model.predict(X)` sukut bo'yicha `0.5` chegarasidan foydalanadi: ehtimol `≥ 0.5` bo'lsa 1-sinf, aks holda 0-sinf beriladi. Lekin real hayotdagi masalalarda barcha xatolar bir xil narxda emas! Tibbiyotda xavfli o'smani "xavfsiz" deb o'tkazib yuborish xatosi qo'shimcha tekshiruvga yuborish xatosidan ancha og'irroq va xavfliroq.
@@ -90,6 +103,13 @@ for chegara in (0.7, 0.5, 0.3):
     print(f"chegara {chegara} | topildi: {topildi}/{jami_xavfli} | soxta signal: {soxta}")
 ```
 
+**Kod izohi:**
+- `model.predict_proba(x_te)` — har test misoli uchun barcha sinflar ehtimollaridan iborat 2D massivni qaytaradi (qatorlar yig'indisi `1`).
+- `model.classes_` — ustunlar qaysi sinfga tegishli ekanini ko'rsatadi; `sinflar.index("malignant")` xavfli sinf ustuni indeksini topadi.
+- `p_xavfli >= chegara` — ehtimolni tanlangan chegara (`0.7`, `0.5`, `0.3`) bilan solishtirib mantiqiy qaror massivini hosil qiladi.
+- `topildi` (True Positive) va `soxta` (False Positive) — chegara pasayganda sezgirlik va yolg'on signallar qanday o'zgarishini sanaydi.
+- **Kutilayotgan natija:** chegara `0.7` dan `0.3` ga tushgani sari topilgan xavfli holatlar ko'payishi, ammo soxta signallar ham oshishi mumkinligi ko'rinadi.
+
 ## Ko'p sinfli tasniflash (Softmax)
 
 Logistik regressiya faqat ikkita sinf bilan cheklanib qolmaydi. Sinflar uchta va undan ko'p bo'lganda (masalan, `iris` dagi uch gul turi yoki 0–9 qo'lyozma raqamlar) sigmoid funksiyasi o'rniga uning ko'p sinfli umumlashmasi — **softmax** funksiyasi ishlatiladi: u har bir sinf uchun musbat ehtimol hisoblaydi va barcha sinflar ehtimollari yig'indisi har qator bo'yicha aynan `1` ga teng bo'ladi.
@@ -108,6 +128,12 @@ print("Sinflar tartibi:", list(m.classes_))
 print("Bashorat:", list(m.predict(namunalar)))
 print("Ehtimollar:\n", m.predict_proba(namunalar).round(3))
 ```
+
+**Kod izohi:**
+- `LogisticRegression(max_iter=1000).fit(X_i, y_i)` — 3 ta sinf bo'lganda ko'p sinfli (Softmax) logistik regressiyani avtomatik o'qitadi.
+- `X_i.iloc[[0, 60, 120]]` — uchta sinfdan bittadan namunani ajratib oladi.
+- `m.predict(namunalar)` — eng katta ehtimolli sinf nomlarini, `m.predict_proba(namunalar)` esa har sinf uchun ehtimollar jadvalini qaytaradi.
+- **Kutilayotgan natija:** uchta namuna mos ravishda 3 xil sinfga ajratiladi va har qatorning ehtimollar yig'indisi `1.0` bo'ladi.
 
 ## Afzallik va chegaralari
 

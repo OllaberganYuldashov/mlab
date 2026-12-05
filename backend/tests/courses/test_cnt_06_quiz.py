@@ -42,7 +42,7 @@ def _bank(course: Course, n: int = 5) -> Topic:
 def _student(course: Course) -> User:
     membership = make_membership(section=make_section(course=course), student=make_user())
     membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
+    membership.decided_at = max(timezone.now(), membership.requested_at)
     membership.decided_by = membership.section.instructor
     membership.save()
     return membership.student
@@ -290,3 +290,73 @@ def test_cnt_06_course_defaults_validated(tmp_path: Path, line: str, message: st
     )
     with pytest.raises(ContentError, match=message):
         load_course(root)
+
+
+# --- Oraliq javoblarni saqlash (#349, CNT-06) -----------------------------------------------
+
+
+def test_cnt_06_save_answers_restored_on_reload_and_idempotent(course: Course) -> None:
+    client = _client(_student(course))
+    attempt = client.post(START).json()
+    aid = attempt["id"]
+    url = f"/api/course/quiz/attempts/{aid}/answers"
+
+    # Birinchi saqlash va idempotent takror
+    first = client.patch(url, {"answers": {"1": 0}}, format="json")
+    assert first.status_code == 200
+    assert first.json()["saved"] == 1
+    assert "server_time" in first.json()
+    assert client.patch(url, {"answers": {"1": 0}}, format="json").status_code == 200
+
+    # O'zgartirish va 2-savolni saqlash
+    assert client.patch(url, {"answers": {"1": 1, "2": 0}}, format="json").status_code == 200
+
+    # Qayta yuklashda chosen tiklanadi, lekin to'g'ri javob hali yashirin
+    reloaded = client.get(f"/api/course/quiz/attempts/{aid}").json()
+    by_pos = {q["position"]: q for q in reloaded["questions"]}
+    assert by_pos[1]["chosen"] == 1
+    assert by_pos[2]["chosen"] == 0
+    assert by_pos[3]["chosen"] is None
+    assert "answer" not in by_pos[1]
+
+    # Topshirishda bo'sh answers yuborilsa ham avval saqlangan javoblar hisoblanadi
+    done = client.post(f"/api/course/quiz/attempts/{aid}/submit", {"answers": {}}, format="json")
+    assert done.status_code == 200
+    done_by_pos = {q["position"]: q for q in done.json()["questions"]}
+    assert done_by_pos[1]["chosen"] == 1
+    assert done_by_pos[2]["chosen"] == 0
+
+
+def test_cnt_06_save_answers_idor_and_validation(course: Course) -> None:
+    owner = _client(_student(course))
+    aid = owner.post(START).json()["id"]
+    url = f"/api/course/quiz/attempts/{aid}/answers"
+    stranger = _client(_student(course))
+    assert stranger.patch(url, {"answers": {"1": 0}}, format="json").status_code == 404
+    assert owner.patch(url, {"answers": {"1": 99}}, format="json").status_code == 400
+    assert owner.patch(url, {"answers": "bad"}, format="json").status_code == 400
+
+
+def test_cnt_06_save_answers_expired_and_already_submitted(course: Course) -> None:
+    client = _client(_student(course))
+    attempt = client.post(START).json()
+    aid = attempt["id"]
+    url = f"/api/course/quiz/attempts/{aid}/answers"
+
+    # To'g'ri javobni oldindan saqlaymiz
+    correct = _correct_answers(attempt)
+    assert client.patch(url, {"answers": {"1": correct["1"]}}, format="json").status_code == 200
+
+    # Muddat o'tgach PATCH -> 409 time_over va saqlangan javob bilan avtomatik yopiladi
+    QuizAttempt.objects.filter(pk=aid).update(deadline=timezone.now() - timedelta(minutes=5))
+    late = client.patch(url, {"answers": {"2": correct["2"]}}, format="json")
+    assert late.status_code == 409
+    assert late.json()["code"] == "time_over"
+    closed = QuizAttempt.objects.get(pk=aid)
+    assert closed.submitted_at is not None
+    assert closed.score == 1
+
+    # Yopilgandan keyin qayta PATCH -> 409 already_submitted
+    again = client.patch(url, {"answers": {1: 0}}, format="json")
+    assert again.status_code == 409
+    assert again.json()["code"] == "already_submitted"

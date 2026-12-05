@@ -48,6 +48,7 @@ test("LAB-01: notebook", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: "Matn katagi 3" })).toBeVisible();
   await expect(page.getByRole("button", { name: messages["lab.runAll"] })).toBeVisible();
   await expect(page.getByRole("button", { name: messages["lab.restart"] })).toBeVisible();
-  await page.getByRole("button", { name: messages["theme.dark"] }).click();
+  await page.getByRole("button", { name: messages["theme.label"] }).click();
+  await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

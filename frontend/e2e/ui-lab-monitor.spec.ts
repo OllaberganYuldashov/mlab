@@ -170,7 +170,8 @@ for (const viewport of VIEWPORTS) {
     await expect(task).toBeVisible();
     await expect(tutor).toBeVisible();
 
-    await page.getByRole("button", { name: messages["theme.dark"] }).click();
+    await page.getByRole("button", { name: messages["theme.label"] }).click();
+    await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     // Gorizontal scroll yo'q.

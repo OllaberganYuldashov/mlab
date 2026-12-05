@@ -36,6 +36,13 @@ plt.ylim(-2, 2)
 plt.legend()
 ```
 
+**Kod izohi:**
+- `PolynomialFeatures(daraja)` — kirish `x` dan $x^1, x^2, \dots, x^{\text{daraja}}$ daraja belgilarini yaratadi.
+- `make_pipeline(PolynomialFeatures(daraja), LinearRegression()).fit(x, y)` — belgilarni yaratish va chiziqli regressiya o'qitishni bitta zanjirga birlashtiradi.
+- `mean_squared_error(y, m.predict(x))` — o'qitish va alohida `x_test` to'plamidagi MSE xatosini solishtirish uchun hisoblaydi.
+- `np.linspace(0, 1, 200)` — egri chiziqlarni silliq chizish uchun 200 ta tekis nuqta hosil qiladi.
+- **Kutilayotgan natija:** 1-daraja underfitting (ikkalasi ham katta xato), 3-daraja eng muvozanatli, 12-daraja esa overfitting (o'qitish xatosi kichik, test xatosi keskin katta) ekani grafik va sonlarda ko'rinadi.
+
 ```quiz
 question: O'qitish xatosi juda kichik, test xatosi esa katta. Bu qaysi holat?
 options:
@@ -82,6 +89,12 @@ for alpha in (0.0001, 0.01, 0.1, 1.0):
     print(f"alpha = {alpha:<6} | test MSE: {mean_squared_error(y_test, m.predict(x_test)):.3f}")
 ```
 
+**Kod izohi:**
+- `Ridge(alpha=alpha)` — yo'qotish funksiyasiga L2 jarima ($\alpha \sum w_i^2$) qo'shadigan chiziqli regressiya modeli; `alpha` jarima kuchini boshqaradi.
+- `make_pipeline(PolynomialFeatures(12), Ridge(alpha=alpha)).fit(x, y)` — 12-darajali polinomni har bir `alpha` qiymatida o'qitadi.
+- `mean_squared_error(y_test, m.predict(x_test))` — regulyarizatsiya test xatosini qanchalik pasaytirganini baholaydi.
+- **Kutilayotgan natija:** `alpha` juda kichik bo'lganda overfitting saqlanadi, o'rtacha `alpha` (`0.01–0.1`) da test MSE sezilarli pasayadi, juda katta `alpha` da esa model soddalashib xato yana oshadi.
+
 ## Lasso (L1) va belgi tanlash
 
 **Lasso** (L1 regulyarizatsiya) esa jarima sifatida koeffitsiyentlar modullari yig'indisini qo'shadi: `α · Σ|wⱼ|`. L1 ning ajoyib xususiyati shundaki, u foydasiz yoki kuchsiz belgilarning koeffitsiyentlarini shunchaki kichraytirib qolmay, **aynan 0 ga** tenglashtiradi.
@@ -103,6 +116,13 @@ for alpha in (0.01, 0.1, 0.3):
     faol = int((coef != 0).sum())
     print(f"alpha = {alpha:<4} | faol belgilar: {faol}/{len(coef)}")
 ```
+
+**Kod izohi:**
+- `StandardScaler()` — L1 jarima barcha belgilarga adolatli ta'sir qilishi uchun ularni bir xil masshtabga keltiradi.
+- `Lasso(alpha=alpha, max_iter=5000)` — L1 regulyarizatsiyali regressiya; muhim bo'lmagan belgilarning og'irligini aynan `0` ga tushiradi.
+- `pipe.named_steps["lasso"].coef_` — zanjir ichidagi `Lasso` qadamidan o'rganilgan og'irliklar massivini oladi.
+- `int((coef != 0).sum())` — nolga teng bo'lmagan (faol qolgan) belgilar sonini sanaydi.
+- **Kutilayotgan natija:** `alpha` oshgani sari faol belgilar soni bosqichma-bosqich kamayib boradi.
 
 ## Overfittingga qarshi amaliy choralar
 

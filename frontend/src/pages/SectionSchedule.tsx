@@ -1,7 +1,7 @@
 /** Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10) — SectionWindowsPanel qismlari. */
 import { type FormEvent, useEffect, useState } from "react";
 import { api } from "../api";
-import { localToIso, showTime } from "../datetime";
+import { localToIso, showTime, uzDateToIso } from "../datetime";
 import { type MessageKey, t } from "../i18n";
 import { errorText } from "./errorText";
 
@@ -37,7 +37,7 @@ export function WeeklyPlan({
       method: "POST",
       body: {
         slots: [{ weekday: Number(weekday), time, minutes: Number(minutes) }],
-        start_date: start,
+        start_date: uzDateToIso(start),
         preview,
         overwrite,
       },
@@ -78,7 +78,10 @@ export function WeeklyPlan({
         <label>
           {t("plan.time")}{" "}
           <input
-            type="time"
+            type="text"
+            inputMode="numeric"
+            placeholder={t("time.placeholder")}
+            className="uz-time"
             value={time}
             onChange={(e) => setTime(e.target.value)}
           />
@@ -97,7 +100,10 @@ export function WeeklyPlan({
         <label>
           {t("plan.start")}{" "}
           <input
-            type="date"
+            type="text"
+            inputMode="numeric"
+            placeholder={t("date.placeholder")}
+            className="uz-date"
             value={start}
             onChange={(e) => setStart(e.target.value)}
           />
@@ -215,7 +221,10 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
         <label>
           {t("deadlines.due")}{" "}
           <input
-            type="datetime-local"
+            type="text"
+            inputMode="numeric"
+            placeholder={t("datetime.placeholder")}
+            className="uz-datetime"
             value={due}
             onChange={(e) => setDue(e.target.value)}
           />
