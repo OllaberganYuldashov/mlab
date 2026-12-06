@@ -160,7 +160,7 @@
 - `backend/tests/monitoring/` — 6 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 16 fayl
-- `backend/tests/tutor/` — 6 fayl
+- `backend/tests/tutor/` — 7 fayl
 
 ## frontend/src
 
