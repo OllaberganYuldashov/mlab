@@ -26,6 +26,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
+from apps.courses.models import Topic
 from apps.grading.code_flags import code_flags
 from apps.grading.models import (
     AssignmentStep,
@@ -39,6 +40,7 @@ from apps.grading.models import (
 )
 from apps.grading.results import step_breakdown
 from apps.grading.sandbox import SandboxUnavailable, get_sandbox
+from apps.sections.models import Membership
 from apps.sections.policy import apply_late_penalty
 from apps.sections.realtime import user_event
 
@@ -343,7 +345,48 @@ def grade(submission_id: int) -> str:
     if _finish(submission, **done):
         _notify_by_id(submission.pk)
         _log("grading.done", submission, started, score=score, runner_status=result["status"])
+        transaction.on_commit(lambda: _publish_monitor(submission.pk))
     return "done"
+
+
+def _publish_monitor(submission_id: int) -> None:
+    """MON-01 (#436): baholash tugagach o'qituvchi paneliga talabaning yangi plitkasi.
+
+    Monitoring — qo'shimcha kanal: xatosi baholash natijasini buzmaydi, lekin logda ko'rinadi.
+    """
+    from apps.monitoring import realtime  # monitoring -> grading.models; aylanma importsiz
+
+    try:
+        row = (
+            Submission.objects.filter(pk=submission_id)
+            .values(
+                "student_assignment__student_id",
+                "student_assignment__assignment__course_id",
+                "student_assignment__assignment__topic_code",
+            )
+            .first()
+        )
+        if row is None:
+            return
+        student_id = row["student_assignment__student_id"]
+        course_id = row["student_assignment__assignment__course_id"]
+        membership = (
+            Membership.objects.approved()
+            .filter(student_id=student_id, section__course_id=course_id)
+            .select_related("section")
+            .first()
+        )
+        topic = Topic.objects.filter(
+            course_id=course_id, code=row["student_assignment__assignment__topic_code"]
+        ).first()
+        if membership is None or topic is None:
+            return
+        realtime.publish_student(membership.section, topic, student_id)
+    except Exception:
+        logger.exception(
+            "grading.monitor_publish_failed",
+            extra={"event": "grading.monitor_publish_failed", "submission_id": submission_id},
+        )
 
 
 def requeue_stale(dispatch: Callable[[int], None] = _dispatch, limit: int = 100) -> int:
