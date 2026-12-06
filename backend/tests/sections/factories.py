@@ -5,9 +5,11 @@ from __future__ import annotations
 import itertools
 from typing import Any
 
+from django.utils import timezone
+
 from apps.accounts.models import Role, User
 from apps.courses.models import Course
-from apps.sections.models import Membership, Section
+from apps.sections.models import Membership, MembershipStatus, Section
 from tests.accounts.factories import make_direction, make_user
 
 _seq = itertools.count(1)
@@ -36,4 +38,23 @@ def make_section(**fields: Any) -> Section:
 def make_membership(**fields: Any) -> Membership:
     fields.setdefault("section", make_section())
     fields.setdefault("student", make_user())
+    now = timezone.now()
+    fields.setdefault("requested_at", now)
+    if fields.get("status", MembershipStatus.PENDING) != MembershipStatus.PENDING:
+        fields.setdefault("decided_at", max(now, fields["requested_at"]))
+        fields.setdefault("decided_by", fields["section"].instructor)
     return Membership.objects.create(**fields)
+
+
+def decide_membership(
+    membership: Membership,
+    status: MembershipStatus | str = MembershipStatus.APPROVED,
+    *,
+    decided_by: User | None = None,
+) -> Membership:
+    """A'zolikka qaror beradi: bitta `now` manbai (Docker/Windows soat siljishiga chidamli)."""
+    membership.status = status
+    membership.decided_at = max(timezone.now(), membership.requested_at)
+    membership.decided_by = decided_by or membership.section.instructor
+    membership.save()
+    return membership

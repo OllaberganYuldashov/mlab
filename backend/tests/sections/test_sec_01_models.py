@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -11,7 +13,13 @@ from django.utils import timezone
 from apps.accounts.models import Role
 from apps.sections.models import Membership, MembershipStatus, Section
 from tests.accounts.factories import make_direction, make_user
-from tests.sections.factories import make_course, make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_course,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -99,6 +107,7 @@ def test_sec_07_one_active_membership_per_student_at_db_level() -> None:
     student = make_user()
     make_membership(student=student)
     other = make_section()
+    now = timezone.now()
     with pytest.raises(IntegrityError), transaction.atomic():
         Membership.objects.bulk_create([Membership(student=student, section=other)])
     with pytest.raises(IntegrityError), transaction.atomic():
@@ -108,7 +117,8 @@ def test_sec_07_one_active_membership_per_student_at_db_level() -> None:
                     student=student,
                     section=other,
                     status=MembershipStatus.APPROVED,
-                    decided_at=timezone.now(),
+                    requested_at=now,
+                    decided_at=now,
                     decided_by=other.instructor,
                 )
             ]
@@ -117,16 +127,10 @@ def test_sec_07_one_active_membership_per_student_at_db_level() -> None:
 
 def test_sec_07_history_allows_new_request_after_reject_or_remove() -> None:
     student = make_user()
-    first = make_membership(student=student)
-    first.status = MembershipStatus.REJECTED
-    first.decided_at = timezone.now()
-    first.decided_by = first.section.instructor
-    first.save()
-    second = make_membership(student=student, section=first.section)
-    second.status = MembershipStatus.REMOVED
-    second.decided_at = timezone.now()
-    second.decided_by = second.section.instructor
-    second.save()
+    first = decide_membership(make_membership(student=student), MembershipStatus.REJECTED)
+    decide_membership(
+        make_membership(student=student, section=first.section), MembershipStatus.REMOVED
+    )
     make_membership(student=student)  # yana faol so'rov — ruxsat
     assert Membership.objects.filter(student=student).count() == 3
 
@@ -143,9 +147,15 @@ def test_sec_07_decision_fields_consistent_with_status(
     status: MembershipStatus, decided: bool
 ) -> None:
     section = make_section()
-    fields: dict[str, Any] = {"student": make_user(), "section": section, "status": status}
+    now = timezone.now()
+    fields: dict[str, Any] = {
+        "student": make_user(),
+        "section": section,
+        "status": status,
+        "requested_at": now,
+    }
     if decided:
-        fields.update(decided_at=timezone.now(), decided_by=section.instructor)
+        fields.update(decided_at=now, decided_by=section.instructor)
     with pytest.raises(IntegrityError), transaction.atomic():
         Membership.objects.bulk_create([Membership(**fields)])
 
@@ -169,11 +179,7 @@ def test_sec_07_membership_rows_protected_from_cascade() -> None:
 
 def test_sec_07_active_members_query_uses_index_friendly_filter() -> None:
     section = make_section()
-    approved = make_membership(section=section)
-    approved.status = MembershipStatus.APPROVED
-    approved.decided_at = timezone.now()
-    approved.decided_by = section.instructor
-    approved.save()
+    approved = decide_membership(make_membership(section=section))
     make_membership(section=section)
     assert list(Membership.objects.approved().filter(section=section)) == [approved]
     assert Membership.objects.active().filter(section=section).count() == 2
@@ -181,16 +187,11 @@ def test_sec_07_active_members_query_uses_index_friendly_filter() -> None:
 
 def test_sec_07_student_cannot_be_decider() -> None:
     membership = make_membership()
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = make_user()
     with pytest.raises(ValueError, match="qaror"):
-        membership.save()
+        decide_membership(membership, MembershipStatus.APPROVED, decided_by=make_user())
 
 
 def test_sec_07_decision_cannot_precede_request_at_db_level() -> None:
-    from datetime import timedelta
-
     membership = make_membership()
     with pytest.raises(IntegrityError), transaction.atomic():
         Membership.objects.filter(pk=membership.pk).update(
@@ -198,3 +199,14 @@ def test_sec_07_decision_cannot_precede_request_at_db_level() -> None:
             decided_at=membership.requested_at - timedelta(seconds=1),
             decided_by=membership.section.instructor,
         )
+
+
+def test_nfr_14_approve_membership_tolerates_clock_skew(
+    approve_membership: Callable[[Membership], Membership],
+) -> None:
+    # Docker/Windows soat siljishi: DB requested_at Python vaqtidan biroz oldinda bo'lsa ham o'tadi.
+    membership = make_membership(requested_at=timezone.now() + timedelta(seconds=5))
+    approved = approve_membership(membership)
+    assert approved.status == MembershipStatus.APPROVED
+    assert approved.decided_at is not None
+    assert approved.decided_at >= approved.requested_at

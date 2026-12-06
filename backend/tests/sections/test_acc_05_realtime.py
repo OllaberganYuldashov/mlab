@@ -15,21 +15,23 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.courses.models import Topic
-from apps.sections.models import AccessWindow, Membership, MembershipStatus, Section, WindowMode
+from apps.sections.models import AccessWindow, Membership, Section, WindowMode
 from config.asgi import application
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
 def _approved(section: Section | None = None, **user: Any) -> Membership:
-    membership = make_membership(section=section or make_section(), student=make_user(**user))
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
-    return membership
+    return decide_membership(
+        make_membership(section=section or make_section(), student=make_user(**user))
+    )
 
 
 class WsClient:

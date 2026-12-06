@@ -15,9 +15,9 @@ from apps.accounts.models import User
 from apps.courses.models import Topic
 from apps.labs.models import LabWork
 from apps.labs.notebook import MAX_NOTEBOOK_BYTES
-from apps.sections.models import AccessWindow, Membership, MembershipStatus, WindowMode
+from apps.sections.models import AccessWindow, Membership, WindowMode
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_membership, make_section
+from tests.sections.factories import decide_membership, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
@@ -32,11 +32,9 @@ def _notebook(*sources: str) -> dict[str, Any]:
 
 
 def _approved(open_window: bool = True, **section_fields: Any) -> Membership:
-    membership = make_membership(section=make_section(**section_fields), student=make_user())
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
+    membership = decide_membership(
+        make_membership(section=make_section(**section_fields), student=make_user())
+    )
     topic, _ = Topic.objects.get_or_create(
         course=membership.section.course, code="M01", defaults={"title": "T", "order": 1}
     )
@@ -171,11 +169,7 @@ def test_lab_05_unknown_topic_404_and_non_students_403() -> None:
 def test_lab_05_students_never_see_each_others_work() -> None:
     first = _approved()
     _put(_client(first.student), 0, _notebook("maxfiy"))
-    other = make_membership(section=first.section, student=make_user())
-    other.status = MembershipStatus.APPROVED
-    other.decided_at = timezone.now()
-    other.decided_by = first.section.instructor
-    other.save()
+    other = decide_membership(make_membership(section=first.section, student=make_user()))
     body = _client(other.student).get(URL).json()
     assert body["version"] == 0
     assert body["notebook"] is None

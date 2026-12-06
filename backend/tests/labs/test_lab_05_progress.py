@@ -22,9 +22,15 @@ from apps.grading.models import (
     Variant,
 )
 from apps.labs.models import LabWork
-from apps.sections.models import Membership, MembershipStatus, Section
+from apps.sections.models import Membership, Section
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_course, make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_course,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -38,12 +44,7 @@ def _client(user: User) -> APIClient:
 
 
 def _approve(section: Section, student: User) -> Membership:
-    m = make_membership(section=section, student=student)
-    m.status = MembershipStatus.APPROVED
-    m.decided_at = max(timezone.now(), m.requested_at)
-    m.decided_by = section.instructor
-    m.save()
-    return m
+    return decide_membership(make_membership(section=section, student=student))
 
 
 def _setup_assignment(course: Course, num: int) -> tuple[Topic, Assignment, Variant]:

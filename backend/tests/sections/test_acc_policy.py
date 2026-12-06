@@ -17,7 +17,6 @@ from apps.sections.models import (
     AccessWindow,
     IndependentDeadline,
     Membership,
-    MembershipStatus,
     Section,
     WindowMode,
 )
@@ -28,7 +27,12 @@ from apps.sections.policy import (
     submission_policy,
 )
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 TZ = ZoneInfo("Asia/Tashkent")
@@ -220,9 +224,6 @@ def test_acc_10_student_sees_own_section_deadlines_only() -> None:
     membership: Membership = make_membership(section=section)
     student_client = _client(membership.student)
     assert student_client.get("/api/me/deadlines").json() == {"deadlines": []}  # hali pending
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = membership.requested_at
-    membership.decided_by = section.instructor
-    membership.save()
+    decide_membership(membership, decided_by=section.instructor)
     body = student_client.get("/api/me/deadlines").json()
     assert [d["assignment"] for d in body["deadlines"]] == ["A02"]

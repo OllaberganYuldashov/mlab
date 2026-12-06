@@ -30,11 +30,11 @@ from apps.grading.models import (
     Variant,
 )
 from apps.monitoring import service
-from apps.sections.models import Membership, MembershipStatus
+from apps.sections.models import Membership
 from config.asgi import application
 from tests.accounts.factories import make_user
 from tests.labs.test_lab_05_autosave import _approved, _client
-from tests.sections.factories import make_instructor, make_membership
+from tests.sections.factories import decide_membership, make_instructor, make_membership
 
 pytestmark = pytest.mark.django_db(transaction=True)
 
@@ -47,12 +47,7 @@ def _clean_cache() -> Any:
 
 
 def _classmate(first: Membership) -> Membership:
-    other = make_membership(section=first.section, student=make_user())
-    other.status = MembershipStatus.APPROVED
-    other.decided_at = timezone.now()
-    other.decided_by = first.section.instructor
-    other.save()
-    return other
+    return decide_membership(make_membership(section=first.section, student=make_user()))
 
 
 def _topic_id(membership: Membership) -> int:

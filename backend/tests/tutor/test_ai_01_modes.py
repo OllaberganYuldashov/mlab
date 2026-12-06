@@ -17,14 +17,14 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from apps.courses.models import AiMode, Topic
-from apps.sections.models import AccessWindow, Membership, MembershipStatus, Section, WindowMode
+from apps.sections.models import AccessWindow, Membership, Section, WindowMode
 from apps.tutor import prompts
 from apps.tutor.models import TutorRequest
 from apps.tutor.providers import fake
 from apps.tutor.views import resolve_ai_mode
 from tests.accounts.factories import make_user
 from tests.labs.test_lab_05_autosave import _client
-from tests.sections.factories import make_membership, make_section
+from tests.sections.factories import decide_membership, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
@@ -42,11 +42,7 @@ def _clean() -> Iterator[None]:
 
 
 def _approved() -> Membership:
-    membership = make_membership(section=make_section(), student=make_user())
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = max(timezone.now(), membership.requested_at)
-    membership.decided_by = membership.section.instructor
-    membership.save()
+    membership = decide_membership(make_membership(section=make_section(), student=make_user()))
     topic, _ = Topic.objects.get_or_create(
         course=membership.section.course, code="M01", defaults={"title": "T", "order": 1}
     )

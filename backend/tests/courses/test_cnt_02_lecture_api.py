@@ -15,7 +15,13 @@ from apps.accounts.models import Role, User
 from apps.courses.models import Course, Lecture, LectureImage, LectureStep, Question, Topic
 from apps.sections.models import AccessWindow, Membership, MembershipStatus, WindowMode
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_course, make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_course,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -68,10 +74,7 @@ def _client(user: User | None) -> APIClient:
 def _student(course: Course, status: str = MembershipStatus.APPROVED) -> tuple[User, Membership]:
     membership = make_membership(section=make_section(course=course), student=make_user())
     if status == MembershipStatus.APPROVED:
-        membership.status = status
-        membership.decided_at = timezone.now()
-        membership.decided_by = membership.section.instructor
-        membership.save()
+        decide_membership(membership, status)
     return membership.student, membership
 
 
