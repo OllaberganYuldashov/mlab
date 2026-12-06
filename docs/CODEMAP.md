@@ -157,7 +157,7 @@
 - `backend/tests/courses/` — 14 fayl
 - `backend/tests/grading/` — 14 fayl
 - `backend/tests/labs/` — 4 fayl
-- `backend/tests/monitoring/` — 6 fayl
+- `backend/tests/monitoring/` — 7 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 16 fayl
 - `backend/tests/tutor/` — 7 fayl

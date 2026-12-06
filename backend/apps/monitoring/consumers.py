@@ -8,6 +8,7 @@ o'qituvchi va talaba — 4403. Mijoz yozgani o'qilmaydi. Umr chegarasi, ulanishl
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 from typing import Any
 
@@ -46,8 +47,9 @@ class MonitorConsumer(StudentConsumer):
     async def connect(self) -> None:
         self.groups_joined = []
         user = self.scope.get("user")
-        section_id = int(self.scope["url_route"]["kwargs"]["section_id"])
+        accepted = False
         try:
+            section_id = int(self.scope["url_route"]["kwargs"]["section_id"])
             if not await database_sync_to_async(_can_monitor_sync)(user, section_id):
                 await self.close(code=CLOSE_FORBIDDEN)
                 return
@@ -57,11 +59,20 @@ class MonitorConsumer(StudentConsumer):
             for group in (self.target_group(section_id), user_group(user.pk)):
                 await self.channel_layer.group_add(group, self.channel_name)
                 self.groups_joined.append(group)
-        except Exception:  # DB yoki Redis ishlamayapti — toza yopish
+            # group_add dan oldin ruxsat olingan bo'lsa, force.close yetib bormagan bo'lishi mumkin.
+            if not await database_sync_to_async(_can_monitor_sync)(user, section_id):
+                await self.close(code=CLOSE_FORBIDDEN)
+                return
+            await self.accept()
+            accepted = True
+        except Exception:  # DB yoki Redis ishlamayapti - toza yopish
             logger.exception("monitor.connect_failed", extra={"event": "monitor.connect_failed"})
-            await self.close(code=CLOSE_ERROR)
+            with contextlib.suppress(Exception):
+                await self.close(code=CLOSE_ERROR)
             return
-        await self.accept()
+        finally:
+            if not accepted:
+                await self._cleanup()
         loop = asyncio.get_running_loop()
         self.expiry = loop.call_later(
             MAX_LIFETIME_SECONDS, lambda: asyncio.ensure_future(self.close(code=CLOSE_RECONNECT))
