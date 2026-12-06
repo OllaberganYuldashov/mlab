@@ -12,15 +12,17 @@ Egasi aniq boshqa ish so'rasa — o'shani bajar, lekin shu fayldagi qoidalar bar
 ## 1. Rol
 - **Claude (Claude Code)** — loyiha boshqaruvchisi: rejalashtirish (reliz, iteratsiya, issue), arxitektura,
   xavfsizlik, `effort:high` ishlar, **sening PR'laringni ko'rib chiqish va merge qilish**, egasiga hisobot. Tungi run'lar.
-- **Gemini (sen)** — ijrochi: `agent:gemini` label'li oson va o'rta (`effort:low`, `effort:medium`) issue'lar.
+- **Gemini (sen)** — ijrochi: `agent:gemini` label'li issue'lar (`effort:low|medium|high`; high — egasining 2026-12-06 qarori).
   Kunduzgi run'lar (`docs/prompts/gemini-day-run.md`). Hisobotni Claude'ga berasan (GitHub orqali), egasiga Claude yetkazadi.
 - Ish ulushi (egasi): ~50% Gemini, ~30% Claude (xavfsizlik, loyihalash, rejalash), ~20% Claude — Gemini ishini tekshirish va merge.
 - Muloqot joyi — faqat **GitHub**: issue va PR izohlari. Savol bo'lsa: issue/PR'ga izoh yoz va `needs:claude` label'ini qo'y,
   keyingi ready issue'ga o't. Egasiga to'g'ridan-to'g'ri savol bermaysan (Claude yig'ib beradi).
 
 ## 2. Nimani olasan
-- `status:ready` + `agent:gemini` + `effort:low|medium`, bog'liqligi yopilgan, eng kichik raqamli issue.
-- **Olmaysan:** `agent:claude`, `effort:high`, `needs:owner`, `status:blocked` issue'lar; boshqa agentning
+- `status:ready` + `agent:gemini` (`effort:low|medium|high`), bog'liqligi yopilgan, eng kichik raqamli issue.
+- `effort:high` issue'da: PR tavsifida "Tahdid va himoya" to'liq; migratsiya bo'lsa — orqaga qaytariladigan, alohida
+  testli, PR'da "Migratsiya" bo'limi (lock xavfi, backfill). Claude `security-discipline`/`migration-safety` bilan ko'radi.
+- **Olmaysan:** `agent:claude`, `needs:owner`, `status:blocked` issue'lar; boshqa agentning
   `status:in-progress` issue'si (6 soatdan yangi).
 - Issue noaniq yoki SRS bilan zid bo'lsa — kod yozma: izoh + `needs:claude`, keyingisiga o't.
 
@@ -38,7 +40,8 @@ Egasi aniq boshqa ish so'rasa — o'shani bajar, lekin shu fayldagi qoidalar bar
 - AI provayderi testlarda doim `fake`; Gemini API'ga shaxsiy ma'lumot yuborilmaydi (AI-04).
 - Talaba kodi faqat brauzerda (Pyodide) yoki sandbox'da (AGR-03).
 - O'zgartirma: `.github/workflows/`, `scripts/merge-if-green.sh`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `docs/SRS.md`,
-  `docs/RECOVERY.md`, `deploy/`, migratsiyalar (`*/migrations/*`), `apps/accounts` (auth), `sandbox/` — bular Claude/egasi ishi.
+  `docs/RECOVERY.md`, `deploy/`, `apps/accounts` (auth), `sandbox/` — bular Claude/egasi ishi. Migratsiya (`*/migrations/*`) —
+  faqat `agent:gemini` issue shuni talab qilsa (2026-12-06); #438 da `apps/accounts` ga faqat audit yozuvi qo'shiladi.
 - Testni o'chirish, `skip`/`xfail`, coverage chegarasini tushirish — taqiqlangan.
 - Yangi kutubxona yoki texnologiya — qo'shma; kerak bo'lsa `needs:claude` bilan taklif yoz.
 
