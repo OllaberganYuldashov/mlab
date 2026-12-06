@@ -22,7 +22,11 @@ from typing import Any, Protocol
 from django.conf import settings
 
 MAX_RESPONSE = 512_000  # bayt: runner natijasi 256 KB gacha (ADR-0007) + zaxira
-LAUNCHER_TIMEOUT = 75  # s: konteyner 60 s da o'ldiriladi + ishga tushish
+# s: launcher eng ko'pi bilan `RESPONSE_BUDGET` (80 s: konteyner 60 s + oqimlar 10 s + `rm` 10 s,
+# `sandbox/launcher.py`) da javob beradi + tarmoq zaxirasi. Kamroq bo'lsa cheksiz siklli kod
+# `code_error` o'rniga `SandboxUnavailable` bo'lib 3 marta qayta ishga tushardi (#410).
+# Celery `task_soft_time_limit` undan katta (`config/settings/base.py`; test tekshiradi).
+LAUNCHER_TIMEOUT = 90
 HEALTH_TIMEOUT = 3  # s: holat sahifasi launcher osilib qolsa ham tez javob beradi (ADM-03)
 
 
