@@ -13,11 +13,13 @@ tunida yangilanadi, server soat mintaqasiga bog'liq emas.
 
 from __future__ import annotations
 
+import secrets
 from dataclasses import dataclass
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
@@ -25,6 +27,12 @@ from django.utils import timezone
 from apps.tutor.models import TutorQuota
 
 TASHKENT = ZoneInfo("Asia/Tashkent")
+INFLIGHT_KEY_PREFIX = "ai-tutor-inflight"
+_RELEASE_LOCK_LUA = (
+    'if redis.call("GET", KEYS[1]) == ARGV[1] then '
+    'return redis.call("DEL", KEYS[1]) '
+    "else return 0 end"
+)
 
 
 def tashkent_day(now: datetime | None = None) -> date:
@@ -96,3 +104,29 @@ def release(ticket: Ticket) -> None:
             TutorQuota.objects.filter(day=ticket.day, student_id=student_id, used__gt=0).update(
                 used=F("used") - 1
             )
+
+
+def acquire_inflight(student_id: int, ttl: int) -> str | None:
+    """Bitta talaba uchun parallel so'rovni cheklovchi tokenli qulfni oladi."""
+    key = f"{INFLIGHT_KEY_PREFIX}:{student_id}"
+    token = secrets.token_hex(16)
+    if not cache.add(key, token, ttl):
+        return None
+    return token
+
+
+def release_inflight(student_id: int, token: str) -> bool:
+    """Faqat qulf egasi (bir xil token) qulfni atomik tarzda bo'shatadi."""
+    key = f"{INFLIGHT_KEY_PREFIX}:{student_id}"
+    backend = getattr(cache, "_cache", None)
+    get_client = getattr(backend, "get_client", None)
+    serializer = getattr(backend, "_serializer", None)
+    if callable(get_client) and serializer is not None:
+        raw_key = cache.make_and_validate_key(key)
+        client = get_client(raw_key, write=True)
+        raw_val = serializer.dumps(token)
+        return bool(client.eval(_RELEASE_LOCK_LUA, 1, raw_key, raw_val))
+    if cache.get(key) == token:
+        cache.delete(key)
+        return True
+    return False
