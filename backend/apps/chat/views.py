@@ -43,6 +43,7 @@ from apps.chat.models import (
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
+from config.api import UserSettingThrottle
 
 PAGE_SIZE = 50
 # COM-03: e'lonlar kam va qisqa umrli — eng yangilari, sahifalashsiz.
@@ -190,9 +191,22 @@ class MyChatView(APIView):
         return _post(_own_section(request.user), request, student=True)
 
 
+class SectionChatThrottle(UserSettingThrottle):
+    scope = "section-chat"
+    setting_name = "SECTION_CHAT_RATE"
+    methods = ("POST",)
+
+
+class SectionAnnouncementThrottle(UserSettingThrottle):
+    scope = "section-announcement"
+    setting_name = "SECTION_ANNOUNCEMENT_RATE"
+    methods = ("POST",)
+
+
 class SectionChatView(APIView):
     permission_classes = STAFF_OR_INSTRUCTOR
     parser_classes = (JSONParser,)
+    throttle_classes = (SectionChatThrottle,)
 
     def _section(self, request: Request, section_id: int) -> Section:
         _visible_section_id(request.user, section_id)
@@ -302,6 +316,7 @@ class MyAnnouncementsView(APIView):
 class SectionAnnouncementsView(APIView):
     permission_classes = STAFF_OR_INSTRUCTOR
     parser_classes = (JSONParser,)
+    throttle_classes = (SectionAnnouncementThrottle,)
 
     @extend_schema(responses={200: AnnouncementsOut}, summary="Guruh e'lonlari (o'qituvchi)")
     def get(self, request: Request, section_id: int) -> Response:

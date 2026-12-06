@@ -150,7 +150,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 11 fayl
+- `backend/tests/` — 12 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 2 fayl
 - `backend/tests/chat/` — 4 fayl
