@@ -29,15 +29,15 @@ export default function LineFit({ points = DEFAULT_POINTS, title }: { points?: P
     <figure className="visual">
       {title && <figcaption>{title}</figcaption>}
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("visual.lineFit.alt", { w: w.toFixed(1), b: b.toFixed(1) })}>
-        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#8a94a3" />
-        <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="#8a94a3" />
+        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
+        <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="var(--border)" />
         {points.map(([x, y], i) => (
           <g key={i}>
-            <line x1={sx(x)} y1={sy(y)} x2={sx(x)} y2={sy(w * x + b)} stroke="#d9822b" strokeDasharray="3 2" />
-            <circle cx={sx(x)} cy={sy(y)} r={4} fill="#3a6ea5" />
+            <line x1={sx(x)} y1={sy(y)} x2={sx(x)} y2={sy(w * x + b)} stroke="var(--accent)" strokeDasharray="3 2" />
+            <circle cx={sx(x)} cy={sy(y)} r={4} fill="var(--primary)" />
           </g>
         ))}
-        <line x1={sx(x0)} y1={sy(w * x0 + b)} x2={sx(x1)} y2={sy(w * x1 + b)} stroke="#1d6b35" strokeWidth={2} />
+        <line x1={sx(x0)} y1={sy(w * x0 + b)} x2={sx(x1)} y2={sy(w * x1 + b)} stroke="var(--ok)" strokeWidth={2} />
       </svg>
       <label className="slider">
         {t("visual.lineFit.w", { value: w.toFixed(1) })}

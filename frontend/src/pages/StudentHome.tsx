@@ -170,8 +170,15 @@ export default function StudentHome() {
           </div>
         )}
         {membership?.status === "approved" && windows && (
-          <div className="student-labs" aria-live="polite">
+          <div className="student-labs">
             <h3>{t("lab.title")}</h3>
+            <p className="sr-only" aria-live="polite">
+              {windows.open.length > 0
+                ? t("lab.open", {
+                    topic: windows.open.map((w) => `${w.topic.code} ${w.topic.title}`).join(", "),
+                  })
+                : ""}
+            </p>
             {windows.open.length > 0 && (
               <ul className="cards">
                 {windows.open.map((w) => (

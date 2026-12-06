@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { api, fieldErrors } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
@@ -210,6 +210,22 @@ export default function SectionPage({
   const [others, setOthers] = useState<Section[]>([]);
   const [missing, setMissing] = useState(false);
   const [version, setVersion] = useState(0);
+  const tabRefs = useRef<Partial<Record<SectionTab, HTMLButtonElement | null>>>({});
+
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (!section) return;
+    let next = -1;
+    if (event.key === "ArrowRight") next = (index + 1) % TABS.length;
+    else if (event.key === "ArrowLeft") next = (index - 1 + TABS.length) % TABS.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = TABS.length - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    const target = TABS[next];
+    if (!target) return;
+    navigate(`/sections/${section.id}/${target.id}`);
+    tabRefs.current[target.id]?.focus();
+  }
 
   useEffect(() => {
     let active = true;
@@ -277,16 +293,21 @@ export default function SectionPage({
           </Link>
         </div>
         <div className="section-tabs" role="tablist" aria-label={t("section.tabs")}>
-          {TABS.map((item) => (
+          {TABS.map((item, index) => (
             <button
               key={item.id}
+              ref={(el) => {
+                tabRefs.current[item.id] = el;
+              }}
               type="button"
               role="tab"
               id={`tab-${item.id}`}
+              tabIndex={tab === item.id ? 0 : -1}
               aria-selected={tab === item.id}
               aria-controls={`panel-${item.id}`}
               className={`section-tab${tab === item.id ? " section-tab-active" : ""}`}
               onClick={() => navigate(`/sections/${section.id}/${item.id}`)}
+              onKeyDown={(e) => handleTabKeyDown(e, index)}
             >
               {t(item.labelKey)}
             </button>
