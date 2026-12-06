@@ -1856,6 +1856,36 @@ paths:
               schema:
                 $ref: '#/components/schemas/FinalScore'
           description: ''
+    put:
+      operationId: sections_students_score_update
+      summary: Tavsiya ballni tasdiqlash yoki sabab bilan o'zgartirish (GRD-03)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfirmScoreInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinalScore'
+          description: ''
   /api/sections/{section_id}/students/{student_id}/tutor-log:
     get:
       operationId: sections_students_tutor_log_list
@@ -2347,6 +2377,41 @@ components:
         * `yellow` - yellow
         * `red` - red
         * `green` - green
+    ConfirmScoreInRequest:
+      type: object
+      properties:
+        score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        reason:
+          type: string
+          default: ''
+          maxLength: 500
+    ConfirmedFinalScore:
+      type: object
+      properties:
+        recommended:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Score
+        overridden:
+          type: boolean
+        reason:
+          type: string
+        confirmed_by:
+          type: string
+        confirmed_at:
+          type: string
+          format: date-time
+      required:
+      - confirmed_at
+      - confirmed_by
+      - overridden
+      - reason
+      - recommended
     CourseBrief:
       type: object
       properties:
@@ -2486,20 +2551,26 @@ components:
     FinalScore:
       type: object
       properties:
-        total:
+        recommended:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          title: Total
         max:
           type: integer
         components:
           type: array
           items:
             $ref: '#/components/schemas/FinalScoreComponent'
+        confirmed:
+          allOf:
+          - $ref: '#/components/schemas/ConfirmedFinalScore'
+          nullable: true
       required:
       - components
+      - confirmed
       - max
-      - total
+      - recommended
     FinalScoreComponent:
       type: object
       properties:
