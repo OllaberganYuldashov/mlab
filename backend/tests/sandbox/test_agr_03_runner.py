@@ -266,3 +266,27 @@ def test_agr_03_test_timeout_and_visible_before_hidden_order_preserved() -> None
     hidden, visible = result["tests"]  # so'rov tartibi saqlanadi
     assert hidden == {**hidden, "kind": "hidden", "passed": True, "name": "yashirin test 1"}
     assert visible == {**visible, "name": "test_v", "passed": False, "message": "Vaqt tugadi (1 s)"}
+
+
+FD_CHECK = """
+def test_no_leaked_devnull_fd(ns, params):
+    import os
+    extra = []
+    for name in os.listdir("/proc/self/fd"):
+        fd = int(name)
+        if fd > 2 and os.path.realpath(f"/proc/self/fd/{fd}") == os.devnull:
+            extra.append(fd)
+    assert not extra, f"ochiq devnull FD: {extra}"
+"""
+
+
+def test_agr_03_sink_fd_closed_after_redirect() -> None:
+    # #440: stdout/stderr /dev/null'ga yo'naltirilgach, `sink` FD'ning o'zi ochiq qolmaydi.
+    payload = {
+        "code": "total = 1",
+        "params": {},
+        "tests": [{"step": "fd", "kind": "visible", "source": FD_CHECK}],
+    }
+    _, result = _run(payload)
+    assert result["status"] == "ok"
+    assert result["tests"][0]["passed"] is True, result["tests"][0]["message"]

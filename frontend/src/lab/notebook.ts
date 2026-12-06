@@ -24,6 +24,19 @@ export function emptyNotebook(): Notebook {
   return { format: 1, cells: [{ id: newCellId(), type: "code", source: "" }] };
 }
 
+export function datasetStarterNotebook(name: string): Notebook {
+  return {
+    format: 1,
+    cells: [
+      {
+        id: newCellId(),
+        type: "code",
+        source: `df = mlab.load(${JSON.stringify(name)})\ndf.head()`,
+      },
+    ],
+  };
+}
+
 export function addCell(nb: Notebook, after: number, type: CellType): Notebook {
   if (nb.cells.length >= MAX_CELLS) return nb;
   const cells = [...nb.cells];

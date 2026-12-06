@@ -5,8 +5,8 @@ import { t } from "../i18n";
 import { Link } from "../Link";
 import { DATASETS_META } from "./datasetsMeta";
 
-/** DAT-02 (#353): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali, rasmiy manba va litsenziya. */
-export default function DatasetsPage() {
+/** DAT-02, LAB-04 (#353, #354): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali va erkin laboratoriya. */
+export default function DatasetsPage({ isStudent = false }: { isStudent?: boolean }) {
   const [items, setItems] = useState<DatasetOut[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
@@ -141,6 +141,14 @@ export default function DatasetsPage() {
                 )}
 
                 <p className="links">
+                  {isStudent && (
+                    <Link
+                      className="btn btn-primary btn-sm"
+                      to={`/datasets/${d.name}/lab`}
+                    >
+                      {t("datasets.openInLab")}
+                    </Link>
+                  )}
                   <span>
                     {t("datasets.source")}:{" "}
                     <a href={d.source_url} target="_blank" rel="noopener noreferrer">

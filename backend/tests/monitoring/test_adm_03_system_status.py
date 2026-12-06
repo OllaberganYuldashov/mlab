@@ -80,7 +80,8 @@ def test_adm_03_no_secrets_or_internal_addresses(settings: Any) -> None:
         text = json.dumps(_super().get(URL).json())
     for secret in (
         "sandbox-launcher.internal",
-        "8080",
+        # Port ":8080" shaklida: disk baytlari (91518808064) ichidagi tasodifiy "8080" emas.
+        ":8080",
         settings.SECRET_KEY,
         settings.REDIS_URL,
         "localhost",
