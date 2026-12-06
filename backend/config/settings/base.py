@@ -19,7 +19,14 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 # --- Majburiy sozlamalar (fail fast) ---
 SECRET_KEY = env.required("SECRET_KEY")
 ALLOWED_HOSTS = env.required_list("ALLOWED_HOSTS")
-DATABASES = {"default": {**env.database("DATABASE_URL"), "CONN_MAX_AGE": 60}}
+# CONN_HEALTH_CHECKS: ulanish qayta ishlatishdan oldin tekshiriladi (DB restart — 500 emas; #435).
+DATABASES = {
+    "default": {
+        **env.database("DATABASE_URL"),
+        "CONN_MAX_AGE": 60,
+        "CONN_HEALTH_CHECKS": True,
+    }
+}
 REDIS_URL = env.required("REDIS_URL")
 
 CSRF_TRUSTED_ORIGINS = env.optional_list("CSRF_TRUSTED_ORIGINS")
@@ -77,7 +84,6 @@ MIDDLEWARE = [
 
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
-ASGI_APPLICATION = "config.asgi.application"
 
 TEMPLATES = [
     {
