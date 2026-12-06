@@ -26,6 +26,7 @@ from apps.courses.quiz import (
 )
 from apps.courses.views import _course_for
 from apps.sections.access import can_access_course
+from config.api import UserSettingThrottle
 
 _POSITION_RE = re.compile(r"[0-9]{1,3}")
 MAX_ANSWERS = 100
@@ -132,8 +133,24 @@ class QuizSummaryView(APIView):
         )
 
 
+class QuizStartThrottle(UserSettingThrottle):
+    scope = "quiz-start"
+    setting_name = "QUIZ_START_RATE"
+
+
+class QuizAnswersThrottle(UserSettingThrottle):
+    scope = "quiz-answers"
+    setting_name = "QUIZ_ANSWERS_RATE"
+
+
+class QuizSubmitThrottle(UserSettingThrottle):
+    scope = "quiz-submit"
+    setting_name = "QUIZ_SUBMIT_RATE"
+
+
 class QuizStartView(APIView):
     permission_classes = (IsStudent,)
+    throttle_classes = (QuizStartThrottle,)
 
     @extend_schema(
         request=None, responses={200: AttemptOut, 201: AttemptOut}, summary="Testni boshlash"
@@ -197,6 +214,7 @@ class QuizAnswersView(APIView):
 
     permission_classes = (IsStudent,)
     parser_classes = (JSONParser,)
+    throttle_classes = (QuizAnswersThrottle,)
 
     @extend_schema(
         request=inline_serializer(
@@ -225,6 +243,7 @@ class QuizAnswersView(APIView):
 class QuizSubmitView(APIView):
     permission_classes = (IsStudent,)
     parser_classes = (JSONParser,)
+    throttle_classes = (QuizSubmitThrottle,)
 
     @extend_schema(
         request=inline_serializer(

@@ -126,6 +126,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course/glossary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Kurs glossariysi (qidiruv va alifbo tartibida)
+         * @description CNT-02 (#357): kurs glossariysi (atama, ta'rif, misol, bog'liq mavzular).
+         */
+        get: operations["course_glossary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/course/images/{sha256}": {
         parameters: {
             query?: never;
@@ -1558,6 +1578,16 @@ export interface components {
             weight: number;
             available: boolean;
         };
+        GlossaryListOut: {
+            terms: components["schemas"]["GlossaryTermOut"][];
+        };
+        GlossaryTermOut: {
+            slug: string;
+            term: string;
+            definition: string;
+            example: string;
+            topics: string[];
+        };
         /**
          * @description * `ok` - ok
          *     * `warn` - warn
@@ -2531,6 +2561,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    course_glossary_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Atama yoki ta'rifdan qidirish */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlossaryListOut"];
+                };
             };
         };
     };
