@@ -9,6 +9,8 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.audit.models import Action, AuditLog
+from apps.courses.models import Topic
+from apps.labs.models import LabWork
 from apps.sections.models import Membership, MembershipStatus
 from tests.sections.factories import (
     decide_membership,
@@ -58,7 +60,7 @@ def test_sec_07_move_to_own_other_section_keeps_history() -> None:
     assert Membership.objects.filter(student=membership.student).count() == 2
     entry = AuditLog.objects.get(action=Action.MEMBERSHIP_MOVED)
     assert entry.before == {"section": membership.section_id}
-    assert entry.after == {"section": target.pk}
+    assert entry.after == {"section": target.pk, "lab_works_moved": 0, "lab_works_kept": 0}
 
 
 def test_sec_07_cannot_move_to_foreign_section() -> None:
@@ -129,3 +131,65 @@ def test_sec_07_student_cannot_move_self() -> None:
     membership = _approved()
     target = make_section(instructor=membership.section.instructor)
     assert _move(membership.student, membership, target.pk).status_code == 403
+
+
+def _work(
+    membership: Membership, topic: Topic, text: str, section_id: int | None = None
+) -> LabWork:
+    return LabWork.objects.create(
+        student=membership.student,
+        section_id=section_id or membership.section_id,
+        topic=topic,
+        notebook={"cells": [{"type": "code", "source": text}]},
+    )
+
+
+def test_sec_07_move_carries_saved_lab_works_to_new_section() -> None:
+    # #415: ko'chirilgan talabaning saqlangan notebook'i yangi guruhda ochiladi (SEC-07).
+    membership = _approved()
+    instructor = membership.section.instructor
+    target = make_section(instructor=instructor)
+    topic = Topic.objects.create(course=membership.section.course, code="M01", title="T", order=1)
+    work = _work(membership, topic, "x = 1")
+
+    assert _move(instructor, membership, target.pk).status_code == 200
+
+    work.refresh_from_db()
+    assert work.section_id == target.pk
+    assert work.notebook["cells"][0]["source"] == "x = 1"
+    entry = AuditLog.objects.get(action=Action.MEMBERSHIP_MOVED)
+    assert entry.after == {"section": target.pk, "lab_works_moved": 1, "lab_works_kept": 0}
+
+
+def test_sec_07_move_keeps_both_works_on_conflict_without_deleting() -> None:
+    # Talaba avval target guruhda ishlagan (qaytib kelyapti): hech bir ish o'chirilmaydi.
+    membership = _approved()
+    instructor = membership.section.instructor
+    target = make_section(instructor=instructor)
+    course = membership.section.course
+    m01 = Topic.objects.create(course=course, code="M01", title="T1", order=1)
+    m02 = Topic.objects.create(course=course, code="M02", title="T2", order=2)
+    old_target = _work(membership, m01, "eski", section_id=target.pk)
+    source_m01 = _work(membership, m01, "yangi")
+    source_m02 = _work(membership, m02, "m02")
+
+    assert _move(instructor, membership, target.pk).status_code == 200
+
+    assert LabWork.objects.filter(student=membership.student).count() == 3
+    old_target.refresh_from_db()
+    source_m01.refresh_from_db()
+    source_m02.refresh_from_db()
+    assert old_target.section_id == target.pk
+    assert source_m01.section_id == membership.section_id  # to'qnashuv: joyida qoladi
+    assert source_m02.section_id == target.pk
+    entry = AuditLog.objects.get(action=Action.MEMBERSHIP_MOVED)
+    assert entry.after == {"section": target.pk, "lab_works_moved": 1, "lab_works_kept": 1}
+
+
+def test_sec_07_remove_does_not_touch_lab_works() -> None:
+    membership = _approved()
+    topic = Topic.objects.create(course=membership.section.course, code="M01", title="T", order=1)
+    work = _work(membership, topic, "x = 1")
+    assert _remove(membership.section.instructor, membership).status_code in (200, 204)
+    work.refresh_from_db()
+    assert work.section_id == membership.section_id

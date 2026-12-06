@@ -138,11 +138,24 @@ def _lock_sections(*ids: int) -> dict[int, Section]:
     return {s.pk: s for s in locked}
 
 
+def _move_lab_works(student_id: int, source: Section, target: Section) -> tuple[int, int]:
+    """#415: (ko'chirilgan, joyida qolgan) LabWork soni. Chaqiruvchi tranzaksiya ichida."""
+    from apps.labs.models import LabWork  # labs -> sections bog'liqligi bir tomonlama qolsin
+
+    taken = LabWork.objects.filter(student_id=student_id, section=target).values("topic_id")
+    works = LabWork.objects.filter(student_id=student_id, section=source)
+    moved = works.filter(topic__course_id=target.course_id).exclude(topic_id__in=taken)
+    count = moved.update(section=target)
+    return count, works.count()
+
+
 def move_membership(actor: User, membership_id: int, source_id: int, target_id: int) -> Membership:
     """SEC-07: tasdiqlangan a'zoni shu o'qituvchining boshqa guruhiga o'tkazish.
 
-    Eski yozuv `removed` bo'lib qoladi (tarix), yangisi `approved`. Talabaning ishlari talabaga
-    bog'langan (guruhga emas), shuning uchun o'tkazishda yo'qolmaydi.
+    Eski yozuv `removed` bo'lib qoladi (tarix), yangisi `approved`. Topshiriqlar talabaga
+    bog'langan; guruhga bog'langan saqlangan notebook'lar (`LabWork`) yangi guruhga ko'chiriladi
+    (#415). Target guruhda shu mavzu bo'yicha eski ishi bo'lsa — hech biri o'chirilmaydi,
+    manbadagisi joyida qoladi (audit'da `lab_works_kept`).
     """
     with transaction.atomic():
         sections = _lock_sections(source_id, target_id)
@@ -172,13 +185,18 @@ def move_membership(actor: User, membership_id: int, source_id: int, target_id: 
             decided_by=actor,
         )
         moved.refresh_from_db()
+        works_moved, works_kept = _move_lab_works(membership.student_id, source, target)
         realtime.membership_changed(membership.student_id)
         record(
             Action.MEMBERSHIP_MOVED,
             actor=actor,
             target=moved,
             before={"section": source.pk},
-            after={"section": target.pk},
+            after={
+                "section": target.pk,
+                "lab_works_moved": works_moved,
+                "lab_works_kept": works_kept,
+            },
         )
         return moved
 
