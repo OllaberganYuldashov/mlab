@@ -87,7 +87,9 @@ export function parseBlocks(text: string): Block[] {
   return blocks;
 }
 
-const INLINE = /(!?\[[^\]]*\]\([^)\s]*\))|(\*\*[^*]+\*\*)|(`[^`]+`)|(\*[^*\s][^*]*\*)/g;
+const INLINE = /(\[\[[^\]\n]+\]\])|(!?\[[^\]]*\]\([^)\s]*\))|(\*\*[^*]+\*\*)|(`[^`]+`)|(\*[^*\s][^*]*\*)/g;
+
+export type GlossaryRenderer = (label: string, target: string, key: string) => ReactNode;
 
 export function safeHref(url: string): string | null {
   // `/\evil.com` brauzerda `//evil.com` bo'ladi — teskari chiziq va boshqaruv belgilari rad (I2 security-review).
@@ -102,7 +104,11 @@ function safeImage(url: string): string | null {
   return /^\/api\/course\/images\/[0-9a-f]{64}$/.test(url) ? url : null;
 }
 
-export function renderInline(text: string, keyPrefix = "i"): ReactNode[] {
+export function renderInline(
+  text: string,
+  keyPrefix = "i",
+  renderGlossaryTerm?: GlossaryRenderer,
+): ReactNode[] {
   const nodes: ReactNode[] = [];
   let last = 0;
   let n = 0;
@@ -111,6 +117,23 @@ export function renderInline(text: string, keyPrefix = "i"): ReactNode[] {
     const at = match.index ?? 0;
     if (at > last) nodes.push(text.slice(last, at));
     const key = `${keyPrefix}-${n++}`;
+    if (token.startsWith("[[") && token.endsWith("]]")) {
+      const inner = token.slice(2, -2);
+      const sep = inner.indexOf("|");
+      const rawLabel = sep >= 0 ? inner.slice(0, sep) : inner;
+      const rawTarget = sep >= 0 ? inner.slice(sep + 1) : inner;
+      const label = rawLabel.trim();
+      const target = rawTarget.trim();
+      if (!label || !target) {
+        nodes.push(token);
+      } else if (renderGlossaryTerm) {
+        nodes.push(renderGlossaryTerm(label, target, key));
+      } else {
+        nodes.push(label);
+      }
+      last = at + token.length;
+      continue;
+    }
     const link = /^(!?)\[([^\]]*)\]\(([^)\s]*)\)$/.exec(token);
     if (link) {
       const [, bang, label = "", url = ""] = link;

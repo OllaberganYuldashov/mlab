@@ -205,6 +205,7 @@ export default function SiteHeader({
   const isTopics = path === "/topics" || path.startsWith("/topics/");
   const isLabs = path.startsWith("/labs/");
   const isDatasets = path === "/datasets";
+  const isGlossary = path === "/glossary";
   const isSections = path === "/sections" || path.startsWith("/sections/");
 
   return (
@@ -224,6 +225,9 @@ export default function SiteHeader({
               </Link>
               <Link to="/datasets" aria-current={isDatasets ? "page" : undefined} onClick={() => setOpenMenu(null)}>
                 {t("datasets.title")}
+              </Link>
+              <Link to="/glossary" aria-current={isGlossary ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                {t("nav.glossary")}
               </Link>
               {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
                 <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>

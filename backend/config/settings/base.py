@@ -263,6 +263,15 @@ AUTH_RESET_PASSWORD_RATE = env.optional("AUTH_RESET_PASSWORD_RATE", "60/hour")
 AUTH_INSTRUCTOR_CREATE_RATE = env.optional("AUTH_INSTRUCTOR_CREATE_RATE", "30/hour")
 # GRD-03 (#303): yakuniy ballni tasdiqlash/o'zgartirish, o'qituvchi bo'yicha.
 GRADE_CONFIRM_RATE = env.optional("GRADE_CONFIRM_RATE", "120/hour")
+# NFR-16 (#437): test, tushunish savoli, limit, xabar, e'lon va guruh chati cheklovlari.
+QUIZ_START_RATE = env.optional("QUIZ_START_RATE", "30/hour")
+QUIZ_ANSWERS_RATE = env.optional("QUIZ_ANSWERS_RATE", "60/min")
+QUIZ_SUBMIT_RATE = env.optional("QUIZ_SUBMIT_RATE", "30/hour")
+SUBMISSION_ANSWERS_RATE = env.optional("SUBMISSION_ANSWERS_RATE", "30/hour")
+INSTRUCTOR_LIMIT_RATE = env.optional("INSTRUCTOR_LIMIT_RATE", "60/hour")
+SECTION_MESSAGE_RATE = env.optional("SECTION_MESSAGE_RATE", "60/min")
+SECTION_ANNOUNCEMENT_RATE = env.optional("SECTION_ANNOUNCEMENT_RATE", "60/hour")
+SECTION_CHAT_RATE = env.optional("SECTION_CHAT_RATE", "60/min")
 # Sessiya 12 soat (kompyuter xonasida unutilgan sessiya uzoq yashamasin).
 SESSION_COOKIE_AGE = 12 * 60 * 60
 # Lockout (5 xato -> 15 daqiqa) API va Django Admin login'ida bir xil ishlaydi.

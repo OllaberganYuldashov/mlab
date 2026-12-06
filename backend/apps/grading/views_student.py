@@ -44,6 +44,7 @@ from apps.sections.access import can_access_course
 from apps.sections.models import Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 from apps.sections.settings import effective_settings
+from config.api import UserSettingThrottle
 
 
 class AssignmentStepOut(serializers.Serializer[dict[str, Any]]):
@@ -383,11 +384,17 @@ class _AnswersIn(serializers.Serializer[dict[str, Any]]):
     answers = serializers.ListField(child=serializers.IntegerField(min_value=0), max_length=10)
 
 
+class SubmissionAnswersThrottle(UserSettingThrottle):
+    scope = "submission-answers"
+    setting_name = "SUBMISSION_ANSWERS_RATE"
+
+
 class SubmissionAnswersView(APIView):
     """INT-02: tushunish savollariga javob (bir marta); noto'g'ri bo'lsa ball 50 gacha."""
 
     permission_classes = (IsStudent,)
     parser_classes = (JSONParser,)
+    throttle_classes = (SubmissionAnswersThrottle,)
 
     @extend_schema(
         request=_AnswersIn, responses={200: SubmissionOut}, summary="Tushunish savollariga javob"

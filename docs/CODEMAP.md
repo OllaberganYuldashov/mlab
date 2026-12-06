@@ -150,23 +150,24 @@
 
 ## backend/tests
 
-- `backend/tests/` — 11 fayl
+- `backend/tests/` — 12 fayl
 - `backend/tests/accounts/` — 7 fayl
-- `backend/tests/audit/` — 2 fayl
+- `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 4 fayl
-- `backend/tests/courses/` — 14 fayl
+- `backend/tests/courses/` — 15 fayl
 - `backend/tests/grading/` — 15 fayl
 - `backend/tests/labs/` — 4 fayl
-- `backend/tests/monitoring/` — 6 fayl
+- `backend/tests/monitoring/` — 7 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 16 fayl
-- `backend/tests/tutor/` — 6 fayl
+- `backend/tests/tutor/` — 7 fayl
 
 ## frontend/src
 
 - `frontend/src/App.tsx`
 - `frontend/src/Breadcrumbs.tsx` — UI-07 (#347; NFR-12): sahifa yo'li (breadcrumbs) — har ichki sahifadan bosh sahifaga aniq qaytish.
 - `frontend/src/ErrorBoundary.tsx` — NFR-12 (#444): ilova darajasidagi ErrorBoundary — kutilmagan render xatolarini tutib, o'zbekcha xabar ko'rsatadi.
+- `frontend/src/GlossaryPopover.tsx` — CNT-02 (#357): ma'ruza ichidagi glossariy atamasi va qalqib chiquvchi ta'rif oynasi (popover).
 - `frontend/src/Link.tsx`
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
@@ -175,6 +176,7 @@
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
 - `frontend/src/chat/chat.ts` — Guruh chati (COM-01): xabar turlari va ro'yxatni birlashtirish. Server tarixi eng yangisidan
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da kk.oo.yyyy SS:DD (24 soat) ko'rsatiladi (SRS, UI-11 #355).
+- `frontend/src/glossary.ts` — CNT-02 (#357): kurs glossariysi ma'lumotlari va tezkor qidiruv xaritasi.
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
@@ -209,6 +211,7 @@
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili: faqat ichki yo'l (open redirect'ga qarshi).
 - `frontend/src/pages/ChangePasswordPage.tsx`
 - `frontend/src/pages/DatasetsPage.tsx` — DAT-02 (#353): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali, rasmiy manba va litsenziya.
+- `frontend/src/pages/GlossaryPage.tsx` — CNT-02 (#357): glossariy sahifasi — alifbo bo'yicha guruhlangan atamalar va qidiruv.
 - `frontend/src/pages/JoinPage.tsx` — SEC-03: havola yoki QR orqali qo'shilish. Token URL'da; javobda faqat guruh nomi va o'qituvchi.
 - `frontend/src/pages/LabPage.tsx` — LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa.
 - `frontend/src/pages/LecturePage.tsx` — CNT-02 tezkor savol: baholanmaydi, javob darhol tekshiriladi.
@@ -262,6 +265,7 @@
 - `frontend/e2e/content-code.spec.ts` — CNT-04: `content/topics/*` dagi har bir "O'zing sinab ko'r" (```python try) bloki haqiqiy Pyodide'da xatosiz
 - `frontend/e2e/datasets.spec.ts` — DAT (#353): datasetlar sahifasida rasmlar (<= 500 KB, naturalWidth > 0), head(5) jadvali, yorug' va qorong'i rejim.
 - `frontend/e2e/flow.spec.ts` — I1 uchidan-uchiga oqimi (SEC-01..04, ACC-01/05/07): o'qituvchi guruh yaratadi → talaba havola orqali
+- `frontend/e2e/glossary.spec.ts` — CNT-02 (#357): ma'ruzada atama popoveri, Esc, mobil va Glossariy sahifasi (yorug' va qorong'i rejim).
 - `frontend/e2e/header.spec.ts` — UI-06 (#346; NFR-12, NFR-13, COM-03): yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi (Esc/Tab).
 - `frontend/e2e/help.spec.ts` — MON-04 (I4-06): talaba laboratoriyada "✋ Yordam so'rash" ni bosadi → o'qituvchi panelida plitka qizil va
 - `frontend/e2e/i2-flow.spec.ts` — I2 uchidan-uchiga (CNT-02, CNT-06, LAB-01, LAB-04, LAB-05): talaba mavzular ro'yxatidan ma'ruzani ochadi, "O'zing

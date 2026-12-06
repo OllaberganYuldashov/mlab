@@ -40,6 +40,7 @@ from apps.accounts.serializers import (
 )
 from apps.audit import record
 from apps.audit.models import Action
+from config.api import UserSettingThrottle
 
 logger = logging.getLogger("mlab.accounts")
 
@@ -355,9 +356,15 @@ class InstructorCreateView(APIView):
         return response
 
 
+class InstructorLimitThrottle(UserSettingThrottle):
+    scope = "instructor-limit"
+    setting_name = "INSTRUCTOR_LIMIT_RATE"
+
+
 class InstructorLimitView(APIView):
     permission_classes = (IsAdmin | IsSuperAdmin,)
     parser_classes = (JSONParser,)
+    throttle_classes = (InstructorLimitThrottle,)
 
     @extend_schema(
         request=InstructorSerializer,

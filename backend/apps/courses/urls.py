@@ -29,4 +29,5 @@ urlpatterns: list[URLPattern] = [
     ),
     path("datasets", views.DatasetListView.as_view(), name="datasets"),
     path("datasets/<slug:name>/file", views.DatasetFileView.as_view(), name="dataset-file"),
+    path("course/glossary", views.GlossaryListView.as_view(), name="course-glossary"),
 ]

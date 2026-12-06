@@ -13,6 +13,7 @@
 
 Qadam ichida (CNT-02, I2-02):
 
+- **Glossariy atamasi:** `[[atama]]` yoki `[[ko'rinadigan matn|atama]]` — atama `glossary.yaml` dagi `slug` yoki `term` ga mos bo'lishi shart (kod bloki va `` `inline kod` `` ichida tekshirilmaydi).
 - **Rasm:** `![Alt matn](images/nomi.png)` — fayl `topics/<KOD>-<slug>/images/` da, PNG/JPEG/WebP, ≤ 500 KB,
   alt matn majburiy (NFR-13). SVG va tashqi havolalar qabul qilinmaydi. Rasm baytlari bazaga yoziladi.
 - **"O'zing sinab ko'r":** ```` ```python try ```` — talaba brauzerda ishga tushiradi (Pyodide, I2-13). `try` faqat `python` bilan.
@@ -56,6 +57,7 @@ Savol matni o'zgarsa — u yangi savol hisoblanadi (eski arxivga); faqat variant
 ```text
 content/
   course.yaml              # kurs nomi, o'quv yili, baholash vaznlari, default sozlamalar
+  glossary.yaml            # glossariy atamalari (slug, term, definition, example, topics)
   topics/M01-ml-asoslari/  # lecture.md (qadamlar), quiz.aiken, meta.yaml
   labs/A01-pandas-numpy/   # assignment.yaml, variants/, tests/visible/, tests/hidden/, solutions/
   datasets/                # kichik CSV fayllar + sources.yaml (manba va litsenziya)

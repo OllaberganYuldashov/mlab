@@ -12,7 +12,6 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 
-from django.conf import settings
 from django.db import transaction
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
@@ -20,7 +19,6 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
@@ -31,6 +29,7 @@ from apps.grading import final
 from apps.grading.models import FinalGrade
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership
+from config.api import UserSettingThrottle
 
 _POINTS = serializers.DecimalField(max_digits=5, decimal_places=2)
 
@@ -81,23 +80,12 @@ class ConfirmScoreIn(serializers.Serializer[dict[str, Any]]):
     )
 
 
-class GradeConfirmThrottle(SimpleRateThrottle):
-    """GRD-03: baho tasdiqlash/o'zgartirish tezlik cheklovi (o'qituvchi bo'yicha, PUT)."""
+class GradeConfirmThrottle(UserSettingThrottle):
+    """GRD-03: baho tasdiqlash/o'zgartirish tezlik cheklovi (o'qituvchi bo'yicha, faqat PUT)."""
 
     scope = "grade-confirm"
-
-    def get_rate(self) -> str:
-        return str(settings.GRADE_CONFIRM_RATE)
-
-    def allow_request(self, request: Request, view: APIView) -> bool:
-        if request.method != "PUT":
-            return True
-        return super().allow_request(request, view)
-
-    def get_cache_key(self, request: Request, view: APIView) -> str | None:
-        if not request.user or not request.user.is_authenticated:
-            return None
-        return self.cache_format % {"scope": self.scope, "ident": str(request.user.pk)}
+    setting_name = "GRADE_CONFIRM_RATE"
+    methods = ("PUT",)
 
 
 def _payload(score: final.FinalScore) -> dict[str, Any]:

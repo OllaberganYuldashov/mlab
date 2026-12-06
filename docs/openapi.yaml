@@ -130,6 +130,29 @@ paths:
           description: ''
         '400':
           description: No response body
+  /api/course/glossary:
+    get:
+      operationId: course_glossary_retrieve
+      description: 'CNT-02 (#357): kurs glossariysi (atama, ta''rif, misol, bog''liq
+        mavzular).'
+      summary: Kurs glossariysi (qidiruv va alifbo tartibida)
+      parameters:
+      - in: query
+        name: q
+        schema:
+          type: string
+        description: Atama yoki ta'rifdan qidirish
+      tags:
+      - course
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GlossaryListOut'
+          description: ''
   /api/course/images/{sha256}:
     get:
       operationId: course_images_retrieve
@@ -2590,6 +2613,36 @@ components:
       - key
       - points
       - weight
+    GlossaryListOut:
+      type: object
+      properties:
+        terms:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlossaryTermOut'
+      required:
+      - terms
+    GlossaryTermOut:
+      type: object
+      properties:
+        slug:
+          type: string
+        term:
+          type: string
+        definition:
+          type: string
+        example:
+          type: string
+        topics:
+          type: array
+          items:
+            type: string
+      required:
+      - definition
+      - example
+      - slug
+      - term
+      - topics
     HealthEnum:
       enum:
       - ok

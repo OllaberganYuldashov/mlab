@@ -28,6 +28,7 @@ from apps.monitoring.models import MESSAGE_MAX_LENGTH, InstructorMessage
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.realtime import user_event
+from config.api import UserSettingThrottle
 
 LIST_LIMIT = 20
 
@@ -57,9 +58,15 @@ class MessageIn(serializers.Serializer[dict[str, Any]]):
     text = serializers.CharField(max_length=MESSAGE_MAX_LENGTH, trim_whitespace=True)
 
 
+class SectionMessageThrottle(UserSettingThrottle):
+    scope = "section-message"
+    setting_name = "SECTION_MESSAGE_RATE"
+
+
 class SectionMessageView(APIView):
     permission_classes = STAFF_OR_INSTRUCTOR
     parser_classes = (JSONParser,)
+    throttle_classes = (SectionMessageThrottle,)
 
     @extend_schema(
         request=MessageIn,
