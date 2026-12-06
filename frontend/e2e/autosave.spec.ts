@@ -8,7 +8,7 @@ test("LAB-05: avtosaqlash va oflayn navbat", async ({ page, context }) => {
   const puts: unknown[] = [];
   let down = false;
   await context.addCookies([{ name: "csrftoken", value: "e2e", url: "http://localhost:4173" }]);
-  await page.route("**/ws/**", (route) => route.abort());
+  await page.routeWebSocket("**/ws/**", (ws) => ws.close());
   await page.route("**/api/**", async (route) => {
     const req = route.request();
     const key = `${req.method()} ${new URL(req.url()).pathname}`;
