@@ -11,10 +11,11 @@ import re
 from typing import Any
 
 from django.db.models import Count, Q
+from django.db.models.functions import Lower
 from django.http import HttpResponse
 from django.utils import timezone
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import extend_schema, inline_serializer
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
 from rest_framework import serializers
 from rest_framework.exceptions import NotFound, PermissionDenied
 from rest_framework.permissions import IsAuthenticated
@@ -23,7 +24,15 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
-from apps.courses.models import LICENSES, Course, Dataset, LectureImage, LectureStep, Topic
+from apps.courses.models import (
+    LICENSES,
+    Course,
+    Dataset,
+    GlossaryTerm,
+    LectureImage,
+    LectureStep,
+    Topic,
+)
 from apps.sections.access import can_access_course
 from apps.sections.models import AccessWindow, Membership
 from apps.sections.windows import window_state
@@ -298,3 +307,52 @@ class DatasetFileView(APIView):
         response["Cache-Control"] = "private, max-age=300"
         response["Content-Disposition"] = f'inline; filename="{dataset.name}.csv"'
         return response
+
+
+GlossaryTermOut = inline_serializer(
+    "GlossaryTermOut",
+    {
+        "slug": serializers.CharField(),
+        "term": serializers.CharField(),
+        "definition": serializers.CharField(),
+        "example": serializers.CharField(),
+        "topics": serializers.ListField(child=serializers.CharField()),
+    },
+)
+GlossaryListOut = inline_serializer(
+    "GlossaryListOut",
+    {"terms": serializers.ListField(child=GlossaryTermOut)},
+)
+GLOSSARY_Q = OpenApiParameter("q", str, required=False, description="Atama yoki ta'rifdan qidirish")
+
+
+class GlossaryListView(APIView):
+    """CNT-02 (#357): kurs glossariysi (atama, ta'rif, misol, bog'liq mavzular)."""
+
+    permission_classes = (IsAuthenticated,)
+
+    @extend_schema(
+        parameters=[GLOSSARY_Q],
+        responses={200: GlossaryListOut},
+        summary="Kurs glossariysi (qidiruv va alifbo tartibida)",
+    )
+    def get(self, request: Request) -> Response:
+        course = _course_for(request.user)
+        rows = GlossaryTerm.objects.filter(course=course).order_by(Lower("term"), "slug")
+        q = request.query_params.get("q", "").strip()[:100]
+        if q:
+            rows = rows.filter(Q(term__icontains=q) | Q(definition__icontains=q))
+        return Response(
+            {
+                "terms": [
+                    {
+                        "slug": item.slug,
+                        "term": item.term,
+                        "definition": item.definition,
+                        "example": item.example,
+                        "topics": item.topics,
+                    }
+                    for item in rows
+                ]
+            }
+        )
