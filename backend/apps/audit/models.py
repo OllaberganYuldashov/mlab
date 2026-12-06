@@ -49,6 +49,15 @@ class Action(models.TextChoices):
     LEVEL_CHANGED = "level_changed", _("Topshiriq darajasi o'zgardi")
     # I4
     CHAT_MESSAGE_DELETED = "chat_message_deleted", _("Chat xabari o'chirildi")
+    # I5 (#438)
+    INTEGRITY_NOTE_SAVED = "integrity_note_saved", _("Halollik izohi saqlandi")
+    INTEGRITY_NOTE_DELETED = "integrity_note_deleted", _("Halollik izohi o'chirildi")
+    ANNOUNCEMENT_CREATED = "announcement_created", _("E'lon yaratildi")
+    ANNOUNCEMENT_UPDATED = "announcement_updated", _("E'lon tahrirlandi")
+    ANNOUNCEMENT_DELETED = "announcement_deleted", _("E'lon o'chirildi")
+    DIRECTION_CREATED = "direction_created", _("Yo'nalish yaratildi")
+    DIRECTION_UPDATED = "direction_updated", _("Yo'nalish tahrirlandi")
+    DIRECTION_DELETED = "direction_deleted", _("Yo'nalish o'chirildi")
 
 
 class AuditLogQuerySet(models.QuerySet["AuditLog"]):

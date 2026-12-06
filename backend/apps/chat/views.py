@@ -31,7 +31,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
 from apps.accounts.permissions import IsStudent
-from apps.audit import record
+from apps.audit import record, text_digest
 from apps.audit.models import Action
 from apps.chat import realtime
 from apps.chat.models import (
@@ -299,6 +299,10 @@ class MyAnnouncementsView(APIView):
         return _announcements(_own_section(request.user).pk)
 
 
+def _ann_audit(item: Announcement) -> dict[str, Any]:
+    return {"section_id": item.section_id, **text_digest(item.text)}
+
+
 class SectionAnnouncementsView(APIView):
     permission_classes = STAFF_OR_INSTRUCTOR
     parser_classes = (JSONParser,)
@@ -314,7 +318,14 @@ class SectionAnnouncementsView(APIView):
         text = _text(request)
         author = request.user
         assert isinstance(author, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
-        item = Announcement.objects.create(section_id=section_id, author=author, text=text)
+        with transaction.atomic():
+            item = Announcement.objects.create(section_id=section_id, author=author, text=text)
+            record(
+                Action.ANNOUNCEMENT_CREATED,
+                actor=author,
+                target=item,
+                after=_ann_audit(item),
+            )
         realtime.announcements_changed(section_id)
         return Response(announcement_out(item), status=status.HTTP_201_CREATED)
 
@@ -323,13 +334,16 @@ class SectionAnnouncementView(APIView):
     permission_classes = STAFF_OR_INSTRUCTOR
     parser_classes = (JSONParser,)
 
-    def _item(self, request: Request, section_id: int, announcement_id: int) -> Announcement:
+    def _item(
+        self, request: Request, section_id: int, announcement_id: int, *, lock: bool = False
+    ) -> Announcement:
         _visible_section_id(request.user, section_id)
-        item = (
-            Announcement.objects.select_related("author")
-            .filter(section_id=section_id, pk=announcement_id)
-            .first()
+        qs = Announcement.objects.select_related("author").filter(
+            section_id=section_id, pk=announcement_id
         )
+        if lock:
+            qs = qs.select_for_update()
+        item = qs.first()
         if item is None:
             raise NotFound
         return item
@@ -338,14 +352,36 @@ class SectionAnnouncementView(APIView):
         request=AnnouncementIn, responses={200: AnnouncementOut}, summary="E'lonni tahrirlash"
     )
     def patch(self, request: Request, section_id: int, announcement_id: int) -> Response:
-        item = self._item(request, section_id, announcement_id)
-        item.text = _text(request)
-        item.save(update_fields=["text", "updated_at"])
+        new_text = _text(request)
+        actor = request.user
+        assert isinstance(actor, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+        with transaction.atomic():
+            item = self._item(request, section_id, announcement_id, lock=True)
+            before = _ann_audit(item)
+            item.text = new_text
+            item.save(update_fields=["text", "updated_at"])
+            record(
+                Action.ANNOUNCEMENT_UPDATED,
+                actor=actor,
+                target=item,
+                before=before,
+                after=_ann_audit(item),
+            )
         realtime.announcements_changed(section_id)
         return Response(announcement_out(item))
 
     @extend_schema(request=None, responses={204: None}, summary="E'lonni o'chirish")
     def delete(self, request: Request, section_id: int, announcement_id: int) -> Response:
-        self._item(request, section_id, announcement_id).delete()
+        actor = request.user
+        assert isinstance(actor, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+        with transaction.atomic():
+            item = self._item(request, section_id, announcement_id, lock=True)
+            record(
+                Action.ANNOUNCEMENT_DELETED,
+                actor=actor,
+                target=item,
+                before=_ann_audit(item),
+            )
+            item.delete()
         realtime.announcements_changed(section_id)
         return Response(status=status.HTTP_204_NO_CONTENT)
