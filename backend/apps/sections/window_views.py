@@ -102,6 +102,7 @@ def change_window(
             {
                 "topic": topic.code,
                 "mode": str(row["mode"]),
+                "proctored": bool(row["proctored"]),
                 "state": {
                     k: v.isoformat() if hasattr(v, "isoformat") else v
                     for k, v in row["state"].items()
