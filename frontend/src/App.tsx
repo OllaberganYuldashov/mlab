@@ -18,6 +18,7 @@ const ChangePasswordPage = lazy(() => import("./pages/ChangePasswordPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const DatasetLabPage = lazy(() => import("./pages/DatasetLabPage"));
 const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const LabPage = lazy(() => import("./pages/LabPage"));
@@ -159,6 +160,10 @@ export default function App() {
     const forcedPath = me?.must_change_password ? "/change-password" : path;
     const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
     if (joinMatch?.[1]) return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
+    const datasetLabMatch = /^\/datasets\/([a-z0-9_]{1,64})\/lab$/.exec(forcedPath);
+    if (datasetLabMatch?.[1] && me?.role === "student") {
+      return <DatasetLabPage key={datasetLabMatch[1]} name={datasetLabMatch[1]} />;
+    }
     const labMatch = /^\/labs\/([A-Z][0-9]{2})$/.exec(forcedPath);
     if (labMatch?.[1] && me?.role === "student") {
       return <LabPage key={labMatch[1]} code={labMatch[1]} />;
@@ -222,7 +227,7 @@ export default function App() {
           />
         );
       case "/datasets":
-        if (me) return <DatasetsPage />;
+        if (me) return <DatasetsPage isStudent={me.role === "student"} />;
         return <NotFound />;
       case "/topics":
         if (me) return <TopicsPage />;

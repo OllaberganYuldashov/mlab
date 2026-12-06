@@ -77,19 +77,16 @@ function writeLocal(code: string, copy: LocalCopy | null): void {
   }
 }
 
-export async function putWork(
-  code: string,
+export async function putWorkAt(
+  url: string,
   version: number,
   notebook: Notebook,
 ): Promise<SaveOutcome> {
   try {
-    const result = await api<{ version: number; saved_at: string }>(
-      `/api/labs/${code}/work`,
-      {
-        method: "PUT",
-        body: { version, notebook },
-      },
-    );
+    const result = await api<{ version: number; saved_at: string }>(url, {
+      method: "PUT",
+      body: { version, notebook },
+    });
     if (result.ok)
       return {
         kind: "saved",
@@ -115,6 +112,22 @@ export async function putWork(
   } catch {
     return { kind: "offline" };
   }
+}
+
+export async function putWork(
+  code: string,
+  version: number,
+  notebook: Notebook,
+): Promise<SaveOutcome> {
+  return putWorkAt(`/api/labs/${code}/work`, version, notebook);
+}
+
+export async function putDatasetWork(
+  name: string,
+  version: number,
+  notebook: Notebook,
+): Promise<SaveOutcome> {
+  return putWorkAt(`/api/datasets/${name}/work`, version, notebook);
 }
 
 interface Deps {

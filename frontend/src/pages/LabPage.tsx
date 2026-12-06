@@ -5,6 +5,7 @@ import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Activity, HEARTBEAT_MS } from "../lab/activity";
 import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
+import { SaveIndicator } from "../lab/SaveIndicator";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
 import TeacherMessages from "../lab/TeacherMessages";
@@ -63,57 +64,6 @@ interface Loaded {
   notebook: NotebookState;
   version: number;
   dirty: boolean;
-}
-
-function SaveIndicator({
-  status,
-  onResolve,
-}: {
-  status: SaveStatus;
-  onResolve: (keepMine: boolean) => void;
-}) {
-  switch (status.kind) {
-    case "idle":
-      return null;
-    case "saving":
-      return <span className="muted">{t("save.saving")}</span>;
-    case "saved":
-      return (
-        <span className="muted">
-          {t("save.saved", { time: showTime(status.at) })}
-        </span>
-      );
-    case "offline":
-      return (
-        <span role="status" className="error">
-          {t("save.offline")}
-        </span>
-      );
-    case "closed":
-      return (
-        <span role="alert" className="error">
-          {t("save.closed")}
-        </span>
-      );
-    case "error":
-      return (
-        <span role="alert" className="error">
-          {t("save.error")}
-        </span>
-      );
-    case "conflict":
-      return (
-        <span role="alert" className="error">
-          {t("save.conflict")}{" "}
-          <button type="button" onClick={() => onResolve(true)}>
-            {t("save.keepMine")}
-          </button>{" "}
-          <button type="button" onClick={() => onResolve(false)}>
-            {t("save.useServer")}
-          </button>
-        </span>
-      );
-  }
 }
 
 /**
