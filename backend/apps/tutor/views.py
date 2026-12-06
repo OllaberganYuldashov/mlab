@@ -20,7 +20,6 @@ import time
 from typing import Any, NamedTuple
 
 from django.conf import settings
-from django.core.cache import cache
 from django.db.models import QuerySet
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -184,8 +183,8 @@ class TutorAskView(APIView):
             code=redact(data.validated_data["code"], student),
             topic=redact(f"{topic.code}. {topic.title}", student),
         )
-        lock = f"ai-tutor-inflight:{student.pk}"
-        if not cache.add(lock, 1, INFLIGHT_TTL):
+        lock_token = quota.acquire_inflight(student.pk, INFLIGHT_TTL)
+        if lock_token is None:
             return Response(
                 {"code": "ai_busy", "detail": AI_BUSY}, status=status.HTTP_429_TOO_MANY_REQUESTS
             )
@@ -196,7 +195,7 @@ class TutorAskView(APIView):
                 return _limit_response(exc.scope, student.pk)
             return self._answer(prompt, _Context(student, section, topic, mode, question), ticket)
         finally:
-            cache.delete(lock)
+            quota.release_inflight(student.pk, lock_token)
 
     def _answer(self, prompt: TutorPrompt, ctx: _Context, ticket: quota.Ticket) -> Response:
         started = time.monotonic()
@@ -209,6 +208,10 @@ class TutorAskView(APIView):
         }
         try:
             answer = get_provider().answer(prompt)
+            ms = round((time.monotonic() - started) * 1000)
+            _save(ctx, answer, TutorOutcome.OK)
+            monitoring.count_ai_request(ctx.student.pk, ctx.section.pk, ctx.topic.pk)
+            realtime.publish_student(ctx.section, ctx.topic, ctx.student.pk)
         except AiUnavailable as exc:
             ms = round((time.monotonic() - started) * 1000)
             logger.warning(
@@ -216,16 +219,20 @@ class TutorAskView(APIView):
                 extra={**log, "outcome": "unavailable", "reason": exc.reason, "ms": ms},
             )
             quota.release(ticket)
-            _save(ctx, "", TutorOutcome.UNAVAILABLE)
+            _save_safe(ctx, "", TutorOutcome.UNAVAILABLE)
             return Response(
                 {"code": "ai_unavailable", "detail": AI_UNAVAILABLE},
                 status=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-        ms = round((time.monotonic() - started) * 1000)
+        except Exception:
+            ms = round((time.monotonic() - started) * 1000)
+            logger.exception("tutor.error", extra={**log, "outcome": "error", "ms": ms})
+            quota.release(ticket)
+            return Response(
+                {"code": "ai_error", "detail": AI_UNAVAILABLE},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
         logger.info("tutor.answer", extra={**log, "outcome": "ok", "ms": ms})
-        _save(ctx, answer, TutorOutcome.OK)
-        monitoring.count_ai_request(ctx.student.pk, ctx.section.pk, ctx.topic.pk)
-        realtime.publish_student(ctx.section, ctx.topic, ctx.student.pk)
         return Response({"answer": answer, "remaining": ticket.remaining})
 
 
@@ -248,6 +255,13 @@ def _save(ctx: _Context, answer: str, outcome: TutorOutcome) -> None:
         outcome=outcome,
         prompt_version=prompts.VERSION,
     )
+
+
+def _save_safe(ctx: _Context, answer: str, outcome: TutorOutcome) -> None:
+    try:
+        _save(ctx, answer, outcome)
+    except Exception:
+        logger.exception("tutor.save_failed", extra={"event": "tutor.save_failed"})
 
 
 def _limit_response(scope: str, student_id: int) -> Response:
