@@ -1,9 +1,13 @@
 /// <reference types="vitest/config" />
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import pkg from "./package.json" with { type: "json" };
 
 export default defineConfig({
   plugins: [react()],
+  define: {
+    __STLITE_VERSION__: JSON.stringify(pkg.dependencies["@stlite/browser"]),
+  },
   // `npm run dev` + `manage.py runserver` (8000): API, WebSocket va admin backend'ga (#173).
   server: {
     port: 5173,
@@ -16,6 +20,20 @@ export default defineConfig({
     },
   },
   worker: { format: "es" },
+  build: {
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "react",
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   // Preview prod CSP bilan (deploy/Caddyfile + ADR-0006 'wasm-unsafe-eval'): e2e Pyodide'ni shu siyosatda sinaydi.
   preview: {
     port: 4173,

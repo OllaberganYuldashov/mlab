@@ -8,6 +8,7 @@ import { api } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { HEARTBEAT_MS } from "./activity";
+import { subscribeStudentSocket } from "../ws/studentSocket";
 
 export interface TeacherMessage {
   id: number;
@@ -23,17 +24,9 @@ interface SocketLike {
   close(): void;
 }
 
-function defaultSocket(): SocketLike | null {
-  if (typeof WebSocket === "undefined") return null;
-  const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-  return new WebSocket(
-    `${scheme}://${window.location.host}/ws/student`,
-  ) as unknown as SocketLike;
-}
-
 export default function TeacherMessages({
   code,
-  socket = defaultSocket,
+  socket,
 }: {
   code: string;
   socket?: () => SocketLike | null;
@@ -50,6 +43,26 @@ export default function TeacherMessages({
     };
     void load();
     const timer = setInterval(() => void load(), HEARTBEAT_MS);
+    type Incoming = { type?: string; topic?: string; message?: TeacherMessage };
+    const handle = (data: Incoming) => {
+      const message = data.message;
+      if (data.type !== "monitor.message" || data.topic !== code || !message)
+        return;
+      setMessages((prev) =>
+        prev.some((m) => m.id === message.id) ? prev : [message, ...prev],
+      );
+    };
+    // NFR-01 (#449): standart holatda — umumiy `/ws/student` (qayta ulanishni menejer o'zi qiladi).
+    if (!socket) {
+      const unsubscribe = subscribeStudentSocket((data) =>
+        handle(data as Incoming),
+      );
+      return () => {
+        active = false;
+        clearInterval(timer);
+        unsubscribe();
+      };
+    }
     let ws: SocketLike | null = null;
     let retry = 1000;
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
@@ -61,18 +74,13 @@ export default function TeacherMessages({
         retry = 1000;
       };
       ws.onmessage = (event) => {
-        let data: { type?: string; topic?: string; message?: TeacherMessage };
+        let data: Incoming;
         try {
-          data = JSON.parse(event.data) as typeof data;
+          data = JSON.parse(event.data) as Incoming;
         } catch {
           return;
         }
-        const message = data.message;
-        if (data.type !== "monitor.message" || data.topic !== code || !message)
-          return;
-        setMessages((prev) =>
-          prev.some((m) => m.id === message.id) ? prev : [message, ...prev],
-        );
+        handle(data);
       };
       ws.onclose = () => {
         ws = null;

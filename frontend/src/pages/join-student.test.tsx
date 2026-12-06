@@ -6,6 +6,7 @@ import messages from "../i18n/uz.json";
 import { safeNext } from "../nav";
 import { mockApi } from "../test-utils";
 import { formatLeft } from "../time";
+import { resetStudentSocket } from "../ws/studentSocket";
 
 const TOKEN = "abcDEF1234567890xyz";
 const STUDENT = {
@@ -23,6 +24,7 @@ function visit(path: string) {
 
 class FakeSocket {
   static last: FakeSocket | null = null;
+  static count = 0;
   onopen: (() => void) | null = null;
   onmessage: ((e: { data: string }) => void) | null = null;
   onclose: (() => void) | null = null;
@@ -31,6 +33,7 @@ class FakeSocket {
   constructor(url: string) {
     this.url = url;
     FakeSocket.last = this;
+    FakeSocket.count += 1;
   }
   close() {
     this.closed = true;
@@ -40,10 +43,13 @@ class FakeSocket {
 beforeEach(() => {
   document.cookie = "csrftoken=tok";
   FakeSocket.last = null;
+  FakeSocket.count = 0;
+  resetStudentSocket();
   vi.stubGlobal("WebSocket", FakeSocket);
 });
 afterEach(() => {
   cleanup();
+  resetStudentSocket();
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
@@ -245,6 +251,8 @@ describe("talaba bosh sahifasi (SEC-04, ACC-05)", () => {
     expect(await screen.findByText(/a'zosisiz/)).toBeInTheDocument();
     expect(await screen.findByText(/Keyingi: M02 Regressiya — ochilishiga 2 kun 1 soat/)).toBeInTheDocument();
     await waitFor(() => expect(FakeSocket.last?.url).toMatch(/\/ws\/student$/));
+    // NFR-01 (#449): StudentHome + AnnouncementsPanel + ChatPanel bitta /ws/student ulanishini bo'lishadi
+    expect(FakeSocket.count).toBe(1);
     const beforeCalls = calls.filter((c) => c.path === "/api/me/next-window").length;
     opened = true;
     // Begona xabar turlari va buzuq JSON qayta so'rov yubormaydi (NFR-12).

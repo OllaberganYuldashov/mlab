@@ -4,6 +4,7 @@
  * so'ra" signali: xabar yo'qolsa ham (Redis uzilishi, tarmoq) zaxira so'rov holatni baribir yangilaydi.
  */
 import { api, type ApiResult } from "../api";
+import { subscribeStudentSocket } from "../ws/studentSocket";
 
 export type SubmissionStatus = "queued" | "running" | "done" | "error";
 export type SubmissionPolicy = "on_time" | "late" | "practice";
@@ -89,14 +90,6 @@ interface SocketLike {
 /** Zaxira so'rov oralig'i: WebSocket xabari kelmasa ham holat shuncha vaqtda yangilanadi. */
 export const POLL_MS = 5000;
 
-function defaultSocket(): SocketLike | null {
-  if (typeof WebSocket === "undefined") return null;
-  const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-  return new WebSocket(
-    `${scheme}://${window.location.host}/ws/student`,
-  ) as unknown as SocketLike;
-}
-
 /**
  * Bitta urinishni tugaguncha kuzatadi: WebSocket xabari yoki har `POLL_MS` da — `GET`. Tugagach (done/error)
  * yoki `stop()` da ulanish va taymer yopiladi. Bir vaqtda bitta so'rov (ketma-ket xabarlar so'rov yog'dirmaydi).
@@ -116,11 +109,14 @@ export function watchSubmission(
   let inFlight = false;
   let again = false;
   let socket: SocketLike | null = null;
+  let unsubscribeShared: (() => void) | null = null;
 
   const stop = () => {
     if (stopped) return;
     stopped = true;
     clearInterval(timer);
+    unsubscribeShared?.();
+    unsubscribeShared = null;
     if (socket) {
       socket.onclose = null;
       socket.close();
@@ -150,8 +146,8 @@ export function watchSubmission(
   };
 
   const connect = () => {
-    if (stopped) return;
-    socket = (options.socket ?? defaultSocket)();
+    if (stopped || !options.socket) return;
+    socket = options.socket();
     if (!socket) return;
     socket.onmessage = (event) => {
       try {
@@ -172,9 +168,17 @@ export function watchSubmission(
   };
 
   const timer = setInterval(() => {
-    if (!socket) connect();
+    if (options.socket && !socket) connect();
     void refresh();
   }, pollMs);
-  connect();
+  if (options.socket) {
+    connect();
+  } else {
+    unsubscribeShared = subscribeStudentSocket((message) => {
+      if (message.type === "submission.status" && message.id === id) {
+        void refresh();
+      }
+    });
+  }
   return stop;
 }

@@ -17,6 +17,7 @@ import {
   TEXT_MAX,
   mergeMessages,
 } from "./chat";
+import { subscribeStudentSocket } from "../ws/studentSocket";
 
 interface SocketLike {
   onmessage: ((event: { data: string }) => void) | null;
@@ -54,7 +55,6 @@ export default function ChatPanel({
 
   useEffect(() => {
     let active = true;
-    let ws: SocketLike | null = null;
     let first = true;
     const refresh = async () => {
       const res = await api<ChatHistory>(url);
@@ -64,6 +64,48 @@ export default function ChatPanel({
       if (first) setBefore(res.data.next_before);
       first = false;
     };
+    const handle = (data: {
+      type?: string;
+      message?: ChatMessage;
+      chat_enabled?: boolean;
+    }) => {
+      if (
+        data.type === "chat.state" &&
+        typeof data.chat_enabled === "boolean"
+      ) {
+        setEnabled(data.chat_enabled);
+        return;
+      }
+      const message = data.message;
+      if (data.type !== "chat.message" || !message) return;
+      setMessages((prev) => mergeMessages(prev, [message]));
+    };
+    if (socket === openSocket && socketPath === "/ws/student") {
+      let live = false;
+      const unsubscribe = subscribeStudentSocket(
+        (data) =>
+          handle(
+            data as {
+              type?: string;
+              message?: ChatMessage;
+              chat_enabled?: boolean;
+            },
+          ),
+        (state) => {
+          live = state;
+        },
+      );
+      void refresh();
+      const timer = setInterval(() => {
+        if (!live) void refresh();
+      }, POLL_MS);
+      return () => {
+        active = false;
+        clearInterval(timer);
+        unsubscribe();
+      };
+    }
+    let ws: SocketLike | null = null;
     const connect = () => {
       ws = socket(socketPath);
       if (!ws) return;
@@ -78,16 +120,7 @@ export default function ChatPanel({
         } catch {
           return;
         }
-        if (
-          data.type === "chat.state" &&
-          typeof data.chat_enabled === "boolean"
-        ) {
-          setEnabled(data.chat_enabled);
-          return;
-        }
-        const message = data.message;
-        if (data.type !== "chat.message" || !message) return;
-        setMessages((prev) => mergeMessages(prev, [message]));
+        handle(data);
       };
       ws.onclose = () => {
         ws = null;

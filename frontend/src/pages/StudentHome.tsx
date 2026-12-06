@@ -5,6 +5,7 @@ import { Link } from "../Link";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import { formatLeft } from "../time";
+import { subscribeStudentSocket } from "../ws/studentSocket";
 
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
 
@@ -34,7 +35,6 @@ export default function StudentHome() {
   const [progress, setProgress] = useState<LabProgress | null>(null);
   const [offset, setOffset] = useState(0); // server - mijoz (ms)
   const [now, setNow] = useState(() => Date.now());
-  const socket = useRef<WebSocket | null>(null);
 
   const loadWindows = useCallback(async () => {
     const result = await api<NextWindow>("/api/me/next-window");
@@ -63,43 +63,12 @@ export default function StudentHome() {
     };
   }, [loadWindows]);
 
-  // Real vaqt: oyna o'zgarsa qayta so'raymiz; ulanish uzilsa (15 daqiqa umr) qayta ulanadi.
+  // Real vaqt: umumiy /ws/student ulanishi orqali oyna o'zgarsa qayta so'raymiz.
   useEffect(() => {
-    if (membership?.status !== "approved" || typeof WebSocket === "undefined")
-      return;
-    let stopped = false;
-    let retry = 1000;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const connect = () => {
-      const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-      const ws = new WebSocket(
-        `${scheme}://${window.location.host}/ws/student`,
-      );
-      socket.current = ws;
-      ws.onopen = () => {
-        retry = 1000;
-      };
-      ws.onmessage = (event) => {
-        let data: { type?: string };
-        try {
-          data = JSON.parse(String(event.data)) as typeof data;
-        } catch {
-          return;
-        }
-        if (data.type === "window.changed") void loadWindows();
-      };
-      ws.onclose = () => {
-        if (stopped) return;
-        timer = setTimeout(connect, retry);
-        retry = Math.min(retry * 2, 30000);
-      };
-    };
-    connect();
-    return () => {
-      stopped = true;
-      if (timer) clearTimeout(timer);
-      socket.current?.close();
-    };
+    if (membership?.status !== "approved") return;
+    return subscribeStudentSocket((data) => {
+      if (data.type === "window.changed") void loadWindows();
+    });
   }, [membership, loadWindows]);
 
   // Har soniya: qolgan vaqtni yangilash; rejalashtirilgan ochilish lahzasi kelsa holatni qayta so'rash

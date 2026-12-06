@@ -1,23 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { api, type Me } from "./api";
 import { t } from "./i18n";
-import ChangePasswordPage from "./pages/ChangePasswordPage";
-import LoginPage from "./pages/LoginPage";
-import PolicyPage from "./pages/PolicyPage";
-import RegisterPage from "./pages/RegisterPage";
-import DatasetsPage from "./pages/DatasetsPage";
-import JoinPage from "./pages/JoinPage";
-import LabPage from "./pages/LabPage";
-import LecturePage from "./pages/LecturePage";
-import QuizPage from "./pages/QuizPage";
-import TopicsPage from "./pages/TopicsPage";
-import SectionPage, { type SectionTab } from "./pages/SectionPage";
-import MonitorPage from "./pages/MonitorPage";
-import StudentHome from "./pages/StudentHome";
-import SystemStatusPage from "./pages/SystemStatusPage";
-import TeacherHome from "./pages/TeacherHome";
+import type { SectionTab } from "./pages/SectionPage";
 import { nextParam } from "./nav";
-import SectionsPage from "./pages/SectionsPage";
 import { Link } from "./Link";
 import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
@@ -28,6 +13,23 @@ import "./styles/base.css";
 import "./styles/content.css";
 import "./styles/lab.css";
 import "./styles/monitor.css";
+
+const ChangePasswordPage = lazy(() => import("./pages/ChangePasswordPage"));
+const LoginPage = lazy(() => import("./pages/LoginPage"));
+const PolicyPage = lazy(() => import("./pages/PolicyPage"));
+const RegisterPage = lazy(() => import("./pages/RegisterPage"));
+const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
+const JoinPage = lazy(() => import("./pages/JoinPage"));
+const LabPage = lazy(() => import("./pages/LabPage"));
+const LecturePage = lazy(() => import("./pages/LecturePage"));
+const QuizPage = lazy(() => import("./pages/QuizPage"));
+const TopicsPage = lazy(() => import("./pages/TopicsPage"));
+const SectionPage = lazy(() => import("./pages/SectionPage"));
+const MonitorPage = lazy(() => import("./pages/MonitorPage"));
+const StudentHome = lazy(() => import("./pages/StudentHome"));
+const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
+const TeacherHome = lazy(() => import("./pages/TeacherHome"));
+const SectionsPage = lazy(() => import("./pages/SectionsPage"));
 
 function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
@@ -246,7 +248,17 @@ export default function App() {
           </p>
         </div>
       )}
-      <ErrorBoundary resetKey={path}>{renderPage()}</ErrorBoundary>
+      <ErrorBoundary resetKey={path}>
+        <Suspense
+          fallback={
+            <main className="app">
+              <p role="status">{t("common.loading")}</p>
+            </main>
+          }
+        >
+          {renderPage()}
+        </Suspense>
+      </ErrorBoundary>
     </>
   );
 }
