@@ -116,6 +116,10 @@ def test_agr_07_reimport_updates_and_removes(content: Path) -> None:
         ("assignment.yaml", ASSIGNMENT.replace("key: clean", "key: load"), "takror"),
         ("tests/hidden/clean.py", "def test_x(:\n", "sintaksis"),
         ("tests/hidden/extra.py", "def test_x(ns, params):\n    pass\n", "qadam"),
+        # #440: `def test_*` yo'q fayl jim "o'tdi" bo'lmasin — import'da rad etiladi.
+        ("tests/hidden/clean.py", "def check(ns, params):\n    pass\n", "test_"),
+        ("tests/hidden/clean.py", "class T:\n    def test_x(self):\n        pass\n", "test_"),
+        ("tests/visible/clean.py", "# faqat izoh\n", "test_"),
         ("variants/basic-1.yaml", "params: [1, 2]\n", "params"),
         ("variants/expert-1.yaml", "params: {}\n", "daraja"),
     ],

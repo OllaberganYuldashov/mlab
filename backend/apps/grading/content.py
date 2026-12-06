@@ -16,6 +16,7 @@ global nomlar.
 
 from __future__ import annotations
 
+import ast
 import re
 import string
 from dataclasses import dataclass
@@ -71,6 +72,17 @@ def _compile(rel: str, source: str) -> None:
         compile(source, rel, "exec")
     except SyntaxError as exc:
         raise ContentError(rel, exc.lineno, f"Python sintaksis xatosi: {exc.msg}") from exc
+
+
+def _require_test_functions(rel: str, source: str) -> None:
+    """#440: runner faqat yuqori darajadagi `def test_*` ni ishga tushiradi (`sandbox/runner.py`
+    `_test_names`). Bunday funksiya yo'q fayl hech narsa tekshirmaydi — import'da rad etiladi."""
+    tree = ast.parse(source, rel)
+    if not any(
+        isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and node.name.startswith("test_")
+        for node in tree.body
+    ):
+        raise ContentError(rel, None, "test faylida yuqori darajada `def test_*` funksiyasi yo'q")
 
 
 MIN_QUESTIONS = 2  # INT-02: topshirgandan keyin 2 ta savol
@@ -159,6 +171,7 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
                 )
             source = reader.read(file)
             _compile(frel, source)
+            _require_test_functions(frel, source)
             tests[(file.stem, str(kind))] = source
     for key in keys:
         if (key, TestKind.HIDDEN) not in tests:

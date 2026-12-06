@@ -197,8 +197,11 @@ def child(result_fd: int) -> int:
     reply.flush()
     # Testlar paytidagi chiqish hech qayerga bormaydi (ota pipe'ni ham yopadi).
     sink = os.open(os.devnull, os.O_WRONLY)
-    os.dup2(sink, 1)
-    os.dup2(sink, 2)
+    try:
+        os.dup2(sink, 1)
+        os.dup2(sink, 2)
+    finally:
+        os.close(sink)  # #440: 1 va 2 nusxa oldi — asl FD ochiq qolmasin
     sys.stdout = sys.stderr = io.StringIO()
     for line in iter(jobs.readline, b""):
         job = json.loads(line)
