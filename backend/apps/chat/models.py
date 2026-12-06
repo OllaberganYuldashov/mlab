@@ -16,6 +16,19 @@ from django.utils.translation import gettext_lazy as _
 
 TEXT_MAX_LENGTH = 1000
 ANNOUNCEMENT_MAX_LENGTH = 2000
+MAX_CHAT_IMAGE_BYTES = 2 * 1024 * 1024  # COM-04: 2 MB gacha
+
+
+class MessageScope(models.TextChoices):
+    SECTION = "section", _("guruh")
+    DIRECT = "direct", _("shaxsiy")
+    LAB = "lab", _("laboratoriya")
+
+
+class ChatImageType(models.TextChoices):
+    PNG = "image/png", "PNG"
+    JPEG = "image/jpeg", "JPEG"
+    WEBP = "image/webp", "WebP"
 
 
 class ChatMessage(models.Model):
@@ -25,7 +38,25 @@ class ChatMessage(models.Model):
     author = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", db_index=False
     )
-    text = models.CharField(_("matn"), max_length=TEXT_MAX_LENGTH)
+    scope = models.CharField(
+        _("qamrov"),
+        max_length=12,
+        choices=MessageScope.choices,
+        default=MessageScope.SECTION,
+        db_default=MessageScope.SECTION,
+    )
+    topic = models.ForeignKey(
+        "courses.Topic",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_index=False,
+    )
+    text = models.CharField(
+        _("matn"), max_length=TEXT_MAX_LENGTH, blank=True, default="", db_default=""
+    )
+    has_image = models.BooleanField(_("rasm bor"), default=False, db_default=False)
     created_at = models.DateTimeField(_("yuborilgan"), auto_now_add=True)
     deleted_at = models.DateTimeField(_("o'chirilgan"), null=True, blank=True)
 
@@ -33,17 +64,116 @@ class ChatMessage(models.Model):
         verbose_name = _("chat xabari")
         verbose_name_plural = _("chat xabarlari")
         constraints: ClassVar[list[models.BaseConstraint]] = [
-            models.CheckConstraint(condition=~Q(text=""), name="chat_message_text"),
+            models.CheckConstraint(
+                condition=~Q(text="") | Q(has_image=True), name="chat_message_text"
+            ),
+            models.CheckConstraint(
+                condition=Q(scope__in=MessageScope.values), name="chat_message_scope"
+            ),
+            models.CheckConstraint(
+                condition=(Q(scope=MessageScope.LAB) & Q(topic__isnull=False))
+                | (~Q(scope=MessageScope.LAB) & Q(topic__isnull=True)),
+                name="chat_message_lab_topic",
+            ),
         ]
         indexes: ClassVar[list[models.Index]] = [
             # Tarix: guruh bo'yicha keyset (id < before ORDER BY id DESC);
             # prefiks section FK'ni ham qoplaydi.
             models.Index(fields=["section", "-id"], name="chat_message_section_id"),
+            models.Index(
+                fields=["section", "scope", "topic", "-id"],
+                name="chat_message_section_scope_id",
+            ),
             models.Index(fields=["author"], name="chat_message_author"),
+            models.Index(fields=["topic"], name="chat_message_topic"),
         ]
 
     def __str__(self) -> str:
         return f"{self.section_id}/{self.pk} {self.author_id}"
+
+
+class ChatMessageRecipient(models.Model):
+    """Shaxsiy xabar qabul qiluvchilari (`scope = direct`)."""
+
+    message = models.ForeignKey(
+        ChatMessage, on_delete=models.CASCADE, related_name="recipient_links", db_index=False
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+
+    class Meta:
+        verbose_name = _("chat qabul qiluvchisi")
+        verbose_name_plural = _("chat qabul qiluvchilari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["message", "user"], name="chat_recipient_uniq"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["user", "message"], name="chat_recipient_user_msg"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.message_id}->{self.user_id}"
+
+
+class ChatImage(models.Model):
+    """Chat xabariga biriktirilgan qayta kodlangan rasm (bazada, EXIF/metadatasiz)."""
+
+    message = models.OneToOneField(ChatMessage, on_delete=models.CASCADE, related_name="image")
+    content_type = models.CharField(_("MIME turi"), max_length=32, choices=ChatImageType.choices)
+    sha256 = models.CharField(_("SHA-256"), max_length=64)
+    size = models.PositiveIntegerField(_("hajmi (bayt)"))
+    width = models.PositiveIntegerField(_("kengligi"))
+    height = models.PositiveIntegerField(_("balandligi"))
+    data = models.BinaryField(_("rasm baytlari"))
+
+    class Meta:
+        verbose_name = _("chat rasmi")
+        verbose_name_plural = _("chat rasmlari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(content_type__in=ChatImageType.values),
+                name="chat_image_content_type",
+            ),
+            models.CheckConstraint(
+                condition=Q(sha256__regex=r"^[0-9a-f]{64}$"), name="chat_image_sha256"
+            ),
+            models.CheckConstraint(
+                condition=Q(size__gte=1, size__lte=MAX_CHAT_IMAGE_BYTES), name="chat_image_size"
+            ),
+            models.CheckConstraint(
+                condition=Q(width__gte=1, height__gte=1), name="chat_image_dims"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"image#{self.message_id} ({self.content_type})"
+
+
+class LabCommentChannel(models.Model):
+    """Har guruh x laboratoriya uchun izohlar kanali holati (o'qituvchi ochadi/yopadi)."""
+
+    section = models.ForeignKey(
+        "sections.Section", on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    topic = models.ForeignKey(
+        "courses.Topic", on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    is_open = models.BooleanField(_("ochiq"), default=True, db_default=True)
+    updated_at = models.DateTimeField(_("yangilangan"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("laboratoriya izoh kanali")
+        verbose_name_plural = _("laboratoriya izoh kanallari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["section", "topic"], name="chat_lab_channel_uniq"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["topic"], name="chat_lab_channel_topic"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.section_id}/{self.topic_id}: {self.is_open}"
 
 
 class Announcement(models.Model):

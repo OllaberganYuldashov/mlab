@@ -126,6 +126,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chat/images/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Chat rasmi (ruxsat tekshiruvi bilan)
+         * @description COM-04: chat rasmi - faqat xabarni ko'rishga haqli foydalanuvchilar ko'radi (IDOR).
+         */
+        get: operations["chat_images_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/course/glossary": {
         parameters: {
             query?: never;
@@ -431,6 +451,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labs/{code}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Laboratoriya izohlari tarixi
+         * @description COM-04: laboratoriya izohlari kanali (talaba).
+         */
+        get: operations["labs_comments_retrieve"];
+        put?: never;
+        /**
+         * Laboratoriya izohiga yozish
+         * @description COM-04: laboratoriya izohlari kanali (talaba).
+         */
+        post: operations["labs_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/labs/{code}/events": {
         parameters: {
             query?: never;
@@ -592,6 +636,26 @@ export interface paths {
         put?: never;
         /** Guruh chatiga yozish */
         post: operations["me_chat_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/chat/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Guruh chati qabul qiluvchilari
+         * @description COM-04: shaxsiy xabar yuborish uchun o'z guruhi o'qituvchisi va kursdoshlar ro'yxati.
+         */
+        get: operations["me_chat_recipients_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -848,7 +912,7 @@ export interface paths {
         post?: never;
         /**
          * Chat xabarini o'chirish
-         * @description COM-02: xodim xabarni yumshoq o'chiradi. Takror o'chirish — 204, audit qayta yozilmaydi.
+         * @description COM-02: xodim xabarni yumshoq o'chiradi. Takror o'chirish - 204, audit qayta yozilmaydi.
          */
         delete: operations["sections_chat_destroy"];
         options?: never;
@@ -913,6 +977,70 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/labs/{code}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Laboratoriya izohlari (o'qituvchi)
+         * @description COM-04: laboratoriya izohlari kanali (o'qituvchi/admin).
+         */
+        get: operations["sections_labs_comments_retrieve"];
+        put?: never;
+        /**
+         * Laboratoriya izohiga yozish (o'qituvchi)
+         * @description COM-04: laboratoriya izohlari kanali (o'qituvchi/admin).
+         */
+        post: operations["sections_labs_comments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/labs/{code}/comments/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Laboratoriya izohini o'chirish
+         * @description COM-02/COM-04: laboratoriya izohini yumshoq o'chirish.
+         */
+        delete: operations["sections_labs_comments_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/labs/{code}/comments/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Laboratoriya izoh kanalini ochish/yopish
+         * @description COM-02/COM-04: o'qituvchi laboratoriya izoh kanalini ochadi yoki yopadi (audit bilan).
+         */
+        patch: operations["sections_labs_comments_state_partial_update"];
         trace?: never;
     };
     "/api/sections/{section_id}/labs/{code}/integrity": {
@@ -1433,20 +1561,26 @@ export interface components {
             role: string;
         };
         ChatHistory: {
-            messages: components["schemas"]["ChatMessage"][];
             next_before: number | null;
             chat_enabled: boolean;
         };
         ChatMessage: {
-            author: components["schemas"]["ChatAuthor"];
             id: number;
             text: string;
+            author: components["schemas"]["ChatAuthor"];
             /** Format: date-time */
             created_at: string;
             deleted: boolean;
+            scope: components["schemas"]["ScopeEnum"];
+            topic: string | null;
+            recipient_ids: number[];
+            image_url: string | null;
         };
         ChatMessageInRequest: {
-            text: string;
+            text?: string;
+            recipient_ids?: number[];
+            /** Format: binary */
+            image?: string | null;
         };
         /**
          * @description * `ok` - ok
@@ -1674,6 +1808,14 @@ export interface components {
          * @enum {string}
          */
         KindEnum: "paste" | "tab_hidden";
+        LabCommentsOut: {
+            next_before: number | null;
+            is_open: boolean;
+        };
+        LabCommentsStateOut: {
+            topic: string;
+            is_open: boolean;
+        };
         LabEventOut: {
             blocked: boolean;
             recorded: boolean;
@@ -1938,6 +2080,9 @@ export interface components {
             /** Talaba limiti */
             student_limit?: number;
         };
+        PatchedLabCommentsStateInRequest: {
+            is_open?: boolean;
+        };
         PatchedOverridesRequest: {
             ai_enabled?: boolean | null;
             ai_max_mode?: (components["schemas"]["AiMaxModeEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -2075,6 +2220,13 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "super_admin" | "admin" | "instructor" | "student";
+        /**
+         * @description * `section` - section
+         *     * `direct` - direct
+         *     * `lab` - lab
+         * @enum {string}
+         */
+        ScopeEnum: "section" | "direct" | "lab";
         Section: {
             readonly id: number;
             /** Nomi */
@@ -2550,6 +2702,27 @@ export interface operations {
             };
         };
     };
+    chat_images_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
+                };
+            };
+        };
+    };
     course_glossary_retrieve: {
         parameters: {
             query?: {
@@ -2964,6 +3137,57 @@ export interface operations {
             };
         };
     };
+    labs_comments_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Shu ID dan eskilari */
+                before?: number;
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCommentsOut"];
+                };
+            };
+        };
+    };
+    labs_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChatMessageInRequest"];
+                "multipart/form-data": components["schemas"]["ChatMessageInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChatMessageInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessage"];
+                };
+            };
+        };
+    };
     labs_events_create: {
         parameters: {
             query?: never;
@@ -3262,6 +3486,8 @@ export interface operations {
             query?: {
                 /** @description Shu ID dan eskilari */
                 before?: number;
+                /** @description Faqat guruh yoki shaxsiy xabarlar */
+                scope?: "direct" | "section";
             };
             header?: never;
             path?: never;
@@ -3286,9 +3512,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["ChatMessageInRequest"];
+                "multipart/form-data": components["schemas"]["ChatMessageInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChatMessageInRequest"];
             };
         };
         responses: {
@@ -3299,6 +3527,24 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ChatMessage"];
                 };
+            };
+        };
+    };
+    me_chat_recipients_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3649,6 +3895,8 @@ export interface operations {
             query?: {
                 /** @description Shu ID dan eskilari */
                 before?: number;
+                /** @description Faqat guruh yoki shaxsiy xabarlar */
+                scope?: "direct" | "section";
             };
             header?: never;
             path: {
@@ -3677,9 +3925,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
                 "application/json": components["schemas"]["ChatMessageInRequest"];
+                "multipart/form-data": components["schemas"]["ChatMessageInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChatMessageInRequest"];
             };
         };
         responses: {
@@ -3820,6 +4070,107 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sections_labs_comments_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Shu ID dan eskilari */
+                before?: number;
+            };
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCommentsOut"];
+                };
+            };
+        };
+    };
+    sections_labs_comments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChatMessageInRequest"];
+                "multipart/form-data": components["schemas"]["ChatMessageInRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ChatMessageInRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessage"];
+                };
+            };
+        };
+    };
+    sections_labs_comments_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                message_id: number;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sections_labs_comments_state_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLabCommentsStateInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabCommentsStateOut"];
+                };
             };
         };
     };
