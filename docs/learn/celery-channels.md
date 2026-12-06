@@ -44,6 +44,13 @@ Birinchi haqiqiy Celery vazifasi — `apps/grading/tasks.py` `grade_submission`.
   (`UPDATE … WHERE attempts = N`) — kech qolgan eski worker yangisining natijasini bosib ketmaydi.
 - **Qayta urinish faqat infratuzilma xatosida** (sandbox javob bermadi), 3 martagacha, `5·2ⁿ` s (60 s gacha) +
   tasodifiy jitter. Talaba kodi xatosi — oddiy natija (0 ball): uni qayta urinish faqat navbatni to'ldiradi.
+- **Takror ham chegaralangan bo'lsin (#410).** Uchta tuzoq: (1) osilgan `running` ni qayta egallash ham urinish —
+  worker har safar OOM/SIGKILL bilan o'lsa, `attempts >= 3` da `error/worker_lost`, aks holda cheksiz sikl;
+  (2) sweeper "eski `queued`" ni har daqiqada yuborsa, uzun navbatda Redis bir xil vazifalarga to'ladi —
+  `requeued_at` belgisi bilan bir yozuv 10 daqiqada ko'pi bilan bir marta; (3) timeout'lar zanjiri:
+  launcher javobi ≤ `RESPONSE_BUDGET` (80 s) < worker kutishi (90 s) < Celery soft limit (100 s) < hard (110 s)
+  < "osilgan running" (180 s). Zanjir buzilsa, cheksiz siklli kod `code_error` o'rniga infratuzilma xatosi
+  bo'lib 3 marta qayta ishga tushadi. Bu tartibni test (`test_agr_03_410_timeouts_are_consistent`) ushlab turadi.
 - **`prefetch_multiplier=1`, `concurrency=2`:** har worker jarayoni bittadan vazifa oladi — bir vaqtda ko'pi bilan
   2 ta sandbox konteyneri (AGR-04).
 - **Navbat holati real vaqtda (I3-07):** worker holatni o'zgartirgach `submission.status` xabarini talabaning

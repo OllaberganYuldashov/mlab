@@ -13,6 +13,7 @@ import importlib.util
 import json
 import sys
 import threading
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Iterator
@@ -44,6 +45,8 @@ args = sys.argv[1:]
 with open(log, "a") as f:
     f.write(json.dumps(args) + "\\n")
 if args[0] == "rm":
+    if mode == "hang":  # #410: daemon sekin — `docker rm -f` osilib qoladi
+        time.sleep(30)
     sys.exit(0)
 if args[0] == "ps":
     print("old1\\nold2")
@@ -53,7 +56,7 @@ with open(log + ".stdin", "wb") as f:
     f.write(data)
 if mode == "ok":
     sys.stdout.write(json.dumps({{"status": "ok", "tests": [], "echo": len(data)}}))
-elif mode == "sleep":
+elif mode in ("sleep", "hang"):
     time.sleep(30)
 elif mode == "flood":
     while True:
@@ -147,6 +150,34 @@ def test_agr_03_timeout_kills_and_removes_container(launcher: Any, fake: Fake) -
     assert "Vaqt chegarasi" in result["error"]
     assert result["tests"] == []
     assert fake.calls()[-1][:2] == ["rm", "-f"]
+
+
+def test_agr_03_410_slow_remove_does_not_delay_timeout_answer(launcher: Any, fake: Fake) -> None:
+    """#410: cheksiz sikl + sekin `docker rm` — javob baribir RESPONSE_BUDGET ichida `code_error`
+    (worker uni `SandboxUnavailable` deb 3 marta qayta ishga tushirmaydi). O'chirish fonda
+    takrorlanadi.
+    """
+    fake.mode("hang")
+    launcher.remove_timeout = 1
+    launcher.remove_retry_timeout = 1
+    started = time.monotonic()
+    result = launcher.run(PAYLOAD)
+    elapsed = time.monotonic() - started
+
+    assert result["status"] == "code_error"
+    assert "Vaqt chegarasi" in result["error"]
+    # wall 2 s + join + rm 1 s; 30 s lik sekin rm kutilmaydi
+    assert elapsed < launcher.wall_timeout + 2 * launcher_mod.JOIN_TIMEOUT + 1 + 1
+    deadline = time.monotonic() + 10
+    while time.monotonic() < deadline and sum(c[0] == "rm" for c in fake.calls()) < 2:
+        time.sleep(0.1)
+    assert sum(c[0] == "rm" for c in fake.calls()) == 2  # fonda qayta urinildi
+
+
+def test_agr_03_410_response_budget_covers_every_step() -> None:
+    assert launcher_mod.RESPONSE_BUDGET == (
+        launcher_mod.WALL_TIMEOUT + 2 * launcher_mod.JOIN_TIMEOUT + launcher_mod.REMOVE_TIMEOUT
+    )
 
 
 def test_agr_03_output_flood_is_cut(launcher: Any, fake: Fake) -> None:

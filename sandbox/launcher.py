@@ -33,6 +33,12 @@ from typing import Any
 MAX_INPUT = 2_000_000  # bayt: runner.MAX_INPUT bilan bir xil
 MAX_OUTPUT = 512_000  # bayt: runner natijasi 256 KB gacha (ADR-0007) + zaxira
 WALL_TIMEOUT = 60  # s: konteyner umri (ADR-0007)
+JOIN_TIMEOUT = 5  # s: o'ldirilgan jarayonning stdin/stdout oqimlarini kutish (har biri)
+REMOVE_TIMEOUT = 10  # s: javobdan oldin `docker rm -f`; oshsa — fonda qayta urinadi
+REMOVE_RETRY_TIMEOUT = 30  # s: fondagi qayta urinish (javobni kechiktirmaydi)
+# #410: `/run` javobining eng uzoq vaqti. Worker (`apps/grading/sandbox.py: LAUNCHER_TIMEOUT`)
+# undan uzoq kutadi — cheksiz sikl infratuzilma xatosi (3 marta qayta) emas, `code_error` bo'ladi.
+RESPONSE_BUDGET = WALL_TIMEOUT + 2 * JOIN_TIMEOUT + REMOVE_TIMEOUT
 MAX_PARALLEL = 2  # ADR-0007: bir vaqtda 2 sandbox (RAM byudjeti 2 x 512 MB)
 DOCKER = "docker"
 PORT = 8080
@@ -79,6 +85,8 @@ class Launcher:
         self.image = image
         self.docker = docker
         self.wall_timeout = wall_timeout
+        self.remove_timeout: float = REMOVE_TIMEOUT
+        self.remove_retry_timeout: float = REMOVE_RETRY_TIMEOUT
         self.slots = threading.BoundedSemaphore(MAX_PARALLEL)
 
     def command(self, name: str) -> list[str]:
@@ -145,14 +153,18 @@ class Launcher:
                 timed_out = True
                 proc.kill()
                 proc.wait()
-            reader.join(timeout=5)
-            writer.join(timeout=5)
+            reader.join(timeout=JOIN_TIMEOUT)
+            writer.join(timeout=JOIN_TIMEOUT)
             if proc.stdout is not None:
                 proc.stdout.close()
         finally:
             # CLI o'ldirilsa ham konteyner ishlashda davom etishi mumkin —
-            # har holatda majburan o'chiramiz.
-            self._remove(name)
+            # har holatda majburan o'chiramiz. Daemon sekin bo'lsa javob kutmaydi (#410):
+            # qayta urinish fonda, qolgani — keyingi ishga tushishdagi `reap()`.
+            if not self._remove(name, self.remove_timeout):
+                threading.Thread(
+                    target=self._remove, args=(name, self.remove_retry_timeout), daemon=True
+                ).start()
         if timed_out:
             return _code_error(f"Vaqt chegarasi ({int(self.wall_timeout)} s) tugadi")
         if overflow.is_set():
@@ -183,19 +195,21 @@ class Launcher:
         except (OSError, subprocess.TimeoutExpired):
             return
         for container in ids:
-            self._remove(container.decode())
+            self._remove(container.decode(), self.remove_retry_timeout)
 
-    def _remove(self, name: str) -> None:
+    def _remove(self, name: str, timeout: float) -> bool:
         try:
             subprocess.run(  # noqa: S603
                 [self.docker, "rm", "-f", name],
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-                timeout=30,
+                timeout=timeout,
                 check=False,
             )
         except (OSError, subprocess.TimeoutExpired):
             logger.warning(json.dumps({"event": "launcher.remove_failed", "container": name}))
+            return False
+        return True
 
 
 def make_handler(launcher: Launcher) -> type[BaseHTTPRequestHandler]:

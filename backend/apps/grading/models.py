@@ -240,6 +240,7 @@ class Submission(models.Model):
 
     Holat faqat oldinga: `queued → running → done | error`. Infratuzilma xatosida (sandbox javob
     bermadi) `running → queued` qaytadi va qayta uriniladi; talaba kodi xatosi — `done` (0 ball).
+    Worker `MAX_ATTEMPTS` marta o'lsa — `error/worker_lost` (#410).
     Har urinish alohida yozuv (AGR-06): eng yuqori ball — I3-08.
     """
 
@@ -289,6 +290,9 @@ class Submission(models.Model):
     created_at = models.DateTimeField(_("topshirilgan"), default=timezone.now)
     started_at = models.DateTimeField(_("boshlangan"), null=True, blank=True)
     finished_at = models.DateTimeField(_("tugagan"), null=True, blank=True)
+    # #410: sweeper (`service.requeue_stale`) yoki retry oxirgi marta navbatga qo'ygan vaqt —
+    # bir yozuv `REQUEUE_INTERVAL` dan tez-tez qayta yuborilmaydi.
+    requeued_at = models.DateTimeField(_("qayta navbatga qo'yilgan"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("topshirish")

@@ -202,8 +202,10 @@ CELERY_TASK_ACKS_LATE = True
 CELERY_TASK_REJECT_ON_WORKER_LOST = True
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_WORKER_CONCURRENCY = 2  # AGR-04: bir vaqtda 2 ta konteyner
-CELERY_TASK_TIME_LIMIT = 90  # s: launcher 75 s + zaxira
-CELERY_TASK_SOFT_TIME_LIMIT = 85
+# s: launcher kutish (`grading/sandbox.py: LAUNCHER_TIMEOUT` 90 s) + DB zaxirasi (#410).
+# `grading/service.py: STALE_RUNNING` (180 s) bundan katta bo'lishi shart.
+CELERY_TASK_TIME_LIMIT = 110
+CELERY_TASK_SOFT_TIME_LIMIT = 100
 CELERY_TASK_IGNORE_RESULT = True
 CELERY_BROKER_CONNECTION_RETRY_ON_STARTUP = True
 # Beat (#203, #421): osilib qolgan `running` urinishlar va muddati o'tgan test urinishlari.
