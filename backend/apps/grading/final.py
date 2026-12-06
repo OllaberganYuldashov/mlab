@@ -24,15 +24,16 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
+from datetime import datetime
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
-from django.db.models import Max
+from django.db.models import Count, Max, Q
 
 from apps.accounts.models import User
 from apps.courses.models import Course, Question, QuizAttempt
 from apps.grading.models import (
-    Assignment,
+    FinalGrade,
     Submission,
     SubmissionPolicy,
     SubmissionStatus,
@@ -54,9 +55,21 @@ class Component:
 
 
 @dataclass(frozen=True)
+class ConfirmedGrade:
+    score: Decimal
+    recommended: Decimal
+    overridden: bool
+    reason: str
+    confirmed_by: str
+    confirmed_at: datetime
+
+
+@dataclass(frozen=True)
 class FinalScore:
     total: Decimal
+    recommended: Decimal
     components: tuple[Component, ...]
+    confirmed: ConfirmedGrade | None = None
 
 
 def _cents(value: Fraction) -> Decimal:
@@ -85,9 +98,8 @@ def _component(key: str, weight: int, ratio: Fraction, *, available: bool) -> Co
     )
 
 
-def _practical(course: Course, ids: list[int]) -> tuple[int, dict[int, Fraction]]:
-    """(topshiriqlar soni, talaba → ballar yig'indisi / 100)."""
-    total = Assignment.objects.filter(course=course).count()
+def _practical(course: Course, ids: list[int]) -> dict[int, Fraction]:
+    """Talaba -> amaliy topshiriqlar bo'yicha rasmiy ballar yig'indisi / 100."""
     sums: dict[int, Fraction] = defaultdict(Fraction)
     rows = (
         Submission.objects.filter(
@@ -104,22 +116,18 @@ def _practical(course: Course, ids: list[int]) -> tuple[int, dict[int, Fraction]
     for student_id, best in rows:
         if best is not None:
             sums[student_id] += Fraction(best) / 100
-    return total, sums
+    return sums
 
 
-def _knowledge(course: Course, ids: list[int]) -> tuple[int, dict[int, Fraction]]:
-    """(testli mavzular soni, talaba → mavzular bo'yicha eng yaxshi ulushlar yig'indisi)."""
-    topics = set(
-        Question.objects.filter(topic__course=course, is_active=True)
-        .values_list("topic_id", flat=True)
-        .distinct()
-    )
+def _knowledge(course: Course, ids: list[int]) -> dict[int, Fraction]:
+    """Talaba -> testli mavzular bo'yicha eng yaxshi ulushlar yig'indisi."""
+    active_topics = Question.objects.filter(topic__course=course, is_active=True).values("topic_id")
     best: dict[tuple[int, int], Fraction] = {}
     rows = QuizAttempt.objects.filter(
-        student_id__in=ids, topic_id__in=topics, submitted_at__isnull=False
+        student_id__in=ids, topic_id__in=active_topics, submitted_at__isnull=False
     ).values_list("student_id", "topic_id", "score", "max_score")
     for student_id, topic_id, score, max_score in rows:
-        if score is None or not max_score:  # submitted_at bor — score ham bor (DB cheklovi)
+        if score is None or not max_score:  # submitted_at bor - score ham bor (DB cheklovi)
             continue
         ratio = Fraction(score, max_score)
         key = (student_id, topic_id)
@@ -128,14 +136,40 @@ def _knowledge(course: Course, ids: list[int]) -> tuple[int, dict[int, Fraction]
     sums: dict[int, Fraction] = defaultdict(Fraction)
     for (student_id, _), ratio in best.items():
         sums[student_id] += ratio
-    return len(topics), sums
+    return sums
 
 
 def compute_many(course: Course, student_ids: Iterable[int]) -> dict[int, FinalScore]:
     ids = list(dict.fromkeys(student_ids))
+    if not ids:
+        return {}
+    counts = (
+        Course.objects.filter(pk=course.pk)
+        .annotate(
+            n_assignments=Count("assignments", distinct=True),
+            n_topics=Count("topics", filter=Q(topics__questions__is_active=True), distinct=True),
+        )
+        .values("n_assignments", "n_topics")
+        .get()
+    )
+    n_assignments = int(counts["n_assignments"])
+    n_topics = int(counts["n_topics"])
     w = weights(course)
-    n_assignments, practical = _practical(course, ids)
-    n_topics, knowledge = _knowledge(course, ids)
+    practical = _practical(course, ids) if n_assignments else {}
+    knowledge = _knowledge(course, ids) if n_topics else {}
+    grades = {
+        g.student_id: ConfirmedGrade(
+            score=g.confirmed_score,
+            recommended=g.recommended_score,
+            overridden=g.confirmed_score != g.recommended_score,
+            reason=g.reason,
+            confirmed_by=g.confirmed_by.full_name,
+            confirmed_at=g.confirmed_at,
+        )
+        for g in FinalGrade.objects.filter(course=course, student_id__in=ids).select_related(
+            "confirmed_by"
+        )
+    }
     zero = Fraction(0)
     result: dict[int, FinalScore] = {}
     for student_id in ids:
@@ -143,20 +177,25 @@ def compute_many(course: Course, student_ids: Iterable[int]) -> dict[int, FinalS
             _component(
                 "practical",
                 w["practical"],
-                practical[student_id] / n_assignments if n_assignments else zero,
+                practical.get(student_id, zero) / n_assignments if n_assignments else zero,
                 available=n_assignments > 0,
             ),
             _component("independent", w["independent"], zero, available=False),
             _component(
                 "knowledge",
                 w["knowledge"],
-                knowledge[student_id] / n_topics if n_topics else zero,
+                knowledge.get(student_id, zero) / n_topics if n_topics else zero,
                 available=n_topics > 0,
             ),
             _component("activity", w["activity"], zero, available=False),
         )
+        recommended = sum((c.points for c in components), Decimal("0.00"))
+        confirmed = grades.get(student_id)
         result[student_id] = FinalScore(
-            total=sum((c.points for c in components), Decimal("0.00")), components=components
+            total=confirmed.score if confirmed is not None else recommended,
+            recommended=recommended,
+            components=components,
+            confirmed=confirmed,
         )
     return result
 
