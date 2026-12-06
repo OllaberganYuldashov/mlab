@@ -1149,7 +1149,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23",
+   "planned": "2026-12-08 03:23",
    "points": 1
   },
   {
@@ -1517,7 +1517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23",
+   "planned": "2026-12-08 03:23",
    "points": 1
   },
   {
@@ -1725,7 +1725,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23",
+   "planned": "2026-12-08 03:23",
    "points": 2
   },
   {
@@ -1757,7 +1757,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23",
+   "planned": "2026-12-08 23:23",
    "points": 2
   },
   {
@@ -1837,7 +1837,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23",
+   "planned": "2026-12-08 23:23",
    "points": 2
   },
   {
@@ -1885,7 +1885,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23",
+   "planned": "2026-12-09 03:23",
    "points": 2
   },
   {
@@ -2541,7 +2541,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23",
+   "planned": "2026-12-09 03:23",
    "points": 2
   },
   {
@@ -2696,12 +2696,12 @@
    "title": "[AGR-03] Baholash navbati: cheksiz retry, takroriy dispatch va timeout nomuvofiqligi (audit P1)",
    "req": "AGR-03",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23",
+   "planned": "2026-12-07 23:23",
    "points": 2
   },
   {
@@ -2760,12 +2760,12 @@
    "title": "[NFR-08] OpenAPI: umumiy Field obyektlari maydonlarni yo'qotadi + shartnoma testi (audit P0)",
    "req": "NFR-08",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23",
+   "planned": "2026-12-07 23:23",
    "points": 2
   },
   {
@@ -2776,12 +2776,12 @@
    "title": "[SEC-07] Guruhga ko'chirilgan talabaning saqlangan LabWork'lari ko'rinmay qoladi (audit P1)",
    "req": "SEC-07",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#476",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-07 03:23",
+   "closed": "2026-12-06",
+   "planned": "",
    "points": 1
   },
   {
@@ -2904,12 +2904,12 @@
    "title": "[NFR-16] Sozlamalar fail-fast: Celery default, SANDBOX_LAUNCHER_URL, ASGI takrori, CONN_HEALTH_CHECKS (review)",
    "req": "NFR-16",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Prod'da noto'g'ri yoki bo'sh sozlama bilan servis jim ishlab ketmasin.",
-   "pr": "",
+   "pr": "#474",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-07 03:23",
+   "closed": "2026-12-06",
+   "planned": "",
    "points": 1
   },
   {
@@ -2920,12 +2920,12 @@
    "title": "[MON-01] Baholash natijasi jonli monitoringga yuborilmaydi; window.changed'da proctored yo'q (review)",
    "req": "MON-01",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "O'qituvchi plitkasi baho tugashi bilan yangilansin; nazorat rejimi o'zgarishi WS orqali ko'rinsin.",
-   "pr": "",
+   "pr": "#473",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-07 03:23",
+   "closed": "2026-12-06",
+   "planned": "",
    "points": 1
   },
   {
@@ -3112,7 +3112,7 @@
    "title": "[AI-07] Tech-debt: Tutor provayderi ASGI threadpool'ni bloklaydi (sync urllib + 41 s gacha sleep)",
    "req": "AI-07",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "30+ parallel AI so'rovida boshqa HTTP so'rovlar qotmasin (dars paytida 60 talaba).",
    "pr": "",
    "agent": "gemini",
@@ -3160,12 +3160,12 @@
    "title": "[NFR-01] Middleware: RequestId va PasswordChangeRequired async-capable (ASGI navbati)",
    "req": "NFR-01",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "ASGI so'rovlari bitta thread'ga navbatlanmasin: `MIDDLEWARE` zanjiridagi ikkita faqat-sinxron middleware butun pastki",
-   "pr": "",
+   "pr": "#477",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-07 03:23",
+   "closed": "2026-12-06",
+   "planned": "",
    "points": 1
   },
   {

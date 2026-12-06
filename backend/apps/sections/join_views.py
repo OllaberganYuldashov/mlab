@@ -20,6 +20,7 @@ from apps.accounts.permissions import IsStudent
 from apps.sections.models import Membership, Section
 from apps.sections.services import JoinRefused, approved_count, request_membership
 from apps.sections.tokens import find_section_by_token
+from config.api import inline_factory
 
 
 class JoinPreviewThrottle(SimpleRateThrottle):
@@ -70,7 +71,8 @@ def _membership_payload(membership: Membership) -> dict[str, Any]:
     }
 
 
-MembershipOut = inline_serializer(
+# #414: har ishlatishga yangi obyekt (`config.api.inline_factory`).
+membership_out = inline_factory(
     "MyMembership",
     {
         "id": serializers.IntegerField(),
@@ -121,8 +123,8 @@ class JoinView(APIView):
     @extend_schema(
         request=None,
         responses={
-            200: MembershipOut,
-            201: MembershipOut,
+            200: membership_out(),
+            201: membership_out(),
             409: inline_serializer(
                 "JoinRefused", {"code": serializers.CharField(), "detail": serializers.CharField()}
             ),
@@ -151,7 +153,11 @@ class MyMembershipView(APIView):
     permission_classes = (IsStudent,)
 
     @extend_schema(
-        responses={200: inline_serializer("MyMembershipEnvelope", {"membership": MembershipOut})},
+        responses={
+            200: inline_serializer(
+                "MyMembershipEnvelope", {"membership": membership_out(allow_null=True)}
+            )
+        },
         summary="Talabaning oxirgi a'zoligi va holati",
     )
     def get(self, request: Request) -> Response:

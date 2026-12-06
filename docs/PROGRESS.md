@@ -4,24 +4,25 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-06, tungi run 1/2): main CI yashil (`good-2026-12-06-2014-aa2b455` va keyingilar), ochiq
-  `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). 7 kunda rad etilgan PR 0; `type:bug` 32 —
-  audit #404 topilmalari (regressiya emas). Backend lokal 1495–1499 passed (≈96%).
-- Topilgan "flaky" test: ADM-03 `"8080"` disk baytlarida tasodifan chiqardi → PR #471 (merge). Tuzatish urinishlari: 0.
+- Holat: **Yashil** (2026-12-07, tungi run 2/2): main CI yashil (`good-2026-12-07-0009-1257520`), ochiq
+  `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). 7 kunda rad etilgan PR 0. Backend lokal
+  1529 passed (≈96%). Tuzatish urinishlari: 0.
+- Topilgan tartibga bog'liq test: `test_grd_03_migration_0010_reversible` bazani qotirilgan `0010` ga qaytarardi —
+  yangi migratsiya ustuni keyingi testlarda yo'qolardi → leaf'ga qaytaradigan qilindi (PR #478).
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167); I4 — yakuni #233; I5 davom etmoqda.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (6-dekabr, effort high): Gemini PR'lari #463–#470 ko'rib chiqildi va merge (konfliktlar va kichik
-  tuzatishlar Claude'da: #467 umumiy throttle, #470 Pillow aniq bog'liqlik + katta rasm dekodlashdan oldin rad).
-  Claude: #440 AGR-03/AGR-07 (PR #472), #436 MON-01 (PR #473), #435 NFR-16 (PR #474), #415 SEC-07 (PR #476),
-  #475 NFR-01 async middleware (shu PR; #448 ning old sharti). Jami 5 ball.
+- Tungi run 2/2 (7-dekabr, effort high): Claude #410 AGR-03 navbat chegaralari (PR #478: `worker_lost`,
+  `requeued_at`, timeout zanjiri 80 < 90 < 100 < 110 < 180 s), #414 NFR-08 OpenAPI umumiy Field'lar + shartnoma
+  testi (shu PR; `schema.d.ts` qayta yaratildi). Jami 4 ball. Gemini'ning ochiq PR'i yo'q edi.
 - CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude: #414 (NFR-08 P0, OpenAPI), #410 (AGR-03, navbat retry), #416 (NFR-01); review (high) #437–#439 bajarildi
-  (Gemini). So'ng #365, #312, #309, #304, #302, #278; #167; #233 (I4 yakuni).
-- Gemini: #448 (`status:blocked` → #475 merge bo'lgach `ready`), #376 (in-progress); qolgani Claude backend'larini kutadi.
+- Claude: #416 (NFR-01, medium), #365 (AUTH profil, high), #312 (RPT-03, high), #278 (CI auto-merge, high);
+  so'ng #309, #304, #302; #167 (I3 yakuni), #233 (I4 yakuni).
+- Gemini: #448 (ready, AI-07), #450 (`status:blocked` → #414 merge bo'lgach `ready`: tiplar endi `schema.d.ts` da
+  to'g'ri), #376 (in-progress); qolgani Claude backend'larini kutadi.
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
   ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga.
 

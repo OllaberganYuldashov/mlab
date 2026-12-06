@@ -168,6 +168,8 @@ SPECTACULAR_SETTINGS = {
         "SubmissionPolicyEnum": ["on_time", "late", "practice"],
         "StatusEnum": "apps.sections.models.MembershipStatus",
         "SubmissionStatusEnum": "apps.grading.models.SubmissionStatus",
+        # #414: urinish holati ("status") har javobda alohida Field — nom avvalgidek barqaror.
+        "SubmissionOutStatusEnum": ["queued", "running", "done", "error"],
         # Mavjud nomlar barqaror (frontend `schema.d.ts`); #230 da yana bitta "mode" qo'shildi.
         "AiMaxModeEnum": "apps.courses.models.AiMode",
         "ModeEnum": "apps.sections.models.WindowMode",

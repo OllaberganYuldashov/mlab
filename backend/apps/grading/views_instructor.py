@@ -28,14 +28,14 @@ from apps.grading.models import (
     Submission,
 )
 from apps.grading.views_student import (
-    _BEST,
-    _QUESTION_FIELDS,
-    _SUBMISSION_FIELDS,
-    ResultOut,
     _decimal,
     _out,
     _steps,
     _topic_assignment,
+    best_score,
+    question_fields,
+    result_out,
+    submission_fields,
 )
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership
@@ -43,17 +43,17 @@ from apps.sections.models import Membership
 StudentSubmissionsOut = inline_serializer(
     "StudentSubmissionsOut",
     {
-        "best_final_score": _BEST,
+        "best_final_score": best_score(),
         "submissions": inline_serializer(
             "StudentSubmissionItem",
             {
-                **_SUBMISSION_FIELDS,
+                **submission_fields(),
                 "code": serializers.CharField(),
-                "result": ResultOut,
+                "result": result_out(),
                 "understanding_detail": inline_serializer(
                     "UnderstandingDetail",
                     {
-                        **_QUESTION_FIELDS,
+                        **question_fields(),
                         "answer": serializers.IntegerField(),
                         "chosen": serializers.IntegerField(allow_null=True),
                     },

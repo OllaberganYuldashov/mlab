@@ -2475,11 +2475,13 @@ components:
     AccessWindowList:
       type: object
       properties:
-        windows:
-          $ref: '#/components/schemas/AccessWindowRow'
         server_time:
           type: string
           format: date-time
+        windows:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccessWindowRow'
       required:
       - server_time
       - windows
@@ -2731,11 +2733,14 @@ components:
     ConfirmedFinalScore:
       type: object
       properties:
+        score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         recommended:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
-          title: Score
         overridden:
           type: boolean
         reason:
@@ -2751,6 +2756,7 @@ components:
       - overridden
       - reason
       - recommended
+      - score
     CourseBrief:
       type: object
       properties:
@@ -2862,7 +2868,9 @@ components:
       type: object
       properties:
         deadlines:
-          $ref: '#/components/schemas/IndependentDeadline'
+          type: array
+          items:
+            $ref: '#/components/schemas/IndependentDeadline'
       required:
       - deadlines
     DeadlinePutRequest:
@@ -2940,11 +2948,14 @@ components:
     FinalScore:
       type: object
       properties:
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         recommended:
           type: string
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
-          title: Total
         max:
           type: integer
         components:
@@ -2960,23 +2971,28 @@ components:
       - confirmed
       - max
       - recommended
+      - total
     FinalScoreComponent:
       type: object
       properties:
-        points:
-          type: string
-          format: decimal
-          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
-          title: Percent
         key:
           $ref: '#/components/schemas/KeyEnum'
         weight:
           type: integer
+        percent:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        points:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
         available:
           type: boolean
       required:
       - available
       - key
+      - percent
       - points
       - weight
     GlossaryListOut:
@@ -3720,7 +3736,9 @@ components:
       type: object
       properties:
         deadlines:
-          $ref: '#/components/schemas/IndependentDeadline'
+          type: array
+          items:
+            $ref: '#/components/schemas/IndependentDeadline'
       required:
       - deadlines
     MyLabProgressResponse:
@@ -3773,21 +3791,28 @@ components:
       type: object
       properties:
         membership:
-          $ref: '#/components/schemas/MyMembership'
+          allOf:
+          - $ref: '#/components/schemas/MyMembership'
+          nullable: true
       required:
       - membership
     MyNextWindow:
       type: object
       properties:
-        next:
-          allOf:
-          - $ref: '#/components/schemas/AccessWindowRow'
-          title: Open
         server_time:
           type: string
           format: date-time
+        open:
+          type: array
+          items:
+            $ref: '#/components/schemas/AccessWindowRow'
+        next:
+          allOf:
+          - $ref: '#/components/schemas/AccessWindowRow'
+          nullable: true
       required:
       - next
+      - open
       - server_time
     NullEnum:
       enum:
@@ -4139,10 +4164,15 @@ components:
           maxLength: 150
         direction:
           type: integer
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          readOnly: true
       required:
       - direction
       - full_name
       - hemis_id
+      - role
     RegisterRequest:
       type: object
       properties:
@@ -4492,12 +4522,37 @@ components:
     StudentSubmissionItem:
       type: object
       properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/SubmissionOutStatusEnum'
+        position:
+          type: integer
+        policy:
+          $ref: '#/components/schemas/SubmissionPolicyEnum'
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        understanding:
+          $ref: '#/components/schemas/UnderstandingEnum'
+        code:
+          type: string
         result:
           allOf:
           - $ref: '#/components/schemas/SubmissionResult'
           nullable: true
-        code:
-          type: string
         understanding_detail:
           type: array
           items:
@@ -4505,7 +4560,16 @@ components:
           nullable: true
       required:
       - code
+      - created_at
+      - final_score
+      - finished_at
+      - id
+      - policy
+      - position
       - result
+      - score
+      - status
+      - understanding
       - understanding_detail
     StudentSubmissionsOut:
       type: object
@@ -4525,6 +4589,31 @@ components:
     SubmissionDetailOut:
       type: object
       properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/SubmissionOutStatusEnum'
+        position:
+          type: integer
+        policy:
+          $ref: '#/components/schemas/SubmissionPolicyEnum'
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        understanding:
+          $ref: '#/components/schemas/UnderstandingEnum'
         result:
           allOf:
           - $ref: '#/components/schemas/SubmissionResult'
@@ -4535,8 +4624,55 @@ components:
             $ref: '#/components/schemas/PendingQuestion'
           nullable: true
       required:
+      - created_at
+      - final_score
+      - finished_at
+      - id
+      - policy
+      - position
       - questions
       - result
+      - score
+      - status
+      - understanding
+    SubmissionItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        status:
+          $ref: '#/components/schemas/SubmissionOutStatusEnum'
+        position:
+          type: integer
+        policy:
+          $ref: '#/components/schemas/SubmissionPolicyEnum'
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        understanding:
+          $ref: '#/components/schemas/UnderstandingEnum'
+      required:
+      - created_at
+      - final_score
+      - finished_at
+      - id
+      - policy
+      - position
+      - score
+      - status
+      - understanding
     SubmissionListOut:
       type: object
       properties:
@@ -4545,8 +4681,13 @@ components:
           format: decimal
           pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
           nullable: true
+        submissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubmissionItem'
       required:
       - best_final_score
+      - submissions
     SubmissionOut:
       type: object
       properties:
@@ -4688,11 +4829,12 @@ components:
     SystemServices:
       type: object
       properties:
+        db:
+          $ref: '#/components/schemas/CheckEnum'
         redis:
-          allOf:
-          - $ref: '#/components/schemas/CheckEnum'
-          title: Db
+          $ref: '#/components/schemas/CheckEnum'
       required:
+      - db
       - redis
     SystemStatus:
       type: object
@@ -4814,6 +4956,12 @@ components:
     UnderstandingDetail:
       type: object
       properties:
+        text:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
         answer:
           type: integer
         chosen:
@@ -4822,6 +4970,8 @@ components:
       required:
       - answer
       - chosen
+      - options
+      - text
     UnderstandingEnum:
       enum:
       - none
