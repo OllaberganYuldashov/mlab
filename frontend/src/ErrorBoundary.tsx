@@ -5,6 +5,8 @@ import { t } from "./i18n";
 interface Props {
   children: ReactNode;
   onReload?: () => void;
+  /** O'zgarsa (masalan, yo'l) xato holati tozalanadi — bolalar qayta yaratilmaydi (fokus va holat saqlanadi). */
+  resetKey?: string;
 }
 
 interface State {
@@ -16,6 +18,12 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
+  }
+
+  componentDidUpdate(prev: Props): void {
+    if (this.state.hasError && prev.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
   }
 
   private handleReload = () => {

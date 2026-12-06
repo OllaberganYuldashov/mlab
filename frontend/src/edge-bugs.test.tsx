@@ -1,4 +1,11 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
@@ -23,7 +30,8 @@ vi.mock("./lab/runtime", () => ({
   getRuntime: () => ({
     status: "ready",
     onStatus: () => () => undefined,
-    run: (_code: string, emit: (e: RunEvent) => void) => fakeRuntime.next?.(emit),
+    run: (_code: string, emit: (e: RunEvent) => void) =>
+      fakeRuntime.next?.(emit),
     restart: () => fakeRuntime.restart(),
     warmup: () => fakeRuntime.warmup(),
   }),
@@ -43,7 +51,9 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  document.querySelectorAll(`link[href="${STLITE_BASE}stlite.css"]`).forEach((el) => el.remove());
+  document
+    .querySelectorAll(`link[href="${STLITE_BASE}stlite.css"]`)
+    .forEach((el) => el.remove());
 });
 
 describe("NFR-12 frontend chekka buglar (#444)", () => {
@@ -63,7 +73,9 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
     expect(screen.getByTestId("loc")).toHaveTextContent("/login||");
 
     act(() => navigate("/login?registered=1"));
-    expect(screen.getByTestId("loc")).toHaveTextContent("/login|?registered=1|");
+    expect(screen.getByTestId("loc")).toHaveTextContent(
+      "/login|?registered=1|",
+    );
 
     act(() => navigate("/topics"));
     const beforeHash = renders;
@@ -86,7 +98,10 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
         status: 200,
         body: {
           version: 1,
-          notebook: { format: 1, cells: [{ id: "c1", type: "code", source: "x = 1" }] },
+          notebook: {
+            format: 1,
+            cells: [{ id: "c1", type: "code", source: "x = 1" }],
+          },
           saved_at: "2026-12-05T05:00:00Z",
           policy: "on_time",
           paste_limit: 200,
@@ -97,7 +112,16 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
         status: 200,
         body: {
           course: { slug: "ml", title: "ML" },
-          topics: [{ code: "M01", title: "ML", order: 1, steps: 1, questions: 0, lab: { status: "open", opens_at: null, closes_at: null } }],
+          topics: [
+            {
+              code: "M01",
+              title: "ML",
+              order: 1,
+              steps: 1,
+              questions: 0,
+              lab: { status: "open", opens_at: null, closes_at: null },
+            },
+          ],
         },
       }),
     });
@@ -105,16 +129,26 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
     const removeSpy = vi.spyOn(window, "removeEventListener");
     try {
       const { unmount } = render(<LabPage code="M01" />);
-      const sep = await screen.findByRole("separator", { name: messages["lab.task.resize"] });
+      const sep = await screen.findByRole("separator", {
+        name: messages["lab.task.resize"],
+      });
       fireEvent.pointerDown(sep, { clientX: 300 });
-      const moveAdds = addSpy.mock.calls.filter(([name]) => name === "pointermove").length;
-      const upAdds = addSpy.mock.calls.filter(([name]) => name === "pointerup").length;
+      const moveAdds = addSpy.mock.calls.filter(
+        ([name]) => name === "pointermove",
+      ).length;
+      const upAdds = addSpy.mock.calls.filter(
+        ([name]) => name === "pointerup",
+      ).length;
       expect(moveAdds).toBeGreaterThanOrEqual(1);
       expect(upAdds).toBeGreaterThanOrEqual(1);
 
       unmount();
-      const moveRemoves = removeSpy.mock.calls.filter(([name]) => name === "pointermove").length;
-      const upRemoves = removeSpy.mock.calls.filter(([name]) => name === "pointerup").length;
+      const moveRemoves = removeSpy.mock.calls.filter(
+        ([name]) => name === "pointermove",
+      ).length;
+      const upRemoves = removeSpy.mock.calls.filter(
+        ([name]) => name === "pointerup",
+      ).length;
       expect(moveRemoves).toBeGreaterThanOrEqual(moveAdds);
       expect(upRemoves).toBeGreaterThanOrEqual(upAdds);
     } finally {
@@ -129,7 +163,9 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
     const user = userEvent.setup();
     render(<RunnableCode code="while True: pass" />);
     await user.click(screen.getByRole("button", { name: messages["lab.run"] }));
-    const stopBtn = await screen.findByRole("button", { name: messages["lab.stop"] });
+    const stopBtn = await screen.findByRole("button", {
+      name: messages["lab.stop"],
+    });
     expect(stopBtn).toHaveClass("btn-secondary");
     expect(stopBtn).not.toHaveClass("secondary");
     await act(async () => finish({ ok: true, result: null, error: null }));
@@ -140,7 +176,9 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
     const { container } = render(<LineFit points={[]} />);
     expect(screen.getByTestId("mse").textContent).not.toContain("NaN");
     expect(container.innerHTML).not.toContain("NaN");
-    await user.click(screen.getByRole("button", { name: messages["visual.lineFit.best"] }));
+    await user.click(
+      screen.getByRole("button", { name: messages["visual.lineFit.best"] }),
+    );
     expect(screen.getByTestId("mse").textContent).not.toContain("NaN");
     expect(container.innerHTML).not.toContain("NaN");
 
@@ -161,7 +199,9 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
     vi.stubGlobal("fetch", fetchMock);
     const res = await api("/api/test", { method: "POST", body: { a: 1 } });
     expect(res.ok).toBe(true);
-    expect(fetchMock).toHaveBeenCalledWith("/api/auth/csrf", { credentials: "same-origin" });
+    expect(fetchMock).toHaveBeenCalledWith("/api/auth/csrf", {
+      credentials: "same-origin",
+    });
   });
 
   it("stlite.css StreamlitPanel to'xtatilganda va unmount bo'lganda head'dan olinadi", async () => {
@@ -173,14 +213,21 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
     const unmountApp = vi.fn();
     const { unmount } = render(
       <StreamlitPanel
-        getNotebook={() => ({ format: 1, cells: [{ id: "a", type: "code", source: "# app.py\nprint(1)" }] })}
+        getNotebook={() => ({
+          format: 1,
+          cells: [{ id: "a", type: "code", source: "# app.py\nprint(1)" }],
+        })}
         loader={() => Promise.resolve(() => ({ unmount: unmountApp }))}
       />,
     );
-    await userEvent.setup().click(screen.getByRole("button", { name: messages["lab.app.run"] }));
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: messages["lab.app.run"] }));
     await screen.findByRole("button", { name: messages["lab.app.stop"] });
     unmount();
-    expect(document.querySelector(`link[href="${STLITE_BASE}stlite.css"]`)).toBeNull();
+    expect(
+      document.querySelector(`link[href="${STLITE_BASE}stlite.css"]`),
+    ).toBeNull();
   });
 
   it("ErrorBoundary render xatosini tutadi va o'zbekcha fallback ko'rsatadi", async () => {
@@ -197,14 +244,67 @@ describe("NFR-12 frontend chekka buglar (#444)", () => {
           <Bomb />
         </ErrorBoundary>,
       );
-      expect(screen.getByRole("alert")).toHaveTextContent(messages["errorBoundary.title"]);
-      expect(screen.getByText(messages["errorBoundary.body"])).toBeInTheDocument();
-      shouldThrow = false;
-      await userEvent.setup().click(
-        screen.getByRole("button", { name: messages["errorBoundary.reload"] }),
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        messages["errorBoundary.title"],
       );
+      expect(
+        screen.getByText(messages["errorBoundary.body"]),
+      ).toBeInTheDocument();
+      shouldThrow = false;
+      await userEvent
+        .setup()
+        .click(
+          screen.getByRole("button", {
+            name: messages["errorBoundary.reload"],
+          }),
+        );
       expect(onReload).toHaveBeenCalledTimes(1);
       expect(screen.getByText("tiklandi")).toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("ErrorBoundary: resetKey o'zgarsa xato tozalanadi, sog' bola qayta yaratilmaydi (fokus saqlanadi)", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    let mounts = 0;
+    let shouldThrow = false;
+    function Child() {
+      const [id] = useState(() => ++mounts);
+      if (shouldThrow) throw new Error("boom");
+      return <p>bola {id}</p>;
+    }
+    try {
+      const { rerender } = render(
+        <ErrorBoundary resetKey="/a">
+          <Child />
+        </ErrorBoundary>,
+      );
+      rerender(
+        <ErrorBoundary resetKey="/b">
+          <Child />
+        </ErrorBoundary>,
+      );
+      expect(screen.getByText("bola 1")).toBeInTheDocument();
+      expect(mounts).toBe(1);
+
+      shouldThrow = true;
+      rerender(
+        <ErrorBoundary resetKey="/c">
+          <Child />
+        </ErrorBoundary>,
+      );
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        messages["errorBoundary.title"],
+      );
+      shouldThrow = false;
+      rerender(
+        <ErrorBoundary resetKey="/d">
+          <Child />
+        </ErrorBoundary>,
+      );
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.getByText(/^bola \d+$/)).toBeInTheDocument();
     } finally {
       spy.mockRestore();
     }

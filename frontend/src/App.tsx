@@ -246,7 +246,7 @@ export default function App() {
           </p>
         </div>
       )}
-      <ErrorBoundary key={path}>{renderPage()}</ErrorBoundary>
+      <ErrorBoundary resetKey={path}>{renderPage()}</ErrorBoundary>
     </>
   );
 }
