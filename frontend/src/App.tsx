@@ -19,6 +19,7 @@ const LoginPage = lazy(() => import("./pages/LoginPage"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
+const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const LabPage = lazy(() => import("./pages/LabPage"));
 const LecturePage = lazy(() => import("./pages/LecturePage"));
@@ -223,6 +224,9 @@ export default function App() {
         );
       case "/datasets":
         if (me) return <DatasetsPage />;
+        return <NotFound />;
+      case "/glossary":
+        if (me) return <GlossaryPage />;
         return <NotFound />;
       case "/topics":
         if (me) return <TopicsPage />;

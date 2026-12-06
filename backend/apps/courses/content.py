@@ -33,6 +33,7 @@ from apps.courses.models import (
     AiMode,
     Course,
     Dataset,
+    GlossaryTerm,
     ImageType,
     Lecture,
     LectureImage,
@@ -46,6 +47,9 @@ PRIVATE_DIRS = ("tests/hidden", "solutions")
 
 _CODE_RE = re.compile(r"^[A-Z][0-9]{2}\Z")
 _SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,49}\Z")
+_GLOSSARY_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}\Z")
+_GLOSSARY_REF_RE = re.compile(r"\[\[([^\]\n]+)\]\]")
+_INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 _FENCE_RE = re.compile(r"^(```|~~~)")
 _INFO_RE = re.compile(r"^(?:```|~~~)\s*(.*)$")
 _IMAGE_MD_RE = re.compile(r"!\[([^\]]*)\]\(([^)]*)\)")
@@ -112,6 +116,15 @@ class DatasetData:
 
 
 @dataclass(frozen=True)
+class GlossaryTermData:
+    slug: str
+    term: str
+    definition: str
+    example: str = ""
+    topics: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
 class CourseData:
     slug: str
     title: str
@@ -120,6 +133,7 @@ class CourseData:
     topics: tuple[TopicData, ...]
     defaults: dict[str, Any] = field(default_factory=dict)
     datasets: tuple[DatasetData, ...] = ()
+    glossary: tuple[GlossaryTermData, ...] = ()
 
 
 @dataclass
@@ -349,10 +363,11 @@ def _load_image(
 
 def _parse_step(
     reader: _Reader, topic_dir: Path, rel: str, numbered: list[tuple[int, str]]
-) -> tuple[str, dict[str, Any] | None, list[ImageData]]:
+) -> tuple[str, dict[str, Any] | None, list[ImageData], list[tuple[int, str]]]:
     body: list[str] = []
     question: dict[str, Any] | None = None
     images: list[ImageData] = []
+    glossary_refs: list[tuple[int, str]] = []
     fence: tuple[int, str, list[str]] | None = None  # (qator, info, quiz qatorlari)
     for number, line in numbered:
         if _FENCE_RE.match(line.lstrip()):
@@ -384,13 +399,16 @@ def _parse_step(
                 image = _load_image(reader, topic_dir, rel, number, match.group(1), match.group(2))
                 if all(i.name != image.name for i in images):
                     images.append(image)
+            masked = _INLINE_CODE_RE.sub("", line)
+            for ref in _GLOSSARY_REF_RE.finditer(masked):
+                glossary_refs.append((number, ref.group(1)))
         body.append(line)
-    return "\n".join(body).strip(), question, images
+    return "\n".join(body).strip(), question, images, glossary_refs
 
 
 def _parse_lecture(
     reader: _Reader, topic_dir: Path, rel: str, text: str
-) -> tuple[str, tuple[StepData, ...], tuple[ImageData, ...]]:
+) -> tuple[str, tuple[StepData, ...], tuple[ImageData, ...], list[tuple[int, str]]]:
     lines = text.splitlines()
     title: str | None = None
     steps: list[tuple[int, str, list[tuple[int, str]]]] = []  # (qator, sarlavha, qatorlar)
@@ -420,16 +438,18 @@ def _parse_lecture(
         raise ContentError(rel, None, "kamida bitta '## Qadam' bo'lishi kerak")
     result: list[StepData] = []
     images: dict[str, ImageData] = {}
+    glossary_refs: list[tuple[int, str]] = []
     for order, (number, step_title, numbered) in enumerate(steps, start=1):
         if not step_title:
             raise ContentError(rel, number, "qadam sarlavhasi bo'sh")
-        body, question, step_images = _parse_step(reader, topic_dir, rel, numbered)
+        body, question, step_images, step_refs = _parse_step(reader, topic_dir, rel, numbered)
         if not body and question is None:
             raise ContentError(rel, number, f"'{step_title}' qadamining matni bo'sh")
         result.append(StepData(order=order, title=step_title, body=body, question=question))
         for image in step_images:
             images.setdefault(image.name, image)
-    return title, tuple(result), tuple(images.values())
+        glossary_refs.extend(step_refs)
+    return title, tuple(result), tuple(images.values()), glossary_refs
 
 
 def load_course(root: Path) -> CourseData:
@@ -449,6 +469,7 @@ def load_course(root: Path) -> CourseData:
     topics: list[TopicData] = []
     seen_codes: dict[str, str] = {}
     seen_orders: dict[int, str] = {}
+    all_glossary_refs: list[tuple[str, int, str]] = []
     topics_dir = root / "topics"
     for topic_dir in (
         sorted(p for p in topics_dir.iterdir() if p.is_dir()) if topics_dir.is_dir() else []
@@ -469,9 +490,12 @@ def load_course(root: Path) -> CourseData:
             raise ContentError(rel, lines["order"], f"order takrorlangan ({seen_orders[order]})")
         seen_codes[code], seen_orders[order] = rel, rel
         lecture_path = topic_dir / "lecture.md"
-        lecture_title, steps, images = _parse_lecture(
-            reader, topic_dir, reader.rel(lecture_path), reader.read(lecture_path)
+        lecture_rel = reader.rel(lecture_path)
+        lecture_title, steps, images, step_refs = _parse_lecture(
+            reader, topic_dir, lecture_rel, reader.read(lecture_path)
         )
+        for line_no, raw_ref in step_refs:
+            all_glossary_refs.append((lecture_rel, line_no, raw_ref))
         questions: tuple[AikenQuestion, ...] = ()
         quiz_path = topic_dir / "quiz.aiken"
         if quiz_path.exists():
@@ -484,8 +508,12 @@ def load_course(root: Path) -> CourseData:
             TopicData(code, meta["title"].strip(), order, lecture_title, steps, images, questions)
         )
 
+    datasets = _load_datasets(reader, root)
+    glossary = _load_glossary(reader, root, set(seen_codes))
+    _validate_glossary_refs(all_glossary_refs, glossary)
     return CourseData(
-        datasets=_load_datasets(reader, root),
+        datasets=datasets,
+        glossary=glossary,
         slug=course["slug"],
         title=course["title"].strip(),
         version=course["version"].strip(),
@@ -673,6 +701,7 @@ def apply(data: CourseData) -> ImportReport:
         report.bump("updated", "course")
 
     _sync_datasets(course, data.datasets, report)
+    _sync_glossary(course, data.glossary, report)
     existing = {t.code: t for t in Topic.objects.filter(course=course)}
     wanted = {t.code for t in data.topics}
     stale = [t.pk for code, t in existing.items() if code not in wanted]
@@ -808,3 +837,118 @@ def _sync_datasets(course: Course, datasets: tuple[DatasetData, ...], report: Im
             values["data"] = item.data
         if _sync(current, values) or changed:
             report.bump("updated", "dataset")
+
+
+_GLOSSARY_KEYS = {"slug", "term", "definition", "example", "topics"}
+_GLOSSARY_REQUIRED = {"slug", "term", "definition"}
+
+
+def _load_glossary(
+    reader: _Reader, root: Path, topic_codes: set[str]
+) -> tuple[GlossaryTermData, ...]:
+    """CNT-02 (#357): `glossary.yaml` (ixtiyoriy) — atama, ta'rif, misol, bog'liq mavzular."""
+    path = root / "glossary.yaml"
+    if not path.exists():
+        return ()
+    rel = reader.rel(path)
+    raw = reader.yaml(path, {"terms": list})
+    line = raw["__lines__"].get("terms")
+    seen_slugs: set[str] = set()
+    seen_terms: set[str] = set()
+    result: list[GlossaryTermData] = []
+    for entry in raw["terms"]:
+        if not isinstance(entry, dict):
+            raise ContentError(
+                rel, line, "glossary: har atama obyekt (kalit: qiymat) bo'lishi kerak"
+            )
+        unknown = set(entry) - _GLOSSARY_KEYS
+        if unknown:
+            bad_key = sorted(map(str, unknown))[0]
+            raise ContentError(rel, line, f"glossary: noma'lum kalit '{bad_key}'")
+        missing = _GLOSSARY_REQUIRED - set(entry)
+        if missing:
+            raise ContentError(rel, line, f"glossary: '{sorted(missing)[0]}' kaliti yo'q")
+        slug, term, definition = entry["slug"], entry["term"], entry["definition"]
+        if not isinstance(slug, str) or not _GLOSSARY_SLUG_RE.match(slug):
+            raise ContentError(rel, line, f"glossary: slug '{slug!r}' (a-z, 0-9, '-', 64 gacha)")
+        if not isinstance(term, str) or not term.strip() or len(term.strip()) > 120:
+            raise ContentError(rel, line, f"glossary: {slug} — 'term' 1..120 belgi bo'lishi kerak")
+        if not isinstance(definition, str) or not definition.strip():
+            raise ContentError(rel, line, f"glossary: {slug} — 'definition' bo'sh")
+        if slug in seen_slugs:
+            raise ContentError(rel, line, f"glossary: slug takrorlangan: {slug}")
+        seen_slugs.add(slug)
+        norm_term = term.strip().casefold()
+        if norm_term in seen_terms:
+            raise ContentError(rel, line, f"glossary: atama takrorlangan: {term.strip()}")
+        seen_terms.add(norm_term)
+        example_raw = entry.get("example", "")
+        if not isinstance(example_raw, str):
+            raise ContentError(rel, line, f"glossary: {slug} — 'example' matn bo'lishi kerak")
+        topics_raw = entry.get("topics", [])
+        if not isinstance(topics_raw, list) or not all(isinstance(c, str) for c in topics_raw):
+            raise ContentError(rel, line, f"glossary: {slug} — 'topics' mavzu kodlari ro'yxati")
+        cleaned_topics: list[str] = []
+        for code in topics_raw:
+            code_clean = code.strip()
+            if code_clean not in topic_codes:
+                raise ContentError(rel, line, f"glossary: {slug} — noma'lum mavzu '{code_clean}'")
+            if code_clean not in cleaned_topics:
+                cleaned_topics.append(code_clean)
+        result.append(
+            GlossaryTermData(
+                slug=slug,
+                term=term.strip(),
+                definition=definition.strip(),
+                example=example_raw.strip(),
+                topics=tuple(cleaned_topics),
+            )
+        )
+    return tuple(result)
+
+
+def _glossary_target(rel: str, line: int, raw: str) -> str:
+    if "|" in raw:
+        display, target = raw.split("|", 1)
+        if not display.strip() or not target.strip() or "|" in target:
+            raise ContentError(rel, line, "glossariy havolasi: '[[atama]]' yoki '[[matn|atama]]'")
+        return target.strip()
+    if not raw.strip():
+        raise ContentError(rel, line, "glossariy havolasi bo'sh")
+    return raw.strip()
+
+
+def _validate_glossary_refs(
+    refs: list[tuple[str, int, str]], glossary: tuple[GlossaryTermData, ...]
+) -> None:
+    if not refs:
+        return
+    lookup = {g.slug.casefold() for g in glossary} | {g.term.strip().casefold() for g in glossary}
+    for rel, line_no, raw_ref in refs:
+        target = _glossary_target(rel, line_no, raw_ref)
+        if target.casefold() not in lookup:
+            raise ContentError(rel, line_no, f"glossariyda '{target}' atamasi topilmadi")
+
+
+def _sync_glossary(
+    course: Course, glossary: tuple[GlossaryTermData, ...], report: ImportReport
+) -> None:
+    existing = {g.slug: g for g in GlossaryTerm.objects.filter(course=course)}
+    wanted = {g.slug: g for g in glossary}
+    stale = [g.pk for slug, g in existing.items() if slug not in wanted]
+    if stale:
+        GlossaryTerm.objects.filter(pk__in=stale).delete()
+        report.bump("deleted", "glossary", len(stale))
+    for slug, item in wanted.items():
+        values: dict[str, Any] = {
+            "term": item.term,
+            "definition": item.definition,
+            "example": item.example,
+            "topics": list(item.topics),
+        }
+        current = existing.get(slug)
+        if current is None:
+            GlossaryTerm.objects.create(course=course, slug=slug, **values)
+            report.bump("created", "glossary")
+        elif _sync(current, values):
+            report.bump("updated", "glossary")

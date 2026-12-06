@@ -1,0 +1,72 @@
+# MLab kursi glossariysi (CNT-02, #357)
+terms:
+  - slug: accuracy
+    term: Accuracy (aniqlik)
+    definition: Tasniflash modelining barcha bashoratlar orasidan to'g'ri topilgan ulushi.
+    example: 100 ta namunadan 88 tasi to'g'ri tasniflansa, accuracy = 0.88.
+    topics: [M07, M11]
+  - slug: clustering
+    term: Klasterlash (clustering)
+    definition: Nishonsiz ma'lumotlarni o'xshashlik belgilari bo'yicha guruhlarga ajratish usuli.
+    example: Mijozlarni xarid odatiga ko'ra k-means bilan 4 segmentga bo'lish.
+    topics: [M12, M13]
+  - slug: cross-validation
+    term: Cross-validation (kross-validatsiya)
+    definition: Ma'lumotni bir necha bo'lakka (fold) bo'lib, model sifatini barqaror baholash usuli.
+    example: 5-fold CV da model 5 marta o'qitiladi va o'rtacha natija olinadi.
+    topics: [M06, M11]
+  - slug: epoch
+    term: Epoch (davr)
+    definition: Neyron to'rni o'qitishda butun o'qitish to'plamining modeldan bir marta to'liq o'tishi.
+    example: 50 ta epoch davomida MLP og'irliklari yangilanadi.
+    topics: [M16, M17]
+  - slug: feature
+    term: Xususiyat (feature)
+    definition: Model bashorat qilish uchun kirish sifatida foydalanadigan kuzatuv ustuni yoki o'zgaruvchisi.
+    example: Uy narxini bashoratlashda maydon va xonalar soni feature hisoblanadi.
+    topics: [M01, M02]
+  - slug: gradient-descent
+    term: Gradient tushish (gradient descent)
+    definition: Yo'qotish funksiyasini kamaytirish yo'nalishida model parametrlarini bosqichma-bosqich yangilash algoritmi.
+    example: Learning rate qadami bilan og'irliklarni minimumga yaqinlashtirish.
+    topics: [M04, M17]
+  - slug: hyperparameter
+    term: Giperparametr
+    definition: O'qitish boshlanishidan oldin foydalanuvchi tomonidan tanlanadigan va o'qitishda o'zgarmaydigan sozlama.
+    example: k-NN da k qo'shnilar soni yoki daraxt chuqurligi (max_depth).
+    topics: [M05, M08, M09]
+  - slug: label
+    term: Nishon (label / target)
+    definition: Nazoratli o'rganishda model bashorat qilishi kerak bo'lgan haqiqiy chiqish qiymati.
+    example: Iris datasetida gul turi (species) ustuni label hisoblanadi.
+    topics: [M01, M07]
+  - slug: normalization
+    term: Normallashtirish va standartlashtirish
+    definition: Turli shkaladagi sonli xususiyatlarni bir xil oraliqqa yoki nol o'rtacha qiymatga keltirish.
+    example: StandardScaler bilan har ustunni o'rtacha 0 va dispersiya 1 ga keltirish.
+    topics: [M02, M08, M10, M14]
+  - slug: overfitting
+    term: Overfitting (qayta o'qitish)
+    definition: Model o'qitish to'plamidagi shovqinni ham yodlab olib, yangi test ma'lumotlarda yomon ishlashi.
+    example: Train aniqligi 99%, lekin validatsiya aniqligi 62% bo'lib qolishi.
+    topics: [M05, M06, M09]
+  - slug: precision
+    term: Precision (aniqlilik)
+    definition: Model ijobiy deb bashorat qilgan holatlar ichida haqiqatan ijobiy bo'lganlarining ulushi.
+    example: Spam filtrida "spam" deb belgilangan xatlardan nechtasi haqiqiy spam ekanligi.
+    topics: [M11]
+  - slug: recall
+    term: Recall (to'liqlik)
+    definition: Barcha haqiqiy ijobiy holatlardan model tomonidan topilganlarining ulushi.
+    example: Barcha kasal bemorlardan model necha foizini aniqlay olgani.
+    topics: [M11]
+  - slug: regularization
+    term: Regulyarizatsiya (L1/L2)
+    definition: Model haddan tashqari murakkablashmasligi va overfitting kamayishi uchun yo'qotishga jarima qo'shish.
+    example: Ridge (L2) va Lasso (L1) regressiyada koeffitsiyentlarni kichraytirish.
+    topics: [M05]
+  - slug: underfitting
+    term: Underfitting (yetarli o'qimaslik)
+    definition: Model ma'lumotdagi asosiy qonuniyatni ham ilg'ay olmasligi sababli train va testda past natija berishi.
+    example: Murakkab egri bog'liqlikka oddiy to'g'ri chiziq moslashga urinish.
+    topics: [M05]
