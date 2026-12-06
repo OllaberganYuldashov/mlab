@@ -4,28 +4,24 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-06, haftalik review; butun hafta Yashil, qizil/sariq 0): main CI yashil (3a16912 dan keyin #423–#427 merge), ochiq `alert:red-light`
-  yo'q (#272/#273/#275 main-guard — soxta, izohlangan). Audit #404 topilmalari (#409–#421) — yashirin eski nuqsonlar,
-  regressiya emas. Backend 1406+ (96,7%) — lokal yashil.
-- Oxirgi yashil nuqta: `good-*` teglaridan eng yangisi (`git tag -l 'good-*' | tail -1`).
-- Tuzatish urinishlari: 0.
+- Holat: **Yashil** (2026-12-06, tungi run 1/2): main CI yashil (`good-2026-12-06-2014-aa2b455` va keyingilar), ochiq
+  `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). 7 kunda rad etilgan PR 0; `type:bug` 32 —
+  audit #404 topilmalari (regressiya emas). Backend lokal 1495–1499 passed (≈96%).
+- Topilgan "flaky" test: ADM-03 `"8080"` disk baytlarida tasodifan chiqardi → PR #471 (merge). Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167); I4 — AI tutor: #229, #231 Gemini'da yopildi, yakuni #233; I5 boshlandi.
-- Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, Docker bilan, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (5-dekabr, effort high) — audit #404 tuzatishlari: #409 AGR-05/CNT-06 P0 — urinish savollari nusxasi
-  (daraja/import o'zgarsa ham buzilmaydi, migratsiya + backfill; PR #428), #411 AI-04 — boshqa ID/telefon va apostrof
-  variantlari (PR #429), #412 AGR-05 — `code_flags` taxalluslari Python sohasi bo'yicha (PR #430), #413 SEC-07 —
-  chiqarilgan talaba yoza olmaydi (shu PR). Jami 5 ball. Gemini audit PR'lari #423–#427 dispetcherda ko'rilib merge bo'ldi.
-- Haftalik review (2026-12-06): auto-merge PR'lar toza (skip/xfail 0, o'chirilgan test 0, coverage chegarasi o'zgarmagan);
-  audit #404 qoldig'i va review → #434–#447, tech-debt #448–#450; #318 effort high → medium. CHANGELOG → `docs/changelogs/`.
-- CHANGELOG endi qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
+- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167); I4 — yakuni #233; I5 davom etmoqda.
+- Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
+- Tungi run 1/2 (6-dekabr, effort high): Gemini PR'lari #463–#470 ko'rib chiqildi va merge (konfliktlar va kichik
+  tuzatishlar Claude'da: #467 umumiy throttle, #470 Pillow aniq bog'liqlik + katta rasm dekodlashdan oldin rad).
+  Claude: #440 AGR-03/AGR-07 (PR #472), #436 MON-01 (PR #473), #435 NFR-16 (PR #474), #415 SEC-07 (PR #476),
+  #475 NFR-01 async middleware (shu PR; #448 ning old sharti). Jami 5 ball.
+- CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude (audit qoldig'i): #414 (NFR-08 P0, OpenAPI), #410 (AGR-03, navbat retry), #415 (SEC-07, LabWork ko'chirish),
-  #416 (NFR-01); review (high) #434, #437–#440, #448; (medium) #435, #436. So'ng #376, #302, #303, #312, #365, #367, #354,
-  #357, #278; #167; #233 (I4 yakuni).
-- Gemini (ready, 12 ball): #441–#447, #449; qolgani Claude backend'larini kutadi (`status:blocked`, bog'liqlik izohda).
+- Claude: #414 (NFR-08 P0, OpenAPI), #410 (AGR-03, navbat retry), #416 (NFR-01); review (high) #437–#439 bajarildi
+  (Gemini). So'ng #365, #312, #309, #304, #302, #278; #167; #233 (I4 yakuni).
+- Gemini: #448 (`status:blocked` → #475 merge bo'lgach `ready`), #376 (in-progress); qolgani Claude backend'larini kutadi.
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
   ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga.
 
