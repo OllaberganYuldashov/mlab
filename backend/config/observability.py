@@ -24,6 +24,7 @@ from datetime import UTC, datetime
 from typing import Any
 
 import redis
+from asgiref.sync import iscoroutinefunction, markcoroutinefunction
 from django.conf import settings
 from django.db import connection
 from django.http import HttpRequest, HttpResponse
@@ -142,36 +143,64 @@ class JsonFormatter(logging.Formatter):
 
 
 class RequestIdMiddleware:
-    """MIDDLEWARE ro'yxatida birinchi turadi: keyingi har log qatorida request_id bo'ladi."""
+    """MIDDLEWARE ro'yxatida birinchi turadi: keyingi har log qatorida request_id bo'ladi.
 
-    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+    Sync va async (#475): ASGI'da faqat-sinxron middleware butun zanjirni bitta thread'ga tiqadi.
+    """
+
+    sync_capable = True
+    async_capable = True
+
+    def __init__(self, get_response: Callable[[HttpRequest], Any]) -> None:
         self.get_response = get_response
+        self._is_async = iscoroutinefunction(get_response)
+        if self._is_async:
+            markcoroutinefunction(self)
 
-    def __call__(self, request: HttpRequest) -> HttpResponse:
-        incoming = request.headers.get(REQUEST_ID_HEADER, "")
-        request_id = incoming if _REQUEST_ID_RE.match(incoming) else uuid.uuid4().hex
-        token = _request_id.set(request_id)
-        started = time.monotonic()
+    def __call__(self, request: HttpRequest) -> Any:
+        if self._is_async:
+            return self.__acall__(request)
+        request_id, token, started = self._begin(request)
         try:
             response = self.get_response(request)
-            response[REQUEST_ID_HEADER] = request_id
-            if request.path not in _QUIET_PATHS or response.status_code >= 400:
-                logger.log(
-                    logging.WARNING if response.status_code >= 500 else logging.INFO,
-                    "request.finished",
-                    extra={
-                        "event": "request.finished",
-                        "request_id": request_id,
-                        "method": request.method,
-                        # Query string yozilmaydi; yo'ldagi secret (qo'shilish tokeni) niqoblanadi.
-                        "path": safe_path(request.path),
-                        "status": response.status_code,
-                        "duration_ms": round((time.monotonic() - started) * 1000, 1),
-                    },
-                )
-            return response
+            return self._finish(request, response, request_id, started)
         finally:
             _request_id.reset(token)
+
+    async def __acall__(self, request: HttpRequest) -> HttpResponse:
+        request_id, token, started = self._begin(request)
+        try:
+            response = await self.get_response(request)
+            return self._finish(request, response, request_id, started)
+        finally:
+            _request_id.reset(token)
+
+    @staticmethod
+    def _begin(request: HttpRequest) -> tuple[str, contextvars.Token[str], float]:
+        incoming = request.headers.get(REQUEST_ID_HEADER, "")
+        request_id = incoming if _REQUEST_ID_RE.match(incoming) else uuid.uuid4().hex
+        return request_id, _request_id.set(request_id), time.monotonic()
+
+    @staticmethod
+    def _finish(
+        request: HttpRequest, response: HttpResponse, request_id: str, started: float
+    ) -> HttpResponse:
+        response[REQUEST_ID_HEADER] = request_id
+        if request.path not in _QUIET_PATHS or response.status_code >= 400:
+            logger.log(
+                logging.WARNING if response.status_code >= 500 else logging.INFO,
+                "request.finished",
+                extra={
+                    "event": "request.finished",
+                    "request_id": request_id,
+                    "method": request.method,
+                    # Query string yozilmaydi; yo'ldagi secret (qo'shilish tokeni) niqoblanadi.
+                    "path": safe_path(request.path),
+                    "status": response.status_code,
+                    "duration_ms": round((time.monotonic() - started) * 1000, 1),
+                },
+            )
+        return response
 
 
 # Yo'lda secret bo'ladigan manzillar: `/api/join/<token>` (I1-04). Token logga tushmaydi.
