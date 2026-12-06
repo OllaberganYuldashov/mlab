@@ -41,6 +41,7 @@ function snapshot(tiles: MonitorTile[]): ApiResult<MonitorSnapshot> {
 
 function fakeSocket() {
   const sockets: {
+    onopen: (() => void) | null;
     onmessage: ((e: { data: string }) => void) | null;
     onclose: (() => void) | null;
     closed: boolean;
@@ -48,6 +49,7 @@ function fakeSocket() {
   }[] = [];
   const factory = () => {
     const s = {
+      onopen: null as (() => void) | null,
       onmessage: null as ((e: { data: string }) => void) | null,
       onclose: null as (() => void) | null,
       closed: false,
@@ -121,6 +123,9 @@ describe("watchMonitor (MON-01, MON-06)", () => {
       onConnection: onState,
     });
     await vi.advanceTimersByTimeAsync(0);
+    // NFR-12: ulanish ochilmasdan live=true bo'lmaydi; faqat onopen da true.
+    expect(onState).not.toHaveBeenCalledWith(true);
+    sockets[0]?.onopen?.();
     expect(onState).toHaveBeenLastCalledWith(true);
     await vi.advanceTimersByTimeAsync(5000);
     expect(fetch).toHaveBeenCalledTimes(1);
