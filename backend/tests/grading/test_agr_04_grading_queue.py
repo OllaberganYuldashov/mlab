@@ -261,7 +261,87 @@ def test_agr_04_requeue_stale_dispatches_only_stuck(record: StudentAssignment) -
     assert service.requeue_stale(dispatch=dispatched.append) == 2
     assert sorted(dispatched) == sorted([stuck_queued.pk, stuck_running.pk])
     assert fresh.pk not in dispatched
+    # #410: qayta yuborilganlar belgilanadi — keyingi daqiqada yana yuborilmaydi.
+    assert service.requeue_stale(dispatch=dispatched.append) == 0
+    Submission.objects.update(requeued_at=timezone.now() - service.REQUEUE_INTERVAL)
     assert service.requeue_stale(dispatch=dispatched.append, limit=1) == 1
+
+
+def test_agr_03_410_requeue_is_bounded_while_queue_is_long(record: StudentAssignment) -> None:
+    """#410: navbat tabiiy uzaygan (30 talaba, concurrency=2) — har daqiqada qayta yuborilmaydi."""
+    submission = _submit(record)
+    start = timezone.now()
+    dispatched: list[int] = []
+    for minute in range(3, 13):  # 3-12 daqiqa: sweeper har daqiqada ishlaydi
+        now = start + timedelta(minutes=minute)
+        Submission.objects.filter(pk=submission.pk).update(created_at=start)
+        service.requeue_stale(dispatch=dispatched.append, now=now)
+    # 10 daqiqada ko'pi bilan 1 + 1 marta (REQUEUE_INTERVAL = 10 min), har daqiqada 10 emas.
+    assert dispatched.count(submission.pk) <= 2
+    assert dispatched.count(submission.pk) >= 1
+
+
+def test_agr_03_410_retry_later_marks_requeue_so_sweeper_waits(record: StudentAssignment) -> None:
+    """Celery retry (countdown) kutayotgan yozuvni sweeper darhol qayta yubormaydi."""
+    fake.responses.append(SandboxUnavailable("down"))
+    submission = _submit(record)
+    Submission.objects.filter(pk=submission.pk).update(
+        created_at=timezone.now() - timedelta(minutes=5)
+    )
+    with pytest.raises(service.RetryLater):
+        service.grade(submission.pk)
+    dispatched: list[int] = []
+    assert service.requeue_stale(dispatch=dispatched.append) == 0
+
+
+def test_agr_03_410_reclaim_stops_at_max_attempts(record: StudentAssignment) -> None:
+    """Worker OOM/SIGKILL bilan o'lsa ham urinish cheksiz takrorlanmaydi: MAX_ATTEMPTS — error."""
+    submission = _submit(record)
+    old = timezone.now() - service.STALE_RUNNING - timedelta(seconds=1)
+    Submission.objects.filter(pk=submission.pk).update(
+        status=SubmissionStatus.RUNNING, started_at=old, attempts=service.MAX_ATTEMPTS
+    )
+    assert service.grade(submission.pk) == "error"
+    submission.refresh_from_db()
+    assert (submission.status, submission.error) == ("error", "worker_lost")
+    assert submission.attempts == service.MAX_ATTEMPTS
+    assert submission.finished_at is not None
+    assert fake.calls == []  # sandbox qayta chaqirilmadi
+
+
+def test_agr_03_410_sweeper_fails_exhausted_running_without_dispatch(
+    record: StudentAssignment,
+) -> None:
+    exhausted = _submit(record)
+    retryable = _submit(_other(record))
+    old = timezone.now() - service.STALE_RUNNING - timedelta(seconds=1)
+    Submission.objects.filter(pk=exhausted.pk).update(
+        status=SubmissionStatus.RUNNING, started_at=old, attempts=service.MAX_ATTEMPTS
+    )
+    Submission.objects.filter(pk=retryable.pk).update(
+        status=SubmissionStatus.RUNNING, started_at=old, attempts=service.MAX_ATTEMPTS - 1
+    )
+    dispatched: list[int] = []
+    assert service.requeue_stale(dispatch=dispatched.append) == 1
+    assert dispatched == [retryable.pk]
+    exhausted.refresh_from_db()
+    assert (exhausted.status, exhausted.error) == ("error", "worker_lost")
+    # Qayta egallangan urinish ham chegaraga yetadi — keyin baholanadi yoki error, cheksiz emas.
+    assert service.grade(retryable.pk) == "done"
+
+
+def test_agr_03_410_timeouts_are_consistent() -> None:
+    """Launcher eng ko'pi bilan RESPONSE_BUDGET da javob beradi; worker undan uzoq kutadi,
+    Celery undan uzoq, "osilgan running" chegarasi esa Celery'dan uzoq — cheksiz sikl
+    `SandboxUnavailable` (3 marta qayta) emas, `code_error` (0 ball) bo'ladi."""
+    from apps.grading import sandbox as client
+    from tests.sandbox.test_agr_03_launcher import launcher_mod
+
+    assert launcher_mod.RESPONSE_BUDGET >= launcher_mod.WALL_TIMEOUT
+    assert client.LAUNCHER_TIMEOUT > launcher_mod.RESPONSE_BUDGET
+    assert settings.CELERY_TASK_SOFT_TIME_LIMIT > client.LAUNCHER_TIMEOUT
+    assert settings.CELERY_TASK_TIME_LIMIT > settings.CELERY_TASK_SOFT_TIME_LIMIT
+    assert service.STALE_RUNNING.total_seconds() > settings.CELERY_TASK_TIME_LIMIT
 
 
 def test_agr_04_schema_rejects_inconsistent_states(record: StudentAssignment) -> None:

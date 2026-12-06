@@ -9,7 +9,9 @@ faqat `queued` (yoki osilib qolgan `running`) bo'lsa egallanadi; natija faqat o'
 
 Qayta urinish faqat infratuzilma xatosida (`SandboxUnavailable`), `MAX_ATTEMPTS` gacha, eksponensial
 kutish va jitter bilan (vazifada). Talaba kodi xatosi — oddiy natija (0 ball), qayta urinilmaydi.
-Commit va navbatga qo'yish orasida broker yiqilsa — `requeue_stale()` (davriy) qayta qo'yadi.
+Commit va navbatga qo'yish orasida broker yiqilsa — `requeue_stale()` (davriy) qayta qo'yadi
+(bir yozuv `REQUEUE_INTERVAL` da bir marta). Worker `MAX_ATTEMPTS` marta o'lsa —
+`error/worker_lost` (#410).
 """
 
 from __future__ import annotations
@@ -18,7 +20,7 @@ import logging
 import random
 import time
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
@@ -54,6 +56,12 @@ TIME_LIMIT = 10  # s: talaba kodi va har test uchun (runner ichida)
 STALE_RUNNING = timedelta(seconds=180)
 # Shuncha vaqt "queued" turgan yozuv navbatga yetib bormagan bo'lishi mumkin (broker yiqilgan).
 STALE_QUEUED = timedelta(minutes=2)
+# #410: bir yozuv shundan tez-tez qayta yuborilmaydi. Navbat tabiiy uzaysa (30 talaba birga,
+# concurrency=2) har daqiqada Redis'ga bir xil vazifalar to'planmasin.
+REQUEUE_INTERVAL = timedelta(minutes=10)
+
+
+WORKER_LOST = "worker_lost"  # `Submission.error`: worker MAX_ATTEMPTS marta o'ldi (#410)
 
 
 class RetryLater(Exception):
@@ -160,6 +168,11 @@ def broadcast_positions() -> None:
 
 
 def _claim(submission_id: int) -> Submission | None:
+    """Yozuvni egallaydi (`running`, `attempts + 1`). `None` — egallab bo'lmaydi.
+
+    Osilgan `running` (worker o'ldi: OOM, SIGKILL) `MAX_ATTEMPTS` ga yetgan bo'lsa qayta
+    egallanmaydi — `error/worker_lost` bo'ladi (#410); qaytgan yozuv holati `error`.
+    """
     now = timezone.now()
     with transaction.atomic():
         submission = (
@@ -177,6 +190,12 @@ def _claim(submission_id: int) -> Submission | None:
         )
         if submission.status != SubmissionStatus.QUEUED and not stale:
             return None
+        if stale and submission.attempts >= MAX_ATTEMPTS:
+            submission.status = SubmissionStatus.ERROR
+            submission.error = WORKER_LOST
+            submission.finished_at = now
+            submission.save(update_fields=["status", "error", "finished_at"])
+            return submission
         submission.status = SubmissionStatus.RUNNING
         submission.started_at = now
         submission.attempts += 1
@@ -280,6 +299,9 @@ def grade(submission_id: int) -> str:
             extra={"event": "grading.skipped", "submission_id": submission_id},
         )
         return "skipped"
+    if submission.status == SubmissionStatus.ERROR:  # urinishlar tugadi (#410)
+        _log_worker_lost(submission.pk, submission.attempts)
+        return "error"
     started = time.monotonic()
     payload = build_payload(submission)
     try:
@@ -298,9 +320,10 @@ def grade(submission_id: int) -> str:
                 },
             )
             return "error"
+        # `requeued_at`: Celery retry (countdown) kutayotganda sweeper qayta yubormasin (#410).
         Submission.objects.filter(
             pk=submission.pk, status=SubmissionStatus.RUNNING, attempts=submission.attempts
-        ).update(status=SubmissionStatus.QUEUED)
+        ).update(status=SubmissionStatus.QUEUED, requeued_at=timezone.now())
         _notify_by_id(submission.pk)
         _log("grading.retry", submission, started, reason=str(exc))
         raise RetryLater(str(exc)) from exc
@@ -389,20 +412,55 @@ def _publish_monitor(submission_id: int) -> None:
         )
 
 
-def requeue_stale(dispatch: Callable[[int], None] = _dispatch, limit: int = 100) -> int:
+def _log_worker_lost(submission_id: int, attempts: int) -> None:
+    logger.error(
+        "grading.failed",
+        extra={
+            "event": "grading.failed",
+            "submission_id": submission_id,
+            "attempt": attempts,
+            "reason": WORKER_LOST,
+        },
+    )
+
+
+def requeue_stale(
+    dispatch: Callable[[int], None] = _dispatch,
+    limit: int = 100,
+    now: datetime | None = None,
+) -> int:
     """Navbatga yetib bormagan yoki worker o'lgani sababli osilgan yozuvlarni qayta qo'yadi.
 
-    `grade()` idempotent — keraksiz qayta qo'yish zarar qilmaydi. Davriy (Celery beat) — I3-18.
+    `grade()` idempotent — keraksiz qayta qo'yish zarar qilmaydi, lekin chegaralangan (#410):
+    - bir yozuv `REQUEUE_INTERVAL` da ko'pi bilan bir marta (`requeued_at` belgisi);
+    - `MAX_ATTEMPTS` ga yetgan osilgan `running` qayta yuborilmaydi — `error/worker_lost`.
+    Davriy (Celery beat, har daqiqa) — I3-18. Qaytaradi: yuborilganlar soni.
     """
-    now = timezone.now()
+    now = now or timezone.now()
+    stale_running = Q(status=SubmissionStatus.RUNNING, started_at__lt=now - STALE_RUNNING)
+    exhausted = list(
+        Submission.objects.filter(stale_running, attempts__gte=MAX_ATTEMPTS)
+        .order_by("created_at")
+        .values_list("pk", "attempts")[:limit]
+    )
+    for pk, attempts in exhausted:
+        failed = Submission.objects.filter(stale_running, pk=pk, attempts=attempts).update(
+            status=SubmissionStatus.ERROR, error=WORKER_LOST, finished_at=now
+        )
+        if failed:
+            _notify_by_id(pk)
+            _log_worker_lost(pk, attempts)
     ids = list(
         Submission.objects.filter(
             Q(status=SubmissionStatus.QUEUED, created_at__lt=now - STALE_QUEUED)
-            | Q(status=SubmissionStatus.RUNNING, started_at__lt=now - STALE_RUNNING)
+            | (stale_running & Q(attempts__lt=MAX_ATTEMPTS)),
+            Q(requeued_at__isnull=True) | Q(requeued_at__lte=now - REQUEUE_INTERVAL),
         )
         .order_by("created_at")
         .values_list("pk", flat=True)[:limit]
     )
+    # Belgi yuborishdan oldin: dispatch yiqilsa ham keyingi daqiqada to'lqin takrorlanmaydi.
+    Submission.objects.filter(pk__in=ids).update(requeued_at=now)
     for pk in ids:
         dispatch(pk)
     if ids:

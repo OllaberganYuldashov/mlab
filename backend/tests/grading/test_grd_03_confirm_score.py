@@ -219,3 +219,7 @@ def test_grd_03_migration_0010_reversible() -> None:
     executor.migrate([("grading", "0009_backfill_question_snapshot")])
     executor.loader.build_graph()
     executor.migrate([("grading", "0010_final_grade")])
+    # #410: oxirgi migratsiyaga qaytamiz (qotirilgan "0010" keyingi testlardan yangi ustunlarni
+    # olib tashlardi — `requeued_at` yo'q bo'lib, tartibga bog'liq yiqilishlar chiqdi).
+    executor.loader.build_graph()
+    executor.migrate(executor.loader.graph.leaf_nodes())
