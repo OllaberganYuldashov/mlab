@@ -18,6 +18,8 @@ dependencies = [
     "celery[redis]>=5.5,<6",
     "xlsxwriter>=3.2,<4",
     "reportlab>=4.4,<5",
+    # COM-04: chat rasmlarini tekshirish va qayta kodlash (avval reportlab orqali bilvosita edi).
+    "pillow>=12,<14",
 ]
 
 [dependency-groups]

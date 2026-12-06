@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
+import { buildGlossaryMap, fetchGlossary, type GlossaryTerm } from "../glossary";
+import { GlossaryPopover } from "../GlossaryPopover";
 import { t } from "../i18n";
 import RunnableCode from "../lab/RunnableCode";
 import { Link } from "../Link";
@@ -106,8 +108,22 @@ export default function LecturePage({
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
   const [index, setIndex] = useState(0);
+  const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const terms = await fetchGlossary();
+      if (active && terms) setGlossary(terms);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const glossaryMap = useMemo(() => buildGlossaryMap(glossary), [glossary]);
 
   useEffect(() => {
     let active = true;
@@ -209,6 +225,10 @@ export default function LecturePage({
                 info={info}
               />
             )}
+            renderGlossaryTerm={(label, target, key) => {
+              const entry = glossaryMap.get(target.toLowerCase());
+              return entry ? <GlossaryPopover key={key} label={label} entry={entry} /> : label;
+            }}
           />
           {step.question && (
             <QuickQuestionBox

@@ -49,3 +49,4 @@ content/
 - **2026-11-24 (I2-06):** `topics/<KOD>/quiz.aiken` — Aiken savollar banki (`Question`, kalit — NFC matn xeshi,
   olib tashlangan savol arxivlanadi, o'chirilmaydi).
 - **2026-11-24 (I3-02):** `labs/<A##>-<slug>/` — `assignment.yaml`, `variants/`, `tests/visible|hidden/`; `solutions/` import qilinmaydi. Yangi `apps.grading` (Assignment, AssignmentStep, Variant, TestFile). Import buyrug'i avval kurs va topshiriqlarni tekshiradi, keyin bitta tranzaksiyada yozadi.
+- **2026-12-06 (#357, CNT-02):** `content/glossary.yaml` — kurs glossariysi (`slug`, `term`, `definition`, ixtiyoriy `example` va `topics`). Ma'ruzada `[[atama]]` yoki `[[matn|atama]]` havolalari importda tekshiriladi (`glossary.yaml` dagi `slug` yoki `term` da bo'lishi shart; kod bloklari bundan mustasno). Bazada `GlossaryTerm` saqlanadi va `content_hash` ga kiradi.

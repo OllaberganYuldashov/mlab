@@ -13,6 +13,7 @@
   "nav.main": "Asosiy bo'limlar",
   "nav.lectures": "Ma'ruzalar",
   "nav.labs": "Laboratoriyalar",
+  "nav.glossary": "Glossariy",
   "header.announcements": "E'lonlar",
   "header.unread": "{n} ta o'qilmagan e'lon",
   "header.userMenu": "Foydalanuvchi menyusi",
@@ -565,5 +566,18 @@
   "system.ai.meta": "Provayder: {provider}; talaba limiti: {limit}/kun",
   "system.disk": "Disk",
   "system.disk.detail": "Bo'sh: {percent}%",
-  "system.disk.size": "{free} / {total} bo'sh"
+  "system.disk.size": "{free} / {total} bo'sh",
+  "glossary.title": "Glossariy",
+  "glossary.subtitle": "Kursdagi asosiy atamalar, qisqa ta'riflar va misollar.",
+  "glossary.searchLabel": "Atama yoki ta'rif bo'yicha qidirish",
+  "glossary.searchPlaceholder": "Masalan, overfitting yoki gradient…",
+  "glossary.lettersNav": "Alifbo bo'yicha o'tish",
+  "glossary.count": "{n} ta atama",
+  "glossary.empty": "Glossariyda hali atamalar yo'q.",
+  "glossary.noResults": "Qidiruv bo'yicha atama topilmadi.",
+  "glossary.example": "Misol",
+  "glossary.relatedTopics": "Bog'liq mavzular",
+  "glossary.openFull": "Barcha atamalar (Glossariy)",
+  "glossary.close": "Izohni yopish",
+  "glossary.loadError": "Glossariyni yuklab bo'lmadi. Qayta urinib ko'ring."
 }

@@ -57,6 +57,10 @@ def process_chat_image(uploaded: Any) -> ProcessedImage:
             fmt = (img.format or "").upper()
             if fmt not in _FORMAT_MAP:
                 raise InvalidChatImage("Faqat PNG, JPEG yoki WebP rasm qabul qilinadi.")
+            # O'lcham sarlavhadan ma'lum: piksellar xotiraga yuklanishidan OLDIN rad etiladi
+            # (2 MB fayl ichidagi "dekompressiya bombasi" xotirani to'ldirmasin).
+            if img.width > MAX_IMAGE_DIM or img.height > MAX_IMAGE_DIM:
+                raise InvalidChatImage("Rasm o'lchami 4096x4096 pikseldan oshmasligi kerak.")
             img.load()
             clean = ImageOps.exif_transpose(img)
             pil_fmt, mime = _FORMAT_MAP[fmt]

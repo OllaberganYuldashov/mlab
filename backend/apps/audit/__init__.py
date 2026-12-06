@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -20,6 +21,14 @@ def _scrub(value: Any) -> Any:
     if isinstance(value, list | tuple):
         return [_scrub(item) for item in value]
     return value
+
+
+def text_digest(text: str) -> dict[str, int | str]:
+    """Erkin matnni shaxsiy ma'lumotsiz auditda qayd etish uchun uzunlik va qisqa xesh."""
+    return {
+        "text_length": len(text),
+        "text_sha256": hashlib.sha256(text.encode("utf-8")).hexdigest()[:16],
+    }
 
 
 def record(

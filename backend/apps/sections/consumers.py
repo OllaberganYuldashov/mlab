@@ -16,6 +16,7 @@ import contextlib
 import logging
 from typing import Any
 
+from asgiref.sync import sync_to_async
 from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.core.cache import cache
@@ -32,6 +33,47 @@ CLOSE_RECONNECT = 4000
 CLOSE_TOO_MANY = 4429
 # #95: bir foydalanuvchiga bir vaqtda ochiq ulanishlar (bir nechta tab va qayta ulanish uchun).
 MAX_CONNECTIONS_PER_USER = 5
+SLOT_TTL_SECONDS = MAX_LIFETIME_SECONDS + 60
+
+_CLAIM_SLOT_LUA = """
+local v = tonumber(redis.call("GET", KEYS[1]) or "0")
+if not v or v < 0 then v = 0 end
+if v >= tonumber(ARGV[1]) then
+    redis.call("EXPIRE", KEYS[1], tonumber(ARGV[2]))
+    return 0
+end
+local nv = v + 1
+redis.call("SET", KEYS[1], nv, "EX", tonumber(ARGV[2]))
+return nv
+"""
+
+_RELEASE_SLOT_LUA = """
+local raw = redis.call("GET", KEYS[1])
+if not raw then return 0 end
+local v = tonumber(raw)
+if not v or v <= 1 then
+    redis.call("DEL", KEYS[1])
+    return 0
+end
+local nv = v - 1
+local ttl = redis.call("TTL", KEYS[1])
+if ttl > 0 then
+    redis.call("SET", KEYS[1], nv, "EX", ttl)
+else
+    redis.call("SET", KEYS[1], nv, "EX", tonumber(ARGV[1]))
+end
+return nv
+"""
+
+
+def _redis_eval(script: str, key: str, *args: int) -> Any | None:
+    backend = getattr(cache, "_cache", None)
+    get_client = getattr(backend, "get_client", None)
+    if not callable(get_client):
+        return None
+    raw_key = cache.make_and_validate_key(key)
+    client = get_client(raw_key, write=True)
+    return client.eval(script, 1, raw_key, *args)
 
 
 def _approved_section_id_sync(user: Any) -> int | None:
@@ -51,6 +93,7 @@ class StudentConsumer(AsyncJsonWebsocketConsumer):  # type: ignore[misc]
     async def connect(self) -> None:
         self.groups_joined = []
         user = self.scope.get("user")
+        accepted = False
         try:
             section_id = await database_sync_to_async(_approved_section_id_sync)(user)
             if section_id is None:
@@ -66,25 +109,39 @@ class StudentConsumer(AsyncJsonWebsocketConsumer):  # type: ignore[misc]
             # bo'lmagan kanalga yuborilib yo'qoladi. Shuning uchun qo'shilgandan keyin qayta
             # tekshiramiz (I1-15).
             if await database_sync_to_async(_approved_section_id_sync)(user) != section_id:
-                await self._release()
                 await self.close(code=CLOSE_FORBIDDEN)
                 return
-        except Exception:  # DB yoki Redis ishlamayapti — toza yopish
+            await self.accept()
+            accepted = True
+        except Exception:  # DB yoki Redis ishlamayapti - toza yopish
             logger.exception("realtime.connect_failed", extra={"event": "realtime.connect_failed"})
-            await self.close(code=CLOSE_ERROR)
+            with contextlib.suppress(Exception):
+                await self.close(code=CLOSE_ERROR)
             return
-        await self.accept()
+        finally:
+            if not accepted:
+                await self._cleanup()
         loop = asyncio.get_running_loop()
         self.expiry = loop.call_later(
             MAX_LIFETIME_SECONDS, lambda: asyncio.ensure_future(self.close(code=CLOSE_RECONNECT))
         )
 
     async def _claim_slot(self, user_id: int) -> bool:
-        """#95: foydalanuvchi bo'yicha ochiq ulanishlar hisoblagichi (Redis); oshsa — rad."""
+        """#95: foydalanuvchi bo'yicha ochiq ulanishlar hisoblagichi (Redis); TTL yangilanadi."""
         key = f"ws:conn:{user_id}"
-        await cache.aadd(key, 0, timeout=MAX_LIFETIME_SECONDS + 60)
-        if await cache.aincr(key) > MAX_CONNECTIONS_PER_USER:
-            await cache.adecr(key)
+        res = await sync_to_async(_redis_eval)(
+            _CLAIM_SLOT_LUA, key, MAX_CONNECTIONS_PER_USER, SLOT_TTL_SECONDS
+        )
+        if res is not None:
+            if int(res) <= 0:
+                return False
+            self.slot_key = key
+            return True
+        await cache.aadd(key, 0, timeout=SLOT_TTL_SECONDS)
+        val = await cache.aincr(key)
+        await cache.aset(key, val, timeout=SLOT_TTL_SECONDS)
+        if val > MAX_CONNECTIONS_PER_USER:
+            await cache.aset(key, max(val - 1, 0), timeout=SLOT_TTL_SECONDS)
             return False
         self.slot_key = key
         return True
@@ -93,15 +150,28 @@ class StudentConsumer(AsyncJsonWebsocketConsumer):  # type: ignore[misc]
         key, self.slot_key = self.slot_key, None
         if key is None:
             return
-        with contextlib.suppress(ValueError):  # kalit muddati tugagan — hisoblagich o'zi tozalangan
-            await cache.adecr(key)
+        res = await sync_to_async(_redis_eval)(_RELEASE_SLOT_LUA, key, SLOT_TTL_SECONDS)
+        if res is not None:
+            return
+        current = await cache.aget(key)
+        if current is None or int(current) <= 1:
+            await cache.adelete(key)
+        else:
+            with contextlib.suppress(ValueError):
+                await cache.adecr(key)
 
-    async def disconnect(self, code: int) -> None:
+    async def _cleanup(self) -> None:
         await self._release()
         if self.expiry is not None:
             self.expiry.cancel()
-        for group in getattr(self, "groups_joined", []):
-            await self.channel_layer.group_discard(group, self.channel_name)
+            self.expiry = None
+        groups, self.groups_joined = list(getattr(self, "groups_joined", [])), []
+        for group in groups:
+            with contextlib.suppress(Exception):
+                await self.channel_layer.group_discard(group, self.channel_name)
+
+    async def disconnect(self, code: int) -> None:
+        await self._cleanup()
 
     async def receive(self, text_data: str | None = None, bytes_data: bytes | None = None) -> None:
         return  # mijoz freymlari o'qilmaydi va parse qilinmaydi

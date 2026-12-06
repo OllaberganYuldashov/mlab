@@ -323,3 +323,21 @@ def test_com_04_migration_is_reversible() -> None:
     executor.migrate([("chat", "0002_announcement")])
     executor.loader.build_graph()
     executor.migrate([("chat", "0003_chat_extensions")])
+
+
+def test_com_04_oversized_image_rejected_before_pixels_are_decoded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Review (#470): 2 MB ichidagi katta o'lchamli rasm piksellari xotiraga yuklanmaydi.
+    from apps.chat.images import InvalidChatImage, process_chat_image
+
+    buf = io.BytesIO()
+    Image.new("L", (5000, 1)).save(buf, format="PNG")
+
+    def no_load(self: Any) -> None:
+        raise AssertionError("piksellar dekodlanmasligi kerak")
+
+    monkeypatch.setattr("PIL.ImageFile.ImageFile.load", no_load)
+    upload = SimpleUploadedFile("big.png", buf.getvalue(), content_type="image/png")
+    with pytest.raises(InvalidChatImage, match="4096"):
+        process_chat_image(upload)

@@ -15,6 +15,7 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
+from django.db import transaction
 from django.db.models import Count, F, Q
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -24,6 +25,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
+from apps.audit import record, text_digest
+from apps.audit.models import Action
 from apps.courses.models import Topic
 from apps.grading.code_flags import FLAGS
 from apps.grading.models import Assignment, Submission, SubmissionStatus, Understanding
@@ -164,6 +168,15 @@ class IntegrityFlagsView(APIView):
         return Response({"students": integrity_rows(section, topic)})
 
 
+def _note_audit(note: IntegrityNote, topic_code: str) -> dict[str, Any]:
+    return {
+        "section_id": note.section_id,
+        "topic": topic_code,
+        "student_id": note.student_id,
+        **text_digest(note.text),
+    }
+
+
 class IntegrityNoteView(APIView):
     """INT-04: o'qituvchi izohi talaba x mavzu uchun. Bo'sh matn — izoh o'chiriladi (204)."""
 
@@ -184,15 +197,45 @@ class IntegrityNoteView(APIView):
         data = _NoteIn(data=request.data)
         data.is_valid(raise_exception=True)
         text = data.validated_data["text"]
-        if not text:
-            IntegrityNote.objects.filter(
-                section=section, topic=topic, student_id=student_id
-            ).delete()
-            return Response(status=status.HTTP_204_NO_CONTENT)
-        note, _ = IntegrityNote.objects.update_or_create(
-            section=section,
-            topic=topic,
-            student_id=student_id,
-            defaults={"text": text, "author": request.user},
-        )
+        actor = request.user
+        assert isinstance(actor, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
+        with transaction.atomic():
+            existing = (
+                IntegrityNote.objects.select_for_update()
+                .filter(section=section, topic=topic, student_id=student_id)
+                .first()
+            )
+            if not text:
+                if existing is not None:
+                    record(
+                        Action.INTEGRITY_NOTE_DELETED,
+                        actor=actor,
+                        target=existing,
+                        before=_note_audit(existing, topic.code),
+                    )
+                    existing.delete()
+                return Response(status=status.HTTP_204_NO_CONTENT)
+            if existing is None:
+                note = IntegrityNote.objects.create(
+                    section=section, topic=topic, student_id=student_id, text=text, author=actor
+                )
+                record(
+                    Action.INTEGRITY_NOTE_SAVED,
+                    actor=actor,
+                    target=note,
+                    after=_note_audit(note, topic.code),
+                )
+            else:
+                before = _note_audit(existing, topic.code)
+                existing.text = text
+                existing.author = actor
+                existing.save(update_fields=["text", "author", "updated_at"])
+                record(
+                    Action.INTEGRITY_NOTE_SAVED,
+                    actor=actor,
+                    target=existing,
+                    before=before,
+                    after=_note_audit(existing, topic.code),
+                )
+                note = existing
         return Response(_note_payload(note))
