@@ -33,7 +33,7 @@ kod va commit sarlavhasi ingliz tilida.
    demo akkauntlar — docs/learn/local-run.md. #4 dagi oxirgi Claude hisobotining "Lokal ko'rish" qatoridagi oqimlarni
    bosib ko'r. Xato topsang — `type:bug`, `agent:claude` label'li issue (qadamlar, kutilgan/haqiqiy natija, konsol xatosi).
    Tugagach: `docker compose down` (ma'lumot qoladi).
-4. Task: `status:ready` + `agent:gemini` + `effort:low|medium`, bog'liqligi yopilgan eng kichik raqamli issue
+4. Task: `status:ready` + `agent:gemini` + `effort:low|medium|high`, bog'liqligi yopilgan eng kichik raqamli issue
    (`needs:docker` label'li issue'lar — faqat sen qila olasan, ularga ustuvorlik ber). Uni `status:in-progress` qil.
    Noaniq bo'lsa — izoh + `needs:claude`, keyingisiga o't. Ready issue qolmasa — hisobotda ayt va to'xta.
 5. Branch `gemini/<issue>-<qisqa-nom>`. Avval test, keyin kod. Buyruqlar — CLAUDE.md 4-bo'lim:
