@@ -130,6 +130,30 @@ paths:
           description: ''
         '400':
           description: No response body
+  /api/chat/images/{message_id}:
+    get:
+      operationId: chat_images_retrieve
+      description: 'COM-04: chat rasmi - faqat xabarni ko''rishga haqli foydalanuvchilar
+        ko''radi (IDOR).'
+      summary: Chat rasmi (ruxsat tekshiruvi bilan)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - chat
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+          description: ''
   /api/course/images/{sha256}:
     get:
       operationId: course_images_retrieve
@@ -517,6 +541,65 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyAssignmentOut'
           description: ''
+  /api/labs/{code}/comments:
+    get:
+      operationId: labs_comments_retrieve
+      description: 'COM-04: laboratoriya izohlari kanali (talaba).'
+      summary: Laboratoriya izohlari tarixi
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: integer
+        description: Shu ID dan eskilari
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabCommentsOut'
+          description: ''
+    post:
+      operationId: labs_comments_create
+      description: 'COM-04: laboratoriya izohlari kanali (talaba).'
+      summary: Laboratoriya izohiga yozish
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
+          description: ''
   /api/labs/{code}/events:
     post:
       operationId: labs_events_create
@@ -817,6 +900,14 @@ paths:
         schema:
           type: integer
         description: Shu ID dan eskilari
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - direct
+          - section
+        description: Faqat guruh yoki shaxsiy xabarlar
       tags:
       - me
       security:
@@ -838,7 +929,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ChatMessageInRequest'
-        required: true
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
       security:
       - cookieAuth: []
       responses:
@@ -848,6 +944,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChatMessage'
           description: ''
+  /api/me/chat/recipients:
+    get:
+      operationId: me_chat_recipients_retrieve
+      description: 'COM-04: shaxsiy xabar yuborish uchun o''z guruhi o''qituvchisi
+        va kursdoshlar ro''yxati.'
+      summary: Guruh chati qabul qiluvchilari
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
   /api/me/deadlines:
     get:
       operationId: me_deadlines_retrieve
@@ -1192,6 +1301,14 @@ paths:
         schema:
           type: integer
         description: Shu ID dan eskilari
+      - in: query
+        name: scope
+        schema:
+          type: string
+          enum:
+          - direct
+          - section
+        description: Faqat guruh yoki shaxsiy xabarlar
       - in: path
         name: section_id
         schema:
@@ -1224,7 +1341,12 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/ChatMessageInRequest'
-        required: true
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
       security:
       - cookieAuth: []
       responses:
@@ -1237,7 +1359,7 @@ paths:
   /api/sections/{section_id}/chat/{message_id}:
     delete:
       operationId: sections_chat_destroy
-      description: 'COM-02: xodim xabarni yumshoq o''chiradi. Takror o''chirish —
+      description: 'COM-02: xodim xabarni yumshoq o''chiradi. Takror o''chirish -
         204, audit qayta yozilmaydi.'
       summary: Chat xabarini o'chirish
       parameters:
@@ -1371,6 +1493,136 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/sections/{section_id}/labs/{code}/comments:
+    get:
+      operationId: sections_labs_comments_retrieve
+      description: 'COM-04: laboratoriya izohlari kanali (o''qituvchi/admin).'
+      summary: Laboratoriya izohlari (o'qituvchi)
+      parameters:
+      - in: query
+        name: before
+        schema:
+          type: integer
+        description: Shu ID dan eskilari
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabCommentsOut'
+          description: ''
+    post:
+      operationId: sections_labs_comments_create
+      description: 'COM-04: laboratoriya izohlari kanali (o''qituvchi/admin).'
+      summary: Laboratoriya izohiga yozish (o'qituvchi)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatMessageInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatMessage'
+          description: ''
+  /api/sections/{section_id}/labs/{code}/comments/{message_id}:
+    delete:
+      operationId: sections_labs_comments_destroy
+      description: 'COM-02/COM-04: laboratoriya izohini yumshoq o''chirish.'
+      summary: Laboratoriya izohini o'chirish
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/sections/{section_id}/labs/{code}/comments/state:
+    patch:
+      operationId: sections_labs_comments_state_partial_update
+      description: 'COM-02/COM-04: o''qituvchi laboratoriya izoh kanalini ochadi yoki
+        yopadi (audit bilan).'
+      summary: Laboratoriya izoh kanalini ochish/yopish
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLabCommentsStateInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LabCommentsStateOut'
+          description: ''
   /api/sections/{section_id}/labs/{code}/integrity:
     get:
       operationId: sections_labs_integrity_retrieve
@@ -2265,10 +2517,6 @@ components:
     ChatHistory:
       type: object
       properties:
-        messages:
-          type: array
-          items:
-            $ref: '#/components/schemas/ChatMessage'
         next_before:
           type: integer
           nullable: true
@@ -2276,37 +2524,58 @@ components:
           type: boolean
       required:
       - chat_enabled
-      - messages
       - next_before
     ChatMessage:
       type: object
       properties:
-        author:
-          $ref: '#/components/schemas/ChatAuthor'
         id:
           type: integer
         text:
           type: string
+        author:
+          $ref: '#/components/schemas/ChatAuthor'
         created_at:
           type: string
           format: date-time
         deleted:
           type: boolean
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        topic:
+          type: string
+          nullable: true
+        recipient_ids:
+          type: array
+          items:
+            type: integer
+        image_url:
+          type: string
+          nullable: true
       required:
       - author
       - created_at
       - deleted
       - id
+      - image_url
+      - recipient_ids
+      - scope
       - text
+      - topic
     ChatMessageInRequest:
       type: object
       properties:
         text:
           type: string
-          minLength: 1
           maxLength: 1000
-      required:
-      - text
+        recipient_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+        image:
+          type: string
+          format: binary
+          nullable: true
     CheckEnum:
       enum:
       - ok
@@ -2769,6 +3038,27 @@ components:
       description: |-
         * `paste` - paste
         * `tab_hidden` - tab_hidden
+    LabCommentsOut:
+      type: object
+      properties:
+        next_before:
+          type: integer
+          nullable: true
+        is_open:
+          type: boolean
+      required:
+      - is_open
+      - next_before
+    LabCommentsStateOut:
+      type: object
+      properties:
+        topic:
+          type: string
+        is_open:
+          type: boolean
+      required:
+      - is_open
+      - topic
     LabEventOut:
       type: object
       properties:
@@ -3368,6 +3658,11 @@ components:
           maximum: 10000
           minimum: 1
           title: Talaba limiti
+    PatchedLabCommentsStateInRequest:
+      type: object
+      properties:
+        is_open:
+          type: boolean
     PatchedOverridesRequest:
       type: object
       properties:
@@ -3715,6 +4010,16 @@ components:
         * `admin` - Admin
         * `instructor` - O'qituvchi
         * `student` - Talaba
+    ScopeEnum:
+      enum:
+      - section
+      - direct
+      - lab
+      type: string
+      description: |-
+        * `section` - section
+        * `direct` - direct
+        * `lab` - lab
     Section:
       type: object
       properties:
