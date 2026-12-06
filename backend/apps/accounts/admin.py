@@ -14,6 +14,7 @@ from typing import Any
 from django import forms
 from django.contrib import admin
 from django.contrib.auth.models import Group
+from django.db import transaction
 from django.db.models import QuerySet
 from django.forms import ModelForm
 from django.http import HttpRequest
@@ -41,6 +42,55 @@ class DirectionAdmin(RoleAccessAdmin):
     fields = ("name",)
     search_fields = ("name",)
     ordering = ("name",)
+
+    def save_model(
+        self, request: HttpRequest, obj: Direction, form: ModelForm[Direction], change: bool
+    ) -> None:
+        previous_name = (
+            Direction.objects.filter(pk=obj.pk).values_list("name", flat=True).first()
+            if change
+            else None
+        )
+        with transaction.atomic():
+            super().save_model(request, obj, form, change)
+            actor = request.user
+            if not change:
+                record(
+                    Action.DIRECTION_CREATED,
+                    actor=actor,  # type: ignore[arg-type]
+                    target=obj,
+                    after={"name": obj.name},
+                )
+            elif previous_name != obj.name:
+                record(
+                    Action.DIRECTION_UPDATED,
+                    actor=actor,  # type: ignore[arg-type]
+                    target=obj,
+                    before={"name": previous_name},
+                    after={"name": obj.name},
+                )
+
+    def delete_model(self, request: HttpRequest, obj: Direction) -> None:
+        with transaction.atomic():
+            record(
+                Action.DIRECTION_DELETED,
+                actor=request.user,  # type: ignore[arg-type]
+                target=obj,
+                before={"name": obj.name},
+            )
+            super().delete_model(request, obj)
+
+    def delete_queryset(self, request: HttpRequest, queryset: QuerySet[Direction]) -> None:
+        items = list(queryset)
+        with transaction.atomic():
+            for obj in items:
+                record(
+                    Action.DIRECTION_DELETED,
+                    actor=request.user,  # type: ignore[arg-type]
+                    target=obj,
+                    before={"name": obj.name},
+                )
+            super().delete_queryset(request, queryset)
 
 
 # Audit qilinadigan maydonlar (ADM-02): rol, akkaunt faolligi, o'qituvchi talaba limiti.
