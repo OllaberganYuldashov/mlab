@@ -65,11 +65,39 @@ def test_acc_04_zero_topics() -> None:
         [Slot(TUE, time(10), 0)],
         [Slot(TUE, time(10), 80), Slot(TUE, time(10), 80)],
         [Slot(TUE, time(10), 80), Slot(TUE, time(11), 80)],  # ustma-ust
+        [Slot(TUE, time(23, 0), 120), Slot(TUE + 1, time(0, 30), 90)],  # yarim tun ustma-ust
+        [Slot(6, time(23, 0), 120), Slot(0, time(0, 30), 90)],  # yakshanba -> dushanba ustma-ust
     ],
 )
 def test_acc_04_invalid_slots_rejected(slots: list[Slot]) -> None:
     with pytest.raises(ValueError, match="slot"):
         plan_slots(1, slots, date(2026, 12, 1), TZ)
+
+
+def test_acc_03_midnight_adjacent_slots_allowed() -> None:
+    # Chegaradosh: 23:00-01:00 va keyingi kungi 01:00-02:00 ustma-ust emas.
+    plan = plan_slots(
+        2,
+        [Slot(TUE, time(23, 0), 120), Slot(TUE + 1, time(1, 0), 60)],
+        date(2026, 12, 1),
+        TZ,
+    )
+    assert plan == [
+        (_dt(date(2026, 12, 1), 23, 0), _dt(date(2026, 12, 2), 1, 0)),
+        (_dt(date(2026, 12, 2), 1, 0), _dt(date(2026, 12, 2), 2, 0)),
+    ]
+
+
+def test_acc_03_midnight_non_overlapping_slots_allowed() -> None:
+    # Ustma-ust emas: 23:00-00:30 va keyingi kungi 01:00-02:00.
+    plan = plan_slots(
+        2,
+        [Slot(TUE, time(23, 0), 90), Slot(TUE + 1, time(1, 0), 60)],
+        date(2026, 12, 1),
+        TZ,
+    )
+    assert plan[0] == (_dt(date(2026, 12, 1), 23, 0), _dt(date(2026, 12, 2), 0, 30))
+    assert plan[1] == (_dt(date(2026, 12, 2), 1, 0), _dt(date(2026, 12, 2), 2, 0))
 
 
 # --- API ---

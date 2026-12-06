@@ -220,11 +220,15 @@ class CloseView(_WindowAction):
 
     @extend_schema(request=None, responses={200: WindowRow}, summary="Oynani yopish")
     def post(self, request: Request, section_id: int, code: str) -> Response:
-        now = timezone.now()
         with transaction.atomic():
             section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
             topic = _topic_or_404(section, code)
-            current = AccessWindow.objects.filter(section=section, topic=topic).first()
+            current = (
+                AccessWindow.objects.select_for_update()
+                .filter(section=section, topic=topic)
+                .first()
+            )
+            now = timezone.now()
             status = window_state(current, now).status
             values: dict[str, Any]
             if status == "open" and current is not None and current.opens_at != now:
