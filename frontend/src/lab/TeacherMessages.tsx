@@ -17,7 +17,9 @@ export interface TeacherMessage {
 }
 
 interface SocketLike {
+  onopen?: (() => void) | null;
   onmessage: ((event: { data: string }) => void) | null;
+  onclose?: (() => void) | null;
   close(): void;
 }
 
@@ -48,8 +50,16 @@ export default function TeacherMessages({
     };
     void load();
     const timer = setInterval(() => void load(), HEARTBEAT_MS);
-    const ws = socket();
-    if (ws)
+    let ws: SocketLike | null = null;
+    let retry = 1000;
+    let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+    const connect = () => {
+      if (!active) return;
+      ws = socket();
+      if (!ws) return;
+      ws.onopen = () => {
+        retry = 1000;
+      };
       ws.onmessage = (event) => {
         let data: { type?: string; topic?: string; message?: TeacherMessage };
         try {
@@ -64,11 +74,22 @@ export default function TeacherMessages({
           prev.some((m) => m.id === message.id) ? prev : [message, ...prev],
         );
       };
+      ws.onclose = () => {
+        ws = null;
+        if (!active) return;
+        reconnectTimer = setTimeout(connect, retry);
+        retry = Math.min(retry * 2, 30_000);
+      };
+    };
+    connect();
     return () => {
       active = false;
       clearInterval(timer);
+      if (reconnectTimer !== undefined) clearTimeout(reconnectTimer);
       if (ws) {
+        ws.onopen = null;
         ws.onmessage = null;
+        ws.onclose = null;
         ws.close();
       }
     };

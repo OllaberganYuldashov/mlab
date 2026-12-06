@@ -79,8 +79,14 @@ export default function StudentHome() {
       ws.onopen = () => {
         retry = 1000;
       };
-      ws.onmessage = () => {
-        void loadWindows();
+      ws.onmessage = (event) => {
+        let data: { type?: string };
+        try {
+          data = JSON.parse(String(event.data)) as typeof data;
+        } catch {
+          return;
+        }
+        if (data.type === "window.changed") void loadWindows();
       };
       ws.onclose = () => {
         if (stopped) return;
