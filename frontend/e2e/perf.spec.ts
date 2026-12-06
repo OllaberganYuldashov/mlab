@@ -15,7 +15,7 @@ test("NFR-02: laboratoriya birinchi va keyingi ochilishi", async ({ browser }) =
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.CPU_RATE ?? 1) });
-  await page.route("**/ws/**", (route) => route.abort());
+  await page.routeWebSocket("**/ws/**", (ws) => ws.close());
   await page.route("**/api/**", async (route) => {
     const path = new URL(route.request().url()).pathname;
     const json = (status: number, body: unknown) =>
