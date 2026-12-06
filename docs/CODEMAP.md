@@ -31,6 +31,7 @@
 
 - `backend/apps/chat/apps.py`
 - `backend/apps/chat/consumers.py` — O'qituvchi va adminning chat ulanishi (COM-01): `ws/sections/<id>/chat`.
+- `backend/apps/chat/images.py` — Chat rasmlarini tekshirish va qayta kodlash (COM-04, #367).
 - `backend/apps/chat/models.py` — Guruh chati (COM-01) va e'lonlar (COM-03): guruh a'zolari va o'qituvchining xabarlari.
 - `backend/apps/chat/realtime.py` — Chat xabarlari, chat holati va e'lonlarni real vaqtda yetkazish (COM-01..03).
 - `backend/apps/chat/routing.py`
@@ -68,7 +69,7 @@
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
-- `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01; I5-02, #301). Hisob — `apps.grading.final`.
+- `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
 - `backend/apps/grading/views_student.py` — Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
 
 ## backend/apps/labs
@@ -154,9 +155,9 @@
 - `backend/tests/` — 12 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 3 fayl
-- `backend/tests/chat/` — 4 fayl
+- `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
-- `backend/tests/grading/` — 14 fayl
+- `backend/tests/grading/` — 15 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 7 fayl
 - `backend/tests/sandbox/` — 2 fayl

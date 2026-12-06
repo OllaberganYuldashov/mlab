@@ -10,7 +10,7 @@ from typing import Any, ClassVar
 
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -373,3 +373,49 @@ class Submission(models.Model):
         if not all(type(i) is int and 0 <= i < len(pool) for i in self.questions):
             return None
         return [pool[i] for i in self.questions]
+
+
+class FinalGrade(models.Model):
+    """GRD-03 (#303): o'qituvchi tasdiqlagan yoki sabab bilan o'zgartirgan yakuniy ball."""
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="final_grades",
+        db_index=False,
+    )
+    course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="final_grades")
+    section = models.ForeignKey(
+        "sections.Section", on_delete=models.PROTECT, related_name="final_grades"
+    )
+    recommended_score = models.DecimalField(_("tavsiya ball"), max_digits=5, decimal_places=2)
+    confirmed_score = models.DecimalField(_("tasdiqlangan ball"), max_digits=5, decimal_places=2)
+    reason = models.CharField(_("sabab"), max_length=500, blank=True, default="")
+    confirmed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="confirmed_final_grades",
+    )
+    confirmed_at = models.DateTimeField(_("tasdiqlangan vaqt"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("tasdiqlangan yakuniy ball")
+        verbose_name_plural = _("tasdiqlangan yakuniy ballar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["student", "course"], name="grading_final_grade_uniq"),
+            models.CheckConstraint(
+                condition=Q(recommended_score__gte=0, recommended_score__lte=100),
+                name="grading_final_grade_recommended_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(confirmed_score__gte=0, confirmed_score__lte=100),
+                name="grading_final_grade_confirmed_range",
+            ),
+            models.CheckConstraint(
+                condition=Q(confirmed_score=F("recommended_score")) | Q(reason__regex=r"\S"),
+                name="grading_final_grade_override_reason",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id}/{self.course_id}: {self.confirmed_score}"

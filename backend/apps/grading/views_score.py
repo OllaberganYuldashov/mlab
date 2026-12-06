@@ -1,33 +1,53 @@
-"""100 ballik yakuniy natija API (GRD-01; I5-02, #301). Hisob — `apps.grading.final`.
+"""100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
 
-Talaba: `GET /api/me/score` — o'z tasdiqlangan guruhi kursi bo'yicha (a'zo emas — 403).
-O'qituvchi: `GET /api/sections/{id}/students/{student_id}/score` — faqat o'z guruhi yoki admin
-(begona guruh — 404), talaba shu guruhning tasdiqlangan a'zosi bo'lishi shart (aks holda 404).
+Talaba: `GET /api/me/score` - o'z tasdiqlangan guruhi kursi bo'yicha (a'zo emas - 403).
+O'qituvchi: `GET/PUT /api/sections/{id}/students/{student_id}/score` - faqat o'z guruhi yoki admin
+(begona guruh - 404), talaba shu guruhning tasdiqlangan a'zosi bo'lishi shart (aks holda 404).
+PUT tavsiya ballni tasdiqlaydi yoki sabab bilan o'zgartiradi va audit jurnaliga yozadi (ADM-02).
 Ballar satr ("72.50"): Decimal aniqligi saqlanadi (float yo'q).
 """
 
 from __future__ import annotations
 
+from decimal import Decimal
 from typing import Any
 
+from django.db import transaction
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
-from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
+from apps.audit import record
+from apps.audit.models import Action
 from apps.grading import final
+from apps.grading.models import FinalGrade
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership
+from config.api import UserSettingThrottle
 
 _POINTS = serializers.DecimalField(max_digits=5, decimal_places=2)
+
+
+class ConfirmedFinalScoreSerializer(serializers.Serializer[dict[str, Any]]):
+    score = _POINTS
+    recommended = _POINTS
+    overridden = serializers.BooleanField()
+    reason = serializers.CharField()
+    confirmed_by = serializers.CharField()
+    confirmed_at = serializers.DateTimeField()
+
+
 ScoreOut = inline_serializer(
     "FinalScore",
     {
         "total": _POINTS,
+        "recommended": _POINTS,
         "max": serializers.IntegerField(),
         "components": serializers.ListField(
             child=inline_serializer(
@@ -41,13 +61,48 @@ ScoreOut = inline_serializer(
                 },
             )
         ),
+        "confirmed": ConfirmedFinalScoreSerializer(allow_null=True),
     },
 )
 
 
+class ConfirmScoreIn(serializers.Serializer[dict[str, Any]]):
+    score = serializers.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        min_value=Decimal("0.00"),
+        max_value=Decimal("100.00"),
+        required=False,
+        allow_null=True,
+    )
+    reason = serializers.CharField(
+        max_length=500, required=False, allow_blank=True, trim_whitespace=True, default=""
+    )
+
+
+class GradeConfirmThrottle(UserSettingThrottle):
+    """GRD-03: baho tasdiqlash/o'zgartirish tezlik cheklovi (o'qituvchi bo'yicha, faqat PUT)."""
+
+    scope = "grade-confirm"
+    setting_name = "GRADE_CONFIRM_RATE"
+    methods = ("PUT",)
+
+
 def _payload(score: final.FinalScore) -> dict[str, Any]:
+    confirmed = None
+    if score.confirmed is not None:
+        c = score.confirmed
+        confirmed = {
+            "score": f"{c.score:.2f}",
+            "recommended": f"{c.recommended:.2f}",
+            "overridden": c.overridden,
+            "reason": c.reason,
+            "confirmed_by": c.confirmed_by,
+            "confirmed_at": c.confirmed_at.isoformat(),
+        }
     return {
         "total": f"{score.total:.2f}",
+        "recommended": f"{score.recommended:.2f}",
         "max": 100,
         "components": [
             {
@@ -59,6 +114,29 @@ def _payload(score: final.FinalScore) -> dict[str, Any]:
             }
             for c in score.components
         ],
+        "confirmed": confirmed,
+    }
+
+
+def _approved_membership(actor: Any, section_id: int, student_id: int) -> Membership:
+    _visible_section_id(actor, section_id)
+    membership = (
+        Membership.objects.approved()
+        .filter(section_id=section_id, student_id=student_id)
+        .select_related("section__course", "student")
+        .first()
+    )
+    if membership is None:
+        raise NotFound
+    return membership
+
+
+def _grade_snapshot(grade: FinalGrade) -> dict[str, Any]:
+    return {
+        "confirmed_score": f"{grade.confirmed_score:.2f}",
+        "recommended_score": f"{grade.recommended_score:.2f}",
+        "overridden": grade.confirmed_score != grade.recommended_score,
+        "reason": grade.reason,
     }
 
 
@@ -82,16 +160,77 @@ class MyScoreView(APIView):
 
 class StudentScoreView(APIView):
     permission_classes = STAFF_OR_INSTRUCTOR
+    parser_classes = (JSONParser,)
+    throttle_classes = (GradeConfirmThrottle,)
 
     @extend_schema(responses={200: ScoreOut}, summary="Talabaning yakuniy (tavsiya) bali")
     def get(self, request: Request, section_id: int, student_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
-        membership = (
-            Membership.objects.approved()
-            .filter(section_id=section_id, student_id=student_id)
-            .select_related("section__course", "student")
-            .first()
-        )
-        if membership is None:
-            raise NotFound
+        membership = _approved_membership(request.user, section_id, student_id)
+        return Response(_payload(final.compute(membership.student, membership.section.course)))
+
+    @extend_schema(
+        request=ConfirmScoreIn,
+        responses={200: ScoreOut},
+        summary="Tavsiya ballni tasdiqlash yoki sabab bilan o'zgartirish (GRD-03)",
+    )
+    def put(self, request: Request, section_id: int, student_id: int) -> Response:
+        membership = _approved_membership(request.user, section_id, student_id)
+        data = ConfirmScoreIn(data=request.data)
+        data.is_valid(raise_exception=True)
+        raw_score: Decimal | None = data.validated_data.get("score")
+        reason: str = data.validated_data.get("reason", "")
+        actor = request.user
+        assert isinstance(actor, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
+        with transaction.atomic():
+            computed = final.compute(membership.student, membership.section.course)
+            rec = computed.recommended
+            new_score = rec if raw_score is None else raw_score.quantize(final.CENT)
+            if new_score != rec and not reason:
+                raise ValidationError(
+                    {"reason": ["Ballni o'zgartirish uchun sabab kiritish majburiy."]}
+                )
+            existing = (
+                FinalGrade.objects.select_for_update()
+                .filter(student=membership.student, course=membership.section.course)
+                .first()
+            )
+            before = _grade_snapshot(existing) if existing is not None else {}
+            if existing is None:
+                grade = FinalGrade.objects.create(
+                    student=membership.student,
+                    course=membership.section.course,
+                    section=membership.section,
+                    recommended_score=rec,
+                    confirmed_score=new_score,
+                    reason=reason,
+                    confirmed_by=actor,
+                )
+            else:
+                existing.section = membership.section
+                existing.recommended_score = rec
+                existing.confirmed_score = new_score
+                existing.reason = reason
+                existing.confirmed_by = actor
+                existing.save(
+                    update_fields=[
+                        "section",
+                        "recommended_score",
+                        "confirmed_score",
+                        "reason",
+                        "confirmed_by",
+                        "confirmed_at",
+                    ]
+                )
+                grade = existing
+            record(
+                Action.GRADE_CHANGED,
+                actor=actor,
+                target=grade,
+                before=before,
+                after={
+                    **_grade_snapshot(grade),
+                    "section_id": section_id,
+                    "student_id": student_id,
+                },
+            )
         return Response(_payload(final.compute(membership.student, membership.section.course)))
