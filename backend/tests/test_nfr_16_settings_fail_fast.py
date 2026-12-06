@@ -103,6 +103,7 @@ def test_nfr_16_prod_starts_secure_with_valid_settings() -> None:
         "TRUSTED_PROXY_COUNT": "1",
         "AI_PROVIDER": "gemini",
         "GEMINI_API_KEY": secrets.token_urlsafe(24),
+        "SANDBOX_LAUNCHER_URL": "http://sandbox-launcher:8080",
     }
     result = run_django("config.settings.prod", env)
     assert result.returncode == 0, result.stderr
@@ -122,7 +123,45 @@ PROD_ENV = {
     "SECRET_KEY": STRONG_KEY,
     "ALLOWED_HOSTS": "mlab.example.uz",
     "TRUSTED_PROXY_COUNT": "1",
+    "SANDBOX_LAUNCHER_URL": "http://sandbox-launcher:8080",
 }
+
+
+@pytest.mark.parametrize("url", ["", "   ", "sandbox-launcher:8080", "ftp://sandbox-launcher"])
+def test_nfr_16_prod_requires_sandbox_launcher_url(url: str) -> None:
+    # #435: launcher manzili yo'q bo'lsa prod start'da to'xtaydi (birinchi baholashda emas).
+    env = {**PROD_ENV, "AI_PROVIDER": "gemini", "GEMINI_API_KEY": secrets.token_urlsafe(24)}
+    result = run_django("config.settings.prod", {**env, "SANDBOX_LAUNCHER_URL": url})
+    assert result.returncode != 0
+    assert "SANDBOX_LAUNCHER_URL" in result.stderr
+
+
+def test_nfr_16_db_connections_are_health_checked() -> None:
+    # #435: CONN_MAX_AGE bilan uzilgan ulanish qayta ishlatilmasin (CONN_HEALTH_CHECKS).
+    from django.conf import settings
+
+    assert settings.DATABASES["default"]["CONN_MAX_AGE"] > 0
+    assert settings.DATABASES["default"]["CONN_HEALTH_CHECKS"] is True
+
+
+def test_nfr_16_asgi_application_defined_once() -> None:
+    base = (BACKEND_DIR / "config/settings/base.py").read_text(encoding="utf-8")
+    assert base.count("\nASGI_APPLICATION =") == 1
+
+
+def test_nfr_16_celery_settings_module_policy_matches_manage_and_prod_compose() -> None:
+    # #435: celery default'i manage.py bilan bir xil (dev); prod'da compose uni aniq beradi.
+    import yaml
+
+    default = 'os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.dev")'
+    assert default in (BACKEND_DIR / "manage.py").read_text(encoding="utf-8")
+    assert default in (BACKEND_DIR / "config/celery.py").read_text(encoding="utf-8")
+    compose = yaml.safe_load(
+        (BACKEND_DIR.parent / "deploy/compose.prod.yaml").read_text(encoding="utf-8")
+    )
+    for name in ("worker", "beat"):
+        env = compose["services"][name]["environment"]
+        assert env["DJANGO_SETTINGS_MODULE"] == "config.settings.prod", name
 
 
 def test_ai_07_prod_rejects_fake_ai_provider() -> None:
