@@ -19,6 +19,7 @@ import TeacherHome from "./pages/TeacherHome";
 import { nextParam } from "./nav";
 import SectionsPage from "./pages/SectionsPage";
 import { Link } from "./Link";
+import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
 import { clearLabDrafts } from "./lab/autosave";
 import { navigate, usePath } from "./router";
@@ -245,7 +246,7 @@ export default function App() {
           </p>
         </div>
       )}
-      {renderPage()}
+      <ErrorBoundary key={path}>{renderPage()}</ErrorBoundary>
     </>
   );
 }

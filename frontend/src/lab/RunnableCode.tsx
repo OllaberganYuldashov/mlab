@@ -63,7 +63,7 @@ export default function RunnableCode({ code, blockId }: { code: string; blockId?
         // LAB-06: cheksiz sikl yoki uzoq hisob — worker o'ldiriladi, muhit qayta ishga tushadi.
         <button
           type="button"
-          className="secondary"
+          className="btn-secondary"
           onClick={() => runtime.restart()}
         >
           {t("lab.stop")}
