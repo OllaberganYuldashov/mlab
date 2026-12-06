@@ -31,6 +31,7 @@
 
 - `backend/apps/chat/apps.py`
 - `backend/apps/chat/consumers.py` — O'qituvchi va adminning chat ulanishi (COM-01): `ws/sections/<id>/chat`.
+- `backend/apps/chat/images.py` — Chat rasmlarini tekshirish va qayta kodlash (COM-04, #367).
 - `backend/apps/chat/models.py` — Guruh chati (COM-01) va e'lonlar (COM-03): guruh a'zolari va o'qituvchining xabarlari.
 - `backend/apps/chat/realtime.py` — Chat xabarlari, chat holati va e'lonlarni real vaqtda yetkazish (COM-01..03).
 - `backend/apps/chat/routing.py`
@@ -153,7 +154,7 @@
 - `backend/tests/` — 11 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 2 fayl
-- `backend/tests/chat/` — 4 fayl
+- `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 14 fayl
 - `backend/tests/grading/` — 14 fayl
 - `backend/tests/labs/` — 4 fayl

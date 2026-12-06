@@ -125,6 +125,10 @@ class StudentConsumer(AsyncJsonWebsocketConsumer):  # type: ignore[misc]
         """COM-02: chat yopildi yoki ochildi."""
         await self.send_json(event)
 
+    async def chat_lab_state(self, event: dict[str, Any]) -> None:
+        """COM-04: laboratoriya izoh kanali ochildi yoki yopildi."""
+        await self.send_json(event)
+
     async def announcements_changed(self, event: dict[str, Any]) -> None:
         """COM-03: guruh e'lonlari o'zgardi (mijoz ro'yxatni qayta oladi)."""
         await self.send_json(event)
