@@ -1,5 +1,5 @@
 /** SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355). */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import { t } from "../i18n";
 import type { Section } from "./SectionsPage";
@@ -24,6 +24,8 @@ export function Members({
   const [rows, setRows] = useState<Member[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendingRemove, setPendingRemove] = useState<Member | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -40,11 +42,40 @@ export function Members({
 
   useEffect(() => {
     if (!pendingRemove) return;
+    const dialog = dialogRef.current;
+    const getFocusable = () =>
+      Array.from(
+        dialog?.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) ?? [],
+      );
+    getFocusable()[0]?.focus();
+
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setPendingRemove(null);
+      if (event.key === "Escape") {
+        setPendingRemove(null);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = getFocusable();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey) {
+        if (document.activeElement === first || !dialog?.contains(document.activeElement)) {
+          event.preventDefault();
+          last?.focus();
+        }
+      } else if (document.activeElement === last || !dialog?.contains(document.activeElement)) {
+        event.preventDefault();
+        first?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      triggerRef.current?.focus();
+    };
   }, [pendingRemove]);
 
   async function act(member: Member, path: string, body?: unknown) {
@@ -112,7 +143,10 @@ export function Members({
                     <button
                       type="button"
                       className="btn-danger btn-sm"
-                      onClick={() => setPendingRemove(m)}
+                      onClick={(e) => {
+                        triggerRef.current = e.currentTarget;
+                        setPendingRemove(m);
+                      }}
                     >
                       {t("section.members.remove")}
                     </button>
@@ -126,6 +160,7 @@ export function Members({
       {pendingRemove && (
         <div className="confirm-backdrop">
           <div
+            ref={dialogRef}
             className="card confirm-dialog"
             role="dialog"
             aria-modal="true"

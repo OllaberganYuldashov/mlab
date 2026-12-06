@@ -4,8 +4,8 @@ import { knnPredict, trainingAccuracy, twoClasses } from "./math";
 
 const SIZE = 260;
 const GRID = 24;
-const COLORS = ["#3a6ea5", "#d9822b"] as const;
-const AREAS = ["#dbe6f2", "#f7e3cf"] as const;
+const COLORS = ["var(--primary)", "var(--accent)"] as const;
+const AREAS = ["var(--info-bg)", "var(--warn-bg)"] as const;
 
 /** CNT-03 `knn`: k slayderi — qaror hududlari qanday o'zgaradi (kichik k — shovqinga sezgir, katta k — silliq). */
 export default function Knn({ seed = 42, kMax = 15, title }: { seed?: number; kMax?: number; title?: string }) {
@@ -38,7 +38,7 @@ export default function Knn({ seed = 42, kMax = 15, title }: { seed?: number; kM
           />
         ))}
         {train.map((p, i) => (
-          <circle key={i} cx={p.x * SIZE} cy={SIZE - p.y * SIZE} r={4} fill={COLORS[p.label]} stroke="#fff" />
+          <circle key={i} cx={p.x * SIZE} cy={SIZE - p.y * SIZE} r={4} fill={COLORS[p.label]} stroke="var(--surface)" />
         ))}
       </svg>
       <label className="slider">
