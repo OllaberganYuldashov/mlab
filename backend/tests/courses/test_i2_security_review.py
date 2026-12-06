@@ -7,15 +7,13 @@ from pathlib import Path
 
 import pytest
 from django.test import Client
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role
 from apps.courses.content import ContentError, load_course
 from apps.courses.models import Question, Topic
-from apps.sections.models import MembershipStatus
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_course, make_membership, make_section
+from tests.sections.factories import decide_membership, make_course, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
@@ -28,11 +26,7 @@ def _student_with_attempt() -> tuple[APIClient, int, Question]:
     q = Question.objects.create(
         topic=topic, key="a" * 64, text="S", options=["a", "b"], answer=0, position=1
     )
-    m = make_membership(section=make_section(course=course), student=make_user())
-    m.status = MembershipStatus.APPROVED
-    m.decided_at = timezone.now()
-    m.decided_by = m.section.instructor
-    m.save()
+    m = decide_membership(make_membership(section=make_section(course=course), student=make_user()))
     client = APIClient()
     client.force_authenticate(m.student)
     attempt = client.post("/api/course/topics/M01/quiz/attempts").json()

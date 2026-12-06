@@ -7,15 +7,13 @@ from pathlib import Path
 
 import pytest
 from django.conf import settings
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.courses.content import ContentError, import_content, load_course
 from apps.courses.models import Dataset
-from apps.sections.models import MembershipStatus
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_membership, make_section
+from tests.sections.factories import decide_membership, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
@@ -111,11 +109,7 @@ def test_dat_01_repo_datasets_import() -> None:
 
 
 def _student() -> User:
-    membership = make_membership(section=make_section(), student=make_user())
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
+    membership = decide_membership(make_membership(section=make_section(), student=make_user()))
     return membership.student
 
 

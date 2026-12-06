@@ -6,7 +6,6 @@ from datetime import timedelta
 from typing import Any
 
 import pytest
-from django.db.models.functions import Now
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -37,20 +36,8 @@ def test_section_list_includes_summary_counts_without_n_plus_1(
     st1 = make_user()
     st2 = make_user()
     st3 = make_user()
-    make_membership(
-        section=sec1,
-        student=st1,
-        status=MembershipStatus.APPROVED,
-        decided_at=Now(),
-        decided_by=instructor,
-    )
-    make_membership(
-        section=sec1,
-        student=st2,
-        status=MembershipStatus.APPROVED,
-        decided_at=Now(),
-        decided_by=instructor,
-    )
+    make_membership(section=sec1, student=st1, status=MembershipStatus.APPROVED)
+    make_membership(section=sec1, student=st2, status=MembershipStatus.APPROVED)
     make_membership(section=sec1, student=st3, status=MembershipStatus.PENDING)
 
     now = timezone.now()

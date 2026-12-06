@@ -140,6 +140,9 @@ class TestFile(models.Model):
 
 class StudentAssignmentStatus(models.TextChoices):
     ASSIGNED = "assigned", _("berilgan")
+    # DB CheckConstraint (`grading_student_assignment_status`) va kelgusi I5 baholash oqimi
+    # uchun saqlangan; hozircha urinish holati `Submission` da kuzatiladi (olib tashlash
+    # migratsiyani talab qiladi).
     SUBMITTED = "submitted", _("topshirilgan")
 
 

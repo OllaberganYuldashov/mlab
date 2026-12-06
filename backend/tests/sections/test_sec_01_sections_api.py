@@ -5,15 +5,20 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts import policies
 from apps.accounts.models import Role, User
 from apps.audit.models import Action, AuditLog
-from apps.sections.models import Membership, MembershipStatus, Section
+from apps.sections.models import Membership, Section
 from tests.accounts.factories import make_direction, make_user
-from tests.sections.factories import make_course, make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_course,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -28,11 +33,7 @@ def _client(user: User | None) -> APIClient:
 
 
 def _approve(membership: Membership) -> Membership:
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
-    return membership
+    return decide_membership(membership)
 
 
 def _staff(role: Role) -> User:

@@ -7,7 +7,6 @@ from typing import Any
 
 import pytest
 from django.db import connection
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
@@ -15,7 +14,12 @@ from apps.audit.models import Action, AuditLog
 from apps.sections.access import can_access_course
 from apps.sections.models import Membership, MembershipStatus, Section
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -39,11 +43,7 @@ def _pending(section: Section, n: int) -> list[Membership]:
 
 
 def _approve(membership: Membership) -> Membership:
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
-    return membership
+    return decide_membership(membership)
 
 
 # --- Ro'yxat ---

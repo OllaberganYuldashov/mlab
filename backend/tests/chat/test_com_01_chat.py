@@ -14,7 +14,12 @@ from apps.chat.models import TEXT_MAX_LENGTH, ChatMessage
 from apps.chat.views import PAGE_SIZE
 from apps.sections.models import Membership, MembershipStatus, Section
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -31,10 +36,7 @@ def _clean_cache() -> Any:
 def _member(section: Section | None = None, status: str = MembershipStatus.APPROVED) -> Membership:
     membership = make_membership(section=section or make_section(), student=make_user())
     if status != MembershipStatus.PENDING:
-        membership.status = status
-        membership.decided_at = timezone.now()
-        membership.decided_by = membership.section.instructor
-        membership.save()
+        decide_membership(membership, status)
     return membership
 
 

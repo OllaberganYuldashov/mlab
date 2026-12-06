@@ -7,13 +7,12 @@ from unittest import mock
 
 import pytest
 from django.core.cache import cache
-from django.utils import timezone
 
 from apps.monitoring.models import MESSAGE_MAX_LENGTH, InstructorMessage
-from apps.sections.models import Membership, MembershipStatus
+from apps.sections.models import Membership
 from tests.accounts.factories import make_user
 from tests.labs.test_lab_05_autosave import _approved, _client
-from tests.sections.factories import make_instructor, make_membership
+from tests.sections.factories import decide_membership, make_instructor, make_membership
 
 pytestmark = pytest.mark.django_db
 
@@ -51,11 +50,7 @@ def test_mon_05_instructor_sends_student_sees_it() -> None:
 
 def test_mon_05_messages_newest_first_and_only_own() -> None:
     membership = _approved()
-    other = make_membership(section=membership.section, student=make_user())
-    other.status = MembershipStatus.APPROVED
-    other.decided_at = timezone.now()
-    other.decided_by = membership.section.instructor
-    other.save()
+    other = decide_membership(make_membership(section=membership.section, student=make_user()))
     instructor = _client(membership.section.instructor)
     _send(instructor, membership, "birinchi")
     _send(instructor, membership, "ikkinchi")
