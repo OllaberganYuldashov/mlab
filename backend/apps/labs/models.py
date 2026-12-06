@@ -125,3 +125,31 @@ class IntegrityNote(models.Model):
 
     def __str__(self) -> str:
         return f"{self.section_id}/{self.topic_id}/{self.student_id}"
+
+
+class DatasetLabWork(models.Model):
+    """LAB-04 (#354): dataset bo'yicha erkin laboratoriya ishi (kirish oynasiz, baholanmaydi)."""
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="dataset_lab_works",
+        db_index=False,
+    )
+    dataset = models.ForeignKey(
+        "courses.Dataset", on_delete=models.CASCADE, related_name="lab_works"
+    )
+    notebook = models.JSONField(_("notebook"))
+    version = models.PositiveIntegerField(_("versiya"), default=1)
+    saved_at = models.DateTimeField(_("saqlangan"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("dataset laboratoriya ishi")
+        verbose_name_plural = _("dataset laboratoriya ishlari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["student", "dataset"], name="labs_dataset_work_uniq"),
+            models.CheckConstraint(condition=Q(version__gte=1), name="labs_dataset_work_version"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id}/{self.dataset_id} v{self.version}"

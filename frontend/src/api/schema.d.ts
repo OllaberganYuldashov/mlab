@@ -345,6 +345,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/datasets/{name}/work": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dataset erkin laboratoriyasi */
+        get: operations["datasets_work_retrieve"];
+        /** Dataset erkin laboratoriyasi avtosaqlashi */
+        put: operations["datasets_work_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/directions": {
         parameters: {
             query?: never;
@@ -1633,6 +1651,25 @@ export interface components {
         CourseTopics: {
             course: components["schemas"]["CourseBrief"];
             topics: components["schemas"]["TopicBrief"][];
+        };
+        DatasetLabBrief: {
+            name: string;
+            title: string;
+            description: string;
+            rows: number;
+            columns: string[];
+        };
+        DatasetLabSaveOut: {
+            version: number;
+            /** Format: date-time */
+            saved_at: string;
+        };
+        DatasetLabWorkOut: {
+            dataset: components["schemas"]["DatasetLabBrief"];
+            version: number;
+            notebook: unknown;
+            /** Format: date-time */
+            saved_at: string | null;
         };
         DatasetOut: {
             name: string;
@@ -2963,6 +3000,52 @@ export interface operations {
                 };
                 content: {
                     "text/csv": string;
+                };
+            };
+        };
+    };
+    datasets_work_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetLabWorkOut"];
+                };
+            };
+        };
+    };
+    datasets_work_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LabSaveInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetLabSaveOut"];
                 };
             };
         };
