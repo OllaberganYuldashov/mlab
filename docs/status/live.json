@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 38,
-   "closed_issues": 5
+   "open_issues": 30,
+   "closed_issues": 13
   }
  ],
  "tasks": [
@@ -1675,9 +1675,9 @@
    "status": "ready",
    "outcome": "Tavsiya ball istalgan paytda ko'rinadi; yakuniy ballni faqat o'qituvchi tasdiqlaydi.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-07 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1767,7 +1767,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23"
+   "planned": "2026-12-07 03:23"
   },
   {
    "release": "R1",
@@ -2260,9 +2260,9 @@
    "status": "ready",
    "outcome": "Datasetlar sahifasidan \"Laboratoriyada ochish\" — topshiriqsiz, mustaqil o'rganish muhiti.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2305,9 +2305,9 @@
    "status": "ready",
    "outcome": "Ma'ruzadagi asosiy atamalar ko'k havola; bosilganda sahifa o'zgarmay, qalqib chiquvchi oynada qisqa ta'rif.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2427,7 +2427,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-07 23:23"
   },
   {
    "release": "R1",
@@ -2455,9 +2455,9 @@
    "status": "ready",
    "outcome": "Chat haqiqiy muloqot maydoniga aylanadi.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2485,9 +2485,9 @@
    "status": "ready",
    "outcome": "Talaba har mavzuning mustaqil topshirig'ini topshiradi va u avtomatik baholanadi; natija GRD-01 dagi \"Mustaqil\" komponentiga (25 ball) kirad",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2577,7 +2577,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -2637,7 +2637,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -2652,7 +2652,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -2667,7 +2667,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -2755,9 +2755,9 @@
    "status": "ready",
    "outcome": "Provayder yoki `_save` kutilmagan istisno bersa ham talaba kvotasi yo'qolmasin; uzun so'rov boshqa so'rovning qulfini o'chirmasin.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2772,7 +2772,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -2787,7 +2787,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -2800,9 +2800,9 @@
    "status": "ready",
    "outcome": "Yozuvchi endpoint'lar suiiste'moldan himoyalansin; heartbeat yordam navbati GET'i bilan bloklanmasin.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2815,9 +2815,9 @@
    "status": "ready",
    "outcome": "CLAUDE.md 5.7: muhim harakatlar auditga yozilsin.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2830,9 +2830,9 @@
    "status": "ready",
    "outcome": "Ulanish hisoblagichi manfiyga tushmasin va sizib qolmasin; ruxsati olingan foydalanuvchi guruhda qolmasin.",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2847,7 +2847,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 03:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -2857,11 +2857,11 @@
    "title": "[ACC-03] Yarim tundan o'tuvchi juftlik ustma-ustligi va CloseView vaqti (review)",
    "req": "ACC-03",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Jadval to'qnashuvi yarim tundan o'tuvchi slotlarda ham ushlansin; yopish vaqti qulfdan keyin olinsin.",
-   "pr": "",
+   "pr": "#452",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
@@ -2872,11 +2872,11 @@
    "title": "[NFR-01] LectureImageAdmin changelist barcha rasmlarni RAM'ga yuklaydi (review)",
    "req": "NFR-01",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Admin ro'yxati BinaryField'ni yuklamasin.",
-   "pr": "",
+   "pr": "#453",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
@@ -2887,11 +2887,11 @@
    "title": "[NFR-12] Frontend WebSocket: TeacherMessages qayta ulanmaydi, StudentHome type filtri, live.ts onopen (review)",
    "req": "NFR-12",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "WS uzilsa sahifalar o'zi tiklansin va begona xabar turlarini e'tiborsiz qoldirsin.",
-   "pr": "",
+   "pr": "#455",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
@@ -2902,11 +2902,11 @@
    "title": "[NFR-12] Frontend chekka buglar: router hash/query, ErrorBoundary, resize cleanup va boshqalar (review)",
    "req": "NFR-12",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Audit #404 2.1 P2 ro'yxatini yopish.",
-   "pr": "",
+   "pr": "#457",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
@@ -2917,11 +2917,11 @@
    "title": "[NFR-15] A11y: modal focus trap, menyu/tab klaviaturasi, aria-live taymer, vidjet ranglari (review)",
    "req": "NFR-15",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "WCAG 2.1 AA bo'yicha audit #404 2.2 P1 a11y bandlari.",
-   "pr": "",
+   "pr": "#458",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
@@ -2932,11 +2932,11 @@
    "title": "[NFR-14] Frontend test bo'shliqlari: codemirror.ts, CodeEditor, LabPage, WebSocket mock (review)",
    "req": "NFR-14",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Kam qamrovli muhim fayllarni testlash (coverage chegarasini o'zgartirmasdan).",
-   "pr": "",
+   "pr": "#459",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
@@ -2947,11 +2947,11 @@
    "title": "[NFR-14] Backend test gigiyenasi: decided_at soati va ishlatilmagan SUBMITTED (review)",
    "req": "NFR-14",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Docker/Windows soat siljishida beqaror testlarni oldini olish.",
-   "pr": "",
+   "pr": "#454",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
@@ -2965,9 +2965,9 @@
    "status": "ready",
    "outcome": "30+ parallel AI so'rovida boshqa HTTP so'rovlar qotmasin (dars paytida 60 talaba).",
    "pr": "",
-   "agent": "claude",
+   "agent": "gemini",
    "closed": "",
-   "planned": "2026-12-11 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2977,11 +2977,11 @@
    "title": "[NFR-01] Tech-debt: frontend bundle va WS — route lazy-loading, stlite import, umumiy /ws/student",
    "req": "NFR-01",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Birinchi yuklanish va parallel WS ulanishlarini kamaytirish (kompyuter xonasi tarmog'i).",
-   "pr": "",
+   "pr": "#460",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-06",
    "planned": ""
   },
   {
