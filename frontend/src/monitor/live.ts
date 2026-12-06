@@ -38,6 +38,7 @@ export interface MonitorSnapshot {
 }
 
 export interface SocketLike {
+  onopen?: (() => void) | null;
   onmessage: ((event: { data: string }) => void) | null;
   onclose: (() => void) | null;
   close(): void;
@@ -117,8 +118,13 @@ export function watchMonitor(
 
   const connect = () => {
     socket = (options.socket ?? defaultSocket)(sectionId);
-    options.onConnection?.(socket !== null);
-    if (!socket) return;
+    if (!socket) {
+      options.onConnection?.(false);
+      return;
+    }
+    socket.onopen = () => {
+      if (!stopped) options.onConnection?.(true);
+    };
     socket.onmessage = (event) => {
       let message: { type?: string; topic?: string; tile?: MonitorTile };
       try {
@@ -158,6 +164,7 @@ export function watchMonitor(
     stopped = true;
     clearInterval(timer);
     if (socket) {
+      socket.onopen = null;
       socket.onclose = null;
       socket.close();
     }

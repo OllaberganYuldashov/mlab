@@ -12,6 +12,7 @@ from typing import Any
 
 from django import forms
 from django.contrib import admin
+from django.db.models import QuerySet
 from django.forms import ModelForm
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
@@ -133,7 +134,10 @@ class QuestionAdmin(ContentAdmin):
 @admin.register(LectureImage)
 class LectureImageAdmin(RoleAccessAdmin):
     view_roles = STAFF
-    list_display = ("topic", "name", "content_type", "size")
+    list_display = ("topic", "name", "content_type", "size", "sha256")
     list_select_related = ("topic",)
     fields = ("topic", "name", "content_type", "size", "sha256")  # baytlar sahifaga chiqmaydi
     readonly_fields = fields
+
+    def get_queryset(self, request: HttpRequest) -> QuerySet[LectureImage]:
+        return super().get_queryset(request).defer("data")

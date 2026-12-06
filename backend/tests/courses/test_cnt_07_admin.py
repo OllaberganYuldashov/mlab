@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import pytest
+from django.db import connection
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 
 from apps.accounts.models import Role, User
 from apps.audit.models import Action, AuditLog
@@ -130,3 +132,21 @@ def test_cnt_07_image_bytes_not_rendered(content: dict[str, object]) -> None:
     assert page.status_code == 200
     assert "x.png" in page.content.decode()
     assert "data" not in [f.name for f in page.context["adminform"].form]
+
+
+def test_nfr_01_image_changelist_defers_binary_data_and_shows_size_sha256(
+    content: dict[str, object],
+) -> None:
+    image = content["image"]
+    assert isinstance(image, LectureImage)
+    client = _client(_user(Role.SUPER_ADMIN))
+    with CaptureQueriesContext(connection) as queries:
+        page = client.get("/admin/courses/lectureimage/")
+    assert page.status_code == 200
+    html = page.content.decode()
+    assert "x.png" in html
+    assert str(image.size) in html
+    assert image.sha256[:12] in html
+    image_queries = [q["sql"] for q in queries if "courses_lectureimage" in q["sql"]]
+    assert image_queries
+    assert all('"courses_lectureimage"."data"' not in sql for sql in image_queries)

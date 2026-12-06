@@ -100,6 +100,7 @@ export default function SiteHeader({
   const bellBtnRef = useRef<HTMLButtonElement>(null);
   const themeBtnRef = useRef<HTMLButtonElement>(null);
   const userBtnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     applyTheme(mode);
@@ -147,10 +148,42 @@ export default function SiteHeader({
     };
   }, [openMenu]);
 
+  useEffect(() => {
+    if (openMenu !== "theme" && openMenu !== "user") return;
+    const menu = menuRef.current;
+    if (!menu) return;
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
+    const active = items.find((el) => el.getAttribute("aria-checked") === "true") ?? items[0];
+    active?.focus();
+  }, [openMenu]);
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const items = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
+    );
+    if (items.length === 0) return;
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    let next = -1;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+      next = current < 0 ? 0 : (current + 1) % items.length;
+    } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      next = current <= 0 ? items.length - 1 : current - 1;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = items.length - 1;
+    }
+    if (next >= 0) {
+      event.preventDefault();
+      items[next]?.focus();
+    }
+  };
+
   const chooseTheme = (next: ThemeMode) => {
     setMode(next);
     saveTheme(next);
     setOpenMenu(null);
+    themeBtnRef.current?.focus();
   };
 
   const unread =
@@ -259,7 +292,13 @@ export default function SiteHeader({
               <ThemeIcon mode={mode} />
             </button>
             {openMenu === "theme" && (
-              <div className="header-popover" role="menu" aria-label={t("theme.label")}>
+              <div
+                ref={menuRef}
+                className="header-popover"
+                role="menu"
+                aria-label={t("theme.label")}
+                onKeyDown={handleMenuKeyDown}
+              >
                 {MODES.map((m) => (
                   <button
                     key={m.id}
@@ -292,7 +331,13 @@ export default function SiteHeader({
                 </span>
               </button>
               {openMenu === "user" && (
-                <div className="header-popover" role="menu" aria-label={t("header.userMenu")}>
+                <div
+                  ref={menuRef}
+                  className="header-popover"
+                  role="menu"
+                  aria-label={t("header.userMenu")}
+                  onKeyDown={handleMenuKeyDown}
+                >
                   <div className="user-menu-head">
                     <strong>{me.full_name}</strong>
                     <span className="badge badge-info">{t(ROLE_KEY[me.role])}</span>

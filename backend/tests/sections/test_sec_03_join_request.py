@@ -8,14 +8,13 @@ import pytest
 from django.core.cache import cache
 from django.db import connection
 from django.test import override_settings
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
 from apps.sections.models import Membership, MembershipStatus, Section
 from apps.sections.tokens import new_token
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_membership, make_section
+from tests.sections.factories import decide_membership, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
@@ -40,10 +39,7 @@ def _client(user: User | None = None) -> APIClient:
 
 
 def _approve(membership: Membership) -> None:
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
+    decide_membership(membership)
 
 
 # --- Ko'rish (preview) ---
@@ -211,11 +207,7 @@ def test_sec_07_student_with_other_active_section_rejected() -> None:
 
 
 def test_sec_07_rejected_student_can_request_again() -> None:
-    membership = make_membership()
-    membership.status = MembershipStatus.REJECTED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
+    membership = decide_membership(make_membership(), MembershipStatus.REJECTED)
     token = _with_token(membership.section)
     assert _client(membership.student).post(f"/api/join/{token}").status_code == 201
 

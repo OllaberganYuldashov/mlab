@@ -9,27 +9,27 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
 from apps.audit.models import Action, AuditLog
 from apps.chat.models import ANNOUNCEMENT_MAX_LENGTH, Announcement, ChatMessage
 from apps.chat.views import ANNOUNCEMENTS_LIMIT
-from apps.sections.models import Membership, MembershipStatus, Section
+from apps.sections.models import Membership, Section
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_instructor, make_membership, make_section
+from tests.sections.factories import (
+    decide_membership,
+    make_instructor,
+    make_membership,
+    make_section,
+)
 
 pytestmark = pytest.mark.django_db
 
 
 def _member(section: Section | None = None) -> Membership:
     membership = make_membership(section=section or make_section(), student=make_user())
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
-    return membership
+    return decide_membership(membership)
 
 
 def _client(user: User) -> APIClient:

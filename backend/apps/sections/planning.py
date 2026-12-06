@@ -21,6 +21,16 @@ class Slot:
     minutes: int
 
 
+def _week_offset(slot: Slot) -> timedelta:
+    return timedelta(
+        days=slot.weekday,
+        hours=slot.start.hour,
+        minutes=slot.start.minute,
+        seconds=slot.start.second,
+        microseconds=slot.start.microsecond,
+    )
+
+
 def _validate(slots: list[Slot]) -> list[Slot]:
     if not slots:
         raise ValueError("Kamida bitta slot kerak.")
@@ -31,10 +41,12 @@ def _validate(slots: list[Slot]) -> list[Slot]:
             raise ValueError(f"slot davomiyligi 1..{MAX_SLOT_MINUTES} daqiqa.")
     ordered = sorted(slots, key=lambda s: (s.weekday, s.start))
     for prev, cur in pairwise(ordered):
-        if prev.weekday == cur.weekday:
-            prev_end = datetime.combine(date.min, prev.start) + timedelta(minutes=prev.minutes)
-            if datetime.combine(date.min, cur.start) < prev_end:
-                raise ValueError("slotlar bir-biriga to'g'ri kelmasligi kerak.")
+        if _week_offset(prev) + timedelta(minutes=prev.minutes) > _week_offset(cur):
+            raise ValueError("slotlar bir-biriga to'g'ri kelmasligi kerak.")
+    if len(ordered) > 1 and _week_offset(ordered[-1]) + timedelta(
+        minutes=ordered[-1].minutes
+    ) > _week_offset(ordered[0]) + timedelta(days=7):
+        raise ValueError("slotlar bir-biriga to'g'ri kelmasligi kerak.")
     return ordered
 
 

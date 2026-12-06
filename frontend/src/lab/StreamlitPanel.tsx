@@ -11,6 +11,7 @@ import {
   loadStlite,
   type MountFn,
   mountOptions,
+  removeStliteStyles,
   type StliteController,
 } from "./stlite";
 
@@ -32,6 +33,7 @@ export default function StreamlitPanel({
     () => () => {
       controller.current?.unmount();
       controller.current = null;
+      removeStliteStyles();
     },
     [],
   );
@@ -64,6 +66,7 @@ export default function StreamlitPanel({
   function stop() {
     controller.current?.unmount();
     controller.current = null;
+    removeStliteStyles();
     setState("idle");
     getRuntime().warmup();
   }

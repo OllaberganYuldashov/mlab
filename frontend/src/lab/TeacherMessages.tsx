@@ -18,7 +18,9 @@ export interface TeacherMessage {
 }
 
 interface SocketLike {
+  onopen?: (() => void) | null;
   onmessage: ((event: { data: string }) => void) | null;
+  onclose?: (() => void) | null;
   close(): void;
 }
 
@@ -41,7 +43,8 @@ export default function TeacherMessages({
     };
     void load();
     const timer = setInterval(() => void load(), HEARTBEAT_MS);
-    const handle = (data: { type?: string; topic?: string; message?: TeacherMessage }) => {
+    type Incoming = { type?: string; topic?: string; message?: TeacherMessage };
+    const handle = (data: Incoming) => {
       const message = data.message;
       if (data.type !== "monitor.message" || data.topic !== code || !message)
         return;
@@ -49,9 +52,10 @@ export default function TeacherMessages({
         prev.some((m) => m.id === message.id) ? prev : [message, ...prev],
       );
     };
+    // NFR-01 (#449): standart holatda — umumiy `/ws/student` (qayta ulanishni menejer o'zi qiladi).
     if (!socket) {
       const unsubscribe = subscribeStudentSocket((data) =>
-        handle(data as { type?: string; topic?: string; message?: TeacherMessage }),
+        handle(data as Incoming),
       );
       return () => {
         active = false;
@@ -59,22 +63,41 @@ export default function TeacherMessages({
         unsubscribe();
       };
     }
-    const ws = socket();
-    if (ws)
+    let ws: SocketLike | null = null;
+    let retry = 1000;
+    let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+    const connect = () => {
+      if (!active) return;
+      ws = socket();
+      if (!ws) return;
+      ws.onopen = () => {
+        retry = 1000;
+      };
       ws.onmessage = (event) => {
-        let data: { type?: string; topic?: string; message?: TeacherMessage };
+        let data: Incoming;
         try {
-          data = JSON.parse(event.data) as typeof data;
+          data = JSON.parse(event.data) as Incoming;
         } catch {
           return;
         }
         handle(data);
       };
+      ws.onclose = () => {
+        ws = null;
+        if (!active) return;
+        reconnectTimer = setTimeout(connect, retry);
+        retry = Math.min(retry * 2, 30_000);
+      };
+    };
+    connect();
     return () => {
       active = false;
       clearInterval(timer);
+      if (reconnectTimer !== undefined) clearTimeout(reconnectTimer);
       if (ws) {
+        ws.onopen = null;
         ws.onmessage = null;
+        ws.onclose = null;
         ws.close();
       }
     };

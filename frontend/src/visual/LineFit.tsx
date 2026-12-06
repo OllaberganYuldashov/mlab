@@ -20,8 +20,12 @@ export default function LineFit({ points = DEFAULT_POINTS, title }: { points?: P
   const [b, setB] = useState(0);
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
-  const [x0, x1] = [Math.min(...xs, 0), Math.max(...xs) * 1.1];
-  const [y0, y1] = [Math.min(...ys, 0), Math.max(...ys) * 1.15];
+  const x0 = xs.length ? Math.min(...xs, 0) : 0;
+  const rawX1 = xs.length ? Math.max(...xs) * 1.1 : 1;
+  const x1 = rawX1 > x0 ? rawX1 : x0 + 1;
+  const y0 = ys.length ? Math.min(...ys, 0) : 0;
+  const rawY1 = ys.length ? Math.max(...ys) * 1.15 : 1;
+  const y1 = rawY1 > y0 ? rawY1 : y0 + 1;
   const sx = (x: number) => PAD + ((x - x0) / (x1 - x0)) * (W - 2 * PAD);
   const sy = (y: number) => H - PAD - ((y - y0) / (y1 - y0)) * (H - 2 * PAD);
   const error = mse(points, w, b);
@@ -29,15 +33,15 @@ export default function LineFit({ points = DEFAULT_POINTS, title }: { points?: P
     <figure className="visual">
       {title && <figcaption>{title}</figcaption>}
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("visual.lineFit.alt", { w: w.toFixed(1), b: b.toFixed(1) })}>
-        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#8a94a3" />
-        <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="#8a94a3" />
+        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
+        <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="var(--border)" />
         {points.map(([x, y], i) => (
           <g key={i}>
-            <line x1={sx(x)} y1={sy(y)} x2={sx(x)} y2={sy(w * x + b)} stroke="#d9822b" strokeDasharray="3 2" />
-            <circle cx={sx(x)} cy={sy(y)} r={4} fill="#3a6ea5" />
+            <line x1={sx(x)} y1={sy(y)} x2={sx(x)} y2={sy(w * x + b)} stroke="var(--accent)" strokeDasharray="3 2" />
+            <circle cx={sx(x)} cy={sy(y)} r={4} fill="var(--primary)" />
           </g>
         ))}
-        <line x1={sx(x0)} y1={sy(w * x0 + b)} x2={sx(x1)} y2={sy(w * x1 + b)} stroke="#1d6b35" strokeWidth={2} />
+        <line x1={sx(x0)} y1={sy(w * x0 + b)} x2={sx(x1)} y2={sy(w * x1 + b)} stroke="var(--ok)" strokeWidth={2} />
       </svg>
       <label className="slider">
         {t("visual.lineFit.w", { value: w.toFixed(1) })}

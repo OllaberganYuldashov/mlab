@@ -16,9 +16,9 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.courses.models import Topic
-from apps.sections.models import AccessWindow, Membership, MembershipStatus, Section, WindowMode
+from apps.sections.models import AccessWindow, Membership, Section, WindowMode
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_membership, make_section
+from tests.sections.factories import decide_membership, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
@@ -36,10 +36,7 @@ def _count(client: APIClient, url: str) -> int:
 
 
 def _approve(membership: Membership) -> None:
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = timezone.now()
-    membership.decided_by = membership.section.instructor
-    membership.save()
+    decide_membership(membership)
 
 
 def _grow(add: Callable[[int], None], client: APIClient, url: str) -> tuple[int, int]:

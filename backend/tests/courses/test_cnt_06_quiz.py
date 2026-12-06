@@ -16,9 +16,8 @@ from apps.accounts.models import User
 from apps.courses.content import ContentError, load_course
 from apps.courses.models import Course, Question, QuizAttempt, Topic
 from apps.courses.quiz import finalize_expired
-from apps.sections.models import MembershipStatus
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_course, make_membership, make_section
+from tests.sections.factories import decide_membership, make_course, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
@@ -40,11 +39,9 @@ def _bank(course: Course, n: int = 5) -> Topic:
 
 
 def _student(course: Course) -> User:
-    membership = make_membership(section=make_section(course=course), student=make_user())
-    membership.status = MembershipStatus.APPROVED
-    membership.decided_at = max(timezone.now(), membership.requested_at)
-    membership.decided_by = membership.section.instructor
-    membership.save()
+    membership = decide_membership(
+        make_membership(section=make_section(course=course), student=make_user())
+    )
     return membership.student
 
 

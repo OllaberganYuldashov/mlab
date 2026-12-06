@@ -4,6 +4,7 @@ import { t } from "./i18n";
 import type { SectionTab } from "./pages/SectionPage";
 import { nextParam } from "./nav";
 import { Link } from "./Link";
+import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
 import { clearLabDrafts } from "./lab/autosave";
 import { navigate, usePath } from "./router";
@@ -247,15 +248,17 @@ export default function App() {
           </p>
         </div>
       )}
-      <Suspense
-        fallback={
-          <main className="app">
-            <p role="status">{t("common.loading")}</p>
-          </main>
-        }
-      >
-        {renderPage()}
-      </Suspense>
+      <ErrorBoundary resetKey={path}>
+        <Suspense
+          fallback={
+            <main className="app">
+              <p role="status">{t("common.loading")}</p>
+            </main>
+          }
+        >
+          {renderPage()}
+        </Suspense>
+      </ErrorBoundary>
     </>
   );
 }

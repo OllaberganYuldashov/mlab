@@ -15,15 +15,26 @@ vi.mock("../lab/CodeEditor", () => ({
   default: ({
     value,
     label,
+    onChange,
+    onRun,
     onPaste,
   }: {
     value: string;
     label: string;
+    onChange?: (value: string) => void;
+    onRun?: (action?: "stay" | "next" | "insert") => void;
     onPaste?: (size: number) => boolean;
   }) => (
     <textarea
       aria-label={label}
       defaultValue={value}
+      onChange={(e) => onChange?.(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.shiftKey) {
+          e.preventDefault();
+          onRun?.("next");
+        }
+      }}
       onPaste={(e) => {
         if (onPaste && !onPaste(e.clipboardData.getData("text/plain").length))
           e.preventDefault();
@@ -310,5 +321,149 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     await user.click(screen.getByRole("button", { name: new RegExp(messages["lab.panel.expandTutor"]) }));
     expect(screen.getByRole("heading", { name: messages["lab.task.title"] })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: messages["lab.tutor.title"] })).toBeInTheDocument();
+  });
+
+  it("NFR-14 (#446): SaveIndicator holatlari (saved, conflict, closed, error, offline), resize, insertCode va StreamlitPanel", async () => {
+    window.localStorage.clear();
+    let putMode: "ok" | "conflict" | "closed" | "error" | "offline" = "ok";
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/labs/M01/work": () => ({
+        status: 200,
+        body: {
+          version: 1,
+          notebook: { format: 1, cells: [{ id: "c1", type: "code", source: "x = 1" }] },
+          saved_at: "2026-12-05T05:00:00Z",
+          policy: "on_time",
+          paste_limit: 200,
+          proctored: false,
+        },
+      }),
+      "GET /api/course/topics": () =>
+        topics({ status: "open", opens_at: null, closes_at: null }),
+      "GET /api/labs/M01/assignment": () => ({
+        status: 200,
+        body: {
+          code: "A01",
+          title: "Topshiriq 1",
+          level: "basic",
+          statement: "Sinov\n```python\nprint('snippet')\n```",
+          params: {},
+          steps: [{ key: "s1", title: "Qadam 1", points: 100, visible_test: null }],
+          has_challenge: false,
+          challenge: null,
+        },
+      }),
+      "GET /api/labs/M01/submissions": () => ({
+        status: 200,
+        body: { best_final_score: null, submissions: [] },
+      }),
+      "GET /api/labs/M01/help": () => ({
+        status: 200,
+        body: { requested_at: null, seen_at: null },
+      }),
+      "GET /api/labs/M01/messages": () => ({ status: 200, body: { messages: [] } }),
+      "GET /api/me/announcements": () => ({ status: 200, body: { announcements: [] } }),
+      "GET /api/labs/M01/tutor/status": () => ({
+        status: 200,
+        body: { enabled: true, mode: "guide", limit: 30, used: 0, remaining: 30, reason: null },
+      }),
+      "POST /api/labs/M01/tutor": () => ({
+        status: 200,
+        body: { answer: "Yo'nalish", remaining: 29, limit: 30 },
+      }),
+      "PUT /api/labs/M01/work": () => {
+        if (putMode === "offline") throw new TypeError("network");
+        if (putMode === "conflict") {
+          return {
+            status: 409,
+            body: {
+              code: "version_conflict",
+              current_version: 2,
+              notebook: { format: 1, cells: [{ id: "srv", type: "code", source: "# server" }] },
+            },
+          };
+        }
+        if (putMode === "closed") return { status: 403, body: { code: "lab_closed" } };
+        if (putMode === "error") return { status: 400, body: {} };
+        return {
+          status: 200,
+          body: { version: 2, saved_at: "2026-12-05T06:00:00Z", policy: "on_time" },
+        };
+      },
+      "POST /api/labs/M01/activity": () => ({ status: 204 }),
+    });
+
+    visit("/labs/M01");
+    render(<App />);
+    const user = userEvent.setup();
+    const cell = await screen.findByRole("textbox", { name: "Kod katagi 1" });
+
+    // Panel o'lchamini pointer va klaviatura bilan o'zgartirish
+    const sep = screen.getByRole("separator", { name: messages["lab.task.resize"] });
+    fireEvent.pointerDown(sep, { clientX: 300 });
+    fireEvent.pointerMove(window, { clientX: 340 });
+    fireEvent.pointerUp(window);
+    expect(sep).toHaveAttribute("aria-valuenow", "330");
+    fireEvent.keyDown(sep, { key: "ArrowRight" });
+    expect(sep).toHaveAttribute("aria-valuenow", "354");
+    fireEvent.keyDown(sep, { key: "ArrowLeft" });
+    expect(sep).toHaveAttribute("aria-valuenow", "330");
+
+    // Topshiriqdan kod qo'yish (insertCode) + StreamlitPanel paydo bo'lishi
+    const insertBtn = await screen.findByRole("button", { name: messages["lab.task.insertCode"] });
+    await user.click(insertBtn);
+    await waitFor(() => expect(screen.getAllByRole("textbox", { name: /Kod katagi/ })).toHaveLength(2));
+
+    // `# app.py` yozilganda StreamlitPanel chiqadi
+    fireEvent.change(screen.getByRole("textbox", { name: "Kod katagi 1" }), {
+      target: { value: "# app.py\nimport streamlit as st" },
+    });
+    expect(await screen.findByRole("heading", { name: messages["lab.app.title"] })).toBeInTheDocument();
+
+    // TutorPanel getCode chaqiruvi
+    await user.type(screen.getByLabelText(messages["lab.tutor.questionLabel"]), "Yordam bering");
+    await user.click(screen.getByRole("button", { name: messages["lab.tutor.send"] }));
+    expect(await screen.findByText("Yo'nalish")).toBeInTheDocument();
+
+    // Avtosaqlash: online event -> saved
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByText(/Saqlandi:/)).toBeInTheDocument();
+
+    // Conflict holati va "Serverdagisini olish"
+    putMode = "conflict";
+    fireEvent.change(screen.getByRole("textbox", { name: "Kod katagi 1" }), { target: { value: "x = 2" } });
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByText(messages["save.conflict"])).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: messages["save.useServer"] }));
+    await waitFor(() => expect(screen.getByRole("textbox", { name: "Kod katagi 1" })).toHaveValue("# server"));
+
+    // Error, offline va oxirida closed holatlari (closed avtosaqlashni to'xtatadi)
+    putMode = "error";
+    fireEvent.change(screen.getByRole("textbox", { name: "Kod katagi 1" }), { target: { value: "x = 4" } });
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByText(messages["save.error"])).toBeInTheDocument();
+
+    putMode = "offline";
+    fireEvent.change(screen.getByRole("textbox", { name: "Kod katagi 1" }), { target: { value: "x = 5" } });
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByText(messages["save.offline"])).toBeInTheDocument();
+
+    putMode = "closed";
+    fireEvent.change(screen.getByRole("textbox", { name: "Kod katagi 1" }), { target: { value: "x = 3" } });
+    fireEvent(window, new Event("online"));
+    expect(await screen.findByText(messages["save.closed"])).toBeInTheDocument();
+
+    // 404 mavzu xatosi
+    cleanup();
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/labs/M99/work": () => ({ status: 404, body: {} }),
+      "GET /api/course/topics": () => ({ status: 200, body: { course: { slug: "ml", title: "ML" }, topics: [] } }),
+    });
+    visit("/labs/M99");
+    render(<App />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["lecture.notFound"]);
+    expect(cell).toBeDefined();
   });
 });

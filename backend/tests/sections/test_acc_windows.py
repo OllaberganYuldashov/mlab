@@ -285,3 +285,33 @@ def test_acc_03_closing_upcoming_window_resets_to_closed() -> None:
     )
     _client(section.instructor).post(_url(section, "/M01/close"))
     assert AccessWindow.objects.get().mode == WindowMode.CLOSED
+
+
+def test_acc_05_close_view_reads_now_after_lock(monkeypatch: pytest.MonkeyPatch) -> None:
+    from apps.sections.views import _locked_visible_section
+
+    section = make_section()
+    topic = _topic(section)
+    _window(
+        section,
+        topic,
+        mode=WindowMode.OPEN_NOW,
+        opens_at=timezone.now() - timedelta(minutes=10),
+    )
+    events: list[str] = []
+    real_now = timezone.now
+
+    def tracked_lock(*args: Any, **kwargs: Any) -> Section:
+        events.append("lock")
+        return _locked_visible_section(*args, **kwargs)
+
+    def tracked_now() -> datetime:
+        events.append("now")
+        return real_now()
+
+    monkeypatch.setattr("apps.sections.window_views._locked_visible_section", tracked_lock)
+    monkeypatch.setattr(timezone, "now", tracked_now)
+    response = _client(section.instructor).post(_url(section, "/M01/close"))
+    assert response.status_code == 200
+    assert events[0] == "lock"
+    assert "now" in events[1:]

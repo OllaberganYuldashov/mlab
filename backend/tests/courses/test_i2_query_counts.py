@@ -7,24 +7,18 @@ import hashlib
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
-from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.courses.models import Course, Dataset, Question, Topic
-from apps.sections.models import MembershipStatus
 from tests.accounts.factories import make_user
-from tests.sections.factories import make_course, make_membership, make_section
+from tests.sections.factories import decide_membership, make_course, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
 
 
 def _student(course: Course) -> User:
-    m = make_membership(section=make_section(course=course), student=make_user())
-    m.status = MembershipStatus.APPROVED
-    m.decided_at = timezone.now()
-    m.decided_by = m.section.instructor
-    m.save()
+    m = decide_membership(make_membership(section=make_section(course=course), student=make_user()))
     return m.student
 
 

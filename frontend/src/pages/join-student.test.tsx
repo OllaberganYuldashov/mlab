@@ -253,7 +253,14 @@ describe("talaba bosh sahifasi (SEC-04, ACC-05)", () => {
     await waitFor(() => expect(FakeSocket.last?.url).toMatch(/\/ws\/student$/));
     // NFR-01 (#449): StudentHome + AnnouncementsPanel + ChatPanel bitta /ws/student ulanishini bo'lishadi
     expect(FakeSocket.count).toBe(1);
+    const beforeCalls = calls.filter((c) => c.path === "/api/me/next-window").length;
     opened = true;
+    // Begona xabar turlari va buzuq JSON qayta so'rov yubormaydi (NFR-12).
+    act(() => FakeSocket.last?.onmessage?.({ data: "not-json" }));
+    act(() => FakeSocket.last?.onmessage?.({ data: JSON.stringify({ type: "chat.message" }) }));
+    act(() => FakeSocket.last?.onmessage?.({ data: "{}" }));
+    expect(calls.filter((c) => c.path === "/api/me/next-window").length).toBe(beforeCalls);
+
     act(() => FakeSocket.last?.onmessage?.({ data: JSON.stringify({ type: "window.changed" }) }));
     expect(await screen.findByRole("link", { name: "M02 Regressiya" })).toHaveAttribute(
       "href",
@@ -261,7 +268,7 @@ describe("talaba bosh sahifasi (SEC-04, ACC-05)", () => {
     );
     expect(screen.getByText(messages["topics.lab.open"])).toBeInTheDocument();
     expect(screen.getByText(/yopilishiga/)).toBeInTheDocument();
-    expect(calls.filter((c) => c.path === "/api/me/next-window").length).toBeGreaterThanOrEqual(2);
+    expect(calls.filter((c) => c.path === "/api/me/next-window").length).toBeGreaterThanOrEqual(beforeCalls + 1);
   });
 
   it("ulanish uzilsa qayta ulanadi; laboratoriya yo'q", async () => {
