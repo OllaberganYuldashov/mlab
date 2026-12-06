@@ -8,6 +8,7 @@ import { api } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { HEARTBEAT_MS } from "./activity";
+import { subscribeStudentSocket } from "../ws/studentSocket";
 
 export interface TeacherMessage {
   id: number;
@@ -21,17 +22,9 @@ interface SocketLike {
   close(): void;
 }
 
-function defaultSocket(): SocketLike | null {
-  if (typeof WebSocket === "undefined") return null;
-  const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-  return new WebSocket(
-    `${scheme}://${window.location.host}/ws/student`,
-  ) as unknown as SocketLike;
-}
-
 export default function TeacherMessages({
   code,
-  socket = defaultSocket,
+  socket,
 }: {
   code: string;
   socket?: () => SocketLike | null;
@@ -48,6 +41,24 @@ export default function TeacherMessages({
     };
     void load();
     const timer = setInterval(() => void load(), HEARTBEAT_MS);
+    const handle = (data: { type?: string; topic?: string; message?: TeacherMessage }) => {
+      const message = data.message;
+      if (data.type !== "monitor.message" || data.topic !== code || !message)
+        return;
+      setMessages((prev) =>
+        prev.some((m) => m.id === message.id) ? prev : [message, ...prev],
+      );
+    };
+    if (!socket) {
+      const unsubscribe = subscribeStudentSocket((data) =>
+        handle(data as { type?: string; topic?: string; message?: TeacherMessage }),
+      );
+      return () => {
+        active = false;
+        clearInterval(timer);
+        unsubscribe();
+      };
+    }
     const ws = socket();
     if (ws)
       ws.onmessage = (event) => {
@@ -57,12 +68,7 @@ export default function TeacherMessages({
         } catch {
           return;
         }
-        const message = data.message;
-        if (data.type !== "monitor.message" || data.topic !== code || !message)
-          return;
-        setMessages((prev) =>
-          prev.some((m) => m.id === message.id) ? prev : [message, ...prev],
-        );
+        handle(data);
       };
     return () => {
       active = false;

@@ -249,6 +249,7 @@
 - `frontend/src/visual/math.ts` — Vizual qadamlar uchun sof hisoblar (CNT-03). Pyodide kerak emas — hammasi TS'da, darhol.
 - `frontend/src/visual/mathWidgets.ts` — CNT-03 (#358): gradient tushish, polinom regressiya va logistik chegara uchun sof hisoblar.
 - `frontend/src/visual/mathWidgets2.ts` — CNT-03 (#359): k-means, PCA, qarorlar daraxti va neyron uchun sof hisoblar.
+- `frontend/src/ws/studentSocket.ts` — NFR-01, NFR-12 (#449): talaba uchun yagona umumiy `/ws/student` WebSocket menejeri (ref-counted).
 
 ## frontend/e2e
 

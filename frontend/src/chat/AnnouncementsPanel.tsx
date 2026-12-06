@@ -13,6 +13,7 @@ import {
   ANNOUNCEMENT_POLL_MS,
   type Announcement,
 } from "./chat";
+import { subscribeStudentSocket } from "../ws/studentSocket";
 
 interface SocketLike {
   onmessage: ((event: { data: string }) => void) | null;
@@ -52,10 +53,30 @@ export default function AnnouncementsPanel({
 
   useEffect(() => {
     let active = true;
-    let ws: SocketLike | null = null;
     const refresh = () => {
       if (active) void load();
     };
+    if (socket === openSocket && socketPath === "/ws/student") {
+      let live = false;
+      const unsubscribe = subscribeStudentSocket(
+        (data) => {
+          if (data.type === "announcements.changed") refresh();
+        },
+        (state) => {
+          live = state;
+        },
+      );
+      refresh();
+      const timer = setInterval(() => {
+        if (!live) refresh();
+      }, ANNOUNCEMENT_POLL_MS);
+      return () => {
+        active = false;
+        clearInterval(timer);
+        unsubscribe();
+      };
+    }
+    let ws: SocketLike | null = null;
     const connect = () => {
       ws = socket(socketPath);
       if (!ws) return;

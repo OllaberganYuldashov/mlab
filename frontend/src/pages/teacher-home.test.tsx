@@ -193,7 +193,7 @@ describe("o'qituvchi bosh sahifasi (UI-12 #356)", () => {
       expect(screen.queryByRole("heading", { name: messages["sections.create.title"] })).toBeNull();
 
       // /sections/5 sahifasiga o'tadi
-      await user.click(screen.getByRole("link", { name: messages["sections.open"] }));
+      await user.click(await screen.findByRole("link", { name: messages["sections.open"] }));
       expect(await screen.findByRole("heading", { name: "ML-21" })).toBeInTheDocument();
       expect(screen.queryByRole("heading", { name: messages["notFound.title"] })).toBeNull();
 

@@ -3,13 +3,12 @@
  * stlite JS va wheel'lari `/stlite/<versiya>/`, Python va paketlar `/pyodide/<versiya>/` — hammasi o'z serverdan (CDN yo'q).
  * Kod faqat brauzer worker'ida bajariladi (AGR-03); sessiya yoki token uzatilmaydi.
  */
-import pkg from "../../package.json";
 import lock from "../../pyodide.lock.json";
 import { MLAB_PY } from "./mlab";
 import type { Notebook } from "./notebook";
 import { PYODIDE_BASE } from "./protocol";
 
-export const STLITE_VERSION: string = pkg.dependencies["@stlite/browser"];
+export const STLITE_VERSION: string = __STLITE_VERSION__;
 export const STLITE_BASE = `/stlite/${STLITE_VERSION}/`;
 const APP_MARKER = /^#\s*app\.py\s*$/;
 /** streamlit bog'liqliklari Pyodide lock'ida yo'q — PyPI wheel'lari o'z serverdan (`pyodide.lock.json`, digest bilan). */
