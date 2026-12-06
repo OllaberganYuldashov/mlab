@@ -9,16 +9,36 @@ export function navigate(path: string, replace = false): void {
   window.dispatchEvent(new Event(EVENT));
 }
 
-export function usePath(): string {
-  const [path, setPath] = useState(window.location.pathname);
+export interface LocationState {
+  pathname: string;
+  search: string;
+  hash: string;
+}
+
+function readLocation(): LocationState {
+  return {
+    pathname: window.location.pathname,
+    search: window.location.search,
+    hash: window.location.hash,
+  };
+}
+
+export function useLocation(): LocationState {
+  const [loc, setLoc] = useState<LocationState>(readLocation);
   useEffect(() => {
-    const update = () => setPath(window.location.pathname);
+    const update = () => setLoc(readLocation());
     window.addEventListener("popstate", update);
+    window.addEventListener("hashchange", update);
     window.addEventListener(EVENT, update);
     return () => {
       window.removeEventListener("popstate", update);
+      window.removeEventListener("hashchange", update);
       window.removeEventListener(EVENT, update);
     };
   }, []);
-  return path;
+  return loc;
+}
+
+export function usePath(): string {
+  return useLocation().pathname;
 }

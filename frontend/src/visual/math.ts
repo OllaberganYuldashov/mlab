@@ -2,12 +2,14 @@
 export type Point = [number, number];
 
 export function mse(points: Point[], w: number, b: number): number {
+  if (points.length === 0) return 0;
   return points.reduce((sum, [x, y]) => sum + (w * x + b - y) ** 2, 0) / points.length;
 }
 
 /** Eng kichik kvadratlar: y = w x + b. */
 export function leastSquares(points: Point[]): { w: number; b: number } {
   const n = points.length;
+  if (n === 0) return { w: 0, b: 0 };
   const mx = points.reduce((s, [x]) => s + x, 0) / n;
   const my = points.reduce((s, [, y]) => s + y, 0) / n;
   const sxx = points.reduce((s, [x]) => s + (x - mx) ** 2, 0);

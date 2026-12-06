@@ -299,18 +299,26 @@ export default function LabPage({ code }: { code: string }) {
     });
   }
 
+  const resizeCleanupRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => resizeCleanupRef.current?.(), []);
+
   function startResize(event: React.PointerEvent<HTMLDivElement>) {
+    resizeCleanupRef.current?.();
     const startX = event.clientX;
     const startW = taskWidth;
     const onMove = (e: PointerEvent) => {
       setTaskWidth(Math.max(220, Math.min(520, startW + (e.clientX - startX))));
     };
-    const onUp = () => {
+    const cleanup = () => {
       window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointerup", cleanup);
+      if (resizeCleanupRef.current === cleanup) {
+        resizeCleanupRef.current = null;
+      }
     };
+    resizeCleanupRef.current = cleanup;
     window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointerup", cleanup);
   }
 
   const title = loaded?.topic ? `${code}. ${loaded.topic.title}` : code;

@@ -20,8 +20,12 @@ export default function LineFit({ points = DEFAULT_POINTS, title }: { points?: P
   const [b, setB] = useState(0);
   const xs = points.map((p) => p[0]);
   const ys = points.map((p) => p[1]);
-  const [x0, x1] = [Math.min(...xs, 0), Math.max(...xs) * 1.1];
-  const [y0, y1] = [Math.min(...ys, 0), Math.max(...ys) * 1.15];
+  const x0 = xs.length ? Math.min(...xs, 0) : 0;
+  const rawX1 = xs.length ? Math.max(...xs) * 1.1 : 1;
+  const x1 = rawX1 > x0 ? rawX1 : x0 + 1;
+  const y0 = ys.length ? Math.min(...ys, 0) : 0;
+  const rawY1 = ys.length ? Math.max(...ys) * 1.15 : 1;
+  const y1 = rawY1 > y0 ? rawY1 : y0 + 1;
   const sx = (x: number) => PAD + ((x - x0) / (x1 - x0)) * (W - 2 * PAD);
   const sy = (y: number) => H - PAD - ((y - y0) / (y1 - y0)) * (H - 2 * PAD);
   const error = mse(points, w, b);

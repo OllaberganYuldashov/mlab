@@ -59,14 +59,19 @@ export function mountOptions(
   };
 }
 
+export const STLITE_CSS_HREF = `${STLITE_BASE}stlite.css`;
+
+export function removeStliteStyles(): void {
+  document.querySelector(`link[href="${STLITE_CSS_HREF}"]`)?.remove();
+}
+
 /** stlite faqat shu sahifada dinamik yuklanadi — boshqa sahifalar bundle'i o'zgarmaydi. */
 /* v8 ignore start -- haqiqiy brauzer importi; e2e (stlite.spec.ts) tekshiradi */
 export async function loadStlite(): Promise<MountFn> {
-  const href = `${STLITE_BASE}stlite.css`;
-  if (!document.querySelector(`link[href="${href}"]`)) {
+  if (!document.querySelector(`link[href="${STLITE_CSS_HREF}"]`)) {
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = href;
+    link.href = STLITE_CSS_HREF;
     document.head.append(link);
   }
   const module = (await import(
