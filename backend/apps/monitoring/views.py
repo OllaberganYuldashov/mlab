@@ -124,9 +124,18 @@ def _help_state(item: LiveStatus | None) -> dict[str, Any]:
     }
 
 
+class LabHelpThrottle(LabActivityThrottle):
+    """MON-04 (#437): `lab-activity` cheklovi faqat POST'ga — GET heartbeat chelagini yemaydi."""
+
+    def allow_request(self, request: Request, view: APIView) -> bool:
+        if request.method != "POST":
+            return True
+        return super().allow_request(request, view)
+
+
 class LabHelpView(APIView):
     permission_classes = (IsStudent,)
-    throttle_classes = (LabActivityThrottle,)
+    throttle_classes = (LabHelpThrottle,)
 
     @extend_schema(responses={200: HelpOut}, summary="Yordam so'rovi holati (MON-04)")
     def get(self, request: Request, code: str) -> Response:
