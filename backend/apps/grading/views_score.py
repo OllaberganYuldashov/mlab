@@ -31,12 +31,15 @@ from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership
 from config.api import UserSettingThrottle
 
-_POINTS = serializers.DecimalField(max_digits=5, decimal_places=2)
+
+def _points() -> serializers.DecimalField:
+    """#414: har maydonga yangi obyekt (umumiy Field'ni drf-spectacular tashlab yuboradi)."""
+    return serializers.DecimalField(max_digits=5, decimal_places=2)
 
 
 class ConfirmedFinalScoreSerializer(serializers.Serializer[dict[str, Any]]):
-    score = _POINTS
-    recommended = _POINTS
+    score = _points()
+    recommended = _points()
     overridden = serializers.BooleanField()
     reason = serializers.CharField()
     confirmed_by = serializers.CharField()
@@ -46,8 +49,8 @@ class ConfirmedFinalScoreSerializer(serializers.Serializer[dict[str, Any]]):
 ScoreOut = inline_serializer(
     "FinalScore",
     {
-        "total": _POINTS,
-        "recommended": _POINTS,
+        "total": _points(),
+        "recommended": _points(),
         "max": serializers.IntegerField(),
         "components": serializers.ListField(
             child=inline_serializer(
@@ -55,8 +58,8 @@ ScoreOut = inline_serializer(
                 {
                     "key": serializers.ChoiceField(choices=list(final.ORDER)),
                     "weight": serializers.IntegerField(),
-                    "percent": _POINTS,
-                    "points": _POINTS,
+                    "percent": _points(),
+                    "points": _points(),
                     "available": serializers.BooleanField(),
                 },
             )

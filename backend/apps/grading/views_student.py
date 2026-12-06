@@ -44,7 +44,7 @@ from apps.sections.access import can_access_course
 from apps.sections.models import Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 from apps.sections.settings import effective_settings
-from config.api import UserSettingThrottle
+from config.api import UserSettingThrottle, inline_factory
 
 
 class AssignmentStepOut(serializers.Serializer[dict[str, Any]]):
@@ -208,61 +208,84 @@ class _SubmitIn(serializers.Serializer[dict[str, Any]]):
         return value
 
 
-_SUBMISSION_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
-    "id": serializers.IntegerField(),
-    "status": serializers.ChoiceField(choices=SubmissionState.values),
-    "position": serializers.IntegerField(),
-    "policy": serializers.ChoiceField(choices=SubmissionPolicy.values),
-    "score": serializers.IntegerField(allow_null=True),
-    "final_score": serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True),
-    "created_at": serializers.DateTimeField(),
-    "finished_at": serializers.DateTimeField(allow_null=True),
-    "understanding": serializers.ChoiceField(choices=Understanding.values),
-}
-SubmissionOut = inline_serializer("SubmissionOut", _SUBMISSION_FIELDS)
-_TEST_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
-    "name": serializers.CharField(),
-    "visible": serializers.BooleanField(),
-    "passed": serializers.BooleanField(),
-    "message": serializers.CharField(),
-}
-_STEP_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
-    "key": serializers.CharField(),
-    "title": serializers.CharField(),
-    "points": serializers.IntegerField(),
-    "score": serializers.IntegerField(),
-    "passed": serializers.IntegerField(),
-    "total": serializers.IntegerField(),
-    "tests": inline_serializer("ResultTest", _TEST_FIELDS, many=True),
-}
-ResultOut = inline_serializer(
+# #414: sxema maydonlari — fabrika funksiyalar. Bitta Field (yoki ichki serializer) obyekti
+# ikki joyda e'lon qilinsa drf-spectacular uni jim tashlab yuboradi; har chaqiruv — yangi obyekt.
+def submission_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
+    return {
+        "id": serializers.IntegerField(),
+        "status": serializers.ChoiceField(choices=SubmissionState.values),
+        "position": serializers.IntegerField(),
+        "policy": serializers.ChoiceField(choices=SubmissionPolicy.values),
+        "score": serializers.IntegerField(allow_null=True),
+        "final_score": serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True),
+        "created_at": serializers.DateTimeField(),
+        "finished_at": serializers.DateTimeField(allow_null=True),
+        "understanding": serializers.ChoiceField(choices=Understanding.values),
+    }
+
+
+def question_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
+    return {
+        "text": serializers.CharField(),
+        "options": serializers.ListField(child=serializers.CharField()),
+    }
+
+
+def best_score() -> serializers.DecimalField:
+    return serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True)
+
+
+# `SubmissionResult` (null — hali baholanmagan): qadamlar va ularning testlari.
+_result = inline_factory(
     "SubmissionResult",
     {
         "code_error": serializers.CharField(allow_null=True),
-        "steps": inline_serializer("ResultStep", _STEP_FIELDS, many=True),
-    },
-    allow_null=True,
-)
-_QUESTION_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
-    "text": serializers.CharField(),
-    "options": serializers.ListField(child=serializers.CharField()),
-}
-SubmissionDetailOut = inline_serializer(
-    "SubmissionDetailOut",
-    {
-        **_SUBMISSION_FIELDS,
-        "result": ResultOut,
-        "questions": inline_serializer(
-            "PendingQuestion", _QUESTION_FIELDS, many=True, allow_null=True
+        "steps": inline_serializer(
+            "ResultStep",
+            {
+                "key": serializers.CharField(),
+                "title": serializers.CharField(),
+                "points": serializers.IntegerField(),
+                "score": serializers.IntegerField(),
+                "passed": serializers.IntegerField(),
+                "total": serializers.IntegerField(),
+                "tests": inline_serializer(
+                    "ResultTest",
+                    {
+                        "name": serializers.CharField(),
+                        "visible": serializers.BooleanField(),
+                        "passed": serializers.BooleanField(),
+                        "message": serializers.CharField(),
+                    },
+                    many=True,
+                ),
+            },
+            many=True,
         ),
     },
 )
-_BEST = serializers.DecimalField(max_digits=5, decimal_places=2, allow_null=True)
+
+
+def result_out() -> Any:
+    return _result(allow_null=True)
+
+
+SubmissionOut = inline_serializer("SubmissionOut", submission_fields())
+SubmissionDetailOut = inline_serializer(
+    "SubmissionDetailOut",
+    {
+        **submission_fields(),
+        "result": result_out(),
+        "questions": inline_serializer(
+            "PendingQuestion", question_fields(), many=True, allow_null=True
+        ),
+    },
+)
 SubmissionListOut = inline_serializer(
     "SubmissionListOut",
     {
-        "best_final_score": _BEST,
-        "submissions": inline_serializer("SubmissionItem", _SUBMISSION_FIELDS, many=True),
+        "best_final_score": best_score(),
+        "submissions": inline_serializer("SubmissionItem", submission_fields(), many=True),
     },
 )
 

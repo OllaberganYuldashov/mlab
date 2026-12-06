@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from typing import Any
+
 from django.conf import settings
+from drf_spectacular.utils import inline_serializer
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
 from rest_framework.throttling import SimpleRateThrottle
@@ -37,3 +41,19 @@ class UserSettingThrottle(SimpleRateThrottle):
         if not request.user or not request.user.is_authenticated:
             return None
         return self.cache_format % {"scope": self.scope, "ident": str(request.user.pk)}
+
+
+def inline_factory(name: str, fields: dict[str, Any]) -> Callable[..., Any]:
+    """#414: bitta sxema komponenti, har ishlatishga yangi obyekt.
+
+    drf-spectacular bitta Field (yoki ichki serializer) obyekti ikki joyda e'lon qilinsa maydonni
+    jim tashlab yuboradi; `inline_serializer` ni har safar chaqirish esa bir xil nomli ikki xil
+    klass beradi (ogohlantirish). Shuning uchun klass bir marta yaratiladi, obyekt — har chaqiruvda
+    (`many=True`, `allow_null=True` kabi argumentlar bilan).
+    """
+    cls = type(inline_serializer(name, fields))
+
+    def make(**kwargs: Any) -> Any:
+        return cls(**kwargs)
+
+    return make

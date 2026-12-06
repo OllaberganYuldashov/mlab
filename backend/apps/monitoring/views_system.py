@@ -15,18 +15,26 @@ from rest_framework.views import APIView
 from apps.accounts.permissions import IsSuperAdmin
 from apps.monitoring import system_status
 
-_STATUS = serializers.ChoiceField(choices=["ok", "warn", "fail"])
-_CHECK = serializers.ChoiceField(choices=["ok", "fail"])
+
+# #414: har ishlatishda yangi Field — bitta obyekt ikki joyda bo'lsa drf-spectacular
+# maydonni jim tashlab yuboradi.
+def _status() -> serializers.ChoiceField:
+    return serializers.ChoiceField(choices=["ok", "warn", "fail"])
+
+
+def _check() -> serializers.ChoiceField:
+    return serializers.ChoiceField(choices=["ok", "fail"])
+
 
 SystemStatusOut = inline_serializer(
     "SystemStatus",
     {
         "checked_at": serializers.DateTimeField(),
-        "services": inline_serializer("SystemServices", {"db": _CHECK, "redis": _CHECK}),
+        "services": inline_serializer("SystemServices", {"db": _check(), "redis": _check()}),
         "queue": inline_serializer(
             "SystemQueue",
             {
-                "status": _STATUS,
+                "status": _status(),
                 "queued": serializers.IntegerField(),
                 "running": serializers.IntegerField(),
                 "oldest_queued_seconds": serializers.IntegerField(allow_null=True),
@@ -34,12 +42,12 @@ SystemStatusOut = inline_serializer(
         ),
         "sandbox": inline_serializer(
             "SystemSandbox",
-            {"status": _CHECK, "backend": serializers.ChoiceField(choices=["launcher", "fake"])},
+            {"status": _check(), "backend": serializers.ChoiceField(choices=["launcher", "fake"])},
         ),
         "ai": inline_serializer(
             "SystemAi",
             {
-                "status": _STATUS,
+                "status": _status(),
                 "provider": serializers.ChoiceField(choices=["fake", "gemini"]),
                 "used_today": serializers.IntegerField(),
                 "limit_today": serializers.IntegerField(),
@@ -50,7 +58,7 @@ SystemStatusOut = inline_serializer(
         "disk": inline_serializer(
             "SystemDisk",
             {
-                "status": _STATUS,
+                "status": _status(),
                 "total_bytes": serializers.IntegerField(),
                 "free_bytes": serializers.IntegerField(),
                 "free_percent": serializers.IntegerField(),

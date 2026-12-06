@@ -29,6 +29,13 @@ Backend API o'zgarganda:
 2. **Generatsiya + tekshiruv.** `spectacular --validate` sxema OpenAPI standartiga mosligini tekshiradi.
 3. **Diff — ko'rib chiqish.** API javobi o'zgarsa, PR'da `openapi.yaml` ham o'zgaradi: buni sezmaslik qiyin.
 4. **Yopiq sxema.** Platforma yopiq, shuning uchun jonli sxema faqat xodimlarga ko'rinadi.
+5. **Sxema "to'g'ri" bo'lishi — "yaroqli" bo'lishidan boshqa narsa (#414).** `--validate` faqat standartga
+   mosligini ko'radi. Bitta DRF `Field` obyekti ikki joyda e'lon qilinsa (`{"db": _CHECK, "redis": _CHECK}`)
+   drf-spectacular maydonni jim tashlab yuborardi — sxema yaroqli, lekin `db` yo'q edi. Qoida: har maydonga yangi
+   obyekt (fabrika funksiya), bir xil komponent ko'p joyda kerak bo'lsa — `config.api.inline_factory`.
+   Ro'yxat/null ham sxemada aytilsin: `many=True`, `allow_null=True`.
+6. **Shartnoma testi.** `tests/test_nfr_08_openapi_contract.py` haqiqiy javobni sxemaga solishtiradi
+   (`jsonschema`, ortiqcha maydon ham xato). Yangi endpoint qo'shsangiz — shu ro'yxatga bitta qator.
 
 ## Rasmiy hujjat va yaxshi manbalar
 - https://drf-spectacular.readthedocs.io/

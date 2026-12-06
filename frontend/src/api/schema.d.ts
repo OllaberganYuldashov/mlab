@@ -1516,9 +1516,9 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         AccessWindowList: {
-            windows: components["schemas"]["AccessWindowRow"];
             /** Format: date-time */
             server_time: string;
+            windows: components["schemas"]["AccessWindowRow"][];
         };
         AccessWindowRow: {
             topic: {
@@ -1633,10 +1633,9 @@ export interface components {
             reason: string;
         };
         ConfirmedFinalScore: {
-            /**
-             * Score
-             * Format: decimal
-             */
+            /** Format: decimal */
+            score: string;
+            /** Format: decimal */
             recommended: string;
             overridden: boolean;
             reason: string;
@@ -1685,7 +1684,7 @@ export interface components {
             size: number;
         };
         DeadlineList: {
-            deadlines: components["schemas"]["IndependentDeadline"];
+            deadlines: components["schemas"]["IndependentDeadline"][];
         };
         DeadlinePutRequest: {
             /** Format: date-time */
@@ -1716,23 +1715,21 @@ export interface components {
             name: string;
         };
         FinalScore: {
-            /**
-             * Total
-             * Format: decimal
-             */
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
             recommended: string;
             max: number;
             components: components["schemas"]["FinalScoreComponent"][];
             confirmed: components["schemas"]["ConfirmedFinalScore"] | null;
         };
         FinalScoreComponent: {
-            /**
-             * Percent
-             * Format: decimal
-             */
-            points: string;
             key: components["schemas"]["KeyEnum"];
             weight: number;
+            /** Format: decimal */
+            percent: string;
+            /** Format: decimal */
+            points: string;
             available: boolean;
         };
         GlossaryListOut: {
@@ -2032,7 +2029,7 @@ export interface components {
             challenge: string | null;
         };
         MyDeadlines: {
-            deadlines: components["schemas"]["IndependentDeadline"];
+            deadlines: components["schemas"]["IndependentDeadline"][];
         };
         MyLabProgressResponse: {
             total: number;
@@ -2052,13 +2049,13 @@ export interface components {
             decided_at: string | null;
         };
         MyMembershipEnvelope: {
-            membership: components["schemas"]["MyMembership"];
+            membership: components["schemas"]["MyMembership"] | null;
         };
         MyNextWindow: {
-            /** Open */
-            next: components["schemas"]["AccessWindowRow"];
             /** Format: date-time */
             server_time: string;
+            open: components["schemas"]["AccessWindowRow"][];
+            next: components["schemas"]["AccessWindowRow"] | null;
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -2225,6 +2222,7 @@ export interface components {
             hemis_id: string;
             full_name: string;
             direction: number;
+            readonly role: components["schemas"]["RoleEnum"];
         };
         RegisterRequest: {
             hemis_id: string;
@@ -2370,8 +2368,20 @@ export interface components {
             changed: boolean;
         };
         StudentSubmissionItem: {
-            result: components["schemas"]["SubmissionResult"] | null;
+            id: number;
+            status: components["schemas"]["SubmissionOutStatusEnum"];
+            position: number;
+            policy: components["schemas"]["SubmissionPolicyEnum"];
+            score: number | null;
+            /** Format: decimal */
+            final_score: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            understanding: components["schemas"]["UnderstandingEnum"];
             code: string;
+            result: components["schemas"]["SubmissionResult"] | null;
             understanding_detail: components["schemas"]["UnderstandingDetail"][] | null;
         };
         StudentSubmissionsOut: {
@@ -2380,12 +2390,39 @@ export interface components {
             submissions: components["schemas"]["StudentSubmissionItem"][];
         };
         SubmissionDetailOut: {
+            id: number;
+            status: components["schemas"]["SubmissionOutStatusEnum"];
+            position: number;
+            policy: components["schemas"]["SubmissionPolicyEnum"];
+            score: number | null;
+            /** Format: decimal */
+            final_score: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            understanding: components["schemas"]["UnderstandingEnum"];
             result: components["schemas"]["SubmissionResult"] | null;
             questions: components["schemas"]["PendingQuestion"][] | null;
+        };
+        SubmissionItem: {
+            id: number;
+            status: components["schemas"]["SubmissionOutStatusEnum"];
+            position: number;
+            policy: components["schemas"]["SubmissionPolicyEnum"];
+            score: number | null;
+            /** Format: decimal */
+            final_score: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            understanding: components["schemas"]["UnderstandingEnum"];
         };
         SubmissionListOut: {
             /** Format: decimal */
             best_final_score: string | null;
+            submissions: components["schemas"]["SubmissionItem"][];
         };
         SubmissionOut: {
             id: number;
@@ -2445,7 +2482,7 @@ export interface components {
             backend: components["schemas"]["BackendEnum"];
         };
         SystemServices: {
-            /** Db */
+            db: components["schemas"]["CheckEnum"];
             redis: components["schemas"]["CheckEnum"];
         };
         SystemStatus: {
@@ -2495,6 +2532,8 @@ export interface components {
          */
         TutorStatusOutModeEnum: "off" | "guide" | "explain" | "full";
         UnderstandingDetail: {
+            text: string;
+            options: string[];
             answer: number;
             chosen: number | null;
         };

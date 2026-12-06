@@ -21,10 +21,13 @@ from apps.audit.models import Action
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import IndependentDeadline, Membership
 from apps.sections.views import _locked_visible_section, sections_for
+from config.api import inline_factory
 
 _CODE_RE = re.compile(r"^A(0[1-9]|[1-9][0-9])$")
 
-DeadlineOut = inline_serializer(
+
+# #414: har ishlatishga yangi obyekt (`config.api.inline_factory`).
+deadline_out = inline_factory(
     "IndependentDeadline",
     {"assignment": serializers.CharField(), "due_at": serializers.DateTimeField()},
 )
@@ -38,7 +41,7 @@ class DeadlineListView(APIView):
     permission_classes = STAFF_OR_INSTRUCTOR
 
     @extend_schema(
-        responses={200: inline_serializer("DeadlineList", {"deadlines": DeadlineOut})},
+        responses={200: inline_serializer("DeadlineList", {"deadlines": deadline_out(many=True)})},
         summary="Guruhning mustaqil topshiriq muddatlari",
     )
     def get(self, request: Request, section_id: int) -> Response:
@@ -63,7 +66,7 @@ class DeadlineDetailView(APIView):
             raise NotFound
         return code
 
-    @extend_schema(request=DeadlinePutSerializer, responses={200: DeadlineOut}, summary="Muddat")
+    @extend_schema(request=DeadlinePutSerializer, responses={200: deadline_out()}, summary="Muddat")
     def put(self, request: Request, section_id: int, code: str) -> Response:
         code = self._code(code)
         data = DeadlinePutSerializer(data=request.data)
@@ -111,7 +114,7 @@ class MyDeadlinesView(APIView):
     permission_classes = (IsStudent,)
 
     @extend_schema(
-        responses={200: inline_serializer("MyDeadlines", {"deadlines": DeadlineOut})},
+        responses={200: inline_serializer("MyDeadlines", {"deadlines": deadline_out(many=True)})},
         summary="Mening mustaqil topshiriq muddatlarim",
     )
     def get(self, request: Request) -> Response:

@@ -38,6 +38,8 @@ class RegisterSerializer(serializers.Serializer[User]):
     password = serializers.CharField(write_only=True, trim_whitespace=False, max_length=128)
     consent = serializers.BooleanField(write_only=True)
     policy_version = serializers.CharField(write_only=True, max_length=32)
+    # #414: javobda `role` bor (`to_representation`) — sxemada ham bo'lsin (faqat o'qish).
+    role = serializers.ChoiceField(choices=Role.choices, read_only=True)
 
     default_error_messages: ClassVar[dict[str, Any]] = {
         "hemis_taken": _("Bu Hemis ID bilan foydalanuvchi allaqachon bor."),

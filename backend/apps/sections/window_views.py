@@ -28,6 +28,7 @@ from apps.sections.models import AccessWindow, Membership, Section, WindowMode
 from apps.sections.planning import MAX_SLOT_MINUTES, Slot, plan_slots
 from apps.sections.views import _locked_visible_section, sections_for
 from apps.sections.windows import window_state
+from config.api import inline_factory
 
 MAX_OPEN_MINUTES = 7 * 24 * 60
 
@@ -112,7 +113,8 @@ def change_window(
     return window
 
 
-WindowRow = inline_serializer(
+# #414: har ishlatishga yangi obyekt (`config.api.inline_factory`).
+window_row = inline_factory(
     "AccessWindowRow",
     {
         "topic": serializers.DictField(),
@@ -130,7 +132,7 @@ class WindowListView(APIView):
         responses={
             200: inline_serializer(
                 "AccessWindowList",
-                {"server_time": serializers.DateTimeField(), "windows": WindowRow},
+                {"server_time": serializers.DateTimeField(), "windows": window_row(many=True)},
             )
         },
         summary="Guruh mavzulari bo'yicha kirish oynalari",
@@ -191,7 +193,7 @@ class _WindowAction(APIView):
 
 class WindowDetailView(_WindowAction):
     @extend_schema(
-        request=WindowPutSerializer, responses={200: WindowRow}, summary="Oynani belgilash"
+        request=WindowPutSerializer, responses={200: window_row()}, summary="Oynani belgilash"
     )
     def put(self, request: Request, section_id: int, code: str) -> Response:
         data = WindowPutSerializer(data=request.data)
@@ -200,7 +202,7 @@ class WindowDetailView(_WindowAction):
 
 
 class OpenNowView(_WindowAction):
-    @extend_schema(request=OpenNowSerializer, responses={200: WindowRow}, summary="Hozir ochish")
+    @extend_schema(request=OpenNowSerializer, responses={200: window_row()}, summary="Hozir ochish")
     def post(self, request: Request, section_id: int, code: str) -> Response:
         data = OpenNowSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -219,7 +221,7 @@ class CloseView(_WindowAction):
     """Ochiq oyna yopilsa yopilish lahzasi saqlanadi (`closes_at=now`): kechikish va mashq shundan
     hisoblanadi (ACC-07/08). Hali ochilmagan oyna — `closed`; allaqachon yopilgani o'zgarmaydi."""
 
-    @extend_schema(request=None, responses={200: WindowRow}, summary="Oynani yopish")
+    @extend_schema(request=None, responses={200: window_row()}, summary="Oynani yopish")
     def post(self, request: Request, section_id: int, code: str) -> Response:
         with transaction.atomic():
             section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
@@ -362,8 +364,8 @@ class MyNextWindowView(APIView):
                 "MyNextWindow",
                 {
                     "server_time": serializers.DateTimeField(),
-                    "open": WindowRow,
-                    "next": WindowRow,
+                    "open": window_row(many=True),
+                    "next": window_row(allow_null=True),
                 },
             )
         },
