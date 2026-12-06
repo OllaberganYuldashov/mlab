@@ -93,9 +93,7 @@ def test_mon_01_publish_failure_does_not_break_grading(
     ):
         assert service.grade(sid) == "done"
     assert Submission.objects.get(pk=sid).status == "done"
-    assert any(
-        getattr(r, "event", "") == "grading.monitor_publish_failed" for r in caplog.records
-    )
+    assert any(getattr(r, "event", "") == "grading.monitor_publish_failed" for r in caplog.records)
 
 
 def test_mon_01_window_changed_payload_has_proctored() -> None:
