@@ -211,3 +211,229 @@ pre {
   width: 100%;
   margin-top: var(--space-1);
 }
+
+/* CNT-02 (#357): glossariy atama havolasi, qalqib chiquvchi izoh va alohida sahifa */
+.glossary-wrap {
+  display: inline;
+}
+
+.glossary-link {
+  display: inline;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-bottom: 1.5px dotted var(--primary);
+  border-radius: 0;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+.glossary-link:hover,
+.glossary-link:focus-visible {
+  color: var(--primary-hover);
+  background: var(--info-bg);
+}
+
+.glossary-popover {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-sm);
+  line-height: var(--line-height);
+}
+
+.glossary-popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.glossary-popover-title {
+  font-size: var(--text-base);
+  color: var(--text);
+}
+
+.glossary-popover-close {
+  border: 1px solid var(--line);
+  background: var(--surface-subtle);
+  color: var(--text);
+  border-radius: var(--radius);
+  width: 1.75rem;
+  height: 1.75rem;
+  line-height: 1;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.glossary-popover-close:hover {
+  background: var(--info-bg);
+}
+
+.glossary-popover-def {
+  display: block;
+}
+
+.glossary-popover-example {
+  display: block;
+  padding: var(--space-2);
+  background: var(--surface-subtle);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+}
+
+.glossary-popover-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.glossary-topic-chip {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--info);
+  background: var(--info-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+}
+
+.glossary-topic-chip:hover {
+  text-decoration: underline;
+}
+
+.glossary-popover-foot {
+  display: block;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs);
+}
+
+.glossary-toolbar {
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.glossary-search-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+.glossary-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.glossary-search-input {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+.glossary-letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.glossary-letter-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.glossary-letter-link:hover {
+  background: var(--info-bg);
+}
+
+.glossary-groups {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.glossary-letter-heading {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+}
+
+.glossary-list {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.glossary-entry {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.glossary-entry:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.glossary-term {
+  font-weight: 700;
+  font-size: var(--text-lg);
+  margin-bottom: var(--space-1);
+}
+
+.glossary-def {
+  margin: 0;
+}
+
+.glossary-def p {
+  margin: 0 0 var(--space-2);
+}
+
+.glossary-def p:last-child {
+  margin-bottom: 0;
+}
+
+.glossary-example {
+  padding: var(--space-2);
+  background: var(--surface-subtle);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+}
+
+.glossary-topics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.muted-label,
+.muted-line {
+  color: var(--muted);
+}

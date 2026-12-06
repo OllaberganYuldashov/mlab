@@ -407,3 +407,39 @@ class Dataset(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
+class GlossaryTerm(models.Model):
+    """CNT-02 (#357): kurs glossariysi atamasi (`content/glossary.yaml`)."""
+
+    course = models.ForeignKey(
+        Course, on_delete=models.CASCADE, related_name="glossary_terms", db_index=False
+    )
+    slug = models.SlugField(_("slug"), max_length=64)
+    term = models.CharField(_("atama"), max_length=120)
+    definition = models.TextField(_("ta'rif"))
+    example = models.TextField(_("misol"), blank=True, default="", db_default="")
+    topics = models.JSONField(_("bog'liq mavzular"), default=list, db_default=[], blank=True)
+
+    class Meta:
+        verbose_name = _("glossariy atamasi")
+        verbose_name_plural = _("glossariy")
+        ordering = ("term",)
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["course", "slug"], name="courses_glossary_course_slug_uniq"
+            ),
+            models.CheckConstraint(
+                condition=Q(slug__regex=r"^[a-z0-9][a-z0-9-]{0,63}$"),
+                name="courses_glossary_slug_format",
+            ),
+            models.CheckConstraint(
+                condition=Q(term__regex=r"\S"), name="courses_glossary_term_nonblank"
+            ),
+            models.CheckConstraint(
+                condition=Q(definition__regex=r"\S"), name="courses_glossary_def_nonblank"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.slug}: {self.term}"
