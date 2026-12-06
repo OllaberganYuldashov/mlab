@@ -261,6 +261,8 @@ AUTH_CHANGE_PASSWORD_RATE = env.optional("AUTH_CHANGE_PASSWORD_RATE", "10/hour")
 AUTH_RESET_PASSWORD_RATE = env.optional("AUTH_RESET_PASSWORD_RATE", "60/hour")
 # AUTH-05: o'qituvchi akkauntlarini yaratish, yaratuvchi bo'yicha.
 AUTH_INSTRUCTOR_CREATE_RATE = env.optional("AUTH_INSTRUCTOR_CREATE_RATE", "30/hour")
+# GRD-03 (#303): yakuniy ballni tasdiqlash/o'zgartirish, o'qituvchi bo'yicha.
+GRADE_CONFIRM_RATE = env.optional("GRADE_CONFIRM_RATE", "120/hour")
 # NFR-16 (#437): test, tushunish savoli, limit, xabar, e'lon va guruh chati cheklovlari.
 QUIZ_START_RATE = env.optional("QUIZ_START_RATE", "30/hour")
 QUIZ_ANSWERS_RATE = env.optional("QUIZ_ANSWERS_RATE", "60/min")

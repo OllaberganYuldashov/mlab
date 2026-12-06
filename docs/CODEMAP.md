@@ -68,7 +68,7 @@
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
-- `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01; I5-02, #301). Hisob — `apps.grading.final`.
+- `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
 - `backend/apps/grading/views_student.py` — Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
 
 ## backend/apps/labs
@@ -155,7 +155,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 4 fayl
 - `backend/tests/courses/` — 15 fayl
-- `backend/tests/grading/` — 14 fayl
+- `backend/tests/grading/` — 15 fayl
 - `backend/tests/labs/` — 4 fayl
 - `backend/tests/monitoring/` — 7 fayl
 - `backend/tests/sandbox/` — 2 fayl

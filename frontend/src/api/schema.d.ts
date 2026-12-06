@@ -1184,7 +1184,8 @@ export interface paths {
         };
         /** Talabaning yakuniy (tavsiya) bali */
         get: operations["sections_students_score_retrieve"];
-        put?: never;
+        /** Tavsiya ballni tasdiqlash yoki sabab bilan o'zgartirish (GRD-03) */
+        put: operations["sections_students_score_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1473,6 +1474,24 @@ export interface components {
          * @enum {string}
          */
         ColorEnum: "gray" | "blue" | "yellow" | "red" | "green";
+        ConfirmScoreInRequest: {
+            /** Format: decimal */
+            score?: string | null;
+            /** @default  */
+            reason: string;
+        };
+        ConfirmedFinalScore: {
+            /**
+             * Score
+             * Format: decimal
+             */
+            recommended: string;
+            overridden: boolean;
+            reason: string;
+            confirmed_by: string;
+            /** Format: date-time */
+            confirmed_at: string;
+        };
         CourseBrief: {
             slug: string;
             title: string;
@@ -1526,10 +1545,14 @@ export interface components {
             name: string;
         };
         FinalScore: {
-            /** Format: decimal */
-            total: string;
+            /**
+             * Total
+             * Format: decimal
+             */
+            recommended: string;
             max: number;
             components: components["schemas"]["FinalScoreComponent"][];
+            confirmed: components["schemas"]["ConfirmedFinalScore"] | null;
         };
         FinalScoreComponent: {
             /**
@@ -4189,6 +4212,32 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FinalScore"];
+                };
+            };
+        };
+    };
+    sections_students_score_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ConfirmScoreInRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
