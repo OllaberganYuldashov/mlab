@@ -354,6 +354,53 @@ paths:
                 type: string
                 format: binary
           description: ''
+  /api/datasets/{name}/work:
+    get:
+      operationId: datasets_work_retrieve
+      summary: Dataset erkin laboratoriyasi
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      tags:
+      - datasets
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetLabWorkOut'
+          description: ''
+    put:
+      operationId: datasets_work_update
+      summary: Dataset erkin laboratoriyasi avtosaqlashi
+      parameters:
+      - in: path
+        name: name
+        schema:
+          type: string
+        required: true
+      tags:
+      - datasets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LabSaveInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetLabSaveOut'
+          description: ''
   /api/directions:
     get:
       operationId: directions_list
@@ -2369,6 +2416,56 @@ components:
       required:
       - course
       - topics
+    DatasetLabBrief:
+      type: object
+      properties:
+        name:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        rows:
+          type: integer
+        columns:
+          type: array
+          items:
+            type: string
+      required:
+      - columns
+      - description
+      - name
+      - rows
+      - title
+    DatasetLabSaveOut:
+      type: object
+      properties:
+        version:
+          type: integer
+        saved_at:
+          type: string
+          format: date-time
+      required:
+      - saved_at
+      - version
+    DatasetLabWorkOut:
+      type: object
+      properties:
+        dataset:
+          $ref: '#/components/schemas/DatasetLabBrief'
+        version:
+          type: integer
+        notebook:
+          nullable: true
+        saved_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - dataset
+      - notebook
+      - saved_at
+      - version
     DatasetOut:
       type: object
       properties:

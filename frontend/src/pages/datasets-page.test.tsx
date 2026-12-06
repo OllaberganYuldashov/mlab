@@ -71,6 +71,38 @@ describe("datasetlar (DAT-02, #353)", () => {
       "rel",
       "noopener noreferrer",
     );
+    const labLinks = screen.getAllByRole("link", { name: messages["datasets.openInLab"] });
+    expect(labLinks[0]).toHaveAttribute("href", "/datasets/iris/lab");
+    expect(labLinks[1]).toHaveAttribute("href", "/datasets/digits/lab");
+  });
+
+  it("o'qituvchida erkin laboratoriya tugmasi ko'rinmaydi", async () => {
+    mockApi({
+      "GET /api/auth/me": () => ({
+        status: 200,
+        body: { ...STUDENT, role: "instructor" },
+      }),
+      "GET /api/datasets": () => ({
+        status: 200,
+        body: [
+          {
+            name: "iris",
+            title: "Iris gullari",
+            description: "150 o'lchov",
+            source_url: "https://archive.ics.uci.edu/dataset/53/iris",
+            license: "CC-BY-4.0",
+            license_url: "https://creativecommons.org/licenses/by/4.0/",
+            rows: 150,
+            columns: ["sepal_length"],
+            size: 3858,
+          },
+        ],
+      }),
+    });
+    window.history.replaceState(null, "", "/datasets");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Iris gullari" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: messages["datasets.openInLab"] })).toBeNull();
   });
 
   it("bo'sh va ruxsatsiz", async () => {

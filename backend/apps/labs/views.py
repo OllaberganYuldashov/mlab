@@ -143,7 +143,7 @@ def _work_payload(
     }
 
 
-def _conflict(work: LabWork | None) -> Response:
+def _conflict(work: Any) -> Response:
     return Response(
         {
             "code": "version_conflict",
