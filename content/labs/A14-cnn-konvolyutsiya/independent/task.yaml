@@ -1,0 +1,31 @@
+statement: |
+  **Dataset:** `digits` (8×8 tasvirlar), **variant yadrosi:** `{kernel}`, **namuna tasvir:** `{image}`,
+  **test ulushi:** `{test_size}`, **seed:** `{seed}`.
+
+  Tayyorlash: `df = mlab.load("digits")`, `images = df.drop(columns=["digit"]).to_numpy().reshape(-1, 8, 8)`,
+  `y = df["digit"]`. Uchta 3×3 filtr (yadro) bilan ko'p-filtrli konvolyutsiya qatlamini quring:
+  - `K_var = np.array({kernel})`
+  - `K_horiz = np.array([[-1, -2, -1], [0, 0, 0], [1, 2, 1]])` (gorizontal Sobel)
+  - `K_vert = np.array([[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]])` (vertikal Sobel)
+
+  1. **Ko'p-filtrli konvolyutsiya (`fmaps`, `pooled_maps`).** `images[{image}]` tasviriga `[K_var, K_horiz, K_vert]`
+     tartibida `correlate2d(img, K, mode="valid")` + ReLU (`np.maximum(..., 0)`) qo'llab `(3, 6, 6)` shaklli `fmaps`
+     massivini, har 6×6 xaritaga 2×2 max pooling (`.reshape(3, 2, 3, 2).max(axis=(1, 3))`) qo'llab `(3, 3, 3)` shaklli
+     `pooled_maps` massivini oling.
+  2. **Xususiyat matritsasi (`F_multi`, `F_single`).** Barcha 1797 tasvir uchun 3 ta filtrdan olingan `pooled_maps.ravel()`
+     (27 ta belgi) bo'yicha `F_multi` (`1797×27`) va faqat `K_var` bo'yicha `F_single` (`1797×9`) matritsalarini tuzing.
+  3. **Tasnif va taqqoslash (`acc_multi`, `acc_single`, `conclusion`).** `F_multi` va `F_single` ni
+     `train_test_split(..., test_size={test_size}, random_state={seed}, stratify=y)` bilan bo'lib,
+     `make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))` bilan test aniqliklarini (`acc_multi`,
+     `acc_single` — `float`) toping va ko'p-filtrli konvolyutsiya natijasini bitta filtr bilan solishtirib, kamida
+     20 belgidan iborat `conclusion` (`str`) xulosasini yozing.
+steps:
+  - key: filters
+    title: "Ko'p-filtrli konvolyutsiya va pooling"
+    points: 30
+  - key: features
+    title: "Xususiyat matritsasi (1797x27)"
+    points: 35
+  - key: classify
+    title: "Tasnif va taqqoslash"
+    points: 35

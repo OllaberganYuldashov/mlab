@@ -1,0 +1,25 @@
+statement: |
+  **Dataset:** `make_moons(n_samples=300, noise=0.25, random_state={seed})`, **alpha:** `{alpha}`, **test ulushi:** `{test_size}`.
+
+  Tayyorlash: `X, y = make_moons(n_samples=300, noise=0.25, random_state={seed})`,
+  `X_train, X_test, y_train, y_test = train_test_split(X, y, test_size={test_size}, random_state={seed}, stratify=y)`.
+
+  1. **MLP modellari (`train_scores`, `test_scores`).** Yashirin neyronlar soni `h` in `[1, 3, 10, 50]` uchun
+     `make_pipeline(StandardScaler(), MLPClassifier(hidden_layer_sizes=(h,), alpha={alpha}, max_iter=500, random_state={seed}))`
+     modelini `X_train, y_train` da o'qiting; `train_scores[h]` va `test_scores[h]` lug'atlariga (`dict[int, float]`)
+     o'qitish va test aniqliklarini yozing.
+  2. **Chiziqsiz chegara (`best_hidden`).** Eng yuqori test aniqligini bergan neyronlar sonini `best_hidden` (`int`;
+     tenglikda kichik `h`) sifatida toping.
+  3. **2×2 qaror chegarasi grafiklari.** `fig, axes = plt.subplots(2, 2, figsize=(10, 8))` yarating va har bir `h`
+     (`1, 3, 10, 50` tartibda `axes.flat` bo'yicha) uchun to'r bo'ylab qaror chegarasini `ax.contourf(...)` bilan,
+     nuqtalarni esa `ax.scatter(...)` bilan chizing; har grafik sarlavhasida (`title`) mos `h` soni bo'lsin.
+steps:
+  - key: models
+    title: "MLP modellari va aniqliklar"
+    points: 35
+  - key: nonlinear
+    title: "Chiziqsiz chegara va best_hidden"
+    points: 30
+  - key: boundaries
+    title: "2x2 qaror chegarasi grafiklari"
+    points: 35
