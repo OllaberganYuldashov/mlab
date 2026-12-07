@@ -1,6 +1,6 @@
 /** UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi. */
 import { useEffect, useRef, useState } from "react";
-import { api, type Me } from "./api";
+import { api, type ApiSchema, type Me } from "./api";
 import type { Announcement } from "./chat/chat";
 import { showTime } from "./datetime";
 import { type MessageKey, t } from "./i18n";
@@ -111,7 +111,7 @@ export default function SiteHeader({
     let active = true;
     void (async () => {
       try {
-        const res = await api<{ announcements: Announcement[] }>("/api/me/announcements");
+        const res = await api<ApiSchema<"Announcements">>("/api/me/announcements");
         if (active && res.ok && Array.isArray(res.data?.announcements)) {
           setAnnouncements(res.data.announcements);
         }

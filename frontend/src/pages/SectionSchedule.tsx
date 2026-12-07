@@ -1,15 +1,12 @@
 /** Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10) — SectionWindowsPanel qismlari. */
 import { type FormEvent, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { localToIso, showTime, uzDateToIso } from "../datetime";
 import { type MessageKey, t } from "../i18n";
 import { errorText } from "./errorText";
 
-
-interface Deadline {
-  assignment: string;
-  due_at: string;
-}
+type Deadline = ApiSchema<"IndependentDeadline">;
+type PlanItem = ApiSchema<"WindowPlanItem">;
 export function WeeklyPlan({
   sectionId,
   onSaved,
@@ -22,18 +19,16 @@ export function WeeklyPlan({
   const [minutes, setMinutes] = useState("80");
   const [start, setStart] = useState("");
   const [overwrite, setOverwrite] = useState(false);
-  const [plan, setPlan] = useState<
-    { topic: string; opens_at: string; closes_at: string }[] | null
-  >(null);
+  const [plan, setPlan] = useState<PlanItem[] | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(preview: boolean) {
     setMessage(null);
     setError(null);
-    const result = await api<{
-      plan: { topic: string; opens_at: string; closes_at: string }[];
-    }>(`/api/sections/${sectionId}/windows/plan`, {
+    const result = await api<ApiSchema<"WindowPlan">>(
+      `/api/sections/${sectionId}/windows/plan`,
+      {
       method: "POST",
       body: {
         slots: [{ weekday: Number(weekday), time, minutes: Number(minutes) }],
@@ -163,7 +158,7 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const result = await api<{ deadlines: Deadline[] }>(
+      const result = await api<ApiSchema<"DeadlineList">>(
         `/api/sections/${sectionId}/deadlines`,
       );
       if (active && result.ok) setRows(result.data.deadlines);

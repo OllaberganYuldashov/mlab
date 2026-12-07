@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
@@ -18,7 +18,6 @@ import StreamlitPanel from "../lab/StreamlitPanel";
 import TutorPanel from "../lab/TutorPanel";
 import { type Notebook as NotebookState, emptyNotebook, newCellId } from "../lab/notebook";
 import { Link } from "../Link";
-import type { LabState } from "./TopicsPage";
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
@@ -41,22 +40,12 @@ function writeFlag(key: string, value: boolean): void {
   }
 }
 
-type Policy = "on_time" | "late" | "practice" | "closed";
-
-interface Work {
-  version: number;
+/** `LabWorkOut.notebook` JSONField (`unknown`) — `NotebookState | null` ga toraytiriladi. */
+type Work = Omit<ApiSchema<"LabWorkOut">, "notebook"> & {
   notebook: NotebookState | null;
-  saved_at: string | null;
-  policy: Policy;
-  paste_limit: number;
-  proctored: boolean;
-}
+};
 
-interface TopicBrief {
-  code: string;
-  title: string;
-  lab: LabState | null;
-}
+type TopicBrief = ApiSchema<"TopicBrief">;
 
 interface Loaded {
   work: Work;
@@ -80,7 +69,7 @@ export default function LabPage({ code }: { code: string }) {
     void (async () => {
       const [work, topics] = await Promise.all([
         api<Work>(`/api/labs/${code}/work`),
-        api<{ topics: TopicBrief[] }>("/api/course/topics"),
+        api<ApiSchema<"CourseTopics">>("/api/course/topics"),
       ]);
       if (!active) return;
       if (!work.ok) {

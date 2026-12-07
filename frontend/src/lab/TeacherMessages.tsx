@@ -4,18 +4,13 @@
  * Matn React matni sifatida ko'rsatiladi: HTML talqin qilinmaydi (XSS yo'q).
  */
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { HEARTBEAT_MS } from "./activity";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 
-export interface TeacherMessage {
-  id: number;
-  text: string;
-  sender: string;
-  created_at: string;
-}
+export type TeacherMessage = ApiSchema<"InstructorMessage">;
 
 interface SocketLike {
   onopen?: (() => void) | null;
@@ -36,7 +31,7 @@ export default function TeacherMessages({
   useEffect(() => {
     let active = true;
     const load = async () => {
-      const res = await api<{ messages: TeacherMessage[] }>(
+      const res = await api<ApiSchema<"LabMessages">>(
         `/api/labs/${encodeURIComponent(code)}/messages`,
       );
       if (active && res.ok) setMessages(res.data.messages);

@@ -7,7 +7,7 @@
  * - 409: ish boshqa oynada o'zgargan — foydalanuvchi tanlaydi (o'zimniki / serverdagi).
  * - 403 `lab_closed`: oyna yopildi — saqlash to'xtaydi, lokal nusxa qoladi.
  */
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import type { Notebook } from "./notebook";
 
 export const SAVE_INTERVAL_MS = 10_000;
@@ -83,7 +83,7 @@ export async function putWorkAt(
   notebook: Notebook,
 ): Promise<SaveOutcome> {
   try {
-    const result = await api<{ version: number; saved_at: string }>(url, {
+    const result = await api<ApiSchema<"LabSaveOut"> | ApiSchema<"DatasetLabSaveOut">>(url, {
       method: "PUT",
       body: { version, notebook },
     });

@@ -1,6 +1,6 @@
 /** LAB-04 (#354): dataset bo'yicha erkin laboratoriya — topshiriqsiz, avtosaqlanuvchi notebook. */
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import {
@@ -20,18 +20,10 @@ import { findAppSource } from "../lab/stlite";
 import StreamlitPanel from "../lab/StreamlitPanel";
 import { Link } from "../Link";
 
-interface DatasetWorkOut {
-  dataset: {
-    name: string;
-    title: string;
-    description: string;
-    rows: number;
-    columns: string[];
-  };
-  version: number;
+/** `DatasetLabWorkOut.notebook` JSONField (`unknown`) — `NotebookState | null` ga toraytiriladi. */
+type DatasetWorkOut = Omit<ApiSchema<"DatasetLabWorkOut">, "notebook"> & {
   notebook: NotebookState | null;
-  saved_at: string | null;
-}
+};
 
 interface Loaded {
   dataset: DatasetWorkOut["dataset"];

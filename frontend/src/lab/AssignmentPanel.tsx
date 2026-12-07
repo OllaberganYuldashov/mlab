@@ -3,7 +3,7 @@
  * qadam kartochkalari, kodni katakka qo'yish va pastki amallar paneli (Tekshirish / Topshirish / Yordam).
  */
 import { type ReactNode, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
 import type { CodeBlockInfo } from "../markdown";
 import { Markdown } from "../Markdown.view";
@@ -19,24 +19,13 @@ import type { Notebook } from "./notebook";
 import { getRuntime } from "./runtime";
 import SubmitPanel from "./SubmitPanel";
 
-type Level = "basic" | "medium" | "advanced";
+type Level = ApiSchema<"LevelEnum">;
 
-export interface Assignment {
-  code: string;
-  title: string;
+/** `MyAssignmentOut` da `level` string va `params` JSONField (`unknown`) — shu yerda toraytiriladi. */
+export type Assignment = Omit<ApiSchema<"MyAssignmentOut">, "level" | "params"> & {
   level: Level;
-  statement: string;
   params: Record<string, unknown>;
-  steps: {
-    key: string;
-    title: string;
-    points: number;
-    visible_test: string | null;
-  }[];
-  /** ADP-03: challenge bormi va (to'liq ball olingach) uning matni. */
-  has_challenge: boolean;
-  challenge: string | null;
-}
+};
 
 type State =
   | { kind: "loading" }

@@ -8,17 +8,11 @@
  * - AI-03: savol maydoniga paste/drop o'chirilgan; AI javobidan nusxa olish (copy/cut/selection) o'chirilgan.
  */
 import { type ClipboardEvent, type DragEvent, type FormEvent, type MouseEvent, useEffect, useId, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { type MessageKey, t } from "../i18n";
 
-export type AiMode = "off" | "guide" | "explain" | "full";
-
-interface TutorStatus {
-  mode: AiMode;
-  remaining: number;
-  limit: number;
-  reason: string | null;
-}
+export type AiMode = ApiSchema<"TutorStatusOutModeEnum">;
+type TutorStatus = ApiSchema<"TutorStatusOut">;
 
 interface TutorTurn {
   id: number;
@@ -26,15 +20,8 @@ interface TutorTurn {
   answer: string;
 }
 
-interface TutorAnswer {
-  answer: string;
-  remaining: number;
-}
-
-interface TutorError {
-  code?: string;
-  detail?: string;
-}
+type TutorAnswer = ApiSchema<"TutorAnswerOut">;
+type TutorError = Partial<ApiSchema<"TutorErrorOut">>;
 
 const MAX_QUESTION = 2000;
 const MAX_CODE = 20000;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { buildGlossaryMap, fetchGlossary, type GlossaryTerm } from "../glossary";
 import { GlossaryPopover } from "../GlossaryPopover";
@@ -10,6 +10,7 @@ import VisualBlock from "../visual/VisualBlock";
 import type { CodeBlockInfo } from "../markdown";
 import { Markdown } from "../Markdown.view";
 
+/** `LectureStepOut.question` OpenAPI'da JSONField (`unknown`) — tezkor savol tuzilmasi shu yerda beriladi. */
 interface QuickQuestion {
   question: string;
   options: string[];
@@ -17,20 +18,13 @@ interface QuickQuestion {
   explain: string;
 }
 
-interface Step {
-  order: number;
-  title: string;
-  body: string;
+type Step = Omit<ApiSchema<"LectureStepOut">, "question"> & {
   question: QuickQuestion | null;
-}
+};
 
-interface Lecture {
-  topic: { code: string; title: string };
-  title: string;
-  prev: string | null;
-  next: string | null;
+type Lecture = Omit<ApiSchema<"LectureOut">, "steps"> & {
   steps: Step[];
-}
+};
 
 const LETTERS = "ABCDEF";
 

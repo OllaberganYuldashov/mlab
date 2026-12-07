@@ -2,19 +2,14 @@
  * Guruh chati (COM-01): xabar turlari va ro'yxatni birlashtirish. Server tarixi eng yangisidan
  * (keyset `?before=`), ekranda esa eskisidan yangisiga — ID bo'yicha tartib, takrorsiz.
  */
-export interface ChatMessage {
-  id: number;
-  text: string;
-  author: { id: number; full_name: string; role: string };
-  created_at: string;
-  deleted: boolean;
-}
+import type { ApiSchema } from "../api";
 
-export interface ChatHistory {
+export type ChatMessage = ApiSchema<"ChatMessage">;
+
+/** OpenAPI `ChatHistory` da `messages` maydoni yo'q — shu yerda kengaytiriladi. */
+export type ChatHistory = ApiSchema<"ChatHistory"> & {
   messages: ChatMessage[];
-  next_before: number | null;
-  chat_enabled: boolean;
-}
+};
 
 export const TEXT_MAX = 1000;
 /** WebSocket bo'lmasa (Redis, proksi) — shu oraliqda oxirgi sahifa qayta olinadi. */
@@ -32,13 +27,7 @@ export function mergeMessages(
 }
 
 /** COM-03: guruh e'loni (server `announcement_out`). */
-export interface Announcement {
-  id: number;
-  text: string;
-  author: string;
-  created_at: string;
-  updated_at: string;
-}
+export type Announcement = ApiSchema<"Announcement">;
 
 export const ANNOUNCEMENT_MAX = 2000;
 /** E'lonlar kam o'zgaradi — WebSocket bo'lmasa siyrakroq so'raladi. */

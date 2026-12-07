@@ -5,7 +5,7 @@
  * bo'lmasa har POLL_MS da. Matn React matni — HTML talqin qilinmaydi.
  */
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import {
@@ -47,7 +47,7 @@ export default function AnnouncementsPanel({
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await api<{ announcements: Announcement[] }>(url);
+    const res = await api<ApiSchema<"Announcements">>(url);
     if (res.ok) setItems(res.data.announcements);
   }, [url]);
 

@@ -4,15 +4,12 @@
  * So'rov navbatda turganda holat har HEARTBEAT_MS da yangilanadi: o'qituvchi "ko'rildi" qilsa, talaba ko'radi.
  */
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { HEARTBEAT_MS } from "./activity";
 
-export interface HelpState {
-  requested_at: string | null;
-  seen_at: string | null;
-}
+export type HelpState = ApiSchema<"LabHelp">;
 
 export default function HelpButton({ code }: { code: string }) {
   const [loaded, setLoaded] = useState<{

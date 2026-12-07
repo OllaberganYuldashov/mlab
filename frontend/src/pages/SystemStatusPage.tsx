@@ -1,38 +1,12 @@
 /** ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`). */
 import { type ReactNode, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
 
-export type CardLevel = "ok" | "warn" | "fail";
-type CheckLevel = "ok" | "fail";
-
-export interface SystemStatusData {
-  checked_at: string;
-  services: { db: CheckLevel; redis: CheckLevel };
-  queue: {
-    status: CardLevel;
-    queued: number;
-    running: number;
-    oldest_queued_seconds: number | null;
-  };
-  sandbox: { status: CheckLevel; backend: "launcher" | "fake" };
-  ai: {
-    status: CardLevel;
-    provider: "fake" | "gemini";
-    used_today: number;
-    limit_today: number;
-    student_limit: number;
-    students_at_limit: number;
-  };
-  disk: {
-    status: CardLevel;
-    total_bytes: number;
-    free_bytes: number;
-    free_percent: number;
-  };
-}
+export type CardLevel = ApiSchema<"HealthEnum">;
+export type SystemStatusData = ApiSchema<"SystemStatus">;
 
 const BADGE_CLASS: Record<CardLevel, string> = {
   ok: "badge badge-ok",
