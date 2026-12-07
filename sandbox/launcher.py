@@ -253,6 +253,8 @@ def make_handler(launcher: Launcher) -> type[BaseHTTPRequestHandler]:
             # Joy bo'lmasa — tanani o'qimasdan 503 (band launcher xotirasini to'ldirmaymiz).
             if not launcher.slots.acquire(blocking=False):
                 self.close_connection = True
+                # #488: worker busy'ni urinish sanamaydi — launcher tomonda ko'rinsin.
+                logger.warning(json.dumps({"event": "launcher.busy"}))
                 self._send(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "busy"})
                 return
             try:

@@ -17,6 +17,7 @@ import json
 import urllib.error
 import urllib.request
 from collections import deque
+from http import HTTPStatus
 from typing import Any, Protocol
 
 from django.conf import settings
@@ -32,6 +33,10 @@ HEALTH_TIMEOUT = 3  # s: holat sahifasi launcher osilib qolsa ham tez javob bera
 
 class SandboxUnavailable(RuntimeError):
     """Sandbox javob bermadi — infratuzilma xatosi (qayta urinish mumkin)."""
+
+
+class SandboxBusy(SandboxUnavailable):
+    """Launcher slotlari band (503 `busy`, #488): vaqtinchalik — urinish sanalmaydi."""
 
 
 class Sandbox(Protocol):
@@ -73,7 +78,10 @@ class LauncherSandbox:
             with urllib.request.urlopen(request, timeout=LAUNCHER_TIMEOUT) as response:  # noqa: S310
                 body = response.read(MAX_RESPONSE + 1)
         except urllib.error.HTTPError as exc:
-            exc.close()  # javob tanasi soketni ushlab turmasin
+            with exc:  # javob tanasi soketni ushlab turmasin
+                busy = exc.code == HTTPStatus.SERVICE_UNAVAILABLE and _error_code(exc) == "busy"
+            if busy:
+                raise SandboxBusy("launcher: busy") from exc
             raise SandboxUnavailable(f"launcher: HTTP {exc.code}") from exc
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise SandboxUnavailable(f"launcher: {type(exc).__name__}") from exc
@@ -133,3 +141,12 @@ def get_sandbox() -> Sandbox:
     if settings.SANDBOX_BACKEND == "fake":
         return fake
     return LauncherSandbox(str(settings.SANDBOX_LAUNCHER_URL))
+
+
+def _error_code(exc: urllib.error.HTTPError) -> str | None:
+    """Launcher xato javobidagi `error` (kichik JSON); o'qib bo'lmasa — None."""
+    try:
+        data = json.loads(exc.read(256))
+    except (ValueError, OSError):
+        return None
+    return data.get("error") if isinstance(data, dict) else None
