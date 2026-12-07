@@ -46,6 +46,12 @@ from apps.grading.code_flags import FLAGS, code_flags
         ("import sys\nsys.stdout = buf", "monkeypatch"),
         ("import json\ndel json.loads", "monkeypatch"),
         ("import unittest\nunittest.TestCase.assertEqual = f", "monkeypatch"),
+        # #167 (I3 security-review): runner `__main__` sifatida ishlaydi — uning funksiyalarini
+        # almashtirish barcha yashirin testlarni "o'tdi" qiladi.
+        ("import __main__\n__main__._run_test_file = f", "monkeypatch"),
+        ("import __main__ as m\nm.x = 1", "monkeypatch"),
+        ("from __main__ import _run_test_file", "monkeypatch"),
+        ("import __main__\nsetattr(__main__, 'x', f)", "monkeypatch"),
         # jarayondan chiqish, fayl deskriptorlari, past daraja
         ("import os\nos._exit(0)", "process"),
         ("import os\nos.fork()", "process"),
@@ -85,6 +91,7 @@ def test_agr_05_hook_patterns_are_flagged(code: str, flag: str) -> None:
         "def exec_step(x):\n    return x\nexec_step(1)",
         "result = evaluate(model)",
         "import random\nrandom.seed(42)",
+        "if __name__ == '__main__':\n    print(1)",  # odatiy idioma — `__main__` moduli emas
     ],
 )
 def test_agr_05_ordinary_lab_code_is_not_flagged(code: str) -> None:

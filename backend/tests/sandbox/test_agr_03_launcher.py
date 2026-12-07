@@ -69,6 +69,8 @@ elif mode == "deep":
     sys.stdout.write("[" * 400000)
 elif mode == "garbage":
     sys.stdout.write("not json")
+elif mode == "surrogate":  # #167: talaba xabarida juftsiz surrogat (JSON'da ruxsat)
+    sys.stdout.write(json.dumps({{"status": "ok", "tests": [], "stdout": "\\ud800"}}))
 elif mode == "forged":  # #204: ota jarayon o'ldirilgan, stdout'da soxta natija
     sys.stdout.write(json.dumps({{"status": "ok", "tests": [{{"passed": True}}]}}))
     sys.exit(1)
@@ -269,6 +271,13 @@ def test_agr_03_http_run_returns_runner_json(server: str) -> None:
     status, body, _ = _request(server + "/run", "POST", PAYLOAD)
     assert status == 200
     assert body["status"] == "ok"
+
+
+def test_agr_03_167_http_reply_with_lone_surrogate_is_not_500(server: str, fake: Fake) -> None:
+    fake.mode("surrogate")
+    status, body, _ = _request(server + "/run", "POST", PAYLOAD)
+    assert status == 200
+    assert body["stdout"] == "\ud800"
 
 
 def test_agr_03_http_healthz(server: str) -> None:

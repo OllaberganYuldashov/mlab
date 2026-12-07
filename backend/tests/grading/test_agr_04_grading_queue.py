@@ -24,12 +24,14 @@ from apps.grading.content import import_labs
 from apps.grading.models import Assignment, StudentAssignment, Submission, SubmissionStatus
 from apps.grading.sandbox import LauncherSandbox, SandboxUnavailable, fake
 from apps.grading.variants import assign
+from apps.grading.views_student import MAX_CODE
 from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved
 from tests.test_nfr_16_settings_fail_fast import DEV_ENV, STRONG_KEY, run_django
 
 pytestmark = pytest.mark.django_db
 
+LAUNCHER_MAX_INPUT = 2_000_000  # bayt: sandbox/launcher.py MAX_INPUT (runner bilan bir xil)
 HIDDEN_LOAD = "def test_shape(ns, params):\n    assert ns['df'].shape[0] > 0\n"
 
 
@@ -390,9 +392,11 @@ class _Handler(BaseHTTPRequestHandler):
     reply: bytes = b"{}"
     status_code = 200
     received: list[dict[str, Any]] = []  # noqa: RUF012
+    lengths: list[int] = []  # noqa: RUF012
 
     def do_POST(self) -> None:
         length = int(self.headers["Content-Length"])
+        type(self).lengths.append(length)
         type(self).received.append(json.loads(self.rfile.read(length)))
         self.send_response(self.status_code)
         self.send_header("Content-Type", "application/json")
@@ -408,7 +412,7 @@ def launcher() -> Iterator[str]:
     server = HTTPServer(("127.0.0.1", 0), _Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    _Handler.received = []
+    _Handler.received, _Handler.lengths = [], []
     yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()
     server.server_close()
@@ -418,6 +422,22 @@ def test_agr_04_launcher_posts_payload_and_parses_result(launcher: str) -> None:
     _Handler.reply, _Handler.status_code = json.dumps(_result(("a", "hidden", True))).encode(), 200
     assert LauncherSandbox(launcher + "/").run({"code": "x", "tests": []})["status"] == "ok"
     assert _Handler.received == [{"code": "x", "tests": []}]
+
+
+def test_agr_03_167_max_code_fits_launcher_input_limit(launcher: str) -> None:
+    """#167 (I3 security-review): 200k belgilik kod (emoji ham) launcher'ning 2 MB ichida.
+
+    `\\uXXXX` qochirish bilan 200k emoji ≈ 2,4 MB bo'lardi — launcher 413, worker 3 marta
+    qayta urinib, topshiriq `sandbox_unavailable` bilan tugardi. Endi UTF-8 (≈ 800 KB).
+    """
+    _Handler.reply, _Handler.status_code = json.dumps(_result(("a", "hidden", True))).encode(), 200
+    code = "\U0001f600" * MAX_CODE
+    LauncherSandbox(launcher).run({"code": code, "tests": []})
+    assert _Handler.received[0]["code"] == code
+    assert _Handler.lengths[0] < LAUNCHER_MAX_INPUT // 2
+    lone = "x = '\ud800'"  # juftsiz surrogat: JSON'da ruxsat, UTF-8'da yo'q — yiqilmasin
+    LauncherSandbox(launcher).run({"code": lone, "tests": []})
+    assert _Handler.received[1]["code"] == lone
 
 
 @pytest.mark.parametrize(

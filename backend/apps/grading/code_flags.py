@@ -74,6 +74,9 @@ _PREFIX: dict[str, str] = {
     "subprocess": PROCESS,
     "pty": PROCESS,
     "_posixsubprocess": PROCESS,
+    # Runner `python -I runner.py` — `__main__`: uning funksiyalarini almashtirish testlarni
+    # soxtalashtiradi (#167, I3 security-review). Talaba kodiga `__main__` moduli kerak emas.
+    "__main__": MONKEYPATCH,
 }
 
 _SIGNAL_FUNCS = frozenset(
@@ -138,6 +141,7 @@ _PROTECTED_ROOTS = frozenset(
         "pickle",
         "unittest",
         "pytest",
+        "__main__",
     }
 )
 _PROTECTED_PREFIX = ("numpy.testing",)

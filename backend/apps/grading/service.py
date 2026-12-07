@@ -53,7 +53,7 @@ MAX_ATTEMPTS = 3
 QUESTIONS_PER_ATTEMPT = 2  # INT-02
 POSITIONS_BROADCAST_LIMIT = 200  # navbat bundan uzun bo'lsa, qolganlar o'rnini API'dan oladi
 TIME_LIMIT = 10  # s: talaba kodi va har test uchun (runner ichida)
-# Celery `task_time_limit` (90 s) dan uzoq "running" — worker o'lgan; qayta egallash mumkin.
+# Celery `task_time_limit` (110 s) dan uzoq "running" — worker o'lgan; qayta egallash mumkin.
 STALE_RUNNING = timedelta(seconds=180)
 # Shuncha vaqt "queued" turgan yozuv navbatga yetib bormagan bo'lishi mumkin (broker yiqilgan).
 STALE_QUEUED = timedelta(minutes=2)
