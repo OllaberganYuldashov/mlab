@@ -15,12 +15,19 @@ chegarasi yoziladi).
 
 from __future__ import annotations
 
+import asyncio
+import atexit
 import logging
 import time
+from concurrent.futures import ThreadPoolExecutor
+from functools import update_wrapper
 from typing import Any, NamedTuple
 
+from asgiref.sync import markcoroutinefunction, sync_to_async
 from django.conf import settings
 from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponseBase
+from django.utils.decorators import classonlymethod
 from drf_spectacular.utils import (
     OpenApiParameter,
     OpenApiResponse,
@@ -48,7 +55,7 @@ from apps.sections.settings import effective_ai_mode
 from apps.tutor import prompts, quota
 from apps.tutor.models import TutorOutcome, TutorRequest
 from apps.tutor.privacy import redact
-from apps.tutor.providers import AiUnavailable, TutorPrompt, get_provider
+from apps.tutor.providers import TOTAL_TIMEOUT, AiUnavailable, TutorPrompt, get_provider
 
 logger = logging.getLogger("mlab.tutor")
 
@@ -68,8 +75,12 @@ AI_TOTAL_LIMIT = (
     "hozircha o'qituvchingizdan yordam so'rang."
 )
 # Bitta talaba bir vaqtda bitta so'rov: worker'lar parallel so'rovlar bilan band bo'lmasin.
-# TTL — provayderning eng uzun kutishidan (2 x 20 s + jitter) katta; jarayon o'lsa qulf o'zi ketadi.
+# TTL - provayderning eng uzun kutishidan (20 s) katta; jarayon o'lsa qulf o'zi ketadi.
 INFLIGHT_TTL = 60
+# AI-07 (#448): AI provayderi uchun alohida threadpool - ASGI/Django threadpool'ni bloklamasin.
+_TUTOR_WORKERS = 64
+_TUTOR_POOL = ThreadPoolExecutor(max_workers=_TUTOR_WORKERS, thread_name_prefix="tutor-ai")
+atexit.register(_TUTOR_POOL.shutdown, False)
 
 
 class TutorThrottle(SimpleRateThrottle):
@@ -143,12 +154,222 @@ class TutorStatusView(APIView):
         )
 
 
+class _PreparedAsk(NamedTuple):
+    drf_request: Request
+    prompt: TutorPrompt
+    ctx: _Context
+    lock_token: str
+    ticket: quota.Ticket
+
+
+def _render_drf(
+    view: APIView, drf_request: Request, response: Response, *args: Any, **kwargs: Any
+) -> HttpResponseBase:
+    finalized = view.finalize_response(drf_request, response, *args, **kwargs)
+    if hasattr(finalized, "render"):
+        finalized.render()
+    view.response = finalized
+    return finalized
+
+
 class TutorAskView(APIView):
     """AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga."""
 
     permission_classes = (IsStudent,)
     parser_classes = (JSONParser,)
     throttle_classes = (TutorThrottle,)
+
+    @classonlymethod
+    def as_view(cls, **initkwargs: Any) -> Any:
+        sync_view = super().as_view(**initkwargs)
+
+        async def view(request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+            instance = cls(**initkwargs)
+            instance.setup(request, *args, **kwargs)
+            if not hasattr(instance, "request"):
+                raise AttributeError(
+                    f"{cls.__name__} instance has no 'request' attribute. Did you override "
+                    "setup() and forget to call super()?"
+                )
+            return await instance._dispatch_async(request, *args, **kwargs)
+
+        view_any: Any = view
+        view_any.view_class = cls
+        view_any.view_initkwargs = initkwargs
+        view_any.cls = getattr(sync_view, "cls", cls)
+        view_any.initkwargs = getattr(sync_view, "initkwargs", initkwargs)
+        view_any.csrf_exempt = getattr(sync_view, "csrf_exempt", True)
+        update_wrapper(view, cls, updated=())
+        update_wrapper(view, cls.dispatch, assigned=())
+        markcoroutinefunction(view)
+        return view
+
+    async def _dispatch_async(
+        self, request: HttpRequest, *args: Any, **kwargs: Any
+    ) -> HttpResponseBase:
+        if (request.method or "").upper() != "POST":
+            return await sync_to_async(self.dispatch, thread_sensitive=True)(
+                request, *args, **kwargs
+            )
+        prepared = await sync_to_async(self._prepare, thread_sensitive=True)(
+            request, *args, **kwargs
+        )
+        if not isinstance(prepared, _PreparedAsk):
+            return prepared
+        started = time.monotonic()
+        answer: str | None = None
+        error: BaseException | None = None
+        try:
+            loop = asyncio.get_running_loop()
+            answer = await asyncio.wait_for(
+                loop.run_in_executor(_TUTOR_POOL, get_provider().answer, prepared.prompt),
+                timeout=TOTAL_TIMEOUT + 1.0,
+            )
+        except asyncio.CancelledError:
+            await asyncio.shield(
+                sync_to_async(self._abort_cancelled, thread_sensitive=True)(prepared)
+            )
+            raise
+        except TimeoutError:
+            error = AiUnavailable("timeout")
+        except Exception as exc:
+            error = exc
+        return await sync_to_async(self._finish, thread_sensitive=True)(
+            prepared, answer, error, started, *args, **kwargs
+        )
+
+    def _abort_cancelled(self, prepared: _PreparedAsk) -> None:
+        try:
+            quota.release(prepared.ticket)
+        finally:
+            quota.release_inflight(prepared.ctx.student.pk, prepared.lock_token)
+
+    def _prepare(
+        self, request: HttpRequest, *args: Any, **kwargs: Any
+    ) -> HttpResponseBase | _PreparedAsk:
+        self.args = args
+        self.kwargs = kwargs
+        drf_req = self.initialize_request(request, *args, **kwargs)
+        self.request = drf_req
+        self.headers = self.default_response_headers
+        try:
+            self.initial(drf_req, *args, **kwargs)
+            code = str(kwargs["code"])
+            student, section, topic = _student_context(drf_req.user, code)
+            data = _AskIn(data=drf_req.data)
+            data.is_valid(raise_exception=True)
+            mode, deny_code = resolve_ai_mode(section, topic)
+            if mode == AiMode.OFF:
+                detail = AI_PROCTORED if deny_code == "ai_proctored" else AI_DISABLED
+                return _render_drf(
+                    self,
+                    drf_req,
+                    Response(
+                        {"code": deny_code, "detail": detail}, status=status.HTTP_403_FORBIDDEN
+                    ),
+                    *args,
+                    **kwargs,
+                )
+            question = data.validated_data["question"]
+            prompt = TutorPrompt(
+                system=prompts.build_system_prompt(mode),
+                question=redact(question, student),
+                code=redact(data.validated_data["code"], student),
+                topic=redact(f"{topic.code}. {topic.title}", student),
+            )
+            lock_token = quota.acquire_inflight(student.pk, INFLIGHT_TTL)
+            if lock_token is None:
+                return _render_drf(
+                    self,
+                    drf_req,
+                    Response(
+                        {"code": "ai_busy", "detail": AI_BUSY},
+                        status=status.HTTP_429_TOO_MANY_REQUESTS,
+                    ),
+                    *args,
+                    **kwargs,
+                )
+            try:
+                ticket = quota.check(student.pk)
+            except quota.Exhausted as exc:
+                quota.release_inflight(student.pk, lock_token)
+                return _render_drf(
+                    self, drf_req, _limit_response(exc.scope, student.pk), *args, **kwargs
+                )
+            except BaseException:
+                quota.release_inflight(student.pk, lock_token)
+                raise
+            return _PreparedAsk(
+                drf_request=drf_req,
+                prompt=prompt,
+                ctx=_Context(student, section, topic, mode, question),
+                lock_token=lock_token,
+                ticket=ticket,
+            )
+        except Exception as exc:
+            return _render_drf(self, drf_req, self.handle_exception(exc), *args, **kwargs)
+
+    def _finish(
+        self,
+        prepared: _PreparedAsk,
+        answer: str | None,
+        error: BaseException | None,
+        started: float,
+        *args: Any,
+        **kwargs: Any,
+    ) -> HttpResponseBase:
+        ctx = prepared.ctx
+        log = {
+            "event": "tutor.answer",
+            "student_id": ctx.student.pk,
+            "topic": ctx.topic.code,
+            "mode": ctx.mode.value,
+            "prompt_version": prompts.VERSION,
+        }
+        try:
+            if error is None and answer is not None:
+                try:
+                    ms = round((time.monotonic() - started) * 1000)
+                    _save(ctx, answer, TutorOutcome.OK)
+                    monitoring.count_ai_request(ctx.student.pk, ctx.section.pk, ctx.topic.pk)
+                    realtime.publish_student(ctx.section, ctx.topic, ctx.student.pk)
+                    logger.info("tutor.answer", extra={**log, "outcome": "ok", "ms": ms})
+                    resp = Response({"answer": answer, "remaining": prepared.ticket.remaining})
+                except Exception:
+                    ms = round((time.monotonic() - started) * 1000)
+                    logger.exception("tutor.error", extra={**log, "outcome": "error", "ms": ms})
+                    quota.release(prepared.ticket)
+                    resp = Response(
+                        {"code": "ai_error", "detail": AI_UNAVAILABLE},
+                        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                    )
+            elif isinstance(error, AiUnavailable):
+                ms = round((time.monotonic() - started) * 1000)
+                logger.warning(
+                    "tutor.unavailable",
+                    extra={**log, "outcome": "unavailable", "reason": error.reason, "ms": ms},
+                )
+                quota.release(prepared.ticket)
+                _save_safe(ctx, "", TutorOutcome.UNAVAILABLE)
+                resp = Response(
+                    {"code": "ai_unavailable", "detail": AI_UNAVAILABLE},
+                    status=status.HTTP_503_SERVICE_UNAVAILABLE,
+                )
+            else:
+                ms = round((time.monotonic() - started) * 1000)
+                logger.error(
+                    "tutor.error",
+                    extra={**log, "outcome": "error", "ms": ms},
+                    exc_info=error,
+                )
+                quota.release(prepared.ticket)
+                resp = Response(
+                    {"code": "ai_error", "detail": AI_UNAVAILABLE},
+                    status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                )
+            return _render_drf(self, prepared.drf_request, resp, *args, **kwargs)
+        finally:
+            quota.release_inflight(ctx.student.pk, prepared.lock_token)
 
     @extend_schema(
         request=_AskIn,
@@ -169,6 +390,7 @@ class TutorAskView(APIView):
         summary="Ustoz-AI savoli",
     )
     def post(self, request: Request, code: str) -> Response:
+        # Sinxron DRF / OpenAPI sxemasi uchun; HTTP so'rovlar `as_view` async yo'lidan o'tadi.
         student, section, topic = _student_context(request.user, code)
         data = _AskIn(data=request.data)
         data.is_valid(raise_exception=True)
