@@ -33,6 +33,7 @@ afterEach(() => {
 const URL = "/api/labs/M01/submissions";
 const sub = (over: Partial<Submission>): Submission => ({
   id: 1,
+  kind: "lab",
   status: "queued",
   position: 1,
   policy: "on_time",

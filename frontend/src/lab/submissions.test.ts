@@ -4,6 +4,7 @@ import { type Submission, watchSubmission } from "./submissions";
 
 const base: Submission = {
   id: 7,
+  kind: "lab",
   status: "queued",
   position: 2,
   policy: "on_time",

@@ -4,38 +4,12 @@
  * Rang server soati bilan hisoblanadi va vaqt o'tishi bilan o'zgaradi (ko'k → sariq → kulrang), shuning uchun
  * ulanish bor paytda ham snapshot har `RESYNC_MS` da olinadi. Ulanish yo'q (Redis, proksi) — har `POLL_MS` da.
  */
-import { api, type ApiResult } from "../api";
+import { api, type ApiResult, type ApiSchema } from "../api";
 
-export type TileColor = "gray" | "blue" | "yellow" | "red" | "green";
-
-export interface MonitorTile {
-  student: { id: number; full_name: string };
-  color: TileColor;
-  step: string;
-  step_since: string | null;
-  errors_on_step: number;
-  last_error: string;
-  ai_requests: number;
-  last_seen: string | null;
-  help_requested_at: string | null;
-  level: string | null;
-  variant: number | null;
-  attempts: number;
-  submitted: boolean;
-}
-
-export interface MonitorStep {
-  key: string;
-  title: string;
-}
-
-export interface MonitorSnapshot {
-  topic: string;
-  server_time: string;
-  /** MON-07: topshiriq qadamlari tartibda (grafik uchun). */
-  steps: MonitorStep[];
-  tiles: MonitorTile[];
-}
+export type TileColor = ApiSchema<"ColorEnum">;
+export type MonitorTile = ApiSchema<"MonitorTile">;
+export type MonitorStep = ApiSchema<"MonitorStep">;
+export type MonitorSnapshot = ApiSchema<"MonitorSnapshot">;
 
 export interface SocketLike {
   onopen?: (() => void) | null;

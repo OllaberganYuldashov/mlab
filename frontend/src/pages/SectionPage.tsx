@@ -1,5 +1,5 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
-import { api, fieldErrors } from "../api";
+import { api, type ApiSchema, fieldErrors } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
@@ -37,7 +37,7 @@ function JoinLink({
 
   async function rotate() {
     setError(null);
-    const result = await api<{ join_path: string }>(
+    const result = await api<ApiSchema<"JoinToken">>(
       `/api/sections/${section.id}/join-token`,
       {
         method: "POST",
@@ -123,8 +123,8 @@ function Settings({
   section: Section;
   onSaved: (s: Section) => void;
 }) {
-  const [capacity, setCapacity] = useState(String(section.capacity));
-  const [joinEnabled, setJoinEnabled] = useState(section.join_enabled);
+  const [capacity, setCapacity] = useState(String(section.capacity ?? 0));
+  const [joinEnabled, setJoinEnabled] = useState(section.join_enabled ?? true);
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -232,7 +232,7 @@ export default function SectionPage({
     void (async () => {
       const [one, all] = await Promise.all([
         api<Section>(`/api/sections/${sectionId}`),
-        api<{ results: Section[] }>("/api/sections"),
+        api<ApiSchema<"PaginatedSectionList">>("/api/sections"),
       ]);
       if (!active) return;
       if (one.ok) {
@@ -281,7 +281,7 @@ export default function SectionPage({
             <p className="status">
               {t("sections.members", {
                 approved: section.approved_count,
-                capacity: section.capacity,
+                capacity: section.capacity ?? 0,
               })}
             </p>
           </div>

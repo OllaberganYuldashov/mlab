@@ -1,15 +1,10 @@
 import { useEffect, useState } from "react";
-import { api, type Me } from "../api";
+import { api, type ApiSchema, type Me } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
 
-interface Preview {
-  section: string;
-  instructor: string;
-  join_enabled: boolean;
-  is_full: boolean;
-}
+type Preview = ApiSchema<"JoinPreview">;
 
 /** SEC-03: havola yoki QR orqali qo'shilish. Token URL'da; javobda faqat guruh nomi va o'qituvchi. */
 export default function JoinPage({ token, me }: { token: string; me: Me | null }) {

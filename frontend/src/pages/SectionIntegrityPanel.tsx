@@ -1,39 +1,16 @@
 import { useEffect, useState } from "react";
-import { api, fieldErrors } from "../api";
+import { api, type ApiSchema, fieldErrors } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 
-interface Note {
-  text: string;
-  author: string;
-  updated_at: string;
-}
+type Note = ApiSchema<"IntegrityNoteOut">;
 
 /** AGR-05 (#211): koddagi "hook" naqshlari — backend `apps/grading/code_flags.py`. */
-export type CodeFlag =
-  | "trace"
-  | "audit_hook"
-  | "signal"
-  | "frame_access"
-  | "monkeypatch"
-  | "process"
-  | "dynamic_code";
+export type CodeFlag = ApiSchema<"CodeFlagsEnum">;
 
-export interface IntegrityRow {
-  student_id: number;
-  full_name: string;
-  paste_blocked: number;
-  tab_hidden: number;
-  understanding_failed: number;
-  fast_full_score: boolean;
-  code_flags: CodeFlag[];
-  note: Note | null;
-}
+export type IntegrityRow = ApiSchema<"IntegrityStudent">;
 
-interface Topic {
-  code: string;
-  title: string;
-}
+type Topic = ApiSchema<"TopicRef">;
 
 function NoteEditor({
   url,
@@ -128,7 +105,7 @@ export default function SectionIntegrityPanel({
     if (!code) return;
     let active = true;
     void (async () => {
-      const result = await api<{ students: IntegrityRow[] }>(
+      const result = await api<ApiSchema<"IntegrityFlagsOut">>(
         `/api/sections/${sectionId}/labs/${code}/integrity`,
       );
       if (!active) return;
