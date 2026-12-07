@@ -28,7 +28,10 @@ from django.conf import settings
 
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 REQUEST_TIMEOUT = 20.0  # s, bitta urinish
+TOTAL_TIMEOUT = 20.0  # s, umumiy kutish byudjeti (AI-07, #448)
+MIN_ATTEMPT_TIMEOUT = 1.0  # s, qayta urinish uchun eng kam qoldiq
 MAX_ATTEMPTS = 2  # 1 asosiy + 1 qayta urinish
+RETRY_MIN_DELAY = 0.5  # s, jitter quyi chegarasi
 RETRY_MAX_DELAY = 1.5  # s, jitter yuqori chegarasi
 MAX_RESPONSE = 256_000  # bayt
 MAX_OUTPUT_TOKENS = 1024
@@ -111,9 +114,9 @@ class GeminiProvider:
             method="POST",
         )
 
-    def _once(self, prompt: TutorPrompt) -> bytes:
+    def _once(self, prompt: TutorPrompt, timeout: float = REQUEST_TIMEOUT) -> bytes:
         try:
-            with _OPENER.open(self._request(prompt), timeout=REQUEST_TIMEOUT) as response:
+            with _OPENER.open(self._request(prompt), timeout=timeout) as response:
                 body: bytes = response.read(MAX_RESPONSE + 1)
         except urllib.error.HTTPError as exc:
             exc.close()
@@ -129,15 +132,27 @@ class GeminiProvider:
         return body
 
     def answer(self, prompt: TutorPrompt) -> str:
+        deadline = time.monotonic() + TOTAL_TIMEOUT
         for attempt in range(1, MAX_ATTEMPTS + 1):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise AiUnavailable("timeout")
             try:
-                return _parse(self._once(prompt))
+                return _parse(self._once(prompt, timeout=min(REQUEST_TIMEOUT, remaining)))
             except AiUnavailable as exc:
                 if exc.reason != "retry":
                     raise
                 if attempt == MAX_ATTEMPTS:
                     raise AiUnavailable("upstream") from None
-                time.sleep(random.uniform(0.5, RETRY_MAX_DELAY))  # noqa: S311 — jitter
+                left = deadline - time.monotonic()
+                if left <= MIN_ATTEMPT_TIMEOUT:
+                    raise AiUnavailable("upstream") from None
+                delay = min(
+                    random.uniform(RETRY_MIN_DELAY, RETRY_MAX_DELAY),  # noqa: S311 - jitter
+                    left - MIN_ATTEMPT_TIMEOUT,
+                )
+                if delay > 0:
+                    time.sleep(delay)
         raise AssertionError("unreachable")  # pragma: no cover
 
 
