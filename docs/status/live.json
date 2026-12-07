@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 22,
-   "closed_issues": 21
+   "open_issues": 21,
+   "closed_issues": 22
   }
  ],
  "tasks": [
@@ -1122,7 +1122,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-07 23:23"
   },
   {
    "release": "R1",
@@ -1467,7 +1467,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-07 23:23"
   },
   {
    "release": "R1",
@@ -1662,7 +1662,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-07 23:23"
   },
   {
    "release": "R1",
@@ -1692,7 +1692,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -1767,7 +1767,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -1812,7 +1812,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -2427,7 +2427,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -2482,11 +2482,11 @@
    "title": "[AGR-07] Mustaqil topshiriq: topshirish va avtobaholash (backend)",
    "req": "AGR-07",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Talaba har mavzuning mustaqil topshirig'ini topshiradi va u avtomatik baholanadi; natija GRD-01 dagi \"Mustaqil\" komponentiga (25 ball) kirad",
-   "pr": "",
+   "pr": "#480",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-07",
    "planned": ""
   },
   {
@@ -2497,7 +2497,7 @@
    "title": "[AGR-07] Mustaqil topshiriq testlari: A01–A05",
    "req": "AGR-07",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "A01–A05 mustaqil topshiriqlari uchun ko'rinadigan va yashirin testlar — avtobaholash ishlashi uchun.",
    "pr": "",
    "agent": "gemini",
@@ -2512,7 +2512,7 @@
    "title": "[AGR-07] Mustaqil topshiriq testlari: A06–A10",
    "req": "AGR-07",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "A06–A10 mustaqil topshiriqlari uchun ko'rinadigan va yashirin testlar — avtobaholash ishlashi uchun.",
    "pr": "",
    "agent": "gemini",
@@ -2527,7 +2527,7 @@
    "title": "[AGR-07] Mustaqil topshiriq testlari: A11–A15",
    "req": "AGR-07",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "A11–A15 mustaqil topshiriqlari uchun ko'rinadigan va yashirin testlar — avtobaholash ishlashi uchun.",
    "pr": "",
    "agent": "gemini",
@@ -2572,12 +2572,12 @@
    "title": "[AGR-03] Baholash navbati: cheksiz retry, takroriy dispatch va timeout nomuvofiqligi (audit P1)",
    "req": "AGR-03",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#478",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-07 23:23"
+   "closed": "2026-12-07",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2632,12 +2632,12 @@
    "title": "[NFR-08] OpenAPI: umumiy Field obyektlari maydonlarni yo'qotadi + shartnoma testi (audit P0)",
    "req": "NFR-08",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#479",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-07 23:23"
+   "closed": "2026-12-07",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2667,7 +2667,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -2962,11 +2962,11 @@
    "title": "[AI-07] Tech-debt: Tutor provayderi ASGI threadpool'ni bloklaydi (sync urllib + 41 s gacha sleep)",
    "req": "AI-07",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "30+ parallel AI so'rovida boshqa HTTP so'rovlar qotmasin (dars paytida 60 talaba).",
-   "pr": "",
+   "pr": "#481",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-07",
    "planned": ""
   },
   {
@@ -2992,7 +2992,7 @@
    "title": "[NFR-08] Tech-debt: qo'lda yozilgan 25+ API tipini schema.d.ts ga o'tkazish",
    "req": "NFR-08",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "OpenAPI va frontend tiplari bitta manbadan (drift yo'q).",
    "pr": "",
    "agent": "gemini",
