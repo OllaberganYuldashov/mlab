@@ -62,7 +62,10 @@ class LauncherSandbox:
     def run(self, payload: dict[str, Any]) -> dict[str, Any]:
         request = urllib.request.Request(  # noqa: S310 — sxema yuqorida tekshirilgan
             self.url,
-            data=json.dumps(payload).encode(),
+            # UTF-8 (`ensure_ascii=False`): `\uXXXX` qochirish 200k belgilik kodni 2 MB dan
+            # oshirib yuborardi (launcher 413 → `sandbox_unavailable`; #167). Juftsiz surrogat
+            # (JSON'da ruxsat) `backslashreplace` bilan yana `\udXXX` escape bo'lib qoladi.
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8", "backslashreplace"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )

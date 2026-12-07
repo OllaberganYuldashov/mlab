@@ -219,7 +219,9 @@ def make_handler(launcher: Launcher) -> type[BaseHTTPRequestHandler]:
         timeout = REQUEST_TIMEOUT  # sekin mijoz (slowloris) ulanishni cheksiz ushlab turmasin
 
         def _send(self, status: HTTPStatus, body: dict[str, Any]) -> None:
-            data = json.dumps(body, ensure_ascii=False).encode()
+            # Juftsiz surrogat (talaba chiqishida, JSON'da ruxsat) UTF-8'da yo'q —
+            # `\udXXX` escape bo'lib qoladi (#167).
+            data = json.dumps(body, ensure_ascii=False).encode("utf-8", "backslashreplace")
             self.send_response(status)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(data)))
