@@ -97,6 +97,43 @@ def test_agr_07_vacuous_hidden_test_is_caught(root: Path) -> None:
     assert [f.reason for f in failures] == ["bo'sh kod bilan 1 ta yashirin test o'tdi"]
 
 
+def test_agr_07_sample_wrong_solution_must_fail_hidden_test(root: Path) -> None:
+    """`solutions/wrong.py` — noto'g'ri yechim: kamida bitta yashirin test yiqilishi shart."""
+    _write(root, "labs/A01-yigindi/solutions/wrong.py", "total = {n} * 3\n")
+    assert _run(root) == (15, [])
+    _write(root, "labs/A01-yigindi/solutions/wrong.py", "total = {n} * 2\n")
+    _, failures = _run(root)
+    assert [f.reason for f in failures] == [
+        "noto'g'ri yechim (wrong.py) barcha yashirin testlardan o'tdi"
+    ]
+
+
+def test_agr_07_independent_wrong_solution_is_checked(root: Path) -> None:
+    ind = "labs/A01-yigindi/independent"
+    _write(
+        root,
+        f"{ind}/task.yaml",
+        "statement: '`double` ga {n} * 4 ni yozing.'\n"
+        "steps:\n  - key: double\n    title: To'rt barobar\n    points: 100\n",
+    )
+    _write(
+        root,
+        f"{ind}/tests/hidden/double.py",
+        "def test_qiymat(ns, params):\n    assert ns['double'] == params['n'] * 4\n",
+    )
+    _write(root, f"{ind}/solutions/solution.py", "double = {n} * 4\n")
+    _write(root, f"{ind}/solutions/wrong.py", "double = {n} * 4\n")
+    _, failures = _run(root)
+    assert [(f.variant, f.reason) for f in failures] == [
+        (
+            "independent/advanced-1",
+            "noto'g'ri yechim (wrong.py) barcha yashirin testlardan o'tdi",
+        )
+    ]
+    _write(root, f"{ind}/solutions/wrong.py", "double = {n} * 2\n")
+    assert _run(root) == (15, [])
+
+
 def test_agr_07_runner_crash_is_a_failure(root: Path, tmp_path: Path) -> None:
     broken = tmp_path / "python-broken"
     broken.write_text("#!/bin/sh\necho xato >&2\nexit 3\n")

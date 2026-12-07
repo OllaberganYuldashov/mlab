@@ -4,7 +4,8 @@
 shablon (shart kabi to'ldiriladi). Har variant uchun yechim `sandbox/runner.py` orqali **alohida
 jarayonda** bajariladi (Django jarayonida emas — AGR-03): lokal Python (sandbox paketlari bilan)
 yoki sandbox image.
-Qo'shimcha himoya: bo'sh kod bilan hech bir yashirin test o'tmasligi kerak (test "bo'sh" emasligi).
+Qo'shimcha himoya: bo'sh kod bilan hech bir yashirin test o'tmasligi kerak (test "bo'sh" emasligi);
+`solutions/wrong.py` (namunaviy noto'g'ri yechim) kamida bitta yashirin testdan yiqilishi kerak.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ from apps.grading.views_student import render_statement
 REPO = Path(__file__).resolve().parents[3]
 RUNNER = REPO / "sandbox" / "runner.py"
 TIME_LIMIT = 30  # s: yechimlar sklearn o'qitadi; sandbox chegarasi (10 s) — talaba kodi uchun
+# Namunaviy noto'g'ri yechim (ixtiyoriy, AGR-07 #380): kamida bitta yashirin test yiqilishi shart.
+WRONG_SOLUTION = "wrong.py"
 
 Runner = Callable[[dict[str, Any]], dict[str, Any]]
 
@@ -170,7 +173,29 @@ def _check_step_group(
                 failures.append(
                     Failure(lab_code, name, f"bo'sh kod bilan {len(leaked)} ta yashirin test o'tdi")
                 )
+            wrong = sol_dir / WRONG_SOLUTION
+            if wrong.is_file() and _passes_all(
+                run(
+                    {
+                        **payload,
+                        "code": render_statement(wrong.read_text(encoding="utf-8"), params),
+                        "tests": _tests(steps, hidden_only=True),
+                    }
+                )
+            ):
+                failures.append(
+                    Failure(
+                        lab_code,
+                        name,
+                        f"noto'g'ri yechim ({WRONG_SOLUTION}) barcha yashirin testlardan o'tdi",
+                    )
+                )
     return checked
+
+
+def _passes_all(result: dict[str, Any]) -> bool:
+    tests = result.get("tests", [])
+    return result.get("status") == "ok" and bool(tests) and all(t.get("passed") for t in tests)
 
 
 def check_labs(root: Path, run: Runner, only: str | None = None) -> tuple[int, list[Failure]]:
