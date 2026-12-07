@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-07",
+ "as_of": "2026-12-08",
  "next_task": "#278 [CI] Avtomatik merge GitHub Actions'da (needs:owner bir marta)",
  "milestones": [
   {
@@ -1662,7 +1662,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -1692,7 +1692,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -1767,7 +1767,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -1812,7 +1812,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-10 03:23"
   },
   {
    "release": "R1",
@@ -2427,7 +2427,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-10 03:23"
   },
   {
    "release": "R1",
@@ -2667,7 +2667,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-10 23:23"
   },
   {
    "release": "R1",
@@ -3022,12 +3022,12 @@
    "title": "[AGR-04] Retry'dan keyin worker o'lsa sweeper requeued_at tufayli ~10 daqiqa kutadi",
    "req": "AGR-04",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#498",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 03:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3037,12 +3037,12 @@
    "title": "[AGR-04] Launcher busy (503) urinish sifatida sanalmasin, busy logga yozilsin",
    "req": "AGR-04",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#498",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 03:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3052,12 +3052,12 @@
    "title": "[AGR-02] regrade_submissions buyrug'i va launcher deep healthz (Docker tekshiruvi)",
    "req": "AGR-02",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3072,7 +3072,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-10 23:23"
   },
   {
    "release": "R1",
@@ -3082,12 +3082,12 @@
    "title": "[AGR-07] Mustaqil topshiriq: zaxira yo'l mavzu ko'rinishini tekshirmaydi",
    "req": "AGR-07",
    "size": "S",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3097,12 +3097,12 @@
    "title": "[MON-06] O'qituvchi huquqi o'zgarganda WebSocket'lari yopilsin",
    "req": "MON-06",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3112,12 +3112,12 @@
    "title": "[AI-05] Tutor timeout'ida kvota va qulf provayder tugagach qaytsin",
    "req": "AI-05",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3127,12 +3127,12 @@
    "title": "[COM-04] Chat rasmlari: global MAX_IMAGE_PIXELS poygasi va CSP sandbox",
    "req": "COM-04",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3142,12 +3142,12 @@
    "title": "[AI-04] Tutor: guruh a'zolari ismlarini tozalash va qoldiq xavf hujjati",
    "req": "AI-04",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": "2026-12-09 03:23"
   }
  ]
 }

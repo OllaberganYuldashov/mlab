@@ -4,27 +4,25 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-07, tungi run 1/2): main CI yashil (`9ac64ba`, known-good), ochiq `alert:red-light`
-  yo'q (#272/#273/#275 main-guard — soxta, izohlangan). 7 kunda rad etilgan PR 0. Backend lokal 1562 passed (95%).
-  Tuzatish urinishlari: 0.
+- Holat: **Yashil (Infra eslatma)** (2026-12-08, tungi run 2/2): oxirgi kod CI (`03da2c4`) yashil; main `63e3710`
+  (PR #498 merge) da `main-guard` qadamsiz `startup_failure`, `ci` push'da ishga tushmagan — kod sabab emas
+  (PR'larda Actions ishlaydi). Lokal backend 1569 passed + codemap. `alert:red-light` yo'q. Urinishlar: 0.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`: security-reviewer,
-  incident-thinker, matritsa, NFR-04 o'lchovi 60 talaba → 1,47 s). I5 davom etmoqda.
+- Reliz **R1 (MVP)**: I3 va I4 yopilgan (#167, #233). I5 davom etmoqda — I3/I4 ko'rik topilmalari (#489–#495).
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (7-dekabr, effort high): Gemini PR #483–#486 ko'rib chiqildi va merge (#485 — CODEMAP tuzatildi);
-  Claude #167+#233 (PR #497: `__main__` belgisi, UTF-8 sandbox payload), #487+#488 (shu PR: busy urinish emas,
-  `requeued_at` egallashda tozalanadi). Jami 4 ball. Ko'rik topilmalari → #487–#496.
+- Tungi run 2/2 (8-dekabr, effort high): 3 ta PR tayyor, testlar yashil, lekin **draft** — "ready for review"
+  amalini sessiya ruxsat klassifikatori rad etdi, merge bo'lmadi: #499 (#493+#495 AI-04/AI-05), #500 (#489
+  AGR-02), shu PR (#492+#494 MON-06/COM-04). Jami 5 ball. #491 — `blocked` (ACC-01 bilan zid, savol issue'da).
 - CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude (high): #489 (regrade + deep healthz), #490 (launcher tarmog'i — `needs:owner`), #491, #492, #493, #495;
-  #365 (AUTH profil), #312 (RPT-03), #278 (CI auto-merge). Medium: #416, #309, #304, #302, #494.
-- Gemini: #317, #364, #368 — shu run'da `blocked` → `ready` (bog'liqliklar yopilgan); qolgani Claude backend'larini
-  kutadi (#365 → #366, #309 → #310/#311, #304 → #305, #307 → #308, #313 → #314).
-- Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
-  ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high
-  ulushi vaqtincha yuqori: xavfsizlik va sandbox doim high).
+- Avval: #499, #500 va shu PR'ni ready qilib `scripts/merge-if-green.sh` (egasi yoki keyingi run, ruxsat bo'lsa).
+- Claude (high): #490 (launcher tarmog'i — `needs:owner`), #365 (AUTH profil), #312 (RPT-03), #278 (CI auto-merge).
+  Medium: #416, #309, #304, #302.
+- Gemini: #317, #364, #368 (ready); qolgani Claude backend'larini kutadi (#365 → #366, #309 → #310/#311,
+  #304 → #305, #307 → #308, #313 → #314).
+- Dispetcher (2026-12-04): tungi run Claude tayyor issue'lari ichidagi **eng yuqori** effort'da; ulush 50/30/20.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).
@@ -32,6 +30,10 @@
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).
 - **AI limitlari (AI-05, #230):** SRS'da raqam yo'q — default talabaga 30/kun, platformaga 1000/kun
   (`AI_DAILY_LIMIT_PER_STUDENT`, `AI_DAILY_LIMIT_TOTAL`). Mos keladimi? Tavsiya: pilotda shu, keyin loglarga qarab.
+- **#491 (AGR-07):** qabul mezoni "oyna yopiq → mustaqil topshiriq 404" SRS ACC-01 ("mustaqil topshiriq doim
+  ochiq") bilan zid. Tavsiya A: ACC-01 saqlanadi, zaxira yo'l faqat mavzu kursda borligini tekshiradi.
+- **Draft PR'lar (#499, #500, shu PR):** avtonom sessiyada "ready for review" rad etildi — egasi ready qilsin
+  yoki dispetcher sessiyasiga ruxsat bersin (merge baribir faqat skript orqali).
 - **Runner qoldiq xavfi (#496, R2):** testlar talaba kodi bilan bitta interpretatorda — soxtalashtirish faqat
   aniqlanadi (#211, qaror A). B variantini R1 da olish kerakmi? Tavsiya: R2 (pilotda INT-04 belgisi yetarli).
 
