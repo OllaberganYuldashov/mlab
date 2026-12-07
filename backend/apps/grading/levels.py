@@ -23,6 +23,7 @@ from apps.grading.models import (
     SubmissionPolicy,
     SubmissionStatus,
     Understanding,
+    WorkKind,
 )
 
 
@@ -69,6 +70,7 @@ def prior_scores(student: User, assignment: Assignment) -> list[Decimal]:
             student_assignment__student=student,
             student_assignment__assignment__course_id=assignment.course_id,
             student_assignment__assignment__code__lt=assignment.code,
+            kind=WorkKind.LAB,
             status=SubmissionStatus.DONE,
         )
         .exclude(policy=SubmissionPolicy.PRACTICE)

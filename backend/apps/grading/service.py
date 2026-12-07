@@ -39,6 +39,7 @@ from apps.grading.models import (
     TestFile,
     TestKind,
     Understanding,
+    WorkKind,
 )
 from apps.grading.results import step_breakdown
 from apps.grading.sandbox import SandboxUnavailable, get_sandbox
@@ -84,6 +85,7 @@ def enqueue(
     policy: str = SubmissionPolicy.ON_TIME,
     penalty_percent: int = 0,
     dispatch: Callable[[int], None] | None = None,
+    kind: str = WorkKind.LAB,
 ) -> Submission:
     """Yangi urinish (AGR-06: har biri alohida yozuv). Vazifa faqat commit'dan keyin qo'yiladi.
 
@@ -93,6 +95,7 @@ def enqueue(
         with transaction.atomic():
             submission = Submission.objects.create(
                 student_assignment=record,
+                kind=kind,
                 code=code,
                 code_flags=code_flags(code),
                 policy=policy,
@@ -210,7 +213,9 @@ def build_payload(submission: Submission) -> dict[str, Any]:
     """
     record = submission.student_assignment
     tests = (
-        TestFile.objects.filter(step__assignment_id=record.assignment_id)
+        TestFile.objects.filter(
+            step__assignment_id=record.assignment_id, step__kind=submission.kind
+        )
         .select_related("step")
         .order_by("step__order", "kind")  # hidden < visible alifbo bo'yicha; tartib barqaror
     )
@@ -341,12 +346,14 @@ def grade(submission_id: int) -> str:
         )
         return "error"
     steps = list(
-        AssignmentStep.objects.filter(assignment_id=submission.student_assignment.assignment_id)
+        AssignmentStep.objects.filter(
+            assignment_id=submission.student_assignment.assignment_id, kind=submission.kind
+        )
         .order_by("order")
         .values_list("key", "points")
     )
     score = compute_score(result, steps)
-    # ACC-07: kechikkan bo'lsa jarima (topshirish paytidagi foiz); mashq — ball bor, rasmiy emas.
+    # ACC-07: kechikkan bo'lsa jarima (topshirish paytidagi foiz); mashq - ball bor, rasmiy emas.
     final = apply_late_penalty(score, submission.penalty_percent)
     done: dict[str, Any] = {
         "status": SubmissionStatus.DONE,
@@ -355,7 +362,7 @@ def grade(submission_id: int) -> str:
         "result": result,
     }
     pool = submission.student_assignment.variant.questions
-    if len(pool) >= QUESTIONS_PER_ATTEMPT:
+    if submission.kind == WorkKind.LAB and len(pool) >= QUESTIONS_PER_ATTEMPT:
         # INT-02: har urinishga 2 ta savol (urinish raqamidan barqaror tanlov, javoblar serverda).
         rng = random.Random(submission.pk)  # noqa: S311 — xavfsizlik emas, xilma-xillik
         done["understanding"] = Understanding.PENDING
@@ -368,7 +375,8 @@ def grade(submission_id: int) -> str:
     if _finish(submission, **done):
         _notify_by_id(submission.pk)
         _log("grading.done", submission, started, score=score, runner_status=result["status"])
-        transaction.on_commit(lambda: _publish_monitor(submission.pk))
+        if submission.kind == WorkKind.LAB:
+            transaction.on_commit(lambda: _publish_monitor(submission.pk))
     return "done"
 
 

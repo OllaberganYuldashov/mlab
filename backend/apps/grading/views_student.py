@@ -37,6 +37,7 @@ from apps.grading.models import (
     TestFile,
     TestKind,
     Understanding,
+    WorkKind,
 )
 from apps.grading.models import SubmissionStatus as SubmissionState
 from apps.labs.views import _student_context
@@ -123,7 +124,9 @@ class MyAssignmentView(APIView):
             return _no_assignment()
         record = variants.assign(student, assignment)
         params = record.variant.params
-        steps = AssignmentStep.objects.filter(assignment=assignment).prefetch_related(
+        steps = AssignmentStep.objects.filter(
+            assignment=assignment, kind=WorkKind.LAB
+        ).prefetch_related(
             Prefetch(
                 "tests",
                 queryset=TestFile.objects.filter(kind=TestKind.VISIBLE),
@@ -164,6 +167,7 @@ def challenge_unlocked(record: StudentAssignment, assignment: Assignment) -> boo
         return False
     return Submission.objects.filter(
         student_assignment=record,
+        kind=WorkKind.LAB,
         status=SubmissionState.DONE,
         policy=SubmissionPolicy.ON_TIME,
         final_score__gte=100,
@@ -213,6 +217,7 @@ class _SubmitIn(serializers.Serializer[dict[str, Any]]):
 def submission_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
     return {
         "id": serializers.IntegerField(),
+        "kind": serializers.ChoiceField(choices=WorkKind.values),
         "status": serializers.ChoiceField(choices=SubmissionState.values),
         "position": serializers.IntegerField(),
         "policy": serializers.ChoiceField(choices=SubmissionPolicy.values),
@@ -221,6 +226,15 @@ def submission_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
         "created_at": serializers.DateTimeField(),
         "finished_at": serializers.DateTimeField(allow_null=True),
         "understanding": serializers.ChoiceField(choices=Understanding.values),
+    }
+
+
+def assignment_step_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
+    return {
+        "key": serializers.CharField(),
+        "title": serializers.CharField(),
+        "points": serializers.IntegerField(),
+        "visible_test": serializers.CharField(allow_null=True),
     }
 
 
@@ -290,9 +304,9 @@ SubmissionListOut = inline_serializer(
 )
 
 
-def _steps(assignment_id: int) -> list[tuple[str, str, int]]:
+def _steps(assignment_id: int, kind: str = WorkKind.LAB) -> list[tuple[str, str, int]]:
     return list(
-        AssignmentStep.objects.filter(assignment_id=assignment_id)
+        AssignmentStep.objects.filter(assignment_id=assignment_id, kind=kind)
         .order_by("order")
         .values_list("key", "title", "points")
     )
@@ -305,6 +319,7 @@ def _decimal(value: Decimal | None) -> str | None:
 def _out(submission: Submission) -> dict[str, Any]:
     return {
         **service.status_payload(submission),
+        "kind": submission.kind,
         "created_at": submission.created_at,
         "finished_at": submission.finished_at,
     }
@@ -323,7 +338,9 @@ class MySubmissionsView(APIView):
             return _no_assignment()
         record = StudentAssignment.objects.filter(student=student, assignment=assignment).first()
         rows = (
-            Submission.objects.filter(student_assignment=record).order_by("-created_at")[:20]
+            Submission.objects.filter(student_assignment=record, kind=WorkKind.LAB).order_by(
+                "-created_at"
+            )[:20]
             if record
             else []
         )
@@ -383,7 +400,7 @@ class MySubmissionView(APIView):
         )
         if submission is None:
             raise NotFound
-        steps = _steps(submission.student_assignment.assignment_id)
+        steps = _steps(submission.student_assignment.assignment_id, submission.kind)
         return Response(
             {
                 **_out(submission),

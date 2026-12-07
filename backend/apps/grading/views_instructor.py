@@ -26,6 +26,7 @@ from apps.grading.models import (
     LevelSource,
     StudentAssignment,
     Submission,
+    WorkKind,
 )
 from apps.grading.views_student import (
     _decimal,
@@ -129,9 +130,11 @@ class StudentSubmissionsView(APIView):
             .select_related("variant")
             .first()
         )
-        steps = _steps(assignment.pk)
+        steps = _steps(assignment.pk, WorkKind.LAB)
         rows = (
-            Submission.objects.filter(student_assignment=record).order_by("-created_at")[:50]
+            Submission.objects.filter(student_assignment=record, kind=WorkKind.LAB).order_by(
+                "-created_at"
+            )[:50]
             if record
             else []
         )

@@ -38,6 +38,7 @@ from apps.grading.models import (
     SubmissionPolicy,
     SubmissionStatus,
     Understanding,
+    WorkKind,
 )
 
 TEAM_ENABLED = False  # R2 (TEAM): jamoaviy topshiriq paydo bo'lganda komponent sifatida qo'shiladi
@@ -98,9 +99,12 @@ def _component(key: str, weight: int, ratio: Fraction, *, available: bool) -> Co
     )
 
 
-def _practical(course: Course, ids: list[int]) -> dict[int, Fraction]:
-    """Talaba -> amaliy topshiriqlar bo'yicha rasmiy ballar yig'indisi / 100."""
-    sums: dict[int, Fraction] = defaultdict(Fraction)
+def _assignment_scores(
+    course: Course, ids: list[int]
+) -> tuple[dict[int, Fraction], dict[int, Fraction]]:
+    """Talaba -> (amaliy, mustaqil) topshiriqlar bo'yicha rasmiy ballar yig'indisi / 100."""
+    practical: dict[int, Fraction] = defaultdict(Fraction)
+    independent: dict[int, Fraction] = defaultdict(Fraction)
     rows = (
         Submission.objects.filter(
             student_assignment__student_id__in=ids,
@@ -109,14 +113,16 @@ def _practical(course: Course, ids: list[int]) -> dict[int, Fraction]:
         )
         .exclude(policy=SubmissionPolicy.PRACTICE)
         .exclude(understanding=Understanding.PENDING)
-        .values("student_assignment__student_id", "student_assignment__assignment_id")
+        .values("student_assignment__student_id", "student_assignment__assignment_id", "kind")
         .annotate(best=Max("final_score"))
-        .values_list("student_assignment__student_id", "best")
+        .values_list("student_assignment__student_id", "kind", "best")
     )
-    for student_id, best in rows:
-        if best is not None:
-            sums[student_id] += Fraction(best) / 100
-    return sums
+    for student_id, kind, best in rows:
+        if best is None:
+            continue
+        bucket = independent if kind == WorkKind.INDEPENDENT else practical
+        bucket[student_id] += Fraction(best) / 100
+    return practical, independent
 
 
 def _knowledge(course: Course, ids: list[int]) -> dict[int, Fraction]:
@@ -147,15 +153,21 @@ def compute_many(course: Course, student_ids: Iterable[int]) -> dict[int, FinalS
         Course.objects.filter(pk=course.pk)
         .annotate(
             n_assignments=Count("assignments", distinct=True),
+            n_independent=Count(
+                "assignments",
+                filter=Q(assignments__steps__kind=WorkKind.INDEPENDENT),
+                distinct=True,
+            ),
             n_topics=Count("topics", filter=Q(topics__questions__is_active=True), distinct=True),
         )
-        .values("n_assignments", "n_topics")
+        .values("n_assignments", "n_independent", "n_topics")
         .get()
     )
     n_assignments = int(counts["n_assignments"])
+    n_independent = int(counts["n_independent"])
     n_topics = int(counts["n_topics"])
     w = weights(course)
-    practical = _practical(course, ids) if n_assignments else {}
+    practical, independent = _assignment_scores(course, ids) if n_assignments else ({}, {})
     knowledge = _knowledge(course, ids) if n_topics else {}
     grades = {
         g.student_id: ConfirmedGrade(
@@ -180,7 +192,12 @@ def compute_many(course: Course, student_ids: Iterable[int]) -> dict[int, FinalS
                 practical.get(student_id, zero) / n_assignments if n_assignments else zero,
                 available=n_assignments > 0,
             ),
-            _component("independent", w["independent"], zero, available=False),
+            _component(
+                "independent",
+                w["independent"],
+                independent.get(student_id, zero) / n_independent if n_independent else zero,
+                available=n_independent > 0,
+            ),
             _component(
                 "knowledge",
                 w["knowledge"],

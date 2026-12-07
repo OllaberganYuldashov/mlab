@@ -125,6 +125,11 @@ labs/A01-pandas-numpy/
   tests/visible/<qadam>.py   # "Tekshirish" — brauzerda (ixtiyoriy)
   tests/hidden/<qadam>.py    # "Topshirish" — faqat sandbox'da, har qadamga majburiy; talabaga hech qachon ko'rinmaydi
   solutions/<daraja>.py      # yoki umumiy solution.py; {parametr} li shablon; import qilinmaydi
+  independent/               # mustaqil topshiriq (AGR-07, #376; ixtiyoriy)
+    task.yaml                # statement (ixtiyoriy, bo'lmasa assignment.yaml'dan), steps [{key, title, points}] — jami 100
+    tests/visible/<qadam>.py # ko'rinadigan testlar (ixtiyoriy)
+    tests/hidden/<qadam>.py  # yashirin testlar (har qadamga majburiy; API'ga chiqmaydi)
+    solutions/solution.py    # yoki <daraja>.py (import qilinmaydi; check_lab_solutions tekshiradi)
 ```
 
 Yechim tekshiruvi (har variant, ko'rinadigan va yashirin testlar; bo'sh kod bilan yashirin test o'tmasligi ham):
