@@ -48,6 +48,13 @@ if args[0] == "rm":
     if mode == "hang":  # #410: daemon sekin — `docker rm -f` osilib qoladi
         time.sleep(30)
     sys.exit(0)
+if args[0] == "version":  # #489: deep healthz
+    if mode == "daemon":
+        sys.exit(1)
+    if mode == "hang":
+        time.sleep(30)
+    print("27.0.0")
+    sys.exit(0)
 if args[0] == "ps":
     print("old1\\nold2")
     sys.exit(0)

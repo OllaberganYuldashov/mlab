@@ -12,6 +12,9 @@ Javoblar (worker `apps/grading/sandbox.py: LauncherSandbox`):
 - 503 — band (2 konteyner ishlayapti) yoki Docker ishlamayapti: worker keyinroq qayta urinadi;
 - 400/404/405/411/413 — noto'g'ri so'rov.
 
+`GET /healthz` — liveness (Docker'ga tegmaydi). `GET /healthz?deep=1` (#489, ADM-03) —
+`docker version` (≤ 2 s; natija 5 s kesh — so'rovlar oqimi jarayon yaratmasin): 200 yoki 503.
+
 Faqat stdlib. Ishga tushirish: `SANDBOX_IMAGE=mlab-sandbox:<versiya> python launcher.py`
 (port 8080, faqat ichki tarmoq).
 """
@@ -29,6 +32,7 @@ import uuid
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
+from urllib.parse import parse_qs, urlsplit
 
 MAX_INPUT = 2_000_000  # bayt: runner.MAX_INPUT bilan bir xil
 MAX_OUTPUT = 512_000  # bayt: runner natijasi 256 KB gacha (ADR-0007) + zaxira
@@ -43,6 +47,8 @@ MAX_PARALLEL = 2  # ADR-0007: bir vaqtda 2 sandbox (RAM byudjeti 2 x 512 MB)
 DOCKER = "docker"
 PORT = 8080
 REQUEST_TIMEOUT = 10  # s: so'rov tanasini o'qish uchun
+DOCKER_HEALTH_TIMEOUT = 2  # s: worker `HEALTH_TIMEOUT` (3 s) dan kichik (#489)
+DOCKER_HEALTH_TTL = 5  # s: deep healthz natijasi keshi
 MAX_CONNECTIONS = 16  # bir vaqtdagi ulanishlar (2 ta ishlaydi, qolgani 503 oladi)
 
 # ADR-0007 2-band — `sandbox/tests/test_image_attacks.py` dagi LIMITS bilan aynan bir xil
@@ -88,6 +94,8 @@ class Launcher:
         self.remove_timeout: float = REMOVE_TIMEOUT
         self.remove_retry_timeout: float = REMOVE_RETRY_TIMEOUT
         self.slots = threading.BoundedSemaphore(MAX_PARALLEL)
+        self._health_lock = threading.Lock()
+        self._health: tuple[float, bool] | None = None  # (monotonic vaqt, natija)
 
     def command(self, name: str) -> list[str]:
         return [
@@ -183,6 +191,29 @@ class Launcher:
             return _code_error("Sandbox to'xtatildi (xotira chegarasi — 512 MB)")
         return _code_error("Sandbox natija bermadi")
 
+    def docker_ok(self) -> bool:
+        """#489: Docker daemon javob beradimi (`docker version`); natija TTL keshda."""
+        with self._health_lock:
+            now = time.monotonic()
+            if self._health is not None and now - self._health[0] < DOCKER_HEALTH_TTL:
+                return self._health[1]
+            try:
+                ok = (
+                    subprocess.run(  # noqa: S603
+                        [self.docker, "version", "--format", "{{.Server.Version}}"],
+                        stdin=subprocess.DEVNULL,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        timeout=DOCKER_HEALTH_TIMEOUT,
+                        check=False,
+                    ).returncode
+                    == 0
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                ok = False
+            self._health = (time.monotonic(), ok)
+            return ok
+
     def reap(self) -> None:
         """Ishga tushganda: oldingi jarayondan qolgan sandbox konteynerlarini o'chiradi."""
         try:
@@ -231,7 +262,16 @@ def make_handler(launcher: Launcher) -> type[BaseHTTPRequestHandler]:
             self.wfile.write(data)
 
         def do_GET(self) -> None:
-            if self.path == "/healthz":
+            url = urlsplit(self.path)
+            if url.path == "/healthz" and parse_qs(url.query).get("deep") == ["1"]:
+                if launcher.docker_ok():
+                    self._send(HTTPStatus.OK, {"status": "ok", "docker": "ok"})
+                else:
+                    logger.error(json.dumps({"event": "launcher.docker_unhealthy"}))
+                    self._send(
+                        HTTPStatus.SERVICE_UNAVAILABLE, {"status": "error", "docker": "unavailable"}
+                    )
+            elif self.path == "/healthz":
                 self._send(HTTPStatus.OK, {"status": "ok"})
             elif self.path == "/run":
                 self._send(HTTPStatus.METHOD_NOT_ALLOWED, {"error": "method"})

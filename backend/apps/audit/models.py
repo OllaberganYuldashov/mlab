@@ -58,6 +58,8 @@ class Action(models.TextChoices):
     DIRECTION_CREATED = "direction_created", _("Yo'nalish yaratildi")
     DIRECTION_UPDATED = "direction_updated", _("Yo'nalish tahrirlandi")
     DIRECTION_DELETED = "direction_deleted", _("Yo'nalish o'chirildi")
+    # #489: infratuzilma xatosidan keyin qayta baholash (`manage.py regrade_submissions`)
+    SUBMISSION_REGRADED = "submission_regraded", _("Topshiriq qayta baholashga qo'yildi")
 
 
 class AuditLogQuerySet(models.QuerySet["AuditLog"]):
