@@ -158,7 +158,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
-- `backend/tests/grading/` — 16 fayl
+- `backend/tests/grading/` — 17 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 8 fayl
 - `backend/tests/sandbox/` — 2 fayl
@@ -219,7 +219,7 @@
 - `frontend/src/pages/GlossaryPage.tsx` — CNT-02 (#357): glossariy sahifasi — alifbo bo'yicha guruhlangan atamalar va qidiruv.
 - `frontend/src/pages/JoinPage.tsx` — SEC-03: havola yoki QR orqali qo'shilish. Token URL'da; javobda faqat guruh nomi va o'qituvchi.
 - `frontend/src/pages/LabPage.tsx` — LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa.
-- `frontend/src/pages/LecturePage.tsx` — CNT-02 tezkor savol: baholanmaydi, javob darhol tekshiriladi.
+- `frontend/src/pages/LecturePage.tsx` — `LectureStepOut.question` OpenAPI'da JSONField (`unknown`) — tezkor savol tuzilmasi shu yerda beriladi.
 - `frontend/src/pages/LoginPage.tsx`
 - `frontend/src/pages/MonitorPage.tsx` — MON-01, MON-02, MON-03, MON-04, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
 - `frontend/src/pages/PolicyPage.tsx` — SRS 7-bo'lim siyosat tarkibi. Matn faqat `uz.json` da; versiya backend'dan (`Consent` bilan bir manba).
@@ -230,10 +230,10 @@
 - `frontend/src/pages/SectionPage.tsx`
 - `frontend/src/pages/SectionRequests.tsx` — SectionPage qismi: a'zolik so'rovlarini tasdiqlash yoki rad etish (SEC-04).
 - `frontend/src/pages/SectionSchedule.tsx` — Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10) — SectionWindowsPanel qismlari.
-- `frontend/src/pages/SectionSettingsPanel.tsx` — SET-01..05: kurs qiymati ko'rinadi; "Kurs qiymati" tanlansa override olib tashlanadi (null).
-- `frontend/src/pages/SectionWindowsPanel.tsx` — ACC-03, ACC-04, ACC-09, ACC-10: mavzular bo'yicha oynalar, haftalik jadval va mustaqil muddatlar.
+- `frontend/src/pages/SectionSettingsPanel.tsx` — OpenAPI `SectionSettings` ichki lug'atlarini `PatchedOverridesRequest` kalitlariga toraytiradi.
+- `frontend/src/pages/SectionWindowsPanel.tsx` — `AccessWindowRow.topic` va `state` OpenAPI'da umumiy `Record<string, unknown>` — shu yerda toraytiriladi.
 - `frontend/src/pages/SectionsPage.tsx`
-- `frontend/src/pages/StudentHome.tsx` — ACC-05: a'zolik holati va laboratoriya vaqti. Soat farqi server vaqti bilan tuzatiladi.
+- `frontend/src/pages/StudentHome.tsx` — `MyMembership.status` OpenAPI'da `string` — `StatusEnum` ga toraytiriladi (`t("membership.*")`).
 - `frontend/src/pages/SystemStatusPage.tsx` — ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`).
 - `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
 - `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi.

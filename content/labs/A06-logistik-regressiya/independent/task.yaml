@@ -1,0 +1,30 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, sinf ustuni: `{target}`, `C={c}`, `random_state={seed}`.
+  Threshold va decision boundary tahlili.
+
+  Tayyorlash: `df = mlab.load("{dataset}")`. Sinf nomlarini saralab dastlabki ikkitasini oling:
+  `classes = sorted(df["{target}"].unique())[:2]`, `sub = df[df["{target}"].isin(classes)].copy()`,
+  `y = (sub["{target}"] == classes[1]).astype(int)`. Dastlabki ikkita sonli ustunni tanlang:
+  `feat_cols = list(sub.drop(columns=["{target}"]).select_dtypes("number").columns[:2])`, `X = sub[feat_cols]`.
+  `train_test_split(X, y, test_size=0.3, random_state={seed}, stratify=y)` bilan bo'ling va `StandardScaler` ni
+  **faqat `X_train` da** o'qiting (`X_train_s`, `X_test_s`).
+  `model = LogisticRegression(C={c}, max_iter=1000).fit(X_train_s, y_train)` va `proba = model.predict_proba(X_test_s)[:, 1]`.
+
+  1. **Chegaralar bo'yicha bashoratlar.** `thresholds = [0.3, 0.5, 0.7]` ning har bir `t` qiymati uchun:
+     - musbat deb bashorat qilingan test qatorlari sonini `pos_counts[t]` (`int((proba >= t).sum())`) ga;
+     - test aniqligini `acc_by_threshold[t]` (`float(accuracy_score(y_test, (proba >= t).astype(int)))`) ga yozing.
+  2. **Eng yaxshi chegara.** `acc_by_threshold` qiymati eng katta bo'lgan chegarani `best_threshold` (`float`,
+     teng bo'lsa eng kichik chegara) ga yozing.
+  3. **Qaror chegarasi grafigi va xulosa.** `fig, ax = plt.subplots()` da 2D panjara (meshgrid) ustida `model` ning
+     qaror hududini (`contourf`) hamda test nuqtalarini (`scatter`) chizing; `xlabel`, `ylabel` va `title` qo'shing.
+     Chegara (threshold) oshganda bashoratlar soni qanday o'zgarishi haqidagi xulosani `conclusion` (`str`, kamida 20 belgi) ga yozing.
+steps:
+  - key: thresholds
+    title: "Chegaralar bo'yicha bashoratlar"
+    points: 45
+  - key: best
+    title: "Eng yaxshi chegara"
+    points: 25
+  - key: boundary
+    title: "Qaror chegarasi grafigi va xulosa"
+    points: 30

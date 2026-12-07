@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { localToIso, showTime } from "../datetime";
 import { t } from "../i18n";
 import { errorText } from "./errorText";
 import { Deadlines, WeeklyPlan } from "./SectionSchedule";
 
-
-interface Row {
-  topic: { code: string; title: string; order: number };
-  mode: string;
-  proctored: boolean;
-  state: { status: string; opens_at: string | null; closes_at: string | null };
-}
+/** `AccessWindowRow.topic` va `state` OpenAPI'da umumiy `Record<string, unknown>` — shu yerda toraytiriladi. */
+type Row = Omit<ApiSchema<"AccessWindowRow">, "topic" | "state"> & {
+  topic: Pick<ApiSchema<"TopicBrief">, "code" | "title" | "order">;
+  state: ApiSchema<"LabState">;
+};
 
 function stateText(row: Row): string {
   const s = row.state;
@@ -155,9 +153,9 @@ export default function SectionWindowsPanel({
   useEffect(() => {
     let active = true;
     void (async () => {
-      const result = await api<{ windows: Row[] }>(
-        `/api/sections/${sectionId}/windows`,
-      );
+      const result = await api<
+        Omit<ApiSchema<"AccessWindowList">, "windows"> & { windows: Row[] }
+      >(`/api/sections/${sectionId}/windows`);
       if (!active) return;
       if (result.ok) setRows(result.data.windows);
       else setError(t("common.unexpectedError"));

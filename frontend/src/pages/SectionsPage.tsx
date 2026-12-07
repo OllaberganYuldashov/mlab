@@ -1,26 +1,10 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { api, fieldErrors } from "../api";
+import { api, type ApiSchema, type Direction, fieldErrors } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
 
-export interface Section {
-  id: number;
-  name: string;
-  direction: number;
-  capacity: number;
-  join_enabled: boolean;
-  approved_count: number;
-  pending_count?: number;
-  open_windows_count?: number;
-  help_queue_count?: number;
-  has_join_token: boolean;
-}
-
-interface Direction {
-  id: number;
-  name: string;
-}
+export type Section = ApiSchema<"Section">;
 
 export default function SectionsPage({ canCreate = true }: { canCreate?: boolean }) {
   const [sections, setSections] = useState<Section[] | null>(null);
@@ -37,7 +21,7 @@ export default function SectionsPage({ canCreate = true }: { canCreate?: boolean
     void (async () => {
       try {
         const [list, dirs] = await Promise.all([
-          api<{ results: Section[] }>("/api/sections"),
+          api<ApiSchema<"PaginatedSectionList">>("/api/sections"),
           canCreate ? api<Direction[]>("/api/directions") : Promise.resolve(null),
         ]);
         if (!active) return;
@@ -101,7 +85,7 @@ export default function SectionsPage({ canCreate = true }: { canCreate?: boolean
             <li key={s.id} className="card">
               <h2>{s.name}</h2>
               <p className="status">
-                {t("sections.members", { approved: s.approved_count, capacity: s.capacity })}
+                {t("sections.members", { approved: s.approved_count, capacity: s.capacity ?? 0 })}
               </p>
               <Link className="btn btn-secondary btn-sm" to={`/sections/${s.id}`}>
                 {t("sections.open")}

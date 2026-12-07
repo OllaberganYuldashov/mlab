@@ -1,0 +1,33 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, sinf ustuni: `{target}`, tayanch `k={k}`, `max_depth={max_depth}`,
+  `random_state={seed}`. Giperparametrlarning overfitting'ga ta'siri.
+
+  Tayyorlash: `df = mlab.load("{dataset}")`, `X = df.drop(columns=["{target}"])`, `y = df["{target}"]`.
+  `train_test_split(X, y, test_size=0.3, random_state={seed}, stratify=y)` bilan bo'ling va `StandardScaler` ni
+  **faqat `X_train` da** o'qiting (`X_train_s`, `X_test_s`).
+
+  1. **Giperparametrlar bo'yicha baholash.**
+     - `k_values = [1, 3, 5, 7, 9, 11, 15]` ro'yxatidagi har bir `kv` uchun `KNeighborsClassifier(n_neighbors=kv)` ni
+       masshtablangan ma'lumotlarda (`X_train_s`, `X_test_s`) o'qiting; train aniqligini `knn_train[kv]` (`float`),
+       test aniqligini `knn_test[kv]` (`float`) ga yozing.
+     - `depths = [1, 2, 3, 4, 5, 6, 8]` ro'yxatidagi har bir `d` uchun `DecisionTreeClassifier(max_depth=d, random_state={seed})` ni
+       masshtablanmagan ma'lumotlarda (`X_train`, `X_test`) o'qiting; train aniqligini `tree_train[d]` (`float`),
+       test aniqligini `tree_test[d]` (`float`) ga yozing.
+  2. **Eng yaxshi giperparametrlar va overfitting farqi.**
+     - Eng yuqori test aniqligini bergan qiymatlarni `best_k` (`int`, teng bo'lsa kichigi) va `best_depth` (`int`, teng bo'lsa kichigi) ga yozing.
+     - Tayanch parametrlar uchun train va test farqini hisoblang: `knn_gap = float(knn_train[{k}] - knn_test[{k}])`,
+       `tree_gap = float(tree_train[{max_depth}] - tree_test[{max_depth}])`.
+  3. **Grafik va xulosa.** `fig, axes = plt.subplots(1, 2, figsize=(10, 4))` da chap o'qda (`axes[0]`) k-NN train va test
+     aniqligi chiziqlarini, o'ng o'qda (`axes[1]`) qarorlar daraxti train va test aniqligi chiziqlarini chizing;
+     har ikkala o'qqa `xlabel`, `ylabel` va `legend()` qo'shing. Overfitting qayerda boshlanishi haqidagi xulosani
+     `conclusion` (`str`, kamida 20 belgi) ga yozing.
+steps:
+  - key: sweep
+    title: "k-NN va daraxt bo'yicha train/test aniqligi"
+    points: 45
+  - key: overfit
+    title: "Eng yaxshi qiymatlar va overfitting farqi"
+    points: 30
+  - key: plot
+    title: "Train/test egri chiziqlari va xulosa"
+    points: 25

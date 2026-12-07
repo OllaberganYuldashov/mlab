@@ -1,6 +1,6 @@
 /** MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish. */
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
 import { Link } from "../Link";
 import type { Section } from "./SectionsPage";
@@ -13,7 +13,7 @@ export default function TeacherHome({ canCreate = true }: { canCreate?: boolean 
     let active = true;
     void (async () => {
       try {
-        const res = await api<{ results: Section[] }>("/api/sections");
+        const res = await api<ApiSchema<"PaginatedSectionList">>("/api/sections");
         if (!active) return;
         if (res.ok) setSections(res.data.results);
         else setFailed(true);
@@ -69,7 +69,7 @@ export default function TeacherHome({ canCreate = true }: { canCreate?: boolean 
                     <dd>
                       {t("sections.members", {
                         approved: s.approved_count,
-                        capacity: s.capacity,
+                        capacity: s.capacity ?? 0,
                       })}
                     </dd>
                   </div>

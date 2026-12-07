@@ -1,22 +1,14 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { api, fieldErrors } from "../api";
+import { api, type ApiSchema, fieldErrors } from "../api";
 import { type MessageKey, t } from "../i18n";
 
-type Key =
-  | "ai_enabled"
-  | "ai_max_mode"
-  | "practice_after_close"
-  | "late_hours"
-  | "chat_enabled";
+type Key = keyof ApiSchema<"PatchedOverridesRequest">;
 type Values = Record<Key, boolean | string | number | null>;
 
-interface SettingsPayload {
-  course_defaults: Values;
-  overrides: Values;
-  effective: Values;
-}
+/** OpenAPI `SectionSettings` ichki lug'atlarini `PatchedOverridesRequest` kalitlariga toraytiradi. */
+type SettingsPayload = Record<keyof ApiSchema<"SectionSettings">, Values>;
 
-const MODES = ["off", "guide", "explain", "full"] as const;
+const MODES: readonly ApiSchema<"AiMaxModeEnum">[] = ["off", "guide", "explain", "full"];
 const BOOLS: Key[] = ["practice_after_close", "chat_enabled"];
 
 function shown(key: Key, value: Values[Key]): string {

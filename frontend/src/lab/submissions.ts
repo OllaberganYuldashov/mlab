@@ -3,50 +3,22 @@
  * Holat manbai — server (`GET /api/submissions/{id}`). WebSocket `submission.status` xabari faqat "hozir qayta
  * so'ra" signali: xabar yo'qolsa ham (Redis uzilishi, tarmoq) zaxira so'rov holatni baribir yangilaydi.
  */
-import { api, type ApiResult } from "../api";
+import { api, type ApiResult, type ApiSchema } from "../api";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 
-export type SubmissionStatus = "queued" | "running" | "done" | "error";
-export type SubmissionPolicy = "on_time" | "late" | "practice";
+export type SubmissionStatus = ApiSchema<"SubmissionOutStatusEnum">;
+export type SubmissionPolicy = ApiSchema<"SubmissionPolicyEnum">;
 /** INT-02: tushunish savollari holati. */
-export type Understanding = "none" | "pending" | "passed" | "failed";
+export type Understanding = ApiSchema<"UnderstandingEnum">;
 
-export interface ResultTest {
-  name: string;
-  visible: boolean;
-  passed: boolean;
-  message: string;
-}
+export type ResultTest = ApiSchema<"ResultTest">;
+export type ResultStep = ApiSchema<"ResultStep">;
 
-export interface ResultStep {
-  key: string;
-  title: string;
-  points: number;
-  score: number;
-  passed: number;
-  total: number;
-  tests: ResultTest[];
-}
+/** Ro'yxat (`SubmissionItem`) va batafsil (`SubmissionDetailOut`) javoblarni birlashtiruvchi tip. */
+export type Submission = ApiSchema<"SubmissionItem"> &
+  Partial<Pick<ApiSchema<"SubmissionDetailOut">, "result" | "questions">>;
 
-export interface Submission {
-  id: number;
-  status: SubmissionStatus;
-  position: number;
-  policy: SubmissionPolicy;
-  score: number | null;
-  final_score: string | null;
-  created_at: string;
-  finished_at: string | null;
-  understanding: Understanding;
-  result?: { code_error: string | null; steps: ResultStep[] } | null;
-  /** Javob kutilayotgan savollar (to'g'ri javobsiz). */
-  questions?: { text: string; options: string[] }[] | null;
-}
-
-export interface SubmissionList {
-  best_final_score: string | null;
-  submissions: Submission[];
-}
+export type SubmissionList = ApiSchema<"SubmissionListOut">;
 
 export const isOpen = (s: Pick<Submission, "status">): boolean =>
   s.status === "queued" || s.status === "running";

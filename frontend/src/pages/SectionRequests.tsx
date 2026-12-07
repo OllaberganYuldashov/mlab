@@ -1,14 +1,9 @@
 /** SectionPage qismi: a'zolik so'rovlarini tasdiqlash yoki rad etish (SEC-04). */
 import { useCallback, useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
 
-
-interface Member {
-  id: number;
-  status: string;
-  student: { id: number; hemis_id: string; full_name: string };
-}
+type Member = ApiSchema<"Member">;
 export function Requests({ sectionId, onDecided }: { sectionId: number; onDecided: () => void }) {
   const [rows, setRows] = useState<Member[] | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -16,7 +11,7 @@ export function Requests({ sectionId, onDecided }: { sectionId: number; onDecide
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const result = await api<{ results: Member[] }>(
+    const result = await api<ApiSchema<"PaginatedMemberList">>(
       `/api/sections/${sectionId}/members?status=pending`,
     );
     setRows(result.ok ? result.data.results : []);
@@ -26,7 +21,7 @@ export function Requests({ sectionId, onDecided }: { sectionId: number; onDecide
   useEffect(() => {
     let active = true;
     void (async () => {
-      const result = await api<{ results: Member[] }>(
+      const result = await api<ApiSchema<"PaginatedMemberList">>(
         `/api/sections/${sectionId}/members?status=pending`,
       );
       if (active) setRows(result.ok ? result.data.results : []);
@@ -36,10 +31,10 @@ export function Requests({ sectionId, onDecided }: { sectionId: number; onDecide
     };
   }, [sectionId]);
 
-  async function decide(decision: "approve" | "reject") {
+  async function decide(decision: ApiSchema<"DecisionEnum">) {
     setMessage(null);
     setError(null);
-    const result = await api<{ approved: number[]; rejected: number[]; skipped: number[] }>(
+    const result = await api<ApiSchema<"DecideResult">>(
       `/api/sections/${sectionId}/members/decide`,
       { method: "POST", body: { ids: [...selected], decision } },
     );

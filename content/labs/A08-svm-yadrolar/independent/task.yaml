@@ -1,0 +1,31 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, sinf ustuni: `{target}`, `C={c}`, `random_state={seed}`.
+  RBF vs Linear vs Polynomial yadrolarini taqqoslash.
+
+  Tayyorlash: `df = mlab.load("{dataset}")`, `X = df.drop(columns=["{target}"])`, `y = df["{target}"]`.
+  `train_test_split(X, y, test_size=0.3, random_state={seed}, stratify=y)` bilan bo'ling va `StandardScaler` ni
+  **faqat `X_train` da** o'qiting (`X_train_s`, `X_test_s`).
+
+  1. **Uch yadroni baholash.** `kernels = ["linear", "rbf", "poly"]` ro'yxatidagi har bir `krn` uchun
+     `SVC(kernel=krn, C={c}, degree=3, gamma="scale")` ni `(X_train_s, y_train)` da `time.perf_counter()` bilan
+     vaqtini o'lchab o'qiting:
+     - test aniqligini `acc_by_kernel[krn]` (`float`) ga;
+     - support vector'lar sonini `support_by_kernel[krn]` (`int(clf.n_support_.sum())`) ga;
+     - o'qitish vaqtini (soniya) `time_by_kernel[krn]` (`float`) ga yozing.
+  2. **Eng yaxshi yadro va eng kam support vector.**
+     - `acc_by_kernel` eng katta bo'lgan yadroni `best_kernel` (`str`, teng bo'lsa `["linear", "rbf", "poly"]` dagi birinchisi) ga;
+     - `support_by_kernel` eng kichik bo'lgan yadroni `fewest_support_kernel` (`str`, teng bo'lsa ro'yxatdagi birinchisi) ga yozing.
+  3. **Ikki belgi bo'yicha qaror chegaralari va xulosa.** `X_train_s[:, :2]` va `X_test_s[:, :2]` ustida har uchala yadro
+     uchun `SVC(kernel=krn, C={c}, degree=3, gamma="scale")` o'qiting hamda `fig, axes = plt.subplots(1, 3, figsize=(12, 4))` da
+     har bir yadroning qaror hududini (`contourf`) va test nuqtalarini (`scatter`) sarlavha (`set_title`) bilan chizing.
+     Uch yadroni taqqoslagan xulosani `conclusion` (`str`, kamida 20 belgi) ga yozing.
+steps:
+  - key: kernels
+    title: "Uch yadroni baholash (linear, rbf, poly)"
+    points: 45
+  - key: best
+    title: "Eng yaxshi yadro va support vector tahlili"
+    points: 25
+  - key: boundaries
+    title: "Qaror chegaralari grafigi va xulosa"
+    points: 30

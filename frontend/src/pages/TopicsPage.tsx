@@ -5,25 +5,8 @@ import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
 
-export interface LabState {
-  status: "closed" | "open" | "upcoming";
-  opens_at: string | null;
-  closes_at: string | null;
-}
-
-interface TopicBrief {
-  code: string;
-  title: string;
-  order: number;
-  steps: number;
-  questions: number;
-  lab: LabState | null;
-}
-
-interface CourseTopics {
-  course: { slug: string; title: string };
-  topics: TopicBrief[];
-}
+export type LabState = ApiSchema<"LabState">;
+type CourseTopics = ApiSchema<"CourseTopics">;
 
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
 type ProgressStatus = LabProgress["items"][number]["status"];

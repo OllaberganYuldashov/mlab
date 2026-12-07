@@ -1,0 +1,24 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, ustun: `{column}`, guruh: `{category}`, bo'laklar: `{bins}`.
+  Ma'lumotlarni tahlil qiling va grafiklar asosida xulosalar chiqaring.
+
+  1. **Guruh statistikasi.** `import mlab` va `df = mlab.load("{dataset}")`.
+     `group_stats = df.groupby("{category}")["{column}"].agg(["mean", "median", "std"])` hisoblang.
+     O'rtacha qiymati eng katta guruh nomini `top_group = str(group_stats["mean"].idxmax())` ga yozing.
+  2. **Korrelyatsiyalar.** Raqamli ustunlar korrelyatsiya matritsasini `corr_matrix = df.select_dtypes("number").corr()` ga yozing.
+     `{column}` bilan eng kuchli bog'langan (mutlaq qiymati bo'yicha, o'zidan tashqari) 3 ta ustun nomini kamayish tartibida
+     `top3_features` (`list[str]`) ro'yxatiga yozing.
+  3. **Grafiklar va xulosalar.** `fig, axes = plt.subplots(1, 2, figsize=(10, 4))` yarating:
+     - `axes[0]`: `{column}` ustuni gistogrammasi (`bins={bins}`), `xlabel` va `ylabel` nomlari bilan;
+     - `axes[1]`: `{column}` va `top3_features[0]` o'rtasidagi `scatter` grafigi, `xlabel` va `ylabel` nomlari bilan.
+     Ma'lumotdan chiqarilgan kamida 3 ta qisqa xulosani `conclusions` (`list[str]`, har biri kamida 10 belgi) ro'yxatiga yozing.
+steps:
+  - key: summary
+    title: "Guruhlar statistikasi"
+    points: 30
+  - key: correlations
+    title: "Korrelyatsiya va top-3 belgi"
+    points: 35
+  - key: plots
+    title: "Grafiklar va xulosalar"
+    points: 35

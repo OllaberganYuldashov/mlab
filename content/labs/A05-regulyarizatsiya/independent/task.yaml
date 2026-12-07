@@ -1,0 +1,24 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, maqsad: `{target}` (`random_state={seed}`).
+  `alpha` parametrining Ridge va Lasso modellariga ta'siri.
+
+  1. **Alpha bo'yicha tekshirish.** `df = mlab.load("{dataset}")`, `X = df.drop(columns=["{target}"]).select_dtypes("number")`,
+     `y = df["{target}"]`. `train_test_split(X, y, test_size=0.3, random_state={seed})` bilan bo'ling va `StandardScaler` ni
+     faqat `X_train` da o'qiting. `alphas = [0.01, 0.1, 1.0, 10.0, 100.0]` ro'yxatidagi har bir `a` uchun:
+     - `Ridge(alpha=a)` ning test R² qiymatini `ridge_scores[a]` (`float`) ga;
+     - `Lasso(alpha=a, max_iter=5000)` ning test R² qiymatini `lasso_scores[a]` (`float`) ga va nolga teng koeffitsientlar
+       sonini `lasso_zeros[a]` (`int`) ga yozing.
+  2. **Eng yaxshi alpha.** Test R² eng yuqori bo'lgan alpha'larni `best_ridge_alpha` (`float`) va `best_lasso_alpha` (`float`)
+     ga yozing.
+  3. **Log-o'qli grafik va xulosa.** `fig, ax = plt.subplots()` da `alphas` bo'yicha Ridge va Lasso test R² chiziqlarini chizing,
+     `ax.set_xscale("log")`, `xlabel`, `ylabel` va `ax.legend()` qo'shing. Xulosani `conclusion` (`str`, kamida 15 belgi) ga yozing.
+steps:
+  - key: sweep
+    title: "Ridge va Lasso alpha bo'yicha baholash"
+    points: 50
+  - key: best
+    title: "Eng yaxshi alpha qiymatlari"
+    points: 25
+  - key: plot
+    title: "Log-o'qli grafik va xulosa"
+    points: 25
