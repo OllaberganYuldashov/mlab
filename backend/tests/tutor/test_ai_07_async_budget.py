@@ -20,7 +20,7 @@ from django.utils import timezone
 
 from apps.courses.models import Topic
 from apps.sections.models import AccessWindow, WindowMode
-from apps.tutor import providers, views
+from apps.tutor import providers, quota, views
 from apps.tutor.models import TutorRequest
 from apps.tutor.providers import AiUnavailable, GeminiProvider, TutorPrompt
 from tests.accounts.factories import make_user
@@ -209,3 +209,29 @@ def test_ai_07_40_parallel_tutor_requests_do_not_block_healthz_or_lab_api(
     assert health_latencies[8] < 0.5, f"/healthz p90={health_latencies[8]:.3f}s"
     assert lab_latencies[8] < 0.5, f"lab API p90={lab_latencies[8]:.3f}s"
     assert TutorRequest.objects.count() == 40
+
+
+def test_ai_07_client_disconnect_keeps_quota_and_lock_until_provider_finishes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Uzilish kvotani qaytarmaydi; qulf provayder chaqiruvi tugaganda bo'shaydi (#448)."""
+    released: list[tuple[int, str]] = []
+    refunded: list[object] = []
+    monkeypatch.setattr(quota, "release_inflight", lambda sid, tok: released.append((sid, tok)))
+    monkeypatch.setattr(quota, "release", lambda ticket: refunded.append(ticket))
+    ctx: Any = type("Ctx", (), {"student": type("S", (), {"pk": 7})()})()
+    prepared: Any = type("P", (), {"ctx": ctx, "lock_token": "tok", "ticket": object()})()
+
+    async def scenario() -> None:
+        loop = asyncio.get_running_loop()
+        future: asyncio.Future[str] = loop.create_future()
+        views._release_when_done(future, prepared)
+        await asyncio.sleep(0)
+        assert released == []  # provayder hali ishlayapti — qulf saqlanadi
+        future.set_result("javob")
+        await asyncio.sleep(0)
+
+    asyncio.run(scenario())
+    views._TUTOR_POOL.submit(lambda: None).result(timeout=5)  # navbatdagi bo'shatish tugasin
+    assert released == [(7, "tok")]
+    assert refunded == []

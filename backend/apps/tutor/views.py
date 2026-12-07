@@ -172,6 +172,19 @@ def _render_drf(
     return finalized
 
 
+def _release_when_done(future: asyncio.Future[str], prepared: _PreparedAsk) -> None:
+    """Mijoz uzildi (#448): provayder so'rovi fonda davom etadi va pulli.
+
+    Kvota qaytarilmaydi (aks holda uzib-uzib so'rash kunlik va platforma limitini chetlab o'tadi);
+    qulf faqat provayder chaqiruvi tugaganda bo'shaydi — bir talaba bir vaqtda bitta so'rov.
+    """
+
+    def _done(_: asyncio.Future[str]) -> None:
+        _TUTOR_POOL.submit(quota.release_inflight, prepared.ctx.student.pk, prepared.lock_token)
+
+    future.add_done_callback(_done)
+
+
 class TutorAskView(APIView):
     """AI-01, AI-02, AI-04, ACC-09: talaba savoli server orqali AI provayderiga."""
 
@@ -219,16 +232,12 @@ class TutorAskView(APIView):
         started = time.monotonic()
         answer: str | None = None
         error: BaseException | None = None
+        loop = asyncio.get_running_loop()
+        future = loop.run_in_executor(_TUTOR_POOL, get_provider().answer, prepared.prompt)
         try:
-            loop = asyncio.get_running_loop()
-            answer = await asyncio.wait_for(
-                loop.run_in_executor(_TUTOR_POOL, get_provider().answer, prepared.prompt),
-                timeout=TOTAL_TIMEOUT + 1.0,
-            )
+            answer = await asyncio.wait_for(asyncio.shield(future), timeout=TOTAL_TIMEOUT + 1.0)
         except asyncio.CancelledError:
-            await asyncio.shield(
-                sync_to_async(self._abort_cancelled, thread_sensitive=True)(prepared)
-            )
+            _release_when_done(future, prepared)
             raise
         except TimeoutError:
             error = AiUnavailable("timeout")
@@ -237,12 +246,6 @@ class TutorAskView(APIView):
         return await sync_to_async(self._finish, thread_sensitive=True)(
             prepared, answer, error, started, *args, **kwargs
         )
-
-    def _abort_cancelled(self, prepared: _PreparedAsk) -> None:
-        try:
-            quota.release(prepared.ticket)
-        finally:
-            quota.release_inflight(prepared.ctx.student.pk, prepared.lock_token)
 
     def _prepare(
         self, request: HttpRequest, *args: Any, **kwargs: Any
