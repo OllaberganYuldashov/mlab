@@ -76,12 +76,13 @@ scikit-learn 1.8.0 ...). Aks holda talaba "Tekshirish"da o'tib, "Topshirish"da y
   interpretatorda bajariladi. Python ichki mexanizmlarini biladigan talaba oldindan "hook" (`json.dumps` ni
   almashtirish, `sys.settrace`) qo'yib bola javobini soxtalashtirishi mumkin — nonce buni to'xtatmaydi. Shuningdek,
   testlar talaba obyektlarini chaqiradi (`ns["model"].predict(X)`), shuning uchun ataylab yozilgan obyekt (`__eq__`
-  doim `True`, test ichida frame'larni o'zgartirish) testni aldashi mumkin. Bu to'liq yopilmaydi, balki **aniqlanadi**:
+  doim `True`, test ichida frame'larni o'zgartirish) testni aldashi mumkin. Bu to'liq yopilmaydi, balki **aniqlanadi**
+  (to'liq himoya — B varianti, #496, R2):
   - `apps/grading/code_flags.py` topshirilgan kodni `ast.parse` qiladi (**bajarmaydi**, AGR-03) va naqshlarni
     7 belgiga ajratadi: `trace` (`sys.settrace`, `setprofile`, `sys.monitoring`), `audit_hook`, `signal`
     (`setitimer`, `alarm`, `signal.signal`), `frame_access` (`sys._getframe`, `inspect.stack`, `gc.get_referrers`,
     `.f_back`, `__globals__`), `monkeypatch` (`json`/`builtins`/`sys`/`unittest` ... ga yozish, `setattr`,
-    `sys.modules`), `process` (`os._exit`, `os.write`, `ctypes`, `subprocess`, `/proc/`), `dynamic_code`
+    `sys.modules`, runner moduli `__main__` ga har qanday murojaat — #167), `process` (`os._exit`, `os.write`, `ctypes`, `subprocess`, `/proc/`), `dynamic_code`
     (`exec`, `eval`, `__import__` — naqshni yashirish usuli). Import taxalluslari (`import sys as s`,
     `from sys import settrace as st`) va `getattr(sys, "settrace")` ham yechiladi;
   - belgilar `Submission.code_flags` ga topshirish paytida yoziladi va o'qituvchining "Shubhali holatlar" panelida
