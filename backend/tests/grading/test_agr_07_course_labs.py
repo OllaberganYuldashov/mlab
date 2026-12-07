@@ -50,3 +50,19 @@ def test_int_02_every_variant_has_understanding_questions(labs: tuple[LabData, .
         for level, number, _ in lab.variants:
             questions = lab.questions.get((level, number), [])
             assert len(questions) >= 2, f"{lab.code} {level}-{number}"
+
+
+def test_agr_07_independent_tasks_a01_to_a05_complete(labs: tuple[LabData, ...]) -> None:
+    by_code = {lab.code: lab for lab in labs}
+    for n in range(1, 6):
+        code = f"A{n:02d}"
+        lab = by_code[code]
+        assert lab.independent_steps, f"{code}: mustaqil topshiriq qadamlari yo'q"
+        assert sum(s.points for s in lab.independent_steps) == 100, code
+        assert all(s.visible and s.hidden for s in lab.independent_steps), code
+        lab_dir = next((CONTENT / "labs").glob(f"{code}-*"))
+        sol_dir = lab_dir / "independent" / "solutions"
+        assert (sol_dir / "solution.py").is_file(), (
+            f"{code}: independent/solutions/solution.py yo'q"
+        )
+        assert (sol_dir / "wrong.py").is_file(), f"{code}: independent/solutions/wrong.py yo'q"

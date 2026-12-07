@@ -1,0 +1,23 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, ustun: `{column}`. Yetishmayotgan qiymatlarni mediana bilan to'ldirish.
+
+  1. **NaN qo'shish.** `import mlab`, `import numpy as np` va `df = mlab.load("{dataset}")`. `broken = df.copy()` qiling va
+     `{column}` ustunidagi qatorlarning aynan 10% iga (`int(len(df) * 0.1)` ta, tasodifiy qatorlar —
+     `np.random.default_rng(0).choice(len(df), size=..., replace=False)`) `np.nan` yozing. NaN soni — `n_missing` (`int`).
+     Boshqa ustunlar va qolgan qiymatlar o'zgarmasin.
+  2. **Mediana bilan to'ldirish.** `broken["{column}"]` ning medianasini (NaN'lar hisobga olinmaydi) `median_fill` ga
+     (`float`) yozing va to'ldirilgan ustunni `filled` (pandas `Series`) ga saqlang: `broken["{column}"].fillna(median_fill)`.
+  3. **Solishtirish.** Asl `df["{column}"]` o'rtachasini `mean_before` ga, `filled` o'rtachasini `mean_after` ga
+     (ikkalasi `float`) va farqini `mean_diff = mean_after - mean_before` ga yozing.
+
+  Savol (o'zingiz uchun): nega mediana bilan to'ldirish o'rtachani deyarli o'zgartirmaydi, lekin dispersiyani kamaytiradi?
+steps:
+  - key: missing
+    title: "10% NaN qo'shish"
+    points: 40
+  - key: fill
+    title: "Mediana bilan to'ldirish"
+    points: 40
+  - key: compare
+    title: "O'rtachalarni solishtirish"
+    points: 20

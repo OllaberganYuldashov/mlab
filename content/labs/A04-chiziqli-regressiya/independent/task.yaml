@@ -1,0 +1,22 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, belgilar: `{features}`, maqsad: `{target}`
+  (`test_size={test_size}`, `random_state={seed}`). Polinomial regressiya (1–5 darajalar).
+
+  1. **Darajalar bo'yicha baholash.** `df = mlab.load("{dataset}")`, `X = df[{features}]`, `y = df["{target}"]`.
+     `train_test_split(X, y, test_size={test_size}, random_state={seed})` bilan bo'ling.
+     Har bir `d` in `range(1, 6)` uchun `make_pipeline(StandardScaler(), PolynomialFeatures(degree=d), LinearRegression())`
+     o'qiting va `train_r2[d]` hamda `test_r2[d]` lug'atlariga (`dict[int, float]`) R² qiymatlarini yozing.
+  2. **Eng yaxshi daraja.** Test R² eng yuqori bo'lgan darajani `best_degree` (`int`, 1..5) ga,
+     uning test R² qiymatini `best_test_r2` (`float`) ga yozing.
+  3. **Grafik.** `fig, ax = plt.subplots()` da 1..5 darajalar bo'yicha `train_r2` va `test_r2` chiziqlarini chizing
+     (`label="train"`, `label="test"`), `ax.set_xlabel(...)`, `ax.set_ylabel(...)` va `ax.legend()` qo'shing.
+steps:
+  - key: poly_scores
+    title: "1–5 darajalar uchun train/test R²"
+    points: 50
+  - key: best_degree
+    title: "Eng yaxshi polinomial daraja"
+    points: 25
+  - key: plot
+    title: "Train va test R² grafigi"
+    points: 25

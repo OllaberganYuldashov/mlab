@@ -1,0 +1,26 @@
+statement: |
+  **Mustaqil topshiriq.** Dataset: `{dataset}`, kategoriya: `{category}`. `ColumnTransformer` bilan konveyer.
+
+  1. **Konveyer.** `import mlab`, `from sklearn.compose import ColumnTransformer`,
+     `from sklearn.preprocessing import OneHotEncoder, StandardScaler`.
+     `df = mlab.load("{dataset}")`. Raqamli ustunlar ro'yxatini `num_cols = list(df.select_dtypes("number").columns)`,
+     kategorial ustunni `cat_cols = ["{category}"]` qilib oling.
+     `ct = ColumnTransformer([("num", StandardScaler(), num_cols), ("cat", OneHotEncoder(sparse_output=False), cat_cols)])`
+     yarating va `X_transformed = ct.fit_transform(df)` bilan o'zgartiring.
+  2. **Shakl va nomlar.** Natija matritsasining qator va ustun sonlarini `n_rows`, `n_cols` (`int`) ga,
+     kategorial ustundan hosil bo'lgan one-hot ustunlar sonini `one_hot_cols` (`int`) ga,
+     barcha chiqish ustunlari nomlarini `feature_names = list(ct.get_feature_names_out())` ga yozing.
+  3. **Tekshiruv.** Raqamli ustunlar o'zgartirilgandan keyin o'rtachalari 0 ga yaqin ekanini tekshiring:
+     `num_part = X_transformed[:, :len(num_cols)]` dan ustun o'rtachalarining eng katta mutlaq qiymatini
+     `max_abs_mean = float(abs(num_part.mean(axis=0)).max())` ga, har qatorda one-hot ustunlar yig'indisi 1 ga tengligini
+     `row_cat_sums_ok = bool((X_transformed[:, len(num_cols):].sum(axis=1) == 1).all())` ga yozing.
+steps:
+  - key: transform
+    title: "ColumnTransformer bilan o'zgartirish"
+    points: 40
+  - key: shape
+    title: "Matritsa shakli va ustun nomlari"
+    points: 30
+  - key: verify
+    title: "Masshtablash va one-hot tekshiruvi"
+    points: 30
