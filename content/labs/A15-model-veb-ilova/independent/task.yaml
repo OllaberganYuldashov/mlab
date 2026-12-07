@@ -1,0 +1,28 @@
+statement: |
+  **Dataset:** `{dataset}` (javob ustuni: `{target}`), **model:** `{estimator}`, **test ulushi:** `{test_size}`,
+  **seed:** `{seed}`, **namuna qator:** `{sample}`.
+
+  Tayyorlash: `df = mlab.load("{dataset}")`, `X = df.drop(columns=["{target}"])`, `y = df["{target}"]`,
+  `X_train, X_test, y_train, y_test = train_test_split(X, y, test_size={test_size}, random_state={seed}, stratify=y)`.
+
+  1. **Model va tekshiruvchi `predict_one`.** `model = make_pipeline(StandardScaler(), {estimator}).fit(X_train, y_train)`
+     ni o'qiting va `feature_names = list(X.columns)` ni saqlang. `predict_one(row)` funksiyasi:
+     - `row` lug'at bo'lmasa, biror ustun yetishmasa yoki qiymat chekli son bo'lmasa (`bool`, `None`, matn, `NaN`/`inf`),
+       tushunarli xabar bilan `ValueError` chiqarsin;
+     - to'g'ri kiritishda `(label, confidence)` (`(str, float)`) qaytarsin.
+     Namuna qator uchun natija — `sample_pred = predict_one(X.iloc[{sample}].to_dict())`.
+  2. **Saqlash va yuklash (`pickle`).** `blob = pickle.dumps(model)` (baytlar), `restored = pickle.loads(blob)`,
+     `same = bool((restored.predict(X_test) == model.predict(X_test)).all())`, `restored_acc = float(restored.score(X_test, y_test))`.
+  3. **Streamlit (`stlite`) ilova kodi (`app_code`).** Brauzerda ishlaydigan mini-veb ilova manba kodini `app_code` (`str`)
+     o'zgaruvchisiga yozing: birinchi qatori `# app.py` bilan boshlansin, Python sintaksisi to'g'ri bo'lsin, `streamlit` ni
+     import qilsin va `st.number_input`, `st.button`, `st.metric` hamda `predict_one` chaqiruvlarini o'z ichiga olsin.
+steps:
+  - key: predict
+    title: "Model va tekshiruvchi predict_one"
+    points: 35
+  - key: persist
+    title: "Saqlash va yuklash (pickle)"
+    points: 30
+  - key: app
+    title: "Streamlit (stlite) ilova kodi"
+    points: 35

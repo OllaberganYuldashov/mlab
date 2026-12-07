@@ -1,0 +1,24 @@
+statement: |
+  **Dataset:** `{dataset}` (javob ustuni: `{target}`), **tasodifiy urug' (seed):** `{seed}`.
+
+  Tayyorlash: `df = mlab.load("{dataset}")`, `X = StandardScaler().fit_transform(df.drop(columns=["{target}"]))`
+  (klasterlashda javob ustuni ishlatilmaydi). Barcha `KMeans` modellari `n_init=10, random_state={seed}` bilan o'qitiladi.
+
+  1. **Elbow (inertia).** `k = 1..8` (`range(1, 9)`) uchun `KMeans(n_clusters=kk, n_init=10, random_state={seed}).fit(X)`
+     bajarib, `inertias` lug'atini (`dict[int, float]`, kalitlar `1..8`, qiymatlar `float(km.inertia_)`) tuzing.
+  2. **Silhouette.** `k = 2..8` (`range(2, 9)`) uchun shu modellarning `silhouette_score(X, labels)` qiymatlarini
+     `silhouettes` lug'atiga (`dict[int, float]`, kalitlar `2..8`) yig'ing. Eng katta silhouette qiymatini bergan `k` —
+     `best_k_sil` (`int`; tenglikda kichik `k`).
+  3. **Grafiklar.** `fig, axes = plt.subplots(1, 2, figsize=(10, 4))` yarating:
+     - `axes[0]` da Elbow grafigi (`k = 1..8` bo'yicha `inertias`), `xlabel`, `ylabel` va `title` bilan;
+     - `axes[1]` da Silhouette grafigi (`k = 2..8` bo'yicha `silhouettes`), `xlabel`, `ylabel` va `title` bilan.
+steps:
+  - key: elbow
+    title: "Elbow (inertia)"
+    points: 35
+  - key: silhouette
+    title: "Silhouette va best_k_sil"
+    points: 35
+  - key: plots
+    title: "Elbow va Silhouette grafiklari"
+    points: 30
