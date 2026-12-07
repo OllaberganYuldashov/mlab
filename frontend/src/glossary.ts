@@ -1,17 +1,8 @@
 /** CNT-02 (#357): kurs glossariysi ma'lumotlari va tezkor qidiruv xaritasi. */
-import { api } from "./api";
+import { api, type ApiSchema } from "./api";
 
-export interface GlossaryTerm {
-  slug: string;
-  term: string;
-  definition: string;
-  example: string;
-  topics: string[];
-}
-
-export interface GlossaryResponse {
-  terms: GlossaryTerm[];
-}
+export type GlossaryTerm = ApiSchema<"GlossaryTermOut">;
+export type GlossaryResponse = ApiSchema<"GlossaryListOut">;
 
 export function buildGlossaryMap(terms: GlossaryTerm[]): Map<string, GlossaryTerm> {
   const map = new Map<string, GlossaryTerm>();

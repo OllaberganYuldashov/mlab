@@ -4,7 +4,7 @@
  * (begona guruh — 404); ma'lumot `monitor/live.ts` dan (WebSocket + REST polling zaxirasi).
  */
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t, type MessageKey } from "../i18n";
 import { Link } from "../Link";
@@ -19,10 +19,7 @@ import {
 import StepChart from "../monitor/StepChart";
 import StudentCode from "../monitor/StudentCode";
 
-interface Topic {
-  code: string;
-  title: string;
-}
+type Topic = ApiSchema<"TopicRef">;
 
 const COLORS: TileColor[] = ["gray", "blue", "yellow", "red", "green"];
 /** Belgi rangdan mustaqil: rang ajratolmaydigan foydalanuvchi ham holatni ko'radi. */
@@ -98,7 +95,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
     let active = true;
     void (async () => {
       const [one, windows] = await Promise.all([
-        api<{ name: string }>(`/api/sections/${sectionId}`),
+        api<Pick<ApiSchema<"Section">, "name">>(`/api/sections/${sectionId}`),
         api<{ windows: { topic: Topic }[] }>(
           `/api/sections/${sectionId}/windows`,
         ),

@@ -17,6 +17,10 @@ function msg(
     author: { id: 1, full_name: "Aliyev Vali", role: "student" },
     created_at: "2026-12-01T05:00:00Z",
     deleted: false,
+    scope: "section",
+    topic: null,
+    recipient_ids: [],
+    image_url: null,
     ...patch,
   };
 }

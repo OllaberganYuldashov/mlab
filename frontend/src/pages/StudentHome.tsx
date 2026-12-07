@@ -9,22 +9,21 @@ import { subscribeStudentSocket } from "../ws/studentSocket";
 
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
 
-interface Membership {
-  status: "pending" | "approved" | "rejected" | "removed";
-  section: string;
-  instructor: string;
-}
+/** `MyMembership.status` OpenAPI'da `string` — `StatusEnum` ga toraytiriladi (`t("membership.*")`). */
+type Membership = Omit<ApiSchema<"MyMembership">, "status"> & {
+  status: ApiSchema<"StatusEnum">;
+};
 
-interface WindowRow {
-  topic: { code: string; title: string };
-  state: { opens_at: string | null; closes_at: string | null };
-}
+/** `AccessWindowRow.topic` va `state` OpenAPI'da `Record<string, unknown>` — shu yerda toraytiriladi. */
+type WindowRow = Omit<ApiSchema<"AccessWindowRow">, "topic" | "state"> & {
+  topic: ApiSchema<"TopicRef">;
+  state: ApiSchema<"LabState">;
+};
 
-interface NextWindow {
-  server_time: string;
+type NextWindow = Omit<ApiSchema<"MyNextWindow">, "open" | "next"> & {
   open: WindowRow[];
   next: WindowRow | null;
-}
+};
 
 /** ACC-05: a'zolik holati va laboratoriya vaqti. Soat farqi server vaqti bilan tuzatiladi. */
 export default function StudentHome() {

@@ -1,14 +1,10 @@
 /** SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355). */
 import { useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
 import type { Section } from "./SectionsPage";
 
-interface Member {
-  id: number;
-  status: string;
-  student: { id: number; hemis_id: string; full_name: string };
-}
+type Member = ApiSchema<"Member">;
 
 export function Members({
   section,
@@ -30,7 +26,7 @@ export function Members({
   useEffect(() => {
     let active = true;
     void (async () => {
-      const result = await api<{ results: Member[] }>(
+      const result = await api<ApiSchema<"PaginatedMemberList">>(
         `/api/sections/${section.id}/members?status=approved`,
       );
       if (active) setRows(result.ok ? result.data.results : []);

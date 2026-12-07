@@ -5,7 +5,7 @@
  * Javobda faqat talaba kataklari: yashirin testlar va yechim bu yerga hech qachon kelmaydi.
  */
 import { useEffect, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import CodeEditor from "../lab/CodeEditor";
@@ -14,11 +14,10 @@ import MessageForm from "./MessageForm";
 
 export const CODE_POLL_MS = 5000;
 
-interface Work {
-  version: number;
+/** `LabWorkOut.notebook` JSONField (`unknown`) — muharrir uchun `Notebook | null` ga toraytiriladi. */
+type Work = Pick<ApiSchema<"LabWorkOut">, "version" | "saved_at"> & {
   notebook: Notebook | null;
-  saved_at: string | null;
-}
+};
 
 const noop = () => undefined;
 

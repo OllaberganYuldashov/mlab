@@ -6,17 +6,14 @@
  * - Faqat matn va holat yuboriladi (kod emas — AGR-03); xato — traceback'ning oxirgi qatori.
  * - Tarmoq yoki server xatosi jim: monitoring laboratoriya ishini hech qachon buzmaydi.
  */
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import type { CheckResult } from "./checker";
 
 export const HEARTBEAT_MS = 15_000;
 export const DEBOUNCE_MS = 1_000;
 const ERROR_MAX = 300;
 
-export interface ActivityPayload {
-  step?: string;
-  error?: string;
-}
+export type ActivityPayload = ApiSchema<"ActivityInRequest">;
 
 export type Send = (code: string, payload: ActivityPayload) => void;
 

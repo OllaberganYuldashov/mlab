@@ -1,36 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../api";
+import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { formatLeft } from "../time";
 
-interface QuizQuestion {
-  position: number;
-  text: string;
-  options: string[];
-  chosen?: number | null;
-  answer?: number;
-  correct?: boolean;
-}
-
-interface Attempt {
-  id: number;
-  number: number;
-  deadline: string;
-  server_time: string;
-  submitted_at: string | null;
-  score: number | null;
-  max_score: number;
-  questions: QuizQuestion[];
-}
-
-interface Summary {
-  settings: { questions: number; minutes: number; attempts: number };
-  available_questions: number;
-  used_attempts: number;
-  active_attempt: number | null;
-  attempts: { id: number; number: number; score: number | null; max_score: number; submitted_at: string | null }[];
-}
+type Attempt = ApiSchema<"QuizAttemptOut">;
+type Summary = ApiSchema<"QuizSummary">;
 
 const LETTERS = "ABCDEF";
 
@@ -88,7 +63,7 @@ export default function QuizPage({ code }: { code: string }) {
     const queued = readQueue(attemptId);
     if (Object.keys(queued).length === 0) return;
     try {
-      const res = await api<{ saved: number; server_time: string }>(
+      const res = await api<ApiSchema<"QuizAnswersOut">>(
         `/api/course/quiz/attempts/${attemptId}/answers`,
         { method: "PATCH", body: { answers: queued } },
       );
