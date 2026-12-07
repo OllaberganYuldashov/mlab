@@ -606,6 +606,8 @@ class ChatImageView(APIView):
         response["Cache-Control"] = "private, no-store"
         response["X-Content-Type-Options"] = "nosniff"
         response["Content-Disposition"] = "inline"
+        # #494: chuqur himoya — rasm URL'i hujjat sifatida ochilsa ham skript va ulanish yo'q.
+        response["Content-Security-Policy"] = "sandbox; default-src 'none'"
         return response
 
 
