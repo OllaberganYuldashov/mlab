@@ -759,6 +759,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/LabHelp'
           description: ''
+  /api/labs/{code}/independent:
+    get:
+      operationId: labs_independent_retrieve
+      description: 'Talaba: mustaqil topshiriq sharti, muddati va ko''rinadigan testlari.'
+      summary: Mustaqil topshiriq (shart va testlar)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyIndependentOut'
+          description: ''
+  /api/labs/{code}/independent/submissions:
+    get:
+      operationId: labs_independent_submissions_retrieve
+      description: 'Talaba: mustaqil topshiriq urinishlari va navbatga topshirish.'
+      summary: Mustaqil topshiriq urinishlari (oxirgi 20)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IndependentSubmissionListOut'
+          description: ''
+    post:
+      operationId: labs_independent_submissions_create
+      description: 'Talaba: mustaqil topshiriq urinishlari va navbatga topshirish.'
+      summary: Mustaqil topshiriqni topshirish (sandbox navbati)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - labs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/_SubmitInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IndependentSubmissionOut'
+          description: ''
   /api/labs/{code}/messages:
     get:
       operationId: labs_messages_retrieve
@@ -1720,6 +1791,38 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IntegrityFlagsOut'
+          description: ''
+  /api/sections/{section_id}/labs/{code}/students/{student_id}/independent/submissions:
+    get:
+      operationId: sections_labs_students_independent_submissions_retrieve
+      description: 'O''qituvchi: o''z guruhidagi talabaning mustaqil topshiriq urinishlari.'
+      summary: Talabaning mustaqil topshiriq urinishlari (o'qituvchiga)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentIndependentSubmissionsOut'
           description: ''
   /api/sections/{section_id}/labs/{code}/students/{student_id}/integrity-note:
     put:
@@ -3055,6 +3158,139 @@ components:
       required:
       - assignment
       - due_at
+    IndependentStepOut:
+      type: object
+      properties:
+        key:
+          type: string
+        title:
+          type: string
+        points:
+          type: integer
+        visible_test:
+          type: string
+          nullable: true
+      required:
+      - key
+      - points
+      - title
+      - visible_test
+    IndependentSubmissionItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
+        status:
+          $ref: '#/components/schemas/SubmissionOutStatusEnum'
+        position:
+          type: integer
+        policy:
+          $ref: '#/components/schemas/SubmissionPolicyEnum'
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        understanding:
+          $ref: '#/components/schemas/UnderstandingEnum'
+      required:
+      - created_at
+      - final_score
+      - finished_at
+      - id
+      - kind
+      - policy
+      - position
+      - score
+      - status
+      - understanding
+    IndependentSubmissionListOut:
+      type: object
+      properties:
+        best_final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        submissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndependentSubmissionItem'
+      required:
+      - best_final_score
+      - submissions
+    IndependentSubmissionOut:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
+        status:
+          $ref: '#/components/schemas/SubmissionOutStatusEnum'
+        position:
+          type: integer
+        policy:
+          $ref: '#/components/schemas/SubmissionPolicyEnum'
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        understanding:
+          $ref: '#/components/schemas/UnderstandingEnum'
+      required:
+      - created_at
+      - final_score
+      - finished_at
+      - id
+      - kind
+      - policy
+      - position
+      - score
+      - status
+      - understanding
+    IndependentUnderstandingDetail:
+      type: object
+      properties:
+        text:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        answer:
+          type: integer
+        chosen:
+          type: integer
+          nullable: true
+      required:
+      - answer
+      - chosen
+      - options
+      - text
     Instructor:
       type: object
       properties:
@@ -3267,14 +3503,6 @@ components:
         * `independent` - independent
         * `knowledge` - knowledge
         * `activity` - activity
-    KindEnum:
-      enum:
-      - paste
-      - tab_hidden
-      type: string
-      description: |-
-        * `paste` - paste
-        * `tab_hidden` - tab_hidden
     LabCommentsOut:
       type: object
       properties:
@@ -3741,6 +3969,35 @@ components:
             $ref: '#/components/schemas/IndependentDeadline'
       required:
       - deadlines
+    MyIndependentOut:
+      type: object
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+        statement:
+          type: string
+        due_at:
+          type: string
+          format: date-time
+          nullable: true
+        policy:
+          $ref: '#/components/schemas/PolicyEnum'
+        late_penalty_percent:
+          type: integer
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndependentStepOut'
+      required:
+      - code
+      - due_at
+      - late_penalty_percent
+      - policy
+      - statement
+      - steps
+      - title
     MyLabProgressResponse:
       type: object
       properties:
@@ -4506,6 +4763,76 @@ components:
       - full_name
       - hemis_id
       - id
+    StudentIndependentSubmissionItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
+        status:
+          $ref: '#/components/schemas/SubmissionOutStatusEnum'
+        position:
+          type: integer
+        policy:
+          $ref: '#/components/schemas/SubmissionPolicyEnum'
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        understanding:
+          $ref: '#/components/schemas/UnderstandingEnum'
+        code:
+          type: string
+        result:
+          allOf:
+          - $ref: '#/components/schemas/SubmissionResult'
+          nullable: true
+        understanding_detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/IndependentUnderstandingDetail'
+          nullable: true
+      required:
+      - code
+      - created_at
+      - final_score
+      - finished_at
+      - id
+      - kind
+      - policy
+      - position
+      - result
+      - score
+      - status
+      - understanding
+      - understanding_detail
+    StudentIndependentSubmissionsOut:
+      type: object
+      properties:
+        best_final_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        submissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentIndependentSubmissionItem'
+      required:
+      - best_final_score
+      - submissions
     StudentLevelOut:
       type: object
       properties:
@@ -4524,6 +4851,8 @@ components:
       properties:
         id:
           type: integer
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
         status:
           $ref: '#/components/schemas/SubmissionOutStatusEnum'
         position:
@@ -4564,6 +4893,7 @@ components:
       - final_score
       - finished_at
       - id
+      - kind
       - policy
       - position
       - result
@@ -4591,6 +4921,8 @@ components:
       properties:
         id:
           type: integer
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
         status:
           $ref: '#/components/schemas/SubmissionOutStatusEnum'
         position:
@@ -4628,6 +4960,7 @@ components:
       - final_score
       - finished_at
       - id
+      - kind
       - policy
       - position
       - questions
@@ -4640,6 +4973,8 @@ components:
       properties:
         id:
           type: integer
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
         status:
           $ref: '#/components/schemas/SubmissionOutStatusEnum'
         position:
@@ -4668,6 +5003,7 @@ components:
       - final_score
       - finished_at
       - id
+      - kind
       - policy
       - position
       - score
@@ -4693,6 +5029,8 @@ components:
       properties:
         id:
           type: integer
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
         status:
           $ref: '#/components/schemas/SubmissionOutStatusEnum'
         position:
@@ -4721,6 +5059,7 @@ components:
       - final_score
       - finished_at
       - id
+      - kind
       - policy
       - position
       - score
@@ -5029,6 +5368,14 @@ components:
           default: false
       required:
       - mode
+    WorkKindEnum:
+      enum:
+      - lab
+      - independent
+      type: string
+      description: |-
+        * `lab` - lab
+        * `independent` - independent
     _AnswersInRequest:
       type: object
       properties:
@@ -5053,11 +5400,19 @@ components:
           maxLength: 20000
       required:
       - question
+    _EventInKindEnum:
+      enum:
+      - paste
+      - tab_hidden
+      type: string
+      description: |-
+        * `paste` - paste
+        * `tab_hidden` - tab_hidden
     _EventInRequest:
       type: object
       properties:
         kind:
-          $ref: '#/components/schemas/KindEnum'
+          $ref: '#/components/schemas/_EventInKindEnum'
         size:
           type: integer
           maximum: 10000000

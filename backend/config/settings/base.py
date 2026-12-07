@@ -176,6 +176,7 @@ SPECTACULAR_SETTINGS = {
         # ADM-03 (#315): tizim holati kartochkalari.
         "HealthEnum": ["ok", "warn", "fail"],
         "CheckEnum": ["ok", "fail"],
+        "WorkKindEnum": ["lab", "independent"],
     },
 }
 

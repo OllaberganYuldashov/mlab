@@ -68,6 +68,7 @@
 - `backend/apps/grading/tasks.py` — Celery vazifalari (I3-06; AGR-04).
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
+- `backend/apps/grading/views_independent.py` — Mustaqil topshiriq (AGR-07, ACC-10, #376): shart, topshirish, avtobaholash va tarix.
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
 - `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
 - `backend/apps/grading/views_student.py` — Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
@@ -157,7 +158,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
-- `backend/tests/grading/` — 15 fayl
+- `backend/tests/grading/` — 16 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 8 fayl
 - `backend/tests/sandbox/` — 2 fayl

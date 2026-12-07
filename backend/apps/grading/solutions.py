@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from apps.grading.content import LabData, load_labs
+from apps.grading.content import load_labs
 from apps.grading.models import TestKind
 from apps.grading.sandbox import LauncherSandbox, SandboxUnavailable
 from apps.grading.views_student import render_statement
@@ -103,19 +103,19 @@ def _parse(proc: subprocess.CompletedProcess[bytes]) -> dict[str, Any]:
     return data if isinstance(data, dict) else {"status": "runner_failed", "error": "javob"}
 
 
-def _template(lab_dir: Path, level: str) -> str | None:
+def _template(sol_dir: Path, level: str) -> str | None:
     for name in (f"{level}.py", "solution.py"):
-        path = lab_dir / "solutions" / name
+        path = sol_dir / name
         if path.is_file():
             return path.read_text(encoding="utf-8")
     return None
 
 
-def _tests(lab: LabData, hidden_only: bool = False) -> list[dict[str, str]]:
-    """Muallif vositasi: yashirin testlar ham `visible` deb yuboriladi — nom va assert ko'rinsin."""
+def _tests(steps: tuple[Any, ...], hidden_only: bool = False) -> list[dict[str, str]]:
+    """Muallif vositasi: yashirin testlar ham `visible` deb yuboriladi - nom va assert ko'rinsin."""
     visible = str(TestKind.VISIBLE)
     out = []
-    for step in lab.steps:
+    for step in steps:
         if step.visible is not None and not hidden_only:
             out.append({"step": step.key, "kind": visible, "source": step.visible})
         out.append({"step": step.key, "kind": visible, "source": step.hidden})
@@ -130,6 +130,49 @@ def _failed(result: dict[str, Any]) -> list[str]:
     ]
 
 
+def _check_step_group(
+    run: Runner,
+    lab_code: str,
+    label_prefix: str,
+    sol_dir: Path,
+    steps: tuple[Any, ...],
+    variants: tuple[tuple[str, int, dict[str, Any]], ...],
+    failures: list[Failure],
+) -> int:
+    tests = _tests(steps)
+    checked = 0
+    for i, (level, number, params) in enumerate(variants):
+        name = f"{label_prefix}{level}-{number}"
+        template = _template(sol_dir, level)
+        if template is None:
+            failures.append(Failure(lab_code, name, "yechim fayli yo'q (solutions/)"))
+            continue
+        checked += 1
+        payload = {
+            "code": render_statement(template, params),
+            "params": params,
+            "time_limit": TIME_LIMIT,
+            "tests": tests,
+        }
+        result = run(payload)
+        if result.get("status") != "ok":
+            failures.append(
+                Failure(lab_code, name, f"{result.get('status')}: {result.get('error')}")
+            )
+        elif bad := _failed(result):
+            failures.append(Failure(lab_code, name, "; ".join(bad)))
+        elif not result.get("tests"):
+            failures.append(Failure(lab_code, name, "hech qanday test ishlamadi"))
+        if i == 0:
+            empty = run({**payload, "code": "", "tests": _tests(steps, hidden_only=True)})
+            leaked = [t for t in empty.get("tests", []) if t.get("passed")]
+            if leaked:
+                failures.append(
+                    Failure(lab_code, name, f"bo'sh kod bilan {len(leaked)} ta yashirin test o'tdi")
+                )
+    return checked
+
+
 def check_labs(root: Path, run: Runner, only: str | None = None) -> tuple[int, list[Failure]]:
     """(tekshirilgan variantlar soni, xatolar)."""
     root = root.resolve()
@@ -139,36 +182,17 @@ def check_labs(root: Path, run: Runner, only: str | None = None) -> tuple[int, l
         if only and lab.code != only:
             continue
         lab_dir = next((root / "labs").glob(f"{lab.code}-*"))
-        tests = _tests(lab)
-        for i, (level, number, params) in enumerate(lab.variants):
-            name = f"{level}-{number}"
-            template = _template(lab_dir, level)
-            if template is None:
-                failures.append(Failure(lab.code, name, "yechim fayli yo'q (solutions/)"))
-                continue
-            checked += 1
-            payload = {
-                "code": render_statement(template, params),
-                "params": params,
-                "time_limit": TIME_LIMIT,
-                "tests": tests,
-            }
-            result = run(payload)
-            if result.get("status") != "ok":
-                failures.append(
-                    Failure(lab.code, name, f"{result.get('status')}: {result.get('error')}")
-                )
-            elif bad := _failed(result):
-                failures.append(Failure(lab.code, name, "; ".join(bad)))
-            elif not result.get("tests"):
-                failures.append(Failure(lab.code, name, "hech qanday test ishlamadi"))
-            if i == 0:
-                empty = run({**payload, "code": "", "tests": _tests(lab, hidden_only=True)})
-                leaked = [t for t in empty.get("tests", []) if t.get("passed")]
-                if leaked:
-                    failures.append(
-                        Failure(
-                            lab.code, name, f"bo'sh kod bilan {len(leaked)} ta yashirin test o'tdi"
-                        )
-                    )
+        checked += _check_step_group(
+            run, lab.code, "", lab_dir / "solutions", lab.steps, lab.variants, failures
+        )
+        if lab.independent_steps:
+            _check_step_group(
+                run,
+                lab.code,
+                "independent/",
+                lab_dir / "independent" / "solutions",
+                lab.independent_steps,
+                lab.variants,
+                failures,
+            )
     return checked, failures

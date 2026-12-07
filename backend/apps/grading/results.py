@@ -25,6 +25,7 @@ from apps.grading.models import (
     SubmissionStatus,
     TestKind,
     Understanding,
+    WorkKind,
 )
 
 HIDDEN_FAILED = "O'tmadi"
@@ -87,12 +88,14 @@ def student_result(
     }
 
 
-def best_score(record: StudentAssignment | None) -> Decimal | None:
-    """AGR-06: rasmiy eng yuqori ball — baholangan, mashq emas urinishlar orasida."""
+def best_score(record: StudentAssignment | None, kind: str = WorkKind.LAB) -> Decimal | None:
+    """AGR-06: rasmiy eng yuqori ball - baholangan, mashq emas urinishlar orasida."""
     if record is None:
         return None
     best: Decimal | None = (
-        Submission.objects.filter(student_assignment=record, status=SubmissionStatus.DONE)
+        Submission.objects.filter(
+            student_assignment=record, kind=kind, status=SubmissionStatus.DONE
+        )
         .exclude(policy=SubmissionPolicy.PRACTICE)
         .exclude(understanding=Understanding.PENDING)  # INT-02: javobsiz — hali rasmiy emas
         .aggregate(best=Max("final_score"))["best"]

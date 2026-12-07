@@ -35,6 +35,7 @@ from apps.grading.models import (
     TestFile,
     TestKind,
     Variant,
+    WorkKind,
 )
 
 MIN_VARIANTS = 5  # AGR-07: har daraja kamida 5 variant
@@ -65,6 +66,7 @@ class LabData:
     variants: tuple[tuple[str, int, dict[str, Any]], ...]
     # (daraja, raqam) -> tushunish savollari; javoblar faqat serverda (INT-02)
     questions: dict[tuple[str, int], list[dict[str, Any]]]
+    independent_steps: tuple[StepData, ...] = ()
 
 
 def _compile(rel: str, source: str) -> None:
@@ -114,6 +116,84 @@ def _questions(rel: str, line: int | None, raw: list[Any]) -> list[dict[str, Any
     return out
 
 
+def _parse_steps_meta(
+    rel: str, line: int | None, steps_raw: list[Any]
+) -> tuple[list[dict[str, Any]], list[str]]:
+    keys: list[str] = []
+    total = 0
+    for step in steps_raw:
+        if not isinstance(step, dict) or set(step) != {"key", "title", "points"}:
+            raise ContentError(rel, line, "har qadam: key, title, points")
+        key, points = step["key"], step["points"]
+        if not isinstance(key, str) or not _STEP_RE.match(key):
+            raise ContentError(rel, line, f"qadam kaliti noto'g'ri: {key!r}")
+        if key in keys:
+            raise ContentError(rel, line, f"qadam kaliti takrorlangan: {key}")
+        if not isinstance(points, int) or isinstance(points, bool) or not 1 <= points <= 100:
+            raise ContentError(rel, line, f"{key}: points 1..100 butun son")
+        if not isinstance(step["title"], str) or not step["title"].strip():
+            raise ContentError(rel, line, f"{key}: title bo'sh")
+        keys.append(key)
+        total += points
+    if not keys or total != 100:
+        raise ContentError(rel, line, f"qadamlar ballari jami 100 bo'lishi kerak (hozir {total})")
+    return steps_raw, keys
+
+
+def _load_step_tests(
+    reader: _Reader, base_dir: Path, steps_raw: list[dict[str, Any]], keys: list[str]
+) -> tuple[StepData, ...]:
+    rel_dir = reader.rel(base_dir)
+    tests: dict[tuple[str, str], str] = {}
+    for kind in (TestKind.VISIBLE, TestKind.HIDDEN):
+        folder = base_dir / "tests" / kind
+        for file in sorted(folder.glob("*")) if folder.is_dir() else []:
+            frel = reader.rel(file)
+            if file.suffix != ".py" or file.stem not in keys:
+                raise ContentError(
+                    frel, None, f"test fayli nomi qadam kaliti bo'lishi kerak ({', '.join(keys)})"
+                )
+            source = reader.read(file)
+            _compile(frel, source)
+            _require_test_functions(frel, source)
+            tests[(file.stem, str(kind))] = source
+    for key in keys:
+        if (key, TestKind.HIDDEN) not in tests:
+            raise ContentError(
+                rel_dir, None, f"'{key}' qadami uchun yashirin test yo'q: tests/hidden/{key}.py"
+            )
+    return tuple(
+        StepData(
+            key=s["key"],
+            title=s["title"].strip(),
+            points=s["points"],
+            visible=tests.get((s["key"], str(TestKind.VISIBLE))),
+            hidden=tests[(s["key"], str(TestKind.HIDDEN))],
+        )
+        for s in steps_raw
+    )
+
+
+def _load_independent(
+    reader: _Reader, lab_dir: Path, fallback_statement: str
+) -> tuple[str, tuple[StepData, ...]]:
+    ind_dir = lab_dir / "independent"
+    if not ind_dir.is_dir():
+        return fallback_statement, ()
+    task_path = ind_dir / "task.yaml"
+    meta = reader.yaml(
+        task_path,
+        {"statement": str, "steps": list},
+        optional=frozenset({"statement"}),
+    )
+    rel, lines = reader.rel(task_path), meta["__lines__"]
+    statement = meta.get("statement", "").strip() or fallback_statement
+    if not statement:
+        raise ContentError(rel, 1, "mustaqil topshiriq sharti ('statement') yo'q")
+    steps_raw, keys = _parse_steps_meta(rel, lines["steps"], meta["steps"])
+    return statement, _load_step_tests(reader, ind_dir, steps_raw, keys)
+
+
 def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
     rel_dir = reader.rel(lab_dir)
     match = _DIR_RE.match(lab_dir.name)
@@ -137,50 +217,16 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
         raise ContentError(
             rel, lines["code"], "kod formati A## va papka nomi '<kod>-<slug>' bo'lishi kerak"
         )
-    steps_raw = meta["steps"]
-    keys: list[str] = []
-    total = 0
-    for step in steps_raw:
-        if not isinstance(step, dict) or set(step) != {"key", "title", "points"}:
-            raise ContentError(rel, lines["steps"], "har qadam: key, title, points")
-        key, points = step["key"], step["points"]
-        if not isinstance(key, str) or not _STEP_RE.match(key):
-            raise ContentError(rel, lines["steps"], f"qadam kaliti noto'g'ri: {key!r}")
-        if key in keys:
-            raise ContentError(rel, lines["steps"], f"qadam kaliti takrorlangan: {key}")
-        if not isinstance(points, int) or isinstance(points, bool) or not 1 <= points <= 100:
-            raise ContentError(rel, lines["steps"], f"{key}: points 1..100 butun son")
-        if not isinstance(step["title"], str) or not step["title"].strip():
-            raise ContentError(rel, lines["steps"], f"{key}: title bo'sh")
-        keys.append(key)
-        total += points
-    if not keys or total != 100:
-        raise ContentError(
-            rel, lines["steps"], f"qadamlar ballari jami 100 bo'lishi kerak (hozir {total})"
-        )
+    steps_raw, keys = _parse_steps_meta(rel, lines["steps"], meta["steps"])
+    steps = _load_step_tests(reader, lab_dir, steps_raw, keys)
+    ind_statement, ind_steps = _load_independent(
+        reader, lab_dir, meta.get("independent", "").strip()
+    )
 
-    # Testlar: har qadamga yashirin test majburiy; begona fayl — xato.
-    tests: dict[tuple[str, str], str] = {}
-    for kind in (TestKind.VISIBLE, TestKind.HIDDEN):
-        folder = lab_dir / "tests" / kind
-        for file in sorted(folder.glob("*")) if folder.is_dir() else []:
-            frel = reader.rel(file)
-            if file.suffix != ".py" or file.stem not in keys:
-                raise ContentError(
-                    frel, None, f"test fayli nomi qadam kaliti bo'lishi kerak ({', '.join(keys)})"
-                )
-            source = reader.read(file)
-            _compile(frel, source)
-            _require_test_functions(frel, source)
-            tests[(file.stem, str(kind))] = source
-    for key in keys:
-        if (key, TestKind.HIDDEN) not in tests:
-            raise ContentError(
-                rel_dir, None, f"'{key}' qadami uchun yashirin test yo'q: tests/hidden/{key}.py"
-            )
-
-    # Variantlar: shartdagi har {parametr} har variantda bo'lishi kerak.
+    # Variantlar: shartlardagi har {parametr} har variantda bo'lishi kerak.
     placeholders = {name for _, name, _, _ in string.Formatter().parse(meta["statement"]) if name}
+    if ind_steps:
+        placeholders |= {name for _, name, _, _ in string.Formatter().parse(ind_statement) if name}
     variants: list[tuple[str, int, dict[str, Any]]] = []
     questions: dict[tuple[str, int], list[dict[str, Any]]] = {}
     folder = lab_dir / "variants"
@@ -215,26 +261,17 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
                 None,
                 f"'{level}' darajasida kamida {MIN_VARIANTS} variant kerak (hozir {count})",
             )
-    steps = tuple(
-        StepData(
-            key=s["key"],
-            title=s["title"].strip(),
-            points=s["points"],
-            visible=tests.get((s["key"], str(TestKind.VISIBLE))),
-            hidden=tests[(s["key"], str(TestKind.HIDDEN))],
-        )
-        for s in steps_raw
-    )
     return LabData(
         code=code,
         title=meta["title"].strip(),
         topic=meta["topic"].strip(),
         statement=meta["statement"],
         challenge=meta.get("challenge", "").strip(),
-        independent=meta.get("independent", "").strip(),
+        independent=ind_statement,
         steps=steps,
         variants=tuple(sorted(variants)),
         questions=questions,
+        independent_steps=ind_steps,
     )
 
 
@@ -297,18 +334,22 @@ def apply_labs(
     return report
 
 
-def _sync_steps(assignment: Assignment, lab: LabData, report: ImportReport) -> None:
-    steps = {s.key: s for s in AssignmentStep.objects.filter(assignment=assignment)}
-    wanted = {s.key for s in lab.steps}
+def _sync_step_group(
+    assignment: Assignment, work_kind: WorkKind, items: tuple[StepData, ...], report: ImportReport
+) -> None:
+    steps = {s.key: s for s in AssignmentStep.objects.filter(assignment=assignment, kind=work_kind)}
+    wanted = {s.key for s in items}
     stale = [s.pk for k, s in steps.items() if k not in wanted]
     if stale:
         AssignmentStep.objects.filter(pk__in=stale).delete()
         report.bump("deleted", "step", len(stale))
-    for order, item in enumerate(lab.steps, start=1):
+    for order, item in enumerate(items, start=1):
         step = steps.get(item.key)
         values = {"order": order, "title": item.title, "points": item.points}
         if step is None:
-            step = AssignmentStep.objects.create(assignment=assignment, key=item.key, **values)
+            step = AssignmentStep.objects.create(
+                assignment=assignment, kind=work_kind, key=item.key, **values
+            )
             report.bump("created", "step")
         elif _sync(step, values):
             report.bump("updated", "step")
@@ -323,6 +364,11 @@ def _sync_steps(assignment: Assignment, lab: LabData, report: ImportReport) -> N
                 report.bump("created", "test")
             elif _sync(current, {"source": source}):
                 report.bump("updated", "test")
+
+
+def _sync_steps(assignment: Assignment, lab: LabData, report: ImportReport) -> None:
+    _sync_step_group(assignment, WorkKind.LAB, lab.steps, report)
+    _sync_step_group(assignment, WorkKind.INDEPENDENT, lab.independent_steps, report)
 
 
 def _sync_variants(assignment: Assignment, lab: LabData, report: ImportReport) -> None:

@@ -532,6 +532,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labs/{code}/independent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mustaqil topshiriq (shart va testlar)
+         * @description Talaba: mustaqil topshiriq sharti, muddati va ko'rinadigan testlari.
+         */
+        get: operations["labs_independent_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/{code}/independent/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mustaqil topshiriq urinishlari (oxirgi 20)
+         * @description Talaba: mustaqil topshiriq urinishlari va navbatga topshirish.
+         */
+        get: operations["labs_independent_submissions_retrieve"];
+        put?: never;
+        /**
+         * Mustaqil topshiriqni topshirish (sandbox navbati)
+         * @description Talaba: mustaqil topshiriq urinishlari va navbatga topshirish.
+         */
+        post: operations["labs_independent_submissions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/labs/{code}/messages": {
         parameters: {
             query?: never;
@@ -1073,6 +1117,26 @@ export interface paths {
          * @description INT-04: o'qituvchi — guruh x mavzu bo'yicha shubhali holatlar (faqat o'qish).
          */
         get: operations["sections_labs_integrity_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/labs/{code}/students/{student_id}/independent/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Talabaning mustaqil topshiriq urinishlari (o'qituvchiga)
+         * @description O'qituvchi: o'z guruhidagi talabaning mustaqil topshiriq urinishlari.
+         */
+        get: operations["sections_labs_students_independent_submissions_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1757,6 +1821,53 @@ export interface components {
             /** Format: date-time */
             due_at: string;
         };
+        IndependentStepOut: {
+            key: string;
+            title: string;
+            points: number;
+            visible_test: string | null;
+        };
+        IndependentSubmissionItem: {
+            id: number;
+            kind: components["schemas"]["WorkKindEnum"];
+            status: components["schemas"]["SubmissionOutStatusEnum"];
+            position: number;
+            policy: components["schemas"]["SubmissionPolicyEnum"];
+            score: number | null;
+            /** Format: decimal */
+            final_score: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            understanding: components["schemas"]["UnderstandingEnum"];
+        };
+        IndependentSubmissionListOut: {
+            /** Format: decimal */
+            best_final_score: string | null;
+            submissions: components["schemas"]["IndependentSubmissionItem"][];
+        };
+        IndependentSubmissionOut: {
+            id: number;
+            kind: components["schemas"]["WorkKindEnum"];
+            status: components["schemas"]["SubmissionOutStatusEnum"];
+            position: number;
+            policy: components["schemas"]["SubmissionPolicyEnum"];
+            score: number | null;
+            /** Format: decimal */
+            final_score: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            understanding: components["schemas"]["UnderstandingEnum"];
+        };
+        IndependentUnderstandingDetail: {
+            text: string;
+            options: string[];
+            answer: number;
+            chosen: number | null;
+        };
         Instructor: {
             readonly id: number;
             readonly hemis_id: string;
@@ -1836,12 +1947,6 @@ export interface components {
          * @enum {string}
          */
         KeyEnum: "practical" | "independent" | "knowledge" | "activity";
-        /**
-         * @description * `paste` - paste
-         *     * `tab_hidden` - tab_hidden
-         * @enum {string}
-         */
-        KindEnum: "paste" | "tab_hidden";
         LabCommentsOut: {
             next_before: number | null;
             is_open: boolean;
@@ -2030,6 +2135,16 @@ export interface components {
         };
         MyDeadlines: {
             deadlines: components["schemas"]["IndependentDeadline"][];
+        };
+        MyIndependentOut: {
+            code: string;
+            title: string;
+            statement: string;
+            /** Format: date-time */
+            due_at: string | null;
+            policy: components["schemas"]["PolicyEnum"];
+            late_penalty_percent: number;
+            steps: components["schemas"]["IndependentStepOut"][];
         };
         MyLabProgressResponse: {
             total: number;
@@ -2362,6 +2477,29 @@ export interface components {
             hemis_id: string;
             full_name: string;
         };
+        StudentIndependentSubmissionItem: {
+            id: number;
+            kind: components["schemas"]["WorkKindEnum"];
+            status: components["schemas"]["SubmissionOutStatusEnum"];
+            position: number;
+            policy: components["schemas"]["SubmissionPolicyEnum"];
+            score: number | null;
+            /** Format: decimal */
+            final_score: string | null;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            understanding: components["schemas"]["UnderstandingEnum"];
+            code: string;
+            result: components["schemas"]["SubmissionResult"] | null;
+            understanding_detail: components["schemas"]["IndependentUnderstandingDetail"][] | null;
+        };
+        StudentIndependentSubmissionsOut: {
+            /** Format: decimal */
+            best_final_score: string | null;
+            submissions: components["schemas"]["StudentIndependentSubmissionItem"][];
+        };
         StudentLevelOut: {
             level: components["schemas"]["LevelEnum"];
             level_source: components["schemas"]["LevelSourceEnum"];
@@ -2369,6 +2507,7 @@ export interface components {
         };
         StudentSubmissionItem: {
             id: number;
+            kind: components["schemas"]["WorkKindEnum"];
             status: components["schemas"]["SubmissionOutStatusEnum"];
             position: number;
             policy: components["schemas"]["SubmissionPolicyEnum"];
@@ -2391,6 +2530,7 @@ export interface components {
         };
         SubmissionDetailOut: {
             id: number;
+            kind: components["schemas"]["WorkKindEnum"];
             status: components["schemas"]["SubmissionOutStatusEnum"];
             position: number;
             policy: components["schemas"]["SubmissionPolicyEnum"];
@@ -2407,6 +2547,7 @@ export interface components {
         };
         SubmissionItem: {
             id: number;
+            kind: components["schemas"]["WorkKindEnum"];
             status: components["schemas"]["SubmissionOutStatusEnum"];
             position: number;
             policy: components["schemas"]["SubmissionPolicyEnum"];
@@ -2426,6 +2567,7 @@ export interface components {
         };
         SubmissionOut: {
             id: number;
+            kind: components["schemas"]["WorkKindEnum"];
             status: components["schemas"]["SubmissionOutStatusEnum"];
             position: number;
             policy: components["schemas"]["SubmissionPolicyEnum"];
@@ -2565,6 +2707,12 @@ export interface components {
             /** @default false */
             proctored: boolean;
         };
+        /**
+         * @description * `lab` - lab
+         *     * `independent` - independent
+         * @enum {string}
+         */
+        WorkKindEnum: "lab" | "independent";
         _AnswersInRequest: {
             answers: number[];
         };
@@ -2573,8 +2721,14 @@ export interface components {
             /** @default  */
             code: string;
         };
+        /**
+         * @description * `paste` - paste
+         *     * `tab_hidden` - tab_hidden
+         * @enum {string}
+         */
+        _EventInKindEnum: "paste" | "tab_hidden";
         _EventInRequest: {
-            kind: components["schemas"]["KindEnum"];
+            kind: components["schemas"]["_EventInKindEnum"];
             size?: number;
             cell?: string;
         };
@@ -3394,6 +3548,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabHelp"];
+                };
+            };
+        };
+    };
+    labs_independent_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyIndependentOut"];
+                };
+            };
+        };
+    };
+    labs_independent_submissions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndependentSubmissionListOut"];
+                };
+            };
+        };
+    };
+    labs_independent_submissions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["_SubmitInRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IndependentSubmissionOut"];
                 };
             };
         };
@@ -4314,6 +4535,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IntegrityFlagsOut"];
+                };
+            };
+        };
+    };
+    sections_labs_students_independent_submissions_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentIndependentSubmissionsOut"];
                 };
             };
         };

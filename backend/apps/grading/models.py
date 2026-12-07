@@ -49,9 +49,23 @@ class Assignment(models.Model):
         return f"{self.code} {self.title}"
 
 
+class WorkKind(models.TextChoices):
+    """Topshiriq ishi turi (AGR-07, #376)."""
+
+    LAB = "lab", _("amaliy")
+    INDEPENDENT = "independent", _("mustaqil")
+
+
 class AssignmentStep(models.Model):
     assignment = models.ForeignKey(
         Assignment, on_delete=models.CASCADE, related_name="steps", db_index=False
+    )
+    kind = models.CharField(
+        _("turi"),
+        max_length=12,
+        choices=WorkKind.choices,
+        default=WorkKind.LAB,
+        db_default=WorkKind.LAB,
     )
     order = models.PositiveSmallIntegerField(_("tartib"))
     key = models.CharField(_("kalit"), max_length=32)
@@ -61,15 +75,18 @@ class AssignmentStep(models.Model):
     class Meta:
         verbose_name = _("topshiriq qadami")
         verbose_name_plural = _("topshiriq qadamlari")
-        ordering = ("assignment", "order")
+        ordering = ("assignment", "kind", "order")
         constraints: ClassVar[list[models.BaseConstraint]] = [
-            models.UniqueConstraint(fields=["assignment", "key"], name="grading_step_key_uniq"),
+            models.UniqueConstraint(
+                fields=["assignment", "kind", "key"], name="grading_step_key_uniq"
+            ),
             # DEFERRED: import qadamlar tartibini almashtirsa, tekshiruv tranzaksiya oxirida.
             models.UniqueConstraint(
-                fields=["assignment", "order"],
+                fields=["assignment", "kind", "order"],
                 name="grading_step_order_uniq",
                 deferrable=models.Deferrable.DEFERRED,
             ),
+            models.CheckConstraint(condition=Q(kind__in=WorkKind.values), name="grading_step_kind"),
             models.CheckConstraint(
                 condition=Q(points__gte=1, points__lte=100), name="grading_step_points"
             ),
@@ -250,6 +267,13 @@ class Submission(models.Model):
         related_name="submissions",
         db_index=False,  # (student_assignment, created_at) indeksi prefiks sifatida qoplaydi
     )
+    kind = models.CharField(
+        _("turi"),
+        max_length=12,
+        choices=WorkKind.choices,
+        default=WorkKind.LAB,
+        db_default=WorkKind.LAB,
+    )
     code = models.TextField(_("kod"))
     status = models.CharField(
         _("holat"),
@@ -301,6 +325,10 @@ class Submission(models.Model):
             models.Index(
                 fields=["student_assignment", "created_at"], name="grading_submission_sa_created"
             ),
+            models.Index(
+                fields=["student_assignment", "kind", "created_at"],
+                name="grading_submission_sa_kind",
+            ),
             # Navbat uzunligi va "osilib qolgan" yozuvlarni qayta navbatga qo'yish uchun.
             models.Index(
                 fields=["created_at"],
@@ -309,6 +337,9 @@ class Submission(models.Model):
             ),
         ]
         constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(kind__in=WorkKind.values), name="grading_submission_kind"
+            ),
             models.CheckConstraint(
                 condition=Q(status__in=SubmissionStatus.values), name="grading_submission_status"
             ),
@@ -352,9 +383,9 @@ class Submission(models.Model):
                 | Q(answers__isnull=False, answered_at__isnull=False),
                 name="grading_submission_answered",
             ),
-            # AGR-02: bir topshiriqda bir vaqtda bitta ochiq urinish (ikki tab, ikki marta bosish).
+            # AGR-02, AGR-07: bir turdagi ishda bir vaqtda bitta ochiq urinish.
             models.UniqueConstraint(
-                fields=["student_assignment"],
+                fields=["student_assignment", "kind"],
                 condition=Q(status__in=["queued", "running"]),
                 name="grading_submission_one_open",
             ),
