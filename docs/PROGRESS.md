@@ -4,27 +4,27 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-07, tungi run 2/2): main CI yashil (`good-2026-12-07-0009-1257520`), ochiq
-  `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan). 7 kunda rad etilgan PR 0. Backend lokal
-  1529 passed (≈96%). Tuzatish urinishlari: 0.
-- Topilgan tartibga bog'liq test: `test_grd_03_migration_0010_reversible` bazani qotirilgan `0010` ga qaytarardi —
-  yangi migratsiya ustuni keyingi testlarda yo'qolardi → leaf'ga qaytaradigan qilindi (PR #478).
+- Holat: **Yashil** (2026-12-07, tungi run 1/2): main CI yashil (`9ac64ba`, known-good), ochiq `alert:red-light`
+  yo'q (#272/#273/#275 main-guard — soxta, izohlangan). 7 kunda rad etilgan PR 0. Backend lokal 1562 passed (95%).
+  Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 — yakuni qoldi (#167); I4 — yakuni #233; I5 davom etmoqda.
+- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`: security-reviewer,
+  incident-thinker, matritsa, NFR-04 o'lchovi 60 talaba → 1,47 s). I5 davom etmoqda.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 2/2 (7-dekabr, effort high): Claude #410 AGR-03 navbat chegaralari (PR #478: `worker_lost`,
-  `requeued_at`, timeout zanjiri 80 < 90 < 100 < 110 < 180 s), #414 NFR-08 OpenAPI umumiy Field'lar + shartnoma
-  testi (shu PR; `schema.d.ts` qayta yaratildi). Jami 4 ball. Gemini'ning ochiq PR'i yo'q edi.
+- Tungi run 1/2 (7-dekabr, effort high): Gemini PR #483–#486 ko'rib chiqildi va merge (#485 — CODEMAP tuzatildi);
+  Claude #167+#233 (PR #497: `__main__` belgisi, UTF-8 sandbox payload), #487+#488 (shu PR: busy urinish emas,
+  `requeued_at` egallashda tozalanadi). Jami 4 ball. Ko'rik topilmalari → #487–#496.
 - CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude: #416 (NFR-01, medium), #365 (AUTH profil, high), #312 (RPT-03, high), #278 (CI auto-merge, high);
-  so'ng #309, #304, #302; #167 (I3 yakuni), #233 (I4 yakuni).
-- Gemini: #448 (ready, AI-07), #450 (`status:blocked` → #414 merge bo'lgach `ready`: tiplar endi `schema.d.ts` da
-  to'g'ri), #376 (in-progress); qolgani Claude backend'larini kutadi.
+- Claude (high): #489 (regrade + deep healthz), #490 (launcher tarmog'i — `needs:owner`), #491, #492, #493, #495;
+  #365 (AUTH profil), #312 (RPT-03), #278 (CI auto-merge). Medium: #416, #309, #304, #302, #494.
+- Gemini: #317, #364, #368 — shu run'da `blocked` → `ready` (bog'liqliklar yopilgan); qolgani Claude backend'larini
+  kutadi (#365 → #366, #309 → #310/#311, #304 → #305, #307 → #308, #313 → #314).
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
-  ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga.
+  ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high
+  ulushi vaqtincha yuqori: xavfsizlik va sandbox doim high).
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).
@@ -32,7 +32,8 @@
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).
 - **AI limitlari (AI-05, #230):** SRS'da raqam yo'q — default talabaga 30/kun, platformaga 1000/kun
   (`AI_DAILY_LIMIT_PER_STUDENT`, `AI_DAILY_LIMIT_TOTAL`). Mos keladimi? Tavsiya: pilotda shu, keyin loglarga qarab.
-- **Mustaqil topshiriq (#376):** kontentda testlar yo'q; #376 qilinmaguncha tavsiya ball maksimal 75 (sertifikat ≥ 90).
+- **Runner qoldiq xavfi (#496, R2):** testlar talaba kodi bilan bitta interpretatorda — soxtalashtirish faqat
+  aniqlanadi (#211, qaror A). B variantini R1 da olish kerakmi? Tavsiya: R2 (pilotda INT-04 belgisi yetarli).
 
 ## Tezlik va MVP prognozi
 > Har yakshanba haftalik review to'ldiradi. Ball: M = 2, S = 1.

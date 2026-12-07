@@ -10,7 +10,7 @@ META = {
     "velocity_per_day": 9,  # ball/kun: kuniga 2 tungi run x ~4-5 ball (haftalik review aniqlaydi)
     "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
     "current_release": "R1",
-    "current_iteration": "I4",
+    "current_iteration": "I5",
     "next_task": "",  # bo'sh — avtomatik (eng kichik status:ready issue); matn yozilsa o'shani ko'rsatadi
 }
 

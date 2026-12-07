@@ -5,8 +5,8 @@
    "velocity_per_day": 9,
    "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
    "current_release": "R1",
-   "current_iteration": "I4",
-   "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa"
+   "current_iteration": "I5",
+   "next_task": "#278 [CI] Avtomatik merge GitHub Actions'da (needs:owner bir marta)"
   }
  ]
 }

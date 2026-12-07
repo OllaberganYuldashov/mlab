@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-07",
- "next_task": "#167 [I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
+ "next_task": "#278 [CI] Avtomatik merge GitHub Actions'da (needs:owner bir marta)",
  "milestones": [
   {
    "number": 1,
@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 21,
-   "closed_issues": 22
+   "open_issues": 18,
+   "closed_issues": 25
   }
  ],
  "tasks": [
@@ -1117,12 +1117,12 @@
    "title": "[I3-19] I3 yakuni: security-reviewer (sandbox), uchidan-uchiga e2e, matritsa",
    "req": "I3-19",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "I3 ni yopish.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -1462,12 +1462,12 @@
    "title": "[I4-17] I4 yakuni: security-reviewer, uchidan-uchiga, matritsa",
    "req": "I4-17",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "I4 ni yopish.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23"
+   "planned": "2026-12-08 03:23"
   },
   {
    "release": "R1",
@@ -1662,7 +1662,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-07 23:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -1692,7 +1692,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -1767,7 +1767,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -1812,7 +1812,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -2427,7 +2427,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -2497,11 +2497,11 @@
    "title": "[AGR-07] Mustaqil topshiriq testlari: A01–A05",
    "req": "AGR-07",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "A01–A05 mustaqil topshiriqlari uchun ko'rinadigan va yashirin testlar — avtobaholash ishlashi uchun.",
-   "pr": "",
+   "pr": "#484",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-07",
    "planned": ""
   },
   {
@@ -2512,11 +2512,11 @@
    "title": "[AGR-07] Mustaqil topshiriq testlari: A06–A10",
    "req": "AGR-07",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "A06–A10 mustaqil topshiriqlari uchun ko'rinadigan va yashirin testlar — avtobaholash ishlashi uchun.",
-   "pr": "",
+   "pr": "#486",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-07",
    "planned": ""
   },
   {
@@ -2527,7 +2527,7 @@
    "title": "[AGR-07] Mustaqil topshiriq testlari: A11–A15",
    "req": "AGR-07",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "A11–A15 mustaqil topshiriqlari uchun ko'rinadigan va yashirin testlar — avtobaholash ishlashi uchun.",
    "pr": "",
    "agent": "gemini",
@@ -2667,7 +2667,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -2992,11 +2992,11 @@
    "title": "[NFR-08] Tech-debt: qo'lda yozilgan 25+ API tipini schema.d.ts ga o'tkazish",
    "req": "NFR-08",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "OpenAPI va frontend tiplari bitta manbadan (drift yo'q).",
-   "pr": "",
+   "pr": "#483",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-07",
    "planned": ""
   },
   {
@@ -3013,6 +3013,141 @@
    "agent": "claude",
    "closed": "2026-12-06",
    "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#487",
+   "issue": "#487",
+   "title": "[AGR-04] Retry'dan keyin worker o'lsa sweeper requeued_at tufayli ~10 daqiqa kutadi",
+   "req": "AGR-04",
+   "size": "S",
+   "status": "in_progress",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-08 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#488",
+   "issue": "#488",
+   "title": "[AGR-04] Launcher busy (503) urinish sifatida sanalmasin, busy logga yozilsin",
+   "req": "AGR-04",
+   "size": "S",
+   "status": "in_progress",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-08 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#489",
+   "issue": "#489",
+   "title": "[AGR-02] regrade_submissions buyrug'i va launcher deep healthz (Docker tekshiruvi)",
+   "req": "AGR-02",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#490",
+   "issue": "#490",
+   "title": "[AGR-03] Sandbox launcher'ga kirish: alohida tarmoq yoki token",
+   "req": "AGR-03",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#491",
+   "issue": "#491",
+   "title": "[AGR-07] Mustaqil topshiriq: zaxira yo'l mavzu ko'rinishini tekshirmaydi",
+   "req": "AGR-07",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#492",
+   "issue": "#492",
+   "title": "[MON-06] O'qituvchi huquqi o'zgarganda WebSocket'lari yopilsin",
+   "req": "MON-06",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#493",
+   "issue": "#493",
+   "title": "[AI-05] Tutor timeout'ida kvota va qulf provayder tugagach qaytsin",
+   "req": "AI-05",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 23:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#494",
+   "issue": "#494",
+   "title": "[COM-04] Chat rasmlari: global MAX_IMAGE_PIXELS poygasi va CSP sandbox",
+   "req": "COM-04",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 23:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#495",
+   "issue": "#495",
+   "title": "[AI-04] Tutor: guruh a'zolari ismlarini tozalash va qoldiq xavf hujjati",
+   "req": "AI-04",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-10 23:23"
   }
  ]
 }
