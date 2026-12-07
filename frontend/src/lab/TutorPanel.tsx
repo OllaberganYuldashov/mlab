@@ -221,8 +221,12 @@ export default function TutorPanel({
         <label className="tutor-label" htmlFor={inputId}>
           {t("lab.tutor.questionLabel")}
         </label>
+        <p id={`${inputId}-privacy`} className="tutor-privacy">
+          {t("lab.tutor.privacy")}
+        </p>
         <textarea
           id={inputId}
+          aria-describedby={`${inputId}-privacy`}
           className="tutor-input"
           rows={3}
           maxLength={MAX_QUESTION}
