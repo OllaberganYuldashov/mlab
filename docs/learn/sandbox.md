@@ -113,7 +113,12 @@ echo '{"code": "x = 2 + 2", "tests": []}' | docker run --rm -i --network none ml
 - 60 s dan keyin CLI o'ldiriladi va **har holatda** `docker rm -f` — konteyner "osilib" qolmaydi.
 - Chiqish 512 KB dan oshsa — to'xtatiladi. Talaba aybi bo'lgan holatlar (vaqt, 512 MB xotira, juda katta chiqish)
   `code_error` bo'lib qaytadi — worker qayta urinmaydi, ball 0. Docker ishlamasa yoki 2 ta konteyner band bo'lsa —
-  503: worker keyinroq qayta urinadi (`SandboxUnavailable`).
+  503: worker keyinroq qayta urinadi (`SandboxUnavailable`). **Busy** (2 slot band, `launcher.busy` logi) — `SandboxBusy`:
+  15 daqiqa (`BUSY_GRACE`) ichida urinish sanalmaydi va Celery 12 martagacha kutadi (#488) — vaqtinchalik ortiqcha
+  yuklama doimiy xatoga aylanmaydi. Invariant: **worker `--concurrency` ≤ launcher slotlari (2)**; ikkinchi worker
+  replikasi qo'shilsa, slotlar ham oshiriladi, aks holda busy doimiy bo'ladi.
+- Celery retry'dan keyin yozuv qayta egallanganda `requeued_at` tozalanadi (#487): shu urinishda worker o'lsa,
+  sweeper 180 s (`STALE_RUNNING`) dan keyin darhol qayta yuboradi, 10 daqiqa kutmaydi.
 - Logga faqat natija turi, vaqt va so'rov hajmi yoziladi — kod va yashirin testlar hech qachon (test bilan).
 - Image: `sandbox/launcher.Dockerfile` (`docker` CLI + python3, root emas). Soket guruhi va compose — #203.
 

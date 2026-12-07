@@ -317,7 +317,9 @@ def test_agr_03_http_too_large_is_413(server: str, fake: Fake) -> None:
     assert fake.calls() == []
 
 
-def test_agr_03_http_busy_and_docker_down_are_503(server: str, launcher: Any, fake: Fake) -> None:
+def test_agr_03_http_busy_and_docker_down_are_503(
+    server: str, launcher: Any, fake: Fake, caplog: pytest.LogCaptureFixture
+) -> None:
     fake.mode("daemon")
     status, body, headers = _request(server + "/run", "POST", PAYLOAD)
     assert (status, body["error"]) == (503, "docker_unavailable")
@@ -327,11 +329,14 @@ def test_agr_03_http_busy_and_docker_down_are_503(server: str, launcher: Any, fa
     launcher.slots.acquire()
     launcher.slots.acquire()
     try:
-        status, body, _ = _request(server + "/run", "POST", PAYLOAD)
+        with caplog.at_level("WARNING", logger="sandbox.launcher"):
+            status, body, _ = _request(server + "/run", "POST", PAYLOAD)
     finally:
         launcher.slots.release()
         launcher.slots.release()
     assert (status, body["error"]) == (503, "busy")
+    # #488: busy launcher tomonida ham ko'rinadi (worker urinish sanamaydi).
+    assert any('"launcher.busy"' in r.getMessage() for r in caplog.records)
 
 
 def test_agr_03_logs_never_contain_code(server: str, caplog: pytest.LogCaptureFixture) -> None:

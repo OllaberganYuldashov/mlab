@@ -42,7 +42,7 @@ from apps.grading.models import (
     WorkKind,
 )
 from apps.grading.results import step_breakdown
-from apps.grading.sandbox import SandboxUnavailable, get_sandbox
+from apps.grading.sandbox import SandboxBusy, SandboxUnavailable, get_sandbox
 from apps.sections.models import Membership
 from apps.sections.policy import apply_late_penalty
 from apps.sections.realtime import user_event
@@ -60,13 +60,23 @@ STALE_QUEUED = timedelta(minutes=2)
 # #410: bir yozuv shundan tez-tez qayta yuborilmaydi. Navbat tabiiy uzaysa (30 talaba birga,
 # concurrency=2) har daqiqada Redis'ga bir xil vazifalar to'planmasin.
 REQUEUE_INTERVAL = timedelta(minutes=10)
+# #488: launcher "busy" (slotlar band) shu vaqtgacha urinish sanalmaydi — vaqtinchalik ortiqcha
+# yuklama doimiy `sandbox_unavailable` ga aylanmasin. Undan keyin oddiy xato kabi (cheksiz emas).
+BUSY_GRACE = timedelta(minutes=15)
 
 
 WORKER_LOST = "worker_lost"  # `Submission.error`: worker MAX_ATTEMPTS marta o'ldi (#410)
 
 
 class RetryLater(Exception):
-    """Infratuzilma xatosi: vazifa keyinroq qayta urinsin (yozuv `queued` ga qaytarildi)."""
+    """Infratuzilma xatosi: vazifa keyinroq qayta urinsin (yozuv `queued` ga qaytarildi).
+
+    `busy` — launcher band edi va urinish sanalmadi (#488): Celery ko'proq qayta urinadi.
+    """
+
+    def __init__(self, message: str, *, busy: bool = False) -> None:
+        super().__init__(message)
+        self.busy = busy
 
 
 def _dispatch(submission_id: int) -> None:
@@ -202,7 +212,10 @@ def _claim(submission_id: int) -> Submission | None:
         submission.status = SubmissionStatus.RUNNING
         submission.started_at = now
         submission.attempts += 1
-        submission.save(update_fields=["status", "started_at", "attempts"])
+        # #487: egallangan yozuv endi retry kutmayapti — shu urinishda worker o'lsa, sweeper
+        # `STALE_RUNNING` dan keyin darhol qayta yuborsin (`REQUEUE_INTERVAL` emas).
+        submission.requeued_at = None
+        submission.save(update_fields=["status", "started_at", "attempts", "requeued_at"])
     return submission
 
 
@@ -312,7 +325,8 @@ def grade(submission_id: int) -> str:
     try:
         result = get_sandbox().run(payload)
     except SandboxUnavailable as exc:
-        if submission.attempts >= MAX_ATTEMPTS:
+        busy = isinstance(exc, SandboxBusy) and submission.created_at > timezone.now() - BUSY_GRACE
+        if not busy and submission.attempts >= MAX_ATTEMPTS:
             _finish(submission, status=SubmissionStatus.ERROR, error="sandbox_unavailable")
             _notify_by_id(submission.pk)
             logger.error(
@@ -326,12 +340,18 @@ def grade(submission_id: int) -> str:
             )
             return "error"
         # `requeued_at`: Celery retry (countdown) kutayotganda sweeper qayta yubormasin (#410).
+        # #488: busy — urinish sanalmaydi (`attempts` qaytariladi; `_finish` fence'i keyingi
+        # egallashda yana shu qiymatga oshadi).
         Submission.objects.filter(
             pk=submission.pk, status=SubmissionStatus.RUNNING, attempts=submission.attempts
-        ).update(status=SubmissionStatus.QUEUED, requeued_at=timezone.now())
+        ).update(
+            status=SubmissionStatus.QUEUED,
+            requeued_at=timezone.now(),
+            attempts=submission.attempts - 1 if busy else submission.attempts,
+        )
         _notify_by_id(submission.pk)
-        _log("grading.retry", submission, started, reason=str(exc))
-        raise RetryLater(str(exc)) from exc
+        _log("grading.retry", submission, started, reason=str(exc), busy=busy)
+        raise RetryLater(str(exc), busy=busy) from exc
     if not _valid_result(result, payload):
         # Runner `bad_input` yoki tushunarsiz javob — bizning xato; qayta urinish yordam bermaydi.
         _finish(submission, status=SubmissionStatus.ERROR, error="bad_result")

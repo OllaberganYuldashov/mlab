@@ -22,7 +22,7 @@ from apps.courses.models import Topic
 from apps.grading import service, tasks
 from apps.grading.content import import_labs
 from apps.grading.models import Assignment, StudentAssignment, Submission, SubmissionStatus
-from apps.grading.sandbox import LauncherSandbox, SandboxUnavailable, fake
+from apps.grading.sandbox import LauncherSandbox, SandboxBusy, SandboxUnavailable, fake
 from apps.grading.variants import assign
 from apps.grading.views_student import MAX_CODE
 from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
@@ -296,6 +296,57 @@ def test_agr_03_410_retry_later_marks_requeue_so_sweeper_waits(record: StudentAs
     assert service.requeue_stale(dispatch=dispatched.append) == 0
 
 
+def test_agr_04_487_worker_lost_after_retry_is_requeued_without_10_min_wait(
+    record: StudentAssignment,
+) -> None:
+    """#487: retry → qayta egallash → worker o'ldi. Sweeper `STALE_RUNNING` dan keyin yuboradi."""
+    fake.responses.append(SandboxUnavailable("down"))
+    submission = _submit(record)
+    with pytest.raises(service.RetryLater):
+        service.grade(submission.pk)
+    claimed = service._claim(submission.pk)  # Celery retry egalladi, keyin worker OOM bilan o'ldi
+    assert claimed is not None
+    assert claimed.requeued_at is None
+    later = timezone.now() + service.STALE_RUNNING + timedelta(minutes=1)
+    dispatched: list[int] = []
+    assert service.requeue_stale(dispatch=dispatched.append, now=later) == 1
+    assert dispatched == [submission.pk]
+
+
+def test_agr_04_488_busy_does_not_count_as_attempt(record: StudentAssignment) -> None:
+    fake.responses.append(SandboxBusy("busy"))
+    submission = _submit(record)
+    with pytest.raises(service.RetryLater) as raised:
+        service.grade(submission.pk)
+    assert raised.value.busy is True
+    submission.refresh_from_db()
+    assert (submission.status, submission.attempts) == ("queued", 0)
+    assert submission.requeued_at is not None  # Celery retry kutilmoqda — sweeper yubormaydi
+
+
+def test_agr_04_488_long_busy_counts_after_grace(record: StudentAssignment) -> None:
+    """Cheksiz emas: `BUSY_GRACE` dan keyin busy ham urinish — oxiri `sandbox_unavailable`."""
+    submission = _submit(record)
+    Submission.objects.filter(pk=submission.pk).update(
+        created_at=timezone.now() - service.BUSY_GRACE - timedelta(seconds=1)
+    )
+    fake.responses.append(SandboxBusy("busy"))
+    with pytest.raises(service.RetryLater) as raised:
+        service.grade(submission.pk)
+    assert raised.value.busy is False
+    submission.refresh_from_db()
+    assert submission.attempts == 1
+
+
+def test_agr_04_488_celery_busy_retries_beyond_max_attempts(record: StudentAssignment) -> None:
+    for _ in range(service.MAX_ATTEMPTS + 2):
+        fake.responses.append(SandboxBusy("busy"))
+    submission = _submit(record)
+    assert tasks.grade_submission.apply(args=(submission.pk,)).get() == "done"
+    submission.refresh_from_db()
+    assert (submission.status, submission.attempts) == ("done", 1)
+
+
 def test_agr_03_410_reclaim_stops_at_max_attempts(record: StudentAssignment) -> None:
     """Worker OOM/SIGKILL bilan o'lsa ham urinish cheksiz takrorlanmaydi: MAX_ATTEMPTS — error."""
     submission = _submit(record)
@@ -450,6 +501,16 @@ def test_agr_04_launcher_bad_responses_are_infra_errors(
     _Handler.reply, _Handler.status_code = reply, status_code
     with pytest.raises(SandboxUnavailable):
         LauncherSandbox(launcher).run({})
+
+
+def test_agr_04_488_launcher_503_busy_vs_docker_down(launcher: str) -> None:
+    _Handler.reply, _Handler.status_code = b'{"error": "busy"}', 503
+    with pytest.raises(SandboxBusy):
+        LauncherSandbox(launcher).run({})
+    _Handler.reply = b'{"error": "docker_unavailable"}'
+    with pytest.raises(SandboxUnavailable) as raised:
+        LauncherSandbox(launcher).run({})
+    assert not isinstance(raised.value, SandboxBusy)
 
 
 def test_agr_04_launcher_unreachable_or_unset() -> None:
