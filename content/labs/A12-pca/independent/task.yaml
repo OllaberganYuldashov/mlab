@@ -1,0 +1,27 @@
+statement: |
+  **Dataset:** `digits` (64 ta piksel belgisi, `digit` ustuni), **test ulushi:** `{test_size}`, **seed:** `{seed}`.
+
+  Tayyorlash: `df = mlab.load("digits")`, `X = df.drop(columns=["digit"])`, `y = df["digit"]`,
+  `X_train, X_test, y_train, y_test = train_test_split(X, y, test_size={test_size}, random_state={seed}, stratify=y)`.
+
+  Komponentlar soni `ns_list = [5, 10, 20, 40, 64]` uchun tajriba o'tkazing:
+  - `nc < 64` bo'lsa: `make_pipeline(StandardScaler(), PCA(n_components=nc, svd_solver="full"), LogisticRegression(max_iter=1000))`;
+  - `nc == 64` (to'liq belgilar, PCA siz): `make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))`.
+
+  1. **PCA tajribasi (`results`).** Har `nc` uchun `.fit(X_train, y_train)` vaqtini `time.perf_counter()` bilan o'lchang
+     va test aniqligini hisoblang. Natijani `results` (`pd.DataFrame`) jadvaliga yig'ing — ustunlar:
+     `["n_components", "fit_time", "accuracy"]`, qatorlar tartibi `[5, 10, 20, 40, 64]`.
+  2. **Aniqlik tekshiruvi (`acc_full`).** To'liq 64 belgi bilan olingan test aniqligini `acc_full` (`float`) o'zgaruvchisiga
+     saqlang; barcha `nc` qiymatlari uchun `results["accuracy"]` haqiqiy test aniqliklariga mos bo'lsin.
+  3. **Eng maqbul nuqta (`knee_n`).** Test aniqligi to'liq aniqlikning kamida 95% ini (`accuracy >= 0.95 * acc_full`)
+     saqlagan eng kichik komponentlar sonini `knee_n` (`int`) sifatida toping.
+steps:
+  - key: benchmark
+    title: "PCA tajribasi (results)"
+    points: 40
+  - key: accuracy
+    title: "Aniqlik tekshiruvi"
+    points: 35
+  - key: knee
+    title: "Eng maqbul nuqta (knee_n)"
+    points: 25
