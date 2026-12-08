@@ -83,7 +83,7 @@ class GradebookOut(serializers.Serializer[Any]):
 
 
 class GradebookExportThrottle(UserSettingThrottle):
-    """Excel eksport og'ir — o'qituvchi bo'yicha tezlik cheklovi (`GRADEBOOK_EXPORT_RATE`)."""
+    """Excel eksport (jurnal va hisobotlar, RPT-01) — o'qituvchi bo'yicha umumiy cheklov."""
 
     scope = "gradebook-export"
     setting_name = "GRADEBOOK_EXPORT_RATE"
