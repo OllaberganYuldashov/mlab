@@ -3,6 +3,9 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-08 (sessiyada, run E hisobotiga javob — #307)
+- **Sertifikatni super admin ham bekor qiladi** (GRD-07): Django Admin'da admin va super admin; audit bilan.
+
 ## 2026-12-08 (sessiyada, sertifikat dizayni — #521)
 - **Universitet logotipi kerak** (oldingi "logotip kerak emas" javobi o'zgardi): sertifikatda chapda URDU logotipi
   (fayl egasidan — `backend/assets/images/urdu-logo.png`), o'ngda MLab logotipi.

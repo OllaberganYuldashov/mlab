@@ -729,6 +729,12 @@
   font-weight: 600;
 }
 
+.tutor-privacy {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
 .tutor-input {
   width: 100%;
   resize: vertical;

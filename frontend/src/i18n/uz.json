@@ -319,6 +319,7 @@
   "lab.tutor.hint": "Savolingizni o'z so'zingiz bilan yozing. Ustoz-AI tayyor yechim bermaydi, yo'nalish ko'rsatadi.",
   "lab.tutor.you": "Siz",
   "lab.tutor.questionLabel": "Savolingiz",
+  "lab.tutor.privacy": "Savolga ism-familiya, Hemis ID, telefon kabi shaxsiy ma'lumot yozmang (o'zingiz va kursdoshlaringiz haqida ham). Savollaringiz o'qituvchingizga ko'rinadi.",
   "lab.tutor.placeholder": "Nimada qiyinalyapsiz?",
   "lab.tutor.includeCode": "Joriy notebook kodimni yuborish",
   "lab.tutor.send": "So'rash",

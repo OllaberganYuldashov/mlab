@@ -126,6 +126,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/certificates/verify/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sertifikatni tekshirish (GRD-06, ochiq)
+         * @description Autentifikatsiyasiz (GRD-06): sessiya o'qilmaydi — kirgan foydalanuvchiga ham shu javob.
+         */
+        get: operations["certificates_verify_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/chat/images/{message_id}": {
         parameters: {
             query?: never;
@@ -1992,6 +2012,24 @@ export interface components {
             readonly pdf_url: string;
             readonly verify_url: string;
         };
+        /** @description Ochiq javob: Hemis ID, ball va bekor qilish sababi ataylab yo'q (GRD-06, minimal oshkor). */
+        CertificateVerifyOut: {
+            status: components["schemas"]["CertificateVerifyOutStatusEnum"];
+            number: string;
+            full_name: string;
+            course: string;
+            instructor: string;
+            /** Format: date-time */
+            issued_at: string;
+            /** Format: date-time */
+            revoked_at: string | null;
+        };
+        /**
+         * @description * `valid` - valid
+         *     * `revoked` - revoked
+         * @enum {string}
+         */
+        CertificateVerifyOutStatusEnum: "valid" | "revoked";
         ChangePasswordRequest: {
             old_password: string;
             new_password: string;
@@ -3580,6 +3618,34 @@ export interface operations {
             };
             /** @description No response body */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    certificates_verify_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateVerifyOut"];
+                };
+            };
+            /** @description Topilmadi */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
