@@ -1196,3 +1196,54 @@ main section {
   background: var(--surface-subtle);
   border: 1px solid var(--line);
 }
+
+/* O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; #311) */
+.reports-toolbar {
+  margin-top: var(--space-4);
+}
+
+.reports-toolbar .field {
+  margin-bottom: 0;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.reports-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.reports-card h2 {
+  margin: 0;
+}
+
+.reports-card .status {
+  margin: 0;
+}
+
+.reports-card .field {
+  margin-bottom: 0;
+}
+
+.reports-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.reports-error-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
