@@ -17,6 +17,7 @@ import "./styles/monitor.css";
 const ChangePasswordPage = lazy(() => import("./pages/ChangePasswordPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const DatasetLabPage = lazy(() => import("./pages/DatasetLabPage"));
 const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
@@ -130,6 +131,7 @@ export default function App() {
 
   useEffect(() => {
     if (ready && !me && path === "/change-password") navigate("/login", true);
+    if (ready && !me && path === "/profile") navigate("/login?next=%2Fprofile", true);
   }, [ready, me, path]);
 
   async function logout() {
@@ -225,6 +227,16 @@ export default function App() {
             onChanged={() => {
               void refresh().then(() => navigate("/"));
             }}
+          />
+        );
+      case "/profile":
+        if (!me) return null;
+        return (
+          <ProfilePage
+            me={me}
+            onProfileUpdated={(photoUrl) =>
+              setMe((prev) => (prev ? { ...prev, photo_url: photoUrl } : prev))
+            }
           />
         );
       case "/datasets":
