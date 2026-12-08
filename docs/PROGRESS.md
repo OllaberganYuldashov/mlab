@@ -4,38 +4,36 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-07, tungi run 1/2): main CI yashil (`9ac64ba`, known-good), ochiq `alert:red-light`
-  yo'q (#272/#273/#275 main-guard — soxta, izohlangan). 7 kunda rad etilgan PR 0. Backend lokal 1562 passed (95%).
-  Tuzatish urinishlari: 0.
+- Holat: **Yashil** (2026-12-08, run D): main CI yashil (known-good `5563fac`), ochiq `alert:red-light` yo'q
+  (#272/#273/#275 main-guard — soxta, izohlangan). Backend lokal 1657 passed (95%). Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`). I5 davom etmoqda.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (7-dek, high): Gemini PR #483–#486 merge; Claude #167+#233 (PR #497), #487+#488 — 4 ball.
-- Run A (8-dek, high): #490 → PR #503 (launcher token + `sandbox` tarmog'i), #278 → branch
-  `claude/278-actions-auto-merge` (Actions auto-merge). Ikkalasi `needs:owner`; 3 ball.
-- Run B (8-dek, high): #365 AUTH-09 profil backend (PR #505, merge) va #312 RPT-03 faollik jurnali (sessiya,
-  qurilma, IP, sahifa; 12 oy saqlash) — 4 ball. #366 (profil UI, Gemini) → `ready`.
+- Run A (8-dek, high): #490 → PR #503 (launcher token), #278 → branch (Actions auto-merge); `needs:owner`; 3 ball.
+- Run B (8-dek, high): #365 AUTH-09 profil backend (PR #505) va #312 RPT-03 faollik jurnali (PR #510) — 4 ball.
 - Run C (8-dek, medium): #416 (PR #502, sanagichlar ajratildi + CONCURRENTLY indekslar), #302 (PR #506, faollik
   balli — `docs/learn/grading-activity.md`), #304 (PR #509, jurnal API + Excel), #309 (PR #511, `apps/reports`). 8 ball.
+- Run D (8-dek, high): draft #499/#500/#501/#504 main bilan yangilandi (konfliktlar; `audit/0009` → `0011`).
+  #313 RPT-05 "Mening ma'lumotlarim" (PR #513), #306 GRD-05 sertifikat (PR #514) — 4 ball. Egasining javobidan
+  keyin: #515 MLab logotipi, #521 sertifikat dizayni (URDU + MLab logotiplari, ballsiz).
 
 ## Keyingi task
-- Claude (high): #489 (regrade + deep healthz), #491, #492, #493, #495.
-  Egasida: #490 (PR #503), #278 (PR ochilmagan — pastda). Medium: #494.
-- Gemini: #305 (jurnal UI), #310 (PDF), #311 (hisobotlar UI), #317, #364, #366, #368 — `ready`; qolgani Claude
-  backend'larini kutadi (#307 → #308, #313 → #314). #508 (RPT-03 frontend) — #312 merge'dan keyin.
-- Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
-  ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high
-  ulushi vaqtincha yuqori: xavfsizlik va sandbox doim high).
+- Claude: #489, #491–#495 kodi tayyor — draft PR #500, #504, #501, #499 (main bilan yangilangan); faqat "ready" kerak
+  (pastda). Egasida: #490 (PR #503), #278 (PR ochilmagan). Keyingi high: #307 (QR tekshirish: `/verify/<token>`).
+- Gemini: #305, #310, #311, #314 (RPT-05 UI), #317, #364, #366, #368, #508 — `ready`.
+- Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
+  Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high vaqtincha yuqori).
 
 ## Bloklar (egasining javobi yoki harakati kerak)
+- **Draft PR #499, #500, #501, #504:** avtonom sessiyada "ready for review" amali ruxsat klassifikatori tomonidan rad
+  etiladi (run 2/2 va run D) — egasi "Ready for review" bossin, keyingi run `merge-if-green.sh` bilan merge qiladi.
 - **#490 / PR #503:** merge'dan OLDIN server `.env` ga `SANDBOX_LAUNCHER_TOKEN` (32+ belgi, `secrets.token_urlsafe(32)`),
   aks holda compose to'xtaydi. PR #500 (#489) bilan `sandbox/launcher.py` da kichik konflikt bo'lishi mumkin.
 - **#278:** PR'ni egasi ochadi (Claude'ning `gh api *merge*` taqiqi "merge" so'zli branch uchun PR yaratishni rad etdi;
   havola — #278 izohida). Keyin `AUTO_MERGE_TOKEN` secret'i (fine-grained PAT). Auto-merge: **o'chiq** — merge skript bilan.
 - Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
-- Sertifikatda universitet logotipi ruxsati (I5 gacha).
 - **AI limitlari (AI-05, #230):** SRS'da raqam yo'q — default talabaga 30/kun, platformaga 1000/kun
   (`AI_DAILY_LIMIT_PER_STUDENT`, `AI_DAILY_LIMIT_TOTAL`). Mos keladimi? Tavsiya: pilotda shu, keyin loglarga qarab.
 - **Runner qoldiq xavfi (#496, R2):** testlar talaba kodi bilan bitta interpretatorda — soxtalashtirish faqat

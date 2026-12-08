@@ -78,6 +78,7 @@ services:
       AI_PROVIDER: fake
       SANDBOX_BACKEND: launcher
       SANDBOX_LAUNCHER_URL: http://sandbox-launcher:8080
+      SANDBOX_LAUNCHER_TOKEN: &launcher-token dev-only-launcher-token-change-me
     volumes:
       - static:/app/staticfiles
     depends_on:
@@ -158,6 +159,7 @@ services:
     restart: unless-stopped
     environment:
       SANDBOX_IMAGE: mlab-sandbox:dev
+      SANDBOX_LAUNCHER_TOKEN: *launcher-token  # #490: worker bilan bir xil
       DOCKER_CONFIG: /tmp/.docker
     group_add: ["${DOCKER_GID:-0}"]
     volumes:

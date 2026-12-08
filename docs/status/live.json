@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-08",
- "next_task": "#305 [GRD-04] I5-06 Frontend: baholash jurnali sahifasi",
+ "next_task": "#307 [GRD-06] I5-08 Sertifikatni tekshirish (ochiq) va bekor qilish",
  "milestones": [
   {
    "number": 1,
@@ -23,8 +23,8 @@
    "title": "I4 — Monitoring, chat, AI tutor",
    "iteration": "I4",
    "state": "open",
-   "open_issues": 1,
-   "closed_issues": 6
+   "open_issues": 0,
+   "closed_issues": 7
   },
   {
    "number": 4,
@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 12,
-   "closed_issues": 31
+   "open_issues": 4,
+   "closed_issues": 39
   }
  ],
  "tasks": [
@@ -1702,11 +1702,11 @@
    "title": "[GRD-04] I5-06 Frontend: baholash jurnali sahifasi",
    "req": "GRD-04",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "O'qituvchi jurnalni filtr bilan ko'radi, tavsiya balni tasdiqlaydi va Excel'ni yuklab oladi.",
-   "pr": "",
+   "pr": "#516",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -1717,11 +1717,11 @@
    "title": "[GRD-05] I5-07 Sertifikat: model, PDF va QR",
    "req": "GRD-05",
    "size": "M",
-   "status": "blocked",
+   "status": "done",
    "outcome": "90+ ball tasdiqlanganda sertifikat avtomatik yaratiladi.",
-   "pr": "",
+   "pr": "#514",
    "agent": "claude",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -1732,12 +1732,12 @@
    "title": "[GRD-06] I5-08 Sertifikatni tekshirish (ochiq) va bekor qilish",
    "req": "GRD-06",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "QR bilan ochiladigan sahifa sertifikat haqiqiyligini ko'rsatadi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -1777,11 +1777,11 @@
    "title": "[RPT-02] I5-11 Hisobotlar PDF formatida",
    "req": "RPT-02",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "I5-10 hisobotlarining PDF ko'rinishi.",
-   "pr": "",
+   "pr": "#522",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -1792,11 +1792,11 @@
    "title": "[RPT-01] I5-12 Frontend: o'qituvchi hisobotlari sahifasi",
    "req": "RPT-01",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "O'qituvchi bir joydan Excel/PDF hisobotlarni yuklab oladi.",
-   "pr": "",
+   "pr": "#524",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -1822,12 +1822,12 @@
    "title": "[RPT-05] I5-14 \"Mening ma'lumotlarim\" API",
    "req": "RPT-05",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Talaba o'zi haqidagi barcha ma'lumotni ko'radi va yuklab oladi.",
-   "pr": "",
+   "pr": "#513",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-09 23:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1837,11 +1837,11 @@
    "title": "[RPT-05] I5-15 Frontend: \"Mening ma'lumotlarim\" sahifasi",
    "req": "RPT-05",
    "size": "S",
-   "status": "blocked",
+   "status": "done",
    "outcome": "Talaba o'z ma'lumotlarini bo'limlar bo'yicha ko'radi va yuklab oladi.",
-   "pr": "",
+   "pr": "#519",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -1882,11 +1882,11 @@
    "title": "[GRD-01] I5-18 Frontend: talabaning \"Mening ballarim\" sahifasi",
    "req": "GRD-01",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Talaba 100 ballik tavsiya balini komponentlar bo'yicha ko'radi.",
-   "pr": "",
+   "pr": "#520",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -2407,11 +2407,11 @@
    "title": "[CNT-02] Glossariy kontenti: ~80 asosiy atama va ma'ruzalarda havolalar",
    "req": "CNT-02",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Eng ko'p ishlatiladigan ML atamalari bir joyda, Wikipedia uslubida qisqa ta'rif bilan.",
-   "pr": "",
+   "pr": "#526",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -2437,11 +2437,11 @@
    "title": "[AUTH] Profil sahifasi (frontend)",
    "req": "AUTH",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Avatar menyusidan \"Profil\": ma'lumotlarni ko'rish va tahrirlash.",
-   "pr": "",
+   "pr": "#525",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -2467,11 +2467,11 @@
    "title": "[COM] Chat interfeysi: suhbatlar ro'yxati, shaxsiy xabarlar, rasm, lab izohlari",
    "req": "COM",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Messenjer uslubidagi chat: chapda suhbatlar, o'ngda xabarlar.",
-   "pr": "",
+   "pr": "#527",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
@@ -3067,12 +3067,12 @@
    "title": "[AGR-03] Sandbox launcher'ga kirish: alohida tarmoq yoki token",
    "req": "AGR-03",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#503",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 23:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3117,7 +3117,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3157,11 +3157,41 @@
    "title": "[RPT-03] Frontend: sahifa ko'rish va onlayn vaqt hodisalari",
    "req": "RPT-03",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Backend (#312) faollik jurnalini yig'adi; brauzer ko'rilgan sahifani va onlayn vaqtni yuborishi kerak.",
-   "pr": "",
+   "pr": "#518",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#515",
+   "issue": "#515",
+   "title": "[GRD-05] MLab logotipi: sayt va sertifikat",
+   "req": "GRD-05",
+   "size": "S",
+   "status": "done",
+   "outcome": "Egasining 2026-12-08 qarori: sertifikatda universitet logotipi kerak emas — MLab platformasining o'z logotipi",
+   "pr": "#517",
+   "agent": "claude",
+   "closed": "2026-12-08",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#521",
+   "issue": "#521",
+   "title": "[GRD-05] Sertifikat dizayni: URDU va MLab logotiplari, ballsiz",
+   "req": "GRD-05",
+   "size": "S",
+   "status": "done",
+   "outcome": "Egasining 2026-12-08 qarorlari (sessiyada):",
+   "pr": "#523",
+   "agent": "claude",
+   "closed": "2026-12-08",
    "planned": ""
   }
  ]

@@ -2,9 +2,9 @@
 
 ## Nima uchun ierarxiya kerak?
 
-k-means bizdan klasterlar soni `k` ni oldindan berishni talab qiladi va faqat bitta tekis bo'linish qaytaradi. Lekin ko'plab ilmiy va amaliy masalalarda obyektlar tabiiy ravishda **daraxtsimon ierarxiya** hosil qiladi: masalan, biologiyada turlar va oilalar, kutubxonada mavzu va kichik mavzular, yoki do'kondagi mahsulot toifalari.
+[[k-means]] bizdan klasterlar soni `k` ni oldindan berishni talab qiladi va faqat bitta tekis bo'linish qaytaradi. Lekin ko'plab ilmiy va amaliy masalalarda obyektlar tabiiy ravishda **daraxtsimon ierarxiya** hosil qiladi: masalan, biologiyada turlar va oilalar, kutubxonada mavzu va kichik mavzular, yoki do'kondagi mahsulot toifalari.
 
-**Ierarxik klasterlash** barcha darajadagi guruhlanishni bir yo'la quradi. Eng keng tarqalgan yo'nalish — **agglomerativ (pastdan yuqoriga yig'uvchi)** usul: boshida har bir nuqta alohida kichik klaster deb olinadi; har qadamda bir-biriga eng yaqin ikki klaster birlashtiriladi va bu jarayon bitta umumiy klaster qolguncha davom etadi.
+Ierarxik [[klasterlash|clustering]] barcha darajadagi guruhlanishni bir yo'la quradi. Eng keng tarqalgan yo'nalish — **agglomerativ (pastdan yuqoriga yig'uvchi)** usul: boshida har bir nuqta alohida kichik klaster deb olinadi; har qadamda bir-biriga eng yaqin ikki klaster birlashtiriladi va bu jarayon bitta umumiy klaster qolguncha davom etadi.
 
 ## Klasterlar orasidagi masofa (linkage)
 
@@ -13,11 +13,11 @@ Ikki alohida nuqta orasidagi masofani bilamiz, lekin ikkita ko'p nuqtali klaster
 - **single:** ikki klasterdagi eng yaqin ikki nuqta orasidagi masofa — ba'zan uzun "zanjir" shaklidagi klasterlar hosil qiladi.
 - **complete:** eng uzoq ikki nuqta orasidagi masofa — ixchamroq va bir xil o'lchamli klasterlar beradi.
 - **average:** barcha juftliklar orasidagi masofalarning o'rtachasi.
-- **ward:** birlashtirilganda klaster ichidagi tarqoqlik (dispersiya) eng kam oshadigan juftlikni tanlaydi — sonli ma'lumotlarda ko'pincha eng yaxshi boshlang'ich usul.
+- **ward:** birlashtirilganda klaster ichidagi tarqoqlik ([[dispersiya|variance]]) eng kam oshadigan juftlikni tanlaydi — sonli ma'lumotlarda ko'pincha eng yaxshi boshlang'ich usul.
 
 ## Dendrogrammani chizish va o'qish
 
-Birlashishlar tarixi **dendrogramma** deb ataladigan daraxt ko'rinishida tasvirlanadi. Vertikal o'q ikki klaster qaysi masofada birlashganini ko'rsatadi: vertikal chiziq qanchalik uzun bo'lsa, birlashayotgan guruhlar bir-biridan shunchalik farqli demakdir.
+Birlashishlar tarixi [[dendrogramma|dendrogram]] deb ataladigan daraxt ko'rinishida tasvirlanadi. Vertikal o'q ikki klaster qaysi masofada birlashganini ko'rsatadi: vertikal chiziq qanchalik uzun bo'lsa, birlashayotgan guruhlar bir-biridan shunchalik farqli demakdir.
 
 Dendrogrammani istalgan balandlikda gorizontal chiziq bilan "kesish" orqali kerakli sondagi klaster olinadi: yuqoriroqdan kessak kamroq, pastroqdan kessak ko'proq klaster chiqadi. Quyidagi kodda `wine` datasetida `ward` usuli bilan dendrogramma chizamiz:
 
@@ -77,7 +77,7 @@ print(pd.crosstab(labels, wine["cultivar"]))
 
 ## Turli linkage usullarini taqqoslash
 
-Bitta datasetning o'zida `ward`, `complete`, `average` va `single` linkage usullari bir-biridan keskin farqli klasterlar berishi mumkin: masalan, `single` zanjir effekti tufayli ko'pchilik nuqtani bitta katta klasterga yig'ib qo'yishi ehtimoli bor. Nazoratsiz masalada qaysi linkage maqbul ekanini **Silhouette koeffitsiyenti** va dendrogramma shakli orqali solishtirish eng to'g'ri amaliyotdir.
+Bitta datasetning o'zida `ward`, `complete`, `average` va `single` linkage usullari bir-biridan keskin farqli klasterlar berishi mumkin: masalan, `single` zanjir effekti tufayli ko'pchilik nuqtani bitta katta klasterga yig'ib qo'yishi ehtimoli bor. Nazoratsiz masalada qaysi linkage maqbul ekanini [[Silhouette koeffitsiyenti|silhouette-score]] va dendrogramma shakli orqali solishtirish eng to'g'ri amaliyotdir.
 
 Quyidagi kodda to'rtta linkage usulini `wine` datasetida Silhouette bahosi bo'yicha solishtirib, qaysi biri eng ixcham va yaxshi ajralgan guruhlar berishini ko'ring:
 
@@ -131,7 +131,7 @@ explain: Past kesim ko'p sonli mayda klasterlar hosil qiladi, shuning uchun dend
 
 ## Amaliy eslatmalar va xulosa
 
-Ierarxik klasterlashni qo'llashdan oldin uchta muhim qoidani yodda tuting: birinchidan, `ward` faqat Evklid masofasi bilan ishlaydi va barcha linkage usullari oldidan `StandardScaler` bilan standartlash zarur; ikkinchidan, `AgglomerativeClustering` da yangi nuqta uchun `.predict()` metodi yo'q (faqat `.fit_predict()`), chunki har yangi nuqta daraxtni o'zgartirishi mumkin; uchinchidan, chetlanuvchi nuqtalar `complete` va `ward` usullarida alohida kichik klaster hosil qilishi mumkin.
+Ierarxik klasterlashni qo'llashdan oldin uchta muhim qoidani yodda tuting: birinchidan, `ward` faqat [[Evklid masofasi|euclidean-distance]] bilan ishlaydi va barcha linkage usullari oldidan `StandardScaler` bilan [[standartlash|standardization]] zarur; ikkinchidan, `AgglomerativeClustering` da yangi nuqta uchun `.predict()` metodi yo'q (faqat `.fit_predict()`), chunki har yangi nuqta daraxtni o'zgartirishi mumkin; uchinchidan, chetlanuvchi nuqtalar `complete` va `ward` usullarida alohida kichik klaster hosil qilishi mumkin.
 
 ```quiz
 question: Agglomerativ ierarxik klasterlash katta (masalan, 200 000 qatorli) datasetlarda nega kam qo'llanadi?

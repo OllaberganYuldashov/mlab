@@ -10,6 +10,7 @@ from config.settings.base import (
     AI_PROVIDER,
     ALLOWED_HOSTS,
     SANDBOX_BACKEND,
+    SANDBOX_LAUNCHER_TOKEN,
     SANDBOX_LAUNCHER_URL,
     SECRET_KEY,
 )
@@ -26,6 +27,13 @@ if SANDBOX_BACKEND == "fake":  # soxta sandbox baho qo'ymasin (AGR-03)
 if not re.fullmatch(r"https?://[^\s/]+(:[0-9]+)?/?", SANDBOX_LAUNCHER_URL.strip()):
     raise ImproperlyConfigured(
         "SANDBOX_LAUNCHER_URL prod'da majburiy: http://<host>:<port> (masalan http://sandbox-launcher:8080)"
+    )
+# #490: launcher tokensiz `/run`ni rad etadi — har baholash 401 bo'lmasin, start'da to'xtaymiz.
+# Uzunlik va belgilar launcher'dagi `check_token` bilan bir xil (32+ ASCII, bo'shliqsiz).
+if not re.fullmatch(r"[!-~]{32,}", SANDBOX_LAUNCHER_TOKEN):
+    raise ImproperlyConfigured(
+        "SANDBOX_LAUNCHER_TOKEN prod'da majburiy: kamida 32 belgi "
+        "(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
     )
 if AI_PROVIDER == "fake":  # talabaga soxta AI javobi ketmasin (AI-07)
     raise ImproperlyConfigured("AI_PROVIDER=fake prod'da taqiqlangan")

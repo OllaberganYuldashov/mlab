@@ -6,6 +6,7 @@ Sandbox — `FakeSandbox` (talaba kodi testlarda ham hech qachon bajarilmaydi, A
 from __future__ import annotations
 
 import json
+import secrets
 import threading
 from collections.abc import Iterator
 from datetime import timedelta
@@ -22,7 +23,13 @@ from apps.courses.models import Topic
 from apps.grading import service, tasks
 from apps.grading.content import import_labs
 from apps.grading.models import Assignment, StudentAssignment, Submission, SubmissionStatus
-from apps.grading.sandbox import LauncherSandbox, SandboxBusy, SandboxUnavailable, fake
+from apps.grading.sandbox import (
+    LauncherSandbox,
+    SandboxBusy,
+    SandboxUnavailable,
+    fake,
+    get_sandbox,
+)
 from apps.grading.variants import assign
 from apps.grading.views_student import MAX_CODE
 from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
@@ -31,6 +38,7 @@ from tests.test_nfr_16_settings_fail_fast import DEV_ENV, STRONG_KEY, run_django
 
 pytestmark = pytest.mark.django_db
 
+TOKEN = secrets.token_urlsafe(32)  # #490: soxta launcher tokeni
 LAUNCHER_MAX_INPUT = 2_000_000  # bayt: sandbox/launcher.py MAX_INPUT (runner bilan bir xil)
 HIDDEN_LOAD = "def test_shape(ns, params):\n    assert ns['df'].shape[0] > 0\n"
 
@@ -444,8 +452,10 @@ class _Handler(BaseHTTPRequestHandler):
     status_code = 200
     received: list[dict[str, Any]] = []  # noqa: RUF012
     lengths: list[int] = []  # noqa: RUF012
+    auth: list[str | None] = []  # noqa: RUF012
 
     def do_POST(self) -> None:
+        type(self).auth.append(self.headers.get("Authorization"))
         length = int(self.headers["Content-Length"])
         type(self).lengths.append(length)
         type(self).received.append(json.loads(self.rfile.read(length)))
@@ -463,7 +473,7 @@ def launcher() -> Iterator[str]:
     server = HTTPServer(("127.0.0.1", 0), _Handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-    _Handler.received, _Handler.lengths = [], []
+    _Handler.received, _Handler.lengths, _Handler.auth = [], [], []
     yield f"http://127.0.0.1:{server.server_port}"
     server.shutdown()
     server.server_close()
@@ -471,8 +481,35 @@ def launcher() -> Iterator[str]:
 
 def test_agr_04_launcher_posts_payload_and_parses_result(launcher: str) -> None:
     _Handler.reply, _Handler.status_code = json.dumps(_result(("a", "hidden", True))).encode(), 200
-    assert LauncherSandbox(launcher + "/").run({"code": "x", "tests": []})["status"] == "ok"
+    assert LauncherSandbox(launcher + "/", TOKEN).run({"code": "x", "tests": []})["status"] == "ok"
     assert _Handler.received == [{"code": "x", "tests": []}]
+    assert _Handler.auth == [f"Bearer {TOKEN}"]  # #490
+
+
+@pytest.mark.parametrize("token", ["", "   "])
+def test_agr_03_490_launcher_without_token_fails_before_request(launcher: str, token: str) -> None:
+    with pytest.raises(SandboxUnavailable, match="SANDBOX_LAUNCHER_TOKEN"):
+        LauncherSandbox(launcher, token).run({"code": "x", "tests": []})
+    assert _Handler.received == []  # so'rov yuborilmadi
+
+
+def test_agr_03_490_launcher_401_is_infra_error(launcher: str) -> None:
+    _Handler.reply, _Handler.status_code = b'{"error": "unauthorized"}', 401
+    with pytest.raises(SandboxUnavailable, match="401") as raised:
+        LauncherSandbox(launcher, TOKEN).run({})
+    assert not isinstance(raised.value, SandboxBusy)
+
+
+def test_agr_03_490_get_sandbox_passes_token_from_settings() -> None:
+    settings.SANDBOX_BACKEND = "launcher"
+    settings.SANDBOX_LAUNCHER_URL = "http://sandbox-launcher:8080"
+    settings.SANDBOX_LAUNCHER_TOKEN = TOKEN
+    try:
+        sandbox = get_sandbox()
+    finally:
+        settings.SANDBOX_BACKEND = "fake"
+    assert isinstance(sandbox, LauncherSandbox)
+    assert sandbox.token == TOKEN
 
 
 def test_agr_03_167_max_code_fits_launcher_input_limit(launcher: str) -> None:
@@ -483,11 +520,11 @@ def test_agr_03_167_max_code_fits_launcher_input_limit(launcher: str) -> None:
     """
     _Handler.reply, _Handler.status_code = json.dumps(_result(("a", "hidden", True))).encode(), 200
     code = "\U0001f600" * MAX_CODE
-    LauncherSandbox(launcher).run({"code": code, "tests": []})
+    LauncherSandbox(launcher, TOKEN).run({"code": code, "tests": []})
     assert _Handler.received[0]["code"] == code
     assert _Handler.lengths[0] < LAUNCHER_MAX_INPUT // 2
     lone = "x = '\ud800'"  # juftsiz surrogat: JSON'da ruxsat, UTF-8'da yo'q — yiqilmasin
-    LauncherSandbox(launcher).run({"code": lone, "tests": []})
+    LauncherSandbox(launcher, TOKEN).run({"code": lone, "tests": []})
     assert _Handler.received[1]["code"] == lone
 
 
@@ -500,22 +537,22 @@ def test_agr_04_launcher_bad_responses_are_infra_errors(
 ) -> None:
     _Handler.reply, _Handler.status_code = reply, status_code
     with pytest.raises(SandboxUnavailable):
-        LauncherSandbox(launcher).run({})
+        LauncherSandbox(launcher, TOKEN).run({})
 
 
 def test_agr_04_488_launcher_503_busy_vs_docker_down(launcher: str) -> None:
     _Handler.reply, _Handler.status_code = b'{"error": "busy"}', 503
     with pytest.raises(SandboxBusy):
-        LauncherSandbox(launcher).run({})
+        LauncherSandbox(launcher, TOKEN).run({})
     _Handler.reply = b'{"error": "docker_unavailable"}'
     with pytest.raises(SandboxUnavailable) as raised:
-        LauncherSandbox(launcher).run({})
+        LauncherSandbox(launcher, TOKEN).run({})
     assert not isinstance(raised.value, SandboxBusy)
 
 
 def test_agr_04_launcher_unreachable_or_unset() -> None:
     with pytest.raises(SandboxUnavailable):
-        LauncherSandbox("http://127.0.0.1:9").run({})
+        LauncherSandbox("http://127.0.0.1:9", TOKEN).run({})
     with pytest.raises(SandboxUnavailable):
         LauncherSandbox("")
     with pytest.raises(SandboxUnavailable):
