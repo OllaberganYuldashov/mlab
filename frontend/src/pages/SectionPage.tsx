@@ -352,6 +352,7 @@ export default function SectionPage({
               url={`/api/sections/${section.id}/chat`}
               socketPath={`/ws/sections/${section.id}/chat`}
               settingsUrl={`/api/sections/${section.id}/settings`}
+              recipientsUrl={`/api/sections/${section.id}/members?status=approved`}
               staff
             />
           </>

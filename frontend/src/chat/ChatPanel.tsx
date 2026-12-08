@@ -1,24 +1,30 @@
 /**
- * COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
- * `/api/sections/{id}/chat` va `ws/sections/{id}/chat`. Xabar REST bilan yuboriladi, yangi xabarlar
- * WebSocket'dan (`chat.message`); ulanish bo'lmasa har POLL_MS da oxirgi sahifa. Matn React matni —
- * HTML talqin qilinmaydi. Chat yopiq bo'lsa talaba yoza olmaydi (server ham 403 qaytaradi).
- * COM-02: o'qituvchi xabarni o'chiradi (`DELETE {url}/{id}`) va chatni yopadi/ochadi (guruh sozlamasi
- * `chat_enabled`, `settingsUrl`); holat hammaga `chat.state` bilan darhol yetadi.
+ * COM-01, COM-02, COM-04, SET-05 (#368): messenjer uslubidagi chat — chapda suhbatlar (Guruh,
+ * O'qituvchi, shaxsiy, o'qilmaganlar soni, qabul qiluvchilarni tanlash), o'ngda xabarlar, rasm
+ * yuborish (Ctrl+V ham) va ko'rish oynasi (lightbox). Real vaqt — WebSocket (`chat.message`,
+ * `chat.state`), zaxira — polling (`POLL_MS`).
  */
-import { type FormEvent, useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
 import Avatar from "../Avatar";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
+import { subscribeStudentSocket } from "../ws/studentSocket";
+import ChatComposer from "./ChatComposer";
+import ImageLightbox from "./ImageLightbox";
 import {
   type ChatHistory,
   type ChatMessage,
+  type ChatRecipient,
   POLL_MS,
-  TEXT_MAX,
+  buildThreads,
+  directThreadId,
+  isSafeChatImageUrl,
   mergeMessages,
+  messageThreadId,
+  readSeenMap,
+  writeSeenMap,
 } from "./chat";
-import { subscribeStudentSocket } from "../ws/studentSocket";
 
 interface SocketLike {
   onmessage: ((event: { data: string }) => void) | null;
@@ -34,25 +40,62 @@ function openSocket(path: string): SocketLike | null {
   ) as unknown as SocketLike;
 }
 
+function parseRecipients(data: unknown): ChatRecipient[] {
+  if (!data || typeof data !== "object") return [];
+  const obj = data as {
+    recipients?: ChatRecipient[];
+    results?: { student?: { id: number; full_name: string } }[];
+  };
+  if (Array.isArray(obj.recipients)) return obj.recipients;
+  if (Array.isArray(obj.results)) {
+    return obj.results
+      .map((item) => item.student)
+      .filter((s): s is { id: number; full_name: string } => Boolean(s))
+      .map((s) => ({ id: s.id, full_name: s.full_name, role: "student", photo_url: null }));
+  }
+  return [];
+}
+
 export default function ChatPanel({
   url,
   socketPath,
   staff = false,
   settingsUrl,
+  recipientsUrl,
   socket = openSocket,
 }: {
   url: string;
   socketPath: string;
   staff?: boolean;
   settingsUrl?: string;
+  recipientsUrl?: string;
   socket?: (path: string) => SocketLike | null;
 }) {
+  const storageKey = `mlab.chat.seen.${url}`;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [before, setBefore] = useState<number | null>(null);
   const [enabled, setEnabled] = useState(true);
-  const [text, setText] = useState("");
+  const [recipients, setRecipients] = useState<ChatRecipient[]>([]);
+  const [activeThreadId, setActiveThreadId] = useState("section");
+  const [extraDirect, setExtraDirect] = useState<number[][]>([]);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [seenMap, setSeenMap] = useState<Record<string, number>>(() => readSeenMap(storageKey));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+
+  useEffect(() => {
+    if (!recipientsUrl) return;
+    let active = true;
+    void (async () => {
+      const res = await api<unknown>(recipientsUrl);
+      if (active && res.ok) setRecipients(parseRecipients(res.data));
+    })();
+    return () => {
+      active = false;
+    };
+  }, [recipientsUrl]);
 
   useEffect(() => {
     let active = true;
@@ -79,6 +122,7 @@ export default function ChatPanel({
       }
       const message = data.message;
       if (data.type !== "chat.message" || !message) return;
+      if ((message.scope ?? "section") === "lab") return;
       setMessages((prev) => mergeMessages(prev, [message]));
     };
     if (socket === openSocket && socketPath === "/ws/student") {
@@ -144,6 +188,69 @@ export default function ChatPanel({
     };
   }, [url, socketPath, socket]);
 
+  const recipientIdsSet = useMemo(() => new Set(recipients.map((r) => r.id)), [recipients]);
+
+  const threads = useMemo(
+    () =>
+      buildThreads({
+        messages,
+        recipients,
+        extraDirectThreads: extraDirect,
+        activeThreadId,
+        seenMap,
+        groupTitle: t("chat.thread.group"),
+        instructorLabel: t("chat.thread.instructor"),
+        directLabel: t("chat.thread.direct"),
+        staff,
+      }),
+    [messages, recipients, extraDirect, activeThreadId, seenMap, staff],
+  );
+
+  const activeThread = useMemo(
+    () => threads.find((th) => th.id === activeThreadId) ?? threads[0],
+    [threads, activeThreadId],
+  );
+
+  const visibleMessages = useMemo(
+    () =>
+      messages.filter(
+        (m) =>
+          (m.scope ?? "section") !== "lab" &&
+          messageThreadId(m, recipientIdsSet) === (activeThread?.id ?? "section"),
+      ),
+    [messages, recipientIdsSet, activeThread],
+  );
+
+  function markSeen(tid: string, maxId: number) {
+    if (maxId <= (seenMap[tid] ?? 0)) return;
+    const next = { ...seenMap, [tid]: maxId };
+    setSeenMap(next);
+    writeSeenMap(storageKey, next);
+  }
+
+  function selectThread(tid: string) {
+    setActiveThreadId(tid);
+    setPickerOpen(false);
+    const th = threads.find((x) => x.id === tid);
+    if (th && th.lastId > 0) markSeen(tid, th.lastId);
+  }
+
+  function toggleRecipient(id: number) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  }
+
+  function openPickedThread() {
+    if (selectedIds.length === 0) return;
+    const sorted = [...selectedIds].sort((a, b) => a - b);
+    const tid = directThreadId(sorted);
+    setExtraDirect((prev) => (prev.some((arr) => directThreadId(arr) === tid) ? prev : [...prev, sorted]));
+    setActiveThreadId(tid);
+    setSelectedIds([]);
+    setPickerOpen(false);
+  }
+
   async function older() {
     if (before === null) return;
     const res = await api<ChatHistory>(`${url}?before=${before}`);
@@ -152,21 +259,28 @@ export default function ChatPanel({
     setBefore(res.data.next_before);
   }
 
-  async function send(event: FormEvent) {
-    event.preventDefault();
-    if (!text.trim()) return;
+  async function send({ text, image }: { text: string; image: File | null }): Promise<boolean> {
     setBusy(true);
     setError(null);
+    const targetIds = activeThread?.kind === "direct" ? activeThread.recipientIds : [];
     try {
-      const res = await api<ChatMessage>(url, {
-        method: "POST",
-        body: { text },
-      });
+      let body: FormData | { text: string; recipient_ids?: number[] };
+      if (image) {
+        const fd = new FormData();
+        if (text.trim()) fd.append("text", text);
+        fd.append("image", image);
+        if (targetIds.length > 0) fd.append("recipient_ids", JSON.stringify(targetIds));
+        body = fd;
+      } else {
+        body = targetIds.length > 0 ? { text, recipient_ids: targetIds } : { text };
+      }
+      const res = await api<ChatMessage>(url, { method: "POST", body });
       if (res.ok) {
         const sent = res.data;
         setMessages((prev) => mergeMessages(prev, [sent]));
-        setText("");
-        return;
+        const tid = activeThread?.id ?? "section";
+        markSeen(tid, sent.id);
+        return true;
       }
       const code = (res.data as { code?: string } | null)?.code;
       if (code === "chat_disabled") setEnabled(false);
@@ -179,6 +293,7 @@ export default function ChatPanel({
               ? t("chat.disabled")
               : t("chat.failed"),
       );
+      return false;
     } finally {
       setBusy(false);
     }
@@ -192,7 +307,7 @@ export default function ChatPanel({
       return;
     }
     setMessages((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, deleted: true, text: "" } : m)),
+      prev.map((m) => (m.id === id ? { ...m, deleted: true, text: "", image_url: null } : m)),
     );
   }
 
@@ -210,66 +325,14 @@ export default function ChatPanel({
     setEnabled(res.data.effective.chat_enabled);
   }
 
+  const showSidebar = Boolean(recipientsUrl) || threads.length > 1;
   const canWrite = staff || enabled;
+
   return (
-    <section
-      className="chat card section-panel"
-      aria-labelledby="chat-title"
-    >
-      <h2 id="chat-title">{t("chat.title")}</h2>
-      {before !== null && (
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          onClick={() => void older()}
-        >
-          {t("chat.older")}
-        </button>
-      )}
-      {messages.length === 0 ? (
-        <p className="muted">{t("chat.empty")}</p>
-      ) : (
-        <ol className="chat-log" aria-label={t("chat.log")}>
-          {messages.map((m) => (
-            <li key={m.id}>
-              <p className="muted chat-meta">
-                <Avatar
-                  fullName={m.author.full_name}
-                  photoUrl={m.author.photo_url}
-                  size="sm"
-                  decorative
-                />
-                <span>
-                  <strong>{m.author.full_name}</strong>
-                  {m.author.role !== "student" && ` (${t("chat.instructor")})`}
-                  {", "}
-                  {showTime(m.created_at)}
-                </span>
-              </p>
-              <p className={m.deleted ? "muted" : undefined}>
-                {m.deleted ? t("chat.deleted") : m.text}
-              </p>
-              {staff && !m.deleted && (
-                <button
-                  type="button"
-                  className="btn-danger btn-sm"
-                  aria-label={t("chat.delete", { name: m.author.full_name })}
-                  onClick={() => void remove(m.id)}
-                >
-                  {t("chat.deleteShort")}
-                </button>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      {!enabled && (
-        <p role="status" className="alert alert-warn">
-          {staff ? t("chat.disabledStaff") : t("chat.disabled")}
-        </p>
-      )}
-      {staff && settingsUrl && (
-        <p>
+    <section className="chat card section-panel" aria-labelledby="chat-title">
+      <div className="chat-header-row">
+        <h2 id="chat-title">{t("chat.title")}</h2>
+        {staff && settingsUrl && (
           <button
             type="button"
             className="btn-secondary btn-sm"
@@ -277,32 +340,202 @@ export default function ChatPanel({
           >
             {enabled ? t("chat.close") : t("chat.open")}
           </button>
-        </p>
-      )}
-      {canWrite && (
-        <form className="chat-form" onSubmit={(e) => void send(e)}>
-          <label>
-            {t("chat.label")}
-            <textarea
-              value={text}
-              maxLength={TEXT_MAX}
-              rows={2}
-              onChange={(e) => setText(e.target.value)}
-            />
-          </label>
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={busy || !text.trim()}
-          >
-            {t("chat.send")}
-          </button>
-        </form>
-      )}
-      {error && (
-        <p role="alert" className="alert alert-error">
-          {error}
-        </p>
+        )}
+      </div>
+
+      <div className={showSidebar ? "chat-messenger" : "chat-single"}>
+        {showSidebar && (
+          <aside className="chat-sidebar" aria-label={t("chat.threads")}>
+            <div className="chat-thread-list">
+              {threads.map((th) => {
+                const isActive = th.id === activeThread?.id;
+                return (
+                  <button
+                    key={th.id}
+                    type="button"
+                    aria-current={isActive ? "true" : undefined}
+                    className={`chat-thread-btn${isActive ? " chat-thread-active" : ""}`}
+                    onClick={() => selectThread(th.id)}
+                  >
+                    <span className="chat-thread-meta">
+                      <span className="chat-thread-title">{th.title}</span>
+                      {th.subtitle && <span className="muted chat-thread-sub">{th.subtitle}</span>}
+                    </span>
+                    {th.unread > 0 && (
+                      <span
+                        className="badge badge-info"
+                        aria-label={t("chat.unread", { count: th.unread })}
+                      >
+                        {th.unread}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {recipients.length > 0 && (
+              <div className="chat-new-direct">
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  aria-expanded={pickerOpen}
+                  onClick={() => setPickerOpen((v) => !v)}
+                >
+                  {t("chat.newDirect")}
+                </button>
+                {pickerOpen && (
+                  <div className="chat-recipient-picker">
+                    <p className="muted">{t("chat.pickRecipients")}</p>
+                    <ul className="chat-recipient-list">
+                      {recipients.map((r) => (
+                        <li key={r.id}>
+                          <label className="checkbox-row">
+                            <input
+                              type="checkbox"
+                              checked={selectedIds.includes(r.id)}
+                              onChange={() => toggleRecipient(r.id)}
+                            />{" "}
+                            <span>
+                              {r.full_name}
+                              {r.role !== "student" ? ` (${t("chat.instructor")})` : ""}
+                            </span>
+                          </label>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="links">
+                      <button
+                        type="button"
+                        className="btn-primary btn-sm"
+                        disabled={selectedIds.length === 0}
+                        onClick={openPickedThread}
+                      >
+                        {t("chat.startThread")}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary btn-sm"
+                        onClick={() => {
+                          setPickerOpen(false);
+                          setSelectedIds([]);
+                        }}
+                      >
+                        {t("chat.cancelDirect")}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </aside>
+        )}
+
+        <div className="chat-main">
+          {showSidebar && activeThread && (
+            <div className="chat-active-head">
+              <strong>{activeThread.title}</strong>
+              {activeThread.kind === "direct" && (
+                <span className="badge badge-idle">{t("chat.thread.direct")}</span>
+              )}
+            </div>
+          )}
+
+          {before !== null && (
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => void older()}
+            >
+              {t("chat.older")}
+            </button>
+          )}
+
+          {visibleMessages.length === 0 ? (
+            <p className="muted">{t("chat.empty")}</p>
+          ) : (
+            <ol className="chat-log" aria-label={t("chat.log")}>
+              {visibleMessages.map((m) => (
+                <li key={m.id}>
+                  <p className="muted chat-meta">
+                    <Avatar
+                      fullName={m.author.full_name}
+                      photoUrl={m.author.photo_url}
+                      size="sm"
+                      decorative
+                    />
+                    <span>
+                      <strong>{m.author.full_name}</strong>
+                      {m.author.role !== "student" && ` (${t("chat.instructor")})`}
+                      {", "}
+                      {showTime(m.created_at)}
+                    </span>
+                  </p>
+                  {m.deleted ? (
+                    <p className="muted">{t("chat.deleted")}</p>
+                  ) : (
+                    <>
+                      {m.text && <p>{m.text}</p>}
+                      {isSafeChatImageUrl(m.image_url) && (
+                        <button
+                          type="button"
+                          className="chat-image-btn"
+                          aria-label={t("chat.imageOpen")}
+                          onClick={() =>
+                            setLightbox({
+                              src: m.image_url as string,
+                              alt: t("chat.imageAlt", { name: m.author.full_name }),
+                            })
+                          }
+                        >
+                          <img
+                            src={m.image_url}
+                            alt={t("chat.imageAlt", { name: m.author.full_name })}
+                            className="chat-image-thumb"
+                          />
+                        </button>
+                      )}
+                    </>
+                  )}
+                  {staff && !m.deleted && (
+                    <button
+                      type="button"
+                      className="btn-danger btn-sm"
+                      aria-label={t("chat.delete", { name: m.author.full_name })}
+                      onClick={() => void remove(m.id)}
+                    >
+                      {t("chat.deleteShort")}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {!enabled && (
+            <p role="status" className="alert alert-warn">
+              {staff ? t("chat.disabledStaff") : t("chat.disabled")}
+            </p>
+          )}
+
+          {canWrite && (
+            <ChatComposer label={t("chat.label")} busy={busy} onSend={send} />
+          )}
+
+          {error && (
+            <p role="alert" className="alert alert-error">
+              {error}
+            </p>
+          )}
+        </div>
+      </div>
+
+      {lightbox && (
+        <ImageLightbox
+          src={lightbox.src}
+          alt={lightbox.alt}
+          onClose={() => setLightbox(null)}
+        />
       )}
     </section>
   );
