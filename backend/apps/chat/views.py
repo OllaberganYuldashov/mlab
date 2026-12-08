@@ -35,6 +35,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
 from apps.accounts.permissions import IsStudent
+from apps.accounts.profiles import photo_url
 from apps.audit import record, text_digest
 from apps.audit.models import Action
 from apps.chat import realtime
@@ -103,6 +104,8 @@ _AUTHOR_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
     "id": serializers.IntegerField(),
     "full_name": serializers.CharField(),
     "role": serializers.CharField(),
+    # AUTH-09: avatar (faqat ism va rasm — email/telefon chatda ko'rinmaydi)
+    "photo_url": serializers.CharField(allow_null=True),
 }
 _MESSAGE_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
     "id": serializers.IntegerField(),
@@ -182,7 +185,12 @@ def message_out(
     return {
         "id": message.pk,
         "text": "" if deleted else message.text,
-        "author": {"id": author.pk, "full_name": author.full_name, "role": author.role},
+        "author": {
+            "id": author.pk,
+            "full_name": author.full_name,
+            "role": author.role,
+            "photo_url": photo_url(author),
+        },
         "created_at": message.created_at.isoformat(),
         "deleted": deleted,
         "scope": message.scope,
@@ -214,7 +222,7 @@ def _history(section: Section, request: Request, *, viewer: User) -> Response:
             scope__in=[MessageScope.SECTION, MessageScope.DIRECT],
         )
         .filter(Q(scope=MessageScope.SECTION) | Q(author=viewer) | Exists(is_recipient))
-        .select_related("author", "topic")
+        .select_related("author", "author__profile_photo", "topic")
         .prefetch_related("recipient_links")
         .only(
             "id",
@@ -227,6 +235,7 @@ def _history(section: Section, request: Request, *, viewer: User) -> Response:
             "author__id",
             "author__full_name",
             "author__role",
+            "author__profile_photo__token",
             "topic__code",
         )
         .order_by("-id")
@@ -612,7 +621,7 @@ class ChatImageView(APIView):
 def _lab_history(section: Section, topic: Topic, request: Request) -> Response:
     rows: QuerySet[ChatMessage] = _before_filter(
         ChatMessage.objects.filter(section=section, scope=MessageScope.LAB, topic=topic)
-        .select_related("author", "topic")
+        .select_related("author", "author__profile_photo", "topic")
         .only(
             "id",
             "text",
@@ -624,6 +633,7 @@ def _lab_history(section: Section, topic: Topic, request: Request) -> Response:
             "author__id",
             "author__full_name",
             "author__role",
+            "author__profile_photo__token",
             "topic__code",
         )
         .order_by("-id"),

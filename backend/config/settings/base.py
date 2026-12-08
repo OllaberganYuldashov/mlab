@@ -283,6 +283,8 @@ INSTRUCTOR_LIMIT_RATE = env.optional("INSTRUCTOR_LIMIT_RATE", "60/hour")
 SECTION_MESSAGE_RATE = env.optional("SECTION_MESSAGE_RATE", "60/min")
 SECTION_ANNOUNCEMENT_RATE = env.optional("SECTION_ANNOUNCEMENT_RATE", "60/hour")
 SECTION_CHAT_RATE = env.optional("SECTION_CHAT_RATE", "60/min")
+# AUTH-09 (#365): profil va rasmni o'zgartirish (PATCH/PUT/DELETE), foydalanuvchi bo'yicha
+PROFILE_UPDATE_RATE = env.optional("PROFILE_UPDATE_RATE", "30/hour")
 # Sessiya 12 soat (kompyuter xonasida unutilgan sessiya uzoq yashamasin).
 SESSION_COOKIE_AGE = 12 * 60 * 60
 # Lockout (5 xato -> 15 daqiqa) API va Django Admin login'ida bir xil ishlaydi.
