@@ -27,6 +27,8 @@ async function mockGlossaryApi(page: import("@playwright/test").Page) {
     if (path === "/api/auth/me")
       return json(200, { hemis_id: "123456789012", full_name: "Sinov Talaba", role: "student", direction: 1, must_change_password: false });
     if (path === "/api/me/announcements") return json(200, { announcements: [] });
+    if (path === "/api/me/activity") return route.fulfill({ status: 204 });
+    if (path === "/api/auth/csrf") return json(200, { csrfToken: "e2e" });
     if (path === "/api/course/glossary") return json(200, { terms: GLOSSARY });
     if (path === "/api/course/topics/M01/lecture")
       return json(200, {

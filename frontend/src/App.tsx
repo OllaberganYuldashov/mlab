@@ -7,6 +7,7 @@ import { Link } from "./Link";
 import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
 import { clearLabDrafts } from "./lab/autosave";
+import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -89,6 +90,8 @@ export default function App() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
+
+  usePageView(path, Boolean(me));
 
   const refresh = useCallback(async () => {
     try {
