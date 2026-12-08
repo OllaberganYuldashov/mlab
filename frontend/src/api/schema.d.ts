@@ -704,6 +704,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/certificates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mening sertifikatlarim */
+        get: operations["me_certificates_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/certificates/{number}.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sertifikat PDF (GRD-05) */
+        get: operations["me_certificates_.pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/chat": {
         parameters: {
             query?: never;
@@ -1103,6 +1137,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sections/{section_id}/gradebook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baholash jurnali (guruh x topshiriqlar) */
+        get: operations["sections_gradebook_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/gradebook.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Baholash jurnali — Excel eksport */
+        get: operations["sections_gradebook.xlsx_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/join-token": {
         parameters: {
             query?: never;
@@ -1453,6 +1521,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sections/{section_id}/reports/group.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Guruh hisoboti — Excel */
+        get: operations["sections_reports_group.xlsx_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/settings": {
         parameters: {
             query?: never;
@@ -1483,6 +1568,23 @@ export interface paths {
          * @description Guruh o'qituvchisi (o'z guruhi) va admin; talaba guruhning tasdiqlangan a'zosi.
          */
         get: operations["sections_students_activity_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/students/{student_id}/report.xlsx": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Talaba hisoboti — Excel */
+        get: operations["sections_students_report.xlsx_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1799,6 +1901,29 @@ export interface components {
          * @enum {string}
          */
         BackendEnum: "launcher" | "fake";
+        CellOut: {
+            score: string | null;
+            status: components["schemas"]["CellOutStatusEnum"];
+            late: boolean;
+        };
+        /**
+         * @description * `graded` - graded
+         *     * `pending` - pending
+         *     * `missing` - missing
+         * @enum {string}
+         */
+        CellOutStatusEnum: "graded" | "pending" | "missing";
+        CertificateOut: {
+            number: string;
+            course: string;
+            /** Format: decimal */
+            score: string;
+            /** Format: date-time */
+            issued_at: string;
+            readonly revoked: boolean;
+            readonly pdf_url: string;
+            readonly verify_url: string;
+        };
         ChangePasswordRequest: {
             old_password: string;
             new_password: string;
@@ -1857,6 +1982,13 @@ export interface components {
          * @enum {string}
          */
         ColorEnum: "gray" | "blue" | "yellow" | "red" | "green";
+        ColumnOut: {
+            key: string;
+            assignment: string;
+            kind: string;
+            topic: string;
+            title: string;
+        };
         ConfirmScoreInRequest: {
             /** Format: decimal */
             score?: string | null;
@@ -1972,6 +2104,13 @@ export interface components {
             definition: string;
             example: string;
             topics: string[];
+        };
+        GradebookOut: {
+            columns: components["schemas"]["ColumnOut"][];
+            count: number;
+            page: number;
+            num_pages: number;
+            results: components["schemas"]["RowOut"][];
         };
         /**
          * @description * `ok` - ok
@@ -2560,6 +2699,18 @@ export interface components {
          * @enum {string}
          */
         RoleEnum: "super_admin" | "admin" | "instructor" | "student";
+        RowOut: {
+            student: components["schemas"]["StudentOut"];
+            cells: {
+                [key: string]: components["schemas"]["CellOut"];
+            };
+            components: {
+                [key: string]: string;
+            };
+            recommended: string;
+            total: string;
+            confirmed: boolean;
+        };
         /**
          * @description * `section` - section
          *     * `direct` - direct
@@ -2694,6 +2845,11 @@ export interface components {
             level: components["schemas"]["LevelEnum"];
             level_source: components["schemas"]["LevelSourceEnum"];
             changed: boolean;
+        };
+        StudentOut: {
+            id: number;
+            full_name: string;
+            hemis_id: string;
         };
         StudentSubmissionItem: {
             id: number;
@@ -4065,6 +4221,47 @@ export interface operations {
             };
         };
     };
+    me_certificates_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CertificateOut"][];
+                };
+            };
+        };
+    };
+    "me_certificates_.pdf_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     me_chat_retrieve: {
         parameters: {
             query?: {
@@ -4720,6 +4917,59 @@ export interface operations {
             };
         };
     };
+    sections_gradebook_retrieve: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                status?: "confirmed" | "missing" | "pending" | "unconfirmed";
+                /** @description Mavzu kodi, masalan M03 */
+                topic?: string;
+            };
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GradebookOut"];
+                };
+            };
+        };
+    };
+    "sections_gradebook.xlsx_retrieve": {
+        parameters: {
+            query?: {
+                status?: "confirmed" | "missing" | "pending" | "unconfirmed";
+                /** @description Mavzu kodi, masalan M03 */
+                topic?: string;
+            };
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excel fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     sections_join_token_create: {
         parameters: {
             query?: never;
@@ -5217,6 +5467,28 @@ export interface operations {
             };
         };
     };
+    "sections_reports_group.xlsx_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excel fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
     sections_settings_retrieve: {
         parameters: {
             query?: never;
@@ -5281,6 +5553,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityReport"];
+                };
+            };
+        };
+    };
+    "sections_students_report.xlsx_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excel fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

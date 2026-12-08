@@ -75,3 +75,13 @@ cd backend && uv run pytest tests/test_grd_05_export_libs.py --no-cov -q
 - XlsxWriter hujjati: "Working with Memory and Performance" (`constant_memory`).
 - ReportLab User Guide: 2-bob (canvas), 5–7-boblar (platypus, jadvallar).
 - OWASP: CSV Injection.
+
+## 6. Amalda: sertifikat (GRD-05, #306)
+
+- `apps/certificates/pdf.py`: `lines()` — matn (test shu ro'yxatni tekshiradi, chunki PDF ichidagi matn shrift
+  subset'i tufayli oddiy qidiruvda ko'rinmaydi), `render()` — maket. Uzun FIO ramkadan chiqmasligi uchun
+  `pdfmetrics.stringWidth` bilan shrift o'lchami kichraytiriladi.
+- Yaratish `FinalGrade` ning `post_save` signalida (`apps/certificates/signals.py`): API ham, admin ham bir xil
+  ishlaydi. Idempotentlik — `(student, course)` noyob indeksi; qayta tasdiqlash yangi hujjat yaratmaydi.
+- Raqam tasodifiy (Crockford base32: `I`, `L`, `O`, `U` yo'q — qog'ozdan o'qishda adashmaydi), QR esa alohida
+  taxmin qilib bo'lmaydigan `token` ga olib boradi (`/verify/<token>`, GRD-06).

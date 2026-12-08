@@ -29,6 +29,17 @@
 - `backend/apps/audit/apps.py`
 - `backend/apps/audit/models.py` — Audit jurnali (ADM-02): kim, nima, qachon, qaysi obyekt, oldingi va yangi qiymat.
 
+## backend/apps/certificates
+
+- `backend/apps/certificates/admin.py` — GRD-05: sertifikatlar admin'da faqat ko'rish uchun (admin, super admin); qo'lda o'zgarmaydi.
+- `backend/apps/certificates/apps.py`
+- `backend/apps/certificates/models.py` — GRD-05 (#306): sertifikat — 90+ ball tasdiqlanganda bir marta yaratiladigan hujjat yozuvi.
+- `backend/apps/certificates/pdf.py` — GRD-05 (#306): sertifikat PDF'i (ReportLab canvas, Noto Sans, QR — ADR-0009).
+- `backend/apps/certificates/service.py` — GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta yozuv).
+- `backend/apps/certificates/signals.py` — GRD-05 (#306): `FinalGrade` saqlanganda (API, admin, shell) — 90+ bo'lsa sertifikat beriladi.
+- `backend/apps/certificates/urls.py`
+- `backend/apps/certificates/views.py` — GRD-05 (#306): talabaning o'z sertifikatlari — ro'yxat va PDF.
+
 ## backend/apps/chat
 
 - `backend/apps/chat/apps.py`
@@ -173,6 +184,7 @@
 - `backend/tests/` — 14 fayl
 - `backend/tests/accounts/` — 8 fayl
 - `backend/tests/audit/` — 3 fayl
+- `backend/tests/certificates/` — 1 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
 - `backend/tests/grading/` — 20 fayl

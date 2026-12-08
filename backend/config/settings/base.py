@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.chat",
     "apps.tutor",
     "apps.reports",
+    "apps.certificates",
 ]
 
 # ACC-05 (I1-11): WebSocket — Django Channels, kanal qatlami Redis'da (ADR-0001).
@@ -294,6 +295,8 @@ SECTION_CHAT_RATE = env.optional("SECTION_CHAT_RATE", "60/min")
 PROFILE_UPDATE_RATE = env.optional("PROFILE_UPDATE_RATE", "30/hour")
 # RPT-03 (#312): sahifa ko'rish cheklovi (foydalanuvchi bo'yicha) va jurnal saqlash muddati
 ACTIVITY_EVENT_RATE = env.optional("ACTIVITY_EVENT_RATE", "60/min")
+# GRD-05 (#306): sertifikat PDF yuklash, talaba bo'yicha (PDF yaratish CPU talab qiladi)
+CERTIFICATE_DOWNLOAD_RATE = env.optional("CERTIFICATE_DOWNLOAD_RATE", "30/hour")
 ACTIVITY_RETENTION_DAYS = env.optional_int("ACTIVITY_RETENTION_DAYS", 365)
 # Sessiya 12 soat (kompyuter xonasida unutilgan sessiya uzoq yashamasin).
 SESSION_COOKIE_AGE = 12 * 60 * 60
