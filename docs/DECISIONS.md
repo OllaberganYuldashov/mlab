@@ -3,6 +3,11 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-08 (sessiyada)
+- **Mustaqil topshiriq ko'rinishi (#491): A** — SRS ACC-01 saqlanadi: mustaqil topshiriq a'zo talabaga doim
+  ochiq (kirish oynasi tekshirilmaydi). Zaxira yo'l (`A01` kodi) faqat topshiriq mavzusi talabaning kursida
+  bo'lsa ishlaydi — asosiy (mavzu kodi) yo'l bilan bir xil.
+
 ## 2026-12-06 (sessiyada)
 - **Gemini `effort:high` ham oladi:** Gemini (Antigravity) Opus 5.5 modelida ishlaydi. Claude'ning high tasklarining
   50% i unga o'tkazildi: #303, #354, #357, #367, #376, #434, #437, #438, #439, #448. Claude'da qoldi: xavfsizlik va

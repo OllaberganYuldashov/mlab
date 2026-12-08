@@ -446,3 +446,23 @@ def test_agr_07_independent_migration_is_reversible() -> None:
     executor.migrate([("grading", "0011_submission_requeued_at")])
     executor.loader.build_graph()
     executor.migrate([("grading", "0012_independent_work_kind")])
+
+
+def test_agr_07_491_fallback_code_requires_topic_in_course_acc_01(ind_content: Path) -> None:
+    """#491 (egasining 2026-12-08 qarori A): ACC-01 saqlanadi.
+
+    Mustaqil topshiriq oyna yopiq bo'lsa ham ochiq; zaxira yo'l (`A01` kodi) esa asosiy yo'l kabi
+    mavzu talabaning kursida borligini tekshiradi.
+    """
+    membership = _setup_membership(ind_content, open_window=False)
+    client = _client(membership.student)
+    assert client.get("/api/labs/A01/independent").status_code == 200  # oyna yopiq — baribir ochiq
+
+    Assignment.objects.filter(course=membership.section.course, code="A01").update(
+        topic_code="M09"  # mavzusi kursda yo'q (import qilinmagan)
+    )
+    assert client.get("/api/labs/A01/independent").status_code == 404
+    post = client.post("/api/labs/A01/independent/submissions", {"code": "a = 1"}, format="json")
+    assert post.status_code == 404
+    assert client.get("/api/labs/A01/independent/submissions").status_code == 404
+    assert not Submission.objects.exists()

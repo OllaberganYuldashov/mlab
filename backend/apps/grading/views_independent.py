@@ -129,7 +129,12 @@ def _student_assignment(user: Any, code: str) -> tuple[User, Section, Assignment
     if topic is not None:
         return user, section, _topic_assignment(section, topic)
     assignment = Assignment.objects.filter(course=section.course, code=code).first()
-    if assignment is None:
+    # #491 (egasining 2026-12-08 qarori A): ACC-01 — mustaqil topshiriq doim ochiq (oyna
+    # tekshirilmaydi), lekin zaxira yo'l ham asosiy yo'l kabi mavzu kursda borligini talab qiladi.
+    if (
+        assignment is None
+        or not Topic.objects.filter(course=section.course, code=assignment.topic_code).exists()
+    ):
         raise NotFound
     return user, section, assignment
 
