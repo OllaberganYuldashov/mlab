@@ -2,7 +2,7 @@
 
 ## Bitta bo'linish nega yetarli emas?
 
-Model sifatini tekshirish uchun odatda ma'lumotni bitta `train_test_split` bilan o'qitish va test qismlariga bo'lamiz. Lekin bu yondashuvda muhim zaiflik bor: qaysi misollar testga tushishi tasodifga (`random_state`) bog'liq. Agar test to'plamiga tasodifan "oson" misollar tushsa, aniqlik haqiqatdan balandroq chiqadi; "qiyin" va chegaraviy misollar tushsa — sezilarli darajada pastroq ko'rinadi.
+Model sifatini tekshirish uchun odatda ma'lumotni bitta `train_test_split` bilan [[o'qitish|train-set]] va [[test|test-set]] qismlariga bo'lamiz. Lekin bu yondashuvda muhim zaiflik bor: qaysi misollar testga tushishi tasodifga (`random_state`) bog'liq. Agar test to'plamiga tasodifan "oson" misollar tushsa, aniqlik haqiqatdan balandroq chiqadi; "qiyin" va chegaraviy misollar tushsa — sezilarli darajada pastroq ko'rinadi.
 
 Ayniqsa yuzlab qatorli kichik va o'rta datasetlarda bitta bo'linish natijasi 5–10 foizgacha tebranishi mumkin, shuning uchun bitta tasodifiy son asosida qaysi model yaxshiroq deb qaror chiqarish xavflidir. Quyidagi kodda `iris` datasetini besh xil `random_state` bilan bo'lib, aniqlik qanchalik o'zgarishini o'zingiz ko'ring:
 
@@ -27,9 +27,9 @@ for seed in range(5):
 
 ## k-fold cross-validation qanday ishlaydi?
 
-Tasodifiy "omad" ta'sirini kamaytirish uchun **k-fold cross-validation** (k-bo'lakli kesishgan tekshiruv) qo'llanadi. Ma'lumot teng `k` ta bo'lakka (fold) ajratiladi. Keyin `k` marta tajriba o'tkaziladi: har safar bitta bo'lak tekshiruv (validation) uchun olib qo'yiladi, qolgan `k - 1` bo'lakda esa model o'qitiladi.
+Tasodifiy "omad" ta'sirini kamaytirish uchun [[k-fold cross-validation|cross-validation]] (k-bo'lakli kesishgan tekshiruv) qo'llanadi. Ma'lumot teng `k` ta bo'lakka (fold) ajratiladi. Keyin `k` marta tajriba o'tkaziladi: har safar bitta bo'lak [[tekshiruv (validation)|validation-set]] uchun olib qo'yiladi, qolgan `k - 1` bo'lakda esa model o'qitiladi.
 
-Shunday qilib har bir misol aynan bir marta tekshiruv to'plamida qatnashadi. Yakuniy sifat bitta son emas, balki `k` ta bahoning **o'rtachasi ± standart og'ishi** sifatida beriladi. Odatda `k = 5` yoki `k = 10` tanlanadi: hisob vaqti ham maqbul, baho ham barqaror bo'ladi.
+Shunday qilib har bir misol aynan bir marta tekshiruv to'plamida qatnashadi. Yakuniy sifat bitta son emas, balki `k` ta bahoning o'rtachasi ± [[standart og'ishi|standard-deviation]] sifatida beriladi. Odatda `k = 5` yoki `k = 10` tanlanadi: hisob vaqti ham maqbul, baho ham barqaror bo'ladi.
 
 ```python try
 import mlab
@@ -50,7 +50,7 @@ print(f"O'rtacha: {baholar.mean():.3f} ± {baholar.std():.3f}")
 
 ## Stratifikatsiya (Stratified k-fold)
 
-Oddiy k-fold ma'lumotni ketma-ket yoki tasodifiy bo'laklarga ajratsa, ayrim bo'lakda biror sinf juda kam yoki umuman bo'lmay qolishi mumkin (ayniqsa sinflar nomutanosib bo'lganda). Masalan, `iris` jadvali sinflar bo'yicha tartiblangan: uni aralashtirmasdan 3 bo'lakka bo'lsak, har bo'lakka faqat bitta gul turi tushadi!
+Oddiy k-fold ma'lumotni ketma-ket yoki tasodifiy bo'laklarga ajratsa, ayrim bo'lakda biror sinf juda kam yoki umuman bo'lmay qolishi mumkin (ayniqsa [[sinflar nomutanosib|class-imbalance]] bo'lganda). Masalan, `iris` jadvali sinflar bo'yicha tartiblangan: uni aralashtirmasdan 3 bo'lakka bo'lsak, har bo'lakka faqat bitta gul turi tushadi!
 
 **Stratified k-fold** har bir bo'lakda sinflar ulushi butun datasetdagidek bir xil saqlanishini kafolatlaydi. Yaxshi yangilik: `scikit-learn` dagi `cross_val_score` va `GridSearchCV` tasniflash modellari uchun `cv=5` berilganda avtomatik ravishda **StratifiedKFold** dan foydalanadi. Regressiyada esa oddiy `KFold` ishlatiladi.
 
@@ -72,9 +72,9 @@ explain: Test to'plami faqat yakuniy baho uchun; u tanlovga aralashsa, baho hadd
 
 ## Giperparametr tanlash: GridSearchCV
 
-**Parametrlar** (masalan, chiziqli regressiyadagi `w` va `b`) o'qitish paytida ma'lumotdan avtomatik hisoblab topiladi. **Giperparametrlar** (masalan, k-NN dagi `n_neighbors`, Ridge dagi `alpha`, daraxtdagi `max_depth`) esa o'qitishdan oldin dasturchi tomonidan beriladigan tashqi sozlamalardir.
+**Parametrlar** (masalan, chiziqli regressiyadagi `w` va `b`) o'qitish paytida ma'lumotdan avtomatik hisoblab topiladi. [[Giperparametrlar|hyperparameter]] (masalan, k-NN dagi `n_neighbors`, Ridge dagi `alpha`, daraxtdagi `max_depth`) esa o'qitishdan oldin dasturchi tomonidan beriladigan tashqi sozlamalardir.
 
-`GridSearchCV` berilgan barcha giperparametr variantlarini cross-validation orqali birma-bir sinab chiqadi va eng yuqori o'rtacha CV bahosini bergan kombinatsiyani tanlaydi. So'ng u `refit=True` (standart holat) tufayli eng yaxshi parametrlar bilan modelni butun o'qitish to'plamida qayta o'qitib, darhol bashoratga tayyor holda qaytaradi.
+[[GridSearchCV|grid-search]] berilgan barcha giperparametr variantlarini cross-validation orqali birma-bir sinab chiqadi va eng yuqori o'rtacha CV bahosini bergan kombinatsiyani tanlaydi (parametrlar juda ko'p bo'lganda [[Random Search|random-search]] — `RandomizedSearchCV` tezroq ishlaydi). So'ng u `refit=True` (standart holat) tufayli eng yaxshi parametrlar bilan modelni butun o'qitish to'plamida qayta o'qitib, darhol bashoratga tayyor holda qaytaradi.
 
 ```python try
 import mlab
@@ -98,9 +98,9 @@ print("Yakuniy test aniqligi:", round(qidiruv.score(x_te, y_te), 3))
 
 ## Ma'lumot sizishi (data leakage) va Pipeline
 
-Cross-validation bilan ishlashda eng keng tarqalgan va sezilmas yashirin xato — **ma'lumot sizishi (data leakage)**. Agar siz `StandardScaler().fit_transform(X)` yoki bo'sh qiymatlarni to'ldirishni `cross_val_score` dan oldin butun `X` ustida bajarsangiz, tekshiruv bo'lagining o'rtachasi va standart og'ishi o'qitish qismiga aralashib ketadi va baho sun'iy ravishda oshadi.
+Cross-validation bilan ishlashda eng keng tarqalgan va sezilmas yashirin xato — [[ma'lumot sizishi (data leakage)|data-leakage]]. Agar siz `StandardScaler().fit_transform(X)` yoki bo'sh qiymatlarni to'ldirishni `cross_val_score` dan oldin butun `X` ustida bajarsangiz, tekshiruv bo'lagining o'rtachasi va standart og'ishi o'qitish qismiga aralashib ketadi va baho sun'iy ravishda oshadi.
 
-Buning yagona ishonchli yechimi — barcha ishlov berish qadamlari va modelni bitta **`Pipeline`** ichiga joylashtirishdir. Shunda `cross_val_score` har bir bo'lakda `StandardScaler` ni faqat o'sha bo'lakning o'qitish qismida o'qitib, tekshiruv qismiga faqat `transform` qo'llaydi.
+Buning yagona ishonchli yechimi — barcha ishlov berish qadamlari va modelni bitta [[Pipeline|pipeline]] ichiga joylashtirishdir. Shunda `cross_val_score` har bir bo'lakda `StandardScaler` ni faqat o'sha bo'lakning o'qitish qismida o'qitib, tekshiruv qismiga faqat `transform` qo'llaydi.
 
 ```python try
 import mlab

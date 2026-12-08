@@ -15,8 +15,8 @@
 - Run C (8-dek, medium): #416 (PR #502, sanagichlar ajratildi + CONCURRENTLY indekslar), #302 (PR #506, faollik
   balli — `docs/learn/grading-activity.md`), #304 (PR #509, jurnal API + Excel), #309 (PR #511, `apps/reports`). 8 ball.
 - Run D (8-dek, high): draft #499/#500/#501/#504 main bilan yangilandi (konfliktlar; `audit/0009` → `0011`).
-  #313 RPT-05 "Mening ma'lumotlarim" API (PR #513, merge), #306 GRD-05 sertifikat (`apps/certificates`, PDF+QR,
-  Noto Sans) — PR'da. 4 ball.
+  #313 RPT-05 "Mening ma'lumotlarim" (PR #513), #306 GRD-05 sertifikat (PR #514) — 4 ball. Egasining javobidan
+  keyin: #515 MLab logotipi, #521 sertifikat dizayni (URDU + MLab logotiplari, ballsiz).
 
 ## Keyingi task
 - Claude: #489, #491–#495 kodi tayyor — draft PR #500, #504, #501, #499 (main bilan yangilangan); faqat "ready" kerak
@@ -34,7 +34,6 @@
   havola — #278 izohida). Keyin `AUTO_MERGE_TOKEN` secret'i (fine-grained PAT). Auto-merge: **o'chiq** — merge skript bilan.
 - Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
-- Sertifikatda universitet logotipi ruxsati (I5 gacha).
 - **AI limitlari (AI-05, #230):** SRS'da raqam yo'q — default talabaga 30/kun, platformaga 1000/kun
   (`AI_DAILY_LIMIT_PER_STUDENT`, `AI_DAILY_LIMIT_TOTAL`). Mos keladimi? Tavsiya: pilotda shu, keyin loglarga qarab.
 - **Runner qoldiq xavfi (#496, R2):** testlar talaba kodi bilan bitta interpretatorda — soxtalashtirish faqat

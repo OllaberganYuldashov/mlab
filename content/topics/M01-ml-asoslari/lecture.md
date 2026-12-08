@@ -2,9 +2,9 @@
 
 ## Mashinali o'qitish nima?
 
-Mashinali o'qitish (Machine Learning, ML) — kompyuter qoidalarni dasturchidan tayyor holda emas, balki **ma'lumotlardan** o'zi o'rganadigan yondashuv. Oddiy hayotda odam bolasi yuzlab mushuk va it rasmlarini ko'rib, ularning farqini hech qanday matematik formulasiz ajrata oladi. ML algoritmlari ham xuddi shunday ishlaydi: biz tizimga ko'plab misollar beramiz, kompyuter esa shu misollar orasidagi yashirin qonuniyatni topadi.
+[[Mashinali o'qitish|machine-learning]] (Machine Learning, ML) — kompyuter qoidalarni dasturchidan tayyor holda emas, balki **ma'lumotlardan** o'zi o'rganadigan yondashuv. Oddiy hayotda odam bolasi yuzlab mushuk va it rasmlarini ko'rib, ularning farqini hech qanday matematik formulasiz ajrata oladi. ML algoritmlari ham xuddi shunday ishlaydi: biz tizimga ko'plab misollar beramiz, kompyuter esa shu misollar orasidagi yashirin qonuniyatni topadi.
 
-Bugungi kunda mashinali o'qitish deyarli har bir raqamli xizmat ortida ishlaydi: elektron pochtadagi spam filtri, telefon kamerasida yuzni tanish, onlayn do'kondagi tavsiyalar, bank kartasidagi shubhali o'tkazmalarni aniqlash va tibbiy tasvirlarni tahlil qilish shular jumlasidandir. Muhim jihati shundaki, model bitta aniq formulani yodlab qolmaydi, balki ilgari hech qachon ko'rmagan yangi misollarga ham to'g'ri javob berishga — ya'ni **umumlashtirishga** intiladi.
+Bugungi kunda mashinali o'qitish deyarli har bir raqamli xizmat ortida ishlaydi: elektron pochtadagi spam filtri, telefon kamerasida yuzni tanish, onlayn do'kondagi tavsiyalar, bank kartasidagi shubhali o'tkazmalarni aniqlash va tibbiy tasvirlarni tahlil qilish shular jumlasidandir. Muhim jihati shundaki, [[model]] bitta aniq formulani yodlab qolmaydi, balki ilgari hech qachon ko'rmagan yangi misollarga ham to'g'ri javob berishga — ya'ni **umumlashtirishga** intiladi.
 
 ## An'anaviy dasturlash va ML
 
@@ -26,20 +26,20 @@ explain: Har xatning to'g'ri javobi (belgisi) bor — bu nazoratli o'qitish.
 
 Mashinali o'qitish masalalari ma'lumotda to'g'ri javob bor-yo'qligiga qarab uchta asosiy guruhga bo'linadi:
 
-- **Nazoratli o'qitish (supervised learning):** har bir o'qitish misolining to'g'ri javobi oldindan ma'lum. Agar javob uzluksiz son bo'lsa (uy narxi, ertangi harorat), bu **regressiya**; agar javob sinf yoki toifa bo'lsa (spam/oddiy, kasal/sog'), bu **tasniflash** deyiladi.
-- **Nazoratsiz o'qitish (unsupervised learning):** to'g'ri javoblar berilmaydi. Algoritm ma'lumotlarning ichki tuzilishini o'zi topadi — masalan, xaridorlarni o'xshash odatlariga ko'ra guruhlash (**klasterlash**) yoki ko'p ustunli jadvalni ixchamlashtirish (**o'lchovni kamaytirish**).
+- [[Nazoratli o'qitish (supervised learning)|supervised-learning]]: har bir o'qitish misolining to'g'ri javobi oldindan ma'lum. Agar javob uzluksiz son bo'lsa (uy narxi, ertangi harorat), bu [[regressiya|regression]]; agar javob sinf yoki toifa bo'lsa (spam/oddiy, kasal/sog'), bu [[tasniflash|classification]] deyiladi.
+- [[Nazoratsiz o'qitish (unsupervised learning)|unsupervised-learning]]: to'g'ri javoblar berilmaydi. Algoritm ma'lumotlarning ichki tuzilishini o'zi topadi — masalan, xaridorlarni o'xshash odatlariga ko'ra guruhlash ([[klasterlash|clustering]]) yoki ko'p ustunli jadvalni ixchamlashtirish (**o'lchovni kamaytirish**).
 - **Mustahkamlovchi o'qitish (reinforcement learning):** agent muhitda harakat qiladi va har bir qarori uchun mukofot yoki jarima oladi. Shaxmat o'ynaydigan dasturlar va robot boshqaruvi shu yondashuvga tayanadi.
 
 ## Asosiy atamalar
 
 Kurs davomida deyarli har bir darsda uchraydigan to'rtta tayanch tushunchani aniq farqlab olish muhim:
 
-- **Belgi (feature, `X`)** — obyektni tavsiflovchi kirish ustuni. Masalan, uy narxini baholashda maydon (m²), xonalar soni va qavat belgilar hisoblanadi.
-- **Nishon (target, `y`)** — model bashorat qilishi kerak bo'lgan chiqish qiymati, masalan, uyning haqiqiy narxi yoki gullarning turi.
+- [[Belgi (feature)|feature]] (`X`) — obyektni tavsiflovchi kirish ustuni. Masalan, uy narxini baholashda maydon (m²), xonalar soni va qavat belgilar hisoblanadi.
+- [[Nishon (target)|label]] (`y`) — model bashorat qilishi kerak bo'lgan chiqish qiymati, masalan, uyning haqiqiy narxi yoki gullarning turi.
 - **Model** — belgilardan nishonni hisoblaydigan matematik funksiya va uning ma'lumotdan topilgan parametrlari.
-- **O'qitish va test to'plami** — mavjud ma'lumot ikki qismga bo'linadi. Model o'qitish to'plamidan qonuniyatni o'rganadi, test to'plami esa model ilgari ko'rmagan misollarda qanchalik aniq ishlashini xolis tekshirish uchun ajratiladi.
+- [[O'qitish to'plami|train-set]] va [[test to'plami|test-set]] — mavjud ma'lumot ikki qismga bo'linadi. Model o'qitish to'plamidan qonuniyatni o'rganadi, test to'plami esa model ilgari ko'rmagan misollarda qanchalik aniq ishlashini xolis tekshirish uchun ajratiladi.
 
-Haqiqiy datasetda belgilar va nishon qanday ko'rinishini `mlab` yordamida tekshirib ko'raylik:
+Haqiqiy [[datasetda|dataset]] belgilar va nishon qanday ko'rinishini `mlab` yordamida tekshirib ko'raylik:
 
 ```python try
 import mlab
@@ -58,9 +58,9 @@ print("Nishon (y) sinflari:", sorted(df["species"].unique()))
 
 ## Eng oddiy tayanch model (baseline)
 
-Murakkab algoritmlarga o'tishdan oldin har doim juda sodda **tayanch model (baseline)** qurish foydali. Masalan, uylarning faqat narxlari berilgan bo'lsa, eng sodda bashorat — barcha ma'lum narxlarning o'rtacha qiymatini aytishdir. Bu model uy maydoni yoki joylashuviga umuman qaramaydi, shuning uchun xatosi katta bo'ladi.
+Murakkab algoritmlarga o'tishdan oldin har doim juda sodda **tayanch model (baseline)** qurish foydali. Masalan, uylarning faqat narxlari berilgan bo'lsa, eng sodda [[bashorat|inference]] — barcha ma'lum narxlarning o'rtacha qiymatini aytishdir. Bu model uy maydoni yoki joylashuviga umuman qaramaydi, shuning uchun xatosi katta bo'ladi.
 
-Biroq tayanch model bizga muhim solishtirish nuqtasini beradi: agar keyinroq qurgan murakkab modelimiz shu oddiy o'rtacha qiymatdan ham yaxshi ishlamasa, demak ma'lumotni tayyorlashda yoki model sozlashda xato qilganmiz. Quyidagi kodda o'rtacha narx bo'yicha bashorat va uning o'rtacha kvadrat xatosini (MSE) hisoblab ko'ring:
+Biroq tayanch model bizga muhim solishtirish nuqtasini beradi: agar keyinroq qurgan murakkab modelimiz shu oddiy o'rtacha qiymatdan ham yaxshi ishlamasa, demak ma'lumotni tayyorlashda yoki model sozlashda xato qilganmiz. Quyidagi kodda o'rtacha narx bo'yicha bashorat va uning [[o'rtacha kvadrat xatosini (MSE)|mse]] hisoblab ko'ring:
 
 ```python try
 narxlar = [120, 135, 150, 128]
@@ -80,7 +80,7 @@ print(f"Tayanch model MSE xatosi: {mse:.2f}")
 
 ## Model qanday "o'rganadi"?
 
-Endi belgini (`x` — uy maydoni) hisobga oluvchi chiziqli modelni ko'raylik: `y = w·x + b`. Bu yerda `w` (qiyalik) maydon 1 birlikka oshganda narx qanchaga ko'tarilishini, `b` (siljish) esa boshlang'ich darajani bildiradi. Boshida `w` va `b` ning to'g'ri qiymatini bilmaymiz, shuning uchun har bir tanlovning sifatini **yo'qotish funksiyasi** — o'rtacha kvadrat xato (MSE) bilan o'lchaymiz.
+Endi belgini (`x` — uy maydoni) hisobga oluvchi chiziqli modelni ko'raylik: `y = w·x + b`. Bu yerda `w` (qiyalik) maydon 1 birlikka oshganda narx qanchaga ko'tarilishini, `b` (siljish) esa boshlang'ich darajani bildiradi. Boshida `w` va `b` ning to'g'ri qiymatini bilmaymiz, shuning uchun har bir tanlovning sifatini [[yo'qotish funksiyasi|loss-function]] — o'rtacha kvadrat xato (MSE) bilan o'lchaymiz.
 
 Modelning "o'rganishi" aslida sehrli jarayon emas: u MSE eng kichik bo'ladigan `w` va `b` juftligini topishdan iborat. **Nimaga e'tibor bering:** `w` va `b` slayderlarini surib, chiziq nuqtalardan uzoqlashganda MSE qanday tez oshishini, yaqinlashganda esa qanday kamayishini kuzating, so'ng "Eng yaxshi chiziq" tugmasini bosing.
 
@@ -103,7 +103,7 @@ explain: MSE (o'rtacha kvadrat xato) bashorat bilan haqiqiy qiymat orasidagi far
 
 Modelni faqat o'qitish to'plamida tekshirish imtihon savollarini oldindan ko'rib olgan talabani baholashga o'xshaydi: javoblarni yodlab olgan model o'qitish ma'lumotida a'lo natija berishi, ammo yangi ma'lumotda qo'pol xato qilishi mumkin. Shuning uchun ma'lumotni o'qitish (masalan, 75–80%) va test (20–25%) qismlariga ajratish ML da oltin qoida hisoblanadi. `random_state` parametri esa bo'linish har safar bir xil va takrorlanuvchi bo'lishini ta'minlaydi.
 
-Quyidagi kodda oddiy chiziqli modelni o'qitish qismida o'qitib, model ilgari ko'rmagan test uylarida qanchalik aniq bashorat berishini hamda `R²` sifat ko'rsatkichini sinab ko'ring:
+Quyidagi kodda oddiy chiziqli modelni o'qitish qismida o'qitib, model ilgari ko'rmagan test uylarida qanchalik aniq bashorat berishini hamda [[R²|r2-score]] sifat ko'rsatkichini sinab ko'ring:
 
 ```python try
 import numpy as np

@@ -7,6 +7,7 @@ import { Link } from "./Link";
 import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
 import { clearLabDrafts } from "./lab/autosave";
+import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -17,6 +18,7 @@ import "./styles/monitor.css";
 const ChangePasswordPage = lazy(() => import("./pages/ChangePasswordPage"));
 const LoginPage = lazy(() => import("./pages/LoginPage"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const RegisterPage = lazy(() => import("./pages/RegisterPage"));
 const DatasetLabPage = lazy(() => import("./pages/DatasetLabPage"));
 const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
@@ -29,10 +31,12 @@ const TopicsPage = lazy(() => import("./pages/TopicsPage"));
 const SectionPage = lazy(() => import("./pages/SectionPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
 const MyDataPage = lazy(() => import("./pages/MyDataPage"));
+const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
 const SectionsPage = lazy(() => import("./pages/SectionsPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 
 function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
@@ -91,6 +95,8 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
 
+  usePageView(path, Boolean(me));
+
   const refresh = useCallback(async () => {
     try {
       const result = await api<Me>("/api/auth/me");
@@ -132,6 +138,8 @@ export default function App() {
   useEffect(() => {
     if (ready && !me && path === "/change-password") navigate("/login", true);
     if (ready && !me && path === "/my-data") navigate("/login?next=/my-data", true);
+    if (ready && !me && path === "/profile") navigate("/login?next=%2Fprofile", true);
+    if (ready && !me && path === "/my-scores") navigate("/login?next=/my-scores", true);
   }, [ready, me, path]);
 
   async function logout() {
@@ -183,7 +191,7 @@ export default function App() {
     if (monitorMatch && isStaffRole(me?.role)) {
       return <MonitorPage key={monitorMatch[1]} sectionId={Number(monitorMatch[1])} />;
     }
-    const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|integrity))?$/.exec(
+    const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|gradebook|integrity))?$/.exec(
       forcedPath,
     );
     if (sectionMatch && isStaffRole(me?.role)) {
@@ -232,6 +240,16 @@ export default function App() {
       case "/my-data":
         if (!me) return null;
         return <MyDataPage />;
+      case "/profile":
+        if (!me) return null;
+        return (
+          <ProfilePage
+            me={me}
+            onProfileUpdated={(photoUrl) =>
+              setMe((prev) => (prev ? { ...prev, photo_url: photoUrl } : prev))
+            }
+          />
+        );
       case "/datasets":
         if (me) return <DatasetsPage isStudent={me.role === "student"} />;
         return <NotFound />;
@@ -241,8 +259,15 @@ export default function App() {
       case "/topics":
         if (me) return <TopicsPage />;
         return <NotFound />;
+      case "/my-scores":
+        if (!me) return null;
+        if (me.role === "student") return <MyScoresPage />;
+        return <NotFound />;
       case "/sections":
         if (isStaffRole(me?.role)) return <SectionsPage canCreate={me?.role === "instructor"} />;
+        return <NotFound />;
+      case "/reports":
+        if (isStaffRole(me?.role)) return <ReportsPage />;
         return <NotFound />;
       case "/system-status":
         if (me?.role === "super_admin") return <SystemStatusPage />;
