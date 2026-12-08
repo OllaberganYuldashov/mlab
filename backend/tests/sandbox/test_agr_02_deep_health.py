@@ -29,11 +29,16 @@ def launcher(fake: Fake) -> Any:
     return launcher_mod.Launcher("mlab-sandbox:test", docker=str(fake.bin), wall_timeout=2)
 
 
+# #490: launcher token talab qiladi; healthz (deep ham) tokensiz ishlashi kerak —
+# shu fayldagi so'rovlar `Authorization` yubormaydi.
+TOKEN = "t" * 43
+
+
 @pytest.fixture
 def server(launcher: Any) -> Iterator[str]:
     import threading
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), launcher_mod.make_handler(launcher))
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), launcher_mod.make_handler(launcher, TOKEN))
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:

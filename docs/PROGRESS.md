@@ -17,6 +17,8 @@
 - Run D (8-dek, high): draft #499/#500/#501/#504 main bilan yangilandi (konfliktlar; `audit/0009` → `0011`).
   #313 RPT-05 "Mening ma'lumotlarim" (PR #513), #306 GRD-05 sertifikat (PR #514) — 4 ball. Egasining javobidan
   keyin: #515 MLab logotipi, #521 sertifikat dizayni (URDU + MLab logotiplari, ballsiz).
+- Run F (8-dek, high, qo'shimcha): draft #499, #500 main bilan yangilandi (#500: launcher token #490 bilan
+  konflikt hal qilindi, deep healthz tokensiz); testlar yashil; "ready" amali yana rad etildi — egasi bossin.
 
 ## Keyingi task
 - Claude: #489, #491–#495 kodi tayyor — draft PR #500, #504, #501, #499 (main bilan yangilangan); faqat "ready" kerak
@@ -29,7 +31,7 @@
 - **Draft PR #499, #500, #501, #504:** avtonom sessiyada "ready for review" amali ruxsat klassifikatori tomonidan rad
   etiladi (run 2/2 va run D) — egasi "Ready for review" bossin, keyingi run `merge-if-green.sh` bilan merge qiladi.
 - **#490 / PR #503:** merge'dan OLDIN server `.env` ga `SANDBOX_LAUNCHER_TOKEN` (32+ belgi, `secrets.token_urlsafe(32)`),
-  aks holda compose to'xtaydi. PR #500 (#489) bilan `sandbox/launcher.py` da kichik konflikt bo'lishi mumkin.
+  aks holda compose to'xtaydi. PR #500 (#489) bilan `sandbox/launcher.py` konflikti run F da hal qilingan.
 - **#278:** PR'ni egasi ochadi (Claude'ning `gh api *merge*` taqiqi "merge" so'zli branch uchun PR yaratishni rad etdi;
   havola — #278 izohida). Keyin `AUTO_MERGE_TOKEN` secret'i (fine-grained PAT). Auto-merge: **o'chiq** — merge skript bilan.
 - Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).
