@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-08",
- "next_task": "#317 [GRD-01] I5-18 Frontend: talabaning \"Mening ballarim\" sahifasi",
+ "next_task": "#305 [GRD-04] I5-06 Frontend: baholash jurnali sahifasi",
  "milestones": [
   {
    "number": 1,
@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 13,
-   "closed_issues": 30
+   "open_issues": 12,
+   "closed_issues": 31
   }
  ],
  "tasks": [
@@ -1702,7 +1702,7 @@
    "title": "[GRD-04] I5-06 Frontend: baholash jurnali sahifasi",
    "req": "GRD-04",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "O'qituvchi jurnalni filtr bilan ko'radi, tavsiya balni tasdiqlaydi va Excel'ni yuklab oladi.",
    "pr": "",
    "agent": "gemini",
@@ -1762,12 +1762,12 @@
    "title": "[RPT-01] I5-10 Talaba va guruh hisobotlari (Excel)",
    "req": "RPT-01",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "O'qituvchi natija, topshiriq va faollik hisobotini Excel'da oladi.",
-   "pr": "",
+   "pr": "#511",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 23:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1777,7 +1777,7 @@
    "title": "[RPT-02] I5-11 Hisobotlar PDF formatida",
    "req": "RPT-02",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "I5-10 hisobotlarining PDF ko'rinishi.",
    "pr": "",
    "agent": "gemini",
@@ -1792,7 +1792,7 @@
    "title": "[RPT-01] I5-12 Frontend: o'qituvchi hisobotlari sahifasi",
    "req": "RPT-01",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "O'qituvchi bir joydan Excel/PDF hisobotlarni yuklab oladi.",
    "pr": "",
    "agent": "gemini",
@@ -1822,12 +1822,12 @@
    "title": "[RPT-05] I5-14 \"Mening ma'lumotlarim\" API",
    "req": "RPT-05",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Talaba o'zi haqidagi barcha ma'lumotni ko'radi va yuklab oladi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -3087,7 +3087,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3102,7 +3102,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3147,7 +3147,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -3157,7 +3157,7 @@
    "title": "[RPT-03] Frontend: sahifa ko'rish va onlayn vaqt hodisalari",
    "req": "RPT-03",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Backend (#312) faollik jurnalini yig'adi; brauzer ko'rilgan sahifani va onlayn vaqtni yuborishi kerak.",
    "pr": "",
    "agent": "gemini",
