@@ -8,9 +8,9 @@ Amaliyotda "axlat kirsa, axlat chiqadi" (garbage in, garbage out) qoidasi qat'iy
 
 ## Pandas bilan tanishuv
 
-Python'da jadval ko'rinishidagi ma'lumotlar bilan ishlashning asosiy vositasi — **pandas** kutubxonasi. Uning markaziy tuzilmasi `DataFrame` bo'lib, u ustunlari nomlangan va har bir ustuni o'z ma'lumot turiga ega bo'lgan ikki o'lchovli jadvaldir. Har bir alohida ustun esa bir o'lchovli `Series` obyekti sifatida qaraladi.
+Python'da jadval ko'rinishidagi ma'lumotlar bilan ishlashning asosiy vositasi — **pandas** kutubxonasi. Uning markaziy tuzilmasi [[DataFrame|dataframe]] bo'lib, u ustunlari nomlangan va har bir ustuni o'z ma'lumot turiga ega bo'lgan ikki o'lchovli jadvaldir. Har bir alohida ustun esa bir o'lchovli [[Series|series]] obyekti sifatida qaraladi.
 
-Yangi dataset qo'lingizga tushganda darhol model o'qitishga shoshilmang: avval `shape` orqali qator va ustunlar sonini, `dtypes` orqali qaysi ustun sonli va qaysi biri matnli ekanini, `head()` orqali esa dastlabki beshta qatorni ko'zdan kechiring. Quyidagi kodda `iris` jadvalini yuklab, uning tuzilishini tekshirib ko'ring:
+Yangi [[dataset]] qo'lingizga tushganda darhol model o'qitishga shoshilmang: avval `shape` orqali qator va ustunlar sonini, `dtypes` orqali qaysi ustun sonli va qaysi biri matnli ekanini, `head()` orqali esa dastlabki beshta qatorni ko'zdan kechiring. Quyidagi kodda `iris` jadvalini yuklab, uning tuzilishini tekshirib ko'ring:
 
 ```python try
 import mlab
@@ -29,9 +29,9 @@ df.head()
 
 ## Yetishmayotgan qiymatlar
 
-Jadvaldagi bo'sh katakchalar pandas'da `NaN` (Not a Number) ko'rinishida saqlanadi. Ko'pchilik scikit-learn modellari `NaN` qiymatni uchratishi bilan xato berib to'xtaydi. Shuning uchun avval `df.isna().sum()` bilan har bir ustunda nechta bo'sh joy borligini aniqlaymiz.
+Jadvaldagi bo'sh katakchalar pandas'da [[NaN|missing-value]] (Not a Number) ko'rinishida saqlanadi. Ko'pchilik scikit-learn modellari `NaN` qiymatni uchratishi bilan xato berib to'xtaydi. Shuning uchun avval `df.isna().sum()` bilan har bir ustunda nechta bo'sh joy borligini aniqlaymiz.
 
-Bo'sh qiymatlar bilan kurashishning ikki asosiy yo'li bor: qatorlarni tashlab yuborish (`dropna`) yoki o'rnini to'ldirish (`fillna`). Agar bo'sh qatorlar juda kam bo'lsa, tashlab yuborish xavfsiz; aks holda qimmatli ma'lumot yo'qoladi. Sonli ustunlarni o'rtacha (`mean`) yoki **median** bilan, kategorik (matnli) ustunlarni esa eng ko'p uchraydigan qiymat (**moda**) bilan to'ldirish odatiy yechimdir.
+Bo'sh qiymatlar bilan kurashishning ikki asosiy yo'li bor: qatorlarni tashlab yuborish (`dropna`) yoki o'rnini to'ldirish (`fillna`). Agar bo'sh qatorlar juda kam bo'lsa, tashlab yuborish xavfsiz; aks holda qimmatli ma'lumot yo'qoladi. Sonli ustunlarni o'rtacha (`mean`) yoki [[median]] bilan, kategorik (matnli) ustunlarni esa eng ko'p uchraydigan qiymat (**moda**) bilan to'ldirish odatiy yechimdir.
 
 ```python try
 import numpy as np
@@ -69,7 +69,7 @@ explain: Median chetlanuvchi qiymatlarga sezgir emas, o'rtacha esa ular tomon si
 
 Jadvalda `"setosa"`, `"versicolor"` yoki `"Toshkent"`, `"Samarqand"` kabi matnli toifalar ko'p uchraydi. Ularni oddiygina `1, 2, 3` deb raqamlab qo'yish xavfli: model `3 > 1` deb noto'g'ri tartib va masofa munosabatini o'ylab topishi mumkin (agar toifalarda tabiiy tartib bo'lmasa).
 
-Tartibsiz kategoriyalar uchun **one-hot kodlash** qo'llanadi: har bir toifa uchun alohida `0` yoki `1` qiymatli ustun yaratiladi. Agar toifalarda tabiiy tartib bo'lsa (masalan, "past", "o'rta", "yuqori"), u holda tartibli kodlash (`OrdinalEncoder`) mos keladi. Quyida `pd.get_dummies` bilan one-hot kodlash qanday ishlashini ko'ring:
+Tartibsiz kategoriyalar uchun [[one-hot kodlash|one-hot-encoding]] qo'llanadi: har bir toifa uchun alohida `0` yoki `1` qiymatli ustun yaratiladi. Agar toifalarda tabiiy tartib bo'lsa (masalan, "past", "o'rta", "yuqori"), u holda tartibli kodlash (`OrdinalEncoder`) mos keladi. Quyida `pd.get_dummies` bilan one-hot kodlash qanday ishlashini ko'ring:
 
 ```python try
 import mlab
@@ -86,9 +86,9 @@ print(sinf.iloc[[0, 60, 120]])
 
 ## Belgilarni masshtablash
 
-Ko'p jadvalda belgilar mutlaqo turlicha birliklarda keladi: masalan, uy maydoni 30 dan 200 gacha, xonalar soni esa 1 dan 5 gacha. Masofaga yoki gradientga tayanadigan algoritmlar (k-NN, SVM, logistik regressiya, neyron tarmoqlar) katta sonli ustunga ko'proq "vazn" berib yuboradi, natijada kichik diapazondagi muhim belgi e'tiborsiz qoladi.
+Ko'p jadvalda [[belgilar|feature]] mutlaqo turlicha birliklarda keladi: masalan, uy maydoni 30 dan 200 gacha, xonalar soni esa 1 dan 5 gacha. Masofaga yoki gradientga tayanadigan algoritmlar ([[k-NN|knn]], [[SVM|svm]], [[logistik regressiya|logistic-regression]], neyron tarmoqlar) katta sonli ustunga ko'proq "vazn" berib yuboradi, natijada kichik diapazondagi muhim belgi e'tiborsiz qoladi.
 
-Eng ko'p qo'llanadigan ikki usul: **standartlash (`StandardScaler`)** har ustundan o'rtachani ayirib standart og'ishga bo'ladi (natijada o'rtacha `0`, standart og'ish `1`), **Min-Max normallash** esa qiymatlarni `[0, 1]` oralig'iga siqadi. Qarorlar daraxti kabi modellarga masshtablash shart emas, lekin masofali modellarda u aniqlikni keskin oshiradi.
+Eng ko'p qo'llanadigan ikki usul: [[standartlash|standardization]] (`StandardScaler`) har ustundan o'rtachani ayirib [[standart og'ishga|standard-deviation]] bo'ladi (natijada o'rtacha `0`, standart og'ish `1`), [[Min-Max normallash|normalization]] esa qiymatlarni `[0, 1]` oralig'iga siqadi. [[Qarorlar daraxti|decision-tree]] kabi modellarga masshtablash shart emas, lekin masofali modellarda u aniqlikni keskin oshiradi.
 
 ```python try
 import mlab
@@ -108,7 +108,7 @@ print("Standart og'ishlar:", standart.std(axis=0).round(2))
 
 ## Chetlanuvchi qiymatlar (outlier)
 
-**Chetlanuvchi qiymat (outlier)** — qolgan kuzatuvlardan keskin farq qiladigan nuqta. Uni aniqlashning keng tarqalgan statistik usuli — **IQR (kvartillararo oraliq)** qoidasi: `IQR = Q3 - Q1`. Agar qiymat `Q1 - 1.5·IQR` dan kichik yoki `Q3 + 1.5·IQR` dan katta bo'lsa, u shubhali deb belgilanadi.
+[[Chetlanuvchi qiymat (outlier)|outlier]] — qolgan kuzatuvlardan keskin farq qiladigan nuqta. Uni aniqlashning keng tarqalgan statistik usuli — **IQR (kvartillararo oraliq)** qoidasi: `IQR = Q3 - Q1`. Agar qiymat `Q1 - 1.5·IQR` dan kichik yoki `Q3 + 1.5·IQR` dan katta bo'lsa, u shubhali deb belgilanadi.
 
 Biroq chetlanuvchini ko'rishi bilanoq o'chirib tashlash xato bo'lishi mumkin. Avval sababini tekshiring: bu kiritishdagi imlo xatosimi (masalan, inson bo'yi 1750 sm) yoki haqiqiy, o'ta muhim hodisami (masalan, bankdagi firibgarlik tranzaksiyasi)? Birinchi holatda tuzatiladi yoki o'chiriladi, ikkinchisida esa aynan shu nuqta biz qidirayotgan signal bo'ladi.
 
@@ -160,7 +160,7 @@ explain: Kvadrat xato katta og'ishlarga juda sezgir, shuning uchun tozalanmagan 
 
 ## Tozalash zanjiri va ma'lumot sizishi
 
-Amaliy loyihada barcha dastlabki ishlov berish qadamlari (bo'sh qiymatlarni to'ldirish, one-hot kodlash, standartlash) test to'plamiga alohida emas, balki `scikit-learn` ning **`Pipeline`** mexanizmi ichida bajariladi. Buning sababi oddiy: agar `StandardScaler` butun datasetda o'qitilsa, test to'plamining o'rtacha va standart og'ishi o'qitish jarayoniga "sizib" o'tadi (**data leakage**).
+Amaliy loyihada barcha dastlabki ishlov berish qadamlari (bo'sh qiymatlarni to'ldirish, one-hot kodlash, standartlash) test to'plamiga alohida emas, balki `scikit-learn` ning [[Pipeline|pipeline]] mexanizmi ichida bajariladi. Buning sababi oddiy: agar `StandardScaler` butun datasetda o'qitilsa, test to'plamining o'rtacha va standart og'ishi o'qitish jarayoniga "sizib" o'tadi ([[data leakage|data-leakage]]).
 
 Natijada modelning test bahosi haqiqatdan yuqoriroq va aldovchi ko'rinadi, lekin real hayotdagi yangi ma'lumotlarda aniqligi kutilmaganda pasayib ketadi. `Pipeline` har bir tozalash va masshtablash qadamini faqat o'qitish ma'lumotida o'rganib, test ma'lumotiga aynan o'sha tayyor parametrlarni xavfsiz qo'llaydi.
 

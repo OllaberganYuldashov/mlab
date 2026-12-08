@@ -64,6 +64,7 @@ describe("UI-06: yuqori panel (#346)", () => {
     expect(within(nav).getByRole("link", { name: messages["nav.labs"] })).toBeInTheDocument();
     expect(within(nav).getByRole("link", { name: messages["datasets.title"] })).toBeInTheDocument();
     expect(within(nav).queryByRole("link", { name: messages["nav.sections"] })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: messages["nav.reports"] })).toBeNull();
 
     // O'qilmagan e'lonlar soni ko'rinadi
     expect(await screen.findByTestId("unread-count")).toHaveTextContent("2");
@@ -99,6 +100,10 @@ describe("UI-06: yuqori panel (#346)", () => {
     expect(within(nav).getByRole("link", { name: messages["nav.sections"] })).toHaveAttribute(
       "aria-current",
       "page",
+    );
+    expect(within(nav).getByRole("link", { name: messages["nav.reports"] })).toHaveAttribute(
+      "href",
+      "/reports",
     );
     expect(screen.queryByRole("button", { name: new RegExp(messages["header.announcements"]) })).toBeNull();
 

@@ -201,7 +201,9 @@ export default function SiteHeader({
   const isLabs = path.startsWith("/labs/");
   const isDatasets = path === "/datasets";
   const isGlossary = path === "/glossary";
+  const isMyScores = path === "/my-scores";
   const isSections = path === "/sections" || path.startsWith("/sections/");
+  const isReports = path === "/reports";
 
   return (
     <header className="site-header" ref={headerRef}>
@@ -225,10 +227,20 @@ export default function SiteHeader({
               <Link to="/glossary" aria-current={isGlossary ? "page" : undefined} onClick={() => setOpenMenu(null)}>
                 {t("nav.glossary")}
               </Link>
-              {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
-                <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
-                  {t("nav.sections")}
+              {me.role === "student" && (
+                <Link to="/my-scores" aria-current={isMyScores ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                  {t("score.title")}
                 </Link>
+              )}
+              {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
+                <>
+                  <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                    {t("nav.sections")}
+                  </Link>
+                  <Link to="/reports" aria-current={isReports ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                    {t("nav.reports")}
+                  </Link>
+                </>
               )}
             </nav>
           )}

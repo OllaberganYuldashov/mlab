@@ -2,7 +2,7 @@
 
 ## Pooling: xaritani ixchamlashtirish
 
-Svertka qatlamlari ketma-ket ulanganda belgilar xaritalarining hajmi tez oshib ketadi va hisob-kitob og'irlashadi. Buni yengillashtirish va obyektning 1–2 piksel siljishiga chidamlilikni oshirish uchun **pooling (qisqartirish)** qatlami ishlatiladi.
+[[Svertka|convolution]] qatlamlari ketma-ket ulanganda belgilar xaritalarining hajmi tez oshib ketadi va hisob-kitob og'irlashadi. Buni yengillashtirish va obyektning 1–2 piksel siljishiga chidamlilikni oshirish uchun [[pooling (qisqartirish)|pooling]] qatlami ishlatiladi.
 
 Eng mashhuri — **2×2 Max Pooling**: u xaritani bir-birini qoplamaydigan `2×2` kataklarga bo'lib, har bir katakdan faqat **eng katta qiymatni** oladi. Natijada balandlik va kenglik 2 marta kichrayadi (piksellar soni 4 marta kamayadi), parametr qo'shilmaydi va eng kuchli aniqlangan belgi saqlanib qoladi. Ba'zan o'rtachani oluvchi **Average Pooling** ham qo'llanadi.
 
@@ -36,14 +36,14 @@ explain: "Har bir o'lcham (balandlik va kenglik) 2 marta kichrayadi (8 / 2 = 4).
 
 ## Tipik CNN arxitekturasi
 
-Haqiqiy tasniflovchi CNN ikki katta bo'limdan iborat bo'ladi: **belgilar ajratuvchi qism** va **tasniflovchi bosh qism**. Ularning klassik ketma-ketligi quyidagicha:
+Haqiqiy tasniflovchi [[CNN|cnn]] ikki katta bo'limdan iborat bo'ladi: **belgilar ajratuvchi qism** va **tasniflovchi bosh qism**. Ularning klassik ketma-ketligi quyidagicha:
 `[Svertka → ReLU → Max Pooling] × N → Flatten (yoyish) → To'liq bog'langan (Dense) qatlamlar → Softmax`.
 
-Tarmoq chuqurlashgani sari chiroyli muvozanat saqlanadi: pooling tufayli xaritalarning fazoviy o'lchami (`H × W`) kichrayib boradi, lekin filtrlar (kanallar) soni ko'payib boradi (`16 → 32 → 64 → 128`). Oxirida `Flatten` (yoki `Global Average Pooling`) barcha belgilarni vektorga aylantirib, yakuniy sinf ehtimollarini chiqaradi.
+Tarmoq chuqurlashgani sari chiroyli muvozanat saqlanadi: pooling tufayli xaritalarning fazoviy o'lchami (`H × W`) kichrayib boradi, lekin filtrlar (kanallar) soni ko'payib boradi (`16 → 32 → 64 → 128`). Oxirida `Flatten` (yoki `Global Average Pooling`) barcha belgilarni vektorga aylantirib, [[Softmax|softmax]] orqali yakuniy sinf ehtimollarini chiqaradi.
 
 ## Qo'lda yig'ilgan kichik "CNN" tajribasi
 
-Haqiqiy chuqur CNN filtrlarni backpropagation bilan o'zi o'rganadi. Lekin svertka → ReLU → max pooling zanjiri qanday qilib xom piksellardan ixcham va kuchli belgilar chiqarishini quyidagi kodda to'g'ridan-to'g'ri sinab ko'ramiz.
+Haqiqiy chuqur CNN filtrlarni [[backpropagation]] bilan o'zi o'rganadi. Lekin svertka → [[ReLU|relu]] → max pooling zanjiri qanday qilib xom piksellardan ixcham va kuchli belgilar chiqarishini quyidagi kodda to'g'ridan-to'g'ri sinab ko'ramiz.
 
 Bu yerda `digits` (64 piksel) rasmlariga to'rtta oddiy qirra filtrini qo'llab, `ReLU` va `2×2 max pooling` dan o'tkazamiz, so'ng olingan belgilarda oddiy `LogisticRegression` aniqligini 5-fold CV bilan baholaymiz:
 
@@ -83,20 +83,20 @@ print("CNN belgilari bilan CV aniqlik:", round(cross_val_score(LogisticRegressio
 
 Kompyuter ko'rish sohasi bir nechta tarixiy CNN arxitekturalari orqali rivojlandi:
 - **LeNet-5 (1998):** qo'lyozma raqamlarni tanishda muvaffaqiyat qozongan ilk klassik CNN.
-- **AlexNet (2012):** GPU, ReLU va Dropout bilan ImageNet musobaqasida burilish yasadi.
+- **AlexNet (2012):** GPU, ReLU va [[Dropout|dropout]] bilan ImageNet musobaqasida burilish yasadi.
 - **VGG (2014):** katta filtrlar o'rniga ketma-ket oddiy `3×3` filtrlar ishlatish samarali ekanini ko'rsatdi.
 - **ResNet (2015):** **qoldiq ulanishlar (`F(x) + x`)** yordamida yo'qolayotgan gradientni yengib, 50–150+ qatlamli chuqur tarmoqlarni o'qitish imkonini berdi.
 - **MobileNet / EfficientNet:** telefon va kuchsiz qurilmalar uchun yengil va tezkor modellar.
 
 ## Transfer Learning: noldan o'qitish shart emas
 
-Zamonaviy ResNet kabi tarmoqni noldan o'qitish uchun millionlab rasm va kuchli GPU kerak. Amaliyotda deyarli hech kim noldan boshlamaydi — **transfer learning** qo'llanadi: ImageNet kabi katta bazada oldindan o'qitilgan tayyor tarmoq olinadi, uning qirra va shakl taniydigan dastlabki qatlamlari muzlatiladi, faqat oxirgi tasniflovchi qatlami o'zimizning kichik datasetimizga (masalan, 500 ta o'simlik bargi rasmiga) qayta o'qitiladi.
+Zamonaviy ResNet kabi tarmoqni noldan o'qitish uchun millionlab rasm va kuchli GPU kerak. Amaliyotda deyarli hech kim noldan boshlamaydi — [[transfer learning|transfer-learning]] qo'llanadi: ImageNet kabi katta bazada oldindan o'qitilgan tayyor tarmoq olinadi, uning qirra va shakl taniydigan dastlabki qatlamlari muzlatiladi, faqat oxirgi tasniflovchi qatlami o'zimizning kichik datasetimizga (masalan, 500 ta o'simlik bargi rasmiga) qayta o'qitiladi.
 
 Bu usul o'qitish vaqtini o'nlab marta qisqartiradi va oz ma'lumotda ham yuqori aniqlik olish imkonini beradi.
 
 ## Ma'lumot ko'paytirish (Data Augmentation)
 
-Tasvir masalalarida ma'lumot kam bo'lsa, CNN tez overfitting qiladi. **Data augmentation** mavjud o'qitish rasmlaridan ma'nosini saqlagan holda sun'iy yangi nusxalar hosil qiladi: rasmni 10–15° aylantirish, biroz siljitish, oynaviy aks ettirish (raqamlar uchun emas, lekin hayvon/obyekt rasmlarida foydali) yoki yorqinlikni o'zgartirish.
+Tasvir masalalarida ma'lumot kam bo'lsa, CNN tez [[overfitting]] qiladi. **Data augmentation** mavjud o'qitish rasmlaridan ma'nosini saqlagan holda sun'iy yangi nusxalar hosil qiladi: rasmni 10–15° aylantirish, biroz siljitish, oynaviy aks ettirish (raqamlar uchun emas, lekin hayvon/obyekt rasmlarida foydali) yoki yorqinlikni o'zgartirish.
 
 Quyidagi kodda bitta `digits` rasmiga oddiy siljitish va shovqin qo'shib, qanday qilib yangi o'qitish misollari yaratilishini ko'ring:
 
@@ -148,7 +148,7 @@ explain: Oldindan o'qitilgan filtrlar va tasvirlarni boyitish (augmentation) kic
 
 ## Qachon CNN tanlanadi va amaliy chegaralar
 
-CNN har qanday fazoviy tuzilmaga ega ma'lumotlarda — fotosuratlar, tibbiy rentgen/MRT tasvirlari, sun'iy yo'ldosh xaritalari va hatto ovoz spektrogrammalarida — asosiy tanlovdir. Lekin oddiy jadval ma'lumotlari (masalan, bank mijozlari jadvali) uchun CNN emas, Random Forest yoki gradient boosting samaraliroq.
+CNN har qanday fazoviy tuzilmaga ega ma'lumotlarda — fotosuratlar, tibbiy rentgen/MRT tasvirlari, sun'iy yo'ldosh xaritalari va hatto ovoz spektrogrammalarida — asosiy tanlovdir. Lekin oddiy jadval ma'lumotlari (masalan, bank mijozlari jadvali) uchun CNN emas, [[Random Forest|random-forest]] yoki [[gradient boosting|gradient-boosting]] samaraliroq.
 
 Shuningdek, data augmentation faqat **o'qitish to'plamida** qo'llanadi — test to'plami asl holicha qolishi shart, aks holda sifat bahosi buziladi.
 

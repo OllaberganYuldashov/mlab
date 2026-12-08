@@ -11,8 +11,18 @@ urlpatterns: list[URLPattern] = [
         name="section-group-report",
     ),
     path(
+        "sections/<int:section_id>/reports/group.pdf",
+        views.GroupReportPdfView.as_view(),
+        name="section-group-report-pdf",
+    ),
+    path(
         "sections/<int:section_id>/students/<int:student_id>/report.xlsx",
         views.StudentReportView.as_view(),
         name="section-student-report",
+    ),
+    path(
+        "sections/<int:section_id>/students/<int:student_id>/report.pdf",
+        views.StudentReportPdfView.as_view(),
+        name="section-student-report-pdf",
     ),
 ]

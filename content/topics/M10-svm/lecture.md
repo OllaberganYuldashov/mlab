@@ -2,9 +2,9 @@
 
 ## Eng keng "ko'cha" g'oyasi
 
-Ikki sinf nuqtalarini tekislikda bir-biridan ajratadigan cheksiz ko'p to'g'ri chiziq chizish mumkin. Oddiy chiziqli model ularning istalgan birini tanlashi mumkin, lekin yangi test nuqtasi kelganda chegaraga juda yaqin o'tgan chiziq oson xato qiladi. **SVM (Support Vector Machine — tayanch vektorlar mashinasi)** barcha mumkin bo'lgan chiziqlar orasidan ikki sinfgacha masofasi — **margin ("ko'cha" kengligi)** eng katta bo'lgan chegarani topadi.
+Ikki sinf nuqtalarini tekislikda bir-biridan ajratadigan cheksiz ko'p to'g'ri chiziq chizish mumkin. Oddiy chiziqli model ularning istalgan birini tanlashi mumkin, lekin yangi test nuqtasi kelganda chegaraga juda yaqin o'tgan chiziq oson xato qiladi. [[SVM (Support Vector Machine — tayanch vektorlar mashinasi)|svm]] barcha mumkin bo'lgan chiziqlar orasidan ikki sinfgacha masofasi — **margin ("ko'cha" kengligi)** eng katta bo'lgan chegarani topadi.
 
-Eng qiziq jihati shundaki, bu optimal chegaraning joylashuvini hamma nuqtalar emas, balki faqat "ko'cha" chetida yotgan bir nechta eng yaqin nuqta — **tayanch vektorlar (support vectors)** belgilaydi. Qolgan uzoq nuqtalarni olib tashlasangiz ham chegara joyidan siljimaydi.
+Eng qiziq jihati shundaki, bu optimal chegaraning joylashuvini hamma nuqtalar emas, balki faqat "ko'cha" chetida yotgan bir nechta eng yaqin nuqta — [[tayanch vektorlar (support vectors)|support-vector]] belgilaydi. Qolgan uzoq nuqtalarni olib tashlasangiz ham chegara joyidan siljimaydi.
 
 ## Chiziqli SVM amalda
 
@@ -55,12 +55,12 @@ explain: Chegara faqat shu nuqtalarga bog'liq — qolganlarini olib tashlasa ham
 Real ma'lumotlarda sinflar kamdan-kam hollarda ideal chiziq bilan xatosiz ajraladi — ular biroz ustma-ust tushadi yoki shovqinli nuqtalar bo'ladi. Shuning uchun SVM **yumshoq margin (soft margin)** ishlatadi va ba'zi nuqtalarning "ko'cha" ichiga kirishiga ruxsat beradi.
 
 Xatoga beriladigan jarima kuchi **`C` parametri** bilan boshqariladi:
-- **Katta `C` (masalan, 100):** xatoga qattiq jarima — model har bir nuqtani to'g'ri ajratishga urinadi, margin torayadi, **overfitting** xavfi ortadi.
-- **Kichik `C` (masalan, 0.1):** ayrim chetki nuqtalarni kechirib, kengroq va barqarorroq margin quradi, ammo juda kichik `C` underfitting berishi mumkin.
+- **Katta `C` (masalan, 100):** xatoga qattiq jarima — model har bir nuqtani to'g'ri ajratishga urinadi, margin torayadi, [[overfitting]] xavfi ortadi.
+- **Kichik `C` (masalan, 0.1):** ayrim chetki nuqtalarni kechirib, kengroq va barqarorroq margin quradi, ammo juda kichik `C` [[underfitting]] berishi mumkin.
 
 ## Yadro (kernel) hiylasi
 
-Sinflar ikki o'lchovli tekislikda chiziq bilan umuman ajralmasa (masalan, halqalar yoki ikki yarim oy shaklida bo'lsa) nima qilamiz? SVM bu yerda matematik jihatdan nihoyatda go'zal **yadro hiylasidan (kernel trick)** foydalanadi: u nuqtalarni bilvosita yuqoriroq o'lchovli fazoga ko'taradi, u yerda esa sinflar oddiy tekislik bilan ajraladi.
+Sinflar ikki o'lchovli tekislikda chiziq bilan umuman ajralmasa (masalan, halqalar yoki ikki yarim oy shaklida bo'lsa) nima qilamiz? SVM bu yerda matematik jihatdan nihoyatda go'zal [[yadro hiylasidan (kernel trick)|kernel]] foydalanadi: u nuqtalarni bilvosita yuqoriroq o'lchovli fazoga ko'taradi, u yerda esa sinflar oddiy tekislik bilan ajraladi.
 
 Eng ko'p qo'llanadigan yadro — **RBF (Radial Basis Function)**. Unda `gamma` parametri har bir nuqtaning ta'sir radiusini boshqaradi: katta `gamma` chegarani egri-bugri qiladi (overfitting), kichik `gamma` esa silliq qiladi. Quyida `make_moons` ma'lumotida `linear` va `rbf` yadrolarini taqqoslang:
 
@@ -83,9 +83,9 @@ for yadro in ("linear", "poly", "rbf"):
 
 ## Masshtablash nima uchun majburiy?
 
-SVM to'g'ridan-to'g'ri nuqtalar orasidagi Evklid masofasi va skalyar ko'paytmaga tayanadi. Agar bitta belgi minglab birlikda, boshqasi esa `0..1` oralig'ida bo'lsa, katta masshtabli belgi margin yo'nalishini butunlay egallab oladi va RBF yadrosidagi masofa hisoblari deyarli foydasiz bo'lib qoladi.
+SVM to'g'ridan-to'g'ri nuqtalar orasidagi [[Evklid masofasi|euclidean-distance]] va skalyar ko'paytmaga tayanadi. Agar bitta belgi minglab birlikda, boshqasi esa `0..1` oralig'ida bo'lsa, katta masshtabli belgi margin yo'nalishini butunlay egallab oladi va RBF yadrosidagi masofa hisoblari deyarli foydasiz bo'lib qoladi.
 
-Shuning uchun SVM dan oldin `Pipeline` ichida `StandardScaler` qo'yish qat'iy va majburiy amaliy qoida hisoblanadi — bu ham ma'lumot sizishining oldini oladi, ham model aniqligini sezilarli oshiradi. `breast_cancer` datasetida masshtablashning farqini o'zingiz ko'ring:
+Shuning uchun SVM dan oldin [[Pipeline|pipeline]] ichida `StandardScaler` qo'yish qat'iy va majburiy amaliy qoida hisoblanadi — bu ham ma'lumot sizishining oldini oladi, ham model aniqligini sezilarli oshiradi. `breast_cancer` datasetida masshtablashning farqini o'zingiz ko'ring:
 
 ```python try
 import mlab
@@ -108,7 +108,7 @@ print("Standartlangan SVC CV:", round(cross_val_score(make_pipeline(StandardScal
 
 ## C va gamma parametrlarini birga sozlash
 
-RBF yadroli SVM da `C` (xatoga jarima kuchi) va `gamma` (har bir tayanch nuqtaning ta'sir doirasi) bir-biri bilan uzviy bog'liq. Agar ularni alohida-alohida tanlasak, eng yaxshi juftlikni o'tkazib yuborishimiz mumkin. Shuning uchun amaliyotda `GridSearchCV` yordamida bu ikki giperparametrni logarifmik qadamlar (`0.1, 1, 10` kabi) bo'ylab juftlik sifatida birgalikda qidirish tavsiya etiladi.
+RBF yadroli SVM da `C` (xatoga jarima kuchi) va `gamma` (har bir tayanch nuqtaning ta'sir doirasi) bir-biri bilan uzviy bog'liq. Agar ularni alohida-alohida tanlasak, eng yaxshi juftlikni o'tkazib yuborishimiz mumkin. Shuning uchun amaliyotda [[GridSearchCV|grid-search]] yordamida bu ikki [[giperparametrni|hyperparameter]] logarifmik qadamlar (`0.1, 1, 10` kabi) bo'ylab juftlik sifatida birgalikda qidirish tavsiya etiladi.
 
 Quyidagi kodda `wine` datasetida `Pipeline` bilan birga `C` va `gamma` kombinatsiyalarini 5-fold cross-validation orqali sinab, eng yuqori aniqlik bergan sozlamani topamiz:
 
@@ -135,7 +135,7 @@ print("Eng yaxshi CV aniqlik:", round(qidiruv.best_score_, 3))
 
 ## Interaktiv tajriba: C parametri va chiziqli chegara
 
-Chiziqli tasniflagichlarda (SVM va logistik regressiya) `C` parametri xatolarga beriladigan jarima kuchini boshqaradi: kichik `C` kengroq va silliqroq chegarani (kuchli regulyarizatsiya), katta `C` esa o'qitish nuqtalariga qattiq moslashishni tanlaydi.
+Chiziqli tasniflagichlarda (SVM va logistik regressiya) `C` parametri xatolarga beriladigan jarima kuchini boshqaradi: kichik `C` kengroq va silliqroq chegarani (kuchli [[regulyarizatsiya|regularization]]), katta `C` esa o'qitish nuqtalariga qattiq moslashishni tanlaydi.
 
 **Nimaga e'tibor bering:** `C` slayderini kichik va katta qiymatlar o'rtasida o'zgartirganda ajratuvchi chiziqning og'ishi va xato tasniflangan nuqtalar soni qanday o'zgarishini kuzating.
 
@@ -157,7 +157,7 @@ explain: Kichik C xatolarga kamroq jarima beradi, shuning uchun model shovqinga 
 
 ## SVM ning kuchli va zaif tomonlari
 
-SVM kichik va o'rta hajmdagi (bir necha yuzdan o'n minglab qatorgacha), ayniqsa belgilar soni ko'p bo'lgan murakkab nochiziqli datasetlarda (masalan, matn tasnifi, bioinformatika, tibbiy tashxis) juda yuqori aniqlik beradi va xotirani tejamli ishlatadi, chunki qaror chegarasini saqlash uchun faqat tayanch vektorlar yetarli.
+SVM kichik va o'rta hajmdagi (bir necha yuzdan o'n minglab qatorgacha), ayniqsa belgilar soni ko'p bo'lgan murakkab nochiziqli datasetlarda (masalan, matn tasnifi, bioinformatika, tibbiy tashxis) juda yuqori aniqlik beradi va xotirani tejamli ishlatadi, chunki [[qaror chegarasini|decision-boundary]] saqlash uchun faqat tayanch vektorlar yetarli.
 
 Asosiy kamchiliklari: yuz minglab qatorli juda katta datasetlarda RBF yadroli SVM o'qitilishi sekinlashadi (`O(n²)`–`O(n³)`), standart holatda to'g'ridan-to'g'ri kalibrlangan ehtimol bermaydi (`probability=True` qo'shimcha hisob talab qiladi) hamda `C`, `gamma` va standartlashga juda sezgir.
 

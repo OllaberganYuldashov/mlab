@@ -2,15 +2,15 @@
 
 ## Tasniflash masalasi
 
-Nishon ustuni uzluksiz son emas, balki chekli toifalar (sinflar) bo'lganda biz **tasniflash (classification)** masalasini yechamiz: xat spammi yoki oddiy, kredit qaytariladimi yoki yo'q, o'sma xavflimi yoki xavfsiz. Agar bu masalaga oddiy chiziqli regressiyani qo'llasak, chiqish `-5` yoki `+12` kabi qiymatlar berib, ehtimol ma'nosini yo'qotadi.
+Nishon ustuni uzluksiz son emas, balki chekli toifalar (sinflar) bo'lganda biz [[tasniflash (classification)|classification]] masalasini yechamiz: xat spammi yoki oddiy, kredit qaytariladimi yoki yo'q, o'sma xavflimi yoki xavfsiz. Agar bu masalaga oddiy [[chiziqli regressiyani|linear-regression]] qo'llasak, chiqish `-5` yoki `+12` kabi qiymatlar berib, ehtimol ma'nosini yo'qotadi.
 
-**Logistik regressiya** nomida "regressiya" so'zi bo'lsa-da, aslida eng mashhur va ishonchli **tasniflash** modelidir. U avval belgilarning chiziqli kombinatsiyasini `z = w·x + b` hisoblaydi, so'ng uni `0` va `1` oralig'idagi sinfga tegishlilik **ehtimoliga** aylantiradi.
+[[Logistik regressiya|logistic-regression]] nomida "regressiya" so'zi bo'lsa-da, aslida eng mashhur va ishonchli **tasniflash** modelidir. U avval belgilarning chiziqli kombinatsiyasini `z = w·x + b` hisoblaydi, so'ng uni `0` va `1` oralig'idagi sinfga tegishlilik **ehtimoliga** aylantiradi.
 
 ## Sigmoid funksiyasi
 
-Chiziqli ifoda `z = w·x + b` cheksiz manfiydan cheksiz musbatgacha istalgan qiymat olishi mumkin. Uni aniq `(0, 1)` ehtimol oralig'iga siqish uchun **sigmoid** (logistik) funksiya qo'llanadi: `σ(z) = 1 / (1 + e⁻ᶻ)`.
+Chiziqli ifoda `z = w·x + b` cheksiz manfiydan cheksiz musbatgacha istalgan qiymat olishi mumkin. Uni aniq `(0, 1)` ehtimol oralig'iga siqish uchun [[sigmoid]] (logistik) funksiya qo'llanadi: `σ(z) = 1 / (1 + e⁻ᶻ)`.
 
-Sigmoidning xossalari juda qulay: `z = 0` bo'lganda `σ(0) = 0.5`; `z` katta musbat bo'lsa qiymat `1` ga yaqinlashadi; `z` katta manfiy bo'lsa `0` ga yaqinlashadi. Shuning uchun chiziqli modelning `w·x + b = 0` tenglamasi ikki sinfni ajratuvchi **qaror chegarasini** hosil qiladi.
+Sigmoidning xossalari juda qulay: `z = 0` bo'lganda `σ(0) = 0.5`; `z` katta musbat bo'lsa qiymat `1` ga yaqinlashadi; `z` katta manfiy bo'lsa `0` ga yaqinlashadi. Shuning uchun chiziqli modelning `w·x + b = 0` tenglamasi ikki sinfni ajratuvchi [[qaror chegarasini|decision-boundary]] hosil qiladi.
 
 ```python try
 import numpy as np
@@ -34,7 +34,7 @@ plt.title("Sigmoid funksiyasi: 0.5 dan katta — 1-sinf")
 
 ## Yo'qotish funksiyasi: Log-Loss
 
-Chiziqli regressiyada MSE ishlatdik, lekin logistik regressiyada sigmoid sabab MSE qavariq bo'lmay qoladi va optimallashtirish qiyinlashadi. Buning o'rniga **binaar kross-entropiya (log-loss)** qo'llanadi: `L = -[y·log(p) + (1 - y)·log(1 - p)]`.
+Chiziqli regressiyada [[MSE|mse]] ishlatdik, lekin logistik regressiyada sigmoid sabab MSE qavariq bo'lmay qoladi va optimallashtirish qiyinlashadi. Buning o'rniga [[yo'qotish funksiyasi|loss-function]] sifatida **binaar kross-entropiya (log-loss)** qo'llanadi: `L = -[y·log(p) + (1 - y)·log(1 - p)]`.
 
 Log-loss ning mantiqi juda kuchli: agar haqiqiy sinf `y = 1` bo'lib, model `p = 0.98` desa, jarima deyarli nol; lekin model `p = 0.01` deb ishonch bilan xato qilsa, `-log(0.01)` juda katta jarima beradi. Shuning uchun logistik regressiya nafaqat to'g'ri sinfni topishga, balki yaxshi kalibrlangan ehtimol berishga ham intiladi.
 
@@ -50,7 +50,7 @@ explain: Sigmoid chiqishi — sinfga tegishlilik ehtimoli.
 
 ## Modelni o'qitish va standartlash
 
-Amaliyotda ko'krak bezi o'smasini aniqlash (`breast_cancer`) datasetida 30 ta har xil o'lchov birligidagi sonli belgi bor. Logistik regressiya ichki optimizator va L2 regulyarizatsiya (`C` parametri) bilan ishlagani uchun belgilarni `StandardScaler` bilan standartlash ham o'qitish tezligini, ham optimizator yaqinlashish barqarorligini keskin oshiradi.
+Amaliyotda ko'krak bezi o'smasini aniqlash (`breast_cancer`) datasetida 30 ta har xil o'lchov birligidagi sonli belgi bor. Logistik regressiya ichki optimizator va L2 [[regulyarizatsiya|regularization]] (`C` parametri) bilan ishlagani uchun belgilarni `StandardScaler` bilan [[standartlash|standardization]] ham o'qitish tezligini, ham optimizator yaqinlashish barqarorligini keskin oshiradi.
 
 `C` parametri regulyarizatsiya kuchiga teskari ishlaydi: `C` kichik bo'lsa regulyarizatsiya kuchli (og'irliklar kichrayadi, model soddaroq), `C` katta bo'lsa regulyarizatsiya kuchsiz. Quyidagi kodda `Pipeline` orqali modelni o'qitib, o'qitish va test to'plamidagi aniqliklarni taqqoslab ko'ring:
 
@@ -73,14 +73,14 @@ print("Test aniqligi:", round(model.score(x_te, y_te), 3))
 - `mlab.load("breast_cancer")` — ikki sinfli tibbiy diagnostika datasetini yuklaydi; `"diagnosis"` nishon ustuni.
 - `train_test_split(..., stratify=y)` — `benign` va `malignant` ulushini o'qitish hamda test qismlarida bir xil saqlaydi.
 - `make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))` — belgilarni standartlab, optimizatsiya yaqinlashishi uchun yetarli iteratsiya (`1000`) bilan logistik regressiyani o'qitadi.
-- `model.score(...)` — to'g'ri tasniflangan misollar ulushini (accuracy) qaytaradi.
+- `model.score(...)` — to'g'ri tasniflangan misollar ulushini ([[accuracy]]) qaytaradi.
 - **Kutilayotgan natija:** o'qitish va test aniqliklari bir-biriga yaqin (`~0.96–0.98`) chiqadi.
 
 ## Ehtimol va qaror chegarasi (threshold)
 
 `model.predict(X)` sukut bo'yicha `0.5` chegarasidan foydalanadi: ehtimol `≥ 0.5` bo'lsa 1-sinf, aks holda 0-sinf beriladi. Lekin real hayotdagi masalalarda barcha xatolar bir xil narxda emas! Tibbiyotda xavfli o'smani "xavfsiz" deb o'tkazib yuborish xatosi qo'shimcha tekshiruvga yuborish xatosidan ancha og'irroq va xavfliroq.
 
-Shuning uchun `predict_proba` yordamida har bir obyektning sinf ehtimolini olib, qaror chegarasini soha talabiga moslab tanlash mumkin. Chegarani `0.5` dan `0.3` ga tushirsak, xavfli holatlar ko'proq ushlanadi (recall oshadi), ammo buning evaziga soxta signallar (false positive) soni ham ko'payadi.
+Shuning uchun `predict_proba` yordamida har bir obyektning sinf ehtimolini olib, [[qaror chegarasini|threshold]] soha talabiga moslab tanlash mumkin. Chegarani `0.5` dan `0.3` ga tushirsak, xavfli holatlar ko'proq ushlanadi ([[recall]] oshadi), ammo buning evaziga soxta signallar (false positive) soni ham ko'payadi.
 
 ```python try
 import mlab
@@ -112,7 +112,7 @@ for chegara in (0.7, 0.5, 0.3):
 
 ## Ko'p sinfli tasniflash (Softmax)
 
-Logistik regressiya faqat ikkita sinf bilan cheklanib qolmaydi. Sinflar uchta va undan ko'p bo'lganda (masalan, `iris` dagi uch gul turi yoki 0–9 qo'lyozma raqamlar) sigmoid funksiyasi o'rniga uning ko'p sinfli umumlashmasi — **softmax** funksiyasi ishlatiladi: u har bir sinf uchun musbat ehtimol hisoblaydi va barcha sinflar ehtimollari yig'indisi har qator bo'yicha aynan `1` ga teng bo'ladi.
+Logistik regressiya faqat ikkita sinf bilan cheklanib qolmaydi. Sinflar uchta va undan ko'p bo'lganda (masalan, `iris` dagi uch gul turi yoki 0–9 qo'lyozma raqamlar) sigmoid funksiyasi o'rniga uning ko'p sinfli umumlashmasi — [[softmax]] funksiyasi ishlatiladi: u har bir sinf uchun musbat ehtimol hisoblaydi va barcha sinflar ehtimollari yig'indisi har qator bo'yicha aynan `1` ga teng bo'ladi.
 
 `scikit-learn` dagi `LogisticRegression` ko'p sinfli nishon ustunini o'zi avtomatik taniydi. Quyidagi misolda uchta gul turi uchun model qanday ehtimollar taqsimotini qaytarishini ko'rib chiqing:
 

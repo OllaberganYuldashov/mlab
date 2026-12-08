@@ -2,15 +2,15 @@
 
 ## O'lchovni kamaytirish nima uchun kerak?
 
-Real datasetlarda ko'pincha o'nlab yoki yuzlab belgi bo'ladi: masalan, `wine` da 13 ta, `breast_cancer` da 30 ta, `digits` rasmlarida esa 64 ta piksel ustuni bor. 3 dan ortiq o'lchovli fazoni inson ko'zi bilan tasavvur qilib bo'lmaydi; bundan tashqari, bir-biriga bog'liq ortiqcha ustunlar modellarni sekinlashtiradi va overfitting xavfini oshiradi.
+Real datasetlarda ko'pincha o'nlab yoki yuzlab belgi bo'ladi: masalan, `wine` da 13 ta, `breast_cancer` da 30 ta, `digits` rasmlarida esa 64 ta piksel ustuni bor. 3 dan ortiq o'lchovli fazoni inson ko'zi bilan tasavvur qilib bo'lmaydi; bundan tashqari, bir-biriga bog'liq ortiqcha ustunlar modellarni sekinlashtiradi va [[overfitting]] xavfini oshiradi.
 
-**PCA (Principal Component Analysis — bosh komponentlar tahlili)** — eng mashhur nazoratsiz **o'lchovni kamaytirish** usuli. U asl belgilardan yangi, bir-biriga perpendikulyar (korrelyatsiyasiz) o'qlar — **bosh komponentlar (PC1, PC2, …)** ni quradi. Birinchi komponent ma'lumotdagi eng katta o'zgaruvchanlik (dispersiya) yo'nalishini, ikkinchisi unga tik bo'lgan keyingi eng katta dispersiya yo'nalishini oladi.
+[[PCA (Principal Component Analysis — bosh komponentlar tahlili)|pca]] — eng mashhur [[nazoratsiz|unsupervised-learning]] **o'lchovni kamaytirish** usuli. U asl belgilardan yangi, bir-biriga perpendikulyar (korrelyatsiyasiz) o'qlar — [[bosh komponentlar|principal-component]] (`PC1, PC2, …`) ni quradi. Birinchi komponent ma'lumotdagi eng katta o'zgaruvchanlik ([[dispersiya|variance]]) yo'nalishini, ikkinchisi unga tik bo'lgan keyingi eng katta dispersiya yo'nalishini oladi.
 
 ## Standartlash nima uchun shart?
 
 PCA faqat dispersiyani (tarqoqlikni) maksimallashtirishga qaraydi. Agar bitta belgi `100..1500` oralig'ida (`proline`), boshqasi esa `0.1..1.5` oralig'ida (`hue`) o'zgarsa, birinchi belgining dispersiyasi million marta katta bo'lib chiqadi.
 
-Standartlashsiz PCA birinchi bosh komponentni deyarli 100% o'sha bitta katta masshtabli ustun yo'nalishiga burib qo'yadi va qolgan barcha muhim belgilarni yo'qotadi. Shuning uchun PCA dan oldin `StandardScaler` bilan har bir ustunni o'rtacha `0` va standart og'ish `1` ga keltirish majburiy qadamdir.
+Standartlashsiz PCA birinchi bosh komponentni deyarli 100% o'sha bitta katta masshtabli ustun yo'nalishiga burib qo'yadi va qolgan barcha muhim belgilarni yo'qotadi. Shuning uchun PCA dan oldin `StandardScaler` bilan [[standartlashtirish|standardization]] — har bir ustunni o'rtacha `0` va [[standart og'ish|standard-deviation]] `1` ga keltirish majburiy qadamdir.
 
 ```quiz
 question: PCA dan oldin nega belgilarni standartlash kerak?
@@ -57,7 +57,7 @@ print("Jami saqlangan dispersiya:", round(pca.explained_variance_ratio_.sum(), 3
 
 ## Nechta komponent qoldirish kerak?
 
-Vizualizatsiya uchun `n_components=2` yoki `3` tanlaymiz. Lekin keyingi model uchun belgilarni siqayotganda nechta komponent yetarli? Buning uchun `explained_variance_ratio_` ning **kumulyativ (yig'ma) yig'indisini** chizamiz.
+Vizualizatsiya uchun `n_components=2` yoki `3` tanlaymiz. Lekin keyingi model uchun belgilarni siqayotganda nechta komponent yetarli? Buning uchun [[tushuntirilgan dispersiya|explained-variance]] (`explained_variance_ratio_`) ning **kumulyativ (yig'ma) yig'indisini** chizamiz.
 
 Amaliyotda ko'pincha umumiy dispersiyaning **90% yoki 95% ini** saqlab qoladigan eng kam komponent soni tanlanadi. `scikit-learn` da hatto `PCA(n_components=0.95)` deb yozsangiz, kutubxona kerakli komponent sonini o'zi avtomatik tanlaydi!
 
@@ -90,7 +90,7 @@ plt.legend()
 
 ## PCA dan keyin tasniflash modeli
 
-PCA natijasini `Pipeline` ichida boshqa modelga (masalan, k-NN, SVM yoki logistik regressiyaga) kirish qilib ulash juda qulay: kamroq ustun tufayli o'qitish tezlashadi, kuchli korrelyatsiyalangan belgilar birlashib shovqin kamayadi. Muhimi — ma'lumot sizmasligi uchun `PCA` ham `StandardScaler` kabi albatta `Pipeline` ichida bo'lishi kerak!
+PCA natijasini [[Pipeline|pipeline]] ichida boshqa modelga (masalan, [[k-NN|knn]], [[SVM|svm]] yoki [[logistik regressiyaga|logistic-regression]]) kirish qilib ulash juda qulay: kamroq ustun tufayli o'qitish tezlashadi, kuchli korrelyatsiyalangan belgilar birlashib shovqin kamayadi. Muhimi — ma'lumot sizmasligi uchun `PCA` ham `StandardScaler` kabi albatta `Pipeline` ichida bo'lishi kerak!
 
 Quyidagi kodda 64 pikselli `digits` datasetida komponentlar sonini 64 dan 20 ga tushirganda k-NN aniqligi qanday o'zgarishini sinang:
 

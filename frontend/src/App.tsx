@@ -7,6 +7,7 @@ import { Link } from "./Link";
 import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
 import { clearLabDrafts } from "./lab/autosave";
+import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
 import "./styles/tokens.css";
 import "./styles/base.css";
@@ -29,10 +30,12 @@ const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
 const SectionPage = lazy(() => import("./pages/SectionPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
+const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
 const SectionsPage = lazy(() => import("./pages/SectionsPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 
 function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
@@ -91,6 +94,8 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
 
+  usePageView(path, Boolean(me));
+
   const refresh = useCallback(async () => {
     try {
       const result = await api<Me>("/api/auth/me");
@@ -132,6 +137,7 @@ export default function App() {
   useEffect(() => {
     if (ready && !me && path === "/change-password") navigate("/login", true);
     if (ready && !me && path === "/profile") navigate("/login?next=%2Fprofile", true);
+    if (ready && !me && path === "/my-scores") navigate("/login?next=/my-scores", true);
   }, [ready, me, path]);
 
   async function logout() {
@@ -248,8 +254,15 @@ export default function App() {
       case "/topics":
         if (me) return <TopicsPage />;
         return <NotFound />;
+      case "/my-scores":
+        if (!me) return null;
+        if (me.role === "student") return <MyScoresPage />;
+        return <NotFound />;
       case "/sections":
         if (isStaffRole(me?.role)) return <SectionsPage canCreate={me?.role === "instructor"} />;
+        return <NotFound />;
+      case "/reports":
+        if (isStaffRole(me?.role)) return <ReportsPage />;
         return <NotFound />;
       case "/system-status":
         if (me?.role === "super_admin") return <SystemStatusPage />;

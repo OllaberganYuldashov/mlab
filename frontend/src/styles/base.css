@@ -1107,6 +1107,130 @@ main section {
   margin: var(--space-6) auto;
 }
 
+/* GRD-01, GRD-03 (#317): talabaning "Mening ballarim" sahifasi */
+.score-summary {
+  border-left: 4px solid var(--primary);
+}
+
+.score-summary[data-confirmed="true"] {
+  border-left-color: var(--ok);
+}
+
+.score-summary-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.score-summary-head h2 {
+  margin: 0;
+}
+
+.score-total-value {
+  margin: var(--space-2) 0 var(--space-3);
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.score-total-track {
+  height: 0.75rem;
+}
+
+.score-fill-recommended {
+  background: var(--primary);
+}
+
+.score-fill-idle {
+  background: var(--idle);
+}
+
+.score-meta,
+.score-recommended-note,
+.score-cert-note {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+}
+
+.score-recommended-note {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.score-reason {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+}
+
+.score-components-section h2 {
+  margin: 0 0 var(--space-3);
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-4);
+}
+
+.score-component-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.score-component-unavailable {
+  background: var(--surface-subtle);
+}
+
+.score-component-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.score-component-head h3 {
+  margin: 0;
+  font-size: var(--text-base);
+}
+
+.score-component-stats {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.score-component-stats > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.score-component-stats dt {
+  color: var(--muted);
+}
+
+.score-component-stats dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.score-unavailable-row {
+  margin: 0;
+}
+
+.score-error,
+.score-empty {
+  margin-top: var(--space-4);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1275,6 +1399,50 @@ main section {
 }
 
 .profile-error-row {
+/* O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; #311) */
+.reports-toolbar {
+  margin-top: var(--space-4);
+}
+
+.reports-toolbar .field {
+  margin-bottom: 0;
+}
+
+.reports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.reports-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.reports-card h2 {
+  margin: 0;
+}
+
+.reports-card .status {
+  margin: 0;
+}
+
+.reports-card .field {
+  margin-bottom: 0;
+}
+
+.reports-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+.reports-error-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
