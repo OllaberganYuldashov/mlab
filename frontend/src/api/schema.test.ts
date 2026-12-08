@@ -26,6 +26,7 @@ import type {
   MonitorTile,
   TileColor,
 } from "../monitor/live";
+import type { MyData } from "../pages/MyDataPage";
 import type { CodeFlag, IntegrityRow } from "../pages/SectionIntegrityPanel";
 import type { Section } from "../pages/SectionsPage";
 import type { CardLevel, SystemStatusData } from "../pages/SystemStatusPage";
@@ -88,6 +89,7 @@ describe("OpenAPI frontend tiplari sinxronligi (#268)", () => {
     expectTypeOf<Section>().toEqualTypeOf<Schemas["Section"]>();
     expectTypeOf<CardLevel>().toEqualTypeOf<Schemas["HealthEnum"]>();
     expectTypeOf<SystemStatusData>().toEqualTypeOf<Schemas["SystemStatus"]>();
+    expectTypeOf<MyData>().toEqualTypeOf<Schemas["MyData"]>();
     expectTypeOf<LabState>().toEqualTypeOf<Schemas["LabState"]>();
   });
 });

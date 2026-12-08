@@ -2,15 +2,15 @@
 
 ## Regressiya masalasi
 
-Nishon (`y`) sinf emas, balki uzluksiz son qiymat bo'lganda bu masala **regressiya** deb ataladi. Hayotiy misollar ko'p: kvartira narxini maydoni va joylashuvidan bashorat qilish, ertangi energiya sarfini hisoblash, hosildorlikni ob-havo ma'lumotlaridan taxmin qilish yoki talabaning yakuniy balini oraliq natijalardan baholash.
+[[Nishon|label]] (`y`) sinf emas, balki uzluksiz son qiymat bo'lganda bu masala [[regressiya|regression]] deb ataladi. Hayotiy misollar ko'p: kvartira narxini maydoni va joylashuvidan bashorat qilish, ertangi energiya sarfini hisoblash, hosildorlikni ob-havo ma'lumotlaridan taxmin qilish yoki talabaning yakuniy balini oraliq natijalardan baholash.
 
-Eng sodda va muhim regressiya modeli — **chiziqli regressiya**: `y = w·x + b`. Bu yerda `w` (qiyalik) `x` belgisi bir birlikka oshganda `y` o'rtacha qanchaga o'zgarishini bildiradi, `b` (siljish yoki intercept) esa `x = 0` bo'lganda chiziq `y` o'qini qayerda kesishini ko'rsatadi. Chiziqli model sodda ko'rinsa-da, talqin qilish osonligi va tezligi tufayli ko'plab amaliy loyihalarda asosiy tayanch model sifatida ishlatiladi.
+Eng sodda va muhim regressiya modeli — [[chiziqli regressiya|linear-regression]]: `y = w·x + b`. Bu yerda `w` (qiyalik) `x` belgisi bir birlikka oshganda `y` o'rtacha qanchaga o'zgarishini bildiradi, `b` ([[siljish|bias]] yoki intercept) esa `x = 0` bo'lganda chiziq `y` o'qini qayerda kesishini ko'rsatadi. Chiziqli model sodda ko'rinsa-da, talqin qilish osonligi va tezligi tufayli ko'plab amaliy loyihalarda asosiy tayanch model sifatida ishlatiladi.
 
 ## Chiziqni qo'lda tanlash va xato
 
 Nuqtalar buluti orasidan eng mos to'g'ri chiziqni qanday tanlaymiz? Har bir nuqta uchun haqiqiy qiymat `yᵢ` va chiziq bashorati `ŷᵢ` orasidagi farq **qoldiq (xato)** deyiladi: `eᵢ = yᵢ - ŷᵢ`. Ayrim xatolar musbat, ayrimlari manfiy bo'lgani uchun ularni shunchaki qo'shsak, bir-birini yo'qotib qo'yadi.
 
-Shuning uchun xatolarning kvadratini olib o'rtachasini hisoblaymiz — bu **MSE (o'rtacha kvadrat xato)**: `MSE = (1/n) · Σ(yᵢ - ŷᵢ)²`. Kvadratga oshirish ikki foyda beradi: hamma xatolar musbat bo'ladi va katta xatolar kichiklariga qaraganda ko'proq jazolanadi. **Nimaga e'tibor bering:** `w` va `b` slayderlarini o'zgartirganda qaysi parametr chiziqning burchagini, qaysi biri esa balandligini siljitishini va MSE minimumiga qanday yaqinlashishini kuzating.
+Shuning uchun xatolarning kvadratini olib o'rtachasini hisoblaymiz — bu [[MSE (o'rtacha kvadrat xato)|mse]]: `MSE = (1/n) · Σ(yᵢ - ŷᵢ)²`. Kvadratga oshirish ikki foyda beradi: hamma xatolar musbat bo'ladi va katta xatolar kichiklariga qaraganda ko'proq jazolanadi. **Nimaga e'tibor bering:** `w` va `b` slayderlarini o'zgartirganda qaysi parametr chiziqning burchagini, qaysi biri esa balandligini siljitishini va MSE minimumiga qanday yaqinlashishini kuzating.
 
 ```visual
 widget: line-fit
@@ -36,7 +36,7 @@ explain: y = w·x + b tenglamasida w chiziqning qiyaligini (burchagini), b esa y
 
 ## Gradient tushish: xato minimumini topish
 
-Katta ma'lumotlarda analitik formula o'rniga ko'pincha **gradient tushish (Gradient Descent)** ishlatiladi: model boshlang'ich nuqtadan yo'qotish funksiyasi kamayadigan yo'nalishda qadamma-qadam pastga tushadi. Har qadamning kattaligini **o'rganish tezligi (`lr`)** belgilaydi.
+Katta ma'lumotlarda analitik formula o'rniga ko'pincha [[gradient tushish (Gradient Descent)|gradient-descent]] ishlatiladi: model boshlang'ich nuqtadan [[yo'qotish funksiyasi|loss-function]] kamayadigan yo'nalishda qadamma-qadam pastga tushadi. Har qadamning kattaligini [[o'rganish tezligi|learning-rate]] (`lr`) belgilaydi.
 
 **Nimaga e'tibor bering:** avval kichik (`0.05`) va o'rtacha (`0.25`) o'rganish tezligida nuqta minimumga qanday silliq tushishini, so'ng juda katta `lr` (masalan `1.0` dan yuqori) qo'yganda nuqta minimumdan sakrab uzoqlashib ketishini kuzating.
 
@@ -87,9 +87,9 @@ print("100 m² uy narxi bashorati:", model.predict([[100]]).round(1))
 
 Modelni o'qitgach, uning qanchalik yaxshi ishlashini test to'plamida raqamli metrikalar bilan baholaymiz:
 
-- **MAE (o'rtacha absolyut xato):** xatolar modullarining o'rtachasi — tushunish eng oson va chetlanuvchilarga kamroq sezgir.
-- **MSE va RMSE:** RMSE = `√MSE` bo'lib, nishon bilan bir xil o'lchov birligida (masalan, million so'm yoki gradus) chiqadi va katta xatolarni qattiqroq jazolaydi.
-- **R² (determinatsiya koeffitsiyenti):** model nishon o'zgaruvchanligining qancha ulushini tushuntirishini ko'rsatadi. `1` — mukammal moslik, `0` — doim o'rtacha qiymatni aytadigan sodda model darajasi, manfiy qiymat esa o'rtachadan ham yomon natija.
+- [[MAE (o'rtacha absolyut xato)|mae]]: xatolar modullarining o'rtachasi — tushunish eng oson va chetlanuvchilarga kamroq sezgir.
+- MSE va [[RMSE|rmse]]: RMSE = `√MSE` bo'lib, nishon bilan bir xil o'lchov birligida (masalan, million so'm yoki gradus) chiqadi va katta xatolarni qattiqroq jazolaydi.
+- [[R² (determinatsiya koeffitsiyenti)|r2-score]]: model nishon o'zgaruvchanligining qancha ulushini tushuntirishini ko'rsatadi. `1` — mukammal moslik, `0` — doim o'rtacha qiymatni aytadigan sodda model darajasi, manfiy qiymat esa o'rtachadan ham yomon natija.
 
 ```python try
 import numpy as np
@@ -187,7 +187,7 @@ plt.title("Test to'plamida qoldiqlar taqsimoti")
 
 Chiziqli regressiya bir nechta muhim farazlarga tayanadi: kirish va chiqish orasida chiziqli aloqa borligi, katta chetlanuvchi nuqtalar chiziqni o'ziga tortib ketmasligi hamda belgilar bir-birini aynan takrorlamasligi (**multikollinearlik** yo'qligi). Agar ikki belgi deyarli bir xil ma'lumot bersa, koeffitsiyentlar beqaror bo'lib qoladi.
 
-Ma'lumot egri chiziq bo'ylab joylashgan bo'lsa, belgilardan darajali hadlar (`x²`, `x³`) qo'shish — ya'ni **polinomial regressiya** yordam beradi. Lekin daraja haddan tashqari oshib ketsa, model shovqinni yodlab olishi mumkin. Keyingi mavzuda aynan shu overfitting muammosi va regulyarizatsiyani o'rganamiz.
+Ma'lumot egri chiziq bo'ylab joylashgan bo'lsa, belgilardan darajali hadlar (`x²`, `x³`) qo'shish — ya'ni [[polinomial regressiya|polynomial-regression]] yordam beradi. Lekin daraja haddan tashqari oshib ketsa, model shovqinni yodlab olishi mumkin. Keyingi mavzuda aynan shu [[overfitting]] muammosi va [[regulyarizatsiyani|regularization]] o'rganamiz.
 
 ```quiz
 question: Qoldiqlar (residuals) grafigida nuqtalar tasodifiy tarqalish o'rniga aniq egri U-shakl hosil qilsa, bu nimadan darak beradi?

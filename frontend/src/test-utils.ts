@@ -20,7 +20,12 @@ export function mockApi(handlers: Record<string, Handler>): Call[] {
       const call: Call = {
         path: input,
         method,
-        body: init.body ? JSON.parse(String(init.body)) : undefined,
+        body:
+          init.body instanceof FormData
+            ? init.body
+            : init.body
+              ? JSON.parse(String(init.body))
+              : undefined,
         csrf: headers["X-CSRFToken"] ?? null,
       };
       calls.push(call);

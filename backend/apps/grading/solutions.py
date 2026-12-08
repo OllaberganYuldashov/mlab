@@ -85,9 +85,9 @@ def docker_runner(image: str) -> Runner:
     return run
 
 
-def launcher_runner(url: str) -> Runner:
+def launcher_runner(url: str, token: str) -> Runner:
     """Ishlayotgan sandbox-launcher orqali (CI, #214): worker bilan bir xil zanjir va cheklovlar."""
-    sandbox = LauncherSandbox(url)
+    sandbox = LauncherSandbox(url, token)
 
     def run(payload: dict[str, Any]) -> dict[str, Any]:
         try:

@@ -121,6 +121,16 @@ echo '{"code": "x = 2 + 2", "tests": []}' | docker run --rm -i --network none ml
   sweeper 180 s (`STALE_RUNNING`) dan keyin darhol qayta yuboradi, 10 daqiqa kutmaydi.
 - Logga faqat natija turi, vaqt va so'rov hajmi yoziladi — kod va yashirin testlar hech qachon (test bilan).
 - Image: `sandbox/launcher.Dockerfile` (`docker` CLI + python3, root emas). Soket guruhi va compose — #203.
+- **Kim chaqira oladi (#490).** Ikki qatlam (defence in depth):
+  1. *Tarmoq:* prod'da launcher faqat `sandbox` tarmog'ida (`internal: true` — internetga chiqmaydi). Unga faqat
+     `worker` (`/run`) va `web` (holat sahifasi, `/healthz`) ulangan; db, redis, caddy, beat uni ko'rmaydi.
+  2. *Token:* `POST /run` faqat `Authorization: Bearer <SANDBOX_LAUNCHER_TOKEN>` bilan. Taqqoslash
+     `hmac.compare_digest` (doimiy vaqt — javob vaqtidan tokenni harfma-harf taxmin qilib bo'lmaydi). Tokensiz so'rov
+     tanasi o'qilmaydi va slot olinmaydi — web'dagi SSRF ham 2 slotni band qilib baholashni to'xtata olmaydi.
+     `/healthz` ochiq (Docker healthcheck va holat sahifasi). Token kamida 32 ko'rinadigan ASCII belgi; yo'q bo'lsa
+     launcher ham, prod Django ham ishga tushmaydi (fail fast). Yaratish:
+     `python3 -c "import secrets;print(secrets.token_urlsafe(32))"` → server `.env`.
+  Nega faqat tarmoq emas? Web holat sahifasi uchun launcher'ni ko'rishi kerak, web esa internetga eng ochiq servis.
 
 ## 7. Brauzerdagi "Tekshirish" (I3-04)
 

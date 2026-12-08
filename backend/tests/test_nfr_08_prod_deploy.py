@@ -61,7 +61,13 @@ def test_nfr_08_web_is_read_only_and_waits_for_migrations() -> None:
 def test_nfr_08_no_literal_secrets_in_compose() -> None:
     text = (ROOT / "deploy" / "compose.prod.yaml").read_text(encoding="utf-8")
     # Secret'lar faqat ${VAR:?...} orqali majburiy; literal parol/kalit yo'q.
-    for var in ("SECRET_KEY", "POSTGRES_PASSWORD", "ALLOWED_HOSTS", "CSRF_TRUSTED_ORIGINS"):
+    for var in (
+        "SECRET_KEY",
+        "POSTGRES_PASSWORD",
+        "ALLOWED_HOSTS",
+        "CSRF_TRUSTED_ORIGINS",
+        "SANDBOX_LAUNCHER_TOKEN",
+    ):
         assert f"${{{var}:?" in text, f"{var} majburiy emas"
     assert not re.search(r"(PASSWORD|SECRET_KEY):\s+[A-Za-z0-9]{8,}\s*$", text, re.MULTILINE)
 
@@ -71,9 +77,20 @@ def test_nfr_08_trusted_proxy_count_defaults_to_one() -> None:
 
 
 def test_nfr_08_database_and_redis_are_internal_only() -> None:
-    assert COMPOSE["networks"] == {"internal": {}}
-    for name in ("db", "redis", "web"):
+    assert COMPOSE["networks"] == {"internal": {}, "sandbox": {"internal": True}}
+    for name in ("db", "redis"):
         assert SERVICES[name]["networks"] == ["internal"]
+    assert SERVICES["web"]["networks"] == ["internal", "sandbox"]
+
+
+def test_agr_03_490_only_worker_and_web_reach_launcher() -> None:
+    # #490: launcher alohida tarmoqda (tashqi chiqishsiz); `/run` — worker, `/healthz` — web.
+    on_sandbox = {n for n, s in SERVICES.items() if "sandbox" in (s.get("networks") or [])}
+    assert on_sandbox == {"worker", "web", "sandbox-launcher"}
+    assert SERVICES["sandbox-launcher"]["networks"] == ["sandbox"]
+    token = "${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}"
+    assert COMPOSE["x-backend-env"]["SANDBOX_LAUNCHER_TOKEN"] == token
+    assert SERVICES["sandbox-launcher"]["environment"]["SANDBOX_LAUNCHER_TOKEN"] == token
 
 
 @pytest.mark.parametrize("dockerfile", ["backend/Dockerfile", "frontend/Dockerfile"])
@@ -180,7 +197,7 @@ def test_agr_03_docker_socket_only_in_launcher() -> None:
     assert mounted == {"sandbox-launcher"}
     launcher = SERVICES["sandbox-launcher"]
     assert not launcher.get("ports")
-    assert launcher["networks"] == ["internal"]
+    assert launcher["networks"] == ["sandbox"]
     assert launcher["environment"]["SANDBOX_IMAGE"] == SERVICES["sandbox-image"]["image"]
     assert launcher["depends_on"]["sandbox-image"]["condition"] == "service_completed_successfully"
     assert launcher["group_add"] == [
@@ -230,6 +247,10 @@ def test_agr_04_local_demo_compose_grades_too() -> None:
     assert {"worker", "beat", "sandbox-launcher", "sandbox-image"} <= set(local)
     assert any("docker.sock" in str(v) for v in local["sandbox-launcher"]["volumes"])
     assert not local["sandbox-launcher"].get("ports")
+    # #490: lokal demo ham token bilan — worker va launcher'da bir xil, launcher talabiga mos.
+    token = local["worker"]["environment"]["SANDBOX_LAUNCHER_TOKEN"]
+    assert local["sandbox-launcher"]["environment"]["SANDBOX_LAUNCHER_TOKEN"] == token
+    assert len(token) >= 32
 
 
 def test_agr_04_smoke_checks_worker_and_launcher() -> None:

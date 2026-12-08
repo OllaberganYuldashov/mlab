@@ -1,10 +1,12 @@
 /** UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi. */
 import { useEffect, useRef, useState } from "react";
 import { api, type ApiSchema, type Me } from "./api";
+import Avatar from "./Avatar";
 import type { Announcement } from "./chat/chat";
 import { showTime } from "./datetime";
 import { type MessageKey, t } from "./i18n";
 import { Link } from "./Link";
+import LogoMark from "./LogoMark";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme";
 
 type MenuId = "bell" | "theme" | "user" | null;
@@ -73,13 +75,6 @@ function saveSeenId(id: number): void {
   } catch {
     // localStorage cheklangan muhitlarda e'tiborsiz qoldiriladi
   }
-}
-
-function initials(fullName: string): string {
-  const [first, second] = fullName.trim().split(/\s+/).filter(Boolean);
-  if (!first) return "?";
-  if (!second) return first.slice(0, 2).toUpperCase();
-  return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
 }
 
 export default function SiteHeader({
@@ -206,13 +201,16 @@ export default function SiteHeader({
   const isLabs = path.startsWith("/labs/");
   const isDatasets = path === "/datasets";
   const isGlossary = path === "/glossary";
+  const isMyScores = path === "/my-scores";
   const isSections = path === "/sections" || path.startsWith("/sections/");
+  const isReports = path === "/reports";
 
   return (
     <header className="site-header" ref={headerRef}>
       <div className="site-header-inner">
         <div className="header-left">
           <Link to="/" className="site-brand" onClick={() => setOpenMenu(null)}>
+            <LogoMark className="site-brand-mark" />
             {t("app.title")}
           </Link>
           {me && (
@@ -229,10 +227,20 @@ export default function SiteHeader({
               <Link to="/glossary" aria-current={isGlossary ? "page" : undefined} onClick={() => setOpenMenu(null)}>
                 {t("nav.glossary")}
               </Link>
-              {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
-                <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
-                  {t("nav.sections")}
+              {me.role === "student" && (
+                <Link to="/my-scores" aria-current={isMyScores ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                  {t("score.title")}
                 </Link>
+              )}
+              {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
+                <>
+                  <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                    {t("nav.sections")}
+                  </Link>
+                  <Link to="/reports" aria-current={isReports ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                    {t("nav.reports")}
+                  </Link>
+                </>
               )}
             </nav>
           )}
@@ -330,9 +338,7 @@ export default function SiteHeader({
                 aria-haspopup="menu"
                 onClick={() => setOpenMenu(openMenu === "user" ? null : "user")}
               >
-                <span className="avatar-circle" aria-hidden="true">
-                  {initials(me.full_name)}
-                </span>
+                <Avatar fullName={me.full_name} photoUrl={me.photo_url} decorative />
               </button>
               {openMenu === "user" && (
                 <div
@@ -347,12 +353,20 @@ export default function SiteHeader({
                     <span className="badge badge-info">{t(ROLE_KEY[me.role])}</span>
                   </div>
                   <Link
-                    to="/"
+                    to="/profile"
                     role="menuitem"
                     className="menu-item"
                     onClick={() => setOpenMenu(null)}
                   >
                     {t("header.profile")}
+                  </Link>
+                  <Link
+                    to="/my-data"
+                    role="menuitem"
+                    className="menu-item"
+                    onClick={() => setOpenMenu(null)}
+                  >
+                    {t("myData.title")}
                   </Link>
                   <Link
                     to="/change-password"

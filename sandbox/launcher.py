@@ -10,17 +10,20 @@ Javoblar (worker `apps/grading/sandbox.py: LauncherSandbox`):
 - 200 + `code_error` — 60 s, xotira chegarasi yoki juda katta chiqish (talaba kodi sababchi,
   qayta urinilmaydi);
 - 503 — band (2 konteyner ishlayapti) yoki Docker ishlamayapti: worker keyinroq qayta urinadi;
-- 400/404/405/411/413 — noto'g'ri so'rov.
+- 400/404/405/411/413 — noto'g'ri so'rov;
+- 401 — `Authorization: Bearer <SANDBOX_LAUNCHER_TOKEN>` yo'q yoki noto'g'ri (#490):
+  tana o'qilmaydi, slot band qilinmaydi. `GET /healthz` token so'ramaydi.
 
 `GET /healthz` — liveness (Docker'ga tegmaydi). `GET /healthz?deep=1` (#489, ADM-03) —
 `docker version` (≤ 2 s; natija 5 s kesh — so'rovlar oqimi jarayon yaratmasin): 200 yoki 503.
 
-Faqat stdlib. Ishga tushirish: `SANDBOX_IMAGE=mlab-sandbox:<versiya> python launcher.py`
-(port 8080, faqat ichki tarmoq).
+Faqat stdlib. Ishga tushirish: `SANDBOX_IMAGE=mlab-sandbox:<versiya>
+SANDBOX_LAUNCHER_TOKEN=<kamida 32 belgi> python launcher.py` (port 8080, faqat `sandbox` tarmog'i).
 """
 
 from __future__ import annotations
 
+import hmac
 import json
 import logging
 import os
@@ -50,6 +53,7 @@ REQUEST_TIMEOUT = 10  # s: so'rov tanasini o'qish uchun
 DOCKER_HEALTH_TIMEOUT = 2  # s: worker `HEALTH_TIMEOUT` (3 s) dan kichik (#489)
 DOCKER_HEALTH_TTL = 5  # s: deep healthz natijasi keshi
 MAX_CONNECTIONS = 16  # bir vaqtdagi ulanishlar (2 ta ishlaydi, qolgani 503 oladi)
+TOKEN_MIN_LENGTH = 32  # #490: `secrets.token_urlsafe(32)` → 43 belgi
 
 # ADR-0007 2-band — `sandbox/tests/test_image_attacks.py` dagi LIMITS bilan aynan bir xil
 # (test tekshiradi). /tmp — konteyner ichidagi tmpfs, xostniki emas.
@@ -243,7 +247,23 @@ class Launcher:
         return True
 
 
-def make_handler(launcher: Launcher) -> type[BaseHTTPRequestHandler]:
+def check_token(token: str) -> bytes:
+    """#490: `SANDBOX_LAUNCHER_TOKEN` tekshiruvi (fail fast) — worker `prod.py` bilan bir xil qoida.
+
+    Kamida 32 belgi, faqat ko'rinadigan ASCII (`!`..`~`): bo'shliq va boshqaruv belgilari yo'q.
+    """
+    if len(token) < TOKEN_MIN_LENGTH or not all("!" <= c <= "~" for c in token):
+        raise ValueError(
+            f"SANDBOX_LAUNCHER_TOKEN berilmagan, {TOKEN_MIN_LENGTH} belgidan qisqa "
+            "yoki ko'rinmas/ASCII bo'lmagan belgili"
+        )
+    return f"Bearer {token}".encode("ascii")
+
+
+def make_handler(launcher: Launcher, token: str) -> type[BaseHTTPRequestHandler]:
+    # Boshqa konteynerdagi SSRF/RCE `POST /run` bilan slotlarni band qila olmasin (#490).
+    expected = check_token(token)
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "mlab-launcher"
         sys_version = ""
@@ -278,9 +298,21 @@ def make_handler(launcher: Launcher) -> type[BaseHTTPRequestHandler]:
             else:
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not_found"})
 
+        def _authorized(self) -> bool:
+            given = self.headers.get("Authorization", "")
+            # Doimiy vaqtli taqqoslash (timing orqali tokenni taxmin qilib bo'lmasin).
+            return hmac.compare_digest(given.encode("utf-8", "surrogateescape"), expected)
+
         def do_POST(self) -> None:
             if self.path != "/run":
                 self._send(HTTPStatus.NOT_FOUND, {"error": "not_found"})
+                return
+            # Tokensiz so'rov — tana o'qilmaydi, slot olinmaydi (#490).
+            # Sarlavha qiymati logga yozilmaydi.
+            if not self._authorized():
+                self.close_connection = True
+                logger.warning(json.dumps({"event": "launcher.unauthorized"}))
+                self._send(HTTPStatus.UNAUTHORIZED, {"error": "unauthorized"})
                 return
             length = self.headers.get("Content-Length")
             if length is None or not length.isdigit():
@@ -384,11 +416,12 @@ def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
     try:
         launcher = Launcher(os.environ.get("SANDBOX_IMAGE", ""))
+        handler = make_handler(launcher, os.environ.get("SANDBOX_LAUNCHER_TOKEN", ""))
     except ValueError as exc:
         logger.error(json.dumps({"event": "launcher.config_error", "reason": str(exc)}))
         return 2
     launcher.reap()
-    server = LimitedServer(("0.0.0.0", PORT), make_handler(launcher))  # noqa: S104 — ichki tarmoq
+    server = LimitedServer(("0.0.0.0", PORT), handler)  # noqa: S104 — `sandbox` tarmog'i, token
     logger.info(json.dumps({"event": "launcher.start", "port": PORT, "image": launcher.image}))
     server.serve_forever()
     return 0

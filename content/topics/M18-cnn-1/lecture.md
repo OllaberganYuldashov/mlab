@@ -4,7 +4,7 @@
 
 Inson ko'zi rasmga qaraganda darhol raqamni, yuzni yoki yo'l belgisini ko'radi. Kompyuter uchun esa kulrang (grayscale) rasm shunchaki piksellar yorqinligidan iborat 2D sonlar matritsasidir (rangli RGB rasm esa uchta kanal: qizil, yashil, ko'k matritsalar to'plami).
 
-Oddiy **MLP** rasmni qabul qilish uchun matritsani bitta uzun 1D vektorga yoyib yuboradi. Natijada bir-birining tepasida va yonida turgan qo'shni piksellarning fazoviy bog'liqligi yo'qoladi, rasm biroz o'ngga siljisa esa tarmoq uni tamoman boshqa obyekt deb qabul qiladi. Quyida `digits` dagi 8×8 raqam aslida qanday sonlar matritsasi ekanini ko'ring:
+Oddiy [[MLP|mlp]] rasmni qabul qilish uchun matritsani bitta uzun 1D vektorga yoyib yuboradi. Natijada bir-birining tepasida va yonida turgan qo'shni piksellarning fazoviy bog'liqligi yo'qoladi, rasm biroz o'ngga siljisa esa tarmoq uni tamoman boshqa obyekt deb qabul qiladi. Quyida `digits` dagi 8×8 raqam aslida qanday sonlar matritsasi ekanini ko'ring:
 
 ```python try
 import matplotlib.pyplot as plt
@@ -26,7 +26,7 @@ print(rasm.astype(int))
 
 ## Svertka (convolution) amali
 
-**Svertkali neyron tarmoq (CNN)** rasmni yoymasdan, uning ustida kichik **filtr (kernel)** — masalan, `3×3` oyna — bilan qadamma-qadam siljiydi. Har bir pozitsiyada oynaning 9 ta qiymati rasmning mos 9 ta pikseli bilan elementma-element ko'paytirilib qo'shiladi va bitta natija soni hosil qilinadi.
+[[Svertkali neyron tarmoq (CNN)|cnn]] rasmni yoymasdan, uning ustida kichik [[filtr (kernel)|filter]] — masalan, `3×3` oyna — bilan qadamma-qadam siljiydi. Har bir pozitsiyada oynaning 9 ta qiymati rasmning mos 9 ta pikseli bilan elementma-element ko'paytirilib qo'shiladi va bitta natija soni hosil qilinadi.
 
 Filtr butun rasm bo'ylab yurib chiqqach, yangi 2D matritsa — **belgilar xaritasi (feature map)** paydo bo'ladi. Agar filtr vertikal chiziqni qidirishga moslangan bo'lsa, xaritada rasmning vertikal qirralari bor joylarida katta qiymatlar yonib chiqadi:
 
@@ -68,7 +68,7 @@ Umumiy chiqish o'lchami formulasi: `out = floor((N + 2p - K) / s) + 1`.
 
 ## O'rganiladigan filtrlar ierarxiyasi
 
-Yuqorida vertikal va gorizontal filtr raqamlarini o'zimiz qo'lda yozdik. Haqiqiy CNN da esa hech kim filtrni qo'lda o'ylab topmaydi — har bir filtrning 9 ta soni oddiy **o'rganiladigan og'irliklar** bo'lib, ular o'qitish davomida backpropagation orqali ma'lumotdan avtomatik topiladi.
+Yuqorida vertikal va gorizontal filtr raqamlarini o'zimiz qo'lda yozdik. Haqiqiy CNN da esa hech kim filtrni qo'lda o'ylab topmaydi — har bir filtrning 9 ta soni oddiy **o'rganiladigan og'irliklar** bo'lib, ular o'qitish davomida [[backpropagation]] orqali ma'lumotdan avtomatik topiladi.
 
 Chuqur CNN da ajoyib **belgilar ierarxiyasi** shakllanadi: birinchi qatlamlar oddiy qirralar, chiziqlar va rang o'tishlarini taniydi; o'rta qatlamlar ulardan burchaklar, halqalar va naqshlarni yig'adi; oxirgi qatlamlar esa ko'z, g'ildirak yoki butun obyekt qismlarini ajrata oladi.
 
@@ -84,7 +84,7 @@ explain: Filtrlar — tarmoqning o'rganiladigan og'irliklari; backpropagation ul
 
 ## Parametrlar tejami va og'irliklarni bo'lishish
 
-CNN ning eng katta muhandislik ustunligi — **og'irliklarni bo'lishish (weight sharing)**. Bitta `3×3` filtr rasmning chap burchagida ham, o'ng pastida ham aynan o'sha 9 ta og'irlik bilan ishlaydi. Bu ikki ulkan foyda beradi: birinchidan, parametrlar soni yuzlab marta kamayadi (overfitting kamroq); ikkinchidan, obyekt rasmning qayerida turganidan qat'i nazar taniladi (**siljishga chidamlilik**).
+CNN ning eng katta muhandislik ustunligi — **og'irliklarni bo'lishish (weight sharing)**. Bitta `3×3` filtr rasmning chap burchagida ham, o'ng pastida ham aynan o'sha 9 ta og'irlik bilan ishlaydi. Bu ikki ulkan foyda beradi: birinchidan, parametrlar soni yuzlab marta kamayadi ([[overfitting]] kamroq); ikkinchidan, obyekt rasmning qayerida turganidan qat'i nazar taniladi (**siljishga chidamlilik**).
 
 Quyidagi kodda oddiy to'liq bog'langan qatlam (MLP) va svertka qatlami (CNN) uchun parametrlar sonini raqamlarda taqqoslang:
 
@@ -110,13 +110,13 @@ print(f"CNN {mlp_param / cnn_param:.0f} marta kamroq parametr ishlatadi!")
 
 Rangli rasm 3 ta kanalga ega (`H × W × 3` — Qizil, Yashil, Ko'k). Bunday rasmga qo'llanadigan bitta `3×3` filtr aslida `3 × 3 × 3` o'lchamli kichik kub bo'lib, uchala rang kanalini bir vaqtning o'zida qo'shib bitta 2D belgilar xaritasini chiqaradi.
 
-Agar qatlamda `32` ta filtr bo'lsa, natijada `32` ta kanaldan iborat hajmli tensor chiqadi va keyingi svertka qatlami aynan shu 32 kanal ustida ishlaydi. Har svertkadan so'ng manfiy qiymatlarni nolga aylantiruvchi **ReLU** faollashtirish funksiyasi qo'llanadi.
+Agar qatlamda `32` ta filtr bo'lsa, natijada `32` ta kanaldan iborat hajmli tensor chiqadi va keyingi svertka qatlami aynan shu 32 kanal ustida ishlaydi. Har svertkadan so'ng manfiy qiymatlarni nolga aylantiruvchi [[ReLU|relu]] faollashtirish funksiyasi qo'llanadi.
 
 ## Interaktiv tajriba: svertka chiqishi va ReLU aktivatsiyasi
 
 CNN dagi har bir filtr piksel bo'lagining og'irlikli yig'indisini (`w·x + b`) hisoblaydi va natijani ReLU orqali o'tkazadi — shunda faqat mos kelgan belgi (chegara, burchak) musbat signal beradi, mos kelmaganlari nolga tushadi.
 
-**Nimaga e'tibor bering:** aktivatsiya sifatida **ReLU** ni tanlang, `w` va `b` ni o'zgartiring — bias (`b`) ni manfiy qilganda neyron faqat kuchliroq kirish signallaridagina faollashishini (boshqalari 0 bo'lishini) kuzating.
+**Nimaga e'tibor bering:** aktivatsiya sifatida **ReLU** ni tanlang, `w` va `b` ni o'zgartiring — [[bias]] (`b`) ni manfiy qilganda neyron faqat kuchliroq kirish signallaridagina faollashishini (boshqalari 0 bo'lishini) kuzating.
 
 ```visual
 widget: neuron
@@ -135,9 +135,9 @@ explain: ReLU tarmoqqa murakkab nochiziq tasvir belgilarini o'rganish imkonini b
 
 ## Qisqa xulosa va keyingi qadam
 
-Birinchi qismda biz svertkali neyron tarmoqlarning asosiy g'oyalarini ko'rib chiqdik: kulrang va RGB rasmlar sonlar matritsasi sifatida qaraladi, **svertka filtrlari** mahalliy naqshlarni topib belgilar xaritasini quradi, **padding va stride** chiqish o'lchamini boshqaradi, **og'irliklarni bo'lishish** esa parametrlar sonini yuzlab marta tejaydi.
+Birinchi qismda biz svertkali neyron tarmoqlarning asosiy g'oyalarini ko'rib chiqdik: kulrang va RGB rasmlar sonlar matritsasi sifatida qaraladi, [[svertka|convolution]] filtrlari mahalliy naqshlarni topib belgilar xaritasini quradi, **padding va stride** chiqish o'lchamini boshqaradi, **og'irliklarni bo'lishish** esa parametrlar sonini yuzlab marta tejaydi.
 
-Keyingi bosqichda to'liq CNN arxitekturasini yig'ish uchun yana muhim qismlar kerak bo'ladi: xaritalarni ixchamlashtiruvchi **pooling**, ResNet kabi mashhur arxitekturalar, **transfer learning** va **data augmentation**. Bularni keyingi ma'ruzada (M19) amaliy misollar bilan o'rganamiz.
+Keyingi bosqichda to'liq CNN arxitekturasini yig'ish uchun yana muhim qismlar kerak bo'ladi: xaritalarni ixchamlashtiruvchi [[pooling]], ResNet kabi mashhur arxitekturalar, [[transfer learning|transfer-learning]] va **data augmentation**. Bularni keyingi ma'ruzada (M19) amaliy misollar bilan o'rganamiz.
 
 ```quiz
 question: 10×10 o'lchamli rasmga padding = 0, stride = 1 bilan 3×3 svertka filtri qo'llansa, belgilar xaritasi o'lchami qanday bo'ladi?

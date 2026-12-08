@@ -8,16 +8,20 @@ A01-A05 yechimlari sandbox paketlari bilan: `manage.py check_lab_solutions ../co
 from __future__ import annotations
 
 import json
+import secrets
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import StringIO
 from pathlib import Path
+from typing import Any
 
 import pytest
 from django.core.management import CommandError, call_command
 
 from apps.grading.solutions import Failure, Runner, check_labs, launcher_runner, local_runner
+
+TOKEN = secrets.token_urlsafe(32)  # #490: soxta launcher tokeni
 
 ASSIGNMENT = """code: A01
 title: Yig'indi
@@ -175,6 +179,10 @@ def _fake_launcher(run: Runner) -> tuple[ThreadingHTTPServer, str]:
 
     class Handler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
+            if self.headers.get("Authorization") != f"Bearer {TOKEN}":  # #490: launcher kabi
+                self.send_response(401)
+                self.end_headers()
+                return
             payload = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             body = json.dumps(run(payload)).encode()
             self.send_response(200 if self.path == "/run" else 404)
@@ -191,10 +199,11 @@ def _fake_launcher(run: Runner) -> tuple[ThreadingHTTPServer, str]:
     return server, f"http://127.0.0.1:{server.server_address[1]}"
 
 
-def test_agr_04_launcher_runner_checks_through_http(root: Path) -> None:
+def test_agr_04_launcher_runner_checks_through_http(root: Path, settings: Any) -> None:
+    settings.SANDBOX_LAUNCHER_TOKEN = TOKEN
     server, url = _fake_launcher(local_runner(sys.executable, root / "datasets"))
     try:
-        checked, failures = check_labs(root, launcher_runner(url))
+        checked, failures = check_labs(root, launcher_runner(url, TOKEN))
         assert (checked, failures) == (15, [])
         out = StringIO()
         call_command("check_lab_solutions", str(root), "--launcher", url, stdout=out)
@@ -204,8 +213,14 @@ def test_agr_04_launcher_runner_checks_through_http(root: Path) -> None:
         server.server_close()
 
 
+def test_agr_03_490_check_command_requires_launcher_token(root: Path, settings: Any) -> None:
+    settings.SANDBOX_LAUNCHER_TOKEN = ""
+    with pytest.raises(CommandError, match="SANDBOX_LAUNCHER_TOKEN"):
+        call_command("check_lab_solutions", str(root), "--launcher", "http://127.0.0.1:9")
+
+
 def test_agr_04_launcher_unavailable_is_a_failure(root: Path) -> None:
-    checked, failures = check_labs(root, launcher_runner("http://127.0.0.1:9/"), only="A01")
+    checked, failures = check_labs(root, launcher_runner("http://127.0.0.1:9/", TOKEN), only="A01")
     assert checked > 0
     assert failures
     assert failures[0].reason.startswith("runner_failed: launcher:")
