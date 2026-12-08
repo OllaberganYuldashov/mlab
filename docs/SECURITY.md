@@ -38,6 +38,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | AUTH_RESET_PASSWORD_RATE | Parol tiklash, tiklovchi bo'yicha (default 60/hour) | .env.example | Server .env |
 | AUTH_INSTRUCTOR_CREATE_RATE | O'qituvchi yaratish, yaratuvchi bo'yicha (default 30/hour) | .env.example | Server .env |
 | GRADE_CONFIRM_RATE | Yakuniy ballni tasdiqlash/o'zgartirish, o'qituvchi bo'yicha (default 120/hour) | .env.example | Server .env |
+| GRADEBOOK_EXPORT_RATE | Baholash jurnali Excel eksporti, o'qituvchi bo'yicha (default 60/hour; GRD-04) | .env.example | Server .env |
 | QUIZ_START_RATE, QUIZ_ANSWERS_RATE, QUIZ_SUBMIT_RATE | Mavzu testi boshlash/saqlash/topshirish, talaba bo'yicha (default 30/hour, 60/min, 30/hour) | .env.example | Server .env |
 | SUBMISSION_ANSWERS_RATE | Tushunish savollariga javob, talaba bo'yicha (default 30/hour) | .env.example | Server .env |
 | INSTRUCTOR_LIMIT_RATE | O'qituvchi talaba limitini o'zgartirish, admin bo'yicha (default 60/hour) | .env.example | Server .env |
