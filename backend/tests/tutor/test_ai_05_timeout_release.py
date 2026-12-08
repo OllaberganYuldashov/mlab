@@ -50,6 +50,11 @@ def _drain_pool() -> None:
     views._TUTOR_POOL.submit(lambda: None).result(timeout=5)
 
 
+def _wait_for(event: threading.Event) -> None:
+    """Pool'da bir nechta ishchi bor: bo'sh vazifa provayderdan oldin tugashi mumkin."""
+    assert event.wait(timeout=5), "kechiktirilgan bo'shatish 5 s ichida bajarilmadi"
+
+
 def test_ai_05_timeout_keeps_lock_and_quota_until_provider_finishes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -60,11 +65,15 @@ def test_ai_05_timeout_keeps_lock_and_quota_until_provider_finishes(
     monkeypatch.setattr(views, "TOTAL_TIMEOUT", -0.9)  # wait_for 0.1 s
     released: list[tuple[int, str]] = []
     refunded: list[quota.Ticket] = []
+    unlocked = threading.Event()
     real_release_inflight = quota.release_inflight
 
     def _record_inflight(sid: int, tok: str) -> bool:
         released.append((sid, tok))
-        return real_release_inflight(sid, tok)
+        try:
+            return real_release_inflight(sid, tok)
+        finally:
+            unlocked.set()
 
     monkeypatch.setattr(quota, "release_inflight", _record_inflight)
     monkeypatch.setattr(quota, "release", lambda ticket: refunded.append(ticket))
@@ -82,7 +91,7 @@ def test_ai_05_timeout_keeps_lock_and_quota_until_provider_finishes(
         assert second.json()["code"] == "ai_busy"
 
         provider.gate.set()
-        _drain_pool()
+        _wait_for(unlocked)
         _drain_pool()
         assert [sid for sid, _ in released] == [student.pk]
         assert len(refunded) == 1
