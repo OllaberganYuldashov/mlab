@@ -126,16 +126,19 @@ def test_rpt_01_group_report_tables(group: dict[str, Any]) -> None:
         "Topshiriqlar",
         "Faollik",
     ]
-    names = [row[0] for row in results.rows]
-    assert names == ["=CMD()", "Aliyev Ali"]  # FIO bo'yicha tartib
-    ali = results.rows[1]
+    # Tartib FIO bo'yicha (DB collation'iga bog'liq) — qatorlar nom bo'yicha olinadi.
+    by_name = {row[0]: row for row in results.rows}
+    assert set(by_name) == {"=CMD()", "Aliyev Ali"}
+    ali = by_name["Aliyev Ali"]
     assert ali[1] == group["ali"].hemis_id
     assert ali[-1] == "yo'q"  # tasdiqlanmagan
     assert assignments.header[1] == "A01"
-    assert assignments.rows[1][1:] == [Decimal("80.00"), "1/1"]
-    assert assignments.rows[0][1:] == ["topshirilmagan", "0/1"]
-    assert activity.rows[1][1] == Decimal("100.00")  # qatnashish
-    assert activity.rows[0][1] == Decimal("0.00")
+    cells = {row[0]: list(row[1:]) for row in assignments.rows}
+    assert cells["Aliyev Ali"] == [Decimal("80.00"), "1/1"]
+    assert cells["=CMD()"] == ["topshirilmagan", "0/1"]
+    parts = {row[0]: row[1] for row in activity.rows}
+    assert parts["Aliyev Ali"] == Decimal("100.00")  # qatnashish
+    assert parts["=CMD()"] == Decimal("0.00")
 
 
 def test_rpt_01_student_report_tables(group: dict[str, Any]) -> None:
