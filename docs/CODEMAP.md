@@ -31,14 +31,14 @@
 
 ## backend/apps/certificates
 
-- `backend/apps/certificates/admin.py` — GRD-05: sertifikatlar admin'da faqat ko'rish uchun (admin, super admin); qo'lda o'zgarmaydi.
+- `backend/apps/certificates/admin.py` — GRD-05, GRD-07 (#307): sertifikatlar Django Admin'da — ko'rish va bekor qilish (sabab bilan).
 - `backend/apps/certificates/apps.py`
 - `backend/apps/certificates/models.py` — GRD-05 (#306): sertifikat — 90+ ball tasdiqlanganda bir marta yaratiladigan hujjat yozuvi.
 - `backend/apps/certificates/pdf.py` — GRD-05 (#306, #521): sertifikat PDF'i (ReportLab canvas, Noto Sans/Serif, QR — ADR-0009).
-- `backend/apps/certificates/service.py` — GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta yozuv).
+- `backend/apps/certificates/service.py` — GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta yozuv); GRD-07 (#307).
 - `backend/apps/certificates/signals.py` — GRD-05 (#306): `FinalGrade` saqlanganda (API, admin, shell) — 90+ bo'lsa sertifikat beriladi.
 - `backend/apps/certificates/urls.py`
-- `backend/apps/certificates/views.py` — GRD-05 (#306): talabaning o'z sertifikatlari — ro'yxat va PDF.
+- `backend/apps/certificates/views.py` — GRD-05 (#306): talabaning o'z sertifikatlari — ro'yxat va PDF; GRD-06 (#307) — tekshirish.
 
 ## backend/apps/chat
 
@@ -187,7 +187,7 @@
 - `backend/tests/` — 14 fayl
 - `backend/tests/accounts/` — 8 fayl
 - `backend/tests/audit/` — 3 fayl
-- `backend/tests/certificates/` — 1 fayl
+- `backend/tests/certificates/` — 2 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 16 fayl
 - `backend/tests/grading/` — 20 fayl

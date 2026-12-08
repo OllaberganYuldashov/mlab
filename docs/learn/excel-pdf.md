@@ -88,3 +88,20 @@ cd backend && uv run pytest tests/test_grd_05_export_libs.py --no-cov -q
   ishlaydi. Idempotentlik — `(student, course)` noyob indeksi; qayta tasdiqlash yangi hujjat yaratmaydi.
 - Raqam tasodifiy (Crockford base32: `I`, `L`, `O`, `U` yo'q — qog'ozdan o'qishda adashmaydi), QR esa alohida
   taxmin qilib bo'lmaydigan `token` ga olib boradi (`/verify/<token>`, GRD-06).
+
+## 7. Amalda: tekshirish va bekor qilish (GRD-06, GRD-07, #307)
+
+- **Ochiq endpoint** (`GET /api/certificates/verify/<token>`): `authentication_classes = ()` — sessiya umuman
+  o'qilmaydi, kirgan foydalanuvchi ham xuddi shu javobni oladi (ruxsatga qarab javob o'zgarmaydi → IDOR yo'q).
+  Javobda faqat kerakli minimum: holat, raqam, FIO, kurs, o'qituvchi, sana. Hemis ID, ball va bekor qilish
+  sababi chiqmaydi ("minimal oshkor qilish" tamoyili).
+- **Kalit va raqam farqi:** raqam qog'ozda ochiq yoziladi — u bilan tekshirib bo'lmaydi; tekshirish faqat 192 bitli
+  `token` (QR) bilan. Noma'lum va noto'g'ri shakldagi kalit — bir xil 404 (shakl regex bilan bazaga so'rovsiz rad).
+- **Rate limit IP bo'yicha** (`CERTIFICATE_VERIFY_RATE`): kalitni taxmin qilib bo'lmaydi, cheklov — yukdan himoya.
+- **Kalit loglarga tushmaydi:** `config/observability.py` dagi `safe_path` va `mask_text` `/verify/<token>` ni
+  `[REDACTED]` qiladi (Django'ning `Not Found: <yo'l>` yozuvi ham). Javobda `Cache-Control: no-store` —
+  bekor qilish darhol ko'rinadi.
+- **Bekor qilish Django Admin'da** (SRS 7: admin interfeysi — Django Admin): forma bitta maydonli (`revoke_reason`),
+  `save_model` modelni o'zi saqlamaydi — `service.revoke()` ni chaqiradi: `select_for_update` (ikki admin bir vaqtda
+  bossa, ikkinchisi xato oladi), audit (`CERTIFICATE_REVOKED`, sabab matni emas — `text_digest`). Bekor qilingan
+  sertifikat uchun `has_change_permission` → `False`, sahifa faqat ko'rish rejimida.
