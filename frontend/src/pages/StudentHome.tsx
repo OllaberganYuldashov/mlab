@@ -196,7 +196,11 @@ export default function StudentHome() {
             url="/api/me/announcements"
             socketPath="/ws/student"
           />
-          <ChatPanel url="/api/me/chat" socketPath="/ws/student" />
+          <ChatPanel
+            url="/api/me/chat"
+            socketPath="/ws/student"
+            recipientsUrl="/api/me/chat/recipients"
+          />
         </>
       )}
     </div>

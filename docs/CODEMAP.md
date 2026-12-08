@@ -209,8 +209,11 @@
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
 - `frontend/src/chat/AnnouncementsPanel.tsx` — COM-03: guruh e'lonlari. Talaba — `/api/me/announcements` (bosh sahifa va laboratoriya, faqat
-- `frontend/src/chat/ChatPanel.tsx` — COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
-- `frontend/src/chat/chat.ts` — Guruh chati (COM-01): xabar turlari va ro'yxatni birlashtirish. Server tarixi eng yangisidan
+- `frontend/src/chat/ChatComposer.tsx` — COM-04 (#368): matn va rasm (fayl yoki Ctrl+V screenshot) yuborish formasi.
+- `frontend/src/chat/ChatPanel.tsx` — COM-01, COM-02, COM-04, SET-05 (#368): messenjer uslubidagi chat — chapda suhbatlar (Guruh,
+- `frontend/src/chat/ImageLightbox.tsx` — COM-04 (#368): chatdagi rasmni kattalashtirib ko'rish oynasi (Escape va WCAG AA).
+- `frontend/src/chat/LabCommentsPanel.tsx` — COM-04 (#368): laboratoriya izohlari paneli. Talaba sahifasida kanal ochiq bo'lsa ko'rinadi
+- `frontend/src/chat/chat.ts` — Guruh chati (COM-01, COM-04): xabar turlari, suhbatlar ro'yxati, o'qilmaganlar soni, rasm tekshiruvi.
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da kk.oo.yyyy SS:DD (24 soat) ko'rsatiladi (SRS, UI-11 #355).
 - `frontend/src/glossary.ts` — CNT-02 (#357): kurs glossariysi ma'lumotlari va tezkor qidiruv xaritasi.
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
@@ -299,6 +302,7 @@
 - `frontend/e2e/activity.spec.ts` — MON-02, MON-06 (I4-02): laboratoriya ochilganda heartbeat va joriy qadam serverga ketadi; katak xatosi —
 - `frontend/e2e/auth.spec.ts` — AUTH-01/02: ro'yxatdan o'tish → chiqish → kirish. Backend'ning o'zi `backend/tests` da real PostgreSQL bilan
 - `frontend/e2e/autosave.spec.ts` — LAB-05: ishga tushirishda saqlanadi; tarmoq uzilsa — "oflayn", qaytganda yuboriladi; sahifa yangilansa ish joyida.
+- `frontend/e2e/chat-messenger.spec.ts` — COM-04 (#368): messenjer chat (suhbatlar, shaxsiy xabar, rasm/lightbox) va laboratoriya izohlari (yorug' va qorong'i).
 - `frontend/e2e/chat.spec.ts` — COM-01, SET-05 (I4-09): talaba bosh sahifasidagi va o'qituvchi guruh sahifasidagi chat bitta tarixni
 - `frontend/e2e/check.spec.ts` — AGR-01, LAB-07 (I3-04): "Tekshirish" — ko'rinadigan testlar haqiqiy Pyodide'da. Talaba kodi numpy import
 - `frontend/e2e/content-code.spec.ts` — CNT-04: `content/topics/*` dagi har bir "O'zing sinab ko'r" (```python try) bloki haqiqiy Pyodide'da xatosiz

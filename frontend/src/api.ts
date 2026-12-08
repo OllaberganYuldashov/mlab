@@ -45,7 +45,9 @@ export async function api<T = unknown>(
       headers["X-CSRFToken"] = await ensureCsrf();
     }
     const init: RequestInit = { method, headers, credentials: "same-origin" };
-    if (options.body !== undefined) {
+    if (options.body instanceof FormData) {
+      init.body = options.body;
+    } else if (options.body !== undefined) {
       headers["Content-Type"] = "application/json";
       init.body = JSON.stringify(options.body);
     }
