@@ -1555,6 +1555,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sections/{section_id}/reports/group.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Guruh hisoboti — PDF */
+        get: operations["sections_reports_group.pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/reports/group.xlsx": {
         parameters: {
             query?: never;
@@ -1602,6 +1619,23 @@ export interface paths {
          * @description Guruh o'qituvchisi (o'z guruhi) va admin; talaba guruhning tasdiqlangan a'zosi.
          */
         get: operations["sections_students_activity_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/students/{student_id}/report.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Talaba hisoboti — PDF */
+        get: operations["sections_students_report.pdf_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5770,6 +5804,28 @@ export interface operations {
             };
         };
     };
+    "sections_reports_group.pdf_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     "sections_reports_group.xlsx_retrieve": {
         parameters: {
             query?: never;
@@ -5856,6 +5912,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityReport"];
+                };
+            };
+        };
+    };
+    "sections_students_report.pdf_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description PDF fayl */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };

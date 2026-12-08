@@ -124,9 +124,10 @@
 
 - `backend/apps/reports/apps.py`
 - `backend/apps/reports/my_data.py` — RPT-05 (#313): "Mening ma'lumotlarim" — foydalanuvchining o'zi haqidagi ma'lumotlar to'plami.
+- `backend/apps/reports/pdf.py` — O'qituvchi hisobotlari PDF formatida (RPT-02; I5-11, #310; ADR-0009).
 - `backend/apps/reports/tables.py` — O'qituvchi hisobotlari (RPT-01; I5-10, #309): ma'lumot jadvallari formatdan alohida.
 - `backend/apps/reports/urls.py`
-- `backend/apps/reports/views.py` — O'qituvchi hisobotlari API (RPT-01; I5-10, #309). Jadvallar — `apps.reports.tables`.
+- `backend/apps/reports/views.py` — O'qituvchi hisobotlari API (RPT-01, RPT-02; I5-10 #309, I5-11 #310).
 - `backend/apps/reports/views_my_data.py` — RPT-05 (#313): "Mening ma'lumotlarim" API — faqat o'z ma'lumotlari (`apps.reports.my_data`).
 
 ## backend/apps/sections
@@ -192,7 +193,7 @@
 - `backend/tests/grading/` — 20 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 10 fayl
-- `backend/tests/reports/` — 2 fayl
+- `backend/tests/reports/` — 3 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 17 fayl
 - `backend/tests/tutor/` — 8 fayl
