@@ -28,6 +28,7 @@ const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
 const SectionPage = lazy(() => import("./pages/SectionPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
+const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
@@ -130,6 +131,7 @@ export default function App() {
 
   useEffect(() => {
     if (ready && !me && path === "/change-password") navigate("/login", true);
+    if (ready && !me && path === "/my-scores") navigate("/login?next=/my-scores", true);
   }, [ready, me, path]);
 
   async function logout() {
@@ -235,6 +237,10 @@ export default function App() {
         return <NotFound />;
       case "/topics":
         if (me) return <TopicsPage />;
+        return <NotFound />;
+      case "/my-scores":
+        if (!me) return null;
+        if (me.role === "student") return <MyScoresPage />;
         return <NotFound />;
       case "/sections":
         if (isStaffRole(me?.role)) return <SectionsPage canCreate={me?.role === "instructor"} />;
