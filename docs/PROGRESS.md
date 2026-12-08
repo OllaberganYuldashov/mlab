@@ -17,13 +17,16 @@
   `requeued_at` egallashda tozalanadi). Jami 4 ball. Ko'rik topilmalari → #487–#496.
 - Run A (8-dek, high): #490 → PR #503 (launcher token + `sandbox` tarmog'i), #278 → branch
   `claude/278-actions-auto-merge` (Actions auto-merge). Ikkalasi `needs:owner`; 3 ball.
+- Run C (8-dek, medium): #416 (PR #502, sanagichlar ajratildi + CONCURRENTLY indekslar), #302 (PR #506, faollik
+  balli — `docs/learn/grading-activity.md`), #304 (PR #509, jurnal API + Excel), #309 (shu PR, `apps/reports`). 8 ball.
 - CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
 - Claude (high): #489 (regrade + deep healthz), #491, #492, #493, #495; #365 (AUTH profil), #312 (RPT-03).
-  Egasida: #490 (PR #503), #278 (PR ochilmagan — pastda). Medium: #416, #309, #304, #302, #494.
+  Egasida: #490 (PR #503), #278 (PR ochilmagan — pastda). Medium: #494.
 - Gemini: #317, #364, #368 — shu run'da `blocked` → `ready` (bog'liqliklar yopilgan); qolgani Claude backend'larini
-  kutadi (#365 → #366, #309 → #310/#311, #304 → #305, #307 → #308, #313 → #314).
+  kutadi (#365 → #366, #307 → #308, #313 → #314). #305 (jurnal UI), #310 (PDF), #311 (hisobotlar UI) — Run C
+  backend'lari merge bo'lgach `ready`.
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
   ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high
   ulushi vaqtincha yuqori: xavfsizlik va sandbox doim high).
