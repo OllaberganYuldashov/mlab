@@ -1,7 +1,7 @@
 """Guruh chati va e'lonlar API (COM-01..03, SET-05).
 
 Talaba: `GET/POST /api/me/chat` — faqat o'zi tasdiqlangan a'zo bo'lgan guruh (ID so'rovdan
-olinmaydi — IDOR yo'q). O'qituvchi va admin: `GET/POST /api/sections/{id}/chat` — `sections_for`
+olinmaydi — IDOR yo'q). O'qituvchi va admin: `GET/POST /api/sections/{id}/chat` — `visible_sections`
 (begona — 404). Tarix — keyset: `?before=<id>`, eng yangisi birinchi, `PAGE_SIZE` tadan;
 `next_before` — keyingi sahifa.
 SET-05: chat o'chiq bo'lsa talaba yoza olmaydi (403 `chat_disabled`), o'qituvchi yozadi.
@@ -54,7 +54,7 @@ from apps.courses.models import Topic
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
-from apps.sections.views import sections_for
+from apps.sections.views import visible_sections
 from config.api import UserSettingThrottle
 
 PAGE_SIZE = 50
@@ -608,7 +608,7 @@ class ChatImageView(APIView):
                 .exists()
             ):
                 raise NotFound
-        elif not sections_for(user).filter(pk=message.section_id).exists():
+        elif not visible_sections(user).filter(pk=message.section_id).exists():
             raise NotFound
 
         response = HttpResponse(bytes(image.data), content_type=image.content_type)

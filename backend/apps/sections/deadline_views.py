@@ -20,7 +20,7 @@ from apps.audit import record
 from apps.audit.models import Action
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import IndependentDeadline, Membership
-from apps.sections.views import _locked_visible_section, sections_for
+from apps.sections.views import _locked_visible_section, visible_sections
 from config.api import inline_factory
 
 _CODE_RE = re.compile(r"^A(0[1-9]|[1-9][0-9])$")
@@ -45,7 +45,7 @@ class DeadlineListView(APIView):
         summary="Guruhning mustaqil topshiriq muddatlari",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        section = sections_for(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
+        section = visible_sections(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
         if section is None:
             raise NotFound
         deadlines = IndependentDeadline.objects.filter(section=section).order_by("assignment")
