@@ -16,6 +16,8 @@
 - `backend/apps/accounts/net.py` — Mijoz IP manzilini aniqlash (Caddy ortida — `X-Forwarded-For`, `TRUSTED_PROXY_COUNT`).
 - `backend/apps/accounts/permissions.py` — Rolga asoslangan DRF ruxsatlari (SRS 2.2).
 - `backend/apps/accounts/policies.py` — Obyekt darajasidagi qoidalar (CLAUDE.md 5.6): kim kimning parolini tiklaydi (AUTH-04, SRS 2.2).
+- `backend/apps/accounts/profile_views.py` — AUTH-09 (#365): profil API — o'z profili, rasm yuklash, boshqa foydalanuvchi profili, rasm.
+- `backend/apps/accounts/profiles.py` — AUTH-09 (#365): profil qoidalari — kim nimani ko'radi, rasm qayta kodlash, rasm URL'i.
 - `backend/apps/accounts/serializers.py` — Ro'yxatdan o'tish (AUTH-01) va yo'nalishlar ro'yxati serializer'lari.
 - `backend/apps/accounts/signals.py` — Kirish hodisalari audit jurnaliga (ADM-02): API va Django Admin login'i uchun bir xil.
 - `backend/apps/accounts/urls.py`
@@ -144,6 +146,7 @@
 - `backend/config/asgi.py` — ASGI: HTTP (Django) va WebSocket (Channels, ACC-05). uvicorn shu `application` ni ishlatadi.
 - `backend/config/celery.py` — Celery ilovasi (ADR-0001, ADR-0007; I3-06).
 - `backend/config/env.py` — Muhit o'zgaruvchilarini qat'iy o'qish (NFR-16, fail fast).
+- `backend/config/images.py` — Yuklangan rasmni tekshirish va metadatasiz qayta kodlash (AUTH-09 profil rasmi).
 - `backend/config/observability.py` — Kuzatuvchanlik (NFR-17) va loglarda maxfiylik (NFR-11, docs/SECURITY.md).
 - `backend/config/settings/base.py` — Umumiy sozlamalar. Muhitga xos fayllar: dev.py, test.py, prod.py.
 - `backend/config/settings/dev.py` — Lokal ishlab chiqish. Qiymatlar .env.example asosida (soxta).
@@ -156,7 +159,7 @@
 ## backend/tests
 
 - `backend/tests/` — 14 fayl
-- `backend/tests/accounts/` — 7 fayl
+- `backend/tests/accounts/` — 8 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
