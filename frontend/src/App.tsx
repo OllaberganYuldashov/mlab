@@ -30,6 +30,7 @@ const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
 const SectionPage = lazy(() => import("./pages/SectionPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
+const MyDataPage = lazy(() => import("./pages/MyDataPage"));
 const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
@@ -136,6 +137,7 @@ export default function App() {
 
   useEffect(() => {
     if (ready && !me && path === "/change-password") navigate("/login", true);
+    if (ready && !me && path === "/my-data") navigate("/login?next=/my-data", true);
     if (ready && !me && path === "/profile") navigate("/login?next=%2Fprofile", true);
     if (ready && !me && path === "/my-scores") navigate("/login?next=/my-scores", true);
   }, [ready, me, path]);
@@ -235,6 +237,9 @@ export default function App() {
             }}
           />
         );
+      case "/my-data":
+        if (!me) return null;
+        return <MyDataPage />;
       case "/profile":
         if (!me) return null;
         return (
