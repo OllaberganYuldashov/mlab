@@ -53,7 +53,7 @@ class Migration(migrations.Migration):
     atomic = False
 
     dependencies = [
-        ("audit", "0008_integrity_announcement_direction_actions"),
+        ("audit", "0009_indexes_416"),
         migrations.swappable_dependency(settings.AUTH_USER_MODEL),
     ]
 
