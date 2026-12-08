@@ -29,6 +29,17 @@
 - `backend/apps/audit/apps.py`
 - `backend/apps/audit/models.py` — Audit jurnali (ADM-02): kim, nima, qachon, qaysi obyekt, oldingi va yangi qiymat.
 
+## backend/apps/certificates
+
+- `backend/apps/certificates/admin.py` — GRD-05: sertifikatlar admin'da faqat ko'rish uchun (admin, super admin); qo'lda o'zgarmaydi.
+- `backend/apps/certificates/apps.py`
+- `backend/apps/certificates/models.py` — GRD-05 (#306): sertifikat — 90+ ball tasdiqlanganda bir marta yaratiladigan hujjat yozuvi.
+- `backend/apps/certificates/pdf.py` — GRD-05 (#306): sertifikat PDF'i (ReportLab canvas, Noto Sans, QR — ADR-0009).
+- `backend/apps/certificates/service.py` — GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta yozuv).
+- `backend/apps/certificates/signals.py` — GRD-05 (#306): `FinalGrade` saqlanganda (API, admin, shell) — 90+ bo'lsa sertifikat beriladi.
+- `backend/apps/certificates/urls.py`
+- `backend/apps/certificates/views.py` — GRD-05 (#306): talabaning o'z sertifikatlari — ro'yxat va PDF.
+
 ## backend/apps/chat
 
 - `backend/apps/chat/apps.py`
@@ -112,9 +123,11 @@
 ## backend/apps/reports
 
 - `backend/apps/reports/apps.py`
+- `backend/apps/reports/my_data.py` — RPT-05 (#313): "Mening ma'lumotlarim" — foydalanuvchining o'zi haqidagi ma'lumotlar to'plami.
 - `backend/apps/reports/tables.py` — O'qituvchi hisobotlari (RPT-01; I5-10, #309): ma'lumot jadvallari formatdan alohida.
 - `backend/apps/reports/urls.py`
 - `backend/apps/reports/views.py` — O'qituvchi hisobotlari API (RPT-01; I5-10, #309). Jadvallar — `apps.reports.tables`.
+- `backend/apps/reports/views_my_data.py` — RPT-05 (#313): "Mening ma'lumotlarim" API — faqat o'z ma'lumotlari (`apps.reports.my_data`).
 
 ## backend/apps/sections
 
@@ -173,12 +186,13 @@
 - `backend/tests/` — 14 fayl
 - `backend/tests/accounts/` — 8 fayl
 - `backend/tests/audit/` — 3 fayl
+- `backend/tests/certificates/` — 1 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
 - `backend/tests/grading/` — 20 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 11 fayl
-- `backend/tests/reports/` — 1 fayl
+- `backend/tests/reports/` — 2 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 17 fayl
 - `backend/tests/tutor/` — 8 fayl
