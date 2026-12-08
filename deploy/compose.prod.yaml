@@ -26,6 +26,8 @@ x-backend-env: &backend-env
   SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-true}
   SANDBOX_BACKEND: launcher
   SANDBOX_LAUNCHER_URL: http://sandbox-launcher:8080
+  # #490: launcher `POST /run` uchun umumiy secret (worker va launcher'da bir xil; kamida 32 belgi).
+  SANDBOX_LAUNCHER_TOKEN: ${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}
 
 services:
   db:
@@ -84,7 +86,7 @@ services:
     image: mlab-backend:${MLAB_VERSION:-local}
     restart: unless-stopped
     environment: *backend-env
-    networks: [internal]
+    networks: [internal, sandbox]  # #490: launcher faqat `sandbox` tarmog'ida
     mem_limit: 1g
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -145,7 +147,7 @@ services:
     restart: unless-stopped
     command: ["celery", "-A", "config.celery", "worker", "--concurrency=2", "--loglevel=INFO", "--without-mingle", "--without-gossip"]
     environment: *backend-env
-    networks: [internal]
+    networks: [internal, sandbox]  # #490: launcher faqat `sandbox` tarmog'ida
     mem_limit: 256m
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -204,7 +206,9 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
 
-  # Docker'ga kiradigan yagona xizmat (ADR-0007 2-band). Tashqariga port yo'q — faqat worker ichki tarmoqdan.
+  # Docker'ga kiradigan yagona xizmat (ADR-0007 2-band). Tashqariga port yo'q. #490: faqat `sandbox` tarmog'ida
+  # (worker — `/run`, web — holat sahifasi `/healthz`); db, redis, caddy, beat unga yeta olmaydi.
+  # `POST /run` — faqat `SANDBOX_LAUNCHER_TOKEN` bilan (SSRF bo'lsa ham slotlarni band qilib bo'lmaydi).
   sandbox-launcher:
     build:
       context: ..
@@ -213,11 +217,12 @@ services:
     restart: unless-stopped
     environment:
       SANDBOX_IMAGE: mlab-sandbox:${MLAB_VERSION:-local}
+      SANDBOX_LAUNCHER_TOKEN: ${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}
       DOCKER_CONFIG: /tmp/.docker  # docker CLI konfiguratsiyasi (fayl tizimi faqat o'qish uchun)
     group_add: ["${DOCKER_GID:?DOCKER_GID kerak (stat -c %g /var/run/docker.sock)}"]
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
-    networks: [internal]
+    networks: [sandbox]
     mem_limit: 64m
     depends_on:
       sandbox-image: {condition: service_completed_successfully}
@@ -235,6 +240,8 @@ services:
 
 networks:
   internal: {}
+  # #490: tashqi chiqishsiz (launcher'ga internet kerak emas — Docker bilan soket orqali gaplashadi).
+  sandbox: {internal: true}
 
 volumes:
   db-data:

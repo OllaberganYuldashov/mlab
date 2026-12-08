@@ -26,6 +26,7 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
    SITE_ADDRESS=mlab.sizning-domen.uz
    POSTGRES_PASSWORD=<kamida 24 belgi tasodifiy>
    TRUSTED_PROXY_COUNT=1
+   SANDBOX_LAUNCHER_TOKEN=<python3 -c "import secrets;print(secrets.token_urlsafe(32))">
    ```
    Keyin `chmod 600 /opt/mlab/.env`. (Domen tayyor bo'lmasa sinov uchun `SITE_ADDRESS=:80` va `SECURE_SSL_REDIRECT=false`.)
 4. **Domen:** DNS'da `A` yozuvi serverning IP'siga; 80 va 443 portlar tashqaridan ochiq (Caddy sertifikatni o'zi oladi).

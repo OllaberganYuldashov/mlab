@@ -1,5 +1,5 @@
 """`manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
-yoki `--launcher <url>`.
+yoki `--launcher <url>` (token — `SANDBOX_LAUNCHER_TOKEN` muhit o'zgaruvchisidan, #490).
 
 Har topshiriq va har variant uchun yechim barcha (ko'rinadigan va yashirin) testlardan o'tishini
 tekshiradi (I3-15; AGR-07). Xato bo'lsa — ro'yxat va chiqish kodi 1.
@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from apps.grading.solutions import check_labs, docker_runner, launcher_runner, local_runner
@@ -31,7 +32,10 @@ class Command(BaseCommand):
         if options["python"]:
             run = local_runner(options["python"], root.resolve() / "datasets")
         elif options["launcher"]:
-            run = launcher_runner(options["launcher"])
+            token = str(settings.SANDBOX_LAUNCHER_TOKEN)
+            if not token:  # har variant 401 bilan "runner_failed" bo'lmasin — darhol to'xtaymiz
+                raise CommandError("--launcher uchun SANDBOX_LAUNCHER_TOKEN kerak (#490)")
+            run = launcher_runner(options["launcher"], token)
         else:
             run = docker_runner(options["docker"])
         checked, failures = check_labs(root, run, options.get("lab"))
