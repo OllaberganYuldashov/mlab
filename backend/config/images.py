@@ -80,7 +80,13 @@ def reencode_image(
                 raise InvalidImage(
                     f"Rasm {max_pixels / 1_000_000:g} megapikseldan oshmasligi kerak."
                 )
+            if fit is not None and fmt == "JPEG":
+                # JPEG dekodlashda kichraytiriladi (1/2..1/8): to'liq nusxa xotiraga tushmaydi.
+                img.draft("RGB", (fit, fit))
             img.load()
+            if fit is not None:
+                # Kichraytirish transpose/convert'dan OLDIN: keyingi nusxalar ham kichik.
+                img.thumbnail((fit, fit), Image.Resampling.LANCZOS)
             clean = ImageOps.exif_transpose(img)
             pil_fmt, mime = _FORMAT_MAP[fmt]
             if pil_fmt == "JPEG":
@@ -90,6 +96,7 @@ def reencode_image(
             ):
                 clean = clean.convert("RGBA")
             if fit is not None:
+                # exif_transpose 90° burishi mumkin — chegara baribir `fit x fit`.
                 clean.thumbnail((fit, fit), Image.Resampling.LANCZOS)
 
             width, height = clean.size

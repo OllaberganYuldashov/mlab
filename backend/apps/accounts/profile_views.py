@@ -122,6 +122,8 @@ class MyProfilePhotoView(APIView):
         except InvalidImage as exc:
             raise ValidationError({"photo": [str(exc)]}) from exc
         with transaction.atomic():
+            # Parallel yuklashlar navbat bilan (PK to'qnashuvi -> 500 bo'lmasin).
+            User.objects.select_for_update().filter(pk=user.pk).values_list("pk").first()
             ProfilePhoto.objects.filter(user=user).delete()
             ProfilePhoto.objects.create(
                 user=user,
@@ -133,6 +135,7 @@ class MyProfilePhotoView(APIView):
                 height=processed.height,
                 data=processed.data,
             )
+        user._state.fields_cache.pop("profile_photo", None)  # URL bazadagi yangi tokendan
         profile = Profile.objects.filter(user=user).first()
         return Response(_profile_out(user, profile))
 
