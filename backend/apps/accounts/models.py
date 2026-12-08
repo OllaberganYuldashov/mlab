@@ -293,3 +293,92 @@ class Consent(models.Model):
 
     def __str__(self) -> str:
         return f"Consent#{self.pk} {self.policy_version}"
+
+
+# --- AUTH-09 (#365): profil (SRS v2.1) ---
+
+PROFILE_BIO_MAX_LENGTH = 300
+PROFILE_PHONE_DB_REGEX = r"^\+998[0-9]{9}$"
+# Format tekshiruvi ilovada (EmailValidator); DB faqat qo'pol buzilishni ushlaydi.
+PROFILE_EMAIL_DB_REGEX = r"^[^@\s]+@[^@\s]+$"
+PROFILE_PHOTO_MAX_BYTES = 1024 * 1024  # 1 MB
+
+
+class Profile(models.Model):
+    """Ixtiyoriy profil ma'lumotlari: bio, email (hozircha tasdiqlanmaydi), telefon.
+
+    Kim ko'radi — `apps/accounts/profiles.py`. AI tutor'ga yuborilmaydi (AI-04).
+    Alohida jadval: `User` har so'rovda yuklanadi, profil esa faqat kerak bo'lganda.
+    """
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, primary_key=True, related_name="profile"
+    )
+    bio = models.CharField(_("bio"), max_length=PROFILE_BIO_MAX_LENGTH, blank=True, default="")
+    email = models.CharField(_("email"), max_length=254, blank=True, default="")
+    phone = models.CharField(_("telefon"), max_length=13, blank=True, default="")
+    updated_at = models.DateTimeField(_("o'zgartirilgan vaqt"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("profil")
+        verbose_name_plural = _("profillar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(phone="") | Q(phone__regex=PROFILE_PHONE_DB_REGEX),
+                name="accounts_profile_phone_format",
+            ),
+            models.CheckConstraint(
+                condition=Q(email="") | Q(email__regex=PROFILE_EMAIL_DB_REGEX),
+                name="accounts_profile_email_format",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"Profile#{self.pk}"
+
+
+class ProfilePhoto(models.Model):
+    """Profil rasmi: qayta kodlangan, EXIF'siz, ≤ 512 px (bazada).
+
+    URL — tasodifiy `token` (foydalanuvchi ID'sidan taxmin qilinmaydi), har yangi rasmda yangisi;
+    ko'rish baribir ruxsat bilan tekshiriladi.
+    """
+
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, primary_key=True, related_name="profile_photo"
+    )
+    token = models.CharField(_("token"), max_length=64, unique=True)
+    content_type = models.CharField(_("MIME turi"), max_length=32)
+    sha256 = models.CharField(_("SHA-256"), max_length=64)
+    size = models.PositiveIntegerField(_("hajmi (bayt)"))
+    width = models.PositiveIntegerField(_("kengligi"))
+    height = models.PositiveIntegerField(_("balandligi"))
+    data = models.BinaryField(_("rasm baytlari"))
+    created_at = models.DateTimeField(_("yuklangan vaqt"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("profil rasmi")
+        verbose_name_plural = _("profil rasmlari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(token__regex=r"^[A-Za-z0-9_-]{32,64}$"),  # noqa: S106 (format, sir emas)
+                name="accounts_profile_photo_token",
+            ),
+            models.CheckConstraint(
+                condition=Q(content_type__in=["image/png", "image/jpeg", "image/webp"]),
+                name="accounts_profile_photo_content_type",
+            ),
+            models.CheckConstraint(
+                condition=Q(sha256__regex=r"^[0-9a-f]{64}$"), name="accounts_profile_photo_sha256"
+            ),
+            models.CheckConstraint(
+                condition=Q(size__gte=1, size__lte=PROFILE_PHOTO_MAX_BYTES),
+                name="accounts_profile_photo_size",
+            ),
+            models.CheckConstraint(
+                condition=Q(width__gte=1, height__gte=1), name="accounts_profile_photo_dims"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"ProfilePhoto#{self.pk}"
