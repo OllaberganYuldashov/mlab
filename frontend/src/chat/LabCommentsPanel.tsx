@@ -61,9 +61,10 @@ export default function LabCommentsPanel({
     let first = true;
     const refresh = async () => {
       const res = await api<LabCommentsHistory>(url);
-      if (!active || !res.ok) return;
+      // Yordamchi panel: kutilmagan javob butun laboratoriya sahifasini yiqitmasligi kerak.
+      if (!active || !res.ok || !Array.isArray(res.data?.messages)) return;
       setMessages((prev) => mergeMessages(first ? [] : prev, res.data.messages));
-      setIsOpen(res.data.is_open);
+      setIsOpen(res.data.is_open === true);
       if (first) setBefore(res.data.next_before);
       setLoaded(true);
       first = false;

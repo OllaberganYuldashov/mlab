@@ -108,6 +108,31 @@ describe("COM-04 (#368): laboratoriya izohlari paneli", () => {
     await waitFor(() => expect(container).toBeEmptyDOMElement());
   });
 
+  it("kutilmagan javob (messages yo'q) sahifani yiqitmaydi — panel yashirin qoladi", async () => {
+    const calls = mockApi({
+      "GET /api/labs/M01/comments": () => ({ status: 200, body: {} }),
+    });
+
+    render(
+      <div>
+        <p>Laboratoriya sahifasi</p>
+        <LabCommentsPanel
+          code="M01"
+          url="/api/labs/M01/comments"
+          socketPath="/ws/student"
+          socket={() => fakeSocket()}
+        />
+      </div>,
+    );
+    await waitFor(() => expect(calls.length).toBeGreaterThan(0));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // Panel xatosi butun daraxtni yiqitsa, qo'shni matn ham yo'qoladi.
+    expect(screen.getByText("Laboratoriya sahifasi")).toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+
   it("o'qituvchi izohni o'chiradi va kanalni yopadi/ochadi", async () => {
     let isOpen = true;
     const calls = mockApi({
