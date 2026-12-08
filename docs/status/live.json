@@ -23,8 +23,8 @@
    "title": "I4 — Monitoring, chat, AI tutor",
    "iteration": "I4",
    "state": "open",
-   "open_issues": 1,
-   "closed_issues": 6
+   "open_issues": 0,
+   "closed_issues": 7
   },
   {
    "number": 4,
@@ -2467,11 +2467,11 @@
    "title": "[COM] Chat interfeysi: suhbatlar ro'yxati, shaxsiy xabarlar, rasm, lab izohlari",
    "req": "COM",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Messenjer uslubidagi chat: chapda suhbatlar, o'ngda xabarlar.",
-   "pr": "",
+   "pr": "#527",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-08",
    "planned": ""
   },
   {
