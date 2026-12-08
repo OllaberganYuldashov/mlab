@@ -79,6 +79,12 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 - Gemini'ga faqat savol, kod va mavzu konteksti; FIO va Hemis ID yuborilmaydi (AI-04).
   Talaba o'zi yozgan FIO qismlari, Hemis ID va email yuborishdan oldin almashtiriladi (`apps/tutor/privacy.py`);
   kalit faqat `x-goog-api-key` sarlavhasida (URL va loglarda yo'q).
+  #495: guruh o'qituvchisi va a'zolari ismlari ham — lotin va kirill yozuvida, o'zbek qo'shimchalari bilan
+  ("Bekzodga", "Бекзоднинг"); AI panelida "shaxsiy ma'lumot yozmang" eslatmasi.
+  **Qoldiq xavf (qabul qilingan, best-effort):** erkin matndagi boshqa odamlar (boshqa guruh, laqab, kamdan-kam
+  transliteratsiya) ismi tozalanmaydi; Python builtin'iga teng ism qismi (`len`, `range`) kodni buzmaslik uchun
+  olinmaydi. Xom (tozalanmagan) savol `TutorRequest` da saqlanadi va faqat o'z guruhi o'qituvchisiga ko'rinadi
+  (AI-06, mo'ljallangan); saqlash muddati — pastdagi 6 oy qoidasi.
 - Saqlash muddatlari: faollik jurnali 12 oy, AI murojaatlari 6 oy (kurs tugagach) — Celery vazifasi tozalaydi.
 - Faollik jurnali (RPT-03, #312): sessiya (qurilma, brauzer, OS, IP, onlayn vaqt), kirish/chiqish va ko'rilgan sahifa.
   Sessiya kaliti saqlanmaydi (faqat SHA-256 xeshi); sahifa yo'lidan so'rov satri tashlanadi, `/join/` tokeni va uzun

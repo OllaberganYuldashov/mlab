@@ -33,6 +33,8 @@ describe("TutorPanel (AI-01, AI-03, #231)", () => {
     expect(screen.getByText(/10 \/ 30/)).toBeInTheDocument();
 
     const input = screen.getByLabelText(messages["lab.tutor.questionLabel"]);
+    // AI-04 (#495): shaxsiy ma'lumot yozmaslik eslatmasi savol maydoniga bog'langan
+    expect(input).toHaveAccessibleDescription(messages["lab.tutor.privacy"]);
     await user.type(input, "Nega xato chiqyapti?");
     await user.click(screen.getByRole("button", { name: messages["lab.tutor.send"] }));
 
