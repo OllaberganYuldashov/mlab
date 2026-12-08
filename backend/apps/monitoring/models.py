@@ -10,7 +10,8 @@ from typing import ClassVar
 
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 STEP_MAX_LENGTH = 32  # AssignmentStep.key bilan bir xil
@@ -109,3 +110,106 @@ class InstructorMessage(models.Model):
 
     def __str__(self) -> str:
         return f"{self.sender_id}->{self.student_id} {self.created_at:%Y-%m-%d %H:%M}"
+
+
+# --- RPT-03 (#312): faollik hodisalari (kirish/chiqish, sessiya, qurilma, IP, sahifa) ---
+
+PATH_MAX_LENGTH = 200
+
+
+class ActivityKind(models.TextChoices):
+    LOGIN = "login", _("Kirish")
+    LOGOUT = "logout", _("Chiqish")
+    PAGE_VIEW = "page_view", _("Sahifa ko'rildi")
+
+
+class UserSession(models.Model):
+    """Bitta kirish sessiyasi: qurilma, IP, onlayn vaqt (`last_seen_at - started_at`).
+
+    Sessiya kaliti (bearer credential) saqlanmaydi — faqat SHA-256 xeshi. Saqlash muddati —
+    `ACTIVITY_RETENTION_DAYS` (12 oy, SRS 7), `purge_old_activity` vazifasi tozalaydi.
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="activity_sessions",
+        db_index=False,  # (user, started_at) indeksi yetarli
+    )
+    session_key_hash = models.CharField(_("sessiya kaliti xeshi"), max_length=64, unique=True)
+    ip = models.GenericIPAddressField(_("IP"), null=True, blank=True)
+    device = models.CharField(_("qurilma"), max_length=16, default="unknown")
+    browser = models.CharField(_("brauzer"), max_length=32, blank=True, default="")
+    os = models.CharField(_("operatsion tizim"), max_length=32, blank=True, default="")
+    started_at = models.DateTimeField(_("boshlangan"), default=timezone.now)
+    last_seen_at = models.DateTimeField(_("oxirgi faollik"), default=timezone.now)
+    ended_at = models.DateTimeField(_("tugagan"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("foydalanuvchi sessiyasi")
+        verbose_name_plural = _("foydalanuvchi sessiyalari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(session_key_hash__regex=r"^[0-9a-f]{64}$"),
+                name="monitoring_session_key_hash",
+            ),
+            models.CheckConstraint(
+                condition=Q(device__in=["desktop", "mobile", "tablet", "unknown"]),
+                name="monitoring_session_device",
+            ),
+            models.CheckConstraint(
+                condition=Q(last_seen_at__gte=F("started_at")),
+                name="monitoring_session_seen_after_start",
+            ),
+            models.CheckConstraint(
+                condition=Q(ended_at__isnull=True) | Q(ended_at__gte=F("started_at")),
+                name="monitoring_session_end_after_start",
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["user", "started_at"], name="monitoring_session_user"),
+            models.Index(fields=["last_seen_at"], name="monitoring_session_seen"),
+        ]
+
+    def __str__(self) -> str:
+        return f"UserSession#{self.pk}"
+
+
+class ActivityEvent(models.Model):
+    """Faollik hodisasi. Paste/tab hodisalari — `labs.LabEvent` da (INT-01, qayta ishlatiladi)."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="activity_events",
+        db_index=False,  # (user, at) indeksi yetarli
+    )
+    session = models.ForeignKey(
+        UserSession,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="events",
+    )
+    kind = models.CharField(_("tur"), max_length=16, choices=ActivityKind.choices)
+    path = models.CharField(_("sahifa"), max_length=PATH_MAX_LENGTH, blank=True, default="")
+    at = models.DateTimeField(_("vaqt"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("faollik hodisasi")
+        verbose_name_plural = _("faollik hodisalari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(kind__in=ActivityKind.values), name="monitoring_activity_kind"
+            ),
+            models.CheckConstraint(
+                condition=Q(path="") | Q(path__startswith="/"), name="monitoring_activity_path"
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["user", "at"], name="monitoring_activity_user"),
+            models.Index(fields=["at"], name="monitoring_activity_at"),
+        ]
+
+    def __str__(self) -> str:
+        return f"ActivityEvent#{self.pk} {self.kind}"

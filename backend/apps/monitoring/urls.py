@@ -1,6 +1,6 @@
 from django.urls import URLPattern, path
 
-from apps.monitoring import views, views_messages, views_system
+from apps.monitoring import views, views_activity, views_messages, views_system
 
 urlpatterns: list[URLPattern] = [
     path("labs/<str:code>/activity", views.LabActivityView.as_view(), name="lab-activity"),
@@ -20,6 +20,13 @@ urlpatterns: list[URLPattern] = [
         "sections/<int:section_id>/monitoring",
         views.SectionMonitorView.as_view(),
         name="section-monitoring",
+    ),
+    # RPT-03 (#312): faollik hodisalari
+    path("me/activity", views_activity.MyActivityView.as_view(), name="my-activity"),
+    path(
+        "sections/<int:section_id>/students/<int:student_id>/activity",
+        views_activity.StudentActivityView.as_view(),
+        name="section-student-activity",
     ),
     path("admin/system-status", views_system.SystemStatusView.as_view(), name="system-status"),
 ]

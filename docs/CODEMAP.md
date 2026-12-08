@@ -91,6 +91,7 @@
 
 ## backend/apps/monitoring
 
+- `backend/apps/monitoring/activity.py` — RPT-03 (#312): faollik hodisalarini yig'ish — sessiya, qurilma, IP, onlayn vaqt, sahifa.
 - `backend/apps/monitoring/apps.py`
 - `backend/apps/monitoring/colors.py` — Plitka rangi (MON-01) — sof funksiya, vaqt tashqaridan beriladi (testlar soatsiz).
 - `backend/apps/monitoring/consumers.py` — O'qituvchining jonli monitoring ulanishi (MON-06): `ws/sections/<id>/monitoring`.
@@ -98,10 +99,13 @@
 - `backend/apps/monitoring/realtime.py` — O'qituvchi paneliga jonli yangilanish (MON-06): `monitor-<section_id>` kanali.
 - `backend/apps/monitoring/routing.py`
 - `backend/apps/monitoring/service.py` — Talaba holatini yangilash (MON-02, MON-06): heartbeat, qadam va xato bitta funksiyada.
+- `backend/apps/monitoring/signals.py` — RPT-03 (#312): kirish/chiqish faollik jurnaliga (API va Django Admin login'i uchun bir xil).
 - `backend/apps/monitoring/snapshot.py` — O'qituvchi paneli plitkalari (MON-01, MON-02): guruh x mavzu bo'yicha talabalar holati.
 - `backend/apps/monitoring/system_status.py` — Tizim holati (ADM-03; I5-16, #315): super admin uchun bitta sahifada asosiy ko'rsatkichlar.
+- `backend/apps/monitoring/tasks.py` — RPT-03 (#312): faollik jurnalini saqlash muddati (SRS 7: 12 oy) o'tgach o'chirish.
 - `backend/apps/monitoring/urls.py`
 - `backend/apps/monitoring/views.py` — Monitoring API (MON-01, MON-02, MON-06, MON-07).
+- `backend/apps/monitoring/views_activity.py` — RPT-03 (#312): faollik hodisalari API.
 - `backend/apps/monitoring/views_messages.py` — Shaxsiy xabar (MON-05, I4-07): o'qituvchi plitkadan talabaga qisqa xabar yoki maslahat yuboradi.
 - `backend/apps/monitoring/views_system.py` — Tizim holati API (ADM-03; I5-16, #315): `GET /api/admin/system-status` — faqat super admin.
 
@@ -166,7 +170,7 @@
 - `backend/tests/courses/` — 15 fayl
 - `backend/tests/grading/` — 19 fayl
 - `backend/tests/labs/` — 5 fayl
-- `backend/tests/monitoring/` — 9 fayl
+- `backend/tests/monitoring/` — 10 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 17 fayl
 - `backend/tests/tutor/` — 8 fayl
