@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-07",
- "next_task": "#278 [CI] Avtomatik merge GitHub Actions'da (needs:owner bir marta)",
+ "as_of": "2026-12-08",
+ "next_task": "#317 [GRD-01] I5-18 Frontend: talabaning \"Mening ballarim\" sahifasi",
  "milestones": [
   {
    "number": 1,
@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 17,
-   "closed_issues": 26
+   "open_issues": 16,
+   "closed_issues": 27
   }
  ],
  "tasks": [
@@ -1657,12 +1657,12 @@
    "title": "[GRD-02] I5-03 Faollik balli: oynalar, muddat, muntazamlik",
    "req": "GRD-02",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Faollik balli (10) qatnashish, muddatida topshirish va muntazamlikdan hisoblanadi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -1687,7 +1687,7 @@
    "title": "[GRD-04] I5-05 Baholash jurnali API va Excel eksport",
    "req": "GRD-04",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "O'qituvchi guruh × topshiriqlar jadvalini ko'radi va Excel'da yuklab oladi.",
    "pr": "",
    "agent": "claude",
@@ -1762,12 +1762,12 @@
    "title": "[RPT-01] I5-10 Talaba va guruh hisobotlari (Excel)",
    "req": "RPT-01",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "O'qituvchi natija, topshiriq va faollik hisobotini Excel'da oladi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -1807,7 +1807,7 @@
    "title": "[RPT-03] I5-13 Faollik hodisalari: sessiya, qurilma, IP, sahifa",
    "req": "RPT-03",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Faollik bo'yicha hisobot uchun hodisalar yig'iladi.",
    "pr": "",
    "agent": "claude",
@@ -2422,12 +2422,12 @@
    "title": "[AUTH] Profil: rasm, bio, email, telefon (backend)",
    "req": "AUTH",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "Foydalanuvchi o'z profilini to'ldiradi; email keyinchalik parol tiklash (AUTH-08) uchun kerak.",
-   "pr": "",
+   "pr": "#505",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-09 03:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -2437,7 +2437,7 @@
    "title": "[AUTH] Profil sahifasi (frontend)",
    "req": "AUTH",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "Avatar menyusidan \"Profil\": ma'lumotlarni ko'rish va tahrirlash.",
    "pr": "",
    "agent": "gemini",
@@ -2662,12 +2662,12 @@
    "title": "[NFR-01] sections_for(): ko'rinish tekshiruvi va sanagichlarni ajratish + indekslar (audit P1)",
    "req": "NFR-01",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#502",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-09 23:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3022,12 +3022,12 @@
    "title": "[AGR-04] Retry'dan keyin worker o'lsa sweeper requeued_at tufayli ~10 daqiqa kutadi",
    "req": "AGR-04",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#498",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 03:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3037,12 +3037,12 @@
    "title": "[AGR-04] Launcher busy (503) urinish sifatida sanalmasin, busy logga yozilsin",
    "req": "AGR-04",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#498",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 03:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3052,7 +3052,7 @@
    "title": "[AGR-02] regrade_submissions buyrug'i va launcher deep healthz (Docker tekshiruvi)",
    "req": "AGR-02",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -3067,7 +3067,7 @@
    "title": "[AGR-03] Sandbox launcher'ga kirish: alohida tarmoq yoki token",
    "req": "AGR-03",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -3082,12 +3082,12 @@
    "title": "[AGR-07] Mustaqil topshiriq: zaxira yo'l mavzu ko'rinishini tekshirmaydi",
    "req": "AGR-07",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -3097,12 +3097,12 @@
    "title": "[MON-06] O'qituvchi huquqi o'zgarganda WebSocket'lari yopilsin",
    "req": "MON-06",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",
@@ -3112,7 +3112,7 @@
    "title": "[AI-05] Tutor timeout'ida kvota va qulf provayder tugagach qaytsin",
    "req": "AI-05",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -3127,7 +3127,7 @@
    "title": "[COM-04] Chat rasmlari: global MAX_IMAGE_PIXELS poygasi va CSP sandbox",
    "req": "COM-04",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -3142,12 +3142,27 @@
    "title": "[AI-04] Tutor: guruh a'zolari ismlarini tozalash va qoldiq xavf hujjati",
    "req": "AI-04",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": "2026-12-10 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I5",
+   "key": "#508",
+   "issue": "#508",
+   "title": "[RPT-03] Frontend: sahifa ko'rish va onlayn vaqt hodisalari",
+   "req": "RPT-03",
+   "size": "S",
+   "status": "blocked",
+   "outcome": "Backend (#312) faollik jurnalini yig'adi; brauzer ko'rilgan sahifani va onlayn vaqtni yuborishi kerak.",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
   }
  ]
 }

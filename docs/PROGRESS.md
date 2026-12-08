@@ -12,14 +12,11 @@
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`: security-reviewer,
   incident-thinker, matritsa, NFR-04 o'lchovi 60 talaba → 1,47 s). I5 davom etmoqda.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- Tungi run 1/2 (7-dekabr, effort high): Gemini PR #483–#486 ko'rib chiqildi va merge (#485 — CODEMAP tuzatildi);
-  Claude #167+#233 (PR #497: `__main__` belgisi, UTF-8 sandbox payload), #487+#488 (shu PR: busy urinish emas,
-  `requeued_at` egallashda tozalanadi). Jami 4 ball. Ko'rik topilmalari → #487–#496.
+- Tungi run 1/2 (7-dek, high): Gemini PR #483–#486 merge; Claude #167+#233 (PR #497), #487+#488. 4 ball.
 - Run A (8-dek, high): #490 → PR #503 (launcher token + `sandbox` tarmog'i), #278 → branch
   `claude/278-actions-auto-merge` (Actions auto-merge). Ikkalasi `needs:owner`; 3 ball.
 - Run C (8-dek, medium): #416 (PR #502, sanagichlar ajratildi + CONCURRENTLY indekslar), #302 (PR #506, faollik
   balli — `docs/learn/grading-activity.md`), #304 (PR #509, jurnal API + Excel), #309 (shu PR, `apps/reports`). 8 ball.
-- CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
 - Claude (high): #489 (regrade + deep healthz), #491, #492, #493, #495; #365 (AUTH profil), #312 (RPT-03).
