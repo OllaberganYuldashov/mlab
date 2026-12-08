@@ -1016,6 +1016,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/LabSaveOut'
           description: ''
+  /api/me/activity:
+    get:
+      operationId: me_activity_retrieve
+      summary: Mening faolligim (RPT-03)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityReport'
+          description: ''
+    post:
+      operationId: me_activity_create
+      summary: Sahifa ko'rildi (RPT-03)
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageViewInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/me/announcements:
     get:
       operationId: me_announcements_retrieve
@@ -2255,6 +2286,34 @@ paths:
               schema:
                 $ref: '#/components/schemas/SectionSettings'
           description: ''
+  /api/sections/{section_id}/students/{student_id}/activity:
+    get:
+      operationId: sections_students_activity_retrieve
+      description: Guruh o'qituvchisi (o'z guruhi) va admin; talaba guruhning tasdiqlangan
+        a'zosi.
+      summary: Talaba faolligi (RPT-03)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityReport'
+          description: ''
   /api/sections/{section_id}/students/{student_id}/score:
     get:
       operationId: sections_students_score_retrieve
@@ -2606,6 +2665,34 @@ components:
       - proctored
       - state
       - topic
+    ActivityEventItem:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ActivityEventItemKindEnum'
+        path:
+          type: string
+        session_id:
+          type: integer
+          nullable: true
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - kind
+      - path
+      - session_id
+    ActivityEventItemKindEnum:
+      enum:
+      - login
+      - logout
+      - page_view
+      type: string
+      description: |-
+        * `login` - login
+        * `logout` - logout
+        * `page_view` - page_view
     ActivityInRequest:
       type: object
       properties:
@@ -2616,6 +2703,78 @@ components:
         error:
           type: string
           maxLength: 2000
+    ActivityPaste:
+      type: object
+      properties:
+        topic:
+          type: string
+        kind:
+          type: string
+        size:
+          type: integer
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - kind
+      - size
+      - topic
+    ActivityReport:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivitySession'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityEventItem'
+        pastes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityPaste'
+      required:
+      - events
+      - pastes
+      - sessions
+    ActivitySession:
+      type: object
+      properties:
+        id:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        online_seconds:
+          type: integer
+        ip:
+          type: string
+          nullable: true
+        device:
+          type: string
+        browser:
+          type: string
+        os:
+          type: string
+      required:
+      - browser
+      - device
+      - ended_at
+      - id
+      - ip
+      - last_seen_at
+      - online_seconds
+      - os
+      - started_at
     AiMaxModeEnum:
       enum:
       - 'off'
@@ -4089,6 +4248,15 @@ components:
       description: |-
         * `ok` - Javob berildi
         * `unavailable` - AI javob bermadi
+    PageViewInRequest:
+      type: object
+      properties:
+        path:
+          type: string
+          minLength: 1
+          maxLength: 2048
+      required:
+      - path
     PaginatedMemberList:
       type: object
       required:

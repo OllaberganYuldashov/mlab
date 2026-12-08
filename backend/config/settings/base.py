@@ -221,6 +221,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.courses.tasks.finalize_expired_quizzes",
         "schedule": 60.0,
     },
+    # RPT-03 (#312): faollik jurnali saqlash muddati (kuniga bir marta)
+    "purge-old-activity": {
+        "task": "apps.monitoring.tasks.purge_old_activity",
+        "schedule": 24 * 60 * 60.0,
+    },
 }
 SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
@@ -283,6 +288,9 @@ INSTRUCTOR_LIMIT_RATE = env.optional("INSTRUCTOR_LIMIT_RATE", "60/hour")
 SECTION_MESSAGE_RATE = env.optional("SECTION_MESSAGE_RATE", "60/min")
 SECTION_ANNOUNCEMENT_RATE = env.optional("SECTION_ANNOUNCEMENT_RATE", "60/hour")
 SECTION_CHAT_RATE = env.optional("SECTION_CHAT_RATE", "60/min")
+# RPT-03 (#312): sahifa ko'rish cheklovi (foydalanuvchi bo'yicha) va jurnal saqlash muddati
+ACTIVITY_EVENT_RATE = env.optional("ACTIVITY_EVENT_RATE", "60/min")
+ACTIVITY_RETENTION_DAYS = env.optional_int("ACTIVITY_RETENTION_DAYS", 365)
 # Sessiya 12 soat (kompyuter xonasida unutilgan sessiya uzoq yashamasin).
 SESSION_COOKIE_AGE = 12 * 60 * 60
 # Lockout (5 xato -> 15 daqiqa) API va Django Admin login'ida bir xil ishlaydi.

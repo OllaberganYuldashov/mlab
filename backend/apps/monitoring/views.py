@@ -34,7 +34,7 @@ from apps.accounts.permissions import IsStudent
 from apps.courses.models import Topic
 from apps.grading.models import AssignmentStep
 from apps.labs.views import LabSaveThrottle, _student_context
-from apps.monitoring import realtime, service, snapshot
+from apps.monitoring import activity, realtime, service, snapshot
 from apps.monitoring.models import STEP_MAX_LENGTH, LiveStatus
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
@@ -100,6 +100,7 @@ class LabActivityView(APIView):
             error=data.validated_data.get("error") or None,
         )
         _publish(section, topic, student.pk)
+        activity.touch_session(request)  # RPT-03: onlayn vaqt shu heartbeat'dan
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

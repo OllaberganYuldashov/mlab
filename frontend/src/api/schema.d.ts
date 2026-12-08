@@ -669,6 +669,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mening faolligim (RPT-03) */
+        get: operations["me_activity_retrieve"];
+        put?: never;
+        /** Sahifa ko'rildi (RPT-03) */
+        post: operations["me_activity_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/announcements": {
         parameters: {
             query?: never;
@@ -1385,6 +1403,26 @@ export interface paths {
         patch: operations["sections_settings_partial_update"];
         trace?: never;
     };
+    "/api/sections/{section_id}/students/{student_id}/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Talaba faolligi (RPT-03)
+         * @description Guruh o'qituvchisi (o'z guruhi) va admin; talaba guruhning tasdiqlangan a'zosi.
+         */
+        get: operations["sections_students_activity_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/students/{student_id}/score": {
         parameters: {
             query?: never;
@@ -1594,9 +1632,49 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        ActivityEventItem: {
+            kind: components["schemas"]["ActivityEventItemKindEnum"];
+            path: string;
+            session_id: number | null;
+            /** Format: date-time */
+            at: string;
+        };
+        /**
+         * @description * `login` - login
+         *     * `logout` - logout
+         *     * `page_view` - page_view
+         * @enum {string}
+         */
+        ActivityEventItemKindEnum: "login" | "logout" | "page_view";
         ActivityInRequest: {
             step?: string;
             error?: string;
+        };
+        ActivityPaste: {
+            topic: string;
+            kind: string;
+            size: number;
+            /** Format: date-time */
+            at: string;
+        };
+        ActivityReport: {
+            sessions: components["schemas"]["ActivitySession"][];
+            events: components["schemas"]["ActivityEventItem"][];
+            pastes: components["schemas"]["ActivityPaste"][];
+        };
+        ActivitySession: {
+            id: number;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            last_seen_at: string;
+            /** Format: date-time */
+            ended_at: string | null;
+            online_seconds: number;
+            ip: string | null;
+            device: string;
+            browser: string;
+            os: string;
         };
         /**
          * @description * `off` - O'chiq
@@ -2183,6 +2261,9 @@ export interface components {
          * @enum {string}
          */
         OutcomeEnum: "ok" | "unavailable";
+        PageViewInRequest: {
+            path: string;
+        };
         PaginatedMemberList: {
             /**
              * Format: uri
@@ -3805,6 +3886,47 @@ export interface operations {
             };
         };
     };
+    me_activity_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityReport"];
+                };
+            };
+        };
+    };
+    me_activity_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PageViewInRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me_announcements_retrieve: {
         parameters: {
             query?: never;
@@ -4914,6 +5036,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SectionSettings"];
+                };
+            };
+        };
+    };
+    sections_students_activity_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityReport"];
                 };
             };
         };
