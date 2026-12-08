@@ -5,6 +5,7 @@ import type { Announcement } from "./chat/chat";
 import { showTime } from "./datetime";
 import { type MessageKey, t } from "./i18n";
 import { Link } from "./Link";
+import LogoMark from "./LogoMark";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme";
 
 type MenuId = "bell" | "theme" | "user" | null;
@@ -213,6 +214,7 @@ export default function SiteHeader({
       <div className="site-header-inner">
         <div className="header-left">
           <Link to="/" className="site-brand" onClick={() => setOpenMenu(null)}>
+            <LogoMark className="site-brand-mark" />
             {t("app.title")}
           </Link>
           {me && (
