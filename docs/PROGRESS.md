@@ -15,11 +15,13 @@
 - Tungi run 1/2 (7-dekabr, effort high): Gemini PR #483–#486 ko'rib chiqildi va merge (#485 — CODEMAP tuzatildi);
   Claude #167+#233 (PR #497: `__main__` belgisi, UTF-8 sandbox payload), #487+#488 (shu PR: busy urinish emas,
   `requeued_at` egallashda tozalanadi). Jami 4 ball. Ko'rik topilmalari → #487–#496.
+- Run A (8-dek, high): #490 → PR #503 (launcher token + `sandbox` tarmog'i), #278 → branch
+  `claude/278-actions-auto-merge` (Actions auto-merge). Ikkalasi `needs:owner`; 3 ball.
 - CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
 
 ## Keyingi task
-- Claude (high): #489 (regrade + deep healthz), #490 (launcher tarmog'i — `needs:owner`), #491, #492, #493, #495;
-  #365 (AUTH profil), #312 (RPT-03), #278 (CI auto-merge). Medium: #416, #309, #304, #302, #494.
+- Claude (high): #489 (regrade + deep healthz), #491, #492, #493, #495; #365 (AUTH profil), #312 (RPT-03).
+  Egasida: #490 (PR #503), #278 (PR ochilmagan — pastda). Medium: #416, #309, #304, #302, #494.
 - Gemini: #317, #364, #368 — shu run'da `blocked` → `ready` (bog'liqliklar yopilgan); qolgani Claude backend'larini
   kutadi (#365 → #366, #309 → #310/#311, #304 → #305, #307 → #308, #313 → #314).
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
@@ -27,6 +29,10 @@
   ulushi vaqtincha yuqori: xavfsizlik va sandbox doim high).
 
 ## Bloklar (egasining javobi yoki harakati kerak)
+- **#490 / PR #503:** merge'dan OLDIN server `.env` ga `SANDBOX_LAUNCHER_TOKEN` (32+ belgi, `secrets.token_urlsafe(32)`),
+  aks holda compose to'xtaydi. PR #500 (#489) bilan `sandbox/launcher.py` da kichik konflikt bo'lishi mumkin.
+- **#278:** PR'ni egasi ochadi (Claude'ning `gh api *merge*` taqiqi "merge" so'zli branch uchun PR yaratishni rad etdi;
+  havola — #278 izohida). Keyin `AUTO_MERGE_TOKEN` secret'i (fine-grained PAT). Auto-merge: **o'chiq** — merge skript bilan.
 - Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).
 - Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
 - Sertifikatda universitet logotipi ruxsati (I5 gacha).
