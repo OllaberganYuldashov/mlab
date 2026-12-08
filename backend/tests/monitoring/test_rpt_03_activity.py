@@ -269,3 +269,50 @@ def test_rpt_03_lab_heartbeat_touches_session() -> None:
     touch_session(request)
     session.refresh_from_db()
     assert session.last_seen_at > stale
+
+
+def test_rpt_03_repeated_page_view_is_deduplicated() -> None:
+    student = make_user()
+    client = _login(student)
+    for _ in range(3):
+        assert _post(client, "/api/me/activity", {"path": "/labs/M01"}).status_code == 204
+    _post(client, "/api/me/activity", {"path": "/"})
+    _post(client, "/api/me/activity", {"path": "/labs/M01"})
+    paths = list(
+        ActivityEvent.objects.filter(user=student, kind=ActivityKind.PAGE_VIEW)
+        .order_by("id")
+        .values_list("path", flat=True)
+    )
+    assert paths == ["/labs/M01", "/", "/labs/M01"]
+
+
+def test_rpt_03_tracking_failure_never_breaks_login_or_logout() -> None:
+    from unittest import mock
+
+    student = make_user()
+    with mock.patch(
+        "apps.monitoring.activity.start_session", side_effect=RuntimeError("db hiccup")
+    ):
+        client = _login(student)
+    with mock.patch("apps.monitoring.activity.end_session", side_effect=RuntimeError("x")):
+        assert _post(client, "/api/auth/logout").status_code == 204
+    assert _api(student).get("/api/auth/me").status_code == 200  # force_authenticate — tekshiruv
+    assert UserSession.objects.filter(user=student).count() == 0
+
+
+def test_rpt_03_pastes_exclude_tab_events() -> None:
+    section = make_section()
+    student = _member(section)
+    from apps.courses.models import Topic
+
+    topic = Topic.objects.create(course=section.course, code="M02", title="M02", order=2)
+    for kind in (LabEventKind.PASTE, LabEventKind.TAB_HIDDEN):
+        LabEvent.objects.create(
+            student=student, section=section, topic=topic, kind=kind, size=1, cell="c"
+        )
+    body = (
+        _api(section.instructor)
+        .get(f"/api/sections/{section.pk}/students/{student.pk}/activity")
+        .json()
+    )
+    assert [p["kind"] for p in body["pastes"]] == ["paste"]

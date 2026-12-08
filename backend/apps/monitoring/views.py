@@ -100,7 +100,7 @@ class LabActivityView(APIView):
             error=data.validated_data.get("error") or None,
         )
         _publish(section, topic, student.pk)
-        activity.touch_session(request)  # RPT-03: onlayn vaqt shu heartbeat'dan
+        activity.best_effort(activity.touch_session, request)  # RPT-03: onlayn vaqt
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

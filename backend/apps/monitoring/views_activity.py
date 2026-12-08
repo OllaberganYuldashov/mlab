@@ -21,7 +21,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.labs.models import LabEvent
+from apps.labs.models import LabEvent, LabEventKind
 from apps.monitoring import activity
 from apps.monitoring.models import ActivityEvent, ActivityKind, UserSession
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
@@ -31,6 +31,7 @@ from config.api import UserSettingThrottle
 SESSIONS_LIMIT = 50
 EVENTS_LIMIT = 100
 PASTES_LIMIT = 100
+PASTE_KINDS = (LabEventKind.PASTE, LabEventKind.PASTE_BLOCKED)
 
 
 class ActivityEventThrottle(UserSettingThrottle):
@@ -123,7 +124,9 @@ class MyActivityView(APIView):
     def get(self, request: Request) -> Response:
         user = request.user
         assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
-        return Response(_report(user.pk, LabEvent.objects.filter(student=user)))
+        return Response(
+            _report(user.pk, LabEvent.objects.filter(student=user, kind__in=PASTE_KINDS))
+        )
 
     @extend_schema(request=PageViewIn, responses={204: None}, summary="Sahifa ko'rildi (RPT-03)")
     def post(self, request: Request) -> Response:
@@ -153,5 +156,9 @@ class StudentActivityView(APIView):
             .exists()
         ):
             raise NotFound
-        pastes = LabEvent.objects.filter(student_id=student_id, section_id=section_id)
+        # Sessiya/IP/qurilma — akkaunt bo'yicha (RPT-04: faol qurilma, IP ro'yxati);
+        # paste — faqat shu guruh.
+        pastes = LabEvent.objects.filter(
+            student_id=student_id, section_id=section_id, kind__in=PASTE_KINDS
+        )
         return Response(_report(student_id, pastes))

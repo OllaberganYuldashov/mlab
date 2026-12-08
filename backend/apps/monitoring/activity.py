@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import ipaddress
+import logging
 import re
 from datetime import timedelta
 from typing import Any
@@ -23,7 +24,11 @@ from apps.accounts.models import User
 from apps.accounts.net import client_ip
 from apps.monitoring.models import PATH_MAX_LENGTH, ActivityEvent, ActivityKind, UserSession
 
+logger = logging.getLogger("mlab.monitoring")
+
 TOUCH_INTERVAL = timedelta(seconds=30)
+# Bir sessiyada bir xil sahifa shu oraliqda qayta yozilmaydi (heartbeat jadvalni to'ldirmasin).
+PAGE_VIEW_DEDUP = timedelta(minutes=10)
 UA_MAX_LENGTH = 512
 REDACTED = "[REDACTED]"
 
@@ -161,6 +166,23 @@ def touch_session(request: Any) -> int | None:
 
 def record_page_view(request: Any, user: User, path: str) -> None:
     session_id = touch_session(request)
+    recent = ActivityEvent.objects.filter(
+        user=user,
+        session_id=session_id,
+        kind=ActivityKind.PAGE_VIEW,
+        at__gte=timezone.now() - PAGE_VIEW_DEDUP,
+    ).order_by("-at", "-id")
+    if recent.values_list("path", flat=True).first() == path:
+        return  # o'sha sahifada davom etmoqda — onlayn vaqt sessiyada yangilandi
     ActivityEvent.objects.create(
         user=user, session_id=session_id, kind=ActivityKind.PAGE_VIEW, path=path
     )
+
+
+def best_effort(func: Any, *args: Any) -> None:
+    """Faollik yozuvi asosiy harakatni (kirish, chiqish, heartbeat) hech qachon buzmaydi."""
+    try:
+        with transaction.atomic():
+            func(*args)
+    except Exception:
+        logger.exception("activity.record_failed", extra={"event": "activity.record_failed"})
