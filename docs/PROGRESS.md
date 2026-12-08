@@ -4,8 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-08, run D): main CI yashil (known-good `5563fac`), ochiq `alert:red-light` yo'q
-  (#272/#273/#275 main-guard — soxta, izohlangan). Backend lokal 1657 passed (95%). Tuzatish urinishlari: 0.
+- Holat: **Yashil** (2026-12-08, run E): main CI yashil (`d258d84`), ochiq `alert:red-light` yo'q
+  (#272/#273/#275 main-guard — soxta, izohlangan). Backend lokal 1742 passed (95.5%). Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`). I5 davom etmoqda.
@@ -17,11 +17,13 @@
 - Run D (8-dek, high): draft #499/#500/#501/#504 main bilan yangilandi (konfliktlar; `audit/0009` → `0011`).
   #313 RPT-05 "Mening ma'lumotlarim" (PR #513), #306 GRD-05 sertifikat (PR #514) — 4 ball. Egasining javobidan
   keyin: #515 MLab logotipi, #521 sertifikat dizayni (URDU + MLab logotiplari, ballsiz).
+- Run E (8-dek, high): #307 GRD-06/07 — ochiq sertifikat tekshirish API + Admin'da bekor qilish (2 ball); #308 → `ready`.
 
 ## Keyingi task
 - Claude: #489, #491–#495 kodi tayyor — draft PR #500, #504, #501, #499 (main bilan yangilangan); faqat "ready" kerak
-  (pastda). Egasida: #490 (PR #503), #278 (PR ochilmagan). Keyingi high: #307 (QR tekshirish: `/verify/<token>`).
-- Gemini: #305, #310, #311, #314 (RPT-05 UI), #317, #364, #366, #368, #508 — `ready`.
+  (pastda). Egasida: #490 (PR #503), #278 (PR ochilmagan). #307 — run E.
+- Gemini: #305, #308 (sertifikat tekshirish sahifasi), #310, #311, #314, #317, #364, #366, #368, #508 — `ready`.
+- PR #500 (#489) dagi `audit/0011` — #307 dan keyin merge bo'lsa `0012` (+ `certificate_revoked` `_CHOICES` da).
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
   Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high vaqtincha yuqori).
 
