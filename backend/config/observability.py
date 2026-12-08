@@ -90,9 +90,11 @@ def _mask_ipv6(match: re.Match[str]) -> str:
     return ":".join(head) + ":x:x"
 
 
-# Matn ichidagi join token, masalan `django.request` ning
+# Matn ichidagi join (va sertifikat) token, masalan `django.request` ning
 # "Internal Server Error: /api/join/<token>" xabari.
-_JOIN_TOKEN_IN_TEXT = re.compile(r"(/(?:api/)?join/)[A-Za-z0-9_-]{16,64}")
+_JOIN_TOKEN_IN_TEXT = re.compile(
+    r"(/(?:api/)?(?:join|verify|certificates/verify)/)[A-Za-z0-9_-]{16,64}"
+)
 
 
 def mask_text(text: str) -> str:
@@ -203,8 +205,9 @@ class RequestIdMiddleware:
         return response
 
 
-# Yo'lda secret bo'ladigan manzillar: `/api/join/<token>` (I1-04). Token logga tushmaydi.
-_SECRET_PATH_RE = re.compile(r"^(/(?:api/)?join/)[^/]+")
+# Yo'lda secret bo'ladigan manzillar: `/api/join/<token>` (I1-04), sertifikat QR kaliti
+# `/verify/<token>` va `/api/certificates/verify/<token>` (GRD-06). Token logga tushmaydi.
+_SECRET_PATH_RE = re.compile(r"^(/(?:api/)?(?:join|verify|certificates/verify)/)[^/]+")
 
 
 def safe_path(path: str) -> str:

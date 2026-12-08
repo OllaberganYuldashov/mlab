@@ -130,6 +130,31 @@ paths:
           description: ''
         '400':
           description: No response body
+  /api/certificates/verify/{token}:
+    get:
+      operationId: certificates_verify_retrieve
+      description: 'Autentifikatsiyasiz (GRD-06): sessiya o''qilmaydi — kirgan foydalanuvchiga
+        ham shu javob.'
+      summary: Sertifikatni tekshirish (GRD-06, ochiq)
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - certificates
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CertificateVerifyOut'
+          description: ''
+        '404':
+          description: Topilmadi
   /api/chat/images/{message_id}:
     get:
       operationId: chat_images_retrieve
@@ -3269,6 +3294,44 @@ components:
       - revoked
       - score
       - verify_url
+    CertificateVerifyOut:
+      type: object
+      description: 'Ochiq javob: Hemis ID, ball va bekor qilish sababi ataylab yo''q
+        (GRD-06, minimal oshkor).'
+      properties:
+        status:
+          $ref: '#/components/schemas/CertificateVerifyOutStatusEnum'
+        number:
+          type: string
+        full_name:
+          type: string
+        course:
+          type: string
+        instructor:
+          type: string
+        issued_at:
+          type: string
+          format: date-time
+        revoked_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - course
+      - full_name
+      - instructor
+      - issued_at
+      - number
+      - revoked_at
+      - status
+    CertificateVerifyOutStatusEnum:
+      enum:
+      - valid
+      - revoked
+      type: string
+      description: |-
+        * `valid` - valid
+        * `revoked` - revoked
     ChangePasswordRequest:
       type: object
       properties:
