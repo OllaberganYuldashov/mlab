@@ -36,7 +36,8 @@ export interface ChatThread {
 export const TEXT_MAX = 1000;
 /** WebSocket bo'lmasa (Redis, proksi) — shu oraliqda oxirgi sahifa qayta olinadi. */
 export const POLL_MS = 5000;
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+/** Backend `MAX_CHAT_IMAGE_BYTES` (apps/chat/models.py) bilan bir xil. */
+export const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 export const ALLOWED_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 const SAFE_CHAT_IMAGE = /^\/api\/chat\/images\/\d+$/;

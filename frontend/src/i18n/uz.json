@@ -545,7 +545,7 @@
   "chat.attachImage": "Rasm biriktirish",
   "chat.imagePreviewAlt": "Biriktirilgan rasm",
   "chat.removeImage": "Rasmni olib tashlash",
-  "chat.imageTooLarge": "Rasm 5 MB dan katta bo'lmasligi kerak.",
+  "chat.imageTooLarge": "Rasm 2 MB dan katta bo'lmasligi kerak.",
   "chat.imageBadType": "Faqat PNG, JPEG yoki WebP rasm yuborish mumkin.",
   "chat.imageAlt": "{name} yuborgan rasm",
   "chat.imageOpen": "Rasmni kattalashtirish",

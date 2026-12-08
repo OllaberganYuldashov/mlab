@@ -272,7 +272,7 @@ describe("COM-04 (#368): messenjer suhbatlari, shaxsiy xabarlar va rasmlar", () 
     expect(postedForms[0]?.get("text")).toBe("Izoh");
   });
 
-  it("5 MB dan katta rasmni rad etadi, yordamchi funksiyalar chetki holatlarni to'g'ri ishlaydi", async () => {
+  it("2 MB dan katta rasmni rad etadi, yordamchi funksiyalar chetki holatlarni to'g'ri ishlaydi", async () => {
     expect(isSafeChatImageUrl("/api/chat/images/42")).toBe(true);
     expect(isSafeChatImageUrl("https://evil.example/a.png")).toBe(false);
     expect(isSafeChatImageUrl(null)).toBe(false);
@@ -312,6 +312,6 @@ describe("COM-04 (#368): messenjer suhbatlari, shaxsiy xabarlar va rasmlar", () 
     fireEvent.change(screen.getByLabelText(messages["chat.attachImage"]), {
       target: { files: [huge] },
     });
-    expect(await screen.findByRole("alert")).toHaveTextContent(/5 MB/i);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/2 MB/i);
   });
 });
