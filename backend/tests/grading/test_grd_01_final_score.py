@@ -3,7 +3,7 @@
 Vaznlar kurs darajasida (default: Amaliy 35, Mustaqil 25, Bilim 20, Jamoaviy 10, Faollik 10). R1'da
 jamoaviy topshiriq yo'q — uning bali amaliyga qo'shiladi (45). Manbalar: amaliy — topshiriqlarning
 rasmiy eng yuqori bali (AGR-06), bilim — mavzu testlarining eng yaxshi urinishi; mustaqil (manba
-hali yo'q) va faollik (GRD-02, #302) — 0 va `available: false`.
+hali yo'q) — 0 va `available: false`; faollik — `test_grd_02_activity.py`.
 """
 
 from __future__ import annotations
@@ -145,7 +145,9 @@ def test_grd_01_default_weights_and_r1_team_moves_to_practical() -> None:
     assert sum(c.weight for c in result.components) == 100
     assert result.total == D("0.00")
     assert not comps["independent"].available
-    assert not comps["activity"].available
+    # GRD-02 (#302): oyna ochilgan — faollik hisoblanadi, talaba hali faol emas.
+    assert comps["activity"].available
+    assert comps["activity"].points == D("0.00")
 
 
 def test_grd_01_weights_must_sum_to_100_in_db() -> None:
@@ -240,7 +242,8 @@ def test_grd_01_total_is_sum_of_rounded_component_points() -> None:
     m01 = _quiz_topic(course, "M01", 1)
     _quiz(student, m01, 10)
     result = final.compute(student, course)
-    assert result.total == D("65.00")  # 45 + 20; mustaqil va faollik hali 0
+    # 45 + 20 + faollik 10 (oyna ochiqligida topshirdi va shu haftada faol); mustaqil hali 0.
+    assert result.total == D("75.00")
     assert result.total == sum(c.points for c in result.components)
 
 
@@ -263,7 +266,7 @@ def test_grd_01_compute_many_matches_single_and_query_count_is_constant(
     for i, student in enumerate(students):
         _done(student, a1, f"{i * 20}.00")
         _quiz(student, m01, i * 2)
-    with django_assert_max_num_queries(4):
+    with django_assert_max_num_queries(10):  # 4 + faollik (GRD-02) 6
         many = final.compute_many(course, [s.pk for s in students])
     for student in students:
         assert many[student.pk] == final.compute(student, course)
@@ -279,7 +282,7 @@ def test_grd_01_student_sees_own_score() -> None:
     response = _client(lab.student).get("/api/me/score")
     assert response.status_code == 200
     body = response.json()
-    assert body["total"] == "22.50"
+    assert body["total"] == "32.50"  # amaliy 22.50 + faollik 10 (GRD-02: oynada topshirdi)
     assert body["max"] == 100
     assert body["components"][0] == {
         "key": "practical",

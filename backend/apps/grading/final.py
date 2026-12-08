@@ -10,13 +10,15 @@ ballari yig'indisi: talaba ko'rgan qatorlar yig'indisi jamiga aynan teng bo'ladi
   (`score / max_score`), o'rtacha. Urinilmagan mavzu — 0.
 - **Jamoaviy** — R1'da yo'q (SRS GRD-01): vazni amaliyga qo'shiladi (`TEAM_ENABLED`).
 - **Mustaqil** — mustaqil topshiriqni topshirish va baholash hali yo'q (#376): 0, `available=False`.
-- **Faollik** — GRD-02 (#302) ulangungacha 0, `available=False`.
+- **Faollik** — GRD-02 (#302): qatnashish, muddatida topshirish va muntazamlik o'rtachasi
+  (`apps.grading.activity`); talaba guruhda emas yoki oyna hali o'tkazilmagan — `available=False`.
 
 `available=False` — manba hali yo'q yoki kursda shu turdagi ish yo'q (UI "hali hisoblanmaydi"
 deb ko'rsatadi). Bu tavsiya ball: tasdiqlash — GRD-03 (#303).
 
 `compute_many` — bitta kurs uchun ko'p talaba (jurnal, GRD-04): so'rovlar soni talabalar soniga
-bog'liq emas (4 ta). Kasr hisob `Fraction` da — float yo'q, yaxlitlash faqat oxirida.
+bog'liq emas (4 ta + faollik uchun ko'pi bilan 6 ta). Kasr hisob `Fraction` da — float yo'q,
+yaxlitlash faqat oxirida.
 """
 
 from __future__ import annotations
@@ -32,6 +34,7 @@ from django.db.models import Count, Max, Q
 
 from apps.accounts.models import User
 from apps.courses.models import Course, Question, QuizAttempt
+from apps.grading.activity import activity_many
 from apps.grading.models import (
     FinalGrade,
     Submission,
@@ -169,6 +172,7 @@ def compute_many(course: Course, student_ids: Iterable[int]) -> dict[int, FinalS
     w = weights(course)
     practical, independent = _assignment_scores(course, ids) if n_assignments else ({}, {})
     knowledge = _knowledge(course, ids) if n_topics else {}
+    activity = activity_many(course, ids)
     grades = {
         g.student_id: ConfirmedGrade(
             score=g.confirmed_score,
@@ -204,7 +208,12 @@ def compute_many(course: Course, student_ids: Iterable[int]) -> dict[int, FinalS
                 knowledge.get(student_id, zero) / n_topics if n_topics else zero,
                 available=n_topics > 0,
             ),
-            _component("activity", w["activity"], zero, available=False),
+            _component(
+                "activity",
+                w["activity"],
+                activity[student_id].ratio or zero,
+                available=activity[student_id].available,
+            ),
         )
         recommended = sum((c.points for c in components), Decimal("0.00"))
         confirmed = grades.get(student_id)
