@@ -54,6 +54,7 @@
 
 ## backend/apps/grading
 
+- `backend/apps/grading/activity.py` — Faollik balli (GRD-02; I5-03, #302): qatnashish, muddatida topshirish va muntazamlik.
 - `backend/apps/grading/apps.py`
 - `backend/apps/grading/code_flags.py` — Talaba kodidagi "hook" naqshlari (AGR-05, INT-04; #211, egasining A qarori 2026-11-30).
 - `backend/apps/grading/content.py` — `content/labs/` — amaliy topshiriqlar importi (AGR-07, AGR-05; I3-02).
@@ -158,7 +159,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
-- `backend/tests/grading/` — 18 fayl
+- `backend/tests/grading/` — 19 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 9 fayl
 - `backend/tests/sandbox/` — 2 fayl
