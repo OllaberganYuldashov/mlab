@@ -26,7 +26,7 @@ from apps.sections import realtime
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import AccessWindow, Membership, Section, WindowMode
 from apps.sections.planning import MAX_SLOT_MINUTES, Slot, plan_slots
-from apps.sections.views import _locked_visible_section, sections_for
+from apps.sections.views import _locked_visible_section, visible_sections
 from apps.sections.windows import window_state
 from config.api import inline_factory
 
@@ -138,7 +138,7 @@ class WindowListView(APIView):
         summary="Guruh mavzulari bo'yicha kirish oynalari",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        section = sections_for(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
+        section = visible_sections(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
         if section is None:
             raise NotFound
         windows = {w.topic_id: w for w in AccessWindow.objects.filter(section=section)}
@@ -291,7 +291,7 @@ class PlanView(APIView):
         data = PlanSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         params = data.validated_data
-        section = sections_for(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
+        section = visible_sections(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
         if section is None:
             raise NotFound
         topics = self._topics(section, params.get("topics"))

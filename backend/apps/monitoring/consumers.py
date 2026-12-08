@@ -1,6 +1,6 @@
 """O'qituvchining jonli monitoring ulanishi (MON-06): `ws/sections/<id>/monitoring`.
 
-Faqat o'z guruhining o'qituvchisi yoki admin (`sections_for` — HTTP bilan bir qoida); begona
+Faqat o'z guruhining o'qituvchisi yoki admin (`visible_sections` — HTTP bilan bir qoida); begona
 o'qituvchi va talaba — 4403. Mijoz yozgani o'qilmaydi. Umr chegarasi, ulanishlar soni va
 `force.close` — talaba ulanishi bilan bir xil (`StudentConsumer`).
 """
@@ -25,7 +25,7 @@ from apps.sections.consumers import (
     StudentConsumer,
 )
 from apps.sections.realtime import user_group
-from apps.sections.views import sections_for
+from apps.sections.views import visible_sections
 
 logger = logging.getLogger("mlab.realtime")
 STAFF_ROLES = (Role.INSTRUCTOR, Role.ADMIN, Role.SUPER_ADMIN)
@@ -36,7 +36,7 @@ def _can_monitor_sync(user: Any, section_id: int) -> bool:
         return False
     if user.role not in STAFF_ROLES or user.must_change_password:
         return False
-    return sections_for(user).filter(pk=section_id).exists()
+    return visible_sections(user).filter(pk=section_id).exists()
 
 
 class MonitorConsumer(StudentConsumer):

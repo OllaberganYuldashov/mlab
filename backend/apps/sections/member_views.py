@@ -26,7 +26,7 @@ from apps.sections.services import (
     move_membership,
     remove_membership,
 )
-from apps.sections.views import sections_for
+from apps.sections.views import visible_sections
 
 MAX_BULK = 500
 STAFF_OR_INSTRUCTOR = (IsInstructor | IsAdmin | IsSuperAdmin,)
@@ -62,7 +62,7 @@ class DecideSerializer(serializers.Serializer[Any]):
 
 
 def _visible_section_id(user: Any, section_id: int) -> int:
-    if not sections_for(user).filter(pk=section_id).exists():
+    if not visible_sections(user).filter(pk=section_id).exists():
         raise NotFound
     return section_id
 
@@ -154,7 +154,7 @@ class MoveView(APIView):
             raise serializers.ValidationError(
                 {"target_section": ["Talaba allaqachon shu guruhda."]}
             )
-        visible = sections_for(request.user)  # type: ignore[arg-type]
+        visible = visible_sections(request.user)  # type: ignore[arg-type]
         source = visible.filter(pk=section_id).first()
         target = visible.filter(pk=target_id).first()
         if source is None or target is None or target.instructor_id != source.instructor_id:

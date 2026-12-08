@@ -15,6 +15,7 @@ const TEACHER: Me = {
   role: "instructor",
   direction: null,
   must_change_password: false,
+      photo_url: null,
 };
 
 const STUDENT: Me = {
@@ -23,6 +24,7 @@ const STUDENT: Me = {
   role: "student",
   direction: 1,
   must_change_password: false,
+      photo_url: null,
 };
 
 const SECTION = {

@@ -395,7 +395,7 @@ def test_grd_01_final_score_includes_independent_within_4_queries(
         finished_at=now,
     )
 
-    with django_assert_max_num_queries(4):
+    with django_assert_max_num_queries(10):  # 4 + faollik (GRD-02) 6
         scores = final.compute_many(course, [s.pk for s in students])
 
     comps = {c.key: c for c in scores[students[0].pk].components}

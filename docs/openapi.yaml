@@ -1016,6 +1016,37 @@ paths:
               schema:
                 $ref: '#/components/schemas/LabSaveOut'
           description: ''
+  /api/me/activity:
+    get:
+      operationId: me_activity_retrieve
+      summary: Mening faolligim (RPT-03)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityReport'
+          description: ''
+    post:
+      operationId: me_activity_create
+      summary: Sahifa ko'rildi (RPT-03)
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageViewInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/me/announcements:
     get:
       operationId: me_announcements_retrieve
@@ -1166,6 +1197,77 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyNextWindow'
           description: ''
+  /api/me/profile:
+    get:
+      operationId: me_profile_retrieve
+      description: O'z profilini ko'rish va tahrirlash (maydonlar ixtiyoriy).
+      summary: O'z profilim
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    patch:
+      operationId: me_profile_partial_update
+      description: O'z profilini ko'rish va tahrirlash (maydonlar ixtiyoriy).
+      summary: Profilni tahrirlash
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+  /api/me/profile/photo:
+    put:
+      operationId: me_profile_photo_update
+      description: Profil rasmini yuklash (PNG/JPEG/WebP ≤ 1 MB, qayta kodlanadi,
+        EXIF'siz) yoki o'chirish.
+      summary: Profil rasmini yuklash
+      tags:
+      - me
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ProfilePhotoUploadRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+          description: ''
+    delete:
+      operationId: me_profile_photo_destroy
+      description: Profil rasmini yuklash (PNG/JPEG/WebP ≤ 1 MB, qayta kodlanadi,
+        EXIF'siz) yoki o'chirish.
+      summary: Profil rasmini o'chirish
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/me/score:
     get:
       operationId: me_score_retrieve
@@ -1197,6 +1299,29 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PolicyVersion'
+          description: ''
+  /api/profile-photos/{token}:
+    get:
+      operationId: profile_photos_retrieve
+      description: 'Rasm baytlari: URL tasodifiy token, ko''rish huquqi baribir tekshiriladi.'
+      summary: Profil rasmi (ruxsat bilan)
+      parameters:
+      - in: path
+        name: token
+        schema:
+          type: string
+        required: true
+      tags:
+      - profile-photos
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
           description: ''
   /api/sections:
     get:
@@ -1595,6 +1720,85 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/sections/{section_id}/gradebook:
+    get:
+      operationId: sections_gradebook_retrieve
+      summary: Baholash jurnali (guruh x topshiriqlar)
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - confirmed
+          - missing
+          - pending
+          - unconfirmed
+      - in: query
+        name: topic
+        schema:
+          type: string
+        description: Mavzu kodi, masalan M03
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradebookOut'
+          description: ''
+  /api/sections/{section_id}/gradebook.xlsx:
+    get:
+      operationId: sections_gradebook.xlsx_retrieve
+      summary: Baholash jurnali — Excel eksport
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - confirmed
+          - missing
+          - pending
+          - unconfirmed
+      - in: query
+        name: topic
+        schema:
+          type: string
+        description: Mavzu kodi, masalan M03
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: Excel fayl
   /api/sections/{section_id}/join-token:
     post:
       operationId: sections_join_token_create
@@ -2209,6 +2413,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/InstructorMessage'
           description: ''
+  /api/sections/{section_id}/reports/group.xlsx:
+    get:
+      operationId: sections_reports_group.xlsx_retrieve
+      summary: Guruh hisoboti — Excel
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: Excel fayl
   /api/sections/{section_id}/settings:
     get:
       operationId: sections_settings_retrieve
@@ -2255,6 +2481,61 @@ paths:
               schema:
                 $ref: '#/components/schemas/SectionSettings'
           description: ''
+  /api/sections/{section_id}/students/{student_id}/activity:
+    get:
+      operationId: sections_students_activity_retrieve
+      description: Guruh o'qituvchisi (o'z guruhi) va admin; talaba guruhning tasdiqlangan
+        a'zosi.
+      summary: Talaba faolligi (RPT-03)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ActivityReport'
+          description: ''
+  /api/sections/{section_id}/students/{student_id}/report.xlsx:
+    get:
+      operationId: sections_students_report.xlsx_retrieve
+      summary: Talaba hisoboti — Excel
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: Excel fayl
   /api/sections/{section_id}/students/{student_id}/score:
     get:
       operationId: sections_students_score_retrieve
@@ -2550,6 +2831,29 @@ paths:
               schema:
                 $ref: '#/components/schemas/SubmissionOut'
           description: ''
+  /api/users/{user_id}/profile:
+    get:
+      operationId: users_profile_retrieve
+      description: 'Boshqa foydalanuvchining to''liq profili: o''zi, admin yoki uni
+        o''qitadigan o''qituvchi.'
+      summary: Foydalanuvchi profili
+      parameters:
+      - in: path
+        name: user_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - users
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
   /api/users/{user_id}/reset-password:
     post:
       operationId: users_reset_password_create
@@ -2606,6 +2910,34 @@ components:
       - proctored
       - state
       - topic
+    ActivityEventItem:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ActivityEventItemKindEnum'
+        path:
+          type: string
+        session_id:
+          type: integer
+          nullable: true
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - kind
+      - path
+      - session_id
+    ActivityEventItemKindEnum:
+      enum:
+      - login
+      - logout
+      - page_view
+      type: string
+      description: |-
+        * `login` - login
+        * `logout` - logout
+        * `page_view` - page_view
     ActivityInRequest:
       type: object
       properties:
@@ -2616,6 +2948,78 @@ components:
         error:
           type: string
           maxLength: 2000
+    ActivityPaste:
+      type: object
+      properties:
+        topic:
+          type: string
+        kind:
+          type: string
+        size:
+          type: integer
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - kind
+      - size
+      - topic
+    ActivityReport:
+      type: object
+      properties:
+        sessions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivitySession'
+        events:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityEventItem'
+        pastes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ActivityPaste'
+      required:
+      - events
+      - pastes
+      - sessions
+    ActivitySession:
+      type: object
+      properties:
+        id:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        online_seconds:
+          type: integer
+        ip:
+          type: string
+          nullable: true
+        device:
+          type: string
+        browser:
+          type: string
+        os:
+          type: string
+      required:
+      - browser
+      - device
+      - ended_at
+      - id
+      - ip
+      - last_seen_at
+      - online_seconds
+      - os
+      - started_at
     AiMaxModeEnum:
       enum:
       - 'off'
@@ -2692,6 +3096,30 @@ components:
       description: |-
         * `launcher` - launcher
         * `fake` - fake
+    CellOut:
+      type: object
+      properties:
+        score:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/CellOutStatusEnum'
+        late:
+          type: boolean
+      required:
+      - late
+      - score
+      - status
+    CellOutStatusEnum:
+      enum:
+      - graded
+      - pending
+      - missing
+      type: string
+      description: |-
+        * `graded` - graded
+        * `pending` - pending
+        * `missing` - missing
     ChangePasswordRequest:
       type: object
       properties:
@@ -2715,9 +3143,13 @@ components:
           type: string
         role:
           type: string
+        photo_url:
+          type: string
+          nullable: true
       required:
       - full_name
       - id
+      - photo_url
       - role
     ChatHistory:
       type: object
@@ -2821,6 +3253,25 @@ components:
         * `yellow` - yellow
         * `red` - red
         * `green` - green
+    ColumnOut:
+      type: object
+      properties:
+        key:
+          type: string
+        assignment:
+          type: string
+        kind:
+          type: string
+        topic:
+          type: string
+        title:
+          type: string
+      required:
+      - assignment
+      - key
+      - kind
+      - title
+      - topic
     ConfirmScoreInRequest:
       type: object
       properties:
@@ -3128,6 +3579,29 @@ components:
       - slug
       - term
       - topics
+    GradebookOut:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ColumnOut'
+        count:
+          type: integer
+        page:
+          type: integer
+        num_pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RowOut'
+      required:
+      - columns
+      - count
+      - num_pages
+      - page
+      - results
     HealthEnum:
       enum:
       - ok
@@ -3763,11 +4237,16 @@ components:
           type: boolean
           readOnly: true
           title: Parolni almashtirishi shart
+        photo_url:
+          type: string
+          nullable: true
+          readOnly: true
       required:
       - direction
       - full_name
       - hemis_id
       - must_change_password
+      - photo_url
       - role
     Member:
       type: object
@@ -4089,6 +4568,15 @@ components:
       description: |-
         * `ok` - Javob berildi
         * `unavailable` - AI javob bermadi
+    PageViewInRequest:
+      type: object
+      properties:
+        path:
+          type: string
+          minLength: 1
+          maxLength: 2048
+      required:
+      - path
     PaginatedMemberList:
       type: object
       required:
@@ -4188,6 +4676,21 @@ components:
         chat_enabled:
           type: boolean
           nullable: true
+    PatchedProfileRequest:
+      type: object
+      description: 'O''z profili: barcha maydonlar ixtiyoriy; bo''sh satr — maydonni
+        tozalash.'
+      properties:
+        bio:
+          type: string
+          maxLength: 300
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 32
     PatchedQuizAnswersInRequest:
       type: object
       properties:
@@ -4268,6 +4771,35 @@ components:
           type: string
       required:
       - version
+    Profile:
+      type: object
+      description: 'O''z profili: barcha maydonlar ixtiyoriy; bo''sh satr — maydonni
+        tozalash.'
+      properties:
+        bio:
+          type: string
+          maxLength: 300
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        phone:
+          type: string
+          maxLength: 32
+        photo_url:
+          type: string
+          readOnly: true
+          nullable: true
+      required:
+      - photo_url
+    ProfilePhotoUploadRequest:
+      type: object
+      properties:
+        photo:
+          type: string
+          format: binary
+      required:
+      - photo
     ProviderEnum:
       enum:
       - fake
@@ -4518,6 +5050,32 @@ components:
         * `admin` - Admin
         * `instructor` - O'qituvchi
         * `student` - Talaba
+    RowOut:
+      type: object
+      properties:
+        student:
+          $ref: '#/components/schemas/StudentOut'
+        cells:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/CellOut'
+        components:
+          type: object
+          additionalProperties:
+            type: string
+        recommended:
+          type: string
+        total:
+          type: string
+        confirmed:
+          type: boolean
+      required:
+      - cells
+      - components
+      - confirmed
+      - recommended
+      - student
+      - total
     ScopeEnum:
       enum:
       - section
@@ -4846,6 +5404,19 @@ components:
       - changed
       - level
       - level_source
+    StudentOut:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+        hemis_id:
+          type: string
+      required:
+      - full_name
+      - hemis_id
+      - id
     StudentSubmissionItem:
       type: object
       properties:
@@ -5323,6 +5894,34 @@ components:
         * `pending` - pending
         * `passed` - passed
         * `failed` - failed
+    UserProfile:
+      type: object
+      description: Boshqa foydalanuvchining to'liq profili (o'zi, admin, uning o'qituvchisi
+        uchun).
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        bio:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+      required:
+      - bio
+      - email
+      - full_name
+      - id
+      - phone
+      - photo_url
+      - role
     WindowPlan:
       type: object
       properties:

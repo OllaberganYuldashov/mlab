@@ -239,6 +239,10 @@ class LectureImage(models.Model):
                 condition=Q(size__gte=1, size__lte=MAX_IMAGE_BYTES), name="courses_image_size"
             ),
         ]
+        indexes: ClassVar[list[models.Index]] = [
+            # Kontent importi va yuklash bir xil rasmni hash bo'yicha qidiradi (#416).
+            models.Index(fields=["sha256"], name="courses_image_sha256_idx"),
+        ]
 
     def __str__(self) -> str:
         return f"{self.topic_id}/{self.name}"
@@ -315,6 +319,14 @@ class QuizAttempt(models.Model):
             models.CheckConstraint(
                 condition=Q(score__isnull=True) | Q(score__lte=models.F("max_score")),
                 name="courses_attempt_score_max",
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            # Muddati o'tgan ochiq urinishlarni yopish (`close_expired`) — faqat ochiqlari (#416).
+            models.Index(
+                fields=["deadline"],
+                condition=Q(submitted_at__isnull=True),
+                name="courses_attempt_open_deadline",
             ),
         ]
 

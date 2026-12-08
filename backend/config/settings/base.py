@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.monitoring",
     "apps.chat",
     "apps.tutor",
+    "apps.reports",
 ]
 
 # ACC-05 (I1-11): WebSocket — Django Channels, kanal qatlami Redis'da (ADR-0001).
@@ -221,6 +222,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.courses.tasks.finalize_expired_quizzes",
         "schedule": 60.0,
     },
+    # RPT-03 (#312): faollik jurnali saqlash muddati (kuniga bir marta)
+    "purge-old-activity": {
+        "task": "apps.monitoring.tasks.purge_old_activity",
+        "schedule": 24 * 60 * 60.0,
+    },
 }
 SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
@@ -274,6 +280,7 @@ AUTH_RESET_PASSWORD_RATE = env.optional("AUTH_RESET_PASSWORD_RATE", "60/hour")
 AUTH_INSTRUCTOR_CREATE_RATE = env.optional("AUTH_INSTRUCTOR_CREATE_RATE", "30/hour")
 # GRD-03 (#303): yakuniy ballni tasdiqlash/o'zgartirish, o'qituvchi bo'yicha.
 GRADE_CONFIRM_RATE = env.optional("GRADE_CONFIRM_RATE", "120/hour")
+GRADEBOOK_EXPORT_RATE = env.optional("GRADEBOOK_EXPORT_RATE", "60/hour")
 # NFR-16 (#437): test, tushunish savoli, limit, xabar, e'lon va guruh chati cheklovlari.
 QUIZ_START_RATE = env.optional("QUIZ_START_RATE", "30/hour")
 QUIZ_ANSWERS_RATE = env.optional("QUIZ_ANSWERS_RATE", "60/min")
@@ -283,6 +290,11 @@ INSTRUCTOR_LIMIT_RATE = env.optional("INSTRUCTOR_LIMIT_RATE", "60/hour")
 SECTION_MESSAGE_RATE = env.optional("SECTION_MESSAGE_RATE", "60/min")
 SECTION_ANNOUNCEMENT_RATE = env.optional("SECTION_ANNOUNCEMENT_RATE", "60/hour")
 SECTION_CHAT_RATE = env.optional("SECTION_CHAT_RATE", "60/min")
+# AUTH-09 (#365): profil va rasmni o'zgartirish (PATCH/PUT/DELETE), foydalanuvchi bo'yicha
+PROFILE_UPDATE_RATE = env.optional("PROFILE_UPDATE_RATE", "30/hour")
+# RPT-03 (#312): sahifa ko'rish cheklovi (foydalanuvchi bo'yicha) va jurnal saqlash muddati
+ACTIVITY_EVENT_RATE = env.optional("ACTIVITY_EVENT_RATE", "60/min")
+ACTIVITY_RETENTION_DAYS = env.optional_int("ACTIVITY_RETENTION_DAYS", 365)
 # Sessiya 12 soat (kompyuter xonasida unutilgan sessiya uzoq yashamasin).
 SESSION_COOKIE_AGE = 12 * 60 * 60
 # Lockout (5 xato -> 15 daqiqa) API va Django Admin login'ida bir xil ishlaydi.
