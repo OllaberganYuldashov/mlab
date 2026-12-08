@@ -4,7 +4,7 @@
   (FIO), qaysi kurs, o'qituvchi va qachon berilgan. Hemis ID, ball va bekor qilish sababi
   chiqmaydi. Noma'lum yoki noto'g'ri shakldagi kalit — bir xil 404. IP bo'yicha cheklov
   (`CERTIFICATE_VERIFY_RATE`).
-- Bekor qilish — Django Admin'da (SRS 7: admin interfeysi — Django Admin), faqat admin roli,
+- Bekor qilish — Django Admin'da (SRS 7: admin interfeysi — Django Admin), admin va super admin,
   sabab majburiy, audit jurnaliga yoziladi; bekor qilingan sertifikat qayta o'zgarmaydi.
 """
 
@@ -267,8 +267,21 @@ def test_grd_07_revoked_certificate_is_read_only_in_admin() -> None:
     assert AuditLog.objects.filter(action=Action.CERTIFICATE_REVOKED).count() == 1
 
 
-@pytest.mark.parametrize("role", [Role.SUPER_ADMIN, Role.INSTRUCTOR, Role.STUDENT])
-def test_grd_07_only_admin_role_can_revoke(role: Role) -> None:
+def test_grd_07_super_admin_also_revokes() -> None:
+    """Egasining 2026-12-08 qarori: super admin ham bekor qiladi (audit — o'zi nomidan)."""
+    cert = _cert()
+    boss = _staff(Role.SUPER_ADMIN)
+    response = _admin_client(boss).post(
+        _change_url(cert), {"revoke_reason": "Hujjat xato berilgan"}
+    )
+    assert response.status_code == 302
+    cert.refresh_from_db()
+    assert cert.revoked_at is not None
+    assert AuditLog.objects.filter(action=Action.CERTIFICATE_REVOKED, actor=boss).count() == 1
+
+
+@pytest.mark.parametrize("role", [Role.INSTRUCTOR, Role.STUDENT])
+def test_grd_07_only_admin_roles_can_revoke(role: Role) -> None:
     cert = _cert()
     user = _staff(role) if role != Role.STUDENT else make_user(role=role)
     _admin_client(user).post(_change_url(cert), {"revoke_reason": "Begona urinish"})

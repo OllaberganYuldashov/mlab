@@ -84,7 +84,7 @@ def revoke(certificate_id: int, *, actor: User, reason: str) -> Certificate:
     Qator bloklanadi (`select_for_update`): ikki admin bir vaqtda bossa, ikkinchisi
     `AlreadyRevokedError` oladi va audit yozuvi takrorlanmaydi. Sabab matni audit'ga tushmaydi
     (shaxsiy tafsilot bo'lishi mumkin) — faqat uzunlik va xesh; matnning o'zi sertifikat qatorida.
-    Ruxsat (faqat admin roli) chaqiruvchida — Django Admin `CertificateAdmin`.
+    Ruxsat (admin va super admin) chaqiruvchida — Django Admin `CertificateAdmin`.
     """
     reason = reason.strip()
     if not reason:
