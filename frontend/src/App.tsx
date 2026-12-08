@@ -181,7 +181,7 @@ export default function App() {
     if (monitorMatch && isStaffRole(me?.role)) {
       return <MonitorPage key={monitorMatch[1]} sectionId={Number(monitorMatch[1])} />;
     }
-    const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|integrity))?$/.exec(
+    const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|gradebook|integrity))?$/.exec(
       forcedPath,
     );
     if (sectionMatch && isStaffRole(me?.role)) {
