@@ -355,6 +355,14 @@ export default function SiteHeader({
                     {t("header.profile")}
                   </Link>
                   <Link
+                    to="/my-data"
+                    role="menuitem"
+                    className="menu-item"
+                    onClick={() => setOpenMenu(null)}
+                  >
+                    {t("myData.title")}
+                  </Link>
+                  <Link
                     to="/change-password"
                     role="menuitem"
                     className="menu-item"

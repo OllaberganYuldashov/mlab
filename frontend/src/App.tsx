@@ -28,6 +28,7 @@ const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
 const SectionPage = lazy(() => import("./pages/SectionPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
+const MyDataPage = lazy(() => import("./pages/MyDataPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
@@ -130,6 +131,7 @@ export default function App() {
 
   useEffect(() => {
     if (ready && !me && path === "/change-password") navigate("/login", true);
+    if (ready && !me && path === "/my-data") navigate("/login?next=/my-data", true);
   }, [ready, me, path]);
 
   async function logout() {
@@ -227,6 +229,9 @@ export default function App() {
             }}
           />
         );
+      case "/my-data":
+        if (!me) return null;
+        return <MyDataPage />;
       case "/datasets":
         if (me) return <DatasetsPage isStudent={me.role === "student"} />;
         return <NotFound />;
