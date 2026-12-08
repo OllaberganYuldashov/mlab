@@ -75,6 +75,7 @@
 - `backend/apps/grading/gradebook.py` — Baholash jurnali (GRD-04; I5-05, #304): guruh x topshiriqlar jadvali va Excel eksport.
 - `backend/apps/grading/levels.py` — Moslashuvchan daraja (I3-10; ADP-01).
 - `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
+- `backend/apps/grading/management/commands/regrade_submissions.py` — #489 (AGR-02, ADM-02): infratuzilma xatosidan keyin topshiriqlarni qayta baholash.
 - `backend/apps/grading/models.py` — Amaliy topshiriqlar (AGR-07; I3-02). Manba — `content/labs/<A##>-<slug>/`.
 - `backend/apps/grading/results.py` — Talabaga ko'rsatiladigan natija (I3-08; AGR-05, AGR-06).
 - `backend/apps/grading/sandbox.py` — Sandbox chaqiruvi interfeysi (ADR-0007; AGR-03, I3-06).
@@ -190,11 +191,11 @@
 - `backend/tests/certificates/` — 2 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 16 fayl
-- `backend/tests/grading/` — 20 fayl
+- `backend/tests/grading/` — 21 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 11 fayl
 - `backend/tests/reports/` — 3 fayl
-- `backend/tests/sandbox/` — 2 fayl
+- `backend/tests/sandbox/` — 3 fayl
 - `backend/tests/sections/` — 17 fayl
 - `backend/tests/tutor/` — 10 fayl
 

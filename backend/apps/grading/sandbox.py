@@ -55,8 +55,11 @@ class LauncherSandbox:
         self.token = token.strip()
 
     def health(self) -> bool:
-        """ADM-03: launcher `/healthz` 200 qaytardimi. Xato ko'tarmaydi (holat sahifasi uchun)."""
-        request = urllib.request.Request(self.base + "/healthz", method="GET")  # noqa: S310
+        """ADM-03: launcher `/healthz?deep=1` 200 qaytardimi — launcher va Docker daemon (#489).
+
+        Xato ko'tarmaydi (holat sahifasi uchun).
+        """
+        request = urllib.request.Request(self.base + "/healthz?deep=1", method="GET")  # noqa: S310
         try:
             with urllib.request.urlopen(request, timeout=HEALTH_TIMEOUT) as response:  # noqa: S310
                 return bool(response.status == 200)

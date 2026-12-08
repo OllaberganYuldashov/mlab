@@ -19,11 +19,12 @@
   keyin: #515 MLab logotipi, #521 sertifikat dizayni (URDU + MLab logotiplari, ballsiz).
 - Run G (8-dek, high): draft PR #501 (#492 MON-06, #494 COM-04) main bilan yangilandi va skript bilan merge — 2 ball.
 - Run E (8-dek, high): #307 GRD-06/07 — ochiq sertifikat tekshirish API + Admin'da bekor qilish (2 ball); #308 → `ready`.
+- Run F (8-dek, high, qo'shimcha): draft #499, #500 main bilan yangilandi (#500: launcher token #490 bilan
+  konflikt hal qilindi, deep healthz tokensiz); testlar yashil; "ready" amali yana rad etildi — egasi bossin.
 
 ## Keyingi task
 - Claude: draft PR #500, #504, #499 (kod tayyor) — faqat "ready" kerak (pastda). Egasida: #490 (PR #503), #278.
 - Gemini: #305, #308 (sertifikat tekshirish sahifasi), #310, #311, #314, #317, #364, #366, #368, #508 — `ready`.
-- PR #500 (#489) dagi `audit/0011` — #307 dan keyin merge bo'lsa `0012` (+ `certificate_revoked` `_CHOICES` da).
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
   Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high vaqtincha yuqori).
 
@@ -31,7 +32,7 @@
 - **Draft PR #499, #500, #504:** avtonom sessiyada "ready for review" amali ruxsat klassifikatori tomonidan rad
   etiladi (run 2/2 va run D) — egasi "Ready for review" bossin, keyingi run `merge-if-green.sh` bilan merge qiladi.
 - **#490 / PR #503:** merge'dan OLDIN server `.env` ga `SANDBOX_LAUNCHER_TOKEN` (32+ belgi, `secrets.token_urlsafe(32)`),
-  aks holda compose to'xtaydi. PR #500 (#489) bilan `sandbox/launcher.py` da kichik konflikt bo'lishi mumkin.
+  aks holda compose to'xtaydi. PR #500 (#489) bilan `sandbox/launcher.py` konflikti run F da hal qilingan.
 - **#278:** PR'ni egasi ochadi (Claude'ning `gh api *merge*` taqiqi "merge" so'zli branch uchun PR yaratishni rad etdi;
   havola — #278 izohida). Keyin `AUTO_MERGE_TOKEN` secret'i (fine-grained PAT). Auto-merge: **o'chiq** — merge skript bilan.
 - Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).

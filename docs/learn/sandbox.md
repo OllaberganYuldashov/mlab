@@ -160,6 +160,31 @@ Runner javobiga baribir to'liq ishonilmaydi (chuqur himoya; 6-bo'limdagi qoldiq 
 - ball qadamlar bo'yicha butun son (`qadam bali × o'tgan / jami`, pastga yaxlitlash), rasmiy ball — eng yuqori
   urinish (mashq urinishlari hisobga kirmaydi), kechikish jarimasi bilan — `Decimal`.
 
+## 8a. Baholash nosozligi — runbook (#489)
+
+**Belgi:** tizim holati sahifasida (ADM-03) "Sandbox" qizil, talabalarda "Tekshirish vaqtincha ishlamayapti",
+loglarda `launcher.docker_unhealthy` yoki `grading.failed` (`sandbox_unavailable`).
+
+1. **Tekshirish.** Worker konteyneridan: `curl -s http://sandbox-launcher:8080/healthz?deep=1`.
+   `{"docker": "unavailable"}` (503) — Docker daemon javob bermayapti; oddiy `/healthz` 200 bo'lsa ham
+   launcher jarayoni tirik, lekin konteyner ochib bo'lmaydi. Deep natija 5 s keshlanadi.
+2. **Tiklash.** Serverda `systemctl status docker` → kerak bo'lsa `systemctl restart docker`, so'ng
+   `docker compose -f deploy/compose.prod.yaml up -d sandbox-launcher`. Deep healthz yana 200 bo'lishini kuting.
+3. **Qayta baholash.** Nosozlik vaqtida `error/sandbox_unavailable` bo'lib qolgan topshiriqlar o'zi qaytmaydi:
+   ```bash
+   # avval ro'yxat (hech narsa o'zgarmaydi)
+   docker compose -f deploy/compose.prod.yaml exec web \
+     python manage.py regrade_submissions --since 2026-12-08T09:00:00+05:00 --dry-run
+   # so'ng haqiqiy ishga tushirish
+   docker compose -f deploy/compose.prod.yaml exec web \
+     python manage.py regrade_submissions --since 2026-12-08T09:00:00+05:00
+   ```
+   `--since` — nosozlik boshlangan vaqt (vaqt zonasi majburiy). Har yozuv `queued`, `attempts=0` bo'ladi, audit
+   jurnalida `submission_regraded` (aktor — tizim), vazifa commit'dan keyin navbatga tushadi. Talabaning shu
+   topshiriqda yangi ochiq urinishi bo'lsa — o'tkazib yuboriladi (bir vaqtda bitta ochiq urinish).
+   Boshqa xato kodi uchun: `--error worker_lost`.
+4. **Hisobot.** Nosozlik 15 daqiqadan oshsa — `docs/incidents/` ga qisqa yozuv.
+
 ## 9. Atamalar
 
 | Atama | Ma'nosi |
