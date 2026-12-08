@@ -1800,12 +1800,12 @@
    "title": "[GRD-06] I5-08 Sertifikatni tekshirish (ochiq) va bekor qilish",
    "req": "GRD-06",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "QR bilan ochiladigan sahifa sertifikat haqiqiyligini ko'rsatadi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23",
+   "planned": "2026-12-08 23:23",
    "points": 2
   },
   {
@@ -3261,7 +3261,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23",
+   "planned": "2026-12-09 03:23",
    "points": 1
   },
   {
@@ -3277,7 +3277,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-08 23:23",
+   "planned": "2026-12-09 03:23",
    "points": 1
   },
   {
