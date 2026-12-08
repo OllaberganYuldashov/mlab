@@ -58,6 +58,8 @@ class Action(models.TextChoices):
     DIRECTION_CREATED = "direction_created", _("Yo'nalish yaratildi")
     DIRECTION_UPDATED = "direction_updated", _("Yo'nalish tahrirlandi")
     DIRECTION_DELETED = "direction_deleted", _("Yo'nalish o'chirildi")
+    # AUTH-09 (#365): faqat qaysi maydon o'zgargani (qiymatlar audit'ga tushmaydi)
+    PROFILE_CONTACT_CHANGED = "profile_contact_changed", _("Profil email/telefoni o'zgardi")
 
 
 class AuditLogQuerySet(models.QuerySet["AuditLog"]):

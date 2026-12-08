@@ -16,6 +16,8 @@
 - `backend/apps/accounts/net.py` — Mijoz IP manzilini aniqlash (Caddy ortida — `X-Forwarded-For`, `TRUSTED_PROXY_COUNT`).
 - `backend/apps/accounts/permissions.py` — Rolga asoslangan DRF ruxsatlari (SRS 2.2).
 - `backend/apps/accounts/policies.py` — Obyekt darajasidagi qoidalar (CLAUDE.md 5.6): kim kimning parolini tiklaydi (AUTH-04, SRS 2.2).
+- `backend/apps/accounts/profile_views.py` — AUTH-09 (#365): profil API — o'z profili, rasm yuklash, boshqa foydalanuvchi profili, rasm.
+- `backend/apps/accounts/profiles.py` — AUTH-09 (#365): profil qoidalari — kim nimani ko'radi, rasm qayta kodlash, rasm URL'i.
 - `backend/apps/accounts/serializers.py` — Ro'yxatdan o'tish (AUTH-01) va yo'nalishlar ro'yxati serializer'lari.
 - `backend/apps/accounts/signals.py` — Kirish hodisalari audit jurnaliga (ADM-02): API va Django Admin login'i uchun bir xil.
 - `backend/apps/accounts/urls.py`
@@ -59,6 +61,7 @@
 - `backend/apps/grading/code_flags.py` — Talaba kodidagi "hook" naqshlari (AGR-05, INT-04; #211, egasining A qarori 2026-11-30).
 - `backend/apps/grading/content.py` — `content/labs/` — amaliy topshiriqlar importi (AGR-07, AGR-05; I3-02).
 - `backend/apps/grading/final.py` — 100 ballik yakuniy natija (GRD-01; I5-02, #301): komponentlar va kurs vaznlari bitta joyda.
+- `backend/apps/grading/gradebook.py` — Baholash jurnali (GRD-04; I5-05, #304): guruh x topshiriqlar jadvali va Excel eksport.
 - `backend/apps/grading/levels.py` — Moslashuvchan daraja (I3-10; ADP-01).
 - `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
 - `backend/apps/grading/models.py` — Amaliy topshiriqlar (AGR-07; I3-02). Manba — `content/labs/<A##>-<slug>/`.
@@ -69,6 +72,7 @@
 - `backend/apps/grading/tasks.py` — Celery vazifalari (I3-06; AGR-04).
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
+- `backend/apps/grading/views_gradebook.py` — Baholash jurnali API (GRD-04; I5-05, #304). Hisob — `apps.grading.gradebook`.
 - `backend/apps/grading/views_independent.py` — Mustaqil topshiriq (AGR-07, ACC-10, #376): shart, topshirish, avtobaholash va tarix.
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
 - `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
@@ -143,6 +147,7 @@
 - `backend/config/asgi.py` — ASGI: HTTP (Django) va WebSocket (Channels, ACC-05). uvicorn shu `application` ni ishlatadi.
 - `backend/config/celery.py` — Celery ilovasi (ADR-0001, ADR-0007; I3-06).
 - `backend/config/env.py` — Muhit o'zgaruvchilarini qat'iy o'qish (NFR-16, fail fast).
+- `backend/config/images.py` — Yuklangan rasmni tekshirish va metadatasiz qayta kodlash (AUTH-09 profil rasmi).
 - `backend/config/observability.py` — Kuzatuvchanlik (NFR-17) va loglarda maxfiylik (NFR-11, docs/SECURITY.md).
 - `backend/config/settings/base.py` — Umumiy sozlamalar. Muhitga xos fayllar: dev.py, test.py, prod.py.
 - `backend/config/settings/dev.py` — Lokal ishlab chiqish. Qiymatlar .env.example asosida (soxta).
@@ -155,7 +160,7 @@
 ## backend/tests
 
 - `backend/tests/` — 14 fayl
-- `backend/tests/accounts/` — 7 fayl
+- `backend/tests/accounts/` — 8 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
