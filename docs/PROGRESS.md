@@ -10,19 +10,18 @@
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`). I5 davom etmoqda.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- Run A (8-dek, high): #490 → PR #503 (launcher token + `sandbox` tarmog'i), #278 → branch
-  `claude/278-actions-auto-merge` (Actions auto-merge). Ikkalasi `needs:owner`; 3 ball.
-- Run B (8-dek, high): #365 AUTH-09 profil backend (PR #505, merge) va #312 RPT-03 faollik jurnali (sessiya,
-  qurilma, IP, sahifa; 12 oy saqlash) — 4 ball. #366 (profil UI, Gemini) → `ready`.
+- Run A (8-dek, high): #490 → PR #503 (launcher token), #278 → branch (Actions auto-merge); `needs:owner`; 3 ball.
+- Run B (8-dek, high): #365 AUTH-09 profil backend (PR #505) va #312 RPT-03 faollik jurnali (PR #510) — 4 ball.
 - Run C (8-dek, medium): #416 (PR #502, sanagichlar ajratildi + CONCURRENTLY indekslar), #302 (PR #506, faollik
   balli — `docs/learn/grading-activity.md`), #304 (PR #509, jurnal API + Excel), #309 (PR #511, `apps/reports`). 8 ball.
 - Run D (8-dek, high): draft #499/#500/#501/#504 main bilan yangilandi (konfliktlar; `audit/0009` → `0011`).
-  #313 RPT-05 "Mening ma'lumotlarim" API (`/api/me/data`, `/export`) — PR'da. 2 ball.
+  #313 RPT-05 "Mening ma'lumotlarim" API (PR #513, merge), #306 GRD-05 sertifikat (`apps/certificates`, PDF+QR,
+  Noto Sans) — PR'da. 4 ball.
 
 ## Keyingi task
 - Claude: #489, #491–#495 kodi tayyor — draft PR #500, #504, #501, #499 (main bilan yangilangan); faqat "ready" kerak
-  (pastda). Egasida: #490 (PR #503), #278 (PR ochilmagan). Keyingi high: #307 va qolgan I5 backend'lari.
-- Gemini: #305, #310, #311, #317, #364, #366, #368, #508 — `ready`; #314 (RPT-05 UI) — #313 merge'dan keyin `ready`.
+  (pastda). Egasida: #490 (PR #503), #278 (PR ochilmagan). Keyingi high: #307 (QR tekshirish: `/verify/<token>`).
+- Gemini: #305, #310, #311, #314 (RPT-05 UI), #317, #364, #366, #368, #508 — `ready`.
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
   Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high vaqtincha yuqori).
 

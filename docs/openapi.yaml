@@ -1062,6 +1062,45 @@ paths:
               schema:
                 $ref: '#/components/schemas/Announcements'
           description: ''
+  /api/me/certificates:
+    get:
+      operationId: me_certificates_list
+      summary: Mening sertifikatlarim
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CertificateOut'
+          description: ''
+  /api/me/certificates/{number}.pdf:
+    get:
+      operationId: me_certificates_.pdf_retrieve
+      summary: Sertifikat PDF (GRD-05)
+      parameters:
+      - in: path
+        name: number
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+          description: PDF fayl
   /api/me/chat:
     get:
       operationId: me_chat_retrieve
@@ -3150,6 +3189,37 @@ components:
         * `graded` - graded
         * `pending` - pending
         * `missing` - missing
+    CertificateOut:
+      type: object
+      properties:
+        number:
+          type: string
+        course:
+          type: string
+        score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        issued_at:
+          type: string
+          format: date-time
+        revoked:
+          type: boolean
+          readOnly: true
+        pdf_url:
+          type: string
+          readOnly: true
+        verify_url:
+          type: string
+          readOnly: true
+      required:
+      - course
+      - issued_at
+      - number
+      - pdf_url
+      - revoked
+      - score
+      - verify_url
     ChangePasswordRequest:
       type: object
       properties:
