@@ -45,29 +45,30 @@ def test_grd_03_student_and_instructor_see_recommended_before_confirmation() -> 
     student_res = _client(lab.student).get("/api/me/score")
     assert student_res.status_code == 200
     body = student_res.json()
-    assert body["total"] == "22.50"
-    assert body["recommended"] == "22.50"
+    # Amaliy 22.50 + faollik 10 (GRD-02: ochiq oynada topshirdi).
+    assert body["total"] == "32.50"
+    assert body["recommended"] == "32.50"
     assert body["confirmed"] is None
 
     inst_res = _client(lab.section.instructor).get(_url(lab))
     assert inst_res.status_code == 200
-    assert inst_res.json()["recommended"] == "22.50"
+    assert inst_res.json()["recommended"] == "32.50"
     assert inst_res.json()["confirmed"] is None
 
 
 def test_grd_03_instructor_confirms_recommended_score_and_audits() -> None:
     lab = _approved()
     a1 = _assignment(lab.section.course, "A01")
-    _done(lab.student, a1, "80.00")  # 36.00 tavsiya
+    _done(lab.student, a1, "80.00")  # 46.00 tavsiya (36 + faollik 10)
     instructor = lab.section.instructor
 
     res = _client(instructor).put(_url(lab), {}, format="json")
     assert res.status_code == 200
     body = res.json()
-    assert body["total"] == "36.00"
-    assert body["recommended"] == "36.00"
-    assert body["confirmed"]["score"] == "36.00"
-    assert body["confirmed"]["recommended"] == "36.00"
+    assert body["total"] == "46.00"
+    assert body["recommended"] == "46.00"
+    assert body["confirmed"]["score"] == "46.00"
+    assert body["confirmed"]["recommended"] == "46.00"
     assert body["confirmed"]["overridden"] is False
     assert body["confirmed"]["reason"] == ""
     assert body["confirmed"]["confirmed_by"] == instructor.full_name
@@ -78,7 +79,7 @@ def test_grd_03_instructor_confirms_recommended_score_and_audits() -> None:
     assert entry.actor == instructor
     assert entry.target_id == str(grade.pk)
     assert entry.before == {}
-    assert entry.after["confirmed_score"] == "36.00"
+    assert entry.after["confirmed_score"] == "46.00"
     assert entry.after["overridden"] is False
 
 
@@ -101,7 +102,7 @@ def test_grd_03_override_updates_student_total_and_takes_precedence_on_recompute
     course = lab.section.course
     a1 = _assignment(course, "A01")
     a2 = _assignment(course, "A02")
-    _done(lab.student, a1, "80.00")  # tavsiya = 18.00 (45 * 0.4)
+    _done(lab.student, a1, "80.00")  # tavsiya = 18.00 (45 * 0.4) + faollik 10
     instructor = lab.section.instructor
     client = _client(instructor)
 
@@ -110,7 +111,7 @@ def test_grd_03_override_updates_student_total_and_takes_precedence_on_recompute
     )
     assert r1.status_code == 200
     assert r1.json()["total"] == "75.50"
-    assert r1.json()["recommended"] == "18.00"
+    assert r1.json()["recommended"] == "28.00"
     assert r1.json()["confirmed"]["overridden"] is True
 
     # Keyin talaba yana 100 ball topshirsa ham tasdiqlangan baho ustun turadi
@@ -118,7 +119,7 @@ def test_grd_03_override_updates_student_total_and_takes_precedence_on_recompute
     student_res = _client(lab.student).get("/api/me/score")
     assert student_res.status_code == 200
     sbody = student_res.json()
-    assert sbody["recommended"] == "40.50"
+    assert sbody["recommended"] == "50.50"  # 40.50 + faollik 10
     assert sbody["total"] == "75.50"
     assert sbody["confirmed"]["score"] == "75.50"
 
@@ -208,7 +209,7 @@ def test_grd_03_compute_many_stays_within_4_queries_with_final_grades(
         reason="Tasdiq",
         confirmed_by=lab.section.instructor,
     )
-    with django_assert_max_num_queries(4):
+    with django_assert_max_num_queries(10):  # 4 + faollik (GRD-02) 6
         res = final.compute_many(course, [lab.student_id])
     assert res[lab.student_id].total == Decimal("85.00")
 

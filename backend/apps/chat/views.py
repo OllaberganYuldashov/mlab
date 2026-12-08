@@ -1,7 +1,7 @@
 """Guruh chati va e'lonlar API (COM-01..03, SET-05).
 
 Talaba: `GET/POST /api/me/chat` — faqat o'zi tasdiqlangan a'zo bo'lgan guruh (ID so'rovdan
-olinmaydi — IDOR yo'q). O'qituvchi va admin: `GET/POST /api/sections/{id}/chat` — `sections_for`
+olinmaydi — IDOR yo'q). O'qituvchi va admin: `GET/POST /api/sections/{id}/chat` — `visible_sections`
 (begona — 404). Tarix — keyset: `?before=<id>`, eng yangisi birinchi, `PAGE_SIZE` tadan;
 `next_before` — keyingi sahifa.
 SET-05: chat o'chiq bo'lsa talaba yoza olmaydi (403 `chat_disabled`), o'qituvchi yozadi.
@@ -35,6 +35,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
 from apps.accounts.permissions import IsStudent
+from apps.accounts.profiles import photo_url
 from apps.audit import record, text_digest
 from apps.audit.models import Action
 from apps.chat import realtime
@@ -53,7 +54,7 @@ from apps.courses.models import Topic
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
-from apps.sections.views import sections_for
+from apps.sections.views import visible_sections
 from config.api import UserSettingThrottle
 
 PAGE_SIZE = 50
@@ -103,6 +104,8 @@ _AUTHOR_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
     "id": serializers.IntegerField(),
     "full_name": serializers.CharField(),
     "role": serializers.CharField(),
+    # AUTH-09: avatar (faqat ism va rasm — email/telefon chatda ko'rinmaydi)
+    "photo_url": serializers.CharField(allow_null=True),
 }
 _MESSAGE_FIELDS: dict[str, serializers.Field[Any, Any, Any, Any]] = {
     "id": serializers.IntegerField(),
@@ -182,7 +185,12 @@ def message_out(
     return {
         "id": message.pk,
         "text": "" if deleted else message.text,
-        "author": {"id": author.pk, "full_name": author.full_name, "role": author.role},
+        "author": {
+            "id": author.pk,
+            "full_name": author.full_name,
+            "role": author.role,
+            "photo_url": photo_url(author),
+        },
         "created_at": message.created_at.isoformat(),
         "deleted": deleted,
         "scope": message.scope,
@@ -214,7 +222,7 @@ def _history(section: Section, request: Request, *, viewer: User) -> Response:
             scope__in=[MessageScope.SECTION, MessageScope.DIRECT],
         )
         .filter(Q(scope=MessageScope.SECTION) | Q(author=viewer) | Exists(is_recipient))
-        .select_related("author", "topic")
+        .select_related("author", "author__profile_photo", "topic")
         .prefetch_related("recipient_links")
         .only(
             "id",
@@ -227,6 +235,7 @@ def _history(section: Section, request: Request, *, viewer: User) -> Response:
             "author__id",
             "author__full_name",
             "author__role",
+            "author__profile_photo__token",
             "topic__code",
         )
         .order_by("-id")
@@ -599,7 +608,7 @@ class ChatImageView(APIView):
                 .exists()
             ):
                 raise NotFound
-        elif not sections_for(user).filter(pk=message.section_id).exists():
+        elif not visible_sections(user).filter(pk=message.section_id).exists():
             raise NotFound
 
         response = HttpResponse(bytes(image.data), content_type=image.content_type)
@@ -612,7 +621,7 @@ class ChatImageView(APIView):
 def _lab_history(section: Section, topic: Topic, request: Request) -> Response:
     rows: QuerySet[ChatMessage] = _before_filter(
         ChatMessage.objects.filter(section=section, scope=MessageScope.LAB, topic=topic)
-        .select_related("author", "topic")
+        .select_related("author", "author__profile_photo", "topic")
         .only(
             "id",
             "text",
@@ -624,6 +633,7 @@ def _lab_history(section: Section, topic: Topic, request: Request) -> Response:
             "author__id",
             "author__full_name",
             "author__role",
+            "author__profile_photo__token",
             "topic__code",
         )
         .order_by("-id"),

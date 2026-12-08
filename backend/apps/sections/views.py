@@ -10,7 +10,8 @@ from typing import Any
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Q, QuerySet
+from django.db.models import F, Func, OuterRef, Q, QuerySet, Subquery
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema
@@ -28,7 +29,14 @@ from apps.accounts.permissions import IsAdmin, IsInstructor, IsSuperAdmin
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import Course
-from apps.sections.models import Membership, MembershipStatus, Section, WindowMode
+from apps.monitoring.models import LiveStatus
+from apps.sections.models import (
+    AccessWindow,
+    Membership,
+    MembershipStatus,
+    Section,
+    WindowMode,
+)
 from apps.sections.serializers import (
     JoinTokenSerializer,
     SectionSerializer,
@@ -46,34 +54,42 @@ class SectionCursorPagination(CursorPagination):
     max_page_size = 100
 
 
-def sections_for(user: User) -> QuerySet[Section]:
-    """Foydalanuvchi ko'ra oladigan guruhlar (bitta joyda — har endpoint shu yerdan)."""
-    now = timezone.now()
-    qs = Section.objects.select_related("instructor").annotate(
-        approved_count=Count(
-            "memberships", filter=Q(memberships__status=MembershipStatus.APPROVED), distinct=True
-        ),
-        pending_count=Count(
-            "memberships", filter=Q(memberships__status=MembershipStatus.PENDING), distinct=True
-        ),
-        open_windows_count=Count(
-            "windows",
-            filter=~Q(windows__mode=WindowMode.CLOSED)
-            & Q(windows__opens_at__lte=now)
-            & (Q(windows__closes_at__isnull=True) | Q(windows__closes_at__gt=now)),
-            distinct=True,
-        ),
-        help_queue_count=Count(
-            "live_statuses",
-            filter=Q(live_statuses__help_requested_at__isnull=False),
-            distinct=True,
-        ),
-    )
+def visible_sections(user: User) -> QuerySet[Section]:
+    """Foydalanuvchi ko'ra oladigan guruhlar — yengil ko'rinish tekshiruvi (JOIN va COUNT yo'q).
+
+    Obyekt darajasidagi qoida bitta joyda: har endpoint va WS ulanish shu yerdan (#416).
+    """
+    qs = Section.objects.all()
     if user.role == Role.INSTRUCTOR:
         return qs.filter(instructor=user)
     if user.role in (Role.ADMIN, Role.SUPER_ADMIN):
         return qs
     return qs.none()
+
+
+def _count(queryset: QuerySet[Any]) -> Subquery:
+    """Korrelyatsiyalangan COUNT subquery (JOIN ko'paytmasi va `distinct` yo'q)."""
+    counted = queryset.order_by().values("section").annotate(n=Func(F("pk"), function="COUNT"))
+    return Coalesce(Subquery(counted.values("n")[:1]), 0)  # type: ignore[return-value]
+
+
+def sections_with_counts(qs: QuerySet[Section]) -> QuerySet[Section]:
+    """Ro'yxat va tafsilot uchun sanagichlar (UI-12): har biri alohida indeksli subquery (#416)."""
+    now = timezone.now()
+    section = OuterRef("pk")
+    memberships = Membership.objects.filter(section=section)
+    return qs.select_related("instructor").annotate(
+        approved_count=_count(memberships.filter(status=MembershipStatus.APPROVED)),
+        pending_count=_count(memberships.filter(status=MembershipStatus.PENDING)),
+        open_windows_count=_count(
+            AccessWindow.objects.filter(section=section, opens_at__lte=now)
+            .exclude(mode=WindowMode.CLOSED)
+            .filter(Q(closes_at__isnull=True) | Q(closes_at__gt=now))
+        ),
+        help_queue_count=_count(
+            LiveStatus.objects.filter(section=section, help_requested_at__isnull=False)
+        ),
+    )
 
 
 def _snapshot(section: Section) -> dict[str, Any]:
@@ -107,7 +123,7 @@ class SectionListCreateView(generics.ListCreateAPIView[Section]):
         return [(IsInstructor | IsAdmin | IsSuperAdmin)()]
 
     def get_queryset(self) -> QuerySet[Section]:
-        return sections_for(self.request.user)  # type: ignore[arg-type]
+        return sections_with_counts(visible_sections(self.request.user))  # type: ignore[arg-type]
 
     def perform_create(self, serializer: serializers.BaseSerializer[Section]) -> None:
         # MVP'da bitta kurs (SRS 1): import qilinmagan bo'lsa — tushunarli xato.
@@ -138,7 +154,7 @@ class SectionDetailView(generics.RetrieveUpdateAPIView[Section]):
     lookup_url_kwarg = "section_id"
 
     def get_queryset(self) -> QuerySet[Section]:
-        return sections_for(self.request.user)  # type: ignore[arg-type]
+        return sections_with_counts(visible_sections(self.request.user))  # type: ignore[arg-type]
 
     @extend_schema(summary="Guruhni o'zgartirish (nomi, sig'im, qo'shilish)")
     def patch(self, request: Request, *args: Any, **kwargs: Any) -> Response:
@@ -171,13 +187,14 @@ class SectionDetailView(generics.RetrieveUpdateAPIView[Section]):
                     before={k: before[k] for k in changed},
                     after={k: after[k] for k in changed},
                 )
-        section.approved_count = approved  # type: ignore[attr-defined]
-        return Response(self.get_serializer(section).data)
+        # Sanagichlar qulf yechilgandan keyin bitta so'rov bilan qayta o'qiladi (#416).
+        fresh = sections_with_counts(Section.objects.filter(pk=section.pk)).get()
+        return Response(self.get_serializer(fresh).data)
 
 
 def _locked_visible_section(user: User, section_id: int) -> Section:
     """Foydalanuvchiga ko'rinadigan guruhni qulflab oladi; begona yoki yo'q — 404."""
-    visible = sections_for(user).filter(pk=section_id).values_list("pk", flat=True)
+    visible = visible_sections(user).filter(pk=section_id).values_list("pk", flat=True)
     section = Section.objects.select_for_update(no_key=True).filter(pk__in=list(visible)).first()
     if section is None:
         raise NotFound
