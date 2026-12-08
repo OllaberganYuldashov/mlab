@@ -192,7 +192,7 @@
 - `backend/tests/courses/` — 16 fayl
 - `backend/tests/grading/` — 20 fayl
 - `backend/tests/labs/` — 5 fayl
-- `backend/tests/monitoring/` — 10 fayl
+- `backend/tests/monitoring/` — 11 fayl
 - `backend/tests/reports/` — 3 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 17 fayl
