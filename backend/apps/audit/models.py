@@ -60,6 +60,8 @@ class Action(models.TextChoices):
     DIRECTION_DELETED = "direction_deleted", _("Yo'nalish o'chirildi")
     # AUTH-09 (#365): faqat qaysi maydon o'zgargani (qiymatlar audit'ga tushmaydi)
     PROFILE_CONTACT_CHANGED = "profile_contact_changed", _("Profil email/telefoni o'zgardi")
+    # GRD-07 (#307): sabab matni audit'ga tushmaydi — faqat uzunlik va xesh (`text_digest`)
+    CERTIFICATE_REVOKED = "certificate_revoked", _("Sertifikat bekor qilindi")
 
 
 class AuditLogQuerySet(models.QuerySet["AuditLog"]):
