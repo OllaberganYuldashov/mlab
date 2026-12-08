@@ -1,6 +1,6 @@
 """GRD-05, GRD-07 (#307): sertifikatlar Django Admin'da — ko'rish va bekor qilish (sabab bilan).
 
-Ko'rish — admin va super admin. Bekor qilish — faqat admin roli (#307 issue'si): formada yagona
+Ko'rish va bekor qilish — admin va super admin (egasining 2026-12-08 qarori): formada yagona
 maydon — sabab; saqlash `service.revoke` orqali (audit bilan, qator bloklanadi). Bekor qilingan
 sertifikat faqat ko'riladi (qaytarib bo'lmaydi). Qo'lda yaratish va o'chirish yo'q
 (yaratish — signal).
@@ -51,7 +51,7 @@ class RevokeForm(forms.ModelForm):  # type: ignore[type-arg]  # runtime generic 
 @admin.register(Certificate)
 class CertificateAdmin(RoleAccessAdmin):
     view_roles = (Role.ADMIN, Role.SUPER_ADMIN)
-    change_roles = (Role.ADMIN,)  # faqat bekor qilish (forma — bitta maydon)
+    change_roles = (Role.ADMIN, Role.SUPER_ADMIN)  # faqat bekor qilish (forma — bitta maydon)
     list_display = ("number", "full_name", "course_title", "score", "issued_at", "revoked_at")
     list_filter = (("revoked_at", admin.EmptyFieldListFilter),)
     search_fields = ("number",)
