@@ -69,6 +69,7 @@ def test_agr_04_sandbox_job_builds_image_and_runs_real_chain() -> None:
     commands = _commands()
     assert "pytest ../sandbox/tests" in commands
     assert "-e SANDBOX_IMAGE=mlab-sandbox:ci" in commands
+    assert "-e SANDBOX_LAUNCHER_TOKEN " in commands  # #490: launcher va check bir xil token
     assert "-v /var/run/docker.sock:/var/run/docker.sock mlab-sandbox-launcher:ci" in commands
     # to'liq zanjir: yechimlar launcher orqali, --lab cheklovisiz (har lab, har variant)
     line = next(x for x in commands.splitlines() if "check_lab_solutions" in x)
@@ -76,3 +77,4 @@ def test_agr_04_sandbox_job_builds_image_and_runs_real_chain() -> None:
     assert "--lab" not in line
     env = CI["jobs"]["sandbox"]["env"]
     assert env["SANDBOX_IMAGE"] == "mlab-sandbox:ci"
+    assert len(env["SANDBOX_LAUNCHER_TOKEN"]) >= 32  # launcher `check_token` (#490)

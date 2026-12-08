@@ -11,6 +11,7 @@ from __future__ import annotations
 import http.client
 import importlib.util
 import json
+import secrets
 import sys
 import threading
 import time
@@ -111,6 +112,8 @@ def launcher(fake: Fake) -> Any:
 
 
 PAYLOAD = json.dumps({"code": "x = 1", "params": {}, "tests": []}).encode()
+TOKEN = secrets.token_urlsafe(32)  # #490: soxta, har test sessiyasida yangi
+AUTH = f"Bearer {TOKEN}"
 
 
 def test_agr_03_run_uses_fixed_limits_and_stdin(launcher: Any, fake: Fake) -> None:
@@ -245,7 +248,7 @@ def test_agr_03_bad_image_fails_fast(image: str) -> None:
 def server(launcher: Any) -> Iterator[str]:
     from http.server import ThreadingHTTPServer
 
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), launcher_mod.make_handler(launcher))
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), launcher_mod.make_handler(launcher, TOKEN))
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     try:
@@ -256,9 +259,10 @@ def server(launcher: Any) -> Iterator[str]:
 
 
 def _request(
-    url: str, method: str = "GET", body: bytes | None = None
+    url: str, method: str = "GET", body: bytes | None = None, auth: str | None = AUTH
 ) -> tuple[int, dict[str, Any], dict[str, str]]:
-    req = urllib.request.Request(url, data=body, method=method)  # noqa: S310 — lokal test serveri
+    headers = {"Authorization": auth} if auth is not None else {}
+    req = urllib.request.Request(url, data=body, method=method, headers=headers)  # noqa: S310
     try:
         with urllib.request.urlopen(req, timeout=10) as resp:  # noqa: S310
             return resp.status, json.loads(resp.read()), dict(resp.headers)
@@ -308,6 +312,7 @@ def test_agr_03_http_too_large_is_413(server: str, fake: Fake) -> None:
     conn = http.client.HTTPConnection(host, int(port), timeout=10)
     try:
         conn.putrequest("POST", "/run")
+        conn.putheader("Authorization", AUTH)
         conn.putheader("Content-Length", str(launcher_mod.MAX_INPUT + 1))
         conn.endheaders()
         resp = conn.getresponse()
@@ -352,7 +357,85 @@ def test_agr_03_logs_never_contain_code(server: str, caplog: pytest.LogCaptureFi
 
 def test_agr_03_main_fails_fast_without_image(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("SANDBOX_IMAGE", raising=False)
+    monkeypatch.setenv("SANDBOX_LAUNCHER_TOKEN", TOKEN)
     assert launcher_mod.main() == 2
+
+
+# --- #490: `POST /run` faqat token bilan; `/healthz` ochiq ---
+
+
+@pytest.mark.parametrize(
+    "token",
+    ["", "qisqa", "x" * 31, "x" * 31 + " ", "x" * 31 + "ы", " " + "x" * 40, "x" * 40 + "\x01"],
+)
+def test_agr_03_490_main_fails_fast_without_strong_token(
+    token: str, monkeypatch: pytest.MonkeyPatch, fake: Fake, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setenv("SANDBOX_IMAGE", "mlab-sandbox:test")
+    monkeypatch.setenv("SANDBOX_LAUNCHER_TOKEN", token)
+    with caplog.at_level("ERROR", logger="sandbox.launcher"):
+        assert launcher_mod.main() == 2
+    assert any("SANDBOX_LAUNCHER_TOKEN" in r.getMessage() for r in caplog.records)
+    assert fake.calls() == []  # reap ham ishlamadi — server ko'tarilmadi
+
+
+def test_agr_03_490_main_fails_fast_when_token_unset(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SANDBOX_IMAGE", "mlab-sandbox:test")
+    monkeypatch.delenv("SANDBOX_LAUNCHER_TOKEN", raising=False)
+    assert launcher_mod.main() == 2
+
+
+@pytest.mark.parametrize(
+    "auth",
+    [
+        None,
+        "",
+        TOKEN,  # "Bearer " siz
+        f"Bearer {TOKEN[:-1]}",
+        f"Bearer {TOKEN}x",
+        f"bearer {TOKEN}",
+        f"Basic {TOKEN}",
+        f"Bearer {'x' * len(TOKEN)}",
+    ],
+)
+def test_agr_03_490_run_without_valid_token_is_401(
+    server: str, launcher: Any, fake: Fake, auth: str | None, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level("WARNING", logger="sandbox.launcher"):
+        status, body, _ = _request(server + "/run", "POST", PAYLOAD, auth=auth)
+    assert (status, body) == (401, {"error": "unauthorized"})
+    assert fake.calls() == []  # konteyner ishga tushmadi
+    assert any('"launcher.unauthorized"' in r.getMessage() for r in caplog.records)
+    # Sarlavha qiymati (to'g'ri tokenga yaqin bo'lishi mumkin) logga tushmaydi.
+    assert all(TOKEN[:20] not in r.getMessage() for r in caplog.records)
+    for _ in range(launcher_mod.MAX_PARALLEL):  # slot band qilinmadi
+        assert launcher.slots.acquire(blocking=False)
+    for _ in range(launcher_mod.MAX_PARALLEL):
+        launcher.slots.release()
+
+
+def test_agr_03_490_unauthorized_body_is_not_read(server: str, fake: Fake) -> None:
+    # Katta tana e'lon qilinadi, lekin yuborilmaydi: 401 sarlavhaning o'zidan (413 ham emas).
+    host, port = server.removeprefix("http://").split(":")
+    conn = http.client.HTTPConnection(host, int(port), timeout=10)
+    try:
+        conn.putrequest("POST", "/run")
+        conn.putheader("Content-Length", str(launcher_mod.MAX_INPUT + 1))
+        conn.endheaders()
+        resp = conn.getresponse()
+        assert (resp.status, json.loads(resp.read())) == (401, {"error": "unauthorized"})
+    finally:
+        conn.close()
+    assert fake.calls() == []
+
+
+def test_agr_03_490_healthz_stays_open_without_token(server: str) -> None:
+    assert _request(server + "/healthz", auth=None)[:2] == (200, {"status": "ok"})
+
+
+def test_agr_03_490_make_handler_rejects_weak_token(launcher: Any) -> None:
+    with pytest.raises(ValueError, match="SANDBOX_LAUNCHER_TOKEN"):
+        launcher_mod.make_handler(launcher, "x" * 31)
 
 
 def test_agr_03_reap_removes_leftover_sandbox_containers(launcher: Any, fake: Fake) -> None:
@@ -381,12 +464,13 @@ def test_agr_03_http_slow_body_times_out_and_frees_slot(
     launcher: Any, fake: Fake, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(launcher_mod, "REQUEST_TIMEOUT", 0.5)
-    httpd = launcher_mod.LimitedServer(("127.0.0.1", 0), launcher_mod.make_handler(launcher))
+    httpd = launcher_mod.LimitedServer(("127.0.0.1", 0), launcher_mod.make_handler(launcher, TOKEN))
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
     conn = http.client.HTTPConnection("127.0.0.1", httpd.server_address[1], timeout=10)
     try:
         conn.putrequest("POST", "/run")
+        conn.putheader("Authorization", AUTH)
         conn.putheader("Content-Length", "1000")
         conn.endheaders()
         conn.send(b'{"code": ')  # qolgani hech qachon kelmaydi

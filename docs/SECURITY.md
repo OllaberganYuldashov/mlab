@@ -26,6 +26,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | VARIANT_SECRET | Variant tanlash HMAC kaliti (AGR-08); bo'sh bo'lsa SECRET_KEY dan hosil qilinadi. Almashsa yangi talabalar varianti o'zgaradi, berilganlari saqlanadi | Parol menejeri | Server .env |
 | SANDBOX_BACKEND | Sandbox chaqiruvi: `launcher` (prod) yoki `fake` (faqat testlar; prod'da taqiq — ilova ishga tushmaydi) | .env.example | Server .env |
 | SANDBOX_LAUNCHER_URL | `sandbox-launcher` ichki manzili (faqat ichki tarmoq, tashqariga port yo'q; ADR-0007); prod'da majburiy `http(s)://host:port`, aks holda ilova ishga tushmaydi (#435) | .env.example | Server .env |
+| SANDBOX_LAUNCHER_TOKEN | Worker → `sandbox-launcher` `POST /run` umumiy secret'i (`Authorization: Bearer`, `hmac.compare_digest`; #490). Kamida 32 belgi; prod'da va launcher'da majburiy — yo'q bo'lsa ikkalasi ham ishga tushmaydi. `/healthz` tokensiz. Launcher qo'shimcha ravishda alohida `sandbox` tarmog'ida (faqat worker va web) | Parol menejeri | Server .env |
 | DOCKER_GID | Docker soketi guruhi — faqat `sandbox-launcher` ga beriladi (#203; ADR-0007). Secret emas, lekin soketga kirish = xostda root: boshqa servisga qo'shilmaydi (test) | .env.example | Server .env |
 | CELERY_BROKER_URL | Celery broker (bo'sh — REDIS_URL). Parol bo'lsa — secret | .env.example (bo'sh) | Server .env |
 | LAB_SUBMIT_RATE | "Topshirish", talaba bo'yicha (default 10/min; bir vaqtda bitta ochiq urinish — baza cheklovi) | .env.example | Server .env |

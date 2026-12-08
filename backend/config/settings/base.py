@@ -226,6 +226,8 @@ SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
     raise ImproperlyConfigured("SANDBOX_BACKEND: launcher yoki fake")
 SANDBOX_LAUNCHER_URL = env.optional("SANDBOX_LAUNCHER_URL", "")
+# #490: launcher `POST /run` uchun umumiy secret (launcher'da ham shu qiymat); prod'da majburiy.
+SANDBOX_LAUNCHER_TOKEN = env.optional("SANDBOX_LAUNCHER_TOKEN", "")
 # AI tutor (AI-04, AI-07; #228): fake — testlar va bulut; gemini — kalit majburiy (fail fast).
 AI_PROVIDER = env.optional("AI_PROVIDER", "fake")
 if AI_PROVIDER not in ("fake", "gemini"):
