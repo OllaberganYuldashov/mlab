@@ -19,12 +19,13 @@ import asyncio
 import atexit
 import logging
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from functools import update_wrapper
 from typing import Any, NamedTuple
 
 from asgiref.sync import markcoroutinefunction, sync_to_async
 from django.conf import settings
+from django.db import close_old_connections
 from django.db.models import QuerySet
 from django.http import HttpRequest, HttpResponseBase
 from django.utils.decorators import classonlymethod
@@ -54,7 +55,7 @@ from apps.sections.models import AccessWindow, Membership, Section
 from apps.sections.settings import effective_ai_mode
 from apps.tutor import prompts, quota
 from apps.tutor.models import TutorOutcome, TutorRequest
-from apps.tutor.privacy import redact
+from apps.tutor.privacy import redact, section_names
 from apps.tutor.providers import TOTAL_TIMEOUT, AiUnavailable, TutorPrompt, get_provider
 
 logger = logging.getLogger("mlab.tutor")
@@ -172,17 +173,40 @@ def _render_drf(
     return finalized
 
 
-def _release_when_done(future: asyncio.Future[str], prepared: _PreparedAsk) -> None:
-    """Mijoz uzildi (#448): provayder so'rovi fonda davom etadi va pulli.
+def _release_when_done(
+    future: asyncio.Future[str] | Future[str], prepared: _PreparedAsk, *, refund: bool = False
+) -> None:
+    """Provayder chaqiruvi fonda davom etadi va pulli — qulf faqat u tugaganda bo'shaydi.
 
-    Kvota qaytarilmaydi (aks holda uzib-uzib so'rash kunlik va platforma limitini chetlab o'tadi);
-    qulf faqat provayder chaqiruvi tugaganda bo'shaydi — bir talaba bir vaqtda bitta so'rov.
+    Mijoz uzildi (#448, `refund=False`): kvota qaytarilmaydi (aks holda uzib-uzib so'rash kunlik va
+    platforma limitini chetlab o'tadi). Timeout (#493, `refund=True`): talaba javob olmadi — kvota
+    ham qaytadi, lekin faqat chaqiruv tugagach: shu orada ikkinchi pulli so'rov boshlanmaydi.
+    Callback event loop'ga bog'liq emas (`concurrent.futures.Future`): javob qaytgandan keyin ham
+    ishlaydi.
     """
 
-    def _done(_: asyncio.Future[str]) -> None:
-        _TUTOR_POOL.submit(quota.release_inflight, prepared.ctx.student.pk, prepared.lock_token)
+    def _done(_: object) -> None:
+        try:
+            _TUTOR_POOL.submit(_release_late, prepared, refund=refund)
+        except RuntimeError:  # pool yopilgan (jarayon tugayapti) — qulf TTL bilan o'zi ketadi
+            logger.warning("tutor.release_skipped", extra={"student_id": prepared.ctx.student.pk})
 
     future.add_done_callback(_done)
+
+
+def _release_late(prepared: _PreparedAsk, *, refund: bool) -> None:
+    """Kechiktirilgan bo'shatish (pool thread'ida): kvota (DB) yiqilsa ham qulf bo'shaydi."""
+    try:
+        if refund:
+            quota.release(prepared.ticket)
+    except Exception:
+        logger.exception("tutor.refund_failed", extra={"student_id": prepared.ctx.student.pk})
+    finally:
+        try:
+            quota.release_inflight(prepared.ctx.student.pk, prepared.lock_token)
+        finally:
+            if refund:
+                close_old_connections()
 
 
 class TutorAskView(APIView):
@@ -232,19 +256,24 @@ class TutorAskView(APIView):
         started = time.monotonic()
         answer: str | None = None
         error: BaseException | None = None
-        loop = asyncio.get_running_loop()
-        future = loop.run_in_executor(_TUTOR_POOL, get_provider().answer, prepared.prompt)
+        deferred = False
+        # Navbatdagi (hali boshlanmagan) chaqiruv bekor qilinadi; ishlayotgani tugaguncha davom
+        # etadi (pulli) — qulf `_release_when_done` bilan shu tugaganda bo'shaydi.
+        future = _TUTOR_POOL.submit(get_provider().answer, prepared.prompt)
+        wrapped: asyncio.Future[str] = asyncio.wrap_future(future)
         try:
-            answer = await asyncio.wait_for(asyncio.shield(future), timeout=TOTAL_TIMEOUT + 1.0)
+            answer = await asyncio.wait_for(wrapped, timeout=TOTAL_TIMEOUT + 1.0)
         except asyncio.CancelledError:
             _release_when_done(future, prepared)
             raise
         except TimeoutError:
             error = AiUnavailable("timeout")
+            deferred = True
+            _release_when_done(future, prepared, refund=True)
         except Exception as exc:
             error = exc
         return await sync_to_async(self._finish, thread_sensitive=True)(
-            prepared, answer, error, started, *args, **kwargs
+            prepared, answer, error, started, deferred, *args, **kwargs
         )
 
     def _prepare(
@@ -274,11 +303,12 @@ class TutorAskView(APIView):
                     **kwargs,
                 )
             question = data.validated_data["question"]
+            others = section_names(section)  # AI-04 (#495): o'qituvchi va kursdoshlar ismlari
             prompt = TutorPrompt(
                 system=prompts.build_system_prompt(mode),
-                question=redact(question, student),
-                code=redact(data.validated_data["code"], student),
-                topic=redact(f"{topic.code}. {topic.title}", student),
+                question=redact(question, student, others),
+                code=redact(data.validated_data["code"], student, others),
+                topic=redact(f"{topic.code}. {topic.title}", student, others),
             )
             lock_token = quota.acquire_inflight(student.pk, INFLIGHT_TTL)
             if lock_token is None:
@@ -318,9 +348,11 @@ class TutorAskView(APIView):
         answer: str | None,
         error: BaseException | None,
         started: float,
+        deferred: bool,
         *args: Any,
         **kwargs: Any,
     ) -> HttpResponseBase:
+        """`deferred` (timeout): kvota va qulfni `_release_when_done` provayder tugagach beradi."""
         ctx = prepared.ctx
         log = {
             "event": "tutor.answer",
@@ -352,7 +384,8 @@ class TutorAskView(APIView):
                     "tutor.unavailable",
                     extra={**log, "outcome": "unavailable", "reason": error.reason, "ms": ms},
                 )
-                quota.release(prepared.ticket)
+                if not deferred:
+                    quota.release(prepared.ticket)
                 _save_safe(ctx, "", TutorOutcome.UNAVAILABLE)
                 resp = Response(
                     {"code": "ai_unavailable", "detail": AI_UNAVAILABLE},
@@ -372,7 +405,8 @@ class TutorAskView(APIView):
                 )
             return _render_drf(self, prepared.drf_request, resp, *args, **kwargs)
         finally:
-            quota.release_inflight(ctx.student.pk, prepared.lock_token)
+            if not deferred:
+                quota.release_inflight(ctx.student.pk, prepared.lock_token)
 
     @extend_schema(
         request=_AskIn,
@@ -402,11 +436,12 @@ class TutorAskView(APIView):
             detail = AI_PROCTORED if deny_code == "ai_proctored" else AI_DISABLED
             return Response({"code": deny_code, "detail": detail}, status=status.HTTP_403_FORBIDDEN)
         question = data.validated_data["question"]
+        others = section_names(section)
         prompt = TutorPrompt(
             system=prompts.build_system_prompt(mode),
-            question=redact(question, student),
-            code=redact(data.validated_data["code"], student),
-            topic=redact(f"{topic.code}. {topic.title}", student),
+            question=redact(question, student, others),
+            code=redact(data.validated_data["code"], student, others),
+            topic=redact(f"{topic.code}. {topic.title}", student, others),
         )
         lock_token = quota.acquire_inflight(student.pk, INFLIGHT_TTL)
         if lock_token is None:

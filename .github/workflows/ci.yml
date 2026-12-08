@@ -208,6 +208,8 @@ jobs:
       REDIS_URL: redis://localhost:6379/15
       ALLOWED_HOSTS: testserver,localhost
       SANDBOX_IMAGE: mlab-sandbox:ci
+      # #490: launcher `POST /run` tokeni — soxta, faqat CI (launcher 127.0.0.1 da).
+      SANDBOX_LAUNCHER_TOKEN: test-only-launcher-token-not-a-secret
     steps:
       - uses: actions/checkout@v4
 
@@ -248,7 +250,7 @@ jobs:
       - name: Launcher'ni ishga tushirish (compose'dagi kabi, soket faqat launcher'da)
         run: |
           docker run -d --name sandbox-launcher -p 127.0.0.1:8080:8080 \
-            -e SANDBOX_IMAGE=mlab-sandbox:ci -e DOCKER_CONFIG=/tmp/.docker \
+            -e SANDBOX_IMAGE=mlab-sandbox:ci -e SANDBOX_LAUNCHER_TOKEN -e DOCKER_CONFIG=/tmp/.docker \
             --group-add "$(stat -c %g /var/run/docker.sock)" \
             -v /var/run/docker.sock:/var/run/docker.sock mlab-sandbox-launcher:ci
           for _ in $(seq 30); do

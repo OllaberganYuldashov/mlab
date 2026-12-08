@@ -337,7 +337,7 @@ describe("UI-04 (#247): qolgan sahifalar dizayn tizimida", () => {
 
     // Sarlavha, tablar va jonli panel tugmasi.
     expect(container.querySelector(".card.section-header")).not.toBeNull();
-    expect(screen.getAllByRole("tab")).toHaveLength(5);
+    expect(screen.getAllByRole("tab")).toHaveLength(6);
     expect(
       screen.getByRole("link", { name: messages["monitor.open"] }),
     ).toHaveClass("btn", "btn-primary");

@@ -22,7 +22,8 @@ import time
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
-from typing import Any
+from functools import partial
+from typing import Any, NamedTuple
 
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Q
@@ -552,3 +553,79 @@ def answer(submission_id: int, student_id: int, answers: list[int]) -> Submissio
         },
     )
     return submission
+
+
+class RegradeResult(NamedTuple):
+    requeued: list[int]
+    skipped: list[int]  # talabada shu turdagi ochiq urinish bor (`grading_submission_one_open`)
+
+
+def regrade_errors(
+    error: str,
+    since: datetime,
+    *,
+    dry_run: bool = False,
+    dispatch: Callable[[int], None] | None = None,
+) -> RegradeResult:
+    """#489 (AGR-02): `error/<error>` yozuvlarini (`finished_at >= since`) qayta navbatga qo'yadi.
+
+    Infratuzilma tiklangach (masalan, Docker daemon) qo'lda SQL o'rniga. Har yozuv alohida
+    tranzaksiyada: shartli UPDATE (`status=error`) — parallel o'zgarish bilan poyga yo'q; audit
+    (ADM-02, aktor — tizim) va vazifa commit'dan keyin. Ochiq urinishi bor talaba o'tkazib
+    yuboriladi.
+    """
+    from apps.audit import record as audit_record
+    from apps.audit.models import Action
+
+    candidates = list(
+        Submission.objects.filter(
+            status=SubmissionStatus.ERROR, error=error, finished_at__gte=since
+        )
+        .order_by("finished_at", "pk")
+        .values_list("pk", "attempts", "student_assignment__student_id")
+    )
+    if dry_run:
+        return RegradeResult([pk for pk, _, _ in candidates], [])
+    send = dispatch or _dispatch
+    requeued: list[int] = []
+    skipped: list[int] = []
+    now = timezone.now()
+    for pk, attempts, student_id in candidates:
+        try:
+            with transaction.atomic():
+                updated = Submission.objects.filter(
+                    pk=pk, status=SubmissionStatus.ERROR, error=error
+                ).update(
+                    status=SubmissionStatus.QUEUED,
+                    error="",
+                    attempts=0,
+                    started_at=None,
+                    finished_at=None,
+                    requeued_at=now,
+                )
+                if not updated:
+                    continue
+                submission = Submission.objects.get(pk=pk)
+                audit_record(
+                    Action.SUBMISSION_REGRADED,
+                    actor=None,
+                    target=submission,
+                    before={"status": "error", "error": error, "attempts": attempts},
+                    after={"status": "queued"},
+                )
+                transaction.on_commit(partial(send, pk))
+                notify(submission, student_id)
+        except IntegrityError:
+            skipped.append(pk)
+            continue
+        requeued.append(pk)
+    logger.warning(
+        "grading.regraded",
+        extra={
+            "event": "grading.regraded",
+            "error": error,
+            "requeued": len(requeued),
+            "skipped": len(skipped),
+        },
+    )
+    return RegradeResult(requeued, skipped)

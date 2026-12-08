@@ -2,15 +2,15 @@
 
 ## Sun'iy neyron qanday ishlaydi?
 
-Chuquq o'qitish (Deep Learning) ning eng kichik qurilish g'ishti — **sun'iy neyron**. U miyadagi biologik neyrondan ilhomlangan juda sodda matematik birlikdir: bir nechta kirish signallarini (`x₁, x₂, …`) har birining o'z **og'irligi** (`w₁, w₂, …`) ga ko'paytirib qo'shadi, unga siljish (`b`) qo'shadi va natijani **faollashtirish funksiyasi** `f` dan o'tkazadi: `a = f(w·x + b)`.
+Chuquq o'qitish (Deep Learning) ning eng kichik qurilish g'ishti — [[sun'iy neyron|neuron]]. U miyadagi biologik neyrondan ilhomlangan juda sodda matematik birlikdir: bir nechta kirish signallarini (`x₁, x₂, …`) har birining o'z [[og'irligi|weight]] (`w₁, w₂, …`) ga ko'paytirib qo'shadi, unga [[siljish|bias]] (`b`) qo'shadi va natijani [[faollashtirish funksiyasi|activation-function]] `f` dan o'tkazadi: `a = f(w·x + b)`.
 
-Eng dastlabki sun'iy neyron modeli **perseptron** (1958, Frank Rozenblatt) bo'lib, unda `f` oddiy pog'onali (step) funksiya: agar `w·x + b > 0` bo'lsa `1`, aks holda `0` chiqaradi. Geometrik jihatdan bitta perseptron tekislikni ikki qismga ajratuvchi to'g'ri chiziqdir.
+Eng dastlabki sun'iy neyron modeli [[perseptron|perceptron]] (1958, Frank Rozenblatt) bo'lib, unda `f` oddiy pog'onali (step) funksiya: agar `w·x + b > 0` bo'lsa `1`, aks holda `0` chiqaradi. Geometrik jihatdan bitta perseptron tekislikni ikki qismga ajratuvchi to'g'ri chiziqdir.
 
 ## Perseptronning o'rganish qoidasi
 
-Perseptron o'z og'irliklarini xatolar orqali tuzatib boradi. Har bir o'qitish misoli `(x, y)` uchun bashorat `ŷ` hisoblanadi. Agar bashorat to'g'ri bo'lsa (`y - ŷ = 0`), og'irliklar o'zgarmaydi; agar xato bo'lsa, og'irliklar to'g'ri javob tomon kichik `η` (o'rganish tezligi) qadam bilan suriladi: `w ← w + η·(y - ŷ)·x`, `b ← b + η·(y - ŷ)`.
+Perseptron o'z og'irliklarini xatolar orqali tuzatib boradi. Har bir o'qitish misoli `(x, y)` uchun bashorat `ŷ` hisoblanadi. Agar bashorat to'g'ri bo'lsa (`y - ŷ = 0`), og'irliklar o'zgarmaydi; agar xato bo'lsa, og'irliklar to'g'ri javob tomon kichik `η` ([[o'rganish tezligi|learning-rate]]) qadam bilan suriladi: `w ← w + η·(y - ŷ)·x`, `b ← b + η·(y - ŷ)`.
 
-Quyidagi kodda oddiy perseptron mantiqiy **AND** funksiyasini bir necha epoch ichida qanday o'rganishini o'zingiz ishga tushirib ko'ring:
+Quyidagi kodda oddiy perseptron mantiqiy **AND** funksiyasini bir necha [[epoch]] ichida qanday o'rganishini o'zingiz ishga tushirib ko'ring:
 
 ```python try
 import numpy as np
@@ -37,15 +37,15 @@ print("AND bashorati:", [int(w @ xi + b > 0) for xi in X])
 
 Perseptron **AND** va **OR** kabi chiziqli ajraladigan masalalarni oson yechadi. Lekin 1969-yilda Minskiy va Papert bitta perseptron eng oddiy **XOR** (`[0, 1, 1, 0]`) funksiyasini ham hech qachon yecha olmasligini isbotladi.
 
-Buning geometrik sababi oddiy: `(0,0)` va `(1,1)` nuqtalar `0` sinfida, `(0,1)` va `(1,0)` nuqtalar esa `1` sinfida — ularni tekislikda bitta to'g'ri chiziq bilan ajratib bo'lmaydi. Bu muammoni hal qilish uchun kirish va chiqish orasiga oraliq **yashirin qatlam (hidden layer)** qo'shish kerak bo'ldi — shu tariqa **ko'p qatlamli perseptron (MLP)** dunyoga keldi.
+Buning geometrik sababi oddiy: `(0,0)` va `(1,1)` nuqtalar `0` sinfida, `(0,1)` va `(1,0)` nuqtalar esa `1` sinfida — ularni tekislikda bitta to'g'ri chiziq bilan ajratib bo'lmaydi. Bu muammoni hal qilish uchun kirish va chiqish orasiga oraliq **yashirin qatlam (hidden layer)** qo'shish kerak bo'ldi — shu tariqa [[ko'p qatlamli perseptron (MLP)|mlp]] dunyoga keldi.
 
 ## Faollashtirish funksiyalari va MLP
 
 **MLP (Multi-Layer Perceptron)** — ketma-ket ulangan neyron qatlamlari: kirish qatlami → bir yoki bir nechta yashirin qatlam → chiqish qatlami. Har bir yashirin qatlamda **chiziqli bo'lmagan faollashtirish funksiyasi** bo'lishi shart, aks holda o'nta chiziqli qatlamni birlashtirsangiz ham matematik jihatdan bitta chiziqli modelga teng bo'lib qoladi.
 
 Amaliyotda eng ko'p ishlatiladigan uchta faollashtirish funksiyasi:
-- **ReLU:** `max(0, z)` — zamonaviy tarmoqlarda eng mashhur, tez va gradient yo'qolishini kamaytiradi.
-- **Sigmoid:** `1 / (1 + e⁻ᶻ)` — `(0, 1)` oralig'i (ko'pincha ikki sinfli chiqish qatlamida).
+- [[ReLU|relu]]: `max(0, z)` — zamonaviy tarmoqlarda eng mashhur, tez va gradient yo'qolishini kamaytiradi.
+- [[Sigmoid|sigmoid]]: `1 / (1 + e⁻ᶻ)` — `(0, 1)` oralig'i (ko'pincha ikki sinfli chiqish qatlamida).
 - **tanh:** `(-1, 1)` oralig'i, nol atrofida simmetrik.
 
 ```quiz
@@ -82,7 +82,7 @@ print("MLP bashorat:", list(mlp.predict(X)))
 
 ## Qo'lyozma raqamlarni tanish
 
-Endi haqiqiyroq amaliy vazifani ko'raylik: `digits` datasetidagi 8×8 pikselli (64 ta sonli belgi) qo'lyozma raqamlarni (0 dan 9 gacha, jami 10 sinf) tanish. Neyron tarmoqlar gradient tushish bilan o'qitilgani uchun kirish belgilarini `Pipeline` ichida `StandardScaler` bilan standartlash ham o'qitish tezligini, ham yakuniy aniqlikni sezilarli oshiradi.
+Endi haqiqiyroq amaliy vazifani ko'raylik: `digits` datasetidagi 8×8 pikselli (64 ta sonli belgi) qo'lyozma raqamlarni (0 dan 9 gacha, jami 10 sinf) tanish. Neyron tarmoqlar [[gradient tushish|gradient-descent]] bilan o'qitilgani uchun kirish belgilarini `Pipeline` ichida `StandardScaler` bilan standartlash ham o'qitish tezligini, ham yakuniy aniqlikni sezilarli oshiradi.
 
 Quyidagi kodda 64 neyronli bitta yashirin qatlamli MLP quramiz va o'qitish jarayonida yo'qotish funksiyasi (`loss_curve_`) boshidan oxirigacha qanday pasayib borishini kuzatamiz:
 
@@ -131,9 +131,9 @@ explain: ReLU(z) = max(0, z) — barcha manfiy qiymatlarni nolga tushiradi, musb
 
 ## MLP ning parametrlar soni va overfitting
 
-Neyron tarmoqlarda parametrlar soni juda tez o'sadi: 64 kirish, 64 yashirin neyron va 10 chiqishli oddiy MLP ning o'zida `64×64 + 64 + 64×10 + 10 = 4 810` ta og'irlik bor! Qatlamlar va neyronlar haddan tashqari ko'paytirilsa, kichik datasetlarda tarmoq tez overfitting bo'ladi.
+Neyron tarmoqlarda parametrlar soni juda tez o'sadi: 64 kirish, 64 yashirin neyron va 10 chiqishli oddiy MLP ning o'zida `64×64 + 64 + 64×10 + 10 = 4 810` ta og'irlik bor! Qatlamlar va neyronlar haddan tashqari ko'paytirilsa, kichik datasetlarda tarmoq tez [[overfitting]] bo'ladi.
 
-Shuning uchun `MLPClassifier` da L2 regulyarizatsiya (`alpha`), `early_stopping=True` (tekshiruv xatosi yaxshilanmasa to'xtash) va mos arxitektura tanlash muhim. Keyingi mavzuda esa MLP barcha shu minglab og'irliklarni qanday o'rganishi — **teskari tarqalish (backpropagation)** mexanizmini ichidan ko'rib chiqamiz.
+Shuning uchun `MLPClassifier` da L2 [[regulyarizatsiya|regularization]] (`alpha`), `early_stopping=True` (tekshiruv xatosi yaxshilanmasa to'xtash) va mos arxitektura tanlash muhim. Keyingi mavzuda esa MLP barcha shu minglab og'irliklarni qanday o'rganishi — [[teskari tarqalish (backpropagation)|backpropagation]] mexanizmini ichidan ko'rib chiqamiz.
 
 ```quiz
 question: MLPClassifier(hidden_layer_sizes=(64, 32)) yozuvi qanday tarmoq arxitekturasini yaratadi?

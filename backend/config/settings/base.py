@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.chat",
     "apps.tutor",
     "apps.reports",
+    "apps.certificates",
 ]
 
 # ACC-05 (I1-11): WebSocket — Django Channels, kanal qatlami Redis'da (ADR-0001).
@@ -178,6 +179,11 @@ SPECTACULAR_SETTINGS = {
         "HealthEnum": ["ok", "warn", "fail"],
         "CheckEnum": ["ok", "fail"],
         "WorkKindEnum": ["lab", "independent"],
+        # RPT-05 (#313): "Mening ma'lumotlarim" shu to'plamlarni qayta ishlatadi — nomlar barqaror.
+        # Qiymatlar ro'yxati (`.values`) — serializer'lar ham shunday e'lon qilgan (yorliqsiz).
+        "ActivityEventItemKindEnum": ["login", "logout", "page_view"],
+        "LabEventKindEnum": ["paste", "paste_blocked", "tab_hidden"],
+        "TutorStatusOutModeEnum": ["off", "guide", "explain", "full"],
     },
 }
 
@@ -232,6 +238,8 @@ SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
     raise ImproperlyConfigured("SANDBOX_BACKEND: launcher yoki fake")
 SANDBOX_LAUNCHER_URL = env.optional("SANDBOX_LAUNCHER_URL", "")
+# #490: launcher `POST /run` uchun umumiy secret (launcher'da ham shu qiymat); prod'da majburiy.
+SANDBOX_LAUNCHER_TOKEN = env.optional("SANDBOX_LAUNCHER_TOKEN", "")
 # AI tutor (AI-04, AI-07; #228): fake — testlar va bulut; gemini — kalit majburiy (fail fast).
 AI_PROVIDER = env.optional("AI_PROVIDER", "fake")
 if AI_PROVIDER not in ("fake", "gemini"):
@@ -294,6 +302,12 @@ SECTION_CHAT_RATE = env.optional("SECTION_CHAT_RATE", "60/min")
 PROFILE_UPDATE_RATE = env.optional("PROFILE_UPDATE_RATE", "30/hour")
 # RPT-03 (#312): sahifa ko'rish cheklovi (foydalanuvchi bo'yicha) va jurnal saqlash muddati
 ACTIVITY_EVENT_RATE = env.optional("ACTIVITY_EVENT_RATE", "60/min")
+# GRD-05 (#306): sertifikat PDF yuklash, talaba bo'yicha (PDF yaratish CPU talab qiladi)
+CERTIFICATE_DOWNLOAD_RATE = env.optional("CERTIFICATE_DOWNLOAD_RATE", "30/hour")
+# GRD-06 (#307): ochiq tekshirish sahifasi, IP bo'yicha (kompyuter xonasi/ish beruvchi NAT ortida)
+CERTIFICATE_VERIFY_RATE = env.optional("CERTIFICATE_VERIFY_RATE", "300/hour")
+# RPT-05 (#313): "Mening ma'lumotlarim" to'liq JSON eksporti, foydalanuvchi bo'yicha
+MY_DATA_EXPORT_RATE = env.optional("MY_DATA_EXPORT_RATE", "10/hour")
 ACTIVITY_RETENTION_DAYS = env.optional_int("ACTIVITY_RETENTION_DAYS", 365)
 # Sessiya 12 soat (kompyuter xonasida unutilgan sessiya uzoq yashamasin).
 SESSION_COOKIE_AGE = 12 * 60 * 60

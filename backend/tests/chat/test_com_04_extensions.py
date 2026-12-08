@@ -182,6 +182,8 @@ def test_com_04_image_upload_reencodes_and_enforces_idor() -> None:
     img_ok = _client(m2.student).get(img_url)
     assert img_ok.status_code == 200
     assert img_ok["X-Content-Type-Options"] == "nosniff"
+    # #494: chuqur himoya — brauzer rasmni hujjat sifatida ochsa ham skript/ulanish yo'q
+    assert img_ok["Content-Security-Policy"] == "sandbox; default-src 'none'"
     assert "no-store" in img_ok["Cache-Control"]
     assert _client(m1.student).get(img_url).status_code == 200
     assert _client(m3.student).get(img_url).status_code == 404
@@ -341,3 +343,49 @@ def test_com_04_oversized_image_rejected_before_pixels_are_decoded(
     upload = SimpleUploadedFile("big.png", buf.getvalue(), content_type="image/png")
     with pytest.raises(InvalidChatImage, match="4096"):
         process_chat_image(upload)
+
+
+def test_com_04_494_pixel_limit_rejects_large_area_before_decode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """#494: tomonlar <= 4096, lekin maydon > 8,3 MP (4K skrinshot) — dekodlanmasdan rad etiladi."""
+    from apps.chat.images import MAX_IMAGE_PIXELS, InvalidChatImage, process_chat_image
+
+    assert MAX_IMAGE_PIXELS == 3840 * 2160
+    buf = io.BytesIO()
+    Image.new("L", (4000, 2200)).save(buf, format="PNG")
+
+    def no_load(self: Any) -> None:
+        raise AssertionError("piksellar dekodlanmasligi kerak")
+
+    monkeypatch.setattr("PIL.ImageFile.ImageFile.load", no_load)
+    upload = SimpleUploadedFile("wide.png", buf.getvalue(), content_type="image/png")
+    with pytest.raises(InvalidChatImage, match="megapiksel"):
+        process_chat_image(upload)
+
+
+def test_com_04_494_4k_screenshot_accepted() -> None:
+    from apps.chat.images import process_chat_image
+
+    buf = io.BytesIO()
+    Image.new("L", (3840, 2160)).save(buf, format="PNG")
+    result = process_chat_image(SimpleUploadedFile("s.png", buf.getvalue()))
+    assert (result.width, result.height) == (3840, 2160)
+
+
+def test_com_04_494_global_pillow_limit_not_mutated(monkeypatch: pytest.MonkeyPatch) -> None:
+    """#494: `Image.MAX_IMAGE_PIXELS` process-global — so'rovda o'zgartirilmaydi (poyga)."""
+    from apps.chat import images
+
+    before = Image.MAX_IMAGE_PIXELS
+    seen: list[int | None] = []
+    real_open = Image.open
+
+    def spy(*args: Any, **kwargs: Any) -> Any:
+        seen.append(Image.MAX_IMAGE_PIXELS)
+        return real_open(*args, **kwargs)
+
+    monkeypatch.setattr(Image, "open", spy)
+    images.process_chat_image(SimpleUploadedFile("a.png", _png_bytes()))
+    assert seen == [before]
+    assert before == Image.MAX_IMAGE_PIXELS

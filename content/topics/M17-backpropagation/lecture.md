@@ -2,9 +2,9 @@
 
 ## Gradient tushish: tog'dan pastga tushish
 
-Neyron tarmoqni o'qitish — yo'qotish funksiyasi `L` (masalan, MSE yoki kross-entropiya) eng kichik bo'ladigan og'irliklarni topish jarayonidir. Buni qalin tumanda tog' cho'qqisidan vodiyga tushishga o'xshatish mumkin: atrofni uzoqdan ko'rmaysiz, lekin oyog'ingiz ostidagi nishablik (**gradient** `∂L/∂w`) qaysi tomonga ko'tarilishini sezib, aynan unga **teskari yo'nalishda** qadam tashlaysiz.
+Neyron tarmoqni o'qitish — [[yo'qotish funksiyasi|loss-function]] `L` (masalan, [[MSE|mse]] yoki kross-entropiya) eng kichik bo'ladigan [[og'irliklarni|weight]] topish jarayonidir. Buni qalin tumanda tog' cho'qqisidan vodiyga tushishga o'xshatish mumkin: atrofni uzoqdan ko'rmaysiz, lekin oyog'ingiz ostidagi nishablik ([[gradient]] `∂L/∂w`) qaysi tomonga ko'tarilishini sezib, aynan unga **teskari yo'nalishda** qadam tashlaysiz.
 
-Har bir og'irlik quyidagi qoida bilan yangilanadi: `w ← w - η · ∂L/∂w`. Bu yerda `η` (eta) — **o'rganish tezligi (learning rate)** bo'lib, har bir qadamning uzunligini belgilaydi. Quyidagi kodda `f(w) = (w - 3)²` funksiyasining minimumi `w = 3` ni gradient tushish bilan topib ko'ring:
+Har bir og'irlik quyidagi qoida bilan yangilanadi: `w ← w - η · ∂L/∂w`. Bu yerda `η` (eta) — [[o'rganish tezligi (learning rate)|learning-rate]] bo'lib, har bir qadamning uzunligini belgilaydi. Quyidagi kodda `f(w) = (w - 3)²` funksiyasining minimumi `w = 3` ni [[gradient tushish|gradient-descent]] bilan topib ko'ring:
 
 ```python try
 import numpy as np
@@ -27,7 +27,7 @@ for qadam in range(1, 26):
 
 Ko'p qatlamli tarmoqda minglab og'irlik bor — har bir og'irlikning oxirgi xatoga ta'sirini qanday hisoblaymiz? Tarmoq aslida murakkab funksiyalar zanjiri: `x → z = w·x + b → a = σ(z) → L`. Matematik tahlildagi **zanjir qoidasi (chain rule)** bo'yicha hosila bo'laklarga ajraladi: `∂L/∂w = (∂L/∂a) · (∂a/∂z) · (∂z/∂w)`.
 
-**Backpropagation (teskari tarqalish)** ikki fazadan iborat: avval **oldinga o'tish (forward pass)** da kirishdan chiqishgacha bashorat va xato hisoblanadi; so'ng **orqaga o'tish (backward pass)** da xato gradienti chiqish qatlamidan boshlab birinchi qatlamgacha uzatiladi. Har qatlam keyingisidan kelgan gradientni olib, o'z lokal hosilasiga ko'paytiradi — shu tufayli millionlab og'irlik gradienti bitta o'tishda tezkor hisoblanadi.
+[[Backpropagation (teskari tarqalish)|backpropagation]] ikki fazadan iborat: avval **oldinga o'tish (forward pass)** da kirishdan chiqishgacha bashorat va xato hisoblanadi; so'ng **orqaga o'tish (backward pass)** da xato gradienti chiqish qatlamidan boshlab birinchi qatlamgacha uzatiladi. Har qatlam keyingisidan kelgan gradientni olib, o'z lokal hosilasiga ko'paytiradi — shu tufayli millionlab og'irlik gradienti bitta o'tishda tezkor hisoblanadi.
 
 ## Kichik tarmoqni qo'lda o'qitish
 
@@ -65,7 +65,7 @@ print("Tarmoq javobi:", out.ravel().round(2).tolist())
 
 ## O'rganish tezligi (learning rate) ta'siri
 
-O'rganish tezligi `η` — neyron tarmoqlardagi eng sezgir giperparametrdir. Agar `η` juda kichik tanlansa, tarmoq juda mayda qadamlar tashlab, o'qitish nihoyatda sekinlashadi va ko'p vaqt yo'qotiladi. Agar `η` juda katta bo'lsa, har qadam minimum nuqtasidan nariga sakrab o'tib ketadi va yo'qotish funksiyasi pasayish o'rniga keskin o'sib (tarqalib) ketishi mumkin.
+O'rganish tezligi `η` — neyron tarmoqlardagi eng sezgir [[giperparametrdir|hyperparameter]]. Agar `η` juda kichik tanlansa, tarmoq juda mayda qadamlar tashlab, o'qitish nihoyatda sekinlashadi va ko'p vaqt yo'qotiladi. Agar `η` juda katta bo'lsa, har qadam minimum nuqtasidan nariga sakrab o'tib ketadi va yo'qotish funksiyasi pasayish o'rniga keskin o'sib (tarqalib) ketishi mumkin.
 
 Quyidagi kichik tajribada uchta har xil `η` (`0.01`, `0.1`, `1.05`) bilan 25 qadamda `w` qayerga borib qolishini solishtiring:
 
@@ -94,13 +94,13 @@ explain: Har qadam minimumdan o'tib ketadi va gradient tushish yaqinlashmaydi.
 
 ## Mini-batch va zamonaviy optimizatorlar
 
-Millionlab misoldan iborat datasetda bitta qadam uchun barcha ma'lumot bo'yicha gradient hisoblash (**Batch GD**) juda sekin. Aksincha, bitta misoldan yangilash (**SGD**) juda shovqinli. Amaliyotda oltin o'rta — **Mini-batch SGD** ishlatiladi: ma'lumot 32, 64 yoki 128 talik kichik bo'laklarga bo'linadi va har bo'lakdan keyin og'irliklar yangilanadi.
+Millionlab misoldan iborat datasetda bitta qadam uchun barcha ma'lumot bo'yicha gradient hisoblash (**Batch GD**) juda sekin. Aksincha, bitta misoldan yangilash (**SGD**) juda shovqinli. Amaliyotda oltin o'rta — [[Mini-batch|batch]] SGD ishlatiladi: ma'lumot 32, 64 yoki 128 talik kichik bo'laklarga bo'linadi va har bo'lakdan keyin og'irliklar yangilanadi.
 
 Oddiy gradient tushish o'rniga ko'pincha **Momentum** (oldingi qadam tezligini eslab qolish) va **Adam** (har bir parametr uchun o'rganish tezligini avtomatik moslashtiruvchi optimizator) qo'llanadi — `scikit-learn` dagi `MLPClassifier` da ham sukut bo'yicha `solver="adam"` ishlaydi.
 
 ## Yo'qolayotgan va portlayotgan gradient
 
-Chuqur tarmoqlarda backpropagation ko'p qatlamlarning hosilalarini ketma-ket ko'paytiradi. Sigmoid funksiyasining maksimal hosilasi atigi `0.25` ga teng (`z = 0` da). Agar 10 qatlamli tarmoqda `0.25` ni o'n marta ko'paytirsangiz, natija `0.000001` dan ham kichiklashib ketadi!
+Chuqur tarmoqlarda backpropagation ko'p qatlamlarning hosilalarini ketma-ket ko'paytiradi. [[Sigmoid|sigmoid]] funksiyasining maksimal hosilasi atigi `0.25` ga teng (`z = 0` da). Agar 10 qatlamli tarmoqda `0.25` ni o'n marta ko'paytirsangiz, natija `0.000001` dan ham kichiklashib ketadi!
 
 Bu **yo'qolayotgan gradient (vanishing gradient)** muammosi deyiladi: chiqishga yaqin qatlamlar o'rganadi, lekin kirishga yaqin boshlang'ich qatlamlar deyarli qimirlamaydi. Teskarisi — katta og'irliklar ko'payib ketsa, **portlayotgan gradient (exploding gradient)** yuz beradi va sonlar `NaN` ga aylanadi.
 
@@ -131,12 +131,12 @@ explain: Juda kichik qadam yo'nalishni to'g'ri saqlaydi, lekin minimumga juda se
 ## Zamonaviy yechimlar
 
 Chuqur neyron tarmoqlarni barqaror o'qitish uchun bugungi kunda to'rtta asosiy texnika birgalikda ishlatiladi:
-1. **ReLU faollashtirish funksiyasi:** musbat qismda hosilasi aynan `1` bo'lgani uchun gradientni so'ndirmaydi.
+1. [[ReLU|relu]] [[faollashtirish funksiyasi|activation-function]]: musbat qismda hosilasi aynan `1` bo'lgani uchun gradientni so'ndirmaydi.
 2. **To'g'ri initsializatsiya (He / Xavier):** boshlang'ich og'irliklar dispersiyasini qatlam o'lchamiga moslab olish.
 3. **Batch Normalization:** har qatlam kirishlarini barqaror diapazonda ushlab turish.
 4. **Qoldiq ulanishlar (ResNet) va gradient kesish (gradient clipping):** gradientning bevosita oqib o'tishini ta'minlash.
 
-Keyingi mavzuda tasvirlar bilan ishlash uchun maxsus yaratilgan svertkali neyron tarmoqlar (CNN) bilan tanishamiz.
+Keyingi mavzuda tasvirlar bilan ishlash uchun maxsus yaratilgan [[svertkali neyron tarmoqlar (CNN)|cnn]] bilan tanishamiz.
 
 ```quiz
 question: Nega chuqur neyron tarmoqlarda yashirin qatlamlar uchun sigmoid o'rniga ReLU afzal ko'riladi?

@@ -1,6 +1,9 @@
 """Chat rasmlarini tekshirish va qayta kodlash (COM-04, #367).
 
-SVG, gif, katta o'lcham (> 2 MB yoki > 4096 px) va buzilgan fayllar rad etiladi.
+SVG, gif, katta o'lcham (> 2 MB, > 4096 px yoki > 8,3 MP) va buzilgan fayllar rad etiladi.
+#494: o'lcham sarlavhadan `load()` dan OLDIN tekshiriladi — Pillow'ning process-global
+`Image.MAX_IMAGE_PIXELS` i so'rovda o'zgartirilmaydi (parallel yuklashlarda poyga bo'lardi).
+Maydon chegarasi 4K skrinshot (3840x2160): RGBA dekod ~33 MB (avval 4096x4096 — 64 MB).
 Har qabul qilingan PNG/JPEG/WebP Pillow bilan yangidan kodlanadi - EXIF, izoh va
 zararli qo'shimcha chunklar olib tashlanadi.
 """
@@ -17,7 +20,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from apps.chat.models import MAX_CHAT_IMAGE_BYTES, ChatImageType
 
 MAX_IMAGE_DIM = 4096
-MAX_IMAGE_PIXELS = MAX_IMAGE_DIM * MAX_IMAGE_DIM
+MAX_IMAGE_PIXELS = 3840 * 2160  # #494: 4K skrinshot (~8,3 MP)
 _FORMAT_MAP: dict[str, tuple[str, str]] = {
     "PNG": ("PNG", str(ChatImageType.PNG)),
     "JPEG": ("JPEG", str(ChatImageType.JPEG)),
@@ -50,8 +53,6 @@ def process_chat_image(uploaded: Any) -> ProcessedImage:
     if len(raw) > MAX_CHAT_IMAGE_BYTES:
         raise InvalidChatImage("Rasm hajmi 2 MB dan oshmasligi kerak.")
 
-    old_limit = Image.MAX_IMAGE_PIXELS
-    Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
     try:
         with Image.open(io.BytesIO(raw)) as img:
             fmt = (img.format or "").upper()
@@ -61,6 +62,8 @@ def process_chat_image(uploaded: Any) -> ProcessedImage:
             # (2 MB fayl ichidagi "dekompressiya bombasi" xotirani to'ldirmasin).
             if img.width > MAX_IMAGE_DIM or img.height > MAX_IMAGE_DIM:
                 raise InvalidChatImage("Rasm o'lchami 4096x4096 pikseldan oshmasligi kerak.")
+            if img.width * img.height > MAX_IMAGE_PIXELS:
+                raise InvalidChatImage("Rasm 8,3 megapikseldan (3840x2160) oshmasligi kerak.")
             img.load()
             clean = ImageOps.exif_transpose(img)
             pil_fmt, mime = _FORMAT_MAP[fmt]
@@ -87,8 +90,6 @@ def process_chat_image(uploaded: Any) -> ProcessedImage:
         raise
     except (Image.DecompressionBombError, UnidentifiedImageError, OSError, ValueError) as exc:
         raise InvalidChatImage("Yaroqsiz yoki buzilgan rasm fayli.") from exc
-    finally:
-        Image.MAX_IMAGE_PIXELS = old_limit
 
     if not encoded or len(encoded) > MAX_CHAT_IMAGE_BYTES:
         raise InvalidChatImage("Qayta kodlangan rasm 2 MB chegarasidan oshdi.")

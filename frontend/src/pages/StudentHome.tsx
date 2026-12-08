@@ -119,6 +119,13 @@ export default function StudentHome() {
             })}
           </p>
         )}
+        {membership?.status === "approved" && (
+          <p className="links">
+            <Link className="btn btn-secondary" to="/my-scores">
+              {t("score.title")}
+            </Link>
+          </p>
+        )}
         {membership?.status === "approved" && progress && progress.total > 0 && (
           <div className="progress-box" role="region" aria-label={t("progress.title")}>
             <div className="progress-head">
@@ -196,7 +203,11 @@ export default function StudentHome() {
             url="/api/me/announcements"
             socketPath="/ws/student"
           />
-          <ChatPanel url="/api/me/chat" socketPath="/ws/student" />
+          <ChatPanel
+            url="/api/me/chat"
+            socketPath="/ws/student"
+            recipientsUrl="/api/me/chat/recipients"
+          />
         </>
       )}
     </div>

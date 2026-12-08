@@ -18,5 +18,6 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("api/", include("apps.chat.urls")),
     path("api/", include("apps.tutor.urls")),
     path("api/", include("apps.reports.urls")),
+    path("api/", include("apps.certificates.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="openapi-schema"),
 ]

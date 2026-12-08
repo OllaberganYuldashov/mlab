@@ -10,6 +10,7 @@ import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
 import TeacherMessages from "../lab/TeacherMessages";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
+import LabCommentsPanel from "../chat/LabCommentsPanel";
 import NotebookView from "../lab/NotebookView";
 import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
 import { getRuntime } from "../lab/runtime";
@@ -334,6 +335,11 @@ export default function LabPage({ code }: { code: string }) {
                 <TeacherMessages code={code} />
                 <AnnouncementsPanel
                   url="/api/me/announcements"
+                  socketPath="/ws/student"
+                />
+                <LabCommentsPanel
+                  code={code}
+                  url={`/api/labs/${code}/comments`}
                   socketPath="/ws/student"
                 />
                 <p>

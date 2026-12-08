@@ -26,6 +26,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | VARIANT_SECRET | Variant tanlash HMAC kaliti (AGR-08); bo'sh bo'lsa SECRET_KEY dan hosil qilinadi. Almashsa yangi talabalar varianti o'zgaradi, berilganlari saqlanadi | Parol menejeri | Server .env |
 | SANDBOX_BACKEND | Sandbox chaqiruvi: `launcher` (prod) yoki `fake` (faqat testlar; prod'da taqiq — ilova ishga tushmaydi) | .env.example | Server .env |
 | SANDBOX_LAUNCHER_URL | `sandbox-launcher` ichki manzili (faqat ichki tarmoq, tashqariga port yo'q; ADR-0007); prod'da majburiy `http(s)://host:port`, aks holda ilova ishga tushmaydi (#435) | .env.example | Server .env |
+| SANDBOX_LAUNCHER_TOKEN | Worker → `sandbox-launcher` `POST /run` umumiy secret'i (`Authorization: Bearer`, `hmac.compare_digest`; #490). Kamida 32 belgi; prod'da va launcher'da majburiy — yo'q bo'lsa ikkalasi ham ishga tushmaydi. `/healthz` tokensiz. Launcher qo'shimcha ravishda alohida `sandbox` tarmog'ida (faqat worker va web) | Parol menejeri | Server .env |
 | DOCKER_GID | Docker soketi guruhi — faqat `sandbox-launcher` ga beriladi (#203; ADR-0007). Secret emas, lekin soketga kirish = xostda root: boshqa servisga qo'shilmaydi (test) | .env.example | Server .env |
 | CELERY_BROKER_URL | Celery broker (bo'sh — REDIS_URL). Parol bo'lsa — secret | .env.example (bo'sh) | Server .env |
 | LAB_SUBMIT_RATE | "Topshirish", talaba bo'yicha (default 10/min; bir vaqtda bitta ochiq urinish — baza cheklovi) | .env.example | Server .env |
@@ -45,6 +46,9 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | SECTION_MESSAGE_RATE, SECTION_ANNOUNCEMENT_RATE, SECTION_CHAT_RATE | O'qituvchi shaxsiy xabar, e'lon va chat yozish (POST) cheklovlari (default 60/min, 60/hour, 60/min) | .env.example | Server .env |
 | PROFILE_UPDATE_RATE | Profil va profil rasmini o'zgartirish (PATCH/PUT/DELETE), foydalanuvchi bo'yicha (default 30/hour) | .env.example | Server .env |
 | ACTIVITY_EVENT_RATE, ACTIVITY_RETENTION_DAYS | Sahifa ko'rish hodisalari cheklovi (default 60/min) va faollik jurnali saqlash muddati (default 365 kun, SRS 7) | .env.example | Server .env |
+| CERTIFICATE_DOWNLOAD_RATE | Sertifikat PDF yuklash, talaba bo'yicha (default 30/hour; GRD-05 — PDF yaratish CPU talab qiladi) | .env.example | Server .env |
+| CERTIFICATE_VERIFY_RATE | Sertifikatni ochiq tekshirish, IP bo'yicha (default 300/hour; GRD-06 — kalit 192 bit, cheklov yukdan himoya) | .env.example | Server .env |
+| MY_DATA_EXPORT_RATE | "Mening ma'lumotlarim" to'liq JSON eksporti, foydalanuvchi bo'yicha (default 10/hour; RPT-05) | .env.example | Server .env |
 | POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB | Prod PostgreSQL (compose.prod.yaml; parol majburiy, kamida 24 belgi tasodifiy) | .env.example (soxta) | Server .env |
 | SITE_ADDRESS | Caddy domeni (masalan `mlab.example.uz`; sinov uchun `:80`) — secret emas | .env.example | Server .env |
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
@@ -75,6 +79,12 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 - Gemini'ga faqat savol, kod va mavzu konteksti; FIO va Hemis ID yuborilmaydi (AI-04).
   Talaba o'zi yozgan FIO qismlari, Hemis ID va email yuborishdan oldin almashtiriladi (`apps/tutor/privacy.py`);
   kalit faqat `x-goog-api-key` sarlavhasida (URL va loglarda yo'q).
+  #495: guruh o'qituvchisi va a'zolari ismlari ham — lotin va kirill yozuvida, o'zbek qo'shimchalari bilan
+  ("Bekzodga", "Бекзоднинг"); AI panelida "shaxsiy ma'lumot yozmang" eslatmasi.
+  **Qoldiq xavf (qabul qilingan, best-effort):** erkin matndagi boshqa odamlar (boshqa guruh, laqab, kamdan-kam
+  transliteratsiya) ismi tozalanmaydi; Python builtin'iga teng ism qismi (`len`, `range`) kodni buzmaslik uchun
+  olinmaydi. Xom (tozalanmagan) savol `TutorRequest` da saqlanadi va faqat o'z guruhi o'qituvchisiga ko'rinadi
+  (AI-06, mo'ljallangan); saqlash muddati — pastdagi 6 oy qoidasi.
 - Saqlash muddatlari: faollik jurnali 12 oy, AI murojaatlari 6 oy (kurs tugagach) — Celery vazifasi tozalaydi.
 - Faollik jurnali (RPT-03, #312): sessiya (qurilma, brauzer, OS, IP, onlayn vaqt), kirish/chiqish va ko'rilgan sahifa.
   Sessiya kaliti saqlanmaydi (faqat SHA-256 xeshi); sahifa yo'lidan so'rov satri tashlanadi, `/join/` tokeni va uzun
