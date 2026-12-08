@@ -19,12 +19,13 @@
   keyin: #515 MLab logotipi, #521 sertifikat dizayni (URDU + MLab logotiplari, ballsiz).
 - Run G (8-dek, high): draft PR #501 (#492 MON-06, #494 COM-04) main bilan yangilandi va skript bilan merge — 2 ball.
 - Run E (8-dek, high): #307 GRD-06/07 — ochiq sertifikat tekshirish API + Admin'da bekor qilish (2 ball); #308 → `ready`.
+- Sessiyada (8-dek): #308 GRD-05/06/07 frontend — ochiq `/verify/<token>` sahifasi va "Mening ballarim"da sertifikat PDF havolasi (egasining so'rovi bilan Gemini'dan olindi).
 - Run F (8-dek, high, qo'shimcha): draft #499, #500 main bilan yangilandi (#500: launcher token #490 bilan
   konflikt hal qilindi, deep healthz tokensiz); testlar yashil; "ready" amali yana rad etildi — egasi bossin.
 
 ## Keyingi task
 - Claude: draft PR #500, #504, #499 (kod tayyor) — faqat "ready" kerak (pastda). Egasida: #490 (PR #503), #278.
-- Gemini: #305, #308 (sertifikat tekshirish sahifasi), #310, #311, #314, #317, #364, #366, #368, #508 — `ready`.
+- Gemini: tayyor task yo'q (#308 Claude bajardi).
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
   Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high vaqtincha yuqori).
 

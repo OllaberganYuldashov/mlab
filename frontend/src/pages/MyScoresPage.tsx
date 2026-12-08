@@ -5,6 +5,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
+import MyCertificates from "./MyCertificates";
 
 export type FinalScoreData = ApiSchema<"FinalScore">;
 export type FinalScoreComponent = ApiSchema<"FinalScoreComponent">;
@@ -246,6 +247,7 @@ export default function MyScoresPage() {
           </section>
         </>
       )}
+      <MyCertificates />
     </main>
   );
 }

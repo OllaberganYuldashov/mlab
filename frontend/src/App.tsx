@@ -37,6 +37,7 @@ const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
 const SectionsPage = lazy(() => import("./pages/SectionsPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
+const VerifyCertificatePage = lazy(() => import("./pages/VerifyCertificatePage"));
 
 function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
@@ -168,6 +169,11 @@ export default function App() {
       );
     }
 
+    // GRD-06 (#308): QR havolasi — ochiq sahifa, kirish yoki parol almashtirish talab qilinmaydi.
+    const verifyMatch = /^\/verify\/([^/]{1,128})$/.exec(path);
+    if (verifyMatch?.[1]) {
+      return <VerifyCertificatePage key={verifyMatch[1]} token={verifyMatch[1]} />;
+    }
     const forcedPath = me?.must_change_password ? "/change-password" : path;
     const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
     if (joinMatch?.[1]) return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
