@@ -1720,12 +1720,12 @@
    "title": "[GRD-02] I5-03 Faollik balli: oynalar, muddat, muntazamlik",
    "req": "GRD-02",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Faollik balli (10) qatnashish, muddatida topshirish va muntazamlikdan hisoblanadi.",
-   "pr": "",
+   "pr": "#506",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 23:23",
+   "closed": "2026-12-08",
+   "planned": "",
    "points": 2
   },
   {
@@ -1752,12 +1752,12 @@
    "title": "[GRD-04] I5-05 Baholash jurnali API va Excel eksport",
    "req": "GRD-04",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "O'qituvchi guruh × topshiriqlar jadvalini ko'radi va Excel'da yuklab oladi.",
-   "pr": "",
+   "pr": "#509",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 23:23",
+   "closed": "2026-12-08",
+   "planned": "",
    "points": 2
   },
   {
@@ -1837,7 +1837,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23",
+   "planned": "2026-12-08 23:23",
    "points": 2
   },
   {
@@ -1880,12 +1880,12 @@
    "title": "[RPT-03] I5-13 Faollik hodisalari: sessiya, qurilma, IP, sahifa",
    "req": "RPT-03",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Faollik bo'yicha hisobot uchun hodisalar yig'iladi.",
-   "pr": "",
+   "pr": "#510",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-09 03:23",
+   "closed": "2026-12-08",
+   "planned": "",
    "points": 2
   },
   {
@@ -3213,7 +3213,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23",
+   "planned": "2026-12-08 23:23",
    "points": 1
   },
   {
@@ -3229,7 +3229,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23",
+   "planned": "2026-12-08 23:23",
    "points": 1
   },
   {
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23",
+   "planned": "2026-12-09 03:23",
    "points": 1
   },
   {
@@ -3261,7 +3261,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23",
+   "planned": "2026-12-09 03:23",
    "points": 1
   },
   {
@@ -3277,7 +3277,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23",
+   "planned": "2026-12-09 03:23",
    "points": 1
   },
   {
@@ -3293,7 +3293,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23",
+   "planned": "2026-12-09 03:23",
    "points": 1
   },
   {
@@ -3309,7 +3309,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23",
+   "planned": "2026-12-09 23:23",
    "points": 1
   },
   {

@@ -44,6 +44,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | INSTRUCTOR_LIMIT_RATE | O'qituvchi talaba limitini o'zgartirish, admin bo'yicha (default 60/hour) | .env.example | Server .env |
 | SECTION_MESSAGE_RATE, SECTION_ANNOUNCEMENT_RATE, SECTION_CHAT_RATE | O'qituvchi shaxsiy xabar, e'lon va chat yozish (POST) cheklovlari (default 60/min, 60/hour, 60/min) | .env.example | Server .env |
 | PROFILE_UPDATE_RATE | Profil va profil rasmini o'zgartirish (PATCH/PUT/DELETE), foydalanuvchi bo'yicha (default 30/hour) | .env.example | Server .env |
+| ACTIVITY_EVENT_RATE, ACTIVITY_RETENTION_DAYS | Sahifa ko'rish hodisalari cheklovi (default 60/min) va faollik jurnali saqlash muddati (default 365 kun, SRS 7) | .env.example | Server .env |
 | POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB | Prod PostgreSQL (compose.prod.yaml; parol majburiy, kamida 24 belgi tasodifiy) | .env.example (soxta) | Server .env |
 | SITE_ADDRESS | Caddy domeni (masalan `mlab.example.uz`; sinov uchun `:80`) — secret emas | .env.example | Server .env |
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
@@ -75,6 +76,10 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
   Talaba o'zi yozgan FIO qismlari, Hemis ID va email yuborishdan oldin almashtiriladi (`apps/tutor/privacy.py`);
   kalit faqat `x-goog-api-key` sarlavhasida (URL va loglarda yo'q).
 - Saqlash muddatlari: faollik jurnali 12 oy, AI murojaatlari 6 oy (kurs tugagach) — Celery vazifasi tozalaydi.
+- Faollik jurnali (RPT-03, #312): sessiya (qurilma, brauzer, OS, IP, onlayn vaqt), kirish/chiqish va ko'rilgan sahifa.
+  Sessiya kaliti saqlanmaydi (faqat SHA-256 xeshi); sahifa yo'lidan so'rov satri tashlanadi, `/join/` tokeni va uzun
+  token-segmentlar niqoblanadi. Ko'radi: talabaning o'zi (`/api/me/activity`), guruh o'qituvchisi va admin.
+  `purge_old_activity` har kuni `ACTIVITY_RETENTION_DAYS` dan eskisini o'chiradi.
 - Parolni hech kim ko'rmaydi: faqat bir martalik vaqtinchalik parol va majburiy almashtirish (AUTH-04).
 - Profil (AUTH-09, #365): rasm, bio, email, telefon — ixtiyoriy, foydalanuvchi istalgan vaqtda tozalaydi.
   To'liq profilni faqat o'zi, admin va talabani o'qitadigan o'qituvchi ko'radi; kursdoshlar — faqat ism va rasm
