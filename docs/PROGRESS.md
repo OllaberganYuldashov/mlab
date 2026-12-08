@@ -9,21 +9,21 @@
   Tuzatish urinishlari: 0.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`: security-reviewer,
-  incident-thinker, matritsa, NFR-04 o'lchovi 60 talaba → 1,47 s). I5 davom etmoqda.
+- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`). I5 davom etmoqda.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - Tungi run 1/2 (7-dek, high): Gemini PR #483–#486 merge; Claude #167+#233 (PR #497), #487+#488 — 4 ball.
 - Run A (8-dek, high): #490 → PR #503 (launcher token + `sandbox` tarmog'i), #278 → branch
   `claude/278-actions-auto-merge` (Actions auto-merge). Ikkalasi `needs:owner`; 3 ball.
 - Run B (8-dek, high): #365 AUTH-09 profil backend (PR #505, merge) va #312 RPT-03 faollik jurnali (sessiya,
   qurilma, IP, sahifa; 12 oy saqlash) — 4 ball. #366 (profil UI, Gemini) → `ready`.
-- CHANGELOG qo'lda yozilmaydi: `scripts/changelog.py` (haftalik review). Reja — GitHub Milestones (#267).
+- Run C (8-dek, medium): #416 (PR #502, sanagichlar ajratildi + CONCURRENTLY indekslar), #302 (PR #506, faollik
+  balli — `docs/learn/grading-activity.md`), #304 (PR #509, jurnal API + Excel), #309 (PR #511, `apps/reports`). 8 ball.
 
 ## Keyingi task
 - Claude (high): #489 (regrade + deep healthz), #491, #492, #493, #495.
-  Egasida: #490 (PR #503), #278 (PR ochilmagan — pastda). Medium: #416, #309, #304, #302, #494.
-- Gemini: #317, #364, #366, #368 — `ready`; qolgani Claude backend'larini kutadi (#309 → #310/#311, #304 → #305,
-  #307 → #308, #313 → #314). #508 (RPT-03 frontend) — #312 merge'dan keyin.
+  Egasida: #490 (PR #503), #278 (PR ochilmagan — pastda). Medium: #494.
+- Gemini: #305 (jurnal UI), #310 (PDF), #311 (hisobotlar UI), #317, #364, #366, #368 — `ready`; qolgani Claude
+  backend'larini kutadi (#307 → #308, #313 → #314). #508 (RPT-03 frontend) — #312 merge'dan keyin.
 - Dispetcher (egasining 2026-12-04 qarori): tungi run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da
   ochiladi; bog'liq issue'lar `status:blocked`. Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high
   ulushi vaqtincha yuqori: xavfsizlik va sandbox doim high).

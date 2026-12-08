@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-08",
- "next_task": "#309 [RPT-01] I5-10 Talaba va guruh hisobotlari (Excel)",
+ "next_task": "#317 [GRD-01] I5-18 Frontend: talabaning \"Mening ballarim\" sahifasi",
  "milestones": [
   {
    "number": 1,
@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 16,
-   "closed_issues": 27
+   "open_issues": 13,
+   "closed_issues": 30
   }
  ],
  "tasks": [
@@ -1657,12 +1657,12 @@
    "title": "[GRD-02] I5-03 Faollik balli: oynalar, muddat, muntazamlik",
    "req": "GRD-02",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Faollik balli (10) qatnashish, muddatida topshirish va muntazamlikdan hisoblanadi.",
-   "pr": "",
+   "pr": "#506",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 23:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1687,12 +1687,12 @@
    "title": "[GRD-04] I5-05 Baholash jurnali API va Excel eksport",
    "req": "GRD-04",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "O'qituvchi guruh × topshiriqlar jadvalini ko'radi va Excel'da yuklab oladi.",
-   "pr": "",
+   "pr": "#509",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-08 23:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -1762,12 +1762,12 @@
    "title": "[RPT-01] I5-10 Talaba va guruh hisobotlari (Excel)",
    "req": "RPT-01",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "O'qituvchi natija, topshiriq va faollik hisobotini Excel'da oladi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -1807,12 +1807,12 @@
    "title": "[RPT-03] I5-13 Faollik hodisalari: sessiya, qurilma, IP, sahifa",
    "req": "RPT-03",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Faollik bo'yicha hisobot uchun hodisalar yig'iladi.",
-   "pr": "",
+   "pr": "#510",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-09 03:23"
+   "closed": "2026-12-08",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3057,7 +3057,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3072,7 +3072,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 03:23"
+   "planned": "2026-12-08 23:23"
   },
   {
    "release": "R1",
@@ -3087,7 +3087,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -3102,7 +3102,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -3117,7 +3117,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -3132,7 +3132,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-09 23:23"
+   "planned": "2026-12-09 03:23"
   },
   {
    "release": "R1",
@@ -3147,7 +3147,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 03:23"
+   "planned": "2026-12-09 23:23"
   },
   {
    "release": "R1",

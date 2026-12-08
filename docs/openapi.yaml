@@ -2413,6 +2413,28 @@ paths:
               schema:
                 $ref: '#/components/schemas/InstructorMessage'
           description: ''
+  /api/sections/{section_id}/reports/group.xlsx:
+    get:
+      operationId: sections_reports_group.xlsx_retrieve
+      summary: Guruh hisoboti — Excel
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: Excel fayl
   /api/sections/{section_id}/settings:
     get:
       operationId: sections_settings_retrieve
@@ -2487,6 +2509,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/ActivityReport'
           description: ''
+  /api/sections/{section_id}/students/{student_id}/report.xlsx:
+    get:
+      operationId: sections_students_report.xlsx_retrieve
+      summary: Talaba hisoboti — Excel
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: Excel fayl
   /api/sections/{section_id}/students/{student_id}/score:
     get:
       operationId: sections_students_score_retrieve

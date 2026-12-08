@@ -109,6 +109,13 @@
 - `backend/apps/monitoring/views_messages.py` — Shaxsiy xabar (MON-05, I4-07): o'qituvchi plitkadan talabaga qisqa xabar yoki maslahat yuboradi.
 - `backend/apps/monitoring/views_system.py` — Tizim holati API (ADM-03; I5-16, #315): `GET /api/admin/system-status` — faqat super admin.
 
+## backend/apps/reports
+
+- `backend/apps/reports/apps.py`
+- `backend/apps/reports/tables.py` — O'qituvchi hisobotlari (RPT-01; I5-10, #309): ma'lumot jadvallari formatdan alohida.
+- `backend/apps/reports/urls.py`
+- `backend/apps/reports/views.py` — O'qituvchi hisobotlari API (RPT-01; I5-10, #309). Jadvallar — `apps.reports.tables`.
+
 ## backend/apps/sections
 
 - `backend/apps/sections/access.py` — Kursga kirish (SEC-05): tasdiqlangan a'zo kursga avtomatik yozilgan — alohida obuna yo'q.
@@ -168,9 +175,10 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
-- `backend/tests/grading/` — 19 fayl
+- `backend/tests/grading/` — 20 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 10 fayl
+- `backend/tests/reports/` — 1 fayl
 - `backend/tests/sandbox/` — 2 fayl
 - `backend/tests/sections/` — 17 fayl
 - `backend/tests/tutor/` — 8 fayl
