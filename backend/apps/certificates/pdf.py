@@ -16,6 +16,7 @@ from django.utils.translation import gettext as _
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
+from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
@@ -30,6 +31,13 @@ BOLD = "NotoSans-Bold"
 UNIVERSITY = "Abu Rayhon Beruniy nomidagi Urganch davlat universiteti"
 DEPARTMENT = "Kompyuter ilmlari va sunʼiy intellekt texnologiyalari kafedrasi"
 PLATFORM = "MLab"
+
+# #515: MLab logotipi — `frontend/public/favicon.svg` geometriyasi (64x64, y pastga).
+LOGO_PRIMARY = "#1d4e89"
+LOGO_ACCENT = "#f2a900"
+LOGO_PATH = ((16, 46), (16, 18), (32, 34), (48, 18), (48, 46))
+LOGO_NODES = ((16, 46), (16, 18), (48, 18), (48, 46))
+LOGO_HUB = (32, 34)
 
 
 @cache
@@ -46,6 +54,35 @@ def _centred(
         size -= 1
     c.setFont(font, size)
     c.drawCentredString(x, y, text)
+
+
+def draw_logo(c: Canvas, x: float, y: float, size: float) -> None:
+    """Logotip (yumaloq ko'k kvadrat, oq "M" graf, sariq markaz) — pastki chap burchagi (x, y)."""
+    k = size / 64
+
+    def pt(px: float, py: float) -> tuple[float, float]:
+        return x + px * k, y + (64 - py) * k  # SVG'da y pastga, PDF'da yuqoriga
+
+    c.saveState()
+    c.setFillColor(HexColor(LOGO_PRIMARY))
+    c.roundRect(x, y, size, size, 14 * k, stroke=0, fill=1)
+    c.setStrokeColor(HexColor("#ffffff"))
+    c.setFillColor(HexColor("#ffffff"))
+    c.setLineWidth(5 * k)
+    c.setLineCap(1)
+    c.setLineJoin(1)
+    path = c.beginPath()
+    path.moveTo(*pt(*LOGO_PATH[0]))
+    for node in LOGO_PATH[1:]:
+        path.lineTo(*pt(*node))
+    c.drawPath(path, stroke=1, fill=0)
+    for node in LOGO_NODES:
+        c.circle(*pt(*node), 5 * k, stroke=0, fill=1)
+    c.setFillColor(HexColor(LOGO_ACCENT))
+    c.setStrokeColor(HexColor(LOGO_PRIMARY))
+    c.setLineWidth(2 * k)
+    c.circle(*pt(*LOGO_HUB), 6.5 * k, stroke=1, fill=1)
+    c.restoreState()
 
 
 def verify_path(cert: Certificate) -> str:
@@ -79,6 +116,12 @@ def render(cert: Certificate, verify_url: str) -> bytes:
     c.rect(12 * mm, 12 * mm, width - 24 * mm, height - 24 * mm)
     (university, department, title, name, course, teacher, platform, date, number) = lines(cert)
     text_width = width - 50 * mm
+    logo = 24 * mm
+    draw_logo(c, 24 * mm, height - 24 * mm - logo, logo)
+    c.setFont(BOLD, 12)
+    c.setFillColor(HexColor(LOGO_PRIMARY))
+    c.drawCentredString(24 * mm + logo / 2, height - 30 * mm - logo, PLATFORM)
+    c.setFillColor(HexColor("#000000"))
     _centred(c, university, width / 2, height - 32 * mm, BOLD, 15, text_width)
     _centred(c, department, width / 2, height - 40 * mm, REGULAR, 12, text_width)
     _centred(c, title, width / 2, height - 64 * mm, BOLD, 34, text_width)

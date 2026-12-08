@@ -204,6 +204,7 @@
 - `frontend/src/ErrorBoundary.tsx` — NFR-12 (#444): ilova darajasidagi ErrorBoundary — kutilmagan render xatolarini tutib, o'zbekcha xabar ko'rsatadi.
 - `frontend/src/GlossaryPopover.tsx` — CNT-02 (#357): ma'ruza ichidagi glossariy atamasi va qalqib chiquvchi ta'rif oynasi (popover).
 - `frontend/src/Link.tsx`
+- `frontend/src/LogoMark.tsx` — MLab logotipi belgisi (#515): "M" — neyron tarmoq grafi, o'rtadagi urg'u tugun "o'rganish" nuqtasi.
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).

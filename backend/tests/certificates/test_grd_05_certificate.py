@@ -11,8 +11,11 @@ import re
 from collections.abc import Iterator
 from datetime import datetime
 from decimal import Decimal
+from pathlib import Path
+from typing import Any
 
 import pytest
+from django.conf import settings
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -213,3 +216,38 @@ def test_grd_05_long_name_still_renders() -> None:
     _confirm(lab, "100.00")
     cert = Certificate.objects.get()
     assert pdf.render(cert, "https://example.test/verify/x").startswith(b"%PDF-")
+
+
+def test_515_certificate_pdf_draws_platform_logo(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Egasining 2026-12-08 qarori: universitet logotipi emas — MLab logotipi."""
+    lab = _approved()
+    _confirm(lab, "95.00")
+    cert = Certificate.objects.get()
+    calls: list[float] = []
+    original = pdf.draw_logo
+
+    def spy(c: Any, x: float, y: float, size: float) -> None:
+        calls.append(size)
+        original(c, x, y, size)
+
+    monkeypatch.setattr(pdf, "draw_logo", spy)
+    assert pdf.render(cert, "https://example.test/verify/x").startswith(b"%PDF-")
+    assert len(calls) == 1
+    assert calls[0] > 0
+
+
+def test_515_logo_geometry_matches_frontend_favicon() -> None:
+    """Sayt (favicon) va sertifikatdagi logotip bir xil: tugunlar, chiziq va ranglar."""
+    svg = (Path(settings.BASE_DIR).parent / "frontend" / "public" / "favicon.svg").read_text()
+    path = "M{} {} V{} L{} {} L{} {} V{}".format(
+        *pdf.LOGO_PATH[0],
+        pdf.LOGO_PATH[1][1],
+        *pdf.LOGO_PATH[2],
+        *pdf.LOGO_PATH[3],
+        pdf.LOGO_PATH[4][1],
+    )
+    assert f'd="{path}"' in svg
+    for cx, cy in (*pdf.LOGO_NODES, pdf.LOGO_HUB):
+        assert f'cx="{cx}" cy="{cy}"' in svg
+    assert pdf.LOGO_PRIMARY in svg
+    assert pdf.LOGO_ACCENT in svg

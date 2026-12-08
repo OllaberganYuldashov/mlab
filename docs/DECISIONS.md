@@ -3,6 +3,14 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-08 (sessiyada, run D hisobotiga javob)
+- **RPT-05 (#313): A** — o'qituvchining halollik izohlari (`IntegrityNote`) talabaning "Mening ma'lumotlarim"
+  eksportiga kirmaydi (o'qituvchining ichki ish yozuvi).
+- **GRD-05 (#306): A** — ball 90 dan pastga tushirilsa sertifikat avtomatik bekor qilinmaydi; bekor qilish faqat
+  qo'lda, sabab bilan (#307).
+- **Logotip (#515):** sertifikatda universitet logotipi kerak emas. MLab platformasining o'z logotipi yaratildi
+  ("M" — neyron tarmoq grafi, `frontend/public/favicon.svg`); u sayt sarlavhasida, favicon'da va sertifikatda turadi.
+
 ## 2026-12-06 (sessiyada)
 - **Gemini `effort:high` ham oladi:** Gemini (Antigravity) Opus 5.5 modelida ishlaydi. Claude'ning high tasklarining
   50% i unga o'tkazildi: #303, #354, #357, #367, #376, #434, #437, #438, #439, #448. Claude'da qoldi: xavfsizlik va
