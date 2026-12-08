@@ -1,6 +1,7 @@
 /** UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi. */
 import { useEffect, useRef, useState } from "react";
 import { api, type ApiSchema, type Me } from "./api";
+import Avatar from "./Avatar";
 import type { Announcement } from "./chat/chat";
 import { showTime } from "./datetime";
 import { type MessageKey, t } from "./i18n";
@@ -74,13 +75,6 @@ function saveSeenId(id: number): void {
   } catch {
     // localStorage cheklangan muhitlarda e'tiborsiz qoldiriladi
   }
-}
-
-function initials(fullName: string): string {
-  const [first, second] = fullName.trim().split(/\s+/).filter(Boolean);
-  if (!first) return "?";
-  if (!second) return first.slice(0, 2).toUpperCase();
-  return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
 }
 
 export default function SiteHeader({
@@ -344,9 +338,7 @@ export default function SiteHeader({
                 aria-haspopup="menu"
                 onClick={() => setOpenMenu(openMenu === "user" ? null : "user")}
               >
-                <span className="avatar-circle" aria-hidden="true">
-                  {initials(me.full_name)}
-                </span>
+                <Avatar fullName={me.full_name} photoUrl={me.photo_url} decorative />
               </button>
               {openMenu === "user" && (
                 <div
@@ -361,7 +353,7 @@ export default function SiteHeader({
                     <span className="badge badge-info">{t(ROLE_KEY[me.role])}</span>
                   </div>
                   <Link
-                    to="/"
+                    to="/profile"
                     role="menuitem"
                     className="menu-item"
                     onClick={() => setOpenMenu(null)}

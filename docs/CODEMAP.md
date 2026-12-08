@@ -201,6 +201,7 @@
 ## frontend/src
 
 - `frontend/src/App.tsx`
+- `frontend/src/Avatar.tsx` — AUTH-09 (#366): foydalanuvchi avatari — rasm bo'lsa `<img>`, bo'lmasa yoki xato bo'lsa bosh harflar.
 - `frontend/src/Breadcrumbs.tsx` — UI-07 (#347; NFR-12): sahifa yo'li (breadcrumbs) — har ichki sahifadan bosh sahifaga aniq qaytish.
 - `frontend/src/ErrorBoundary.tsx` — NFR-12 (#444): ilova darajasidagi ErrorBoundary — kutilmagan render xatolarini tutib, o'zbekcha xabar ko'rsatadi.
 - `frontend/src/GlossaryPopover.tsx` — CNT-02 (#357): ma'ruza ichidagi glossariy atamasi va qalqib chiquvchi ta'rif oynasi (popover).
@@ -259,6 +260,7 @@
 - `frontend/src/pages/MonitorPage.tsx` — MON-01, MON-02, MON-03, MON-04, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
 - `frontend/src/pages/MyScoresPage.tsx` — GRD-01, GRD-03 (I5-18, #317): talabaning "Mening ballarim" sahifasi (`GET /api/me/score`).
 - `frontend/src/pages/PolicyPage.tsx` — SRS 7-bo'lim siyosat tarkibi. Matn faqat `uz.json` da; versiya backend'dan (`Consent` bilan bir manba).
+- `frontend/src/pages/ProfilePage.tsx` — AUTH-09 (#366): foydalanuvchi profil sahifasi — ma'lumotlarni ko'rish, tahrirlash va rasm yuklash.
 - `frontend/src/pages/QuizPage.tsx` — CNT-06 (#349): mavzu testi — javoblarni saqlash, oflayn navbat, taymer (server vaqti bilan), topshirish.
 - `frontend/src/pages/RegisterPage.tsx`
 - `frontend/src/pages/ReportsPage.tsx` — O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; I5-12, #311): guruh va talaba Excel/PDF eksporti.
@@ -325,6 +327,7 @@
 - `frontend/e2e/notebook.spec.ts` — LAB-01: haqiqiy CodeMirror va Pyodide — yozish, Shift+Enter, o'zgaruvchi kataklar orasida, grafik, matn katagi.
 - `frontend/e2e/paste.spec.ts` — INT-01, ACC-09: haqiqiy CodeMirror'da paste ushlanadi — chegaradan katta rad etiladi, har paste qayd qilinadi.
 - `frontend/e2e/perf.spec.ts` — NFR-02 (I2-20): laboratoriya ochilishi (taxminiy o'lchov). Sahifa ochilgandan pandas bilan birinchi katak natijasigacha:
+- `frontend/e2e/profile.spec.ts` — AUTH-09 (#366): profil sahifasi — ma'lumot tahrirlash, rasm yuklash, yuqori panelda avatar (yorug'/qorong'i).
 - `frontend/e2e/pyodide.spec.ts` — LAB-02, LAB-03, ADR-0006: haqiqiy Pyodide (o'z serverdan, `/pyodide/<versiya>/`) prod CSP ostida — chiqish,
 - `frontend/e2e/quiz.spec.ts` — CNT-06 (#349): talaba mavzu testini boshlaydi, javoblar saqlanadi, sahifa yangilansa davom etadi.
 - `frontend/e2e/reports.spec.ts` — RPT-01, RPT-02 (I5-12, #311): o'qituvchi hisobotlar sahifasidan guruh va talaba Excel/PDF yuklab oladi.
