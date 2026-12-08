@@ -2,7 +2,7 @@
 
 ## "Non olganlar sut ham oladi"
 
-Supermarket cheklarini tahlil qilganda ko'pincha qiziq naqshlar chiqadi: non olgan xaridorlarning katta qismi sut ham oladi, choy olganlar esa shakar qo'shadi. **Assotsiativ qoidalar tahlili (Association Rule Mining)** — katta tranzaksiyalar (savatlar) to'plamida qaysi elementlar birgalikda tez-tez uchrashini avtomatik topadigan nazoratsiz usul.
+Supermarket cheklarini tahlil qilganda ko'pincha qiziq naqshlar chiqadi: non olgan xaridorlarning katta qismi sut ham oladi, choy olganlar esa shakar qo'shadi. [[Assotsiativ qoidalar|association-rule]] tahlili (Association Rule Mining) — katta tranzaksiyalar (savatlar) to'plamida qaysi elementlar birgalikda tez-tez uchrashini avtomatik topadigan [[nazoratsiz|unsupervised-learning]] usul.
 
 Qoida `{A} → {B}` ko'rinishida yoziladi: `A` — shart (antecedent), `B` — natija (consequent). Bu yondashuv nafaqat do'kon javonlarini joylashtirish va "birga sotib olinadi" tavsiyalarida, balki tibbiyotda alomatlar birikmasini topishda hamda ta'limda talabalar qaysi mavzularda birga qiynalishini tahlil qilishda keng qo'llanadi.
 
@@ -32,7 +32,7 @@ explain: Lift > 1 — ijobiy bog'liqlik; 2 bo'lishi shartli ehtimol umumiy ehtim
 
 ## Savatlar jadvalini tayyorlash
 
-Assotsiativ qoidalarni hisoblash uchun tranzaksiyalar ro'yxati odatda **one-hot (True/False)** matritsa ko'rinishiga keltiriladi: har bir qator bitta savat, har bir ustun bitta mahsulot. Katak `True` bo'lsa, o'sha mahsulot shu savatda bor.
+Assotsiativ qoidalarni hisoblash uchun tranzaksiyalar ro'yxati odatda [[one-hot|one-hot-encoding]] (True/False) matritsa ko'rinishiga keltiriladi: har bir qator bitta savat, har bir ustun bitta mahsulot. Katak `True` bo'lsa, o'sha mahsulot shu savatda bor.
 
 Quyidagi kodda 8 ta kichik savatdan bunday jadval tuzib, har bir yakka mahsulotning `support` qiymatini (ustun o'rtachasini) hisoblaymiz:
 
@@ -144,7 +144,7 @@ print("Tekshirilgan 2-juftliklar:", len(nomzod_2), "| Qolgan (L2):", [sorted(t) 
 
 ## Interaktiv tajriba: qoidalar soni va qamrov–aniqlik muvozanati
 
-Assotsiativ qoidalar ham, qarorlar daraxti ham ma'lumotdan tushunarli **"Agar … bo'lsa, unda …"** qoidalarini chiqaradi. Qoidalar haddan tashqari ko'p va tor bo'lsa, ular faqat bir nechta tasodifiy savat/namunani qamrab oladi (past Support).
+Assotsiativ qoidalar ham, [[qarorlar daraxti|decision-tree]] ham ma'lumotdan tushunarli **"Agar … bo'lsa, unda …"** qoidalarini chiqaradi. Qoidalar haddan tashqari ko'p va tor bo'lsa, ular faqat bir nechta tasodifiy savat/namunani qamrab oladi (past Support).
 
 **Nimaga e'tibor bering:** chuqurlik (qoidalar murakkabligi) `1` dan `4` gacha oshganda hududlar qanday maydalashishini va sodda keng qoidalar bilan tor qoidalar o'rtasidagi farqni kuzating.
 

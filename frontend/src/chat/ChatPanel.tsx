@@ -6,6 +6,7 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import Avatar from "../Avatar";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { subscribeStudentSocket } from "../ws/studentSocket";
@@ -456,11 +457,19 @@ export default function ChatPanel({
             <ol className="chat-log" aria-label={t("chat.log")}>
               {visibleMessages.map((m) => (
                 <li key={m.id}>
-                  <p className="muted">
-                    <strong>{m.author.full_name}</strong>
-                    {m.author.role !== "student" && ` (${t("chat.instructor")})`}
-                    {", "}
-                    {showTime(m.created_at)}
+                  <p className="muted chat-meta">
+                    <Avatar
+                      fullName={m.author.full_name}
+                      photoUrl={m.author.photo_url}
+                      size="sm"
+                      decorative
+                    />
+                    <span>
+                      <strong>{m.author.full_name}</strong>
+                      {m.author.role !== "student" && ` (${t("chat.instructor")})`}
+                      {", "}
+                      {showTime(m.created_at)}
+                    </span>
                   </p>
                   {m.deleted ? (
                     <p className="muted">{t("chat.deleted")}</p>

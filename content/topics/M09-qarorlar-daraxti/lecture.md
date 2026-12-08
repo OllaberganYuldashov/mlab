@@ -2,7 +2,7 @@
 
 ## Asosiy g'oya: savollar zanjiri
 
-**Qarorlar daraxti (Decision Tree)** inson tafakkuriga eng yaqin mashinali o'qitish modelidir. U ma'lumotni ketma-ket "ha/yo'q" savollar orqali kichikroq guruhlarga bo'lib boradi: masalan, *gulbarg uzunligi ≤ 2.45 sm?* — "ha" bo'lsa `setosa`; "yo'q" bo'lsa keyingi savolga o'tadi. Daraxtning eng yuqori nuqtasi **ildiz (root)**, oraliq savollar **ichki tugunlar**, yakuniy javoblar esa **barglar (leaf)** deyiladi.
+[[Qarorlar daraxti (Decision Tree)|decision-tree]] inson tafakkuriga eng yaqin mashinali o'qitish modelidir. U ma'lumotni ketma-ket "ha/yo'q" savollar orqali kichikroq guruhlarga bo'lib boradi: masalan, *gulbarg uzunligi ≤ 2.45 sm?* — "ha" bo'lsa `setosa`; "yo'q" bo'lsa keyingi savolga o'tadi. Daraxtning eng yuqori nuqtasi **ildiz (root)**, oraliq savollar **ichki tugunlar**, yakuniy javoblar esa **barglar (leaf)** deyiladi.
 
 Qarorlar daraxtining ikkita katta amaliy ustunligi bor: birinchidan, natijaviy qoidalarni shifokor, bankir yoki muhandis osongina o'qib tushuna oladi; ikkinchidan, u masofaga emas, chegara solishtirishga tayanganligi uchun belgilarni standartlash (`StandardScaler`) talab qilmaydi.
 
@@ -10,8 +10,8 @@ Qarorlar daraxtining ikkita katta amaliy ustunligi bor: birinchidan, natijaviy q
 
 Algoritm har bir tugunda qaysi belgi va qaysi chegara bo'yicha bo'lishni qanday tanlaydi? Maqsad — hosil bo'ladigan ikki bolalar tugunini iloji boricha "sof" (bir sinfli) qilish. Tugun qanchalik aralash ekanini o'lchash uchun ikki mezon ishlatiladi:
 
-- **Gini nopokligi:** `G = 1 - Σ pᵢ²`. Bu yerda `pᵢ` — tugundagi `i`-sinf ulushi. Agar tugunda faqat bitta sinf bo'lsa `G = 0` (mutlaqo sof); ikki sinf teng 50/50 aralashgan bo'lsa `G = 0.5` (eng aralash).
-- **Entropiya:** `H = -Σ pᵢ·log₂(pᵢ)` — axborot nazariyasidan olingan shunga o'xshash o'lchov.
+- [[Gini nopokligi|gini-impurity]]: `G = 1 - Σ pᵢ²`. Bu yerda `pᵢ` — tugundagi `i`-sinf ulushi. Agar tugunda faqat bitta sinf bo'lsa `G = 0` (mutlaqo sof); ikki sinf teng 50/50 aralashgan bo'lsa `G = 0.5` (eng aralash).
+- [[Entropiya|entropy]]: `H = -Σ pᵢ·log₂(pᵢ)` — axborot nazariyasidan olingan shunga o'xshash o'lchov.
 
 Daraxt har bir qadamda barcha belgi va chegaralarni tekshirib, nopoklikni eng ko'p kamaytiradigan bo'linishni tanlaydi.
 
@@ -40,9 +40,9 @@ E'tibor bering: atigi ikkita oddiy chegara savoli (`petal_width` bo'yicha) bilan
 
 ## Chuqurlik va overfitting
 
-Qarorlar daraxtining eng katta xavfi — **overfitting**. Agar `max_depth` (maksimal chuqurlik) yoki `min_samples_leaf` (bargdagi eng kam misollar soni) cheklanmasa, daraxt har bir o'qitish misolini alohida bitta bargga ajratguncha o'sishda davom etadi. Natijada o'qitish aniqligi `1.000` (100%) chiqadi, lekin yangi misollarda xatolar ko'payadi.
+Qarorlar daraxtining eng katta xavfi — [[overfitting]]. Agar `max_depth` (maksimal chuqurlik) yoki `min_samples_leaf` (bargdagi eng kam misollar soni) cheklanmasa, daraxt har bir o'qitish misolini alohida bitta bargga ajratguncha o'sishda davom etadi. Natijada o'qitish aniqligi `1.000` (100%) chiqadi, lekin yangi misollarda xatolar ko'payadi.
 
-Shuning uchun daraxtni "butash" (pre-pruning) — ya'ni `max_depth` va `min_samples_leaf` ni cross-validation bilan cheklash juda muhim. Quyidagi tajribada `breast_cancer` datasetida turli chuqurliklarni solishtiring:
+Shuning uchun daraxtni "butash" (pre-pruning) — ya'ni `max_depth` va `min_samples_leaf` ni [[cross-validation]] bilan cheklash juda muhim. Quyidagi tajribada `breast_cancer` datasetida turli chuqurliklarni solishtiring:
 
 ```python try
 import mlab
@@ -100,9 +100,9 @@ for qiymat, nom in muhim:
 
 ## Bitta daraxtning beqarorligi va Random Forest
 
-Bitta qarorlar daraxtining jiddiy kamchiligi bor: u **beqaror** (yuqori variance). O'qitish to'plamidan atigi bir nechta qator o'zgarsa yoki olib tashlansa, ildiz tugundagi birinchi bo'linish boshqacha chiqishi va butun daraxt tuzilmasi tamoman o'zgarib ketishi mumkin.
+Bitta qarorlar daraxtining jiddiy kamchiligi bor: u **beqaror** (yuqori [[variance]]). O'qitish to'plamidan atigi bir nechta qator o'zgarsa yoki olib tashlansa, ildiz tugundagi birinchi bo'linish boshqacha chiqishi va butun daraxt tuzilmasi tamoman o'zgarib ketishi mumkin.
 
-Bu muammoni hal qilish uchun **Random Forest (tasodifiy o'rmon)** ansambli yaratilgan. U yuzlab daraxtni ma'lumotning tasodifiy tanlangan qismlarida (bootstrap) va har tugunda tasodifiy belgilar to'plamida mustaqil o'qitadi, so'ng ko'pchilik ovozi bilan yakuniy qaror chiqaradi. Natijada overfitting keskin kamayadi va aniqlik sezilarli oshadi:
+Bu muammoni hal qilish uchun [[Random Forest (tasodifiy o'rmon)|random-forest]] [[ansambli|ensemble]] yaratilgan. U yuzlab daraxtni ma'lumotning tasodifiy tanlangan qismlarida ([[bagging]]) va har tugunda tasodifiy belgilar to'plamida mustaqil o'qitadi, so'ng ko'pchilik ovozi bilan yakuniy qaror chiqaradi. Natijada overfitting keskin kamayadi va aniqlik sezilarli oshadi:
 
 ```python try
 import mlab
@@ -149,7 +149,7 @@ explain: Haddan tashqari chuqur daraxt yakka shovqin nuqtalari uchun ham barg ya
 
 ## Qachon daraxt, qachon o'rmon?
 
-Agar asosiy maqsadingiz mijozga yoki mutaxassisga aniq "agar-aks holda" qoidalarini ko'rsatish (masalan, tibbiy qaror sxemasi yoki kredit qoidalari) bo'lsa, kichik chuqurlikdagi bitta **Decision Tree** eng qulay vositadir. Agar esa asosiy maqsad jadval ma'lumotlarida maksimal aniqlik va barqarorlik olish bo'lsa, **Random Forest** (yoki gradient boosting) deyarli har doim bitta daraxtdan ustun chiqadi.
+Agar asosiy maqsadingiz mijozga yoki mutaxassisga aniq "agar-aks holda" qoidalarini ko'rsatish (masalan, tibbiy qaror sxemasi yoki kredit qoidalari) bo'lsa, kichik chuqurlikdagi bitta **Decision Tree** eng qulay vositadir. Agar esa asosiy maqsad jadval ma'lumotlarida maksimal aniqlik va barqarorlik olish bo'lsa, **Random Forest** (yoki [[gradient boosting|gradient-boosting]] kabi [[boosting]] modellari) deyarli har doim bitta daraxtdan ustun chiqadi.
 
 Ikkala model ham nochiziqli aloqalarni yaxshi tutadi, masshtablash talab qilmaydi va jadval ma'lumotlarida eng kuchli amaliy vositalar qatoriga kiradi.
 

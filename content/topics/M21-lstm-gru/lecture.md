@@ -4,13 +4,13 @@
 
 Quyidagi jumlani o'qing: *"Men bolaligimda Samarqandda ulg'ayganman, ko'p yillar sayohat qildim va har xil tillarni o'rgandim, lekin baribir eng yaxshi ko'rgan taomim — ___"*. Bo'sh o'rinni to'g'ri to'ldirish uchun 15–20 so'z oldindagi *"Samarqand"* konteksti kerak.
 
-Oddiy RNN da barcha axborot bitta `hₜ` vektoridan qayta-qayta `tanh` va matritsa ko'paytmasi orqali o'tgani uchun uzoqdagi ma'lumot har qadamda "yuvilib ketadi". 1997-yilda Xoxrayter va Shmidxuber bu muammoni hal qiladigan **LSTM (Long Short-Term Memory)** arxitekturasini taklif qildilar.
+Oddiy [[RNN|rnn]] da barcha axborot bitta `hₜ` vektoridan qayta-qayta `tanh` va matritsa ko'paytmasi orqali o'tgani uchun uzoqdagi ma'lumot har qadamda "yuvilib ketadi". 1997-yilda Xoxrayter va Shmidxuber bu muammoni hal qiladigan [[LSTM (Long Short-Term Memory)|lstm]] arxitekturasini taklif qildilar.
 
 ## LSTM: hujayra holati va uchta darvoza
 
-LSTM ning bosh g'oyasi — qisqa muddatli holat `hₜ` yoniga alohida **hujayra holati (`cₜ`, cell state)** qo'shishdir. `cₜ` ni tarmoq bo'ylab to'g'ri o'tadigan "xotira konveyeri" deb tasavvur qiling: ma'lumot unga faqat kichik qo'shish amallari bilan yangilanadi, shuning uchun gradient uzoq masofaga so'nmasdan yetib boradi.
+LSTM ning bosh g'oyasi — qisqa muddatli holat `hₜ` yoniga alohida **hujayra holati (`cₜ`, cell state)** qo'shishdir. `cₜ` ni tarmoq bo'ylab to'g'ri o'tadigan "xotira konveyeri" deb tasavvur qiling: ma'lumot unga faqat kichik qo'shish amallari bilan yangilanadi, shuning uchun [[gradient]] uzoq masofaga so'nmasdan yetib boradi.
 
-Bu konveyerni **sigmoid (`0..1`)** chiqishli uchta aqlli **darvoza (gate)** boshqaradi:
+Bu konveyerni [[sigmoid]] (`0..1`) chiqishli uchta aqlli **darvoza (gate)** boshqaradi:
 - **Unutish darvozasi (`f`):** eski xotiradan (`cₜ₋₁`) qaysi qismini o'chirish (`0`) yoki saqlash (`1`).
 - **Kirish darvozasi (`i`):** yangi nomzod axborotdan (`c̃ₜ`) qaysi qismini xotiraga yozish.
 - **Chiqish darvozasi (`o`):** hujayra holatidan nimani joriy chiqish `hₜ` ga berish.
@@ -83,15 +83,15 @@ plt.legend()
 
 ## GRU — ixcham va tezkor muqobil
 
-2014-yilda **GRU (Gated Recurrent Unit)** taklif etildi — bu LSTM ning soddalashtirilgan, ixchamroq ko'rinishi. GRU da alohida `cₜ` hujayra holati yo'q (faqat bitta `hₜ` bor) va uchta o'rniga ikkita darvoza ishlaydi:
+2014-yilda [[GRU (Gated Recurrent Unit)|gru]] taklif etildi — bu LSTM ning soddalashtirilgan, ixchamroq ko'rinishi. GRU da alohida `cₜ` hujayra holati yo'q (faqat bitta `hₜ` bor) va uchta o'rniga ikkita darvoza ishlaydi:
 - **Yangilash darvozasi (`z`):** eski holatdan qanchasini saqlab, yangisidan qanchasini qo'shishni birga boshqaradi (`hₜ = (1 - z)·hₜ₋₁ + z·h̃ₜ`).
 - **Qayta o'rnatish darvozasi (`r`):** yangi nomzod holatni hisoblashda o'tmishni qanchalik hisobga olishni belgilaydi.
 
-GRU da og'irlik matritsalari kamroq (LSTM dan ~25% kam parametr), shuning uchun u tezroq o'qitiladi va kichikroq datasetlarda kamroq overfitting qiladi.
+GRU da og'irlik matritsalari kamroq (LSTM dan ~25% kam parametr), shuning uchun u tezroq o'qitiladi va kichikroq datasetlarda kamroq [[overfitting]] qiladi.
 
 ## LSTM va GRU ni parametrlar bo'yicha solishtirish
 
-Bir xil kirish (`d`) va yashirin holat (`n`) o'lchamida oddiy RNN, GRU va LSTM nechta o'rgatiladigan parametr talab qilishini hisoblab ko'ramiz. LSTM da to'rtta chiziqli blok (`f, i, o, c̃`), GRU da uchta blok (`z, r, h̃`), oddiy RNN da esa atigi bitta blok bor. Parametrlar soni bevosita GPU xotirasi sarfi, bitta epoxa tezligi va kichik datasetlarda overfitting xavfiga ta'sir qiladi:
+Bir xil kirish (`d`) va yashirin holat (`n`) o'lchamida oddiy RNN, GRU va LSTM nechta o'rgatiladigan parametr talab qilishini hisoblab ko'ramiz. LSTM da to'rtta chiziqli blok (`f, i, o, c̃`), GRU da uchta blok (`z, r, h̃`), oddiy RNN da esa atigi bitta blok bor. Parametrlar soni bevosita GPU xotirasi sarfi, bitta [[epoxa|epoch]] tezligi va kichik datasetlarda overfitting xavfiga ta'sir qiladi:
 
 ```python try
 d, n = 32, 64
@@ -135,7 +135,7 @@ Amaliy loyihada tanlov quyidagi mantiqqa asoslanadi:
 - **Juda uzun va murakkab ketma-ketliklar (ko'p ma'lumot bo'lsa) — LSTM:** alohida `c` xotira kanali qo'shimcha moslashuvchanlik beradi.
 - **Ikki yo'nalishli (Bidirectional) variant:** agar butun jumla oldindan ma'lum bo'lsa (masalan, matn tasnifi), ketma-ketlikni ham chapdan o'ngga, ham o'ngdan chapga o'qish aniqlikni oshiradi.
 
-Eng ishonchli qoida: kichik tajribada GRU va LSTM ni bir xil validatsiya to'plamida solishtirib tanlash.
+Eng ishonchli qoida: kichik tajribada GRU va LSTM ni bir xil [[validatsiya to'plamida|validation-set]] solishtirib tanlash.
 
 ```quiz
 question: Bir xil kirish va yashirin o'lchamda GRU ning LSTM ga nisbatan asosiy muhandislik ustunligi nimada?

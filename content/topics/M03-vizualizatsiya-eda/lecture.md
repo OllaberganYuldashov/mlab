@@ -8,9 +8,9 @@ Raqamlardan iborat katta jadvalga qarab qonuniyatni ko'rish qiyin, lekin yaxshi 
 
 ## Tavsifiy statistika
 
-Vizualizatsiyaga o'tishdan oldin raqamli xulosa olish yaxshi odat. Sonli ustunlar uchun `df.describe()` bitta buyruq bilan misollar soni, o'rtacha qiymat, standart og'ish, minimum, kvartillar (25%, 50% — median, 75%) va maksimumni chiqaradi. Agar o'rtacha va median bir-biridan keskin farq qilsa, demak ustunda kuchli assimetriya yoki chetlanuvchi qiymatlar bor.
+Vizualizatsiyaga o'tishdan oldin raqamli xulosa olish yaxshi odat. Sonli ustunlar uchun `df.describe()` bitta buyruq bilan misollar soni, o'rtacha qiymat, [[standart og'ish|standard-deviation]], minimum, kvartillar (25%, 50% — [[median]], 75%) va maksimumni chiqaradi. Agar o'rtacha va median bir-biridan keskin farq qilsa, demak ustunda kuchli assimetriya yoki chetlanuvchi qiymatlar bor.
 
-Kategorik ustunlar uchun esa `value_counts()` har bir sinf necha marta uchraganini ko'rsatadi. Agar bitta sinf 95%, ikkinchisi esa 5% bo'lsa, bu **sinflar nomutanosibligi** belgisi bo'lib, keyinchalik maxsus metrika va stratifikatsiya talab qiladi.
+Kategorik ustunlar uchun esa `value_counts()` har bir sinf necha marta uchraganini ko'rsatadi. Agar bitta sinf 95%, ikkinchisi esa 5% bo'lsa, bu [[sinflar nomutanosibligi|class-imbalance]] belgisi bo'lib, keyinchalik maxsus metrika va stratifikatsiya talab qiladi.
 
 ```python try
 import mlab
@@ -28,7 +28,7 @@ df.describe().round(2)
 
 ## Gistogramma — bitta belgi taqsimoti
 
-**Gistogramma** sonli belgi qiymatlari qaysi oraliqlarda ko'p, qaysilarida esa kam uchrashini ustunlar ko'rinishida yaqqol ko'rsatadi. U orqali taqsimot simmetrik (qo'ng'iroqsimon) ekanini, chap yoki o'ng tomonga qiyshayganini hamda nechta cho'qqiga ega ekanini darhol aniqlash mumkin.
+[[Gistogramma|histogram]] sonli belgi qiymatlari qaysi oraliqlarda ko'p, qaysilarida esa kam uchrashini ustunlar ko'rinishida yaqqol ko'rsatadi. U orqali taqsimot simmetrik (qo'ng'iroqsimon) ekanini, chap yoki o'ng tomonga qiyshayganini hamda nechta cho'qqiga ega ekanini darhol aniqlash mumkin.
 
 Agar gistogrammada ikkita aniq cho'qqi ko'rinsa, bu ma'lumot ichida ikki xil tabiatli guruh (masalan, alohida gul turi) borligiga kuchli ishora qiladi. `bins` (oraliqlar soni) parametrini juda kichik qilsak muhim tafsilotlar yo'qoladi, juda katta qilsak grafik ortiqcha shovqinli bo'lib qoladi — amaliyotda 15–30 oralig'i qulay boshlang'ich tanlov hisoblanadi.
 
@@ -49,7 +49,7 @@ plt.title("Ikki cho'qqi — ma'lumotda aniq ajraluvchi guruh bor")
 
 ## Nuqtali diagramma — bog'liqlik va sinflar
 
-Ikki sonli belgi bir-biri bilan qanday o'zgarishini ko'rish uchun **nuqtali diagramma (scatter plot)** ishlatiladi. Har bir nuqta bitta misolga, uning `x` va `y` koordinatalari esa ikki belgiga mos keladi. Agar nuqtalarni nishon sinfiga qarab turli ranglar bilan bo'yasak, sinflar shu ikki belgi bo'yicha oson ajraladimi-yo'qmi darhol ko'rinadi.
+Ikki sonli belgi bir-biri bilan qanday o'zgarishini ko'rish uchun [[nuqtali diagramma (scatter plot)|scatter-plot]] ishlatiladi. Har bir nuqta bitta misolga, uning `x` va `y` koordinatalari esa ikki belgiga mos keladi. Agar nuqtalarni nishon sinfiga qarab turli ranglar bilan bo'yasak, sinflar shu ikki belgi bo'yicha oson ajraladimi-yo'qmi darhol ko'rinadi.
 
 Quyidagi misolda `iris` gullarining gulbarg uzunligi va kengligini chizamiz. E'tibor bering: `setosa` turi boshqa ikki turdan yaqqol ajralib turadi, `versicolor` va `virginica` chegarasida esa biroz yaqinlik bor. Bunday kuzatuv qaysi belgilar eng foydali ekanini oldindan aytib beradi.
 
@@ -75,7 +75,7 @@ plt.legend()
 
 ## Korrelyatsiya tahlili
 
-**Korrelyatsiya koeffitsiyenti** `-1` dan `+1` gacha qiymat olib, ikki sonli belgi orasidagi **chiziqli** bog'liqlik kuchini o'lchaydi. `+1` ga yaqin qiymat ikkala belgi birgalikda oshishini, `-1` ga yaqin qiymat esa biri oshganda ikkinchisi kamayishini bildiradi. `0` atrofidagi qiymat chiziqli bog'liqlik yo'qligini ko'rsatadi.
+[[Korrelyatsiya koeffitsiyenti|correlation]] `-1` dan `+1` gacha qiymat olib, ikki sonli belgi orasidagi **chiziqli** bog'liqlik kuchini o'lchaydi. `+1` ga yaqin qiymat ikkala belgi birgalikda oshishini, `-1` ga yaqin qiymat esa biri oshganda ikkinchisi kamayishini bildiradi. `0` atrofidagi qiymat chiziqli bog'liqlik yo'qligini ko'rsatadi.
 
 Biroq ikkita muhim ogohlantirishni unutmang: birinchidan, korrelyatsiya `0` bo'lsa ham belgilar orasida kuchli **nochiziqli** bog'liqlik (masalan, parabola `y = x²`) bo'lishi mumkin. Ikkinchidan, yuqori korrelyatsiya hech qachon avtomatik ravishda sabab-oqibat aloqasini isbotlamaydi — ikkala belgi uchinchi bir yashirin omilga bog'liq bo'lishi mumkin.
 
@@ -104,7 +104,7 @@ explain: Masalan, y = x² da korrelyatsiya 0 ga yaqin bo'lishi mumkin, lekin bog
 
 ## Quti diagrammasi (box plot)
 
-Bir nechta sinf yoki guruh bo'yicha bitta sonli belgining taqsimotini yonma-yon taqqoslash uchun **quti diagrammasi (box plot)** juda qulay. Qutining o'rtasidagi chiziq **median**ni, qutining pastki va yuqori chetlari `Q1` (25%) va `Q3` (75%) kvartillarni, "mo'ylovlar" asosiy diapazonni, ulardan tashqaridagi alohida nuqtalar esa ehtimoliy **chetlanuvchilarni (outlier)** ko'rsatadi.
+Bir nechta sinf yoki guruh bo'yicha bitta sonli belgining taqsimotini yonma-yon taqqoslash uchun [[quti diagrammasi (box plot)|boxplot]] juda qulay. Qutining o'rtasidagi chiziq **median**ni, qutining pastki va yuqori chetlari `Q1` (25%) va `Q3` (75%) kvartillarni, "mo'ylovlar" asosiy diapazonni, ulardan tashqaridagi alohida nuqtalar esa ehtimoliy [[chetlanuvchilarni (outlier)|outlier]] ko'rsatadi.
 
 **Seaborn** kutubxonasi matplotlib ustiga qurilgan bo'lib, bunday statistik grafiklarni bitta satrda chiroyli chizish imkonini beradi. Quyidagi grafikda uchala gul turining kosabarg kengligi qanday farq qilishini va qaysi turda chetlanuvchi nuqtalar borligini kuzating:
 
@@ -124,7 +124,7 @@ plt.title("Sinflar bo'yicha kosabarg kengligi taqsimoti")
 
 ## Interaktiv tajriba: 2D ma'lumotdagi asosiy yo'nalish (EDA)
 
-Nuqtali diagrammada (scatter plot) ikki belgi orasida kuchli bog'lanish bo'lsa, nuqtalar ma'lum bitta asosiy o'q bo'ylab cho'zilgan bo'ladi. Bu asosiy yo'nalish ma'lumotdagi eng katta tarqalishni (dispersiyani) o'zida jamlaydi.
+Nuqtali diagrammada (scatter plot) ikki belgi orasida kuchli bog'lanish bo'lsa, nuqtalar ma'lum bitta asosiy o'q bo'ylab cho'zilgan bo'ladi. Bu asosiy yo'nalish ma'lumotdagi eng katta tarqalishni ([[dispersiyani|variance]]) o'zida jamlaydi.
 
 **Nimaga e'tibor bering:** nuqtalar buluti bo'ylab chizilgan asosiy o'qqa nuqtalar qanday tushishini (proyeksiya) va bu o'q umumiy tarqalishning necha foizini tushuntirishini kuzating.
 
@@ -146,7 +146,7 @@ explain: Nuqtalar bitta o'q bo'ylab cho'zilishi ikki belgi birgalikda o'zgarishi
 
 ## EDA chek-listi va xulosalar
 
-Har bir yangi datasetda EDA o'tkazayotganda quyidagi qisqa tartibga rioya qilish yaxshi odatdir:
+Har bir yangi [[datasetda|dataset]] EDA o'tkazayotganda quyidagi qisqa tartibga rioya qilish yaxshi odatdir:
 1. Jadval o'lchami, ustun turlari va bo'sh qiymatlarni tekshiring.
 2. Nishon ustunining taqsimotini (sinflar balansi yoki son diapazoni) ko'ring.
 3. Asosiy belgilar uchun gistogramma va quti diagrammalari chizib, chetlanuvchilarni aniqlang.

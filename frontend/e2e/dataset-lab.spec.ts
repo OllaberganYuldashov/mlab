@@ -58,6 +58,10 @@ test("LAB-04 (#354): dataset erkin laboratoriyasi yorug' va qorong'i rejimda", a
       ]);
     if (path === "/api/me/announcements")
       return json(200, { announcements: [] });
+    if (path === "/api/me/activity")
+      return route.fulfill({ status: 204 });
+    if (path === "/api/auth/csrf")
+      return json(200, { csrfToken: "e2e" });
     if (path === "/api/datasets/iris/file")
       return route.fulfill({
         status: 200,

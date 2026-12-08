@@ -81,6 +81,8 @@ test("COM-04 (#368): suhbatlar ro'yxati, shaxsiy xabar, rasm ko'rish oynasi va l
     const json = (status: number, body: unknown) =>
       route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
+    if (path === "/api/auth/csrf") return route.fulfill({ status: 204 });
+    if (path === "/api/me/activity") return route.fulfill({ status: 204 });
     if (path === "/api/auth/me")
       return json(200, {
         hemis_id: "900000000011",
@@ -88,6 +90,7 @@ test("COM-04 (#368): suhbatlar ro'yxati, shaxsiy xabar, rasm ko'rish oynasi va l
         role: "student",
         direction: 1,
         must_change_password: false,
+        photo_url: null,
       });
     if (path === "/api/me/membership")
       return json(200, {

@@ -45,11 +45,13 @@ export async function api<T = unknown>(
       headers["X-CSRFToken"] = await ensureCsrf();
     }
     const init: RequestInit = { method, headers, credentials: "same-origin" };
-    if (options.body instanceof FormData) {
-      init.body = options.body;
-    } else if (options.body !== undefined) {
-      headers["Content-Type"] = "application/json";
-      init.body = JSON.stringify(options.body);
+    if (options.body !== undefined) {
+      if (options.body instanceof FormData) {
+        init.body = options.body;
+      } else {
+        headers["Content-Type"] = "application/json";
+        init.body = JSON.stringify(options.body);
+      }
     }
     const response = await fetch(path, init);
     const text = await response.text();
@@ -81,6 +83,7 @@ export function fieldErrors(data: unknown): Record<string, string> {
 }
 
 export type Me = ApiSchema<"Me">;
+export type Profile = ApiSchema<"Profile">;
 export type Direction = ApiSchema<"Direction">;
 export type PolicyVersion = ApiSchema<"PolicyVersion">;
 export type DatasetOut = ApiSchema<"DatasetOut">;

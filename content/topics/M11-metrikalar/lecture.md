@@ -2,13 +2,13 @@
 
 ## Nega aniqlik (accuracy) ko'pincha aldaydi?
 
-Tasniflash modelini baholaganda birinchi bo'lib **accuracy** (to'g'ri topilganlar ulushi) esga keladi. Agar sinflar taxminan teng (50/50) bo'lsa, accuracy qulay ko'rsatkich. Lekin real masalalarning aksariyati **nomutanosib (imbalanced)**: masalan, 1000 ta bank tranzaksiyasidan atigi 5 tasi firibgarlik yoki 100 bemordan 1 tasi og'ir kasal.
+Tasniflash modelini baholaganda birinchi bo'lib [[accuracy]] (to'g'ri topilganlar ulushi) esga keladi. Agar sinflar taxminan teng (50/50) bo'lsa, accuracy qulay ko'rsatkich. Lekin real masalalarning aksariyati [[nomutanosib (imbalanced)|class-imbalance]]: masalan, 1000 ta bank tranzaksiyasidan atigi 5 tasi firibgarlik yoki 100 bemordan 1 tasi og'ir kasal.
 
 Bunday holatda hech narsani o'rganmasdan hammani "sog'" yoki "halol" deb belgilaydigan mutlaqo foydasiz model **99% accuracy** oladi! Demak, sinflar nomutanosib bo'lganda va har xil xatolarning oqibati turlicha bo'lganda, bizga chuqurroq metrikalar zarur.
 
 ## Chalkashlik matritsasi (Confusion Matrix)
 
-Xatolarni turiga qarab ajratish uchun **chalkashlik matritsasi** tuziladi. Ikki sinfli masalada har bir bashorat to'rt katakdan biriga tushadi:
+Xatolarni turiga qarab ajratish uchun [[chalkashlik matritsasi|confusion-matrix]] tuziladi. Ikki sinfli masalada har bir bashorat to'rt katakdan biriga tushadi:
 
 - **TP (True Positive):** haqiqatda musbat, model ham musbat dedi — to'g'ri ushlandi.
 - **FN (False Negative):** haqiqatda musbat, model manfiy dedi — xavfli holat o'tkazib yuborildi.
@@ -43,9 +43,9 @@ print("Chalkashlik matritsasi [[TP, FN], [FP, TN]]:\n", cm)
 
 Chalkashlik matritsasidan uchta eng muhim tasniflash metrikasi kelib chiqadi:
 
-- **Precision (aniqlilik):** `TP / (TP + FP)` — model "musbat" deb signal berganlarining qancha qismi haqiqatan musbat? Spam filtrida muhim xatni spamga tashlamaslik (FP ni kamaytirish) uchun precision yuqori bo'lishi shart.
-- **Recall (to'liqlik / sezgirlik):** `TP / (TP + FN)` — haqiqiy musbatlarning qancha qismini topa oldik? Tibbiy tashxisda kasalni o'tkazib yubormaslik (FN ni kamaytirish) uchun recall ustuvor.
-- **F1-score:** `2 · (Precision · Recall) / (Precision + Recall)` — ikkalasining garmonik o'rtachasi; agar ikkalasidan biri juda past bo'lsa, F1 ham past chiqadi.
+- [[Precision (aniqlilik)|precision]]: `TP / (TP + FP)` — model "musbat" deb signal berganlarining qancha qismi haqiqatan musbat? Spam filtrida muhim xatni spamga tashlamaslik (FP ni kamaytirish) uchun precision yuqori bo'lishi shart.
+- [[Recall (to'liqlik / sezgirlik)|recall]]: `TP / (TP + FN)` — haqiqiy musbatlarning qancha qismini topa oldik? Tibbiy tashxisda kasalni o'tkazib yubormaslik (FN ni kamaytirish) uchun recall ustuvor.
+- [[F1-score|f1-score]]: `2 · (Precision · Recall) / (Precision + Recall)` — ikkalasining garmonik o'rtachasi; agar ikkalasidan biri juda past bo'lsa, F1 ham past chiqadi.
 
 ```python try
 import mlab
@@ -88,7 +88,7 @@ Chegarani past (masalan, `0.2`) qo'ysak, deyarli barcha haqiqiy musbatlar ushlan
 
 Bitta aniq chegaraga bog'lanmasdan modelning umumiy ajratish qobiliyatini baholash uchun **ROC egri chizig'i** chiziladi. Chegarani `1` dan `0` gacha o'zgartirgan sari har bir nuqtada `TPR` (recall) va `FPR` (soxta signal ulushi `FP / (FP + TN)`) hisoblanadi.
 
-Egri chiziq ostidagi yuza **ROC-AUC** deyiladi: `1.0` — mukammal ajratish, `0.5` — tanga tashlash (tasodifiy taxmin) darajasi. AUC ning qulayligi shundaki, u chegaraga bog'liq emas va ehtimol beradigan turli modellarni bevosita solishtirish imkonini beradi:
+Egri chiziq ostidagi yuza [[ROC-AUC|roc-auc]] deyiladi: `1.0` — mukammal ajratish, `0.5` — tanga tashlash (tasodifiy taxmin) darajasi. AUC ning qulayligi shundaki, u chegaraga bog'liq emas va ehtimol beradigan turli modellarni bevosita solishtirish imkonini beradi:
 
 ```python try
 import matplotlib.pyplot as plt
@@ -131,7 +131,7 @@ Nomutanosib ko'p sinfli datasetlarda kichik sinf sifatini yashirmaslik uchun oda
 
 ## Interaktiv tajriba: qaror chegarasi (threshold) va Precision–Recall murosasi
 
-Tasniflash modelini qayta o'qitmasdan ham, faqat `threshold` (chegara) ni siljitish orqali Precision va Recall o'rtasidagi muvozanatni o'zgartirish mumkin.
+Tasniflash modelini qayta o'qitmasdan ham, faqat [[threshold (chegara)|threshold]] ni siljitish orqali Precision va Recall o'rtasidagi muvozanatni o'zgartirish mumkin.
 
 **Nimaga e'tibor bering:** `threshold` ni pastga (`0.2`) tushirganingizda ko'proq nuqta ijobiy deb belgilanib Recall oshishini (ammo FP ko'payishini), yuqoriga (`0.8`) ko'targaningizda esa aksincha Precision kuchayishini kuzating.
 
@@ -156,7 +156,7 @@ explain: Chegarani pasaytirish ehtimoli o'rtacha bo'lgan bemorlarni ham qo'shimc
 Har bir masala turiga to'g'ri baholash metrikasini tanlash muvaffaqiyatning yarmidir, chunki noto'g'ri metrika sizni noto'g'ri model tanlashga yetaklaydi:
 - **Muvozanatli tasniflash:** `accuracy`, `F1`, `ROC-AUC`.
 - **Nomutanosib tasniflash:** `precision`, `recall`, `F1` va `PR-AUC` (juda kam uchraydigan musbat sinfda ROC-AUC dan ham aniqroq).
-- **Regressiya (M04):** `MAE` (chetlanuvchilarga chidamli, tushunish eng oson), `RMSE` (katta xatolarni qattiqroq jazolaydi) va `R²` (tushuntirilgan dispersiya ulushi).
+- **Regressiya (M04):** [[MAE|mae]] (chetlanuvchilarga chidamli, tushunish eng oson), [[RMSE|rmse]] (katta xatolarni qattiqroq jazolaydi) va [[R²|r2-score]] (tushuntirilgan dispersiya ulushi).
 
 Modelni yaxshilashga kirishishdan oldin aynan qaysi bitta asosiy metrika sizning amaliy maqsadingizga mos kelishini qat'iy belgilab oling.
 
