@@ -4,7 +4,7 @@
 
 Shu paytgacha ko'rgan jadval va rasm modellarimiz har bir misolni mustaqil deb qaradi: 5-qator 4-qatorga bog'liq emas edi. Lekin real dunyoda **tartib va kontekst** hal qiluvchi ahamiyatga ega bo'lgan ma'lumotlar juda ko'p: jumladagi so'zlar ketma-ketligi, nutq signali, kundalik havo harorati, elektr yuklamasi yoki aksiyalar narxi.
 
-"Mushuk sichqonni quvladi" va "Sichqon mushukni quvladi" jumlalarida so'zlar bir xil, lekin tartib ma'noni butunlay o'zgartiradi. Oddiy MLP bunday o'zgaruvchan uzunlikdagi ketma-ketliklarni yaxshi qayta ishlay olmaydi. **RNN (Recurrent Neural Network)** esa har bir vaqt qadamidan keyingisiga "xotira" — **yashirin holat (`h`)** ni uzatib boradi.
+"Mushuk sichqonni quvladi" va "Sichqon mushukni quvladi" jumlalarida so'zlar bir xil, lekin tartib ma'noni butunlay o'zgartiradi (matn modellari avval jumlani [[tokenizatsiya|tokenization]] va [[embedding]] orqali sonli vektorlarga o'tkazadi). Oddiy [[MLP|mlp]] bunday o'zgaruvchan uzunlikdagi ketma-ketliklarni yaxshi qayta ishlay olmaydi. [[RNN (Recurrent Neural Network)|rnn]] esa har bir vaqt qadamidan keyingisiga "xotira" — **yashirin holat (`h`)** ni uzatib boradi.
 
 ## RNN ning bitta vaqt qadami
 
@@ -84,9 +84,9 @@ print("Test MAE:", round(float(np.mean(np.abs(y[220:] - bashorat))), 4))
 
 ## Vaqt bo'ylab teskari tarqalish (BPTT)
 
-RNN ni o'qitish uchun u barcha vaqt qadamlari bo'ylab uzun zanjir kabi "yoyib" chiqiladi va odatiy backpropagation qo'llanadi — bu **BPTT (Backpropagation Through Time)** deyiladi.
+RNN ni o'qitish uchun u barcha vaqt qadamlari bo'ylab uzun zanjir kabi "yoyib" chiqiladi va odatiy [[backpropagation]] qo'llanadi — bu **BPTT (Backpropagation Through Time)** deyiladi.
 
-Biroq `T` ta qadam orqaga qaytishda bir xil `Wₕ` matritsasi va `tanh` hosilasi ketma-ket `T` marta ko'paytiriladi. Agar ko'paytuvchi `1` dan kichik bo'lsa (masalan, `0.7`), gradient eksponensial tezlikda nolga tushadi (**yo'qolayotgan gradient**); agar `1` dan katta bo'lsa (masalan, `1.3`), cheksizlikka qarab **portlaydi**!
+Biroq `T` ta qadam orqaga qaytishda bir xil `Wₕ` matritsasi va `tanh` hosilasi ketma-ket `T` marta ko'paytiriladi. Agar ko'paytuvchi `1` dan kichik bo'lsa (masalan, `0.7`), [[gradient]] eksponensial tezlikda nolga tushadi (**yo'qolayotgan gradient**); agar `1` dan katta bo'lsa (masalan, `1.3`), cheksizlikka qarab **portlaydi**!
 
 ```python try
 for k in (0.7, 1.0, 1.3):
@@ -131,7 +131,7 @@ explain: Gradient clipping haddan tashqari katta gradientlarni chegaralab, o'qit
 
 ## RNN dan LSTM, GRU va Transformerlargacha
 
-Bugungi kunda katta til modellari (LLM) va mashina tarjimasida barcha so'zlarni bir vaqtda parallel ko'ra oladigan **Transformer** (attention mexanizmi) yetakchilik qilmoqda. Shunga qaramay, RNN dan kelib chiqqan yashirin holat, BPTT va sirpanuvchi oyna tushunchalari vaqt qatorlari, audio va oqimli sensor ma'lumotlarida hamon asosiy poydevor bo'lib qolmoqda. Keyingi mavzuda oddiy RNN ning xotira muammosini yechgan **LSTM** va **GRU** ni o'rganamiz.
+Bugungi kunda katta til modellari (LLM) va mashina tarjimasida barcha so'zlarni bir vaqtda parallel ko'ra oladigan [[Transformer|transformer]] (attention mexanizmi) yetakchilik qilmoqda. Shunga qaramay, RNN dan kelib chiqqan yashirin holat, BPTT va sirpanuvchi oyna tushunchalari vaqt qatorlari, audio va oqimli sensor ma'lumotlarida hamon asosiy poydevor bo'lib qolmoqda. Keyingi mavzuda oddiy RNN ning xotira muammosini yechgan [[LSTM|lstm]] va [[GRU|gru]] ni o'rganamiz.
 
 ```quiz
 question: Vaqt qatorida modelni o'qitish va testga ajratishda nima uchun tasodifiy aralashtirish (shuffle=True) noto'g'ri?

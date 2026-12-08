@@ -188,7 +188,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 1 fayl
 - `backend/tests/chat/` — 5 fayl
-- `backend/tests/courses/` — 15 fayl
+- `backend/tests/courses/` — 16 fayl
 - `backend/tests/grading/` — 20 fayl
 - `backend/tests/labs/` — 5 fayl
 - `backend/tests/monitoring/` — 10 fayl
