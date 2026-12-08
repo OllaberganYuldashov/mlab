@@ -209,6 +209,7 @@ export default function SiteHeader({
   const isGlossary = path === "/glossary";
   const isMyScores = path === "/my-scores";
   const isSections = path === "/sections" || path.startsWith("/sections/");
+  const isReports = path === "/reports";
 
   return (
     <header className="site-header" ref={headerRef}>
@@ -238,9 +239,14 @@ export default function SiteHeader({
                 </Link>
               )}
               {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
-                <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
-                  {t("nav.sections")}
-                </Link>
+                <>
+                  <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                    {t("nav.sections")}
+                  </Link>
+                  <Link to="/reports" aria-current={isReports ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                    {t("nav.reports")}
+                  </Link>
+                </>
               )}
             </nav>
           )}

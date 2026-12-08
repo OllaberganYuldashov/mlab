@@ -34,6 +34,7 @@ const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
 const SectionsPage = lazy(() => import("./pages/SectionsPage"));
+const ReportsPage = lazy(() => import("./pages/ReportsPage"));
 
 function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
@@ -247,6 +248,9 @@ export default function App() {
         return <NotFound />;
       case "/sections":
         if (isStaffRole(me?.role)) return <SectionsPage canCreate={me?.role === "instructor"} />;
+        return <NotFound />;
+      case "/reports":
+        if (isStaffRole(me?.role)) return <ReportsPage />;
         return <NotFound />;
       case "/system-status":
         if (me?.role === "super_admin") return <SystemStatusPage />;
