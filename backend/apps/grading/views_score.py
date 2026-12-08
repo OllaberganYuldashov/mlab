@@ -91,7 +91,7 @@ class GradeConfirmThrottle(UserSettingThrottle):
     methods = ("PUT",)
 
 
-def _payload(score: final.FinalScore) -> dict[str, Any]:
+def score_payload(score: final.FinalScore) -> dict[str, Any]:
     confirmed = None
     if score.confirmed is not None:
         c = score.confirmed
@@ -158,7 +158,7 @@ class MyScoreView(APIView):
         )
         if membership is None:
             raise PermissionDenied("Siz hali tasdiqlangan guruh a'zosi emassiz.")
-        return Response(_payload(final.compute(student, membership.section.course)))
+        return Response(score_payload(final.compute(student, membership.section.course)))
 
 
 class StudentScoreView(APIView):
@@ -169,7 +169,7 @@ class StudentScoreView(APIView):
     @extend_schema(responses={200: ScoreOut}, summary="Talabaning yakuniy (tavsiya) bali")
     def get(self, request: Request, section_id: int, student_id: int) -> Response:
         membership = _approved_membership(request.user, section_id, student_id)
-        return Response(_payload(final.compute(membership.student, membership.section.course)))
+        return Response(score_payload(final.compute(membership.student, membership.section.course)))
 
     @extend_schema(
         request=ConfirmScoreIn,
@@ -236,4 +236,4 @@ class StudentScoreView(APIView):
                     "student_id": student_id,
                 },
             )
-        return Response(_payload(final.compute(membership.student, membership.section.course)))
+        return Response(score_payload(final.compute(membership.student, membership.section.course)))
