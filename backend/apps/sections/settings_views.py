@@ -20,7 +20,7 @@ from apps.courses.models import MAX_LATE_HOURS, AiMode
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import Section
 from apps.sections.settings import OVERRIDABLE, course_defaults, effective_settings, overrides
-from apps.sections.views import _locked_visible_section, sections_for
+from apps.sections.views import _locked_visible_section, visible_sections
 
 
 class OverridesSerializer(serializers.Serializer[Any]):
@@ -79,7 +79,7 @@ class SectionSettingsView(APIView):
     parser_classes = (JSONParser,)
 
     def _visible(self, request: Request, section_id: int) -> Section:
-        visible = sections_for(request.user)  # type: ignore[arg-type]
+        visible = visible_sections(request.user)  # type: ignore[arg-type]
         section = visible.select_related("course").filter(pk=section_id).first()
         if section is None:
             raise NotFound

@@ -58,6 +58,8 @@ class Action(models.TextChoices):
     DIRECTION_CREATED = "direction_created", _("Yo'nalish yaratildi")
     DIRECTION_UPDATED = "direction_updated", _("Yo'nalish tahrirlandi")
     DIRECTION_DELETED = "direction_deleted", _("Yo'nalish o'chirildi")
+    # AUTH-09 (#365): faqat qaysi maydon o'zgargani (qiymatlar audit'ga tushmaydi)
+    PROFILE_CONTACT_CHANGED = "profile_contact_changed", _("Profil email/telefoni o'zgardi")
 
 
 class AuditLogQuerySet(models.QuerySet["AuditLog"]):
@@ -96,6 +98,8 @@ class AuditLog(models.Model):
                 fields=["target_type", "target_id", "created_at"], name="audit_target_created_idx"
             ),
             models.Index(fields=["actor", "created_at"], name="audit_actor_created_idx"),
+            # Admin jurnali `-created_at` bo'yicha tartiblanadi (#416).
+            models.Index(fields=["created_at"], name="audit_created_idx"),
         ]
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.CheckConstraint(
