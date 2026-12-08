@@ -6,9 +6,12 @@ FIO NFC). Rol, `is_superuser` kabi maydonlar serializer'da umuman yo'q — mass 
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from typing import Any, ClassVar
 
 from django.conf import settings
+from django.contrib.auth.base_user import BaseUserManager
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
@@ -16,8 +19,10 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 
 from apps.accounts.models import (
+    PROFILE_BIO_MAX_LENGTH,
     Consent,
     Direction,
+    Profile,
     Role,
     User,
     normalize_full_name,
@@ -121,10 +126,67 @@ class LoginSerializer(serializers.Serializer[User]):
 
 
 class MeSerializer(serializers.ModelSerializer[User]):
+    # AUTH-09: yuqori paneldagi avatar uchun
+    photo_url = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ("hemis_id", "full_name", "role", "direction", "must_change_password")
+        fields = ("hemis_id", "full_name", "role", "direction", "must_change_password", "photo_url")
         read_only_fields = fields
+
+    def get_photo_url(self, obj: User) -> str | None:
+        from apps.accounts.profiles import photo_url
+
+        return photo_url(obj)
+
+
+# --- AUTH-09 (#365): profil ---
+
+_PHONE_SEPARATORS = str.maketrans("", "", " -()")
+_PHONE_RE = re.compile(r"^\+998[0-9]{9}\Z")
+
+
+class ProfileSerializer(serializers.Serializer[Profile]):
+    """O'z profili: barcha maydonlar ixtiyoriy; bo'sh satr — maydonni tozalash."""
+
+    bio = serializers.CharField(max_length=PROFILE_BIO_MAX_LENGTH, allow_blank=True, required=False)
+    email = serializers.EmailField(max_length=254, allow_blank=True, required=False)
+    phone = serializers.CharField(max_length=32, allow_blank=True, required=False)
+    photo_url = serializers.CharField(read_only=True, allow_null=True)
+
+    def validate_bio(self, value: str) -> str:
+        value = unicodedata.normalize("NFC", value).strip()
+        if len(value) > PROFILE_BIO_MAX_LENGTH:
+            raise serializers.ValidationError(
+                _("Bio %(n)d belgidan oshmasligi kerak.") % {"n": PROFILE_BIO_MAX_LENGTH}
+            )
+        return value
+
+    def validate_email(self, value: str) -> str:
+        # Domen qismi kichik harfga (RFC 5321: lokal qism katta-kichik harfni farqlashi mumkin).
+        return BaseUserManager.normalize_email(value.strip()) if value else ""
+
+    def validate_phone(self, value: str) -> str:
+        if not value:
+            return ""
+        digits = value.translate(_PHONE_SEPARATORS)
+        if not _PHONE_RE.match(digits):
+            raise serializers.ValidationError(
+                _("Telefon +998 XX XXX XX XX formatida bo'lishi kerak.")
+            )
+        return digits
+
+
+class UserProfileSerializer(serializers.Serializer[Profile]):
+    """Boshqa foydalanuvchining to'liq profili (o'zi, admin, uning o'qituvchisi uchun)."""
+
+    id = serializers.IntegerField()
+    full_name = serializers.CharField()
+    role = serializers.ChoiceField(choices=Role.choices)
+    bio = serializers.CharField()
+    email = serializers.CharField()
+    phone = serializers.CharField()
+    photo_url = serializers.CharField(allow_null=True)
 
 
 class ChangePasswordSerializer(serializers.Serializer[User]):

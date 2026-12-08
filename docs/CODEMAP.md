@@ -16,6 +16,8 @@
 - `backend/apps/accounts/net.py` — Mijoz IP manzilini aniqlash (Caddy ortida — `X-Forwarded-For`, `TRUSTED_PROXY_COUNT`).
 - `backend/apps/accounts/permissions.py` — Rolga asoslangan DRF ruxsatlari (SRS 2.2).
 - `backend/apps/accounts/policies.py` — Obyekt darajasidagi qoidalar (CLAUDE.md 5.6): kim kimning parolini tiklaydi (AUTH-04, SRS 2.2).
+- `backend/apps/accounts/profile_views.py` — AUTH-09 (#365): profil API — o'z profili, rasm yuklash, boshqa foydalanuvchi profili, rasm.
+- `backend/apps/accounts/profiles.py` — AUTH-09 (#365): profil qoidalari — kim nimani ko'radi, rasm qayta kodlash, rasm URL'i.
 - `backend/apps/accounts/serializers.py` — Ro'yxatdan o'tish (AUTH-01) va yo'nalishlar ro'yxati serializer'lari.
 - `backend/apps/accounts/signals.py` — Kirish hodisalari audit jurnaliga (ADM-02): API va Django Admin login'i uchun bir xil.
 - `backend/apps/accounts/urls.py`
@@ -54,10 +56,12 @@
 
 ## backend/apps/grading
 
+- `backend/apps/grading/activity.py` — Faollik balli (GRD-02; I5-03, #302): qatnashish, muddatida topshirish va muntazamlik.
 - `backend/apps/grading/apps.py`
 - `backend/apps/grading/code_flags.py` — Talaba kodidagi "hook" naqshlari (AGR-05, INT-04; #211, egasining A qarori 2026-11-30).
 - `backend/apps/grading/content.py` — `content/labs/` — amaliy topshiriqlar importi (AGR-07, AGR-05; I3-02).
 - `backend/apps/grading/final.py` — 100 ballik yakuniy natija (GRD-01; I5-02, #301): komponentlar va kurs vaznlari bitta joyda.
+- `backend/apps/grading/gradebook.py` — Baholash jurnali (GRD-04; I5-05, #304): guruh x topshiriqlar jadvali va Excel eksport.
 - `backend/apps/grading/levels.py` — Moslashuvchan daraja (I3-10; ADP-01).
 - `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
 - `backend/apps/grading/models.py` — Amaliy topshiriqlar (AGR-07; I3-02). Manba — `content/labs/<A##>-<slug>/`.
@@ -68,6 +72,7 @@
 - `backend/apps/grading/tasks.py` — Celery vazifalari (I3-06; AGR-04).
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
+- `backend/apps/grading/views_gradebook.py` — Baholash jurnali API (GRD-04; I5-05, #304). Hisob — `apps.grading.gradebook`.
 - `backend/apps/grading/views_independent.py` — Mustaqil topshiriq (AGR-07, ACC-10, #376): shart, topshirish, avtobaholash va tarix.
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
 - `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
@@ -86,6 +91,7 @@
 
 ## backend/apps/monitoring
 
+- `backend/apps/monitoring/activity.py` — RPT-03 (#312): faollik hodisalarini yig'ish — sessiya, qurilma, IP, onlayn vaqt, sahifa.
 - `backend/apps/monitoring/apps.py`
 - `backend/apps/monitoring/colors.py` — Plitka rangi (MON-01) — sof funksiya, vaqt tashqaridan beriladi (testlar soatsiz).
 - `backend/apps/monitoring/consumers.py` — O'qituvchining jonli monitoring ulanishi (MON-06): `ws/sections/<id>/monitoring`.
@@ -93,12 +99,22 @@
 - `backend/apps/monitoring/realtime.py` — O'qituvchi paneliga jonli yangilanish (MON-06): `monitor-<section_id>` kanali.
 - `backend/apps/monitoring/routing.py`
 - `backend/apps/monitoring/service.py` — Talaba holatini yangilash (MON-02, MON-06): heartbeat, qadam va xato bitta funksiyada.
+- `backend/apps/monitoring/signals.py` — RPT-03 (#312): kirish/chiqish faollik jurnaliga (API va Django Admin login'i uchun bir xil).
 - `backend/apps/monitoring/snapshot.py` — O'qituvchi paneli plitkalari (MON-01, MON-02): guruh x mavzu bo'yicha talabalar holati.
 - `backend/apps/monitoring/system_status.py` — Tizim holati (ADM-03; I5-16, #315): super admin uchun bitta sahifada asosiy ko'rsatkichlar.
+- `backend/apps/monitoring/tasks.py` — RPT-03 (#312): faollik jurnalini saqlash muddati (SRS 7: 12 oy) o'tgach o'chirish.
 - `backend/apps/monitoring/urls.py`
 - `backend/apps/monitoring/views.py` — Monitoring API (MON-01, MON-02, MON-06, MON-07).
+- `backend/apps/monitoring/views_activity.py` — RPT-03 (#312): faollik hodisalari API.
 - `backend/apps/monitoring/views_messages.py` — Shaxsiy xabar (MON-05, I4-07): o'qituvchi plitkadan talabaga qisqa xabar yoki maslahat yuboradi.
 - `backend/apps/monitoring/views_system.py` — Tizim holati API (ADM-03; I5-16, #315): `GET /api/admin/system-status` — faqat super admin.
+
+## backend/apps/reports
+
+- `backend/apps/reports/apps.py`
+- `backend/apps/reports/tables.py` — O'qituvchi hisobotlari (RPT-01; I5-10, #309): ma'lumot jadvallari formatdan alohida.
+- `backend/apps/reports/urls.py`
+- `backend/apps/reports/views.py` — O'qituvchi hisobotlari API (RPT-01; I5-10, #309). Jadvallar — `apps.reports.tables`.
 
 ## backend/apps/sections
 
@@ -142,6 +158,7 @@
 - `backend/config/asgi.py` — ASGI: HTTP (Django) va WebSocket (Channels, ACC-05). uvicorn shu `application` ni ishlatadi.
 - `backend/config/celery.py` — Celery ilovasi (ADR-0001, ADR-0007; I3-06).
 - `backend/config/env.py` — Muhit o'zgaruvchilarini qat'iy o'qish (NFR-16, fail fast).
+- `backend/config/images.py` — Yuklangan rasmni tekshirish va metadatasiz qayta kodlash (AUTH-09 profil rasmi).
 - `backend/config/observability.py` — Kuzatuvchanlik (NFR-17) va loglarda maxfiylik (NFR-11, docs/SECURITY.md).
 - `backend/config/settings/base.py` — Umumiy sozlamalar. Muhitga xos fayllar: dev.py, test.py, prod.py.
 - `backend/config/settings/dev.py` — Lokal ishlab chiqish. Qiymatlar .env.example asosida (soxta).
@@ -154,15 +171,16 @@
 ## backend/tests
 
 - `backend/tests/` — 14 fayl
-- `backend/tests/accounts/` — 7 fayl
+- `backend/tests/accounts/` — 8 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 15 fayl
-- `backend/tests/grading/` — 18 fayl
+- `backend/tests/grading/` — 20 fayl
 - `backend/tests/labs/` — 5 fayl
-- `backend/tests/monitoring/` — 9 fayl
+- `backend/tests/monitoring/` — 10 fayl
+- `backend/tests/reports/` — 1 fayl
 - `backend/tests/sandbox/` — 2 fayl
-- `backend/tests/sections/` — 16 fayl
+- `backend/tests/sections/` — 17 fayl
 - `backend/tests/tutor/` — 10 fayl
 
 ## frontend/src
