@@ -3,7 +3,7 @@
 Worker sandbox'ni faqat shu interfeys orqali chaqiradi:
 - `LauncherSandbox` — prod: `sandbox-launcher` xizmatiga `POST {SANDBOX_LAUNCHER_URL}/run`
   (Docker soketi faqat launcher'da; worker'da yo'q). So'rov va javob — `sandbox/runner.py`
-  shartnomasi.
+  shartnomasi. `Authorization: Bearer {SANDBOX_LAUNCHER_TOKEN}` (#490); `/healthz` tokensiz.
 - `FakeSandbox` — testlar: talaba kodini **bajarmaydi** (AGR-03), oldindan berilgan javobni
   qaytaradi.
 
@@ -46,11 +46,13 @@ class Sandbox(Protocol):
 
 
 class LauncherSandbox:
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, token: str = "") -> None:
         if not url.startswith(("http://", "https://")):
             raise SandboxUnavailable("SANDBOX_LAUNCHER_URL sozlanmagan")
         self.base = url.rstrip("/")
         self.url = self.base + "/run"
+        # Holat sahifasi (`health`) tokensiz ishlaydi; `run` — faqat token bilan (#490).
+        self.token = token.strip()
 
     def health(self) -> bool:
         """ADM-03: launcher `/healthz` 200 qaytardimi. Xato ko'tarmaydi (holat sahifasi uchun)."""
@@ -65,13 +67,18 @@ class LauncherSandbox:
             return False
 
     def run(self, payload: dict[str, Any]) -> dict[str, Any]:
+        if not self.token:  # launcher baribir 401 qaytaradi — so'rovsiz aniq sabab
+            raise SandboxUnavailable("SANDBOX_LAUNCHER_TOKEN sozlanmagan")
         request = urllib.request.Request(  # noqa: S310 — sxema yuqorida tekshirilgan
             self.url,
             # UTF-8 (`ensure_ascii=False`): `\uXXXX` qochirish 200k belgilik kodni 2 MB dan
             # oshirib yuborardi (launcher 413 → `sandbox_unavailable`; #167). Juftsiz surrogat
             # (JSON'da ruxsat) `backslashreplace` bilan yana `\udXXX` escape bo'lib qoladi.
             data=json.dumps(payload, ensure_ascii=False).encode("utf-8", "backslashreplace"),
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {self.token}",
+            },
             method="POST",
         )
         try:
@@ -140,7 +147,7 @@ fake = FakeSandbox()
 def get_sandbox() -> Sandbox:
     if settings.SANDBOX_BACKEND == "fake":
         return fake
-    return LauncherSandbox(str(settings.SANDBOX_LAUNCHER_URL))
+    return LauncherSandbox(str(settings.SANDBOX_LAUNCHER_URL), str(settings.SANDBOX_LAUNCHER_TOKEN))
 
 
 def _error_code(exc: urllib.error.HTTPError) -> str | None:

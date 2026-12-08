@@ -7,6 +7,7 @@ import { qrDataUrl } from "../qr";
 import { navigate } from "../router";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
+import SectionGradebookPanel from "./SectionGradebookPanel";
 import SectionIntegrityPanel from "./SectionIntegrityPanel";
 import SectionSettingsPanel from "./SectionSettingsPanel";
 import type { Section } from "./SectionsPage";
@@ -14,13 +15,14 @@ import SectionWindowsPanel from "./SectionWindowsPanel";
 import { Members } from "./SectionMembers";
 import { Requests } from "./SectionRequests";
 
-export type SectionTab = "members" | "settings" | "windows" | "chat" | "integrity";
+export type SectionTab = "members" | "settings" | "windows" | "chat" | "gradebook" | "integrity";
 
 const TABS: readonly { id: SectionTab; labelKey: MessageKey }[] = [
   { id: "members", labelKey: "section.tab.members" },
   { id: "settings", labelKey: "section.tab.settings" },
   { id: "windows", labelKey: "section.tab.windows" },
   { id: "chat", labelKey: "section.tab.chat" },
+  { id: "gradebook", labelKey: "section.tab.gradebook" },
   { id: "integrity", labelKey: "section.tab.integrity" },
 ];
 
@@ -350,10 +352,12 @@ export default function SectionPage({
               url={`/api/sections/${section.id}/chat`}
               socketPath={`/ws/sections/${section.id}/chat`}
               settingsUrl={`/api/sections/${section.id}/settings`}
+              recipientsUrl={`/api/sections/${section.id}/members?status=approved`}
               staff
             />
           </>
         )}
+        {tab === "gradebook" && <SectionGradebookPanel sectionId={section.id} />}
         {tab === "integrity" && <SectionIntegrityPanel sectionId={section.id} />}
       </div>
     </main>
