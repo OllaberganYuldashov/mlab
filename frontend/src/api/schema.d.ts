@@ -822,6 +822,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * O'z profilim
+         * @description O'z profilini ko'rish va tahrirlash (maydonlar ixtiyoriy).
+         */
+        get: operations["me_profile_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Profilni tahrirlash
+         * @description O'z profilini ko'rish va tahrirlash (maydonlar ixtiyoriy).
+         */
+        patch: operations["me_profile_partial_update"];
+        trace?: never;
+    };
+    "/api/me/profile/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Profil rasmini yuklash
+         * @description Profil rasmini yuklash (PNG/JPEG/WebP ≤ 1 MB, qayta kodlanadi, EXIF'siz) yoki o'chirish.
+         */
+        put: operations["me_profile_photo_update"];
+        post?: never;
+        /**
+         * Profil rasmini o'chirish
+         * @description Profil rasmini yuklash (PNG/JPEG/WebP ≤ 1 MB, qayta kodlanadi, EXIF'siz) yoki o'chirish.
+         */
+        delete: operations["me_profile_photo_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/score": {
         parameters: {
             query?: never;
@@ -851,6 +899,26 @@ export interface paths {
          * @description Ro'yxatdan o'tish formasi yuboradigan siyosat versiyasi — `Consent` bilan bir manba.
          */
         get: operations["policy_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profile-photos/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Profil rasmi (ruxsat bilan)
+         * @description Rasm baytlari: URL tasodifiy token, ko'rish huquqi baribir tekshiriladi.
+         */
+        get: operations["profile_photos_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1593,6 +1661,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{user_id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Foydalanuvchi profili
+         * @description Boshqa foydalanuvchining to'liq profili: o'zi, admin yoki uni o'qitadigan o'qituvchi.
+         */
+        get: operations["users_profile_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users/{user_id}/reset-password": {
         parameters: {
             query?: never;
@@ -1719,6 +1807,7 @@ export interface components {
             id: number;
             full_name: string;
             role: string;
+            photo_url: string | null;
         };
         ChatHistory: {
             next_before: number | null;
@@ -2133,6 +2222,7 @@ export interface components {
             readonly direction: number | null;
             /** Parolni almashtirishi shart */
             readonly must_change_password: boolean;
+            readonly photo_url: string | null;
         };
         Member: {
             readonly id: number;
@@ -2320,6 +2410,13 @@ export interface components {
             late_hours?: number | null;
             chat_enabled?: boolean | null;
         };
+        /** @description O'z profili: barcha maydonlar ixtiyoriy; bo'sh satr — maydonni tozalash. */
+        PatchedProfileRequest: {
+            bio?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+        };
         PatchedQuizAnswersInRequest: {
             answers?: {
                 [key: string]: number;
@@ -2356,6 +2453,18 @@ export interface components {
         PolicyEnum: "on_time" | "late" | "practice" | "closed";
         PolicyVersion: {
             version: string;
+        };
+        /** @description O'z profili: barcha maydonlar ixtiyoriy; bo'sh satr — maydonni tozalash. */
+        Profile: {
+            bio?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            readonly photo_url: string | null;
+        };
+        ProfilePhotoUploadRequest: {
+            /** Format: binary */
+            photo: string;
         };
         /**
          * @description * `fake` - fake
@@ -2768,6 +2877,16 @@ export interface components {
          * @enum {string}
          */
         UnderstandingEnum: "none" | "pending" | "passed" | "failed";
+        /** @description Boshqa foydalanuvchining to'liq profili (o'zi, admin, uning o'qituvchisi uchun). */
+        UserProfile: {
+            id: number;
+            full_name: string;
+            role: components["schemas"]["RoleEnum"];
+            bio: string;
+            email: string;
+            phone: string;
+            photo_url: string | null;
+        };
         WindowPlan: {
             plan: components["schemas"]["WindowPlanItem"][];
             saved: boolean;
@@ -4089,6 +4208,89 @@ export interface operations {
             };
         };
     };
+    me_profile_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    me_profile_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProfileRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    me_profile_photo_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ProfilePhotoUploadRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+        };
+    };
+    me_profile_photo_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me_score_retrieve: {
         parameters: {
             query?: never;
@@ -4123,6 +4325,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PolicyVersion"];
+                };
+            };
+        };
+    };
+    profile_photos_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": string;
                 };
             };
         };
@@ -5301,6 +5524,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+        };
+    };
+    users_profile_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfile"];
                 };
             };
         };
