@@ -168,12 +168,13 @@ def test_grd_05_pdf_lines_contain_required_fields() -> None:
         "Kompyuter ilmlari va sunʼiy intellekt texnologiyalari kafedrasi",
         "Abu Rayhon Beruniy nomidagi Urganch davlat universiteti",
         "MLab",
-        "90.00",
         cert.issued_at.strftime("%d.%m.%Y"),
         cert.number,
     ):
         assert part in text, part
     assert cert.student.hemis_id not in text  # Hemis ID sertifikatda yo'q
+    assert "90.00" not in text  # #521: jami ball sertifikatda ko'rsatilmaydi
+    assert "ball" not in text
 
 
 def test_grd_05_qr_points_to_verify_page() -> None:
@@ -251,3 +252,31 @@ def test_515_logo_geometry_matches_frontend_favicon() -> None:
         assert f'cx="{cx}" cy="{cy}"' in svg
     assert pdf.LOGO_PRIMARY in svg
     assert pdf.LOGO_ACCENT in svg
+
+
+def test_521_both_logos_and_serif_font_in_pdf(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Egasining qarori: chapda universitet, o'ngda MLab logotipi; sarlavha serif shriftda."""
+    lab = _approved()
+    _confirm(lab, "95.00")
+    cert = Certificate.objects.get()
+    drawn: list[bool] = []
+    original = pdf.draw_university_logo
+
+    def spy(c: Any, x: float, y: float, size: float) -> bool:
+        result = original(c, x, y, size)
+        drawn.append(result)
+        return result
+
+    monkeypatch.setattr(pdf, "draw_university_logo", spy)
+    body = pdf.render(cert, "https://example.test/verify/x")
+    assert drawn == [True]  # fayl repoda bor
+    assert b"NotoSerif" in body
+    assert b"/Subtype /Image" in body
+
+
+def test_521_missing_university_logo_does_not_break_pdf(monkeypatch: pytest.MonkeyPatch) -> None:
+    lab = _approved()
+    _confirm(lab, "95.00")
+    cert = Certificate.objects.get()
+    monkeypatch.setattr(pdf, "UNIVERSITY_LOGO", Path("/nonexistent/logo.png"))
+    assert pdf.render(cert, "https://example.test/verify/x").startswith(b"%PDF-")

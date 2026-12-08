@@ -3,6 +3,13 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-08 (sessiyada, sertifikat dizayni — #521)
+- **Universitet logotipi kerak** (oldingi "logotip kerak emas" javobi o'zgardi): sertifikatda chapda URDU logotipi
+  (fayl egasidan — `backend/assets/images/urdu-logo.png`), o'ngda MLab logotipi.
+- **Sertifikat dizayni boyitildi:** qo'sh ramka va bezaklar, serif sarlavha, muhr, imzo chizig'i, QR izohi.
+- **Jami ball sertifikatda ko'rsatilmaydi.** SRS GRD-05 dagi "ball" bandidan voz kechildi — `docs/SRS.md`
+  himoyalangan, uni egasi yangilaydi (ball tizimda saqlanadi va talabaning natijalar sahifasida ko'rinadi).
+
 ## 2026-12-08 (sessiyada, run D hisobotiga javob)
 - **RPT-05 (#313): A** — o'qituvchining halollik izohlari (`IntegrityNote`) talabaning "Mening ma'lumotlarim"
   eksportiga kirmaydi (o'qituvchining ichki ish yozuvi).
