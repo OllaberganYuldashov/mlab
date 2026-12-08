@@ -776,6 +776,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mening ma'lumotlarim (RPT-05) */
+        get: operations["me_data_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/data/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mening ma'lumotlarim — to'liq JSON fayl (RPT-05) */
+        get: operations["me_data_export_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/deadlines": {
         parameters: {
             query?: never;
@@ -2261,6 +2295,13 @@ export interface components {
             topic: string;
             is_open: boolean;
         };
+        /**
+         * @description * `paste` - paste
+         *     * `paste_blocked` - paste_blocked
+         *     * `tab_hidden` - tab_hidden
+         * @enum {string}
+         */
+        LabEventKindEnum: "paste" | "paste_blocked" | "tab_hidden";
         LabEventOut: {
             blocked: boolean;
             recorded: boolean;
@@ -2439,6 +2480,230 @@ export interface components {
             steps: components["schemas"]["AssignmentStepOut"][];
             has_challenge: boolean;
             challenge: string | null;
+        };
+        MyData: {
+            export: components["schemas"]["MyDataMeta"];
+            account: components["schemas"]["MyDataAccount"];
+            profile: components["schemas"]["MyDataProfile"];
+            consents: components["schemas"]["MyDataConsents"];
+            memberships: components["schemas"]["MyDataMemberships"];
+            results: components["schemas"]["MyDataResults"];
+            activity: components["schemas"]["MyDataActivity"];
+            lab_works: components["schemas"]["MyDataLabWorks"];
+            dataset_works: components["schemas"]["MyDataDatasetWorks"];
+            chat_messages: components["schemas"]["MyDataChatMessages"];
+            instructor_messages: components["schemas"]["MyDataInstructorMessages"];
+            tutor_requests: components["schemas"]["MyDataTutorRequests"];
+        };
+        MyDataAccount: {
+            hemis_id: string;
+            full_name: string;
+            role: components["schemas"]["RoleEnum"];
+            direction: string | null;
+            /** Format: date-time */
+            date_joined: string;
+            /** Format: date-time */
+            last_login: string | null;
+        };
+        MyDataActivity: {
+            sessions: components["schemas"]["MyDataSessions"];
+            events: components["schemas"]["MyDataEvents"];
+            lab_events: components["schemas"]["MyDataLabEvents"];
+        };
+        MyDataChatMessage: {
+            section: string;
+            scope: components["schemas"]["ScopeEnum"];
+            topic: string | null;
+            text: string;
+            has_image: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            deleted_at: string | null;
+        };
+        MyDataChatMessages: {
+            total: number;
+            items: components["schemas"]["MyDataChatMessage"][];
+        };
+        MyDataConsent: {
+            policy_version: string;
+            /** Format: date-time */
+            accepted_at: string;
+        };
+        MyDataConsents: {
+            total: number;
+            items: components["schemas"]["MyDataConsent"][];
+        };
+        MyDataDatasetWork: {
+            dataset: string;
+            version: number;
+            /** Format: date-time */
+            saved_at: string;
+            /** @description Faqat eksportda */
+            notebook?: unknown;
+        };
+        MyDataDatasetWorks: {
+            total: number;
+            items: components["schemas"]["MyDataDatasetWork"][];
+        };
+        MyDataEvent: {
+            kind: components["schemas"]["ActivityEventItemKindEnum"];
+            path: string;
+            session_id: number | null;
+            /** Format: date-time */
+            at: string;
+        };
+        MyDataEvents: {
+            total: number;
+            items: components["schemas"]["MyDataEvent"][];
+        };
+        MyDataFinalGrade: {
+            course: string;
+            section: string;
+            recommended_score: string | null;
+            confirmed_score: string | null;
+            reason: string;
+            /** Format: date-time */
+            confirmed_at: string | null;
+        };
+        MyDataFinalGrades: {
+            total: number;
+            items: components["schemas"]["MyDataFinalGrade"][];
+        };
+        MyDataInstructorMessage: {
+            section: string;
+            topic: string | null;
+            text: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        MyDataInstructorMessages: {
+            total: number;
+            items: components["schemas"]["MyDataInstructorMessage"][];
+        };
+        MyDataLabEvent: {
+            topic: string;
+            kind: components["schemas"]["LabEventKindEnum"];
+            size: number;
+            cell: string;
+            /** Format: date-time */
+            at: string;
+        };
+        MyDataLabEvents: {
+            total: number;
+            items: components["schemas"]["MyDataLabEvent"][];
+        };
+        MyDataLabWork: {
+            section: string;
+            topic: string;
+            version: number;
+            /** Format: date-time */
+            saved_at: string;
+            /** @description Faqat eksportda */
+            notebook?: unknown;
+        };
+        MyDataLabWorks: {
+            total: number;
+            items: components["schemas"]["MyDataLabWork"][];
+        };
+        MyDataMembership: {
+            section: string;
+            course: string;
+            status: components["schemas"]["StatusEnum"];
+            /** Format: date-time */
+            requested_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+        };
+        MyDataMemberships: {
+            total: number;
+            items: components["schemas"]["MyDataMembership"][];
+        };
+        MyDataMeta: {
+            format_version: number;
+            /** Format: date-time */
+            generated_at: string;
+            /** @description true — to'liq eksport, false — ko'rish */
+            complete: boolean;
+            view_limit: number | null;
+        };
+        MyDataProfile: {
+            bio: string;
+            email: string;
+            phone: string;
+            photo_url: string | null;
+        };
+        MyDataQuiz: {
+            topic: string;
+            number: number;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            score: number | null;
+            max_score: number;
+        };
+        MyDataQuizzes: {
+            total: number;
+            items: components["schemas"]["MyDataQuiz"][];
+        };
+        MyDataResults: {
+            score: components["schemas"]["FinalScore"] | null;
+            final_grades: components["schemas"]["MyDataFinalGrades"];
+            quizzes: components["schemas"]["MyDataQuizzes"];
+            submissions: components["schemas"]["MyDataSubmissions"];
+        };
+        MyDataSession: {
+            id: number;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            last_seen_at: string;
+            /** Format: date-time */
+            ended_at: string | null;
+            online_seconds: number;
+            ip: string | null;
+            device: string;
+            browser: string;
+            os: string;
+        };
+        MyDataSessions: {
+            total: number;
+            items: components["schemas"]["MyDataSession"][];
+        };
+        MyDataSubmission: {
+            assignment: string;
+            title: string;
+            kind: components["schemas"]["WorkKindEnum"];
+            status: components["schemas"]["SubmissionOutStatusEnum"];
+            score: number | null;
+            final_score: string | null;
+            penalty_percent: number | null;
+            policy: components["schemas"]["SubmissionPolicyEnum"];
+            understanding: components["schemas"]["UnderstandingEnum"];
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            /** @description Faqat eksportda */
+            code?: string;
+        };
+        MyDataSubmissions: {
+            total: number;
+            items: components["schemas"]["MyDataSubmission"][];
+        };
+        MyDataTutorRequest: {
+            topic: string | null;
+            mode: components["schemas"]["TutorStatusOutModeEnum"];
+            question: string;
+            answer: string;
+            outcome: components["schemas"]["OutcomeEnum"];
+            /** Format: date-time */
+            created_at: string;
+        };
+        MyDataTutorRequests: {
+            total: number;
+            items: components["schemas"]["MyDataTutorRequest"][];
         };
         MyDeadlines: {
             deadlines: components["schemas"]["IndependentDeadline"][];
@@ -4326,6 +4591,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    me_data_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
+            };
+        };
+    };
+    me_data_export_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyData"];
+                };
             };
         };
     };

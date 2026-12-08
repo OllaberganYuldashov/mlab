@@ -1168,6 +1168,36 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/me/data:
+    get:
+      operationId: me_data_retrieve
+      summary: Mening ma'lumotlarim (RPT-05)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyData'
+          description: ''
+  /api/me/data/export:
+    get:
+      operationId: me_data_export_retrieve
+      summary: Mening ma'lumotlarim — to'liq JSON fayl (RPT-05)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyData'
+          description: ''
   /api/me/deadlines:
     get:
       operationId: me_deadlines_retrieve
@@ -4068,6 +4098,16 @@ components:
       required:
       - is_open
       - topic
+    LabEventKindEnum:
+      enum:
+      - paste
+      - paste_blocked
+      - tab_hidden
+      type: string
+      description: |-
+        * `paste` - paste
+        * `paste_blocked` - paste_blocked
+        * `tab_hidden` - tab_hidden
     LabEventOut:
       type: object
       properties:
@@ -4509,6 +4549,606 @@ components:
       - statement
       - steps
       - title
+    MyData:
+      type: object
+      properties:
+        export:
+          $ref: '#/components/schemas/MyDataMeta'
+        account:
+          $ref: '#/components/schemas/MyDataAccount'
+        profile:
+          $ref: '#/components/schemas/MyDataProfile'
+        consents:
+          $ref: '#/components/schemas/MyDataConsents'
+        memberships:
+          $ref: '#/components/schemas/MyDataMemberships'
+        results:
+          $ref: '#/components/schemas/MyDataResults'
+        activity:
+          $ref: '#/components/schemas/MyDataActivity'
+        lab_works:
+          $ref: '#/components/schemas/MyDataLabWorks'
+        dataset_works:
+          $ref: '#/components/schemas/MyDataDatasetWorks'
+        chat_messages:
+          $ref: '#/components/schemas/MyDataChatMessages'
+        instructor_messages:
+          $ref: '#/components/schemas/MyDataInstructorMessages'
+        tutor_requests:
+          $ref: '#/components/schemas/MyDataTutorRequests'
+      required:
+      - account
+      - activity
+      - chat_messages
+      - consents
+      - dataset_works
+      - export
+      - instructor_messages
+      - lab_works
+      - memberships
+      - profile
+      - results
+      - tutor_requests
+    MyDataAccount:
+      type: object
+      properties:
+        hemis_id:
+          type: string
+        full_name:
+          type: string
+        role:
+          $ref: '#/components/schemas/RoleEnum'
+        direction:
+          type: string
+          nullable: true
+        date_joined:
+          type: string
+          format: date-time
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - date_joined
+      - direction
+      - full_name
+      - hemis_id
+      - last_login
+      - role
+    MyDataActivity:
+      type: object
+      properties:
+        sessions:
+          $ref: '#/components/schemas/MyDataSessions'
+        events:
+          $ref: '#/components/schemas/MyDataEvents'
+        lab_events:
+          $ref: '#/components/schemas/MyDataLabEvents'
+      required:
+      - events
+      - lab_events
+      - sessions
+    MyDataChatMessage:
+      type: object
+      properties:
+        section:
+          type: string
+        scope:
+          $ref: '#/components/schemas/ScopeEnum'
+        topic:
+          type: string
+          nullable: true
+        text:
+          type: string
+        has_image:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - created_at
+      - deleted_at
+      - has_image
+      - scope
+      - section
+      - text
+      - topic
+    MyDataChatMessages:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataChatMessage'
+      required:
+      - items
+      - total
+    MyDataConsent:
+      type: object
+      properties:
+        policy_version:
+          type: string
+        accepted_at:
+          type: string
+          format: date-time
+      required:
+      - accepted_at
+      - policy_version
+    MyDataConsents:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataConsent'
+      required:
+      - items
+      - total
+    MyDataDatasetWork:
+      type: object
+      properties:
+        dataset:
+          type: string
+        version:
+          type: integer
+        saved_at:
+          type: string
+          format: date-time
+        notebook:
+          description: Faqat eksportda
+      required:
+      - dataset
+      - saved_at
+      - version
+    MyDataDatasetWorks:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataDatasetWork'
+      required:
+      - items
+      - total
+    MyDataEvent:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/ActivityEventItemKindEnum'
+        path:
+          type: string
+        session_id:
+          type: integer
+          nullable: true
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - kind
+      - path
+      - session_id
+    MyDataEvents:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataEvent'
+      required:
+      - items
+      - total
+    MyDataFinalGrade:
+      type: object
+      properties:
+        course:
+          type: string
+        section:
+          type: string
+        recommended_score:
+          type: string
+          nullable: true
+        confirmed_score:
+          type: string
+          nullable: true
+        reason:
+          type: string
+        confirmed_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - confirmed_at
+      - confirmed_score
+      - course
+      - reason
+      - recommended_score
+      - section
+    MyDataFinalGrades:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataFinalGrade'
+      required:
+      - items
+      - total
+    MyDataInstructorMessage:
+      type: object
+      properties:
+        section:
+          type: string
+        topic:
+          type: string
+          nullable: true
+        text:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - section
+      - text
+      - topic
+    MyDataInstructorMessages:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataInstructorMessage'
+      required:
+      - items
+      - total
+    MyDataLabEvent:
+      type: object
+      properties:
+        topic:
+          type: string
+        kind:
+          $ref: '#/components/schemas/LabEventKindEnum'
+        size:
+          type: integer
+        cell:
+          type: string
+        at:
+          type: string
+          format: date-time
+      required:
+      - at
+      - cell
+      - kind
+      - size
+      - topic
+    MyDataLabEvents:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataLabEvent'
+      required:
+      - items
+      - total
+    MyDataLabWork:
+      type: object
+      properties:
+        section:
+          type: string
+        topic:
+          type: string
+        version:
+          type: integer
+        saved_at:
+          type: string
+          format: date-time
+        notebook:
+          description: Faqat eksportda
+      required:
+      - saved_at
+      - section
+      - topic
+      - version
+    MyDataLabWorks:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataLabWork'
+      required:
+      - items
+      - total
+    MyDataMembership:
+      type: object
+      properties:
+        section:
+          type: string
+        course:
+          type: string
+        status:
+          $ref: '#/components/schemas/StatusEnum'
+        requested_at:
+          type: string
+          format: date-time
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - course
+      - decided_at
+      - requested_at
+      - section
+      - status
+    MyDataMemberships:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataMembership'
+      required:
+      - items
+      - total
+    MyDataMeta:
+      type: object
+      properties:
+        format_version:
+          type: integer
+        generated_at:
+          type: string
+          format: date-time
+        complete:
+          type: boolean
+          description: true — to'liq eksport, false — ko'rish
+        view_limit:
+          type: integer
+          nullable: true
+      required:
+      - complete
+      - format_version
+      - generated_at
+      - view_limit
+    MyDataProfile:
+      type: object
+      properties:
+        bio:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
+      required:
+      - bio
+      - email
+      - phone
+      - photo_url
+    MyDataQuiz:
+      type: object
+      properties:
+        topic:
+          type: string
+        number:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        score:
+          type: integer
+          nullable: true
+        max_score:
+          type: integer
+      required:
+      - max_score
+      - number
+      - score
+      - started_at
+      - submitted_at
+      - topic
+    MyDataQuizzes:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataQuiz'
+      required:
+      - items
+      - total
+    MyDataResults:
+      type: object
+      properties:
+        score:
+          allOf:
+          - $ref: '#/components/schemas/FinalScore'
+          nullable: true
+        final_grades:
+          $ref: '#/components/schemas/MyDataFinalGrades'
+        quizzes:
+          $ref: '#/components/schemas/MyDataQuizzes'
+        submissions:
+          $ref: '#/components/schemas/MyDataSubmissions'
+      required:
+      - final_grades
+      - quizzes
+      - score
+      - submissions
+    MyDataSession:
+      type: object
+      properties:
+        id:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        online_seconds:
+          type: integer
+        ip:
+          type: string
+          nullable: true
+        device:
+          type: string
+        browser:
+          type: string
+        os:
+          type: string
+      required:
+      - browser
+      - device
+      - ended_at
+      - id
+      - ip
+      - last_seen_at
+      - online_seconds
+      - os
+      - started_at
+    MyDataSessions:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataSession'
+      required:
+      - items
+      - total
+    MyDataSubmission:
+      type: object
+      properties:
+        assignment:
+          type: string
+        title:
+          type: string
+        kind:
+          $ref: '#/components/schemas/WorkKindEnum'
+        status:
+          $ref: '#/components/schemas/SubmissionOutStatusEnum'
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          nullable: true
+        penalty_percent:
+          type: integer
+          nullable: true
+        policy:
+          $ref: '#/components/schemas/SubmissionPolicyEnum'
+        understanding:
+          $ref: '#/components/schemas/UnderstandingEnum'
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        code:
+          type: string
+          description: Faqat eksportda
+      required:
+      - assignment
+      - created_at
+      - final_score
+      - finished_at
+      - kind
+      - penalty_percent
+      - policy
+      - score
+      - status
+      - title
+      - understanding
+    MyDataSubmissions:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataSubmission'
+      required:
+      - items
+      - total
+    MyDataTutorRequest:
+      type: object
+      properties:
+        topic:
+          type: string
+          nullable: true
+        mode:
+          $ref: '#/components/schemas/TutorStatusOutModeEnum'
+        question:
+          type: string
+        answer:
+          type: string
+        outcome:
+          $ref: '#/components/schemas/OutcomeEnum'
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - answer
+      - created_at
+      - mode
+      - outcome
+      - question
+      - topic
+    MyDataTutorRequests:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataTutorRequest'
+      required:
+      - items
+      - total
     MyDeadlines:
       type: object
       properties:
