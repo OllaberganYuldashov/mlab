@@ -1595,6 +1595,85 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/sections/{section_id}/gradebook:
+    get:
+      operationId: sections_gradebook_retrieve
+      summary: Baholash jurnali (guruh x topshiriqlar)
+      parameters:
+      - in: query
+        name: page
+        schema:
+          type: integer
+      - in: query
+        name: page_size
+        schema:
+          type: integer
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - confirmed
+          - missing
+          - pending
+          - unconfirmed
+      - in: query
+        name: topic
+        schema:
+          type: string
+        description: Mavzu kodi, masalan M03
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GradebookOut'
+          description: ''
+  /api/sections/{section_id}/gradebook.xlsx:
+    get:
+      operationId: sections_gradebook.xlsx_retrieve
+      summary: Baholash jurnali — Excel eksport
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: query
+        name: status
+        schema:
+          type: string
+          enum:
+          - confirmed
+          - missing
+          - pending
+          - unconfirmed
+      - in: query
+        name: topic
+        schema:
+          type: string
+        description: Mavzu kodi, masalan M03
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: Excel fayl
   /api/sections/{section_id}/join-token:
     post:
       operationId: sections_join_token_create
@@ -2692,6 +2771,30 @@ components:
       description: |-
         * `launcher` - launcher
         * `fake` - fake
+    CellOut:
+      type: object
+      properties:
+        score:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/CellOutStatusEnum'
+        late:
+          type: boolean
+      required:
+      - late
+      - score
+      - status
+    CellOutStatusEnum:
+      enum:
+      - graded
+      - pending
+      - missing
+      type: string
+      description: |-
+        * `graded` - graded
+        * `pending` - pending
+        * `missing` - missing
     ChangePasswordRequest:
       type: object
       properties:
@@ -2821,6 +2924,25 @@ components:
         * `yellow` - yellow
         * `red` - red
         * `green` - green
+    ColumnOut:
+      type: object
+      properties:
+        key:
+          type: string
+        assignment:
+          type: string
+        kind:
+          type: string
+        topic:
+          type: string
+        title:
+          type: string
+      required:
+      - assignment
+      - key
+      - kind
+      - title
+      - topic
     ConfirmScoreInRequest:
       type: object
       properties:
@@ -3128,6 +3250,29 @@ components:
       - slug
       - term
       - topics
+    GradebookOut:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: '#/components/schemas/ColumnOut'
+        count:
+          type: integer
+        page:
+          type: integer
+        num_pages:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RowOut'
+      required:
+      - columns
+      - count
+      - num_pages
+      - page
+      - results
     HealthEnum:
       enum:
       - ok
@@ -4518,6 +4663,32 @@ components:
         * `admin` - Admin
         * `instructor` - O'qituvchi
         * `student` - Talaba
+    RowOut:
+      type: object
+      properties:
+        student:
+          $ref: '#/components/schemas/StudentOut'
+        cells:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/CellOut'
+        components:
+          type: object
+          additionalProperties:
+            type: string
+        recommended:
+          type: string
+        total:
+          type: string
+        confirmed:
+          type: boolean
+      required:
+      - cells
+      - components
+      - confirmed
+      - recommended
+      - student
+      - total
     ScopeEnum:
       enum:
       - section
@@ -4846,6 +5017,19 @@ components:
       - changed
       - level
       - level_source
+    StudentOut:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+        hemis_id:
+          type: string
+      required:
+      - full_name
+      - hemis_id
+      - id
     StudentSubmissionItem:
       type: object
       properties:
