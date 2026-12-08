@@ -1,72 +1,673 @@
-# MLab kursi glossariysi (CNT-02, #357)
+# MLab kursi glossariysi (CNT-02, #357, #364)
 terms:
   - slug: accuracy
     term: Accuracy (aniqlik)
-    definition: Tasniflash modelining barcha bashoratlar orasidan to'g'ri topilgan ulushi.
+    definition: Tasniflash modelining barcha bashoratlar orasidan to'g'ri topilgan ulushi. Sinflar muvozanatli bo'lganda qulay, ammo nomutanosib ma'lumotlarda aldovchi bo'lishi mumkin.
     example: 100 ta namunadan 88 tasi to'g'ri tasniflansa, accuracy = 0.88.
     topics: [M07, M11]
+
+  - slug: activation-function
+    term: Faollashtirish funksiyasi (activation function)
+    definition: Neyronning chiziqli yig'indisini (w·x + b) chiziqli bo'lmagan chiqishga aylantiruvchi funksiya. Busiz ko'p qatlamli neyron tarmoq bitta chiziqli modelga teng bo'lib qoladi.
+    example: Yashirin qatlamlarda ReLU yoki tanh, ikki sinfli chiqishda esa sigmoid qo'llanadi.
+    topics: [M16, M17]
+
+  - slug: association-rule
+    term: Assotsiativ qoida (association rule)
+    definition: Tranzaksiyalar to'plamida qaysi elementlar birgalikda tez-tez uchrashini ko'rsatuvchi {A} -> {B} ko'rinishidagi nazoratsiz qoida. Foydaliligi support, confidence va lift orqali baholanadi.
+    example: "Do'konda {non} -> {sut} qoidasining lift qiymati 1.4 bo'lishi xaridorlar ularni birga ko'proq olishini bildiradi."
+    topics: [M15]
+
+  - slug: backpropagation
+    term: Teskari tarqalish (backpropagation)
+    definition: Zanjir qoidasi yordamida yo'qotish funksiyasi gradientini chiqish qatlamidan boshlang'ich qatlamlargacha hisoblab uzatish algoritmi. Neyron tarmoqlardagi barcha og'irliklarni samarali yangilash imkonini beradi.
+    example: Oldinga o'tishda xato topilgach, orqaga o'tishda har bir qatlam og'irligi uchun gradient hisoblanadi.
+    topics: [M16, M17, M18, M20]
+
+  - slug: bagging
+    term: Bagging (bootstrap aggregating)
+    definition: Ma'lumotning tasodifiy qayta tanlangan (bootstrap) qismlarida bir nechta modelni mustaqil o'qitib, ularning bashoratini o'rtachalash yoki ovoz berish bilan birlashtirish usuli. Model dispersiyasini va overfittingni kamaytiradi.
+    example: Random Forest ko'plab qarorlar daraxtini bagging usuli bilan birlashtiradi.
+    topics: [M09]
+
+  - slug: batch
+    term: Batch / Mini-batch (paket)
+    definition: Neyron tarmoqni o'qitishda bitta og'irlik yangilash qadamida birga qayta ishlanadigan misollar guruhi. Mini-batch o'qitishni ham tezlashtiradi, ham gradientni barqarorroq qiladi.
+    example: 1000 ta misolni batch_size = 64 bilan bo'lsak, bitta epoch taxminan 16 ta yangilash qadamidan iborat bo'ladi.
+    topics: [M17]
+
+  - slug: bias
+    term: Siljish (bias)
+    definition: Chiziqli model yoki neyron formulasidagi (w·x + b) qo'shimcha ozod had. U qaror chegarasi yoki faollashtirish funksiyasini koordinata boshidan chapga-o'ngga siljitish imkonini beradi.
+    example: Uy maydoni 0 bo'lganda ham chiziq kesishish balandligini belgilovchi b parametri.
+    topics: [M04, M16, M18]
+
+  - slug: bias-variance
+    term: Bias–Variance muvozanati (siljish va dispersiya)
+    definition: Modelning tizimli soddalik xatosi (bias) va o'qitish ma'lumoti o'zgarishiga sezgirligi (variance) o'rtasidagi murosa. Yuqori bias underfittingga, yuqori variance esa overfittingga olib keladi.
+    example: Polinom darajasi oshgani sari bias pasayadi, ammo variance ortib boradi.
+    topics: [M05, M09]
+
+  - slug: boosting
+    term: Boosting (kuchaytirish)
+    definition: Kuchsiz modellarni ketma-ket o'qitib, har bir yangi modelni avvalgisining xatolarini tuzatishga yo'naltiradigan ansambl usuli. Baggingdan farqli o'laroq modellar parallel emas, izchil quriladi.
+    example: AdaBoost va Gradient Boosting ketma-ket sayoz daraxtlar qo'shib aniqlikni oshiradi.
+    topics: [M09]
+
+  - slug: boxplot
+    term: Quti diagrammasi (box plot)
+    definition: Sonli belgining medianasi, Q1 va Q3 kvartillari, asosiy diapazoni hamda chetlanuvchi nuqtalarini ixcham ko'rsatuvchi statistik grafik. Bir nechta sinf taqsimotini yonma-yon solishtirish uchun juda qulay.
+    example: Iris gul turlari bo'yicha sepal_width taqsimotini sns.boxplot bilan taqqoslash.
+    topics: [M03]
+
+  - slug: centroid
+    term: Sentroid (klaster markazi, centroid)
+    definition: Klasterga kiruvchi barcha nuqtalarning o'rtacha koordinatasini ifodalovchi markaziy nuqta. k-means algoritmi har bir iteratsiyada sentroidlarni qayta hisoblaydi.
+    example: Uchta gul klasteri uchun k-means topgan uchta o'rtacha (uzunlik, kenglik) nuqtasi.
+    topics: [M12]
+
+  - slug: class-imbalance
+    term: Sinflar nomutanosibligi (class imbalance)
+    definition: Tasniflash datasetida bir sinf misollari boshqa sinfga nisbatan keskin ko'p bo'lish holati. Bunday paytda oddiy accuracy o'rniga precision, recall, F1 va stratifikatsiya qo'llanadi.
+    example: 1000 ta bank tranzaksiyasidan 995 tasi oddiy va faqat 5 tasi firibgarlik bo'lishi.
+    topics: [M03, M06, M11]
+
+  - slug: classification
+    term: Tasniflash (classification)
+    definition: Nazoratli o'qitish masalasi bo'lib, unda model kirish belgilari asosida obyektni chekli sinf yoki toifalardan biriga ajratadi.
+    example: Elektron xatni "spam" yoki "oddiy" deb belgilash, gul turini aniqlash.
+    topics: [M01, M07, M08, M09, M10, M11]
+
   - slug: clustering
     term: Klasterlash (clustering)
-    definition: Nishonsiz ma'lumotlarni o'xshashlik belgilari bo'yicha guruhlarga ajratish usuli.
+    definition: Nishonsiz ma'lumotlarni o'xshashlik belgilari bo'yicha tabiiy guruhlarga (klasterlarga) ajratish usuli. Nazoratsiz o'qitishning asosiy yo'nalishlaridan biridir.
     example: Mijozlarni xarid odatiga ko'ra k-means bilan 4 segmentga bo'lish.
-    topics: [M12, M13]
+    topics: [M01, M12, M13]
+
+  - slug: cnn
+    term: CNN (svertkali neyron tarmoq)
+    definition: Tasvir va fazoviy tuzilmaga ega ma'lumotlar uchun mo'ljallangan chuqur neyron tarmoq arxitekturasi. Svertka filtrlari va pooling qatlamlari yordamida mahalliy naqshlarni avtomatik ajratadi.
+    example: Qo'lyozma raqamlarni yoki tibbiy rentgen tasvirlarini tasniflashda ResNet kabi CNN qo'llanadi.
+    topics: [M17, M18, M19]
+
+  - slug: confusion-matrix
+    term: Chalkashlik matritsasi (confusion matrix)
+    definition: Tasniflash modelining haqiqiy va bashorat qilingan sinflar kesishmasidagi TP, FP, FN va TN sonlarini ko'rsatuvchi jadval. Model qaysi turdagi xatoni ko'proq qilayotganini aniq ochib beradi.
+    example: Tibbiy testda 48 ta TP, 2 ta FN, 3 ta FP va 97 ta TN ni 2x2 jadvalda ko'rish.
+    topics: [M11]
+
+  - slug: convolution
+    term: Svertka / Konvolyutsiya (convolution)
+    definition: Kichik filtr (yadro) matritsasini rasm ustida siljitib, har pozitsiyada elementma-element ko'paytmalar yig'indisini hisoblash amali. Natijada qirra, burchak va naqshlarni ajratuvchi belgilar xaritasi hosil bo'ladi.
+    example: 8x8 raqam tasviriga 3x3 vertikal qirra filtrini qo'llab 6x6 belgilar xaritasini olish.
+    topics: [M18, M19]
+
+  - slug: correlation
+    term: Korrelyatsiya (correlation)
+    definition: Ikki sonli belgi orasidagi chiziqli bog'liqlik kuchi va yo'nalishini -1 dan +1 gacha o'lchovchi ko'rsatkich. Nolga teng korrelyatsiya chiziqli aloqa yo'qligini bildiradi, ammo nochiziqli aloqa bo'lishi mumkin.
+    example: Iris datasetida gulbarg uzunligi va kengligi orasidagi korrelyatsiya 0.96 ga teng.
+    topics: [M03, M04]
+
   - slug: cross-validation
-    term: Cross-validation (kross-validatsiya)
-    definition: Ma'lumotni bir necha bo'lakka (fold) bo'lib, model sifatini barqaror baholash usuli.
-    example: 5-fold CV da model 5 marta o'qitiladi va o'rtacha natija olinadi.
-    topics: [M06, M11]
+    term: k-fold cross-validation (kross-validatsiya)
+    definition: Ma'lumotni k ta teng bo'lakka (fold) bo'lib, har safar bitta bo'lakni tekshiruvga va qolganini o'qitishga ajratish orqali model sifatini barqaror baholash usuli.
+    example: 5-fold CV da model 5 marta o'qitiladi va o'rtacha natija hamda standart og'ish olinadi.
+    topics: [M06, M08, M11]
+
+  - slug: data-drift
+    term: Data Drift (ma'lumot siljishi)
+    definition: Model ishlab chiqarishga joylashtirilgach, kirish ma'lumotlari taqsimotining vaqt o'tishi bilan o'qitish to'plamidan farqlana boshlashi. O'z vaqtida monitoring qilinmasa, model aniqligi pasayib ketadi.
+    example: Sensor almashtirilgandan keyin o'lchovlar o'rtachasi 15% yuqoriga siljib ketishi.
+    topics: [M22]
+
+  - slug: data-leakage
+    term: Ma'lumot sizishi (data leakage)
+    definition: Test yoki kelajak ma'lumotidagi axborotning o'qitish jarayoniga tasodifan aralashib qolishi. Natijada model bahosi sun'iy ravishda yuqori chiqadi, lekin real ma'lumotlarda yomon ishlaydi.
+    example: StandardScaler ni train_test_split dan oldin butun dataset ustida o'qitib qo'yish.
+    topics: [M02, M06, M20]
+
+  - slug: dataframe
+    term: DataFrame
+    definition: Pandas kutubxonasining asosiy ikki o'lchovli jadval tuzilmasi bo'lib, nomlangan ustunlar va qator indekslaridan iborat. Har bir ustuni o'z ma'lumot turiga ega bo'lishi mumkin.
+    example: mlab.load("iris") 150 qator va 5 ustundan iborat DataFrame qaytaradi.
+    topics: [M02, M03]
+
+  - slug: dataset
+    term: Dataset (ma'lumotlar to'plami)
+    definition: Mashinali o'qitish modelini o'qitish va baholash uchun yig'ilgan tartibli misollar majmuasi. Odatda qatorlar kuzatuvlarni, ustunlar esa belgilar va nishonni ifodalaydi.
+    example: Iris, Wine va Breast Cancer jadvallari kursdagi o'quv datasetlaridir.
+    topics: [M01, M02, M03]
+
+  - slug: dbscan
+    term: DBSCAN
+    definition: Nuqtalar zich joylashgan hududlarni klaster sifatida ajratadigan, klasterlar sonini oldindan talab qilmaydigan klasterlash algoritmi. Siyrak nuqtalarni avtomatik ravishda shovqin (-1) deb belgilaydi.
+    example: Yarim oy shaklidagi ikki guruhni eps va min_samples parametrlari bilan ajratish.
+    topics: [M12]
+
+  - slug: decision-boundary
+    term: Qaror chegarasi (decision boundary)
+    definition: Belgilar fazosida tasniflash modeli turli sinflarni bir-biridan ajratadigan chiziq, tekislik yoki egri sirt. Model murakkabligi oshgani sari chegara egri-bugri ko'rinish oladi.
+    example: Logistik regressiyada w·x + b = 0 tenglamasi ikki sinf orasidagi to'g'ri chiziqli chegarani beradi.
+    topics: [M07, M08, M10]
+
+  - slug: decision-tree
+    term: Qarorlar daraxti (decision tree)
+    definition: Ma'lumotni ketma-ket "ha/yo'q" chegara savollari orqali bo'lib boruvchi tushunarli model. Belgilarni standartlashni talab qilmaydi, lekin chuqurligi cheklanmasa tez overfitting qiladi.
+    example: "Gulbarg eni <= 0.8 sm bo'lsa setosa, aks holda keyingi tugunga o'tish."
+    topics: [M09, M15]
+
+  - slug: dendrogram
+    term: Dendrogramma (dendrogram)
+    definition: Ierarxik klasterlashda klasterlarning qaysi masofada ketma-ket birlashganini ko'rsatuvchi daraxtsimon grafik. Uni ma'lum balandlikda gorizontal kesib kerakli klasterlar soni tanlanadi.
+    example: Wine datasetida Ward dendrogrammasini yuqori vertikal sakrashdan kesib 3 ta klaster olish.
+    topics: [M13]
+
+  - slug: deployment
+    term: Modelni joylashtirish (API / deploy)
+    definition: O'qitilgan modelni notebookdan chiqarib, foydalanuvchilar yoki boshqa dasturlar so'rov yubora oladigan REST API va ishlab chiqarish xizmatiga aylantirish jarayoni. Kirish tekshiruvi, loglash va monitoring bilan birga olib boriladi.
+    example: Saqlangan Pipeline ni Django/FastAPI endpointi orqali JSON kirishga bashorat qaytaradigan qilish.
+    topics: [M22]
+
+  - slug: dropout
+    term: Dropout
+    definition: Neyron tarmoqni o'qitishning har bir qadamida tasodifiy ulushdagi neyronlarni vaqtincha o'chirib qo'yadigan regulyarizatsiya usuli. Tarmoq ayrim neyronlarga haddan tashqari tayanib qolmasligini ta'minlaydi.
+    example: Yashirin qatlamda dropout = 0.2 berilsa, o'qitishda har qadamda 20% neyron o'chiriladi.
+    topics: [M19]
+
+  - slug: elbow-method
+    term: Tirsak usuli (elbow method)
+    definition: k-means algoritmida klasterlar soni k oshgani sari inertia pasayish grafigida keskin sekinlashuv ("tirsak") nuqtasini topish orqali maqbul k ni tanlash usuli.
+    example: Iris ma'lumotida k = 1..7 uchun inertia grafigi k = 3 nuqtasida tirsak hosil qiladi.
+    topics: [M12]
+
+  - slug: embedding
+    term: Embedding (vektorli tasvirlash)
+    definition: So'zlar, matnlar yoki kategorial obyektlarni ma'no o'xshashligini saqlaydigan zich sonli vektorlarga o'tkazish usuli. Ma'nosi yaqin obyektlar vektor fazosida ham bir-biriga yaqin joylashadi.
+    example: "Masalan, \"qirol\" va \"malika\" so'zlarining embedding vektorlari kosinus masofasi bo'yicha yaqin bo'ladi."
+    topics: [M20]
+
+  - slug: ensemble
+    term: Ansambl (ensemble)
+    definition: Bitta model o'rniga bir nechta modelning bashoratlarini birlashtirib, yuqoriroq aniqlik va barqarorlikka erishish yondashuvi. Asosiy turlari bagging va boosting hisoblanadi.
+    example: 100 ta qarorlar daraxtining ko'pchilik ovozi bilan bitta daraxtdan ancha aniq natija olish.
+    topics: [M05, M09]
+
+  - slug: entropy
+    term: Entropiya (entropy)
+    definition: Axborot nazariyasidan olingan bo'lib, qarorlar daraxti tugunida sinflar qanchalik aralashganini o'lchovchi ko'rsatkich (H = -sum p_i * log2(p_i)). Sof tugunda entropiya 0 ga teng.
+    example: Ikkita sinf 50/50 teng aralashgan tugunda entropiya maksimal qiymat 1.0 ga yetadi.
+    topics: [M09]
+
   - slug: epoch
     term: Epoch (davr)
-    definition: Neyron to'rni o'qitishda butun o'qitish to'plamining modeldan bir marta to'liq o'tishi.
-    example: 50 ta epoch davomida MLP og'irliklari yangilanadi.
-    topics: [M16, M17]
+    definition: Neyron tarmoqni o'qitishda butun o'qitish to'plamining modeldan bir marta to'liq o'tishi. Odatda model o'nlab yoki yuzlab epoch davomida og'irliklarini yangilaydi.
+    example: 50 ta epoch davomida MLP og'irliklari yangilanib, yo'qotish pasayib boradi.
+    topics: [M16, M17, M21]
+
+  - slug: euclidean-distance
+    term: Evklid masofasi (Euclidean distance)
+    definition: Fazo ichidagi ikki nuqta orasidagi to'g'ri chiziq bo'ylab odatiy geometrik masofa. Belgilar o'lchov birligiga sezgir bo'lgani uchun undan oldin standartlashtirish talab qilinadi.
+    example: k-NN va k-means algoritmlari standart holda nuqtalar yaqinligini Evklid masofasi bilan o'lchaydi.
+    topics: [M08, M10, M12, M13]
+
+  - slug: explained-variance
+    term: Tushuntirilgan dispersiya (explained variance)
+    definition: PCA da har bir bosh komponent asl ma'lumotdagi umumiy o'zgaruvchanlikning qancha ulushini saqlab qolganini ko'rsatuvchi nisbat. Nechta komponent qoldirishni tanlashda asosiy mezon hisoblanadi.
+    example: Wine datasetida birinchi 8 ta bosh komponent umumiy dispersiyaning 90% dan ortig'ini tushuntiradi.
+    topics: [M14]
+
+  - slug: f1-score
+    term: F1-score
+    definition: "Precision va recall ko'rsatkichlarining garmonik o'rtachasi: 2 * Precision * Recall / (Precision + Recall). Sinflar nomutanosib bo'lganda ikkala metrika muvozanatini bitta sonda baholaydi."
+    example: Precision = 0.80 va Recall = 0.80 bo'lsa, F1-score = 0.80; biri 0.10 ga tushsa, F1 keskin pasayadi.
+    topics: [M11]
+
   - slug: feature
-    term: Xususiyat (feature)
-    definition: Model bashorat qilish uchun kirish sifatida foydalanadigan kuzatuv ustuni yoki o'zgaruvchisi.
-    example: Uy narxini bashoratlashda maydon va xonalar soni feature hisoblanadi.
-    topics: [M01, M02]
+    term: Belgi / Xususiyat (feature)
+    definition: Model bashorat qilish uchun kirish (X) sifatida foydalanadigan kuzatuv ustuni yoki o'zgaruvchisi. Belgilar sifati model aniqligiga hal qiluvchi ta'sir ko'rsatadi.
+    example: Uy narxini bashoratlashda maydon (m²), xonalar soni va qavat belgilar hisoblanadi.
+    topics: [M01, M02, M04]
+
+  - slug: filter
+    term: Filtr / Yadro (CNN filter)
+    definition: Svertkali neyron tarmoqda rasm ustida sirg'alib qirra, burchak yoki to'qima kabi mahalliy belgilarni aniqlaydigan kichik o'rganiladigan og'irliklar matritsasi.
+    example: 3x3 o'lchamli vertikal qirra filtri tasvirdagi tik chegaralarni ajratib beradi.
+    topics: [M18, M19]
+
+  - slug: gini-impurity
+    term: Gini indeksi (Gini impurity)
+    definition: "Qarorlar daraxti tugunining qanchalik \"nopok\" (aralash) ekanini o'lchovchi mezon: G = 1 - sum(p_i^2). Tugun bitta sinfdan iborat bo'lsa Gini = 0 bo'ladi."
+    example: DecisionTreeClassifier sukut bo'yicha Gini nopokligini eng ko'p kamaytiradigan bo'linishni tanlaydi.
+    topics: [M09]
+
+  - slug: gradient
+    term: Gradient
+    definition: Yo'qotish funksiyasining har bir parametr bo'yicha xususiy hosilalari vektori. U funksiyaning eng tez o'sish yo'nalishini ko'rsatadi; minimumga borish uchun unga teskari yo'nalishda yuriladi.
+    example: f(w) = (w - 3)^2 funksiyasining gradienti 2*(w - 3) ga teng.
+    topics: [M04, M17, M20]
+
+  - slug: gradient-boosting
+    term: Gradient Boosting
+    definition: Har bir yangi qarorlar daraxtini oldingi daraxtlar ansamblining qoldiq xatolari (yo'qotish gradienti) ustida ketma-ket o'qitadigan kuchli ansambl algoritmi. Jadval ma'lumotlarida eng yuqori aniqlik beruvchi usullardan biridir.
+    example: HistGradientBoosting, XGBoost va LightGBM kabi modellar kredit skoringi va narx bashoratida keng qo'llanadi.
+    topics: [M09, M19]
+
   - slug: gradient-descent
     term: Gradient tushish (gradient descent)
-    definition: Yo'qotish funksiyasini kamaytirish yo'nalishida model parametrlarini bosqichma-bosqich yangilash algoritmi.
-    example: Learning rate qadami bilan og'irliklarni minimumga yaqinlashtirish.
+    definition: Yo'qotish funksiyasini kamaytirish yo'nalishida model parametrlarini bosqichma-bosqich yangilash optimallashtirish algoritmi. Har qadam kattaligi o'rganish tezligi (learning rate) bilan boshqariladi.
+    example: "w <- w - lr * dL/dw qoidasi bilan chiziqli model yoki neyron tarmoq og'irliklarini minimumga yaqinlashtirish."
     topics: [M04, M17]
+
+  - slug: grid-search
+    term: Grid Search (to'rli qidiruv)
+    definition: Berilgan giperparametr qiymatlarining barcha mumkin bo'lgan kombinatsiyalarini cross-validation orqali birma-bir sinab, eng yaxshisini tanlash usuli.
+    example: GridSearchCV bilan SVM ning C va gamma juftliklaridan 9 ta kombinatsiyani 5-fold CV da tekshirish.
+    topics: [M06, M10]
+
+  - slug: gru
+    term: GRU (Gated Recurrent Unit)
+    definition: LSTM ning soddalashtirilgan va ixchamroq rekurrent neyron tarmoq varianti. Unda alohida hujayra holati yo'q va uchta o'rniga ikkita darvoza (yangilash va qayta o'rnatish) ishlaydi.
+    example: GRU bir xil o'lchamda LSTM dan taxminan 25% kamroq parametrga ega va tezroq o'qitiladi.
+    topics: [M20, M21]
+
+  - slug: histogram
+    term: Gistogramma (histogram)
+    definition: Sonli belgi qiymatlarini teng oraliqlarga (bins) bo'lib, har oraliqda nechta kuzatuv borligini ustunlar bilan ko'rsatuvchi grafik. Taqsimot shakli, qiyshiqligi va cho'qqilar sonini tez ko'rish imkonini beradi.
+    example: Iris gulbarg uzunligini 20 ta oraliqli gistogrammada chizib ikki alohida guruhni aniqlash.
+    topics: [M03]
+
   - slug: hyperparameter
-    term: Giperparametr
-    definition: O'qitish boshlanishidan oldin foydalanuvchi tomonidan tanlanadigan va o'qitishda o'zgarmaydigan sozlama.
-    example: k-NN da k qo'shnilar soni yoki daraxt chuqurligi (max_depth).
-    topics: [M05, M08, M09]
+    term: Giperparametr (hyperparameter)
+    definition: O'qitish boshlanishidan oldin dasturchi tomonidan tanlanadigan va o'qitish paytida ma'lumotdan avtomatik hisoblanmaydigan tashqi sozlama. Cross-validation orqali tanlanadi.
+    example: k-NN da qo'shnilar soni (k), Ridge da alpha va qarorlar daraxtida max_depth.
+    topics: [M05, M06, M08, M09]
+
+  - slug: inertia
+    term: Inersiya (inertia)
+    definition: k-means klasterlashda har bir nuqtadan o'z klaster markazigacha bo'lgan kvadrat masofalar yig'indisi. Klasterlar qanchalik ixcham ekanini o'lchaydi va k oshgani sari kamayib boradi.
+    example: Elbow usulida k = 1..7 uchun KMeans().inertia_ qiymatlarini grafikda solishtirish.
+    topics: [M12]
+
+  - slug: inference
+    term: Bashorat / Inference
+    definition: Allaqachon o'qitilgan modelga yangi kirish ma'lumotini berib natija (sinf, ehtimol yoki son) olish bosqichi. O'qitishdan farqli o'laroq bu bosqichda og'irliklar o'zgarmaydi.
+    example: Saqlangan modelga yangi uyning maydonini uzatib narx bashoratini model.predict() bilan olish.
+    topics: [M01, M08, M22]
+
+  - slug: k-means
+    term: k-means
+    definition: Ma'lumotni oldindan berilgan k ta klasterga ajratuvchi tezkor nazoratsiz algoritm. Nuqtalarni eng yaqin markazga biriktirish va markazlarni qayta hisoblash qadamlarini barqarorlashguncha takrorlaydi.
+    example: Iris gullarini nishon ustunisiz 3 ta tabiiy guruhga ajratish.
+    topics: [M12, M13]
+
+  - slug: kernel
+    term: Yadro (kernel)
+    definition: SVM da nuqtalarni bevosita hisoblamasdan yuqoriroq o'lchovli fazodagi skalyar ko'paytmasini topib, chiziqli bo'lmagan chegaralar qurishga imkon beruvchi funksiya (kernel trick).
+    example: Yarim oy shaklidagi ma'lumotlarni ajratishda SVC(kernel="rbf") chiziqli yadrodan ancha ustun ishlaydi.
+    topics: [M10]
+
+  - slug: knn
+    term: k-NN (k eng yaqin qo'shni)
+    definition: Yangi obyektni o'qitish to'plamidagi eng yaqin k ta qo'shnisining ko'pchilik ovozi (yoki o'rtachasi) asosida baholovchi algoritm. O'qitishda tenglama tuzmaydi, barcha hisobni bashorat paytida bajaradi.
+    example: k = 5 bo'lganda yangi gulga eng yaqin 5 ta namunadan 4 tasi versicolor bo'lsa, shu sinf tanlanadi.
+    topics: [M08]
+
   - slug: label
-    term: Nishon (label / target)
-    definition: Nazoratli o'rganishda model bashorat qilishi kerak bo'lgan haqiqiy chiqish qiymati.
-    example: Iris datasetida gul turi (species) ustuni label hisoblanadi.
-    topics: [M01, M07]
+    term: Nishon (target / label)
+    definition: Nazoratli o'qitishda model bashorat qilishi kerak bo'lgan haqiqiy chiqish qiymati (y). Tasniflashda u sinf nomi, regressiyada esa sonli ko'rsatkich bo'ladi.
+    example: Iris datasetida gul turi (species), uy jadvalida esa uy narxi nishon hisoblanadi.
+    topics: [M01, M04, M07]
+
+  - slug: lasso
+    term: Lasso regressiya (L1)
+    definition: Yo'qotish funksiyasiga koeffitsiyentlar modullari yig'indisini (alpha * sum |w_j|) jarima sifatida qo'shadigan chiziqli model. Foydasiz belgilarning og'irligini aynan 0 ga tushirib avtomatik belgi tanlashni bajaradi.
+    example: Wine datasetida Lasso(alpha=0.1) kuchsiz kimyoviy ustunlarning koeffitsiyentini nolga aylantiradi.
+    topics: [M05]
+
+  - slug: learning-rate
+    term: O'rganish tezligi (learning rate)
+    definition: Gradient tushishda har bir yangilash qadamining uzunligini belgilovchi giperparametr (lr yoki eta). Juda kichik bo'lsa o'qitish sekinlashadi, juda katta bo'lsa xato minimumdan sakrab o'sib ketadi.
+    example: Odatda 0.001 yoki 0.01 dan boshlab yo'qotish egri chizig'iga qarab sozlanadi.
+    topics: [M04, M16, M17]
+
+  - slug: linear-regression
+    term: Chiziqli regressiya (linear regression)
+    definition: Kirish belgilarining chiziqli kombinatsiyasi (y = w·x + b) orqali uzluksiz sonli nishonni bashoratlovchi asosiy regressiya modeli. Koeffitsiyentlari odatda eng kichik kvadratlar usuli bilan topiladi.
+    example: Uy maydonidan (m²) kelib chiqib uning narxini to'g'ri chiziq tenglamasi bilan baholash.
+    topics: [M04, M05]
+
+  - slug: logistic-regression
+    term: Logistik regressiya (logistic regression)
+    definition: Chiziqli ifodani sigmoid (yoki softmax) funksiyasidan o'tkazib, obyektning sinfga tegishlilik ehtimolini hisoblovchi tasniflash modeli. Tez, tushunarli va ishonchli tayanch tasniflagichdir.
+    example: Breast cancer datasetida o'smaning xavfli bo'lish ehtimolini 0 va 1 oralig'ida baholash.
+    topics: [M07, M11]
+
+  - slug: loss-function
+    term: Yo'qotish funksiyasi (loss function)
+    definition: Model bashorati haqiqiy qiymatdan qanchalik farq qilishini bitta sonda ifodalovchi xato funksiyasi. O'qitish jarayonining maqsadi aynan shu funksiyani minimallashtirishdir.
+    example: Regressiyada MSE, ikki sinfli tasniflashda esa binar kross-entropiya (log-loss) qo'llanadi.
+    topics: [M01, M04, M07, M17]
+
+  - slug: lstm
+    term: LSTM (Long Short-Term Memory)
+    definition: Alohida hujayra holati va uchta darvoza (unutish, kirish, chiqish) yordamida uzoq ketma-ketliklarda muhim kontekstni yo'qotmasdan saqlay oladigan rekurrent neyron tarmoq arxitekturasi.
+    example: 20 so'z oldin aytilgan shahar nomini eslab qolib gap oxiridagi so'zni to'g'ri bashorat qilish.
+    topics: [M20, M21]
+
+  - slug: machine-learning
+    term: Mashinali o'qitish (Machine Learning)
+    definition: Kompyuter aniq mantiqiy qoidalarni dasturchidan tayyor holda emas, balki ma'lumotlar va misollar asosida o'zi o'rganadigan sun'iy intellekt yo'nalishi.
+    example: Minglab belgilangan xatlar asosida yangi spam xatlarni avtomatik ajratadigan filtr qurish.
+    topics: [M01]
+
+  - slug: mae
+    term: MAE (o'rtacha absolyut xato)
+    definition: Regressiya modelida haqiqiy qiymat va bashorat orasidagi mutlaq farqlarning o'rtachasi. Nishon bilan bir xil birlikda chiqadi va chetlanuvchi nuqtalarga MSE ga qaraganda kamroq sezgir.
+    example: Uy narxlari bashoratida MAE = 5 mln so'm bo'lsa, model o'rtacha 5 mln so'mga adashmoqda.
+    topics: [M04, M11, M20]
+
+  - slug: median
+    term: Mediana (median)
+    definition: Qiymatlar o'sish tartibida joylashtirilganda ro'yxatning aynan o'rtasida turadigan son. Chetlanuvchi juda katta yoki kichik qiymatlarga o'rtachaga nisbatan ancha chidamli.
+    example: "[21, 22, 23, 95] qatorida o'rtacha 40.25 ga sakraydi, mediana esa 22.5 bo'lib qoladi."
+    topics: [M02, M03]
+
+  - slug: missing-value
+    term: Yetishmayotgan qiymat (NaN)
+    definition: Jadval katakchasida ma'lumot mavjud emasligini bildiruvchi bo'sh qiymat (pandas va NumPy da NaN). Model o'qitishdan oldin bunday qatorlar olib tashlanadi yoki mediana/moda bilan to'ldiriladi.
+    example: So'rovnomada yosh kiritilmagan katakchalarni df.isna().sum() bilan sanab fillna() bilan to'ldirish.
+    topics: [M02, M03]
+
+  - slug: mlp
+    term: MLP (ko'p qatlamli perseptron)
+    definition: Kirish qatlami, bir yoki bir nechta chiziqli bo'lmagan yashirin qatlamlar va chiqish qatlamidan iborat to'liq bog'langan neyron tarmoq. Oddiy perseptron yecha olmaydigan XOR kabi nochiziqli masalalarni yechadi.
+    example: MLPClassifier(hidden_layer_sizes=(64,)) yordamida qo'lyozma raqamlarni 97% aniqlikda tanish.
+    topics: [M16, M18, M20]
+
+  - slug: model
+    term: Model
+    definition: Kirish belgilaridan chiqish nishonini hisoblaydigan matematik funksiya va uning o'qitish ma'lumotidan topilgan parametrlari majmuasi.
+    example: Chiziqli regressiya modeli y = 2.5*x + 40 tenglamasi va uning o'rganilgan w, b koeffitsiyentlaridir.
+    topics: [M01, M04, M22]
+
+  - slug: mse
+    term: MSE (o'rtacha kvadrat xato)
+    definition: Regressiya bashorati va haqiqiy qiymat orasidagi farqlar kvadratining o'rtachasi. Katta xatolarni kichiklariga qaraganda ancha qattiqroq jazolaydi va ko'plab algoritmlarda asosiy yo'qotish funksiyasi hisoblanadi.
+    example: Haqiqiy [10, 20] va bashorat [12, 18] uchun xatolar 2 va -2, MSE = (4 + 4) / 2 = 4.0.
+    topics: [M01, M04, M05]
+
+  - slug: neuron
+    term: Sun'iy neyron (artificial neuron)
+    definition: Neyron tarmoqning asosiy hisoblash birligi bo'lib, kirish signallarining og'irlikli yig'indisiga siljish (bias) qo'shadi va natijani faollashtirish funksiyasidan o'tkazadi.
+    example: "a = ReLU(w1*x1 + w2*x2 + b) hisobini bajaruvchi yashirin qatlam birligi."
+    topics: [M16, M17]
+
+  - slug: noise-point
+    term: Shovqin nuqtasi (noise point)
+    definition: Zichlikka asoslangan DBSCAN klasterlashda hech bir zich hududga yetarli qo'shni bilan bog'lana olmagan, siyrak joylashgan alohida nuqta. Scikit-learn da bunday nuqtalar -1 yorlig'i bilan belgilanadi.
+    example: Asosiy ikki klasterdan ancha chetda turgan anomaliya kuzatuvini DBSCAN -1 deb ajratishi.
+    topics: [M12]
+
   - slug: normalization
-    term: Normallashtirish va standartlashtirish
-    definition: Turli shkaladagi sonli xususiyatlarni bir xil oraliqqa yoki nol o'rtacha qiymatga keltirish.
-    example: StandardScaler bilan har ustunni o'rtacha 0 va dispersiya 1 ga keltirish.
-    topics: [M02, M08, M10, M14]
+    term: Normallashtirish (Min-Max normalization)
+    definition: "Sonli belgi qiymatlarini bir xil belgilangan oraliqqa, odatda [0, 1] ga chiziqli ravishda siqib keltirish usuli: (x - min) / (max - min). Masofaga va gradientga tayanuvchi modellarda foydali."
+    example: Tasvir piksellarini 0..255 oralig'idan 255 ga bo'lib [0, 1] oralig'iga normallashtirish.
+    topics: [M02, M08, M10]
+
+  - slug: one-hot-encoding
+    term: One-hot kodlash (one-hot encoding)
+    definition: Tabiiy tartibi bo'lmagan kategorial (matnli) belgini har bir toifa uchun alohida 0 va 1 qiymatli ustunlarga ajratish usuli. Model toifalar orasida soxta sonli tartib o'ylab topishining oldini oladi.
+    example: "Iris dagi 3 ta gul turini pd.get_dummies orqali tur_setosa, tur_versicolor, tur_virginica ustunlariga o'tkazish."
+    topics: [M02, M15]
+
+  - slug: outlier
+    term: Chetlanuvchi qiymat (outlier)
+    definition: Qolgan kuzatuvlarning asosiy taqsimotidan keskin farq qiladigan juda katta yoki juda kichik nuqta. U kiritish xatosi yoki muhim anomaliya bo'lishi mumkin va IQR yoki box plot bilan aniqlanadi.
+    example: Talabalar yoshi 20–23 atrofida bo'lgan jadvalda tasodifan 95 qiymati uchrashi.
+    topics: [M02, M03, M12]
+
   - slug: overfitting
-    term: Overfitting (qayta o'qitish)
-    definition: Model o'qitish to'plamidagi shovqinni ham yodlab olib, yangi test ma'lumotlarda yomon ishlashi.
-    example: Train aniqligi 99%, lekin validatsiya aniqligi 62% bo'lib qolishi.
-    topics: [M05, M06, M09]
+    term: Overfitting (ortiqcha moslashish)
+    definition: Model o'qitish to'plamidagi asosiy qonuniyat bilan birga tasodifiy shovqinni ham yodlab olib, yangi test ma'lumotlarda yomon ishlashi. Regulyarizatsiya, soddalashtirish yoki ko'proq ma'lumot bilan kamaytiriladi.
+    example: Train aniqligi 99%, lekin test/validatsiya aniqligi 62% bo'lib qolishi.
+    topics: [M05, M06, M08, M09, M19]
+
+  - slug: pca
+    term: PCA (bosh komponentlar tahlili)
+    definition: Ko'p o'lchovli sonli belgilarni eng katta dispersiyani saqlaydigan, bir-biriga perpendikulyar yangi o'qlarga (bosh komponentlarga) proyeksiyalovchi nazoratsiz o'lchovni kamaytirish usuli.
+    example: Wine datasetidagi 13 ta kimyoviy belgini 2D grafikda ko'rish uchun 2 ta bosh komponentga tushirish.
+    topics: [M08, M14]
+
+  - slug: perceptron
+    term: Perseptron (perceptron)
+    definition: Eng dastlabki sun'iy neyron modeli bo'lib, kirishlarning og'irlikli yig'indisini pog'onali funksiya orqali 0 yoki 1 chiqishga o'tkazadi. Faqat chiziqli ajraladigan masalalarni (AND, OR) yecha oladi.
+    example: Bitta perseptron AND mantiqiy jadvalini bir necha epochda o'rganadi, lekin XOR ni yecha olmaydi.
+    topics: [M16]
+
+  - slug: pipeline
+    term: Pipeline (ishlov berish zanjiri)
+    definition: Ma'lumotni tozalash, masshtablash, o'lcham kamaytirish va modelni bitta ketma-ket obyektga birlashtiruvchi mexanizm. Cross-validation va ishlab chiqarishda ma'lumot sizishining oldini oladi.
+    example: make_pipeline(StandardScaler(), LogisticRegression()) har fold ichida scaler ni faqat o'qitish qismida o'qitadi.
+    topics: [M02, M06, M14, M22]
+
+  - slug: polynomial-regression
+    term: Polinomial regressiya (polynomial regression)
+    definition: Kirish belgilarining darajali hadlarini (x², x³, ...) qo'shib, chiziqli bo'lmagan egri bog'liqliklarni chiziqli regressiya yordamida modellashtirish usuli. Daraja haddan oshsa overfitting yuz beradi.
+    example: Sinus to'lqini shaklidagi nuqtalarga PolynomialFeatures(3) bilan 3-darajali egri moslash.
+    topics: [M04, M05]
+
+  - slug: pooling
+    term: Pooling (qisqartirish)
+    definition: CNN da belgilar xaritasini kichik kataklarga (masalan, 2x2) bo'lib, har katakdan eng katta (Max Pooling) yoki o'rtacha qiymatni olish orqali o'lchamni kichraytirish qatlami.
+    example: 2x2 Max Pooling 8x8 belgilar xaritasini parametr qo'shmasdan 4x4 ga ixchamlashtiradi.
+    topics: [M18, M19]
+
   - slug: precision
     term: Precision (aniqlilik)
-    definition: Model ijobiy deb bashorat qilgan holatlar ichida haqiqatan ijobiy bo'lganlarining ulushi.
-    example: Spam filtrida "spam" deb belgilangan xatlardan nechtasi haqiqiy spam ekanligi.
+    definition: "Model ijobiy deb bashorat qilgan holatlar ichida haqiqatan ijobiy bo'lganlarining ulushi: TP / (TP + FP). Soxta signallar (FP) qimmatga tushadigan masalalarda ustuvor metrikadir."
+    example: Spam filtrida "spam" deb belgilangan 50 xatdan 48 tasi haqiqiy spam bo'lsa, precision = 0.96.
     topics: [M11]
+
+  - slug: principal-component
+    term: Bosh komponent (principal component)
+    definition: PCA tomonidan asl belgilarning chiziqli kombinatsiyasi sifatida quriladigan yangi, korrelyatsiyasiz koordinata o'qi. Birinchi bosh komponent (PC1) ma'lumotdagi eng katta dispersiya yo'nalishini oladi.
+    example: 64 pikselli raqam rasmlarini birinchi 20 ta bosh komponentga o'tkazib k-NN ni tezlashtirish.
+    topics: [M14]
+
+  - slug: r2-score
+    term: R² (determinatsiya koeffitsiyenti)
+    definition: Regressiya modeli nishon o'zgaruvchanligining qancha ulushini tushuntira olganini ko'rsatuvchi metrika. 1 ga yaqin qiymat kuchli moslikni, 0 o'rtacha bashorat darajasini, manfiy qiymat esa undan ham yomon natijani bildiradi.
+    example: Uy narxlari modelida test R² = 0.96 chiqishi narx o'zgarishining 96% i model bilan tushuntirilganini bildiradi.
+    topics: [M01, M04, M11]
+
+  - slug: random-forest
+    term: Random Forest (tasodifiy o'rmon)
+    definition: Ma'lumotning tasodifiy bo'laklari va tasodifiy belgilar to'plamida mustaqil o'qitilgan ko'plab qarorlar daraxti ansambli. Bitta daraxtga qaraganda ancha barqaror va kamroq overfitting qiladi.
+    example: RandomForestClassifier(n_estimators=100) breast_cancer datasetida bitta daraxtdan yuqori CV aniqligi beradi.
+    topics: [M05, M09, M19]
+
+  - slug: random-search
+    term: Random Search (tasodifiy qidiruv)
+    definition: Giperparametr fazosidagi barcha nuqtalarni emas, balki belgilangan sonda tasodifiy kombinatsiyalarni cross-validation bilan sinab eng yaxshisini topish usuli. Ko'p parametrli modellarda Grid Search dan ancha tezroq ishlaydi.
+    example: RandomizedSearchCV bilan 5 ta giperparametr oralig'idan 30 ta tasodifiy kombinatsiyani sinab ko'rish.
+    topics: [M06]
+
   - slug: recall
-    term: Recall (to'liqlik)
-    definition: Barcha haqiqiy ijobiy holatlardan model tomonidan topilganlarining ulushi.
-    example: Barcha kasal bemorlardan model necha foizini aniqlay olgani.
-    topics: [M11]
+    term: Recall (to'liqlik / sezgirlik)
+    definition: "Barcha haqiqiy ijobiy holatlardan model tomonidan to'g'ri topilganlarining ulushi: TP / (TP + FN). Xavfli holatni o'tkazib yuborish (FN) og'ir oqibatli bo'lgan masalalarda eng muhim metrikadir."
+    example: 50 ta kasal bemordan 47 tasini aniqlagan skrining modelining recall qiymati 0.94 ga teng.
+    topics: [M07, M11]
+
+  - slug: regression
+    term: Regressiya (regression)
+    definition: Nazoratli o'qitish masalasi bo'lib, unda model kirish belgilari asosida uzluksiz sonli nishon qiymatini bashorat qiladi.
+    example: Uy narxini, ertangi havo haroratini yoki elektr energiyasi sarfini hisoblash.
+    topics: [M01, M04, M05]
+
   - slug: regularization
-    term: Regulyarizatsiya (L1/L2)
-    definition: Model haddan tashqari murakkablashmasligi va overfitting kamayishi uchun yo'qotishga jarima qo'shish.
-    example: Ridge (L2) va Lasso (L1) regressiyada koeffitsiyentlarni kichraytirish.
+    term: Regulyarizatsiya (regularization)
+    definition: Model haddan tashqari murakkablashmasligi va overfitting kamayishi uchun yo'qotish funksiyasiga katta og'irliklar uchun jarima qo'shish usuli. Eng keng tarqalgan turlari L1 (Lasso) va L2 (Ridge).
+    example: Ridge da alpha oshirilganda polinom koeffitsiyentlari kichrayib, egri chiziq silliqlashadi.
+    topics: [M05, M07, M10]
+
+  - slug: relu
+    term: ReLU (Rectified Linear Unit)
+    definition: "Manfiy kirishlarni nolga aylantiruvchi, musbat kirishlarni esa o'zgarishsiz o'tkazuvchi faollashtirish funksiyasi: ReLU(z) = max(0, z). Hisoblashga tez va chuqur tarmoqlarda yo'qolayotgan gradientni kamaytiradi."
+    example: CNN svertka qatlamidan so'ng ReLU faqat mos kelgan musbat belgi signallarini keyingi qatlamga o'tkazadi.
+    topics: [M16, M17, M18, M19]
+
+  - slug: ridge
+    term: Ridge regressiya (L2)
+    definition: Yo'qotish funksiyasiga koeffitsiyentlar kvadratlari yig'indisini (alpha * sum w_j^2) jarima sifatida qo'shadigan chiziqli model. Katta og'irliklarni kichraytiradi, lekin ularni odatda aynan nolga tushirmaydi.
+    example: 12-darajali polinomda Ridge(alpha=0.1) tebranishni jilovlab test MSE ni keskin pasaytiradi.
     topics: [M05]
+
+  - slug: rmse
+    term: RMSE (ildiz o'rtacha kvadrat xato)
+    definition: O'rtacha kvadrat xatoning (MSE) kvadrat ildizi. Nishon bilan aynan bir xil o'lchov birligida chiqadi va katta xatolarni MAE ga qaraganda qattiqroq jazolaydi.
+    example: Uy narxlari bashoratida MSE = 225 bo'lsa, RMSE = 15 mln so'm ko'rinishida tushunarli talqin qilinadi.
+    topics: [M04, M11]
+
+  - slug: rnn
+    term: RNN (rekurrent neyron tarmoq)
+    definition: Vaqt qatorlari va matn kabi ketma-ket ma'lumotlar uchun mo'ljallangan neyron tarmoq bo'lib, har qadamda oldingi yashirin holatni (xotirani) keyingisiga uzatib boradi.
+    example: Jumladagi so'zlarni tartib bilan o'qib, har qadamda yashirin holat h_t ni yangilash.
+    topics: [M20, M21]
+
+  - slug: roc-auc
+    term: ROC-AUC
+    definition: Barcha mumkin bo'lgan tasniflash chegaralari bo'yicha TPR (recall) va FPR nisbatini ko'rsatuvchi ROC egri chizig'i ostidagi yuza. 1.0 mukammal ajratishni, 0.5 esa tasodifiy taxminni bildiradi.
+    example: Breast cancer modelida ROC-AUC = 0.99 chiqishi xavfli va xavfsiz sinflar deyarli ideal ajralishini ko'rsatadi.
+    topics: [M11]
+
+  - slug: scatter-plot
+    term: Nuqtali diagramma (scatter plot)
+    definition: Ikki sonli belgi orasidagi bog'liqlikni tekislikdagi nuqtalar buluti ko'rinishida aks ettiruvchi grafik. Nuqtalarni sinf bo'yicha ranglash sinflar qanchalik oson ajralishini ko'rsatadi.
+    example: Iris gulbarg uzunligi va kengligini plt.scatter bilan chizib setosa sinfining ajralishini ko'rish.
+    topics: [M03]
+
+  - slug: serialization
+    term: Serializatsiya (pickle / joblib)
+    definition: Xotirada o'qitilgan model yoki Pipeline obyektini diskka saqlash va keyinchalik qayta yuklash uchun baytlar oqimiga aylantirish jarayoni. Xavfsizlik sabab faqat ishonchli manbadagi fayllar yuklanishi kerak.
+    example: joblib.dump(pipe, "model.joblib") bilan modelni saqlab, veb-servisda joblib.load() bilan yuklash.
+    topics: [M22]
+
+  - slug: series
+    term: Series
+    definition: Pandas kutubxonasining bir o'lchovli, indekslangan ma'lumot tuzilmasi. DataFrame jadvalidagi har bir alohida ustun aynan Series obyekti hisoblanadi.
+    example: df["species"] ifodasi iris jadvalidagi gul turlari ustunini Series ko'rinishida qaytaradi.
+    topics: [M02, M03]
+
+  - slug: sigmoid
+    term: Sigmoid funksiyasi
+    definition: "Istalgan haqiqiy sonni (0, 1) oralig'iga silliq o'tkazuvchi S-simon funksiya: sigma(z) = 1 / (1 + e^-z). Logistik regressiyada ehtimol olishda va LSTM darvozalarida keng qo'llanadi."
+    example: z = 0 bo'lganda sigmoid 0.5, z = 4 bo'lganda esa taxminan 0.98 ehtimol qaytaradi.
+    topics: [M07, M16, M17, M21]
+
+  - slug: silhouette-score
+    term: Silhouette koeffitsiyenti (silhouette score)
+    definition: Har bir nuqtaning o'z klasteri ichidagi yaqinligi va eng yaqin qo'shni klasterdan uzoqligini -1 dan +1 gacha baholovchi nazoratsiz metrika. +1 ga yaqin qiymat ixcham va aniq ajralgan klasterlarni bildiradi.
+    example: Ward, complete va single linkage natijalarini silhouette_score bilan taqqoslab eng yaxshisini tanlash.
+    topics: [M12, M13]
+
+  - slug: softmax
+    term: Softmax
+    definition: Ko'p sinfli tasniflashda chiqish sonlari vektorini yig'indisi aynan 1 ga teng bo'lgan musbat ehtimollar taqsimotiga aylantiruvchi funksiya. Sigmoidning 3 va undan ortiq sinf uchun umumlashmasidir.
+    example: 10 ta raqam tasniflovchi CNN chiqishida softmax har bir raqam (0–9) uchun ehtimol beradi.
+    topics: [M07, M19]
+
+  - slug: standard-deviation
+    term: Standart og'ish (std)
+    definition: Qiymatlarning o'rtacha qiymat atrofida o'rtacha qanchalik tarqalganini ko'rsatuvchi statistik o'lchov (dispersiyaning kvadrat ildizi). Ma'lumotning o'zi bilan bir xil o'lchov birligiga ega.
+    example: 5-fold CV natijasi 0.967 ± 0.021 bo'lsa, 0.021 bahoning bo'laklar bo'yicha standart og'ishidir.
+    topics: [M02, M03, M06]
+
+  - slug: standardization
+    term: Standartlashtirish (z-score)
+    definition: Har bir sonli ustundan uning o'rtachasini ayirib standart og'ishiga bo'lish orqali o'rtachani 0 va standart og'ishni 1 ga keltirish usuli. k-NN, SVM, PCA va neyron tarmoqlar uchun muhim.
+    example: StandardScaler() qo'llangach wine datasetida k-NN aniqligi 0.69 dan 0.95+ ga ko'tariladi.
+    topics: [M02, M08, M10, M14]
+
+  - slug: supervised-learning
+    term: Nazoratli o'qitish (supervised learning)
+    definition: Har bir o'qitish misolining to'g'ri javobi (nishon y) oldindan berilgan mashinali o'qitish turi. Regressiya va tasniflash masalalarini o'z ichiga oladi.
+    example: "Belgilanib chiqilgan \"spam\" va \"oddiy\" xatlar asosida spam filtrini o'qitish."
+    topics: [M01, M04, M07]
+
+  - slug: support-vector
+    term: Tayanch vektor (support vector)
+    definition: SVM modelida ikki sinf orasidagi ajratuvchi chegaraga eng yaqin joylashgan va margin ("ko'cha") o'rnini belgilaydigan o'qitish nuqtasi. Qolgan uzoq nuqtalar chegaraga ta'sir qilmaydi.
+    example: 100 ta nuqtali iris misolida chegarani atigi bir nechta tayanch vektor belgilaydi.
+    topics: [M10]
+
+  - slug: svm
+    term: SVM (tayanch vektorlar mashinasi)
+    definition: Ikki sinf orasidagi ajratuvchi bo'shliqni (margin) maksimal qiladigan chegarani topuvchi kuchli tasniflash algoritmi. Yadro hiylasi yordamida murakkab nochiziqli chegaralarni ham qura oladi.
+    example: Standartlangan breast_cancer ma'lumotlarida RBF yadroli SVC 97% dan yuqori CV aniqlik beradi.
+    topics: [M10]
+
+  - slug: test-set
+    term: Test to'plami (test set)
+    definition: Modelni o'qitish va giperparametr tanlashda umuman ishlatilmaydigan, faqat yakuniy umumlashtirish sifatini xolis baholash uchun alohida ajratilgan ma'lumot qismi.
+    example: Datasetning 20–25% ini train_test_split bilan yakuniy tekshiruv uchun qulflab olib qo'yish.
+    topics: [M01, M05, M06]
+
+  - slug: threshold
+    term: Tasniflash chegarasi (threshold)
+    definition: Model qaytargan ehtimoldan boshlab obyektni ijobiy (1) sinfga kiritishni belgilovchi chegara qiymati (sukut bo'yicha 0.5). Uni siljitish orqali precision va recall o'rtasidagi muvozanat boshqariladi.
+    example: Tibbiy skriningda kasallikni o'tkazib yubormaslik uchun threshold 0.5 dan 0.3 ga tushiriladi.
+    topics: [M07, M11, M22]
+
+  - slug: tokenization
+    term: Tokenizatsiya (tokenization)
+    definition: Matnni model qayta ishlay oladigan kichik birliklarga — so'zlar, so'z bo'laklari (subword) yoki belgilarga ajratib, har biriga sonli indeks berish jarayoni.
+    example: "\"Mashinali o'qitish\" jumlasini tokenlar ro'yxati va ularning lug'atdagi ID raqamlariga aylantirish."
+    topics: [M20]
+
+  - slug: train-set
+    term: O'qitish to'plami (train set)
+    definition: Model o'z parametrlarini va ma'lumotdagi qonuniyatlarni o'rganishi uchun foydalaniladigan asosiy ma'lumotlar qismi. Odatda umumiy datasetning 70–80% ini tashkil etadi.
+    example: LinearRegression().fit(x_tr, y_tr) faqat o'qitish to'plamidan w va b koeffitsiyentlarini topadi.
+    topics: [M01, M05, M06]
+
+  - slug: transfer-learning
+    term: Transfer Learning (bilimni ko'chirish)
+    definition: Katta ma'lumotlar to'plamida oldindan o'qitilgan modelning tayyor qatlamlaridan foydalanib, faqat oxirgi qismini o'zimizning kichikroq vazifamizga moslab qayta o'qitish usuli.
+    example: ImageNet da o'qitilgan ResNet modelini 500 ta o'simlik bargi rasmini tasniflashga moslashtirish.
+    topics: [M18, M19]
+
+  - slug: transformer
+    term: Transformer
+    definition: Ketma-ketlikni bitta-bitta emas, balki diqqat (attention) mexanizmi orqali barcha elementlar o'rtasidagi bog'liqlikni bir vaqtda parallel qayta ishlaydigan zamonaviy neyron tarmoq arxitekturasi.
+    example: Zamonaviy katta til modellari (LLM) va mashina tarjimasi tizimlari Transformer asosida qurilgan.
+    topics: [M20]
+
   - slug: underfitting
-    term: Underfitting (yetarli o'qimaslik)
-    definition: Model ma'lumotdagi asosiy qonuniyatni ham ilg'ay olmasligi sababli train va testda past natija berishi.
-    example: Murakkab egri bog'liqlikka oddiy to'g'ri chiziq moslashga urinish.
-    topics: [M05]
+    term: Underfitting (yetarli moslashmaslik)
+    definition: Model haddan tashqari sodda bo'lgani uchun ma'lumotdagi asosiy qonuniyatni ham ilg'ay olmasligi va ham o'qitish, ham test to'plamida past natija berishi.
+    example: Sinus to'lqini shaklidagi egri ma'lumotga oddiy 1-darajali to'g'ri chiziq moslashga urinish.
+    topics: [M05, M08]
+
+  - slug: unsupervised-learning
+    term: Nazoratsiz o'qitish (unsupervised learning)
+    definition: To'g'ri javoblar (nishon) berilmagan ma'lumotlardan yashirin tuzilma, guruhlar yoki qoidalarni mustaqil topishga qaratilgan mashinali o'qitish turi. Klasterlash, PCA va assotsiativ qoidalar shular jumlasidandir.
+    example: Xaridorlarni oldindan belgilangan sinflarsiz o'xshash xarid odatlariga ko'ra guruhlash.
+    topics: [M01, M12, M14, M15]
+
+  - slug: validation-set
+    term: Validatsiya to'plami (validation set)
+    definition: Modellarni taqqoslash, giperparametrlarni tanlash va erta to'xtatish qarorlarini qabul qilish uchun ishlatiladigan alohida tekshiruv to'plami. Yakuniy test to'plamini toza saqlashga xizmat qiladi.
+    example: k-fold cross-validation da har bir bo'lak navbat bilan validatsiya to'plami vazifasini bajaradi.
+    topics: [M06, M21]
+
+  - slug: variance
+    term: Dispersiya (variance)
+    definition: Sonli qiymatlarning o'rtachadan kvadrat og'ishlari o'rtachasi bo'lib, ma'lumotning tarqoqlik darajasini o'lchaydi. Modellarda yuqori variance o'qitish ma'lumotidagi kichik o'zgarishlarga kuchli sezgirlikni bildiradi.
+    example: PCA har bir bosh komponentni ma'lumotdagi maksimal dispersiya yo'nalishi bo'yicha tanlaydi.
+    topics: [M03, M05, M14]
+
+  - slug: weight
+    term: Og'irlik (weight)
+    definition: Chiziqli model yoki neyron tarmoqda har bir kirish belgisining chiqishga ta'sir kuchini belgilovchi o'rganiladigan parametr (w). O'qitish davomida gradient tushish orqali yangilanadi.
+    example: Uy narxi modelida maydon og'irligi w = 2.5 bo'lsa, har 1 m² narxni 2.5 birlikka oshiradi.
+    topics: [M04, M16, M17, M18]

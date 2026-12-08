@@ -2,13 +2,13 @@
 
 ## Yod olish va tushunish
 
-Mashinali o'qitishdagi eng muhim muammolardan biri — modelning yangi ma'lumotga umumlashtira olishi. **Overfitting** (ortiqcha moslashish) deganda model o'qitish to'plamidagi asosiy qonuniyat bilan birga tasodifiy shovqinni ham "yodlab olishi" tushuniladi: natijada o'qitish xatosi deyarli nolga tushadi, lekin test to'plamida xato keskin oshib ketadi.
+Mashinali o'qitishdagi eng muhim muammolardan biri — modelning yangi ma'lumotga umumlashtira olishi. [[Overfitting|overfitting]] (ortiqcha moslashish) deganda model [[o'qitish to'plamidagi|train-set]] asosiy qonuniyat bilan birga tasodifiy shovqinni ham "yodlab olishi" tushuniladi: natijada o'qitish xatosi deyarli nolga tushadi, lekin [[test to'plamida|test-set]] xato keskin oshib ketadi.
 
-Buning teskarisi — **underfitting** (yetarli moslashmaslik). Bunda model haddan tashqari sodda bo'lgani uchun hatto o'qitish ma'lumotidagi asosiy bog'liqlikni ham tuta olmaydi va ham o'qitish, ham test to'plamida yomon natija ko'rsatadi. Haqiqiy muhandisning vazifasi aynan shu ikki chetki holat orasidagi oltin muvozanatni topishdir.
+Buning teskarisi — [[underfitting]] (yetarli moslashmaslik). Bunda model haddan tashqari sodda bo'lgani uchun hatto o'qitish ma'lumotidagi asosiy bog'liqlikni ham tuta olmaydi va ham o'qitish, ham test to'plamida yomon natija ko'rsatadi. Haqiqiy muhandisning vazifasi aynan shu ikki chetki holat orasidagi oltin muvozanatni topishdir.
 
 ## Polinom darajasi bilan tajriba
 
-Overfitting qanday paydo bo'lishini ko'z bilan ko'rishning eng yaxshi usuli — egri qonuniyatga turli darajadagi polinomial modellarni moslashdir. Pastdagi tajribada sinus to'lqiniga kichik shovqin qo'shamiz va unga 1-, 3- hamda 12-darajali polinomlarni o'qitamiz.
+Overfitting qanday paydo bo'lishini ko'z bilan ko'rishning eng yaxshi usuli — egri qonuniyatga turli darajadagi [[polinomial modellarni|polynomial-regression]] moslashdir. Pastdagi tajribada sinus to'lqiniga kichik shovqin qo'shamiz va unga 1-, 3- hamda 12-darajali polinomlarni o'qitamiz.
 
 Natijalarni diqqat bilan taqqoslang: 1-darajali to'g'ri chiziq egri shaklni ko'ra olmaydi (underfitting), 12-darajali egri esa har bir shovqinli nuqtadan o'tishga urinib, oraliqlarda keskin tebranadi (overfitting — o'qitish xatosi juda kichik, test xatosi esa katta). 3-darajali model haqiqiy qonuniyatga eng yaqin muvozanatni beradi.
 
@@ -55,19 +55,19 @@ explain: Model o'qitish to'plamini yod olgan, yangi ma'lumotga umumlashtira olma
 
 ## Bias va variance muvozanati
 
-Model xatosini ikki tarkibiy qism orqali tushunish oson: **bias (siljish)** va **variance (dispersiya)**. Yuqori bias — model juda sodda bo'lgani uchun tizimli ravishda xato qilishi (underfitting). Yuqori variance — o'qitish to'plamidagi bir nechta nuqta o'zgarsa ham model keskin o'zgarib ketishi (overfitting).
+Model xatosini ikki tarkibiy qism orqali tushunish oson: [[bias (siljish) va variance (dispersiya)|bias-variance]]. Yuqori bias — model juda sodda bo'lgani uchun tizimli ravishda xato qilishi (underfitting). Yuqori variance — o'qitish to'plamidagi bir nechta nuqta o'zgarsa ham model keskin o'zgarib ketishi (overfitting).
 
 Model murakkabligini (masalan, polinom darajasini yoki daraxt chuqurligini) oshirganimiz sayin bias kamayadi, ammo variance ortib boradi. Umumiy test xatosi esa U-shaklidagi egri bo'ylab o'zgaradi: avval tushadi, eng yaxshi muvozanat nuqtasiga yetadi, keyin yana ko'tariladi. Maqsad — aynan test xatosi eng past bo'lgan murakkablikni tanlashdir.
 
 ## Regulyarizatsiya g'oyasi
 
-Murakkab model shovqinga moslashganda uning `w` koeffitsiyentlari ko'pincha juda katta (minglab, millionlab) musbat va manfiy qiymatlar olib, bir-birini nozik muvozanatlab turadi. **Regulyarizatsiya** bu hodisani jilovlash uchun xato funksiyasiga katta koeffitsiyentlar uchun qo'shimcha "jarima" qo'shadi: `Jami xato = MSE + jarima(w)`. Endi algoritm faqat o'qitish nuqtalariga yaqinlashishni emas, balki og'irliklarni ham ixcham ushlashni o'rganadi.
+Murakkab model shovqinga moslashganda uning `w` koeffitsiyentlari ko'pincha juda katta (minglab, millionlab) musbat va manfiy qiymatlar olib, bir-birini nozik muvozanatlab turadi. [[Regulyarizatsiya|regularization]] bu hodisani jilovlash uchun xato funksiyasiga katta koeffitsiyentlar uchun qo'shimcha "jarima" qo'shadi: `Jami xato = MSE + jarima(w)`. Endi algoritm faqat o'qitish nuqtalariga yaqinlashishni emas, balki og'irliklarni ham ixcham ushlashni o'rganadi.
 
-Jarima kuchi `alpha` (`α`) giperparametri bilan boshqariladi. `alpha = 0` bo'lsa oddiy regulyarizatsiyasiz model qoladi; `alpha` oshgan sari koeffitsiyentlar kichrayadi va egri chiziq soddaroq, silliqroq ko'rinish oladi. Juda katta `alpha` esa hamma koeffitsiyentni nolga yaqinlashtirib, underfitting keltirib chiqarishi mumkin.
+Jarima kuchi `alpha` (`α`) [[giperparametri|hyperparameter]] bilan boshqariladi. `alpha = 0` bo'lsa oddiy regulyarizatsiyasiz model qoladi; `alpha` oshgan sari koeffitsiyentlar kichrayadi va egri chiziq soddaroq, silliqroq ko'rinish oladi. Juda katta `alpha` esa hamma koeffitsiyentni nolga yaqinlashtirib, underfitting keltirib chiqarishi mumkin.
 
 ## Ridge (L2) regulyarizatsiyasi
 
-**Ridge** (L2 regulyarizatsiya) xato funksiyasiga koeffitsiyentlar kvadratlari yig'indisini qo'shadi: `α · Σwⱼ²`. Kvadrat jarima ayniqsa juda katta koeffitsiyentlarni qattiq qisqartiradi, bir-biri bilan kuchli korrelyatsiyalangan belgilar orasida og'irlikni tekis taqsimlaydi, lekin ularni kamdan-kam hollarda aynan nolga aylantiradi. Shu sababli hamma belgilar qisman foydali bo'lganda Ridge juda barqaror natija beradi.
+[[Ridge|ridge]] (L2 regulyarizatsiya) xato funksiyasiga koeffitsiyentlar kvadratlari yig'indisini qo'shadi: `α · Σwⱼ²`. Kvadrat jarima ayniqsa juda katta koeffitsiyentlarni qattiq qisqartiradi, bir-biri bilan kuchli korrelyatsiyalangan belgilar orasida og'irlikni tekis taqsimlaydi, lekin ularni kamdan-kam hollarda aynan nolga aylantiradi. Shu sababli hamma belgilar qisman foydali bo'lganda Ridge juda barqaror natija beradi.
 
 Quyidagi kodda 12-darajali murakkab polinomga to'rtta turli `alpha` qiymati bilan `Ridge` qo'llaymiz. E'tibor bering: to'g'ri tanlangan `alpha` yuqori darajali modeldagi shovqinga moslashishni sezilarli darajada kamaytiradi va test MSE ni keskin yaxshilaydi:
 
@@ -97,9 +97,9 @@ for alpha in (0.0001, 0.01, 0.1, 1.0):
 
 ## Lasso (L1) va belgi tanlash
 
-**Lasso** (L1 regulyarizatsiya) esa jarima sifatida koeffitsiyentlar modullari yig'indisini qo'shadi: `α · Σ|wⱼ|`. L1 ning ajoyib xususiyati shundaki, u foydasiz yoki kuchsiz belgilarning koeffitsiyentlarini shunchaki kichraytirib qolmay, **aynan 0 ga** tenglashtiradi.
+[[Lasso|lasso]] (L1 regulyarizatsiya) esa jarima sifatida koeffitsiyentlar modullari yig'indisini qo'shadi: `α · Σ|wⱼ|`. L1 ning ajoyib xususiyati shundaki, u foydasiz yoki kuchsiz belgilarning koeffitsiyentlarini shunchaki kichraytirib qolmay, **aynan 0 ga** tenglashtiradi.
 
-Shu tariqa Lasso bir vaqtning o'zida ham overfittingni kamaytiradi, ham avtomatik **belgi tanlash (feature selection)** bajaradi. Muhim eslatma: Ridge va Lasso dan oldin belgilarni `StandardScaler` bilan standartlash shart, aks holda jarima har xil birlikdagi ustunlarga noteng ta'sir qiladi. Quyidagi kodda `wine` datasetida Lasso nechta belgini nolga tushirishini kuzating:
+Shu tariqa Lasso bir vaqtning o'zida ham overfittingni kamaytiradi, ham avtomatik **belgi tanlash (feature selection)** bajaradi. Muhim eslatma: Ridge va Lasso dan oldin belgilarni `StandardScaler` bilan [[standartlash|standardization]] shart, aks holda jarima har xil birlikdagi ustunlarga noteng ta'sir qiladi. Quyidagi kodda `wine` datasetida Lasso nechta belgini nolga tushirishini kuzating:
 
 ```python try
 import mlab
@@ -152,8 +152,8 @@ explain: Juda murakkab polinom o'qitish nuqtalaridagi shovqinni ham yodlab oladi
 Regulyarizatsiya — overfittingga qarshi yagona qurol emas. Amaliyotda quyidagi to'rtta chora eng katta samara beradi:
 1. **Ko'proq sifatli o'qitish ma'lumoti** yig'ish (shovqin ta'siri o'rtachalanib yo'qoladi).
 2. **Modelni soddalashtirish** — ortiqcha belgilarni olib tashlash, polinom darajasi yoki daraxt chuqurligini cheklash.
-3. **Ridge / Lasso regulyarizatsiyasi** — `alpha` ni cross-validation bilan tanlash.
-4. **Ansambl usullari** (masalan, Random Forest) — bir nechta model natijasini birlashtirish orqali dispersiyani kamaytirish.
+3. **Ridge / Lasso regulyarizatsiyasi** — `alpha` ni [[cross-validation]] bilan tanlash.
+4. [[Ansambl usullari|ensemble]] (masalan, [[Random Forest|random-forest]]) — bir nechta model natijasini birlashtirish orqali dispersiyani kamaytirish.
 
 Keyingi mavzuda aynan `alpha` kabi giperparametrlarni xatosiz tanlash usuli — cross-validation'ni batafsil o'rganamiz.
 

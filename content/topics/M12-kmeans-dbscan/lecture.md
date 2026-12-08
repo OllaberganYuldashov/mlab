@@ -2,13 +2,13 @@
 
 ## Klasterlash: javobsiz guruhlash
 
-Shu paytgacha ko'rgan modellarimizda har bir misolning to'g'ri javobi (`y`) bor edi. **Klasterlash (clustering)** esa **nazoratsiz o'qitish** usuli bo'lib, unda nishon ustuni berilmaydi: algoritm faqat belgilardagi o'xshashlik asosida obyektlarni tabiiy guruhlarga (klasterlarga) ajratadi.
+Shu paytgacha ko'rgan modellarimizda har bir misolning to'g'ri javobi (`y`) bor edi. [[Klasterlash (clustering)|clustering]] esa [[nazoratsiz o'qitish|unsupervised-learning]] usuli bo'lib, unda nishon ustuni berilmaydi: algoritm faqat belgilardagi o'xshashlik asosida obyektlarni tabiiy guruhlarga (klasterlarga) ajratadi.
 
 Amaliyotda klasterlash mijozlarni xarid odatlariga ko'ra segmentlash, yangiliklarni mavzularga bo'lish, shubhali anomaliyalarni ajratish va ma'lumotlarni siqishda qo'llanadi. Tayyor "to'g'ri javob" bo'lmagani uchun natija klasterlarning ixchamligi, bir-biridan uzoqligi va soha mutaxassisi uchun ma'noliligi bilan baholanadi.
 
 ## k-means algoritmi qanday ishlaydi?
 
-**k-means** — eng mashhur va tezkor klasterlash algoritmi. U oldindan berilgan `k` ta klaster markazini (**centroid**) topishga intiladi va to'rt oddiy qadamda ishlaydi:
+[[k-means]] — eng mashhur va tezkor klasterlash algoritmi. U oldindan berilgan `k` ta klaster markazini ([[centroid]]) topishga intiladi va to'rt oddiy qadamda ishlaydi:
 1. Fazo ichida `k` ta boshlang'ich markaz tanlanadi (zamonaviy `k-means++` usuli ularni bir-biridan uzoqroq joylashtiradi).
 2. Har bir nuqta o'ziga eng yaqin markazli klasterga biriktiriladi.
 3. Har bir klaster markazi unga tushgan nuqtalarning o'rtacha koordinatasiga ko'chiriladi.
@@ -38,9 +38,9 @@ print("Markazlar:\n", km.cluster_centers_.round(2))
 
 ## k ni tanlash: "tirsak" (Elbow) usuli
 
-k-means ning eng muhim savoli: klasterlar soni `k` ni nechaga teng olish kerak? Buni baholash uchun **inertia** (klaster ichidagi masofalar kvadratlari yig'indisi) hisoblanadi. `k` oshgani sari markazlar ko'payib, inertia doim kamayib boradi (`k = n` bo'lganda inertia `0` bo'ladi).
+k-means ning eng muhim savoli: klasterlar soni `k` ni nechaga teng olish kerak? Buni baholash uchun [[inertia]] (klaster ichidagi masofalar kvadratlari yig'indisi) hisoblanadi. `k` oshgani sari markazlar ko'payib, inertia doim kamayib boradi (`k = n` bo'lganda inertia `0` bo'ladi).
 
-Shuning uchun biz inertia ning eng kichigini emas, balki pasayish tezligi keskin sekinlashadigan **"tirsak" (elbow)** nuqtasini qidiramiz: shu nuqtadan keyin qo'shimcha klaster qo'shish deyarli foyda bermaydi. Quyidagi grafikda `iris` uchun tirsak nuqtasini aniqlang:
+Shuning uchun biz inertia ning eng kichigini emas, balki pasayish tezligi keskin sekinlashadigan [["tirsak" (elbow)|elbow-method]] nuqtasini qidiramiz: shu nuqtadan keyin qo'shimcha klaster qo'shish deyarli foyda bermaydi. Quyidagi grafikda `iris` uchun tirsak nuqtasini aniqlang:
 
 ```python try
 import matplotlib.pyplot as plt
@@ -67,7 +67,7 @@ for k, val in zip(ks, inertia):
 
 ## Silhouette koeffitsiyenti
 
-Tirsak grafigi ba'zan silliq bo'lib, aniq burilish nuqtasi ko'rinmay qolishi mumkin. Bunday paytda **Silhouette koeffitsiyenti** yordam beradi: u har bir nuqta uchun o'z klasteri ichidagi o'rtacha masofa (`a`) bilan eng yaqin qo'shni klastergacha masofani (`b`) solishtiradi: `s = (b - a) / max(a, b)`.
+Tirsak grafigi ba'zan silliq bo'lib, aniq burilish nuqtasi ko'rinmay qolishi mumkin. Bunday paytda [[Silhouette koeffitsiyenti|silhouette-score]] yordam beradi: u har bir nuqta uchun o'z klasteri ichidagi o'rtacha masofa (`a`) bilan eng yaqin qo'shni klastergacha masofani (`b`) solishtiradi: `s = (b - a) / max(a, b)`.
 
 Silhouette `-1` dan `+1` gacha qiymat oladi: `+1` ga yaqin — klasterlar ixcham va yaxshi ajralgan; `0` atrofida — klasterlar bir-biriga tegib turibdi; manfiy — nuqta noto'g'ri klasterga tushgan. Quyida turli `k` lar uchun Silhouette bahosini hisoblang:
 
@@ -90,15 +90,15 @@ for k in range(2, 6):
 
 ## k-means cheklovlari va standartlash
 
-k-means juda tez va sodda bo'lsa-da, uchta muhim cheklovi bor: birinchidan, u barcha klasterlarni taxminan **dumaloq (sferik)** va bir xil o'lchamda deb faraz qiladi; ikkinchidan, u Evklid masofasiga tayanganligi uchun belgilarni `StandardScaler` bilan standartlash shart; uchinchidan, chetlanuvchi shovqin nuqtalarni ham albatta biror klasterga kiritib, uning markazini o'ziga tortib ketadi.
+k-means juda tez va sodda bo'lsa-da, uchta muhim cheklovi bor: birinchidan, u barcha klasterlarni taxminan **dumaloq (sferik)** va bir xil o'lchamda deb faraz qiladi; ikkinchidan, u [[Evklid masofasiga|euclidean-distance]] tayanganligi uchun belgilarni `StandardScaler` bilan [[standartlash|standardization]] shart; uchinchidan, [[chetlanuvchi|outlier]] shovqin nuqtalarni ham albatta biror klasterga kiritib, uning markazini o'ziga tortib ketadi.
 
 Agar ma'lumotdagi klasterlar yarim oy, halqa yoki cho'ziq chiziq shaklida bo'lsa, k-means ularni to'g'ri ajrata olmaydi — bunday hollarda zichlikka asoslangan algoritm kerak bo'ladi.
 
 ## DBSCAN — zichlik bo'yicha klasterlash
 
-**DBSCAN (Density-Based Spatial Clustering)** klasterlarni shaklidan qat'i nazar **nuqtalar zich joylashgan hududlar** sifatida topadi. U ikkita parametr bilan ishlaydi: `eps` (qo'shnilik radiusi) va `min_samples` (zich yadro nuqta bo'lishi uchun `eps` radiusida kerakli eng kam nuqtalar soni).
+[[DBSCAN|dbscan]] (Density-Based Spatial Clustering) klasterlarni shaklidan qat'i nazar **nuqtalar zich joylashgan hududlar** sifatida topadi. U ikkita parametr bilan ishlaydi: `eps` (qo'shnilik radiusi) va `min_samples` (zich yadro nuqta bo'lishi uchun `eps` radiusida kerakli eng kam nuqtalar soni).
 
-DBSCAN ning ikki ulkan afzalligi bor: klasterlar sonini oldindan berish shart emas va siyrak joylashgan chetlanuvchi nuqtalar alohida **shovqin (`-1`)** deb belgilanadi. Quyidagi misolda yarim oy shaklidagi nuqtalarda k-means va DBSCAN natijasini solishtiring:
+DBSCAN ning ikki ulkan afzalligi bor: klasterlar sonini oldindan berish shart emas va siyrak joylashgan chetlanuvchi nuqtalar alohida [[shovqin|noise-point]] (`-1`) deb belgilanadi. Quyidagi misolda yarim oy shaklidagi nuqtalarda k-means va DBSCAN natijasini solishtiring:
 
 ```python try
 import matplotlib.pyplot as plt

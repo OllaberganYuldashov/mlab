@@ -2,13 +2,13 @@
 
 ## Notebook'dagi model hali mahsulot emas
 
-Ko'plab talabalar model test to'plamida 95% aniqlik bergach ish tugadi deb o'ylaydi. Aslida esa haqiqiy hayotda modelni foydalanuvchilarga yetkazish va oylar davomida barqaror ishlatish — alohida katta muhandislik sohasi. **MLOps (Machine Learning Operations)** — dasturiy ta'minot muhandisligi (DevOps) va mashinali o'qitishni birlashtiruvchi amaliyotlar majmuasidir.
+Ko'plab talabalar model [[test to'plamida|test-set]] 95% aniqlik bergach ish tugadi deb o'ylaydi. Aslida esa haqiqiy hayotda modelni foydalanuvchilarga yetkazish va oylar davomida barqaror ishlatish — alohida katta muhandislik sohasi. **MLOps (Machine Learning Operations)** — dasturiy ta'minot muhandisligi (DevOps) va mashinali o'qitishni birlashtiruvchi amaliyotlar majmuasidir.
 
-MLOps ning maqsadi oddiy: modelni har safar bir xil natija beradigan qilib o'qitish, xavfsiz saqlash, API orqali joylashtirish, uning ishlab chiqarishdagi sifatini uzluksiz kuzatish va kerak bo'lganda avtomatik qayta o'qitish.
+MLOps ning maqsadi oddiy: modelni har safar bir xil natija beradigan qilib o'qitish, xavfsiz saqlash, [[API orqali joylashtirish|deployment]], uning ishlab chiqarishdagi sifatini uzluksiz kuzatish va kerak bo'lganda avtomatik qayta o'qitish.
 
 ## Takrorlanuvchanlik (Reproducibility)
 
-Agar ikki hafta oldin o'qitilgan a'lo modelni bugun qaytadan o'qitib bo'lmasa, bu jiddiy muammo. **Takrorlanuvchanlik** uchun to'rt narsa qat'iy qayd etilishi kerak: `random_state` (tasodifiy urug'), barcha kutubxonalar versiyasi (`uv.lock` / `requirements.txt`), aynan qaysi ma'lumot versiyasi ishlatilgani hamda barcha oldindan ishlov berish qadamlarining bitta **`Pipeline`** da jamlanganligi.
+Agar ikki hafta oldin o'qitilgan a'lo modelni bugun qaytadan o'qitib bo'lmasa, bu jiddiy muammo. **Takrorlanuvchanlik** uchun to'rt narsa qat'iy qayd etilishi kerak: `random_state` (tasodifiy urug'), barcha kutubxonalar versiyasi (`uv.lock` / `requirements.txt`), aynan qaysi ma'lumot versiyasi ishlatilgani hamda barcha oldindan ishlov berish qadamlarining bitta [[Pipeline|pipeline]] da jamlanganligi.
 
 `Pipeline` ishlatilsa, o'qitishda qo'llangan `StandardScaler` yoki kodlash qoidalari ishlab chiqarishda ham xuddi shunday xatosiz takrorlanadi:
 
@@ -37,7 +37,7 @@ print("Test aniqligi:", round(pipe.score(x_te, y_te), 4))
 
 O'qitilgan `Pipeline` har so'rovda qaytadan o'qitilmaydi — u diskka artefakt sifatida saqlanadi (scikit-learn uchun odatda **`joblib`**), veb-servis esa ishga tushganda uni bir marta xotiraga yuklab oladi. Model fayli yonida albatta metama'lumotlar (versiya, sana, ma'lumot xeshi, test metrikalari) saqlanishi kerak.
 
-**Xavfsizlik ogohlantirishi:** `pickle` va `joblib` fayllarini yuklash paytida ixtiyoriy Python kodi bajarilishi mumkin! Shuning uchun noma'lum yoki tashqi manbadan kelgan `.pkl` / `.joblib` faylini hech qachon yuklamang — faqat o'zingizning ishonchli o'qitish tizimingiz yaratgan fayllardan foydalaning:
+**Xavfsizlik ogohlantirishi:** [[pickle va joblib|serialization]] fayllarini yuklash paytida ixtiyoriy Python kodi bajarilishi mumkin! Shuning uchun noma'lum yoki tashqi manbadan kelgan `.pkl` / `.joblib` faylini hech qachon yuklamang — faqat o'zingizning ishonchli o'qitish tizimingiz yaratgan fayllardan foydalaning:
 
 ```python try
 import io
@@ -76,7 +76,7 @@ Shuningdek, har bir so'rovning javob vaqti (latency), xatolar soni va model vers
 
 Model joylashtirilgach, dunyo to'xtab qolmaydi — vaqt o'tishi bilan real ma'lumot o'zgaradi va model sifati asta-sekin pasayadi. Ikki asosiy hodisa farqlanadi:
 
-- **Data drift:** kirish belgilari taqsimoti o'zgarishi (masalan, sensor almashgani yoki narxlar inflyatsiya sabab oshgani).
+- [[Data drift|data-drift]]: kirish belgilari taqsimoti o'zgarishi (masalan, sensor almashgani yoki narxlar inflyatsiya sabab oshgani).
 - **Concept drift:** kirish va nishon orasidagi bog'liqlikning o'zi o'zgarishi (masalan, yangi turdagi spam yoki xaridorlar didining o'zgarishi).
 
 Quyidagi kodda o'qitish va yangi kelgan ma'lumotlar o'rtachasi orasidagi standartlashgan siljish orqali oddiy drift tekshiruvini sinab ko'ring:
@@ -99,7 +99,7 @@ for nom, namuna in [("Normal oqim", yangi_normal), ("Uskuna almashgan", yangi_dr
 
 **Kod izohi:**
 - `yangi_normal` va `yangi_drift` — ishlab chiqarishga keladigan ikki xil oqimni (barqaror va `15%` ga siljigan ma'lumot) taqlid qiladi.
-- `(namuna.mean() - oqitish.mean()) / oqitish.std()` — yangi oqim o'rtachasi o'qitish taqsimotidan nechta standart og'ishga siljiganini hisoblaydi.
+- `(namuna.mean() - oqitish.mean()) / oqitish.std()` — yangi oqim o'rtachasi o'qitish taqsimotidan nechta [[standart og'ishga|standard-deviation]] siljiganini hisoblaydi.
 - `abs(siljish) > 0.3` — belgilangan chegaradan oshsa ma'lumot siljishi (`DRIFT`) haqida ogohlantirish chiqaradi.
 - **Kutilayotgan natija:** `Normal oqim` da siljish `~0.00` (`Normal`), `Uskuna almashgan` da esa `+0.60` atrofida (`DRIFT ANIQLANDI!`) chiqadi.
 
@@ -115,13 +115,13 @@ explain: Ma'lumot taqsimoti o'zgarsa, eski qonuniyatlar ishlamay qoladi va model
 
 ## Sinovlar, monitoring va yangilash
 
-Ishonchli MLOps tizimida yangi model eski modelni ko'r-ko'rona almashtirmaydi. Avval avtomatik testlar (kod, ma'lumot sxemasi, minimal metrika chegarasi) o'tadi. Keyin yangi versiya xavfsiz sinovdan o'tkaziladi: masalan, **shadow mode** (yangi model fonda bashorat yozadi, foydalanuvchi hali eskisini ko'radi) yoki **canary / A-B** (avval 10% trafik yangi modelga beriladi).
+Ishonchli MLOps tizimida yangi model eski modelni ko'r-ko'rona almashtirmaydi. Avval avtomatik testlar (kod, ma'lumot sxemasi, minimal metrika chegarasi) o'tadi. Keyin yangi versiya xavfsiz sinovdan o'tkaziladi: masalan, **shadow mode** (yangi model fonda [[bashorat|inference]] yozadi, foydalanuvchi hali eskisini ko'radi) yoki **canary / A-B** (avval 10% trafik yangi modelga beriladi).
 
 Agar yangi model real trafikda ham barqaror va sifatli bo'lsa, u to'liq yoqiladi; muammo chiqsa, darhol oldingi versiyaga qaytiladi (**rollback**).
 
 ## Interaktiv tajriba: ishlab chiqarishda qaror chegarasini (threshold) sozlash
 
-Model API orqali ishlab chiqarishga chiqarilgach, biznes talabiga qarab qaror chegarasini (`threshold`) modelni qayta o'qitmasdan sozlash mumkin (masalan, firibgarlikni aniqlashda yoki spam filtrida).
+Model API orqali ishlab chiqarishga chiqarilgach, biznes talabiga qarab [[qaror chegarasini|threshold]] (`threshold`) modelni qayta o'qitmasdan sozlash mumkin (masalan, firibgarlikni aniqlashda yoki spam filtrida).
 
 **Nimaga e'tibor bering:** `threshold` slayderini surib, bitta o'qitilgan modelning o'zida xatolar turi (FP va FN) qanday o'zgarishini kuzating — shuning uchun MLOps da chegara va model metrikalari doimiy monitoring qilinadi.
 

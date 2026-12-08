@@ -2,24 +2,24 @@
 
 ## Asosiy g'oya: o'xshashlar yaqin
 
-**k-NN (k-Nearest Neighbors)** — mashinali o'qitishdagi eng tushunarli va intuitsiyaga yaqin algoritmlardan biri. Uning g'oyasi oddiy: "ayt menga qo'shnilaring kim, men sening kimligingni aytaman". Yangi obyekt kelganda algoritm o'qitish to'plamidan unga eng yaqin `k` ta misolni topadi va ularning ko'pchiligi qaysi sinfga tegishli bo'lsa, yangi obyektga ham shu sinfni beradi.
+[[k-NN (k-Nearest Neighbors)|knn]] — mashinali o'qitishdagi eng tushunarli va intuitsiyaga yaqin algoritmlardan biri. Uning g'oyasi oddiy: "ayt menga qo'shnilaring kim, men sening kimligingni aytaman". Yangi obyekt kelganda algoritm o'qitish to'plamidan unga eng yaqin `k` ta misolni topadi va ularning ko'pchiligi qaysi sinfga tegishli bo'lsa, yangi obyektga ham shu sinfni beradi.
 
-k-NN "dangasa o'rganuvchi" (lazy learner) deb ataladi: o'qitish bosqichida hech qanday tenglama yoki og'irlik hisoblanmaydi — model shunchaki o'qitish ma'lumotini xotirada eslab qoladi. Barcha asosiy hisob-kitob faqat bashorat paytida bajariladi. Xuddi shu g'oya regressiyada ham ishlaydi: qo'shnilarning o'rtacha qiymati olinadi.
+k-NN "dangasa o'rganuvchi" (lazy learner) deb ataladi: o'qitish bosqichida hech qanday tenglama yoki og'irlik hisoblanmaydi — model shunchaki o'qitish ma'lumotini xotirada eslab qoladi. Barcha asosiy hisob-kitob faqat [[bashorat|inference]] paytida bajariladi. Xuddi shu g'oya regressiyada ham ishlaydi: qo'shnilarning o'rtacha qiymati olinadi.
 
 ## Masofa o'lchovlari
 
 "Eng yaqin" deganda nimani tushunamiz? Ikki nuqta orasidagi yaqinlik masofa metrikasi bilan o'lchanadi. Eng keng tarqalgan ikki o'lchov:
 
-- **Evklid masofasi:** to'g'ri chiziq bo'ylab odatiy masofa `d = √((x₁-y₁)² + (x₂-y₂)² + …)`.
+- [[Evklid masofasi|euclidean-distance]]: to'g'ri chiziq bo'ylab odatiy masofa `d = √((x₁-y₁)² + (x₂-y₂)² + …)`.
 - **Manxetten masofasi:** koordinata o'qlari bo'ylab yurish masofasi `d = |x₁-y₁| + |x₂-y₂| + …`.
 
-Masofaning muhim xususiyati — u o'lchov birligiga bevosita bog'liq. Agar bitta belgi kilometrda (1–10), ikkinchisi metrda (1000–10000) bo'lsa, masofani butunlay ikkinchi belgi boshqarib qo'yadi. Shuning uchun k-NN da standartlash hayotiy ahamiyatga ega.
+Masofaning muhim xususiyati — u o'lchov birligiga bevosita bog'liq. Agar bitta belgi kilometrda (1–10), ikkinchisi metrda (1000–10000) bo'lsa, masofani butunlay ikkinchi belgi boshqarib qo'yadi. Shuning uchun k-NN da [[standartlash|standardization]] hayotiy ahamiyatga ega.
 
 ## k ning qaror chegarasiga ta'siri
 
-`k` (qo'shnilar soni) — k-NN ning eng muhim giperparametri. `k = 1` bo'lganda har bir nuqta faqat bitta eng yaqin qo'shnisiga qaraydi, natijada qaror chegarasi juda "yirtiq" bo'lib, tasodifiy shovqin nuqtalariga moslashib ketadi (**overfitting**).
+`k` (qo'shnilar soni) — k-NN ning eng muhim [[giperparametri|hyperparameter]]. `k = 1` bo'lganda har bir nuqta faqat bitta eng yaqin qo'shnisiga qaraydi, natijada [[qaror chegarasi|decision-boundary]] juda "yirtiq" bo'lib, tasodifiy shovqin nuqtalariga moslashib ketadi ([[overfitting]]).
 
-`k` kattalashgani sari ko'proq qo'shni ovoz beradi va chegara silliqlashadi. Biroq `k` haddan tashqari katta bo'lsa (masalan, deyarli butun datasetga teng), model mayda tuzilmalarni ko'rmay qoladi va **underfitting** yuz beradi. Ikki sinfli masalada teng ovoz chiqib qolmasligi uchun ko'pincha toq `k` (3, 5, 7) tanlanadi. **Nimaga e'tibor bering:** `k = 1` da qaror hududlari qanday mayda orolchalarga bo'linishini va `k` oshgani sari chegara qanday tekislanishini solishtiring.
+`k` kattalashgani sari ko'proq qo'shni ovoz beradi va chegara silliqlashadi. Biroq `k` haddan tashqari katta bo'lsa (masalan, deyarli butun datasetga teng), model mayda tuzilmalarni ko'rmay qoladi va [[underfitting]] yuz beradi. Ikki sinfli masalada teng ovoz chiqib qolmasligi uchun ko'pincha toq `k` (3, 5, 7) tanlanadi. **Nimaga e'tibor bering:** `k = 1` da qaror hududlari qanday mayda orolchalarga bo'linishini va `k` oshgani sari chegara qanday tekislanishini solishtiring.
 
 ```visual
 widget: knn
@@ -39,7 +39,7 @@ explain: Har yangi nuqta faqat bitta eng yaqin qo'shniga qaraydi — tasodifiy n
 
 ## Scikit-learn'da k ni tanlash
 
-Qaysi `k` eng yaxshi natija berishini ko'z bilan taxmin qilmaymiz — uni o'qitish to'plamida cross-validation bilan xolis tekshiramiz. Har xil datasetda maqbul `k` turlicha bo'ladi: shovqin ko'p bo'lsa kattaroq `k`, sinflar aniq ajralgan bo'lsa kichikroq `k` ustun chiqadi. Quyidagi kodda `iris` datasetida turli `k` qiymatlarini sinab, 5-bo'lakli CV aniqligi qanday o'zgarishini kuzating:
+Qaysi `k` eng yaxshi natija berishini ko'z bilan taxmin qilmaymiz — uni o'qitish to'plamida [[cross-validation]] bilan xolis tekshiramiz. Har xil datasetda maqbul `k` turlicha bo'ladi: shovqin ko'p bo'lsa kattaroq `k`, sinflar aniq ajralgan bo'lsa kichikroq `k` ustun chiqadi. Quyidagi kodda `iris` datasetida turli `k` qiymatlarini sinab, 5-bo'lakli CV aniqligi qanday o'zgarishini kuzating:
 
 ```python try
 import mlab
@@ -118,7 +118,7 @@ for ogirlik in ("uniform", "distance"):
 
 k-NN ning kuchli tomonlari aniq: g'oyasi sodda, murakkab nochiziqli chegaralarni tabiiy ravishda chiza oladi va istalgancha sinf bilan ishlaydi. Ammo ikki muhim cheklovi bor: birinchidan, katta datasetlarda bashorat sekin va xotira sarfi yuqori, chunki har bir so'rovda hamma o'qitish nuqtalarigacha masofa hisoblanadi.
 
-Ikkinchidan, belgilar soni juda ko'payganda (o'nlab, yuzlab ustun) **o'lchov la'nati (curse of dimensionality)** boshlanadi: yuqori o'lchovli fazoda deyarli barcha nuqtalar bir-biridan bir xil uzoqlikda bo'lib qoladi va "eng yaqin qo'shni" tushunchasi ma'nosini yo'qotadi. Bunday hollarda PCA yoki daraxt/chiziqli modellar afzal.
+Ikkinchidan, belgilar soni juda ko'payganda (o'nlab, yuzlab ustun) **o'lchov la'nati (curse of dimensionality)** boshlanadi: yuqori o'lchovli fazoda deyarli barcha nuqtalar bir-biridan bir xil uzoqlikda bo'lib qoladi va "eng yaqin qo'shni" tushunchasi ma'nosini yo'qotadi. Bunday hollarda [[PCA|pca]] yoki daraxt/chiziqli modellar afzal.
 
 ```quiz
 question: Wine datasetida StandardScaler qo'llangach k-NN aniqligi keskin oshishiga nima sabab bo'ldi?
