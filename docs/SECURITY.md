@@ -26,6 +26,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | VARIANT_SECRET | Variant tanlash HMAC kaliti (AGR-08); bo'sh bo'lsa SECRET_KEY dan hosil qilinadi. Almashsa yangi talabalar varianti o'zgaradi, berilganlari saqlanadi | Parol menejeri | Server .env |
 | SANDBOX_BACKEND | Sandbox chaqiruvi: `launcher` (prod) yoki `fake` (faqat testlar; prod'da taqiq — ilova ishga tushmaydi) | .env.example | Server .env |
 | SANDBOX_LAUNCHER_URL | `sandbox-launcher` ichki manzili (faqat ichki tarmoq, tashqariga port yo'q; ADR-0007); prod'da majburiy `http(s)://host:port`, aks holda ilova ishga tushmaydi (#435) | .env.example | Server .env |
+| AUTO_MERGE_TOKEN | GitHub Actions secret (server `.env` emas): `auto-merge` workflow'i PR'ni shu token bilan merge qiladi (#278) — `GITHUB_TOKEN` bilan qilingan merge main'da `ci`/`main-guard`/`known-good`ni ishga tushirmaydi. Fine-grained PAT: faqat shu repo, Contents + Pull requests — Read and write; muddati ≤ 1 yil. Faqat merge qadamida o'qiladi | Parol menejeri | GitHub → Settings → Secrets → Actions |
 | DOCKER_GID | Docker soketi guruhi — faqat `sandbox-launcher` ga beriladi (#203; ADR-0007). Secret emas, lekin soketga kirish = xostda root: boshqa servisga qo'shilmaydi (test) | .env.example | Server .env |
 | CELERY_BROKER_URL | Celery broker (bo'sh — REDIS_URL). Parol bo'lsa — secret | .env.example (bo'sh) | Server .env |
 | LAB_SUBMIT_RATE | "Topshirish", talaba bo'yicha (default 10/min; bir vaqtda bitta ochiq urinish — baza cheklovi) | .env.example | Server .env |

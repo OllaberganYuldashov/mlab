@@ -1,0 +1,84 @@
+# auto-merge (#278): claude/ va gemini/ PR'larini Actions'ning o'zi merge qiladi — Claude CI'ni kutmaydi,
+# AI qo'lida merge amali qolmaydi. Qaror — `scripts/merge_policy.py` (`scripts/merge-if-green.sh` bilan bir xil
+# shartlar; test solishtiradi). Skript qoladi: qo'lda/zaxira yo'l (token yo'q yoki Actions ishlamasa).
+#
+# Qachon ishlaydi: `ci`, `merge-gate` yoki `secret-scan` PR uchun tugaganda (oxirgisi tugagach hammasi yashil bo'ladi)
+# va PR label'i o'zgarganda (masalan, egasi `hold`ni olib tashladi). merge-gate label hodisasida o'zi qayta ishlaydi,
+# shuning uchun label hodisasidagi baholash odatda "wait" — yakuniy qaror merge-gate tugaganda.
+#
+# Xavfsizlik:
+# - `workflow_run` va `pull_request_target` — main'dagi shu fayl va main'dagi `merge_policy.py` ishlaydi,
+#   PR kodi checkout qilinmaydi va bajarilmaydi (PR o'z workflow'ini o'zgartirib o'zini merge qila olmaydi).
+# - O'qish — `GITHUB_TOKEN` (faqat read); merge — `AUTO_MERGE_TOKEN` secret'i, faqat merge qadamida.
+#   Nega alohida token: `GITHUB_TOKEN` bilan qilingan merge main'ga push hodisasini yaratmaydi — `ci`, `main-guard`,
+#   `secret-scan` main'da ishlamaydi va `known-good` yashil nuqta qo'ymaydi (GitHub qoidasi). Token egasi
+#   tomonidan bir marta qo'yiladi (docs/learn/auto-merge.md); yo'q bo'lsa — faqat qaror logga, merge yo'q.
+# - Merge aynan tekshirilgan `sha` bilan: tekshiruvdan keyin yangi commit tushsa, GitHub rad etadi.
+name: auto-merge
+
+on:
+  workflow_run:
+    workflows: ["ci", "merge-gate", "secret-scan"]
+    types: [completed]
+  pull_request_target:
+    types: [labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+  checks: read
+
+# Bir PR uchun baholashlar ketma-ket (ikki parallel merge urinishi bo'lmasin); oxirgi hodisa albatta baholanadi.
+concurrency:
+  group: auto-merge-${{ github.event.workflow_run.head_branch || github.event.pull_request.head.ref }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: auto-merge
+    if: >-
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' &&
+       (startsWith(github.event.workflow_run.head_branch, 'claude/') ||
+        startsWith(github.event.workflow_run.head_branch, 'gemini/'))) ||
+      (github.event_name == 'pull_request_target' &&
+       (startsWith(github.event.pull_request.head.ref, 'claude/') ||
+        startsWith(github.event.pull_request.head.ref, 'gemini/')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Faqat main'dagi siyosat fayli (ishonchli nusxa) — PR branch'i emas.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts/merge_policy.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Qaror (merge | wait | stop)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PRS: >-
+            ${{ github.event_name == 'workflow_run'
+                && join(github.event.workflow_run.pull_requests.*.number, ' ')
+                || github.event.pull_request.number }}
+        run: |
+          # PRS — faqat raqamlar (argparse int tekshiradi); bo'sh bo'lsa hech narsa qilinmaydi.
+          # shellcheck disable=SC2086
+          python3 scripts/merge_policy.py --repo "$REPO" $PRS | tee decisions.jsonl
+
+      - name: Merge (tekshirilgan sha bilan)
+        env:
+          GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::notice::AUTO_MERGE_TOKEN yo'q — merge qilinmaydi (zaxira: scripts/merge-if-green.sh)."
+            exit 0
+          fi
+          jq -r 'select(.action == "merge") | "\(.pr) \(.sha)"' decisions.jsonl | while read -r pr sha; do
+            gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=merge -f sha="$sha" \
+              -f commit_title="Merge PR #$pr (auto-merge: actions)" --jq '"PR #'"$pr"': merged=\(.merged) \(.sha)"'
+          done

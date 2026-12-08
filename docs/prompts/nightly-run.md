@@ -44,8 +44,10 @@ Qoidalar va DoD — CLAUDE.md 5–6-bo'limlar; run protokoli — shu faylning "R
    oraliq push mumkin.
 5. To'liq backend, frontend va e2e testlar, lint, type check yashil bo'lgach: hujjatlar (OpenAPI,
    docs/learn, kerak bo'lsa ADR), PR tavsifi shablon bo'yicha, PR ready for review.
-6. Merge faqat scripts/merge-if-green.sh <PR> (fonda; kodlari va needs:owner tartibi — R8).
-   Kod 1 — sababini tuzat (ko'pi bilan 2 urinish), testni o'chirma.
+6. Merge (#278): PR ready bo'lgach Actions `auto-merge` o'zi merge qiladi — kutmasdan keyingi taskka o't.
+   Yoqilmagan bo'lsa (PROGRESS.md "Auto-merge" qatori; `AUTO_MERGE_TOKEN` yo'q) — scripts/merge-if-green.sh <PR>
+   (fonda; kodlari va needs:owner tartibi — R8). Run oxirida merge bo'lmagan PR: auto-merge run logidagi qaror
+   (`stop` sababi) — tuzat (ko'pi bilan 2 urinish), testni o'chirma; Actions ishlamagan bo'lsa — skript (zaxira).
 7. Run hajmi — R7. Maqsadga yetgach ham limit qolsa — 2-qadamga qayt. Limit tugasa yangi issue boshlama.
 8. Yakuniy hujjatlar alohida PR'da emas — run'ning oxirgi ish PR'iga qo'shiladi (uni ready qilishdan oldin).
    Oxirgi PR allaqachon merge bo'lgan bo'lsa yoki run'da kod PR'i bo'lmasa — kichik docs PR, skript bilan merge.
@@ -73,8 +75,8 @@ Limitni tejash (egasining 2026-11-27 qarori; sarfning 65% i — har qadamda kont
 - Testlar: ish davomida faqat tegishli testlar (`uv run pytest tests/<app>/<fayl>.py --no-cov`,
   `npx vitest run <fayl>`, `npx playwright test <spec>`). To'liq backend, frontend va e2e — PR ready qilishdan oldin
   bir marta. Kontent yechimlari: `PY=$(scripts/sandbox-python.sh)` va `check_lab_solutions --python "$PY"`.
-- CI kutish: `scripts/merge-if-green.sh <PR>` ni fonda ishga tushir va shu orada keyingi task yoki hujjatlar bilan
-  shug'ullan; CI holatini qadamma-qadam so'rama.
+- CI kutish: auto-merge yoqilgan bo'lsa — umuman kutilmaydi (#278); aks holda `scripts/merge-if-green.sh <PR>` ni
+  fonda ishga tushir va shu orada keyingi task yoki hujjatlar bilan shug'ullan; CI holatini qadamma-qadam so'rama.
 - Jarayon ishi: hujjatlar oxirgi PR'da (8-qadam), dashboard holati skriptdan, JOURNAL faqat haftalik.
 - docs/CODEMAP.md, DECISIONS.md, changelogs/ — to'liq o'qilmaydi, `Grep` bilan kerakli bo'lim.
 - Modul qo'shilsa yoki fayl izohining birinchi qatori o'zgarsa: `python3 scripts/codemap.py` (test tekshiradi).
@@ -101,7 +103,8 @@ Yuqoridagi prompt va `day-run.md` shu bo'limga tayanadi; havolalar: "R3" — shu
 7. **Run hajmi** (egasining 2026-11-22 qarori): har run kamida **2 ta `size:M` yoki 4 ta `size:S`**
    (M = 2 ball, S = 1 ball; maqsad ≥ 4 ball). Maqsadga yetgach ham limit qolsa — keyingi issue. Limit tugasa —
    yangi issue boshlanmaydi, boshlangani DoD bilan yopiladi yoki draft PR va PROGRESS.md'da aniq to'xtash nuqtasi.
-8. PR "ready for review" → `scripts/merge-if-green.sh <PR>`.
+8. PR "ready for review" → Actions `auto-merge` (#278, `scripts/merge_policy.py` — skript bilan bir xil shartlar)
+   yoki u yoqilmagan bo'lsa `scripts/merge-if-green.sh <PR>`. Kodlar — skriptniki (auto-merge'da: merge/wait/stop).
    Kod 0: merge bo'ldi, issue yopiladi (`Closes #`), keyingi task yangilangan main'dan boshlanadi.
    Kod 1: qizil — sababini tuzat (Sariq qoidasi, ko'pi bilan 2 urinish). Kod 2: tekshiruvlar tugamadi — keyingi taskka o't,
    oxirida qayta urin. `needs:owner` bo'lsa: issue `status:review`, kunlik hisobotda ko'rsat va keyingi taskka o't.

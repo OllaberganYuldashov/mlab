@@ -153,7 +153,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 14 fayl
+- `backend/tests/` — 15 fayl
 - `backend/tests/accounts/` — 7 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
@@ -312,4 +312,5 @@
 - `scripts/changelog.py` — `docs/CHANGELOG.md` ning [Unreleased] bo'limini merge bo'lgan PR sarlavhalaridan yig'adi (#276).
 - `scripts/codemap.py` — docs/CODEMAP.md ni yasaydi: har modul uchun bitta qator (fayl izohining birinchi qatori).
 - `scripts/generate_dataset_images.py` — DAT (#353): datasetlar uchun vizual sxema rasmlarini generatsiya qiladi (PNG <= 500 KB).
+- `scripts/merge_policy.py` — Avtomatik merge siyosati (#278): PR'ni hozir merge qilish mumkinmi — sof funksiya `decide()`.
 - `scripts/sync_status.py` — Dashboard holatini GitHub Milestones va Issues'dan olib `build.py` ni chaqiradi (#267).

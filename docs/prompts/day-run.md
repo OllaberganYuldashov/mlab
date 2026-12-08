@@ -46,8 +46,8 @@ Sen L1 · MLab repoda egasi bilan kunduzgi run bajarayapsan. Egasi yonida — qa
    (6 soatdan yangi) yoki run:day issue'sini olma.
 4. CLAUDE.md 5–6-bo'limlari va nightly-run.md "Run protokoli": claude/<issue>-<nom> branch, avval test, kod, tegishli testlar. Commit'lar lokal
    yig'iladi; push va draft PR kod va tegishli testlar tayyor bo'lganda bir marta (uzun task'da oraliq push mumkin).
-   PR ready qilishdan oldin to'liq testlar va e2e. Merge faqat scripts/merge-if-green.sh (fonda; kutish paytida
-   keyingi qadam). needs:owner PR — egasiga havola ber, u merge qiladi.
+   PR ready qilishdan oldin to'liq testlar va e2e. Merge — Actions `auto-merge` (#278; yoqilmagan bo'lsa
+   scripts/merge-if-green.sh fonda, kutish paytida keyingi qadam). needs:owner PR — egasiga havola ber, u merge qiladi.
 5. Task tugagach: run:day label'ini ol, issue yopilganini tekshir. Egasi davom et desa — 2-bandga qayt.
 6. Sessiya oxirida (yoki 5 soatlik limit yaqinlashsa): tugamagan ish — draft PR va issue'ga "to'xtash nuqtasi" izohi,
    run:day label'i olinadi (tungi run davom ettira olsin). Yagona hisobot — "📋 Kunlik hisobotlar" (#4) issue'siga

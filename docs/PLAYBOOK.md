@@ -84,8 +84,8 @@ Secret oqib ketsa — darhol almashtiriladi (rotate). Git tarixidan o'chirishnin
 
 Repo private, GitHub Free — main'da GitHub himoyasi (ruleset) yo'q. Uning o'rniga (qoidalar — `CLAUDE.md` 5.1):
 - `.claude/settings.json` taqiqlari: main'ga push, force push, skriptsiz merge;
-- `merge-gate` workflow + `scripts/merge-if-green.sh`: hamma tekshiruv yashil va himoyalangan fayllar o'zgarmagan
-  bo'lsa merge; himoyalangan fayl o'zgargan PR `needs:owner` oladi — uni egasi merge qiladi;
+- `merge-gate` workflow + `auto-merge` workflow (`scripts/merge_policy.py`, #278) yoki zaxira
+  `scripts/merge-if-green.sh`: hamma tekshiruv yashil va himoyalangan fayllar o'zgarmagan bo'lsa merge; himoyalangan fayl o'zgargan PR `needs:owner` oladi — uni egasi merge qiladi;
 - `main-guard` workflow: main'ga PR'siz commit yoki force push tushsa, `alert:main-guard` issue ochadi;
 - `known-good` workflow: main'dagi har to'liq yashil commit'ga `good-*` teg (yashil nuqta);
 - `weekly-backup` workflow: har yakshanba 01:17 (Toshkent) to'liq git bundle nusxasi, 90 kun saqlanadi.
