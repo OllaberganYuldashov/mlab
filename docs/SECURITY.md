@@ -45,6 +45,8 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | SECTION_MESSAGE_RATE, SECTION_ANNOUNCEMENT_RATE, SECTION_CHAT_RATE | O'qituvchi shaxsiy xabar, e'lon va chat yozish (POST) cheklovlari (default 60/min, 60/hour, 60/min) | .env.example | Server .env |
 | PROFILE_UPDATE_RATE | Profil va profil rasmini o'zgartirish (PATCH/PUT/DELETE), foydalanuvchi bo'yicha (default 30/hour) | .env.example | Server .env |
 | ACTIVITY_EVENT_RATE, ACTIVITY_RETENTION_DAYS | Sahifa ko'rish hodisalari cheklovi (default 60/min) va faollik jurnali saqlash muddati (default 365 kun, SRS 7) | .env.example | Server .env |
+| CERTIFICATE_DOWNLOAD_RATE | Sertifikat PDF yuklash, talaba bo'yicha (default 30/hour; GRD-05 — PDF yaratish CPU talab qiladi) | .env.example | Server .env |
+| MY_DATA_EXPORT_RATE | "Mening ma'lumotlarim" to'liq JSON eksporti, foydalanuvchi bo'yicha (default 10/hour; RPT-05) | .env.example | Server .env |
 | POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB | Prod PostgreSQL (compose.prod.yaml; parol majburiy, kamida 24 belgi tasodifiy) | .env.example (soxta) | Server .env |
 | SITE_ADDRESS | Caddy domeni (masalan `mlab.example.uz`; sinov uchun `:80`) — secret emas | .env.example | Server .env |
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
