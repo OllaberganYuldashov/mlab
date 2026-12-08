@@ -1399,6 +1399,13 @@ main section {
 }
 
 .profile-error-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
 /* O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; #311) */
 .reports-toolbar {
   margin-top: var(--space-4);
