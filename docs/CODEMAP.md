@@ -206,6 +206,7 @@
 - `frontend/src/Link.tsx`
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
+- `frontend/src/activity/usePageView.ts` — RPT-03 (#508): sahifa ko'rish va onlayn vaqt hodisalarini `/api/me/activity` ga yuborish.
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
 - `frontend/src/chat/AnnouncementsPanel.tsx` — COM-03: guruh e'lonlari. Talaba — `/api/me/announcements` (bosh sahifa va laboratoriya, faqat
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, SET-05: guruh chati paneli. Talaba — `/api/me/chat` va `ws/student`; o'qituvchi —
