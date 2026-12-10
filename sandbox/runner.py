@@ -152,7 +152,9 @@ def _clean_builtins() -> dict[str, Any]:
     """Talaba kodidan OLDIN olinadigan builtins nusxasi (#545, S-02).
 
     Talaba kodi umumiy `builtins` modulini o'zgartira oladi; test fayllari esa shu nusxa bilan
-    yuklanadi va bajariladi — test natijasi talaba almashtirgan nomlarga bog'liq emas.
+    yuklanadi va bajariladi — test manbasidagi nomlar (`abs`, `len` ...) talaba almashtirganiga
+    bog'liq emas. Testlar chaqiradigan kutubxona kodi (numpy, sklearn) o'z modul globallari orqali
+    jonli `builtins` ni ko'radi — bu qoldiq xavf (#496), `code_flags` belgilaydi.
     """
     return dict(builtins.__dict__)
 

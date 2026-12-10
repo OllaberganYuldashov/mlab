@@ -127,36 +127,41 @@ _FRAME_ATTRS = frozenset(
 )
 
 # #545 (S-02): import'siz yo'l bilan modul yoki obyekt lug'atiga yetish (o'qish ham) — MONKEYPATCH.
-_PATCH_ATTRS = frozenset({"__self__", "__dict__", "__builtins__"})
+_PATCH_ATTRS = frozenset(
+    {"__self__", "__dict__", "__builtins__", "__setattr__", "__delattr__", "__getattribute__"}
+)
+# `self.__dict__.update(kw)` — o'z obyekti, odatiy OOP idiomasi.
+_OWN = frozenset({"self", "cls"})
 
-# Bu modullarga (va ularning atributlariga) yozish — test infratuzilmasini almashtirish.
-_PROTECTED_ROOTS = frozenset(
+# Import qilingan modul (va uning atributlari) ga yozish — test infratuzilmasini almashtirish
+# (#545: ruxsat ro'yxati teskari — har qanday modul himoyalangan, faqat odatiy sozlamalar ruxsat).
+_WRITABLE = frozenset({"os.environ"})
+_WRITABLE_PREFIX = (
+    "pandas.options",
+    "matplotlib.rcParams",
+    "matplotlib.pyplot.rcParams",
+)
+
+# Runner va testlar tayanadigan modullar: ularni oddiy nomga bog'lash (`b = builtins`) ham belgi.
+_MODULE_NAMES = frozenset(
     {
         "builtins",
         "json",
         "sys",
         "os",
         "io",
-        "math",
         "time",
         "signal",
+        "contextlib",
         "threading",
         "gc",
         "inspect",
         "types",
         "importlib",
         "traceback",
-        "pickle",
-        "unittest",
-        "pytest",
         "__main__",
     }
 )
-# Testlar tayanadigan ML kutubxonalari (`np.allclose`, `metrics.accuracy_score`) ham himoyalangan.
-_PROTECTED_PREFIX = ("numpy", "pandas", "sklearn", "scipy")
-# Yozish odatiy bo'lgan sozlamalar — hook emas.
-_WRITABLE = frozenset({"os.environ"})
-_WRITABLE_PREFIX = ("pandas.options",)
 
 _BARE_DYNAMIC = frozenset({"exec", "eval", "compile", "__import__"})
 _PATH_MARKERS = ("/proc/", "/dev/fd")
@@ -276,9 +281,8 @@ def _under(name: str, prefixes: tuple[str, ...]) -> bool:
 
 
 def _protected(name: str) -> bool:
-    if name in _WRITABLE or _under(name, _WRITABLE_PREFIX):
-        return False
-    return name.split(".", 1)[0] in _PROTECTED_ROOTS or _under(name, _PROTECTED_PREFIX)
+    """`name` import'dan yechilgan (modul ildizli): ruxsat ro'yxatidan tashqari — himoyalangan."""
+    return name not in _WRITABLE and not _under(name, _WRITABLE_PREFIX)
 
 
 def _unresolved(node: ast.AST) -> bool:
@@ -288,17 +292,40 @@ def _unresolved(node: ast.AST) -> bool:
     """
     while isinstance(node, (ast.Attribute, ast.Subscript)):
         node = node.value
+    if (  # `type(self).count += 1` — o'z sinfi
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "type"
+        and len(node.args) == 1
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id in _OWN
+    ):
+        return False
     return not isinstance(node, ast.Name)
 
 
 def _write_targets(node: ast.AST) -> list[ast.expr]:
+    """Yozish nishonlari: tayinlash, `del`, `for`, comprehension, `with ... as`; tuple ochiladi."""
     if isinstance(node, ast.Assign):
-        return list(node.targets)
-    if isinstance(node, (ast.AugAssign, ast.AnnAssign)):
-        return [node.target]
-    if isinstance(node, ast.Delete):
-        return list(node.targets)
-    return []
+        raw = list(node.targets)
+    elif isinstance(node, (ast.AugAssign, ast.AnnAssign, ast.For, ast.AsyncFor, ast.comprehension)):
+        raw = [node.target]
+    elif isinstance(node, ast.Delete):
+        raw = list(node.targets)
+    elif isinstance(node, ast.withitem) and node.optional_vars is not None:
+        raw = [node.optional_vars]
+    else:
+        return []
+    out: list[ast.expr] = []
+    while raw:
+        target = raw.pop()
+        if isinstance(target, (ast.Tuple, ast.List)):
+            raw.extend(target.elts)
+        elif isinstance(target, ast.Starred):
+            raw.append(target.value)
+        else:
+            out.append(target)
+    return out
 
 
 def code_flags(code: str) -> list[str]:
@@ -326,7 +353,19 @@ def code_flags(code: str) -> list[str]:
                 found.add(DYNAMIC_CODE)
             if isinstance(node, ast.Name) and node.id == "__builtins__":
                 found.add(MONKEYPATCH)
-            if isinstance(node, ast.Attribute) and node.attr in _PATCH_ATTRS:
+            if (
+                isinstance(node, ast.Attribute)
+                and node.attr in _PATCH_ATTRS
+                and not (isinstance(node.value, ast.Name) and node.value.id in _OWN)
+            ):
+                found.add(MONKEYPATCH)
+            if (  # `vars(x)` — `x.__dict__` ning o'zi
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "vars"
+                and node.args
+                and "vars" not in aliases
+            ):
                 found.add(MONKEYPATCH)
             if (
                 isinstance(node, ast.Call)
@@ -352,12 +391,19 @@ def code_flags(code: str) -> list[str]:
             for name in _qualnames(node, aliases):
                 if flag := _name_flag(name):
                     found.add(flag)
-        elif (
-            isinstance(node, ast.Constant)
-            and isinstance(node.value, str)
-            and any(marker in node.value for marker in _PATH_MARKERS)
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+            if any(marker in node.value for marker in _PATH_MARKERS):
+                found.add(PROCESS)
+            if node.value == "__builtins__":  # `globals()["__builtins__"]`
+                found.add(MONKEYPATCH)
+        if (  # `b = builtins` — modulning o'zini oddiy nomga bog'lash (keyin `b.x = ...`)
+            isinstance(node, ast.Assign)
+            and isinstance(node.value, (ast.Name, ast.Attribute))
+            and any(
+                name == base for name in _qualnames(node.value, aliases) for base in _MODULE_NAMES
+            )
         ):
-            found.add(PROCESS)
+            found.add(MONKEYPATCH)
         for target in _write_targets(node):
             if isinstance(target, (ast.Attribute, ast.Subscript)) and (
                 _unresolved(target.value)

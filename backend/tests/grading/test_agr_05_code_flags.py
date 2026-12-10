@@ -215,3 +215,42 @@ def test_agr_05_more_frame_attrs_flagged(code: str) -> None:
 )
 def test_agr_05_ordinary_writes_not_flagged(code: str) -> None:
     assert code_flags(code) == []
+
+
+# --- #545 security review: ekvivalent qayta yozishlar ---
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "import json\njson.dumps, x = f, 1",
+        "import json\n(a, *json.loads) = [1, f]",
+        "import json\nfor json.dumps in [f]:\n    pass",
+        "import json\nwith ctx() as json.dumps:\n    pass",
+        "import json\n[0 for json.dumps in [f]]",
+        "import builtins\nb = builtins\nb.abs = f",
+        "import builtins as bi\nsetattr(b := bi, 'abs', f)",
+        "import builtins\nd = vars(builtins)\nd['abs'] = f",
+        "object.__setattr__(m, 'x', f)",
+        "g = globals()\ng['__builtins__'] = {}",
+        "import contextlib\ncontextlib.contextmanager = f",
+        "import functools\nfunctools.wraps = f",
+    ],
+)
+def test_agr_05_review_rewrites_are_monkeypatch(code: str) -> None:
+    assert "monkeypatch" in code_flags(code)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "class M:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)",
+        "class C:\n    n = 0\n    def inc(self):\n        type(self).n += 1",
+        "import matplotlib.pyplot as plt\nplt.rcParams['figure.figsize'] = (8, 4)",
+        "import os\nos.environ['X'] = '1'",
+        "for i, (a, b) in enumerate(pairs):\n    total += a * b",
+        "with open('f.csv') as fh:\n    data = fh.read()",
+    ],
+)
+def test_agr_05_review_ordinary_code_not_flagged(code: str) -> None:
+    assert code_flags(code) == []
