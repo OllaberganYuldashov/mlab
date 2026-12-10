@@ -207,7 +207,14 @@ class LogoutView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Chiqish")
     def post(self, request: Request) -> Response:
+        # #553 (S-09): ochiq monitoring/chat/talaba soketlari ham yopiladi — umumiy kompyuterda
+        # chiqqandan keyin hodisalar kelmasin. Ilovalar chegarasi: sections'ga kech import.
+        from apps.sections.realtime import close_user_sockets
+
+        user = request.user
+        assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
         logout(request._request)
+        close_user_sockets(user.pk)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

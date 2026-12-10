@@ -174,6 +174,11 @@ class UserAdmin(RoleAccessAdmin):
         super().save_model(request, obj, form, change)
         if not change:
             return
+        if previous.get("role") == Role.STUDENT and obj.role != Role.STUDENT:
+            # #564: ilovalar chegarasi — sections'ga kech import (u accounts'ni import qiladi).
+            from apps.sections.services import close_memberships_after_role_change
+
+            close_memberships_after_role_change(request.user, obj)  # type: ignore[arg-type]
         for key, action in _AUDITED.items():
             # changed_data emas — clean() o'zgartirgan qiymat (limit tozalanishi) ham yoziladi.
             if key in previous and previous[key] != getattr(obj, key):

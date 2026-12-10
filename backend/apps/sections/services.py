@@ -9,11 +9,11 @@ from django.db.models.functions import Now
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.limits import StudentLimitExceeded, ensure_capacity
-from apps.accounts.models import User
+from apps.accounts.models import Role, User
 from apps.audit import record
 from apps.audit.models import Action
 from apps.sections import realtime
-from apps.sections.models import Membership, MembershipStatus, Section
+from apps.sections.models import ACTIVE_STATUSES, Membership, MembershipStatus, Section
 
 OTHER_SECTION = _("Siz boshqa guruhga a'zosiz. O'tish uchun o'qituvchingizga murojaat qiling.")
 
@@ -222,3 +222,34 @@ def remove_membership(actor: User, membership_id: int, section_id: int) -> None:
             before={"status": MembershipStatus.APPROVED.value},
             after={"status": MembershipStatus.REMOVED.value},
         )
+
+
+def close_memberships_after_role_change(actor: User, user: User) -> int:
+    """#564 (ADM-02): talaba bo'lmay qolgan foydalanuvchining faol a'zoliklari yopiladi.
+
+    Aks holda u monitor plitkasida va chat qabul qiluvchilarida qolardi. Chaqiruvchi tranzaksiyada
+    (Django admin `changeform_view` — atomik); har yopilish audit jurnaliga yoziladi.
+    """
+    if user.role == Role.STUDENT:
+        return 0
+    active = list(
+        Membership.objects.select_for_update(no_key=True).filter(
+            student=user, status__in=ACTIVE_STATUSES
+        )
+    )
+    # `Membership.save` talaba bo'lmagan a'zoni rad etadi (yaratish himoyasi) — rol allaqachon
+    # o'zgargan, shuning uchun yopish `update()` bilan.
+    closed = Membership.objects.filter(pk__in=[m.pk for m in active]).update(
+        status=MembershipStatus.REMOVED, decided_at=Now(), decided_by=actor
+    )
+    for membership in active:
+        record(
+            Action.MEMBERSHIP_REMOVED,
+            actor=actor,
+            target=membership,
+            before={"status": str(membership.status)},
+            after={"status": MembershipStatus.REMOVED.value, "reason": "role_changed"},
+        )
+    if closed:
+        realtime.membership_changed(user.pk)
+    return closed
