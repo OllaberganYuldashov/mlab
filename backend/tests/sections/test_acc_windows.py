@@ -14,6 +14,7 @@ from rest_framework.test import APIClient
 from apps.accounts.models import User
 from apps.audit.models import Action, AuditLog
 from apps.courses.models import Topic
+from apps.labs.views import paste_rules
 from apps.sections.models import AccessWindow, Section, WindowMode
 from apps.sections.windows import MaterialKind, material_always_open, window_state
 from tests.accounts.factories import make_user
@@ -238,6 +239,43 @@ def test_acc_03_open_now_without_minutes_is_manual() -> None:
     _topic(section)
     _client(section.instructor).post(_url(section, "/M01/open-now"), {}, format="json")
     assert AccessWindow.objects.get().closes_at is None
+
+
+def test_acc_09_open_now_keeps_proctored_mode() -> None:
+    """#566: "Hozir ochish" nazorat rejimini yo'qotmasin (paste taqiq, audit)."""
+    section = make_section()
+    topic = _topic(section)
+    response = _client(section.instructor).post(
+        _url(section, "/M01/open-now"), {"minutes": 80, "proctored": True}, format="json"
+    )
+    assert response.status_code == 200
+    assert response.json()["proctored"] is True
+    window = AccessWindow.objects.get()
+    assert window.proctored is True
+    assert paste_rules(section, topic)[1] is True
+    log = AuditLog.objects.get(action=Action.ACCESS_WINDOW_CHANGED)
+    assert log.after["proctored"] is True
+
+
+@pytest.mark.parametrize("current", [True, False])
+def test_acc_09_open_now_without_proctored_keeps_current(current: bool) -> None:
+    section = make_section()
+    topic = _topic(section)
+    _window(section, topic, mode=WindowMode.CLOSED, proctored=current)
+    _client(section.instructor).post(_url(section, "/M01/open-now"), {"minutes": 30}, format="json")
+    window = AccessWindow.objects.get()
+    assert window.mode == WindowMode.OPEN_NOW
+    assert window.proctored is current
+
+
+def test_acc_09_open_now_can_turn_proctored_off() -> None:
+    section = make_section()
+    topic = _topic(section)
+    _window(section, topic, mode=WindowMode.CLOSED, proctored=True)
+    _client(section.instructor).post(
+        _url(section, "/M01/open-now"), {"proctored": False}, format="json"
+    )
+    assert AccessWindow.objects.get().proctored is False
 
 
 @pytest.mark.parametrize("minutes", [0, -5, 100000])

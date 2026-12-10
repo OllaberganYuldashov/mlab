@@ -16,6 +16,7 @@ from collections.abc import Iterator
 import pytest
 from django.core.cache import cache
 from django.test import Client, override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
@@ -78,7 +79,7 @@ def test_grd_06_anonymous_sees_valid_certificate_without_hemis_id() -> None:
         "issued_at": body["issued_at"],
         "revoked_at": None,
     }
-    assert body["issued_at"].startswith(cert.issued_at.date().isoformat())
+    assert body["issued_at"].startswith(timezone.localtime(cert.issued_at).date().isoformat())
     raw = res.content.decode()
     assert cert.student.hemis_id not in raw
     assert "score" not in body
