@@ -24,7 +24,8 @@ Ikki jarayon (#204):
   (AGR-05): bola faqat `passed` va `ms` ni bera oladi. Kod fonda thread yoki jarayon qoldirsa —
   `code_error`.
 
-Qoldiq xavf (`docs/learn/sandbox.md`): testlar talaba obyektlarini chaqiradi
+Testlar talaba kodidan oldin olingan toza `builtins` nusxasi bilan yuklanadi va bajariladi (#545).
+Qoldiq xavf (`docs/learn/sandbox.md`, #496): testlar talaba obyektlarini chaqiradi
 (`ns["model"].predict`), shuning uchun ataylab yozilgan obyekt (masalan, `__eq__` doim `True`)
 testni aldashi mumkin. Kod saqlanadi va o'qituvchi ko'radi.
 """
@@ -32,6 +33,7 @@ testni aldashi mumkin. Kod saqlanadi va o'qituvchi ko'radi.
 from __future__ import annotations
 
 import ast
+import builtins
 import contextlib
 import io
 import json
@@ -146,10 +148,23 @@ def _background_left() -> bool:
     return len(sys._current_frames()) > 1
 
 
-def _run_test_file(spec: dict[str, Any], ns: dict[str, Any], params: Any, limit: int) -> Any:
-    module: dict[str, Any] = {"__name__": f"mlab_test_{spec['step']}"}
+def _clean_builtins() -> dict[str, Any]:
+    """Talaba kodidan OLDIN olinadigan builtins nusxasi (#545, S-02).
+
+    Talaba kodi umumiy `builtins` modulini o'zgartira oladi; test fayllari esa shu nusxa bilan
+    yuklanadi va bajariladi — test natijasi talaba almashtirgan nomlarga bog'liq emas.
+    """
+    return dict(builtins.__dict__)
+
+
+def _run_test_file(
+    spec: dict[str, Any], ns: dict[str, Any], params: Any, limit: int, clean: dict[str, Any]
+) -> Any:
+    # Har test fayliga yangi nusxa: bitta fayl ikkinchisiga ta'sir qilmaydi.
+    module: dict[str, Any] = {"__name__": f"mlab_test_{spec['step']}", "__builtins__": dict(clean)}
     try:
-        exec(compile(spec["source"], f"<test:{spec['step']}>", "exec"), module)  # noqa: S102
+        code = clean["compile"](spec["source"], f"<test:{spec['step']}>", "exec")
+        clean["exec"](code, module)
     except BaseException:
         return None
     rows = []
@@ -178,6 +193,7 @@ def child(result_fd: int) -> int:
     reply = os.fdopen(result_fd, "w", encoding="utf-8")
     jobs = sys.stdin.buffer
     data = json.loads(jobs.readline())
+    clean = _clean_builtins()
     ns: dict[str, Any] = {"__name__": "__main__", "__builtins__": __builtins__}
     status: dict[str, Any] = {"status": "ok", "error": None}
     try:
@@ -205,7 +221,7 @@ def child(result_fd: int) -> int:
     sys.stdout = sys.stderr = io.StringIO()
     for line in iter(jobs.readline, b""):
         job = json.loads(line)
-        rows = _run_test_file(job, ns, data["params"], data["time_limit"])
+        rows = _run_test_file(job, ns, data["params"], data["time_limit"], clean)
         reply.write(json.dumps({"nonce": job["nonce"], "rows": rows}) + "\n")
         reply.flush()
         sys.stdout.seek(0)
