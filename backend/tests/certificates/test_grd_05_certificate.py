@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -153,6 +153,15 @@ def test_grd_05_student_lists_and_downloads_own_certificate() -> None:
     assert b"NotoSans" in body  # unicode shrift ulangan (Helvetica emas)
 
 
+def test_grd_05_pdf_date_is_local_tashkent_day() -> None:
+    """Sana Toshkent vaqtida: UTC 20:00 — mahalliy ertasi kun (oldin test kechqurun yiqilardi)."""
+    lab = _approved()
+    _confirm(lab, "90.00")
+    cert = Certificate.objects.get()
+    cert.issued_at = datetime(2026, 12, 10, 20, 0, tzinfo=UTC)
+    assert "Berilgan sana: 11.12.2026" in pdf.lines(cert)
+
+
 def test_grd_05_pdf_lines_contain_required_fields() -> None:
     """SRS GRD-05: FIO, kurs, o'qituvchi, kafedra, universitet, platforma, ball, sana, raqam."""
     lab = _approved()
@@ -168,7 +177,7 @@ def test_grd_05_pdf_lines_contain_required_fields() -> None:
         "Kompyuter ilmlari va sunʼiy intellekt texnologiyalari kafedrasi",
         "Abu Rayhon Beruniy nomidagi Urganch davlat universiteti",
         "MLab",
-        cert.issued_at.strftime("%d.%m.%Y"),
+        timezone.localtime(cert.issued_at).strftime("%d.%m.%Y"),
         cert.number,
     ):
         assert part in text, part
