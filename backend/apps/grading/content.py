@@ -282,7 +282,20 @@ def load_labs(root: Path) -> tuple[LabData, ...]:
     if not labs_dir.is_dir():
         return ()
     reader = _Reader(root)
-    return tuple(_load_one(reader, d) for d in sorted(p for p in labs_dir.iterdir() if p.is_dir()))
+    labs: list[LabData] = []
+    by_topic: dict[str, str] = {}
+    for lab_dir in sorted(p for p in labs_dir.iterdir() if p.is_dir()):
+        lab = _load_one(reader, lab_dir)
+        # #559: talabaga mavzu bo'yicha bitta topshiriq beriladi (`_topic_assignment`) — ikkinchisi
+        # hech qachon ochilmaydi, monitor plitkasi va progress aralashadi.
+        if (other := by_topic.setdefault(lab.topic, lab.code)) != lab.code:
+            raise ContentError(
+                reader.rel(lab_dir / "assignment.yaml"),
+                None,
+                f"bir mavzu — bir lab: {lab.topic} mavzusida {other} allaqachon bor",
+            )
+        labs.append(lab)
+    return tuple(labs)
 
 
 def _sync(obj: Any, values: dict[str, Any]) -> bool:
