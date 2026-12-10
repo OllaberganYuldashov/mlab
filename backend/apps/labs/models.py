@@ -136,8 +136,9 @@ class DatasetLabWork(models.Model):
         related_name="dataset_lab_works",
         db_index=False,
     )
+    # #554 (ARX-07): import eskirgan datasetni o'chirsa talaba ishi jim yo'qolmasin.
     dataset = models.ForeignKey(
-        "courses.Dataset", on_delete=models.CASCADE, related_name="lab_works"
+        "courses.Dataset", on_delete=models.PROTECT, related_name="lab_works"
     )
     notebook = models.JSONField(_("notebook"))
     version = models.PositiveIntegerField(_("versiya"), default=1)

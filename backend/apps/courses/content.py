@@ -814,7 +814,17 @@ def _sync_datasets(course: Course, datasets: tuple[DatasetData, ...], report: Im
     wanted = {d.name: d for d in datasets}
     stale = [d.pk for name, d in existing.items() if name not in wanted]
     if stale:
-        Dataset.objects.filter(pk__in=stale).delete()
+        try:
+            with transaction.atomic():
+                Dataset.objects.filter(pk__in=stale).delete()
+        except ProtectedError as exc:
+            # #554: talaba erkin lab ishi bor dataset jim o'chmaydi (CLAUDE.md 5.11).
+            names = sorted(name for name, d in existing.items() if d.pk in stale)
+            raise ContentError(
+                "datasets/sources.yaml",
+                None,
+                f"dataset(lar) {', '.join(names)} da talabalar ishi bor — o'chirib bo'lmaydi",
+            ) from exc
         report.bump("deleted", "dataset", len(stale))
     for name, item in wanted.items():
         values = {
