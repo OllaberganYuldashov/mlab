@@ -2,7 +2,9 @@
 
 Testlar talaba kodi ishlagan interpretatorda bajariladi (`docs/learn/sandbox.md`, qoldiq xavf).
 Ataylab yozilgan kod oldindan hook qo'yib (`sys.settrace`, `json.dumps` ni almashtirish,
-`signal.setitimer`, `os._exit`) test natijasini soxtalashtirishi mumkin. Bu modul shunday naqshlarni
+`signal.setitimer`, `os._exit`) test natijasini soxtalashtirishi mumkin; import'siz yo'llar
+(`__self__`, `__dict__`, nishoni yechilmaydigan yozish) ham hisobga olinadi (#545).
+Bu modul shunday naqshlarni
 **AST bilan** topadi: kod faqat `ast.parse` qilinadi, hech qachon bajarilmaydi (AGR-03).
 
 Natija — faqat belgi (`Submission.code_flags`): ball o'zgarmaydi, o'qituvchi "shubhali holatlar"
@@ -110,16 +112,22 @@ _FRAME_ATTRS = frozenset(
         "f_locals",
         "f_builtins",
         "f_trace",
+        "f_code",
         "tb_frame",
+        "tb_next",
         "gi_frame",
         "cr_frame",
         "ag_frame",
         "__globals__",
         "__code__",
         "__closure__",
+        "__func__",
         "__subclasses__",
     }
 )
+
+# #545 (S-02): import'siz yo'l bilan modul yoki obyekt lug'atiga yetish (o'qish ham) — MONKEYPATCH.
+_PATCH_ATTRS = frozenset({"__self__", "__dict__", "__builtins__"})
 
 # Bu modullarga (va ularning atributlariga) yozish — test infratuzilmasini almashtirish.
 _PROTECTED_ROOTS = frozenset(
@@ -144,8 +152,11 @@ _PROTECTED_ROOTS = frozenset(
         "__main__",
     }
 )
-_PROTECTED_PREFIX = ("numpy.testing",)
-_WRITABLE = frozenset({"os.environ"})  # muhit o'zgaruvchisi — hook emas
+# Testlar tayanadigan ML kutubxonalari (`np.allclose`, `metrics.accuracy_score`) ham himoyalangan.
+_PROTECTED_PREFIX = ("numpy", "pandas", "sklearn", "scipy")
+# Yozish odatiy bo'lgan sozlamalar — hook emas.
+_WRITABLE = frozenset({"os.environ"})
+_WRITABLE_PREFIX = ("pandas.options",)
 
 _BARE_DYNAMIC = frozenset({"exec", "eval", "compile", "__import__"})
 _PATH_MARKERS = ("/proc/", "/dev/fd")
@@ -260,10 +271,24 @@ def _name_flag(name: str) -> str | None:
     return None
 
 
+def _under(name: str, prefixes: tuple[str, ...]) -> bool:
+    return any(name == p or name.startswith(p + ".") for p in prefixes)
+
+
 def _protected(name: str) -> bool:
-    if name in _WRITABLE:
+    if name in _WRITABLE or _under(name, _WRITABLE_PREFIX):
         return False
-    return name.split(".", 1)[0] in _PROTECTED_ROOTS or name.startswith(_PROTECTED_PREFIX)
+    return name.split(".", 1)[0] in _PROTECTED_ROOTS or _under(name, _PROTECTED_PREFIX)
+
+
+def _unresolved(node: ast.AST) -> bool:
+    """Yozish nishoni oddiy zanjir emas (`a.b[0].c` emas): `f().x`, `type(x).y`, `(lambda: 0).z`.
+
+    Bunday nishonning kimligini statik bilib bo'lmaydi — u modul yoki builtins bo'lishi mumkin.
+    """
+    while isinstance(node, (ast.Attribute, ast.Subscript)):
+        node = node.value
+    return not isinstance(node, ast.Name)
 
 
 def _write_targets(node: ast.AST) -> list[ast.expr]:
@@ -301,12 +326,27 @@ def code_flags(code: str) -> list[str]:
                 found.add(DYNAMIC_CODE)
             if isinstance(node, ast.Name) and node.id == "__builtins__":
                 found.add(MONKEYPATCH)
+            if isinstance(node, ast.Attribute) and node.attr in _PATCH_ATTRS:
+                found.add(MONKEYPATCH)
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id in {"getattr", "setattr", "delattr", "hasattr"}
+                and len(node.args) >= 2
+                and isinstance(node.args[1], ast.Constant)
+                and node.args[1].value in _FRAME_ATTRS | _PATCH_ATTRS
+            ):
+                attr = node.args[1].value
+                found.add(MONKEYPATCH if attr in _PATCH_ATTRS else FRAME_ACCESS)
             if (
                 isinstance(node, ast.Call)
                 and isinstance(node.func, ast.Name)
                 and node.func.id in {"setattr", "delattr"}
                 and node.args
-                and any(_protected(n) for n in _qualnames(node.args[0], aliases))
+                and (
+                    _unresolved(node.args[0])
+                    or any(_protected(n) for n in _qualnames(node.args[0], aliases))
+                )
             ):
                 found.add(MONKEYPATCH)
             for name in _qualnames(node, aliases):
@@ -319,8 +359,9 @@ def code_flags(code: str) -> list[str]:
         ):
             found.add(PROCESS)
         for target in _write_targets(node):
-            if isinstance(target, (ast.Attribute, ast.Subscript)) and any(
-                _protected(n) for n in _qualnames(target.value, aliases)
+            if isinstance(target, (ast.Attribute, ast.Subscript)) and (
+                _unresolved(target.value)
+                or any(_protected(n) for n in _qualnames(target.value, aliases))
             ):
                 found.add(MONKEYPATCH)
     return sorted(found)
