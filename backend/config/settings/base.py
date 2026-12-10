@@ -293,9 +293,13 @@ def _validate_login_rate(name: str, value: str) -> str:
 AUTH_LOGIN_RATE = _validate_login_rate(
     "AUTH_LOGIN_RATE", env.optional("AUTH_LOGIN_RATE", "120/minute")
 )
-# Hamma IP uchun umumiy login chegarasi (Argon2 xotira/CPU narxi; dars boshida 30 talaba bemalol).
+# Umumiy XATO loginlar chegarasi: bloklamaydi, `auth.global_rate_exceeded` ogohlantirishi (#546).
 AUTH_LOGIN_GLOBAL_RATE = _validate_login_rate(
     "AUTH_LOGIN_GLOBAL_RATE", env.optional("AUTH_LOGIN_GLOBAL_RATE", "600/minute")
+)
+# #546: Hemis ID bo'yicha xatolar, IP'dan qat'i nazar (ko'p IP'dan bitta akkauntni taxminlash).
+AUTH_LOGIN_HEMIS_ID_RATE = _validate_login_rate(
+    "AUTH_LOGIN_HEMIS_ID_RATE", env.optional("AUTH_LOGIN_HEMIS_ID_RATE", "30/hour")
 )
 # AUTH-04: parol almashtirish urinishlari (foydalanuvchi bo'yicha; eski parolni taxminlashga).
 AUTH_CHANGE_PASSWORD_RATE = env.optional("AUTH_CHANGE_PASSWORD_RATE", "10/hour")

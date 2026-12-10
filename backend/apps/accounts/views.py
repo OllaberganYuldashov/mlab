@@ -122,6 +122,14 @@ class PolicyVersionView(APIView):
 
 LOGIN_FAILED = _("Hemis ID yoki parol noto'g'ri.")
 LOGIN_LOCKED = _("Juda ko'p muvaffaqiyatsiz urinish. 15 daqiqadan keyin qayta urinib ko'ring.")
+# #546: xabar haqiqiy sababga mos (Hemis ID chegarasi va IP chegarasi 15 daqiqalik blok emas).
+LOGIN_LOCKED_HEMIS_ID = _(
+    "Bu Hemis ID uchun muvaffaqiyatsiz urinishlar juda ko'p. 1 soatdan keyin qayta urinib ko'ring."
+)
+LOGIN_LOCKED_IP = _(
+    "Bu tarmoqdan kirish urinishlari juda ko'p. Bir daqiqadan keyin qayta urinib ko'ring."
+)
+_LOCKED_MESSAGES = {"hemis_id": LOGIN_LOCKED_HEMIS_ID, "ip": LOGIN_LOCKED_IP}
 
 
 class LoginRateThrottle(SimpleRateThrottle):
@@ -159,7 +167,14 @@ class LoginView(APIView):
         responses={
             200: MeSerializer,
             400: inline_serializer("LoginFailed", {"detail": serializers.CharField()}),
-            429: inline_serializer("LoginLocked", {"detail": serializers.CharField()}),
+            429: inline_serializer(
+                "LoginLocked",
+                {
+                    "detail": serializers.CharField(),
+                    # #546: UI xabarini sababga moslaydi (uz.json kaliti).
+                    "code": serializers.ChoiceField(choices=["lockout", "hemis_id", "ip"]),
+                },
+            ),
         },
         summary="Hemis ID va parol bilan kirish (AUTH-02)",
     )
@@ -175,8 +190,12 @@ class LoginView(APIView):
             hemis_id=serializer.validated_data["hemis_id"],
             password=serializer.validated_data["password"],
         )
-        if getattr(django_request, LOCKED_ATTR, False):
-            return Response({"detail": LOGIN_LOCKED}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        if reason := getattr(django_request, LOCKED_ATTR, ""):
+            code = reason if reason in _LOCKED_MESSAGES else "lockout"
+            detail = _LOCKED_MESSAGES.get(code, LOGIN_LOCKED)
+            return Response(
+                {"detail": detail, "code": code}, status=status.HTTP_429_TOO_MANY_REQUESTS
+            )
         if not isinstance(user, User):
             return Response({"detail": LOGIN_FAILED}, status=status.HTTP_400_BAD_REQUEST)
         login(django_request, user)  # sessiya kaliti yangilanadi (session fixation'ga qarshi)

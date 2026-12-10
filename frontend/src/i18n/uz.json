@@ -45,6 +45,8 @@
   "login.submit": "Kirish",
   "login.failed": "Hemis ID yoki parol noto'g'ri.",
   "login.locked": "Juda ko'p muvaffaqiyatsiz urinish. 15 daqiqadan keyin qayta urinib ko'ring.",
+  "login.lockedHemisId": "Bu Hemis ID uchun muvaffaqiyatsiz urinishlar juda ko'p. 1 soatdan keyin qayta urinib ko'ring.",
+  "login.lockedIp": "Bu tarmoqdan kirish urinishlari juda ko'p. Bir daqiqadan keyin qayta urinib ko'ring.",
   "login.toRegister": "Akkauntingiz yo'qmi? Ro'yxatdan o'tish",
   "register.title": "Ro'yxatdan o'tish",
   "register.submit": "Ro'yxatdan o'tish",
