@@ -66,6 +66,9 @@ content/
 
 `tests/hidden/` va `solutions/` hech qachon brauzerga yuborilmaydi (AGR-05).
 
+**Bir mavzu — bir lab** (#559): `assignment.yaml` dagi `topic` har topshiriqda boshqa bo'ladi — talabaga mavzu
+bo'yicha bitta topshiriq beriladi, ikkinchisi hech qachon ochilmaydi. Import takrorni `ContentError` bilan rad etadi.
+
 ## Ma'ruzalar (M01–M22)
 
 | # | Mavzu | Material holati |
