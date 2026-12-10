@@ -4,36 +4,34 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-08, run 1/2): main CI yashil (`ed5bb4d`), ochiq `alert:red-light` yo'q
-  (#272/#273/#275 main-guard — soxta, izohlangan). Audit #538: 1787 test, 3 marta yashil (95.6%). Tuzatish urinishlari: 0.
+- Holat: **Yashil** (2026-12-10, rejalashtirish sessiyasi): main CI yashil (`9a5c880`), ochiq `alert:red-light` yo'q
+  (#272/#273/#275 main-guard — soxta, izohlangan). Audit #538: 1787 test, 3 marta yashil (95.6%). Kod o'zgarmadi.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233 — `docs/iterations/I3.md`, `I4.md`). I5 davom etmoqda.
+- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- 8-dekabr run'lari A–G: #490, #365, #312, #416, #302, #304, #309, #313, #306, #307, #308, #492/#494, #489, #493/#495
-  — hammasi merge bo'ldi (tafsilot — #4 hisobotlari).
-- Run 1/2 (8-dek, medium): ochiq PR yo'q, `status:ready` issue yo'q — kod yozilmadi, faqat holat (0 ball).
-- Audit 2026-12-08 (egasi sessiyalari): #535 xavfsizlik, #536 arxitektura, #537 dizayn/UX, #538 backend funksional —
-  tuzatish issue'lari hali ochilmagan ("dispetcher sessiya navbatga qo'yadi"). Topilmalar: P0 ARX-01 (prod compose
-  `AI_PROVIDER`/`GEMINI_API_KEY` uzatmaydi), P1 ARX-02 (ASGI + `CONN_MAX_AGE`), S-01/S-02, D-01/D-02, F1 (A02 lab ochilmaydi).
+- **2026-12-10 rejalashtirish (egasi bilan):** yangi iteratsiya **I6 "Pilotdan oldin (audit va egasi talablari)"**
+  (milestone 6, `iter:I6`) — **68 issue, 110 ball** (#542–#609): Claude 37 issue / 62 ball, Gemini 31 issue / 48 ball;
+  ready 48, blocked 20 (bog'liqlik). Effort: low 34% / medium 31% / high 35% (high — xavfsizlik, auth, migratsiya).
+  Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
+- SRS v2.2 — PR #541 (`needs:owner`): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
 
 ## Keyingi task
-- Navbat bo'sh: audit #535–#538 (va 4/5, 5/5) topilmalaridan issue'lar ochilishi kerak (dispetcher/egasi).
-  Tavsiya tartibi: ARX-01 (P0, `needs:owner` — `deploy/`), F1, ARX-02, S-02, D-01, D-02. Egasida: #278.
-- Gemini: tayyor task yo'q.
+- Claude (tavsiya tartibi): #542 ARX-01 (P0, `needs:owner`), #559 A01/A02, #543 ARX-02 pool, #544 tarmoq (S-05),
+  #545 S-02, #546 S-03, #566 nazorat rejimi bug'i, #575 LAN pilot; so'ng egasi talablarining backend'i (#569 presence,
+  #570 progress, #568 talaba kartasi, #567, #572, #573, #574, #576).
+- Gemini: #579 mock-up (egasi tanlaydi), #593 mustaqil topshiriq UI (P1), #594 avtosaqlash, #595 sessiya, #583 layout,
+  keyin #584–#598.
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
-  Ulush 50/30/20 — ikkala agent birga (yopilish ko'riklari sabab high vaqtincha yuqori).
 
 ## Bloklar (egasining javobi yoki harakati kerak)
-- **#278:** PR'ni egasi ochadi (Claude'ning `gh api *merge*` taqiqi "merge" so'zli branch uchun PR yaratishni rad etdi;
-  havola — #278 izohida). Keyin `AUTO_MERGE_TOKEN` secret'i (fine-grained PAT). Auto-merge: **o'chiq** — merge skript bilan.
-- Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN` (32+ belgi, #490 merge bo'lgan), `AI_PROVIDER=gemini`
-  (ARX-01 tuzatilgach). Prod AI: `GEMINI_API_KEY` serverga (egasi, ~2026-12-07; Claude yo'riqnoma beradi so'ralganda).
-- Server, domen va HTTPS — muddati noma'lum (deploy, smoke, tiklash sinovi shunga bog'liq).
-- **AI limitlari (AI-05, #230):** SRS'da raqam yo'q — default talabaga 30/kun, platformaga 1000/kun
-  (`AI_DAILY_LIMIT_PER_STUDENT`, `AI_DAILY_LIMIT_TOTAL`). Mos keladimi? Tavsiya: pilotda shu, keyin loglarga qarab.
-- **Runner qoldiq xavfi (#496, R2):** testlar talaba kodi bilan bitta interpretatorda — soxtalashtirish faqat
-  aniqlanadi (#211, qaror A). B variantini R1 da olish kerakmi? Tavsiya: R2 (pilotda INT-04 belgisi yetarli).
+- **#541 (SRS v2.2)** — egasi ko'rib merge qiladi. **#579** — mock-up tayyor bo'lgach variant tanlash (lab va monitor).
+- **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
+- `needs:owner` bo'ladigan PR'lar: #542, #544, #548, #549, #550, #551, #558, #575 (deploy/ yoki CLAUDE.md).
+- **#278:** PR'ni egasi ochadi; keyin `AUTO_MERGE_TOKEN`. Auto-merge: **o'chiq** — merge skript bilan.
+- Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
+  SMTP va `ALERT_EMAIL_TO` (#551), `BACKUP_AGE_RECIPIENT` (#549), `REDIS_PASSWORD` (#544).
+- Server/LAN pilot sanasi — egasida (LAN profili #575).
 
 ## Tezlik va MVP prognozi
 > Har yakshanba haftalik review to'ldiradi. Ball: M = 2, S = 1.

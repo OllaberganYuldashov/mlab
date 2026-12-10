@@ -65,9 +65,17 @@
    "outcome": "M01–M22 ma'ruzalar va A1–A15 amaliy topshiriqlar matni — kod bilan parallel, I2–I5 davomida."
   },
   {
+   "iteration": "I6",
+   "release": "R1",
+   "order": 8,
+   "name": "Pilotdan oldin (audit va egasi talablari)",
+   "est_points": 110,
+   "outcome": "Audit #535–#540 tuzatishlari; talaba kartasi, jonli onlayn holat, progress, XP/reyting, qat'iy ketma-ketlik, ko'rib chiqish rejimi, chat sahifasi, LAN pilot profili."
+  },
+  {
    "iteration": "R2",
    "release": "R2",
-   "order": 8,
+   "order": 9,
    "name": "R2 iteratsiyalari",
    "est_points": null,
    "outcome": "R1 dan keyin rejalashtiriladi."
@@ -75,7 +83,7 @@
   {
    "iteration": "R3",
    "release": "R3",
-   "order": 9,
+   "order": 10,
    "name": "R3 iteratsiyalari",
    "est_points": null,
    "outcome": "R2 dan keyin rejalashtiriladi."
@@ -83,7 +91,7 @@
   {
    "iteration": "R4",
    "release": "R4",
-   "order": 10,
+   "order": 11,
    "name": "R4 iteratsiyalari",
    "est_points": null,
    "outcome": "Pilot natijalariga qarab."

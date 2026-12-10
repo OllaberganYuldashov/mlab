@@ -1,12 +1,12 @@
 {
  "rows": [
   {
-   "as_of": "2026-12-08",
+   "as_of": "2026-12-10",
    "velocity_per_day": 9,
    "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
    "current_release": "R1",
-   "current_iteration": "I5",
-   "next_task": "status:ready issue yo'q — backlog ko'rib chiqiladi"
+   "current_iteration": "I6",
+   "next_task": "#542 [NFR-08] Prod compose: AI sozlamalarini konteynerlarga uzatish (ARX-01, P0)"
   }
  ]
 }
