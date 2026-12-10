@@ -2828,6 +2828,7 @@ export interface components {
         NullEnum: null;
         OpenNowRequest: {
             minutes?: number;
+            proctored?: boolean;
         };
         /**
          * @description * `ok` - Javob berildi
