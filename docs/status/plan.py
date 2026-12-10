@@ -10,7 +10,7 @@ META = {
     "velocity_per_day": 9,  # ball/kun: kuniga 2 tungi run x ~4-5 ball (haftalik review aniqlaydi)
     "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
     "current_release": "R1",
-    "current_iteration": "I5",
+    "current_iteration": "I6",
     "next_task": "",  # bo'sh — avtomatik (eng kichik status:ready issue); matn yozilsa o'shani ko'rsatadi
 }
 
@@ -123,9 +123,17 @@ ITERATIONS = [
         "outcome": "M01–M22 ma'ruzalar va A1–A15 amaliy topshiriqlar matni — kod bilan parallel, I2–I5 davomida.",
     },
     {
+        "iteration": "I6",
+        "release": "R1",
+        "order": 8,
+        "name": "Pilotdan oldin (audit va egasi talablari)",
+        "est_points": 110,  # 2026-12-10: 68 issue (#542–#609), Claude 62 / Gemini 48
+        "outcome": "Audit #535–#540 tuzatishlari; talaba kartasi, jonli onlayn holat, progress, XP/reyting, qat'iy ketma-ketlik, ko'rib chiqish rejimi, chat sahifasi, LAN pilot profili.",
+    },
+    {
         "iteration": "R2",
         "release": "R2",
-        "order": 8,
+        "order": 9,
         "name": "R2 iteratsiyalari",
         "est_points": None,
         "outcome": "R1 dan keyin rejalashtiriladi.",
@@ -133,7 +141,7 @@ ITERATIONS = [
     {
         "iteration": "R3",
         "release": "R3",
-        "order": 9,
+        "order": 10,
         "name": "R3 iteratsiyalari",
         "est_points": None,
         "outcome": "R2 dan keyin rejalashtiriladi.",
@@ -141,7 +149,7 @@ ITERATIONS = [
     {
         "iteration": "R4",
         "release": "R4",
-        "order": 10,
+        "order": 11,
         "name": "R4 iteratsiyalari",
         "est_points": None,
         "outcome": "Pilot natijalariga qarab.",

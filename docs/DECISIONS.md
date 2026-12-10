@@ -3,6 +3,54 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-10 (sessiyada — rejalashtirish, I6)
+- **Hammasi pilotdan oldin** (R2 deb belgilanganlardan tashqari): audit #535–#540 tuzatishlari va quyidagi yangi talablar
+  — iteratsiya **I6 "Pilotdan oldin"**, issue'lar #542–#609. SRS o'zgarishlari — PR #541 (v2.2, egasi merge qiladi).
+- **Audit savollariga javoblar:**
+  1. Server izolyatsiyasi (S-01): **kerak emas** — MLab alohida serverda bo'ladi; gVisor R2 dan keyin (`docs/IDEAS.md`).
+     Olinadi: S-05 (ichki tarmoq `internal: true`, Redis paroli; P2 → P1) va S-04 (launcher tokeni faqat worker va launcher'da).
+  2. A01/A02 (F1): **A** — har lab o'z mavzusida, importda "bir mavzu — bir lab" tekshiruvi.
+  3. Testlarni aldash (S-02): **A** — `code_flags` kuchaytiriladi, runner'da toza builtins nusxasi; #496 R2 da qoladi.
+  4. Sertifikat (F3): **A** — baho < 90 ga tushsa o'qituvchiga ogohlantirish, bekor qilish admin qo'lida; bekor qilingandan
+     keyin ≥ 90 da yangi raqam bilan qayta beriladi.
+  5. Challenge (F8): **A** — SRS'da R1 uchun "faqat matn".
+  6. Ogohlantirish kanali (ARX-03): **B** — email.
+  7. PG ulanish puli (ARX-02): **A** — Django 5.2 psycopg pool, qisqa ADR.
+  8. Dizayn jarayoni: **A** — laboratoriya va jonli panel uchun avval `docs/design/` da 2 variantli statik mock-up (Gemini),
+     egasi tanlaydi, keyin quriladi.
+- **P2 → P1 ko'tarildi:** #540 F2 (oyna qayta ochilganda avtosaqlash), #535 S-05, #540 F3 (sessiya tugashi → login).
+- **"Mening ma'lumotlarim" (RPT-05):** faqat 5 bo'lim — Profil va akkaunt; Guruh va a'zolik; Ballar; Faollik va sessiyalar;
+  Sertifikat. **JSON eksport olib tashlanadi.** Huquqiy eslatma: talabaning shaxsga doir ma'lumotlariga kirish huquqi
+  sahifa orqali (ko'rish) ta'minlanadi; nusxa kerak bo'lsa o'qituvchi yoki admin orqali so'raladi. Siyosat matni
+  universitet yuristi bilan kelishilganda (SRS 7, ochiq savol) shu band ham tekshiriladi. Sertifikat "Mening ballarim"da ham
+  turadi (#532 da qilingan — `MyScoresPage` → `MyCertificates`, tekshirildi).
+- **O'qituvchi uchun "Talaba kartasi" (RPT-06):** talabaning barcha ma'lumotlari, qachon qaysi sahifaga kirgani va nima
+  qilgani, natijalari, AI tutor savollari — faqat o'z guruhi (IDOR testi). Guruh ma'lumotlarini eksport qilish qoladi
+  (RPT-01/02 Excel/PDF; yetishmasa to'ldiriladi).
+- **Jonli panel (MON-09/10):** har talaba onlayn/oflayn, onlaynlar qaysi sahifada va nima qilyapti; "faqat onlayn" filtri;
+  ulanish indikatori (yashil/sariq/qizil) va yuqori panelda "Jonli (N)" chipi.
+- **Ma'ruzalar sahifasi (CNT-12):** ma'ruza ko'rilgan/ko'rilmagan, test ishlangan/ishlanmagan, lab topshirilgan/jarayonda/
+  boshlanmagan; modul kartochkalari (darslar, lab x/y, foiz).
+- **Gamifikatsiya (GAM, yangi SRS bo'limi):** XP faqat server tasdiqlagan hodisalardan, kunlik chegara, rasmiy bahoga
+  ta'sir qilmaydi; darajalar va ML unvonlari ("Data Explorer" → "Junior ML Engineer" → "ML Engineer" → "ML Researcher");
+  nishonlar; guruh reytingi: "Sizning o'rningiz", top-3, guruh va davr filtri, ±5, nofaollarni yashirish, maxfiylik
+  (faqat ko'rinadigan ism, reytingdan yashirinish); yuqori panelda XP va daraja. Model va hisob qoidalari — ADR.
+- **Qat'iy ketma-ketlik (ACC-13):** guruh sozlamasi, default o'chiq; ma'ruza → lab → test → keyingi mavzu; qulf backend'da
+  (har endpoint) va UI'da (belgi va sabab). SRS ACC-01 ga istisno.
+- **O'qituvchi ko'rib chiqish rejimi (AGR-10):** lab va testlarni talaba kabi ishlatadi; natija bahoga, jurnalga, reytingga
+  yozilmaydi.
+- **Kirish oynalari sozlamasi:** har mavzu uchun bitta "Sozlash" dialogi, kalendar va vaqt tanlagich (Asia/Tashkent);
+  "Nazorat rejimi" "Hozir ochish"da ham saqlanadi (bug, #566).
+- **Chat (COM-07–09):** talaba uchun alohida "Chat" sahifasi (Telegram uslubi), rasmni sudrab tashlash va Ctrl+V; Enter —
+  yuborish, Shift+Enter — yangi qator, o'qilmaganlar, mute, pin, "faqat menda o'chirish"; Python kod bloklari
+  (ranglash, "laboratoriyaga nusxalash").
+- **Bitta faol sessiya (AUTH-10):** faqat nazorat rejimidagi oyna paytida (kompyuter xonasida joy almashish sabab doim emas).
+- **LAN pilot:** egasi o'z kompyuterini lokal tarmoqda server qilib pilot o'tkazishi uchun compose profili va
+  `docs/learn/lan-pilot.md` (Windows Docker Desktop + WSL2, NTP majburiy, firewall, kabel, Pyodide oldindan yuklash).
+- **R2 ga (issue emas) va rad etilganlar** — `docs/IDEAS.md`.
+- **Taqsimot:** backend, xavfsizlik, ekspluatatsiya, migratsiya — Claude; frontend va dizayn — Gemini; aralash ishlar ikki
+  issue (frontend backend'ga `blocked`).
+
 ## 2026-12-08 (sessiyada)
 - **Mustaqil topshiriq ko'rinishi (#491): A** — SRS ACC-01 saqlanadi: mustaqil topshiriq a'zo talabaga doim
   ochiq (kirish oynasi tekshirilmaydi). Zaxira yo'l (`A01` kodi) faqat topshiriq mavzusi talabaning kursida

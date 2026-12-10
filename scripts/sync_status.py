@@ -44,6 +44,7 @@ ITERATION_RELEASE = {
     "UI": "R1",
     "I5": "R1",
     "KONTENT": "R1",
+    "I6": "R1",
     "R2": "R2",
     "R3": "R3",
     "R4": "R4",
