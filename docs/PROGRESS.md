@@ -4,8 +4,9 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-10, run 1/2): main CI yashil (`f7808a0`), lokal backend 1787 passed (95.6%),
-  ochiq `alert:red-light` yo'q (#272/#273/#275 main-guard — soxta, izohlangan).
+- Holat: **Yashil** (2026-12-11, run 2/2): main CI yashil (`89dfb19`), lokal backend 1820 passed (95.6%),
+  ochiq `alert:red-light` yo'q. Topildi va tuzatildi: 2 ta sertifikat testi kechqurun (UTC 19:00 dan keyin) yiqilardi
+  — sana UTC'da solishtirilgan (PR #615).
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
@@ -15,13 +16,15 @@
   ready 48, blocked 20 (bog'liqlik). Effort: low 34% / medium 31% / high 35% (high — xavfsizlik, auth, migratsiya).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — PR #541 (`needs:owner`): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-10 run 1/2 (5 ball):** #546 login chegarasi (PR #613, merge), #559 bir mavzu — bir lab, A01 → M01
-  (PR #612), #543 psycopg pool + ADR-0010 (shu PR), #542 prod AI env (PR #611, `needs:owner`).
+- **2026-12-10 run 1/2 (5 ball):** #546 (PR #613), #559 (PR #612), #543 psycopg pool + ADR-0010 (PR #614),
+  #542 prod AI env (PR #611, `needs:owner`).
+- **2026-12-11 run 2/2 (6 ball):** #566 "Hozir ochish"da `proctored` (PR #615), #553 logout WS'larni yopadi va
+  #564 rol o'zgarsa a'zolik yopiladi (PR #616), #545 runner'da toza builtins + `code_flags` (PR #617,
+  security-reviewer), #554 dataset `PROTECT` (shu PR).
 
 ## Keyingi task
-- Claude (tavsiya tartibi): #544 tarmoq (S-05), #545 S-02, #566 nazorat rejimi bug'i, #575 LAN pilot, #553 logout WS,
-  #564 rol o'zgarishi; so'ng egasi talablarining backend'i (#569 presence, #570 progress, #568 talaba kartasi, #567,
-  #572, #573, #574, #576).
+- Claude (tavsiya tartibi): #544 tarmoq (S-05, `needs:owner`), #575 LAN pilot, #547 sandbox slot (S-06), #555, #552;
+  so'ng egasi talablarining backend'i (#569 presence, #570 progress, #568 talaba kartasi, #567, #572, #573, #574).
 - Gemini: #579 mock-up (egasi tanlaydi), #593 mustaqil topshiriq UI (P1), #594 avtosaqlash, #595 sessiya, #583 layout,
   keyin #584–#598.
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.

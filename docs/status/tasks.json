@@ -3373,7 +3373,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 03:23",
+   "planned": "2026-12-11 23:23",
    "points": 1
   },
   {
@@ -3384,12 +3384,12 @@
    "title": "[NFR-01] PostgreSQL ulanish puli: psycopg pool va CONN_MAX_AGE=0, ADR (ARX-02)",
    "req": "NFR-01",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#614",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-11 03:23",
+   "closed": "2026-12-10",
+   "planned": "",
    "points": 2
   },
   {
@@ -3405,7 +3405,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 23:23",
+   "planned": "2026-12-12 03:23",
    "points": 2
   },
   {
@@ -3416,7 +3416,7 @@
    "title": "[AGR-05] Testlarni aldashga qarshi: runner'da toza builtins va code_flags kuchaytirish (S-02)",
    "req": "AGR-05",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 03:23",
+   "planned": "2026-12-12 23:23",
    "points": 2
   },
   {
@@ -3501,7 +3501,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 23:23",
+   "planned": "2026-12-13 23:23",
    "points": 1
   },
   {
@@ -3533,7 +3533,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23",
+   "planned": "2026-12-14 03:23",
    "points": 2
   },
   {
@@ -3544,12 +3544,12 @@
    "title": "[AUTH-02] Logout ochiq WebSocket'larni yopsin (S-09)",
    "req": "AUTH-02",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#616",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-14 03:23",
+   "closed": "2026-12-11",
+   "planned": "",
    "points": 1
   },
   {
@@ -3560,12 +3560,12 @@
    "title": "[DAT-01] Kontent importi talabalarning dataset notebook'larini o'chirmasin (ARX-07)",
    "req": "DAT-01",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23",
+   "planned": "2026-12-11 23:23",
    "points": 1
   },
   {
@@ -3640,12 +3640,12 @@
    "title": "[AGR-07] A01 va A02 har biri o'z mavzusida; importda \"bir mavzu — bir lab\" tekshiruvi (#538 F1)",
    "req": "AGR-07",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#612",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-11 03:23",
+   "closed": "2026-12-10",
+   "planned": "",
    "points": 1
   },
   {
@@ -3720,12 +3720,12 @@
    "title": "[ADM-02] Rol talabadan o'zgarganda a'zolikni yopish (#538 F9)",
    "req": "ADM-02",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#616",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-16 03:23",
+   "closed": "2026-12-11",
+   "planned": "",
    "points": 1
   },
   {
@@ -3741,7 +3741,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23",
+   "planned": "2026-12-16 03:23",
    "points": 2
   },
   {
@@ -3752,12 +3752,12 @@
    "title": "[ACC-09] \"Hozir ochish\"da nazorat rejimi saqlansin (bug)",
    "req": "ACC-09",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#615",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-16 23:23",
+   "closed": "2026-12-11",
+   "planned": "",
    "points": 1
   },
   {
@@ -3789,7 +3789,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-16 23:23",
    "points": 2
   },
   {
@@ -3821,7 +3821,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-17 03:23",
    "points": 2
   },
   {
@@ -3869,7 +3869,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
@@ -3901,7 +3901,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 23:23",
+   "planned": "2026-12-18 03:23",
    "points": 2
   },
   {

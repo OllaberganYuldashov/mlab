@@ -146,3 +146,33 @@ def test_dat_01_non_members_forbidden(content: Path) -> None:
     client.force_authenticate(make_user())
     assert client.get("/api/datasets").status_code == 403
     assert client.get("/api/datasets/toy/file").status_code == 403
+
+
+# --- #554 (DAT-01, ARX-07): import talabalarning dataset ishlarini jim o'chirmaydi ---
+
+
+def test_dat_01_dataset_with_student_work_not_deleted_by_import(content: Path) -> None:
+    from apps.labs.models import DatasetLabWork
+
+    import_content(content)
+    work = DatasetLabWork.objects.create(
+        student=make_user(), dataset=Dataset.objects.get(), notebook={"cells": []}
+    )
+    _write(content, "datasets/sources.yaml", "datasets: []\n")
+    with pytest.raises(ContentError, match="toy") as exc:
+        import_content(content)
+    assert exc.value.path == "datasets/sources.yaml"
+    assert Dataset.objects.filter(name="toy").exists()
+    assert DatasetLabWork.objects.filter(pk=work.pk).exists()
+
+
+def test_dat_01_dataset_protect_at_db_level(content: Path) -> None:
+    from django.db.models import ProtectedError
+
+    from apps.labs.models import DatasetLabWork
+
+    import_content(content)
+    dataset = Dataset.objects.get()
+    DatasetLabWork.objects.create(student=make_user(), dataset=dataset, notebook={})
+    with pytest.raises(ProtectedError):
+        dataset.delete()
