@@ -54,8 +54,8 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
 | LOG_LEVEL | Log darajasi (default INFO), secret emas | .env.example | Server .env |
 | SECURE_SSL_REDIRECT | Prod: HTTP → HTTPS yo'naltirish (default true) | — | Server .env |
-| GEMINI_API_KEY | AI tutor | bo'sh (AI_PROVIDER=fake) | Server .env |
-| AI_PROVIDER, GEMINI_MODEL, AI_DAILY_LIMIT_PER_STUDENT, AI_DAILY_LIMIT_TOTAL, AI_TUTOR_RATE | AI sozlamalari (prod: `gemini`, `fake` taqiqlangan) | .env.example | Server .env |
+| GEMINI_API_KEY | AI tutor (prod compose'da majburiy, #542) | bo'sh (AI_PROVIDER=fake) | Server .env |
+| AI_PROVIDER, GEMINI_MODEL, AI_DAILY_LIMIT_PER_STUDENT, AI_DAILY_LIMIT_TOTAL, AI_TUTOR_RATE | AI sozlamalari (prod: `gemini`, `fake` taqiqlangan; `compose.prod.yaml` `x-backend-env` orqali web/worker/beat/migrate'ga uzatiladi, launcher'ga emas) | .env.example | Server .env |
 | SANDBOX_* | Sandbox cheklovlari | .env.example | Server .env |
 | PUBLIC_BASE_URL | Sertifikat QR havolasi | localhost | Server .env |
 | DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS | Deploy (faqat SSH usuli tanlansa; self-hosted runner usulida kerak emas) | — | GitHub Secrets |

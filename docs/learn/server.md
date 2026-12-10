@@ -27,7 +27,12 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
    POSTGRES_PASSWORD=<kamida 24 belgi tasodifiy>
    TRUSTED_PROXY_COUNT=1
    SANDBOX_LAUNCHER_TOKEN=<python3 -c "import secrets;print(secrets.token_urlsafe(32))">
+   DOCKER_GID=<stat -c %g /var/run/docker.sock>
+   AI_PROVIDER=gemini
+   GEMINI_API_KEY=<Google AI Studio kaliti>
    ```
+   `AI_PROVIDER`/`GEMINI_API_KEY` yoki boshqa majburiy qiymat bo'lmasa, `docker compose` hech narsani boshlamaydi va
+   qaysi o'zgaruvchi yetishmasligini aytadi (#542). Tekshirish: `docker compose -f deploy/compose.prod.yaml --env-file /opt/mlab/.env config >/dev/null`.
    Keyin `chmod 600 /opt/mlab/.env`. (Domen tayyor bo'lmasa sinov uchun `SITE_ADDRESS=:80` va `SECURE_SSL_REDIRECT=false`.)
 4. **Domen:** DNS'da `A` yozuvi serverning IP'siga; 80 va 443 portlar tashqaridan ochiq (Caddy sertifikatni o'zi oladi).
 5. **Deploy:** repo ildizida `deploy/deploy.sh good-<oxirgi teg>` (teglar GitHub'dagi "Tags" bo'limida). Skript: tegni oladi,
