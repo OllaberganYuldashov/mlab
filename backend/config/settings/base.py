@@ -19,11 +19,28 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 # --- Majburiy sozlamalar (fail fast) ---
 SECRET_KEY = env.required("SECRET_KEY")
 ALLOWED_HOSTS = env.required_list("ALLOWED_HOSTS")
-# CONN_HEALTH_CHECKS: ulanish qayta ishlatishdan oldin tekshiriladi (DB restart — 500 emas; #435).
+# #543 (ARX-02, ADR-0010): ASGI ostida `CONN_MAX_AGE>0` thread'ga bog'langan ulanishlarni
+# oqizardi (3x yuklamada `too many clients`). Endi har jarayonda psycopg pool: `CONN_MAX_AGE=0`
+# (pool talabi), ulanishlar soni `DB_POOL_MAX_SIZE` dan oshmaydi. CONN_HEALTH_CHECKS — pool
+# ulanishni berishdan oldin tekshiradi (DB restart — 500 emas; #435). Byudjet — ADR-0010.
+DB_POOL_MIN_SIZE = env.optional_int("DB_POOL_MIN_SIZE", 1)
+DB_POOL_MAX_SIZE = env.optional_int("DB_POOL_MAX_SIZE", 10)
+if not 1 <= DB_POOL_MIN_SIZE <= DB_POOL_MAX_SIZE:
+    raise ImproperlyConfigured(
+        "DB_POOL_MIN_SIZE: 1 ≤ DB_POOL_MIN_SIZE ≤ DB_POOL_MAX_SIZE bo'lishi kerak"
+    )
 DATABASES = {
     "default": {
         **env.database("DATABASE_URL"),
-        "CONN_MAX_AGE": 60,
+        "CONN_MAX_AGE": 0,
+        "OPTIONS": {
+            "pool": {
+                "min_size": DB_POOL_MIN_SIZE,
+                "max_size": DB_POOL_MAX_SIZE,
+                "timeout": 10,  # bo'sh ulanish 10 s da topilmasa — xato, cheksiz navbat emas
+            },
+        },
+        # Django buni pool'ga `check=ConnectionPool.check_connection` qilib uzatadi.
         "CONN_HEALTH_CHECKS": True,
     }
 }
