@@ -1,6 +1,6 @@
 code: A01
 title: "Pandas va NumPy: yuklash va tozalash"
-topic: M02
+topic: M01
 statement: |
   **Dataset:** `{dataset}`, **ustun:** `{column}`.
 
