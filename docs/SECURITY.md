@@ -34,7 +34,8 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | LAB_ACTIVITY_RATE | Laboratoriyadagi faollik (heartbeat, qadam, xato — MON-06), talaba bo'yicha (default 30/min) | .env.example | Server .env |
 | SECTION_CREATE_RATE | Guruh yaratish, o'qituvchi bo'yicha (default 30/hour) | .env.example | Server .env |
 | AUTH_LOGIN_RATE | Login so'rovlari IP bo'yicha (default 120/minute); lockout (5 xato → 15 daqiqa, Hemis ID + IP) kodda qat'iy | .env.example | Server .env |
-| AUTH_LOGIN_GLOBAL_RATE | Umumiy login chegarasi (default 600/minute; Argon2 yuklamasi) | .env.example | Server .env |
+| AUTH_LOGIN_GLOBAL_RATE | Umumiy XATO loginlar chegarasi (default 600/minute) — bloklamaydi, `auth.global_rate_exceeded` ogohlantirishi (#546) | .env.example | Server .env |
+| AUTH_LOGIN_HEMIS_ID_RATE | Hemis ID bo'yicha xato loginlar, IP'dan qat'i nazar (default 30/hour; #546) — ko'p IP'dan bitta akkauntni taxminlashga qarshi | .env.example | Server .env |
 | AUTH_CHANGE_PASSWORD_RATE | Parol almashtirish urinishlari, foydalanuvchi bo'yicha (default 10/hour) | .env.example | Server .env |
 | AUTH_RESET_PASSWORD_RATE | Parol tiklash, tiklovchi bo'yicha (default 60/hour) | .env.example | Server .env |
 | AUTH_INSTRUCTOR_CREATE_RATE | O'qituvchi yaratish, yaratuvchi bo'yicha (default 30/hour) | .env.example | Server .env |
@@ -96,6 +97,17 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
   (chatda). Rasm qayta kodlanadi (EXIF/GPS o'chadi, ≤ 512 px), URL tasodifiy token (har yangi rasmda yangisi) va
   baribir ruxsat bilan tekshiriladi. Audit'ga email/telefon qiymati emas, faqat maydon nomi yoziladi.
   Profil AI tutor kontekstiga qo'shilmaydi (`apps/accounts/profiles.py`). Saqlash — akkaunt bilan birga.
+
+## Login cheklovlari (AUTH-02, #546)
+
+| Qatlam | Kalit | Oshsa | Qoldiq xavf |
+| --- | --- | --- | --- |
+| Lockout | Hemis ID + IP, 5 xato | 15 daqiqa 429 (`code: lockout`) | — |
+| IP chegarasi (`AUTH_LOGIN_RATE`) | IP (IPv6 — /64) | 429 (`code: ip`), parol tekshirilmaydi | Botnet ko'p IP bilan aylanib o'tadi |
+| Hemis ID chegarasi (`AUTH_LOGIN_HEMIS_ID_RATE`) | Hemis ID, IP'dan qat'i nazar | 429 (`code: hemis_id`) ≤ 1 soat | **Akkaunt egasini bloklash:** Hemis ID ma'lum bo'lsa, 2+ IP'dan 30 xato egasini ham (to'g'ri parol bilan) 1 soatgacha kiritmaydi. Qabul qilingan murosa (#546): akkauntni taxminlashdan himoya ustun. Staff akkauntlari bloklansa — `auth` loglarida `hemis_id` 429 ko'rinadi. |
+| Umumiy (`AUTH_LOGIN_GLOBAL_RATE`) | Butun platforma, faqat xatolar | Bloklamaydi — `auth.global_rate_exceeded` ogohlantirishi | Argon2 yuklamasini faqat IP chegarasi cheklaydi; ogohlantirish kelsa — `AUTH_LOGIN_RATE`ni pasaytirish |
+
+Hisoblagichlar Redis'da Lua skripti bilan atomik (TTL'siz yoki manfiy qiymat qolmaydi); kalitlar SHA-256 xeshi.
 
 ## Sandbox tahdidlar modeli (SRS 8-bo'lim)
 
