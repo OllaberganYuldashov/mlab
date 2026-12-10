@@ -162,6 +162,7 @@ def test_auth_02_lockout_after_5_failures_even_with_correct_password(
     response = _login(csrf_client, student.hemis_id, PASSWORD)
     assert response.status_code == 429
     assert "15 daqiqa" in response.json()["detail"]
+    assert response.json()["code"] == "lockout"
     assert "_auth_user_id" not in csrf_client.session
 
 
@@ -313,13 +314,16 @@ def test_auth_02_ip_rate_applies_to_admin_login_across_hemis_ids() -> None:
     assert "_auth_user_id" not in client.session
 
 
-def test_auth_02_global_login_cap() -> None:
+def test_auth_02_global_failures_warn_but_do_not_block() -> None:
+    # #546: umumiy chegara endi bloklamaydi (to'liq tekshiruv — test_auth_02_global_rate.py).
     from django.test import override_settings
 
     with override_settings(AUTH_LOGIN_GLOBAL_RATE="2/minute"):
-        assert not lockout.over_rate("10.0.0.1")
-        assert not lockout.over_rate("10.0.0.2")
-        assert lockout.over_rate("10.0.0.3")
+        for i in range(3):
+            ip = f"10.0.0.{i}"
+            lockout.failed(f"{i:012d}", ip, lockout.begin(f"{i:012d}", ip))
+        assert lockout.global_failures() == 3
+        assert lockout.begin("123456789012", "10.0.0.9").allowed
 
 
 def test_auth_02_ipv6_lockout_per_64(csrf_client: Client, student: User) -> None:

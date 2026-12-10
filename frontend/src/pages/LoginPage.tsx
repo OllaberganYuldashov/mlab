@@ -1,8 +1,19 @@
 import { type FormEvent, useState } from "react";
 import { api, type Me } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
-import { t } from "../i18n";
+import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
+
+// #546: 429 sababi (`code`) bo'yicha xabar — 15 daqiqalik blok, Hemis ID yoki tarmoq chegarasi.
+const LOCKED_KEYS: Record<string, MessageKey> = {
+  hemis_id: "login.lockedHemisId",
+  ip: "login.lockedIp",
+};
+
+function lockedMessageKey(data: unknown): MessageKey {
+  const code = (data as { code?: unknown } | null)?.code;
+  return (typeof code === "string" && LOCKED_KEYS[code]) || "login.locked";
+}
 
 export default function LoginPage({ onLogin }: { onLogin: (me: Me) => void }) {
   const [hemisId, setHemisId] = useState("");
@@ -21,7 +32,7 @@ export default function LoginPage({ onLogin }: { onLogin: (me: Me) => void }) {
       });
       if (result.ok) onLogin(result.data);
       else if (result.networkError) setError(t("common.networkError"));
-      else if (result.status === 429) setError(t("login.locked"));
+      else if (result.status === 429) setError(t(lockedMessageKey(result.data)));
       else if (result.status === 400) setError(t("login.failed"));
       else setError(t("common.unexpectedError"));
     } catch {

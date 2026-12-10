@@ -3433,6 +3433,16 @@ components:
       description: |-
         * `ok` - ok
         * `fail` - fail
+    CodeEnum:
+      enum:
+      - lockout
+      - hemis_id
+      - ip
+      type: string
+      description: |-
+        * `lockout` - lockout
+        * `hemis_id` - hemis_id
+        * `ip` - ip
     CodeFlagsEnum:
       enum:
       - trace
@@ -4419,7 +4429,10 @@ components:
       properties:
         detail:
           type: string
+        code:
+          $ref: '#/components/schemas/CodeEnum'
       required:
+      - code
       - detail
     LoginRequest:
       type: object

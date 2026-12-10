@@ -34,7 +34,8 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | LAB_ACTIVITY_RATE | Laboratoriyadagi faollik (heartbeat, qadam, xato — MON-06), talaba bo'yicha (default 30/min) | .env.example | Server .env |
 | SECTION_CREATE_RATE | Guruh yaratish, o'qituvchi bo'yicha (default 30/hour) | .env.example | Server .env |
 | AUTH_LOGIN_RATE | Login so'rovlari IP bo'yicha (default 120/minute); lockout (5 xato → 15 daqiqa, Hemis ID + IP) kodda qat'iy | .env.example | Server .env |
-| AUTH_LOGIN_GLOBAL_RATE | Umumiy login chegarasi (default 600/minute; Argon2 yuklamasi) | .env.example | Server .env |
+| AUTH_LOGIN_GLOBAL_RATE | Umumiy XATO loginlar chegarasi (default 600/minute) — bloklamaydi, `auth.global_rate_exceeded` ogohlantirishi (#546) | .env.example | Server .env |
+| AUTH_LOGIN_HEMIS_ID_RATE | Hemis ID bo'yicha xato loginlar, IP'dan qat'i nazar (default 30/hour; #546) — ko'p IP'dan bitta akkauntni taxminlashga qarshi | .env.example | Server .env |
 | AUTH_CHANGE_PASSWORD_RATE | Parol almashtirish urinishlari, foydalanuvchi bo'yicha (default 10/hour) | .env.example | Server .env |
 | AUTH_RESET_PASSWORD_RATE | Parol tiklash, tiklovchi bo'yicha (default 60/hour) | .env.example | Server .env |
 | AUTH_INSTRUCTOR_CREATE_RATE | O'qituvchi yaratish, yaratuvchi bo'yicha (default 30/hour) | .env.example | Server .env |

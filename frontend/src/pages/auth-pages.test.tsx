@@ -72,6 +72,24 @@ describe("/login (AUTH-02)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["login.locked"]);
   });
 
+  it.each([
+    ["hemis_id", "login.lockedHemisId"],
+    ["ip", "login.lockedIp"],
+    ["lockout", "login.locked"],
+  ] as const)("429 sababi %s — mos xabar (#546)", async (code, key) => {
+    mockApi({
+      ...NO_SESSION,
+      "POST /api/auth/login": () => ({ status: 429, body: { detail: "x", code } }),
+    });
+    visit("/login");
+    render(<App />);
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText(messages["field.hemisId"]), "1");
+    await user.type(screen.getByLabelText(messages["field.password"]), "x");
+    await user.click(screen.getByRole("button", { name: messages["login.submit"] }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages[key]);
+  });
+
   it("tarmoq xatosi — tushunarli xabar", async () => {
     vi.stubGlobal(
       "fetch",

@@ -2069,6 +2069,13 @@ export interface components {
          */
         CheckEnum: "ok" | "fail";
         /**
+         * @description * `lockout` - lockout
+         *     * `hemis_id` - hemis_id
+         *     * `ip` - ip
+         * @enum {string}
+         */
+        CodeEnum: "lockout" | "hemis_id" | "ip";
+        /**
          * @description * `trace` - trace
          *     * `audit_hook` - audit_hook
          *     * `signal` - signal
@@ -2459,6 +2466,7 @@ export interface components {
         };
         LoginLocked: {
             detail: string;
+            code: components["schemas"]["CodeEnum"];
         };
         LoginRequest: {
             hemis_id: string;

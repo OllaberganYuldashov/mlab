@@ -11,7 +11,7 @@ from apps.accounts import lockout
 from apps.accounts.models import User
 from apps.accounts.net import client_ip
 
-LOCKED_ATTR = "_mlab_login_locked"
+LOCKED_ATTR = "_mlab_login_locked"  # rad etish sababi (bo'sh emas = rad etildi)
 FAILURES_ATTR = "_mlab_login_failures_before"
 
 
@@ -30,11 +30,11 @@ class LockoutModelBackend(ModelBackend):
     ) -> User | None:
         hemis_id = normalize_login(kwargs.pop("hemis_id", None) or username)
         ip = client_ip(request) if request is not None else "-"
-        if lockout.over_rate(ip):
-            return self._reject(request)
+        if lockout.over_ip_rate(ip):
+            return self._reject(request, "ip")
         attempt = lockout.begin(hemis_id, ip)
         if not attempt.allowed:
-            return self._reject(request)
+            return self._reject(request, attempt.reason)
         if request is not None:
             setattr(request, FAILURES_ATTR, attempt.failures_before)
         user = super().authenticate(request, username=hemis_id, password=password, **kwargs)
@@ -50,7 +50,7 @@ class LockoutModelBackend(ModelBackend):
         return user
 
     @staticmethod
-    def _reject(request: HttpRequest | None) -> None:
+    def _reject(request: HttpRequest | None, reason: str) -> None:
         if request is not None:
-            setattr(request, LOCKED_ATTR, True)
+            setattr(request, LOCKED_ATTR, reason)  # "ip" | "lockout" | "hemis_id" (xabar tanlanadi)
         return None
