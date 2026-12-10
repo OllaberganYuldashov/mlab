@@ -175,6 +175,8 @@ class WindowPutSerializer(serializers.Serializer[Any]):
 
 class OpenNowSerializer(serializers.Serializer[Any]):
     minutes = serializers.IntegerField(min_value=1, max_value=MAX_OPEN_MINUTES, required=False)
+    # #566 (ACC-09): berilmasa — mavjud oynaning nazorat rejimi saqlanadi.
+    proctored = serializers.BooleanField(required=False)
 
 
 class _WindowAction(APIView):
@@ -209,12 +211,10 @@ class OpenNowView(_WindowAction):
         now = timezone.now()
         minutes = data.validated_data.get("minutes")
         closes = now + timedelta(minutes=minutes) if minutes else None
-        return self._change(
-            request,
-            section_id,
-            code,
-            {"mode": WindowMode.OPEN_NOW, "opens_at": now, "closes_at": closes},
-        )
+        values: dict[str, Any] = {"mode": WindowMode.OPEN_NOW, "opens_at": now, "closes_at": closes}
+        if "proctored" in data.validated_data:
+            values["proctored"] = data.validated_data["proctored"]
+        return self._change(request, section_id, code, values)
 
 
 class CloseView(_WindowAction):

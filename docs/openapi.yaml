@@ -5395,6 +5395,8 @@ components:
           type: integer
           maximum: 10080
           minimum: 1
+        proctored:
+          type: boolean
     OutcomeEnum:
       enum:
       - ok
