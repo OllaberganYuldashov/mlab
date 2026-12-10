@@ -30,6 +30,7 @@ Har run oxirida `JOURNAL.md`ga qisqa yozuv qo'shiladi.
 | `css-design-tokens.md` ✅ | R1 (UI) | Dizayn tizimi: CSS tokenlari, WCAG AA kontrast, umumiy komponentlar |
 | `docker.md` ✅, `caddy.md` ✅, `server.md` (R0-16) | R0 | Universitet serverida ishga tushirish, zaxira |
 | `celery-channels.md` ✅ | R0–I1 | Fon vazifalari va real vaqt (WebSocket) |
+| `connection-pooling.md` ✅ | I6 | PostgreSQL ulanish puli: nega ASGI'da ulanishlar oqardi, byudjet (ADR-0010) |
 | `sections.md` ✅ | I1 | Guruhlar, a'zolik invariantlari, oynalar va vaqt, real vaqt |
 | `sandbox.md` ✅ | I3 | Talaba kodi serverda xavfsiz tekshirilishi (konteyner, navbat, launcher) |
 | `pyodide.md` ✅ | I2 | Python brauzerda qanday ishlaydi |

@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-10",
- "next_task": "#542 [NFR-08] Prod compose: AI sozlamalarini konteynerlarga uzatish (ARX-01, P0)",
+ "next_task": "#544 [NFR-08] Prod tarmoqlarini ajratish, Redis paroli, launcher tokeni faqat worker'ga (S-05, S-04)",
  "milestones": [
   {
    "number": 1,
@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 68,
-   "closed_issues": 0
+   "open_issues": 67,
+   "closed_issues": 1
   }
  ],
  "tasks": [
@@ -3210,12 +3210,12 @@
    "title": "[NFR-08] Prod compose: AI sozlamalarini konteynerlarga uzatish (ARX-01, P0)",
    "req": "NFR-08",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": "2026-12-11 03:23"
   },
   {
    "release": "R1",
@@ -3225,12 +3225,12 @@
    "title": "[NFR-01] PostgreSQL ulanish puli: psycopg pool va CONN_MAX_AGE=0, ADR (ARX-02)",
    "req": "NFR-01",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-10 23:23"
+   "planned": "2026-12-11 03:23"
   },
   {
    "release": "R1",
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 03:23"
+   "planned": "2026-12-11 23:23"
   },
   {
    "release": "R1",
@@ -3260,7 +3260,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 03:23"
+   "planned": "2026-12-11 23:23"
   },
   {
    "release": "R1",
@@ -3270,12 +3270,12 @@
    "title": "[AUTH-02] Umumiy login chegarasi to'g'ri parolli foydalanuvchini bloklamasin (S-03)",
    "req": "AUTH-02",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#613",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-11 23:23"
+   "closed": "2026-12-10",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3290,7 +3290,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 23:23"
+   "planned": "2026-12-12 03:23"
   },
   {
    "release": "R1",
@@ -3320,7 +3320,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 03:23"
+   "planned": "2026-12-12 23:23"
   },
   {
    "release": "R1",
@@ -3350,7 +3350,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 23:23"
+   "planned": "2026-12-13 23:23"
   },
   {
    "release": "R1",
@@ -3380,7 +3380,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23"
+   "planned": "2026-12-14 03:23"
   },
   {
    "release": "R1",
@@ -3395,7 +3395,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23"
+   "planned": "2026-12-14 03:23"
   },
   {
    "release": "R1",
@@ -3425,7 +3425,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3440,7 +3440,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3465,12 +3465,12 @@
    "title": "[AGR-07] A01 va A02 har biri o'z mavzusida; importda \"bir mavzu — bir lab\" tekshiruvi (#538 F1)",
    "req": "AGR-07",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-11 03:23"
   },
   {
    "release": "R1",
@@ -3500,7 +3500,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3530,7 +3530,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3545,7 +3545,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3560,7 +3560,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3575,7 +3575,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3590,7 +3590,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3605,7 +3605,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3620,7 +3620,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3635,7 +3635,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
@@ -3665,7 +3665,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
@@ -3680,7 +3680,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": "2026-12-18 03:23"
   },
   {
    "release": "R1",
@@ -3695,7 +3695,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": "2026-12-18 03:23"
   },
   {
    "release": "R1",
@@ -3710,7 +3710,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23"
+   "planned": "2026-12-18 23:23"
   },
   {
    "release": "R1",

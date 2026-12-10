@@ -148,10 +148,11 @@ def test_agr_03_490_prod_requires_strong_launcher_token(token: str) -> None:
 
 
 def test_nfr_16_db_connections_are_health_checked() -> None:
-    # #435: CONN_MAX_AGE bilan uzilgan ulanish qayta ishlatilmasin (CONN_HEALTH_CHECKS).
+    # #435: uzilgan ulanish qayta ishlatilmasin. #543 dan Django buni psycopg pool'ga
+    # `check_connection` qilib uzatadi; CONN_MAX_AGE=0 — pool talabi (test_nfr_01_db_pool.py).
     from django.conf import settings
 
-    assert settings.DATABASES["default"]["CONN_MAX_AGE"] > 0
+    assert settings.DATABASES["default"]["OPTIONS"]["pool"]
     assert settings.DATABASES["default"]["CONN_HEALTH_CHECKS"] is True
 
 
