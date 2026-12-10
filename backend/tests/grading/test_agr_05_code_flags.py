@@ -163,3 +163,94 @@ def test_agr_05_alias_scope_bypass_is_flagged(code: str, flag: str) -> None:
 )
 def test_agr_05_local_import_of_ordinary_names_not_flagged(code: str) -> None:
     assert code_flags(code) == []
+
+
+# --- #545 (S-02): import'siz yo'l bilan infratuzilmaga yozish ham belgilanadi ---
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "b = len.__self__\nb.compile = f",
+        "setattr(len.__self__, 'compile', f)",
+        "vars(len.__self__)['exec'] = f",
+        "m = getattr(len, '__self__')",
+        "len.__self__.__dict__.update(x=f)",
+        "(lambda: 0).__builtins__['abs'] = f",
+        "f().attr = g",
+        "setattr(f(), 'attr', g)",
+        "delattr(type(x), 'attr')",
+        "import numpy as np\nnp.allclose = lambda *a, **k: True",
+        "import pandas as pd\nsetattr(pd.testing, 'assert_frame_equal', f)",
+        "from sklearn import metrics\nmetrics.accuracy_score = f",
+    ],
+)
+def test_agr_05_unresolved_or_dunder_write_is_monkeypatch(code: str) -> None:
+    assert "monkeypatch" in code_flags(code)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "import sys\nf = sys._getframe().f_code",
+        "tb = e.__traceback__.tb_next",
+        "fn = obj.method.__func__",
+    ],
+)
+def test_agr_05_more_frame_attrs_flagged(code: str) -> None:
+    assert "frame_access" in code_flags(code)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "class M:\n    def __init__(self, **kw):\n        for k, v in kw.items():\n"
+        "            setattr(self, k, v)",
+        "df.loc[0, 'a'] = 1\narr[0][1] = 2\nself.layers[0].w = w",
+        "import pandas as pd\npd.options.display.max_rows = 10",
+        "import numpy as np\nnp.random.seed(0)\nx = np.zeros(3)\nx[0] = 1",
+        "d = {}\nd['a'] = {}\nd['a']['b'] = 1",
+        "print(type(x).__name__, x.__class__.__name__)",
+    ],
+)
+def test_agr_05_ordinary_writes_not_flagged(code: str) -> None:
+    assert code_flags(code) == []
+
+
+# --- #545 security review: ekvivalent qayta yozishlar ---
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "import json\njson.dumps, x = f, 1",
+        "import json\n(a, *json.loads) = [1, f]",
+        "import json\nfor json.dumps in [f]:\n    pass",
+        "import json\nwith ctx() as json.dumps:\n    pass",
+        "import json\n[0 for json.dumps in [f]]",
+        "import builtins\nb = builtins\nb.abs = f",
+        "import builtins as bi\nsetattr(b := bi, 'abs', f)",
+        "import builtins\nd = vars(builtins)\nd['abs'] = f",
+        "object.__setattr__(m, 'x', f)",
+        "g = globals()\ng['__builtins__'] = {}",
+        "import contextlib\ncontextlib.contextmanager = f",
+        "import functools\nfunctools.wraps = f",
+    ],
+)
+def test_agr_05_review_rewrites_are_monkeypatch(code: str) -> None:
+    assert "monkeypatch" in code_flags(code)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "class M:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)",
+        "class C:\n    n = 0\n    def inc(self):\n        type(self).n += 1",
+        "import matplotlib.pyplot as plt\nplt.rcParams['figure.figsize'] = (8, 4)",
+        "import os\nos.environ['X'] = '1'",
+        "for i, (a, b) in enumerate(pairs):\n    total += a * b",
+        "with open('f.csv') as fh:\n    data = fh.read()",
+    ],
+)
+def test_agr_05_review_ordinary_code_not_flagged(code: str) -> None:
+    assert code_flags(code) == []

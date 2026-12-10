@@ -90,6 +90,20 @@ scikit-learn 1.8.0 ...). Aks holda talaba "Tekshirish"da o'tib, "Topshirish"da y
     tushunish savollari (INT-02) natijasi bilan birga qabul qiladi;
   - tahlil iterativ (`ast.walk`): juda chuqur ifoda bilan tahlilni yiqitib bo'lmaydi; parser rad etgan kod
     sandbox'da ham kompilyatsiya bo'lmaydi, demak hook ham ishlamaydi;
+  - **#545 (S-02, 2026-12-11):** ikki qatlam qo'shildi.
+    - *Himoya:* bola jarayon talaba kodidan **oldin** `builtins` lug'atining nusxasini oladi; test fayllari shu
+      toza nusxa bilan kompilyatsiya qilinadi va bajariladi (har faylga yangi nusxa). Talaba kodi umumiy
+      `builtins` modulini o'zgartirsa ham, test yuklash va **test manbasidagi** `abs`, `len`, `sum` ... asl
+      holida qoladi. Testlar chaqiradigan kutubxona kodi (numpy, sklearn) esa jonli `builtins` ni ko'radi.
+    - *Aniqlash:* `monkeypatch` endi import'siz yo'llarni ham ushlaydi — `__self__`, `__dict__`, `__builtins__`,
+      `__setattr__` atributlari (o'qish ham; `self.__dict__` — ruxsat), `vars(x)`, nishoni oddiy zanjir bo'lmagan
+      yozish yoki `setattr` (`f().x = ...`), tuple/`for`/`with` nishonlari, modulni oddiy nomga bog'lash
+      (`b = builtins`). Import qilingan **har qanday** modulga yozish belgilanadi; ruxsat ro'yxati — `os.environ`,
+      `pandas.options`, `matplotlib` `rcParams`.
+      `frame_access` ga `f_code`, `tb_next`, `__func__` qo'shildi.
+    - *Nima qoladi (#496):* testlar baribir talaba kodi bilan bitta jarayonda — talaba import qilingan modullarni
+      (masalan, `json`) yoki runner'ning o'zini o'zgartira oladi; bu faqat belgi bilan aniqlanadi. To'liq yopish —
+      testlarni talaba kodisiz jarayonda bajarish (B varianti).
   - cheklov: bu aniqlash, himoya emas — `exec(base64...)` kabi yashirish `dynamic_code` bilan belgilanadi, lekin
     mazmuni ochilmaydi. Kuchli himoya (**B**: talaba jarayoni faqat ma'lumot qaytaradi, assert'lar talaba kodisiz
     jarayonda) — R2/R3 backlog'i.
