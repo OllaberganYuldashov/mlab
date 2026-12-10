@@ -23,11 +23,11 @@ Qo'shimcha (API va Django Admin login'i uchun bir xil, backend ichida):
 
 from __future__ import annotations
 
-import contextlib
 import hashlib
 import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 from django.conf import settings
 from django.core.cache import cache
@@ -50,13 +50,34 @@ def _key(kind: str, *parts: str) -> str:
     return f"auth:{kind}:{digest}"
 
 
+# #546 security-review: `cache.incr`/`decr` — EXISTS + INCRBY ikki buyruq; oraliqda kalit muddati
+# tugasa, TTL'siz (abadiy) yoki manfiy hisoblagich qolardi. Lua skripti Redis'da atomik bajariladi.
+_INCR_SCRIPT = """
+local v = redis.call('INCR', KEYS[1])
+if redis.call('TTL', KEYS[1]) < 0 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+return v
+"""
+_REFUND_SCRIPT = """
+local v = tonumber(redis.call('GET', KEYS[1]) or '0')
+if v > 0 then return redis.call('DECR', KEYS[1]) end
+return 0
+"""
+
+
+def _eval(script: str, key: str, *args: int) -> int:
+    full_key = cache.make_and_validate_key(key)
+    client: Any = cache._cache.get_client(full_key, write=True)  # type: ignore[attr-defined]
+    return int(client.eval(script, 1, full_key, *args))
+
+
 def _incr(key: str, ttl: int) -> int:
-    cache.add(key, 0, ttl)  # SET NX — oynani birinchi urinish ochadi
-    try:
-        return int(cache.incr(key))  # Redis INCRBY — atomik
-    except ValueError:  # kalit shu orada muddati tugab o'chdi
-        cache.add(key, 1, ttl)
-        return 1
+    """Atomik INCR; oynani birinchi urinish ochadi, TTL'siz kalit qolmaydi."""
+    return _eval(_INCR_SCRIPT, key, ttl)
+
+
+def _refund(key: str) -> None:
+    """Band qilingan urinishni qaytaradi; 0 dan pastga tushmaydi, yo'q kalitni yaratmaydi."""
+    _eval(_REFUND_SCRIPT, key)
 
 
 @dataclass(frozen=True)
@@ -93,6 +114,9 @@ def begin(hemis_id: str, ip: str) -> Attempt:
         return Attempt(allowed=False, failures_before=MAX_FAILURES, reason="lockout")
     limit, seconds = _parse_rate(str(settings.AUTH_LOGIN_HEMIS_ID_RATE))
     if _incr(_key("fail-id", hemis_id), seconds) > limit:  # parallel so'rovlar — atomik band qilish
+        # Parol tekshirilmadi: Hemis ID + IP urinishi ham qaytariladi (IP lockout'ga tushmasin).
+        _refund(_key("fail", hemis_id, ip))
+        _refund(_key("fail-id", hemis_id))
         return Attempt(allowed=False, failures_before=count - 1, reason="hemis_id")
     return Attempt(allowed=True, failures_before=count - 1)
 
@@ -107,9 +131,7 @@ def failed(hemis_id: str, ip: str, attempt: Attempt) -> None:
 def succeeded(hemis_id: str, ip: str) -> None:
     cache.delete_many([_key("fail", hemis_id, ip), _key("lock", hemis_id, ip)])
     # Band qilingan Hemis ID urinishi qaytariladi: haqiqiy kirishlar chegarani yemaydi.
-    # ValueError — oyna shu orada tugadi, qaytaradigan narsa yo'q.
-    with contextlib.suppress(ValueError):
-        cache.decr(_key("fail-id", hemis_id))
+    _refund(_key("fail-id", hemis_id))
 
 
 def hemis_id_over_rate(hemis_id: str) -> bool:

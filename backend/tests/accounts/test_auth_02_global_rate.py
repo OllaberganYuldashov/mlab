@@ -8,6 +8,7 @@ xatolarni sanaydi va ogohlantiradi (log); Hemis ID bo'yicha alohida chegara (xat
 from __future__ import annotations
 
 import logging
+from unittest import mock
 
 import pytest
 from django.core.cache import cache
@@ -119,3 +120,36 @@ def test_auth_02_hemis_id_rate_setting_validated(value: str) -> None:
 
     with pytest.raises(ImproperlyConfigured):
         _validate_login_rate("AUTH_LOGIN_HEMIS_ID_RATE", value)
+
+
+# --- security-review (#546): Redis hisoblagichlari ---
+
+
+def test_auth_02_counter_never_left_without_ttl() -> None:
+    key = lockout._key("fail-id", "123456789012")
+    full = cache.make_and_validate_key(key)
+    client = cache._cache.get_client(full, write=True)  # type: ignore[attr-defined]
+    client.set(full, 3)  # oldingi xato tufayli TTL'siz qolgan kalit
+    assert lockout._incr(key, 3600) == 4
+    assert 0 < client.ttl(full) <= 3600
+
+
+def test_auth_02_refund_never_goes_negative_or_creates_key() -> None:
+    key = lockout._key("fail-id", "123456789012")
+    lockout.succeeded("123456789012", "10.0.0.1")  # kalit yo'q — yaratilmaydi
+    assert cache.get(key) is None
+    lockout._incr(key, 3600)
+    lockout._refund(key)
+    lockout._refund(key)
+    assert cache.get(key) == 0
+
+
+def test_auth_02_hemis_id_race_rejection_refunds_ip_attempt() -> None:
+    # Poyga: chegara o'qishdan keyin to'ldi — parol tekshirilmaydi, IP urinishi qaytariladi.
+    with override_settings(AUTH_LOGIN_HEMIS_ID_RATE="1/hour"):
+        with mock.patch.object(lockout, "hemis_id_over_rate", return_value=False):
+            lockout._incr(lockout._key("fail-id", "123456789012"), 3600)
+            attempt = lockout.begin("123456789012", "10.0.0.1")
+        assert (attempt.allowed, attempt.reason) == (False, "hemis_id")
+        assert cache.get(lockout._key("fail", "123456789012", "10.0.0.1")) == 0
+        assert cache.get(lockout._key("fail-id", "123456789012")) == 1

@@ -98,6 +98,17 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
   baribir ruxsat bilan tekshiriladi. Audit'ga email/telefon qiymati emas, faqat maydon nomi yoziladi.
   Profil AI tutor kontekstiga qo'shilmaydi (`apps/accounts/profiles.py`). Saqlash — akkaunt bilan birga.
 
+## Login cheklovlari (AUTH-02, #546)
+
+| Qatlam | Kalit | Oshsa | Qoldiq xavf |
+| --- | --- | --- | --- |
+| Lockout | Hemis ID + IP, 5 xato | 15 daqiqa 429 (`code: lockout`) | — |
+| IP chegarasi (`AUTH_LOGIN_RATE`) | IP (IPv6 — /64) | 429 (`code: ip`), parol tekshirilmaydi | Botnet ko'p IP bilan aylanib o'tadi |
+| Hemis ID chegarasi (`AUTH_LOGIN_HEMIS_ID_RATE`) | Hemis ID, IP'dan qat'i nazar | 429 (`code: hemis_id`) ≤ 1 soat | **Akkaunt egasini bloklash:** Hemis ID ma'lum bo'lsa, 2+ IP'dan 30 xato egasini ham (to'g'ri parol bilan) 1 soatgacha kiritmaydi. Qabul qilingan murosa (#546): akkauntni taxminlashdan himoya ustun. Staff akkauntlari bloklansa — `auth` loglarida `hemis_id` 429 ko'rinadi. |
+| Umumiy (`AUTH_LOGIN_GLOBAL_RATE`) | Butun platforma, faqat xatolar | Bloklamaydi — `auth.global_rate_exceeded` ogohlantirishi | Argon2 yuklamasini faqat IP chegarasi cheklaydi; ogohlantirish kelsa — `AUTH_LOGIN_RATE`ni pasaytirish |
+
+Hisoblagichlar Redis'da Lua skripti bilan atomik (TTL'siz yoki manfiy qiymat qolmaydi); kalitlar SHA-256 xeshi.
+
 ## Sandbox tahdidlar modeli (SRS 8-bo'lim)
 
 | Tahdid | Himoya |

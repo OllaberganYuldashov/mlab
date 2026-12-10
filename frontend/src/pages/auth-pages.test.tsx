@@ -61,7 +61,7 @@ describe("/login (AUTH-02)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["login.failed"]);
   });
 
-  it("lockout (429) — alohida xabar", async () => {
+  it("code'siz 429 (DRF IP throttle'i) — tarmoq xabari (#546)", async () => {
     mockApi({ ...NO_SESSION, "POST /api/auth/login": () => ({ status: 429, body: {} }) });
     visit("/login");
     render(<App />);
@@ -69,7 +69,7 @@ describe("/login (AUTH-02)", () => {
     await user.type(await screen.findByLabelText(messages["field.hemisId"]), "1");
     await user.type(screen.getByLabelText(messages["field.password"]), "x");
     await user.click(screen.getByRole("button", { name: messages["login.submit"] }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(messages["login.locked"]);
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["login.lockedIp"]);
   });
 
   it.each([

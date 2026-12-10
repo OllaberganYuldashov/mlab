@@ -12,7 +12,8 @@ const LOCKED_KEYS: Record<string, MessageKey> = {
 
 function lockedMessageKey(data: unknown): MessageKey {
   const code = (data as { code?: unknown } | null)?.code;
-  return (typeof code === "string" && LOCKED_KEYS[code]) || "login.locked";
+  if (typeof code !== "string") return "login.lockedIp"; // DRF IP throttle'i `code`siz 429 beradi
+  return LOCKED_KEYS[code] ?? "login.locked";
 }
 
 export default function LoginPage({ onLogin }: { onLogin: (me: Me) => void }) {
