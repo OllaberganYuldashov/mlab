@@ -22,6 +22,7 @@ from typing import Any
 from apps.grading.content import load_labs
 from apps.grading.models import TestKind
 from apps.grading.sandbox import LauncherSandbox, SandboxUnavailable
+from apps.grading.service import GRADING_BUDGET
 from apps.grading.views_student import render_statement
 
 REPO = Path(__file__).resolve().parents[3]
@@ -155,6 +156,8 @@ def _check_step_group(
             "code": render_statement(template, params),
             "params": params,
             "time_limit": TIME_LIMIT,
+            # #547: worker bilan bir xil umumiy byudjet — yechim unga sig'ishi shart.
+            "budget": GRADING_BUDGET,
             "tests": tests,
         }
         result = run(payload)

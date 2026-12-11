@@ -104,6 +104,32 @@ def _no_assignment() -> Response:
     )
 
 
+CooldownOut = inline_serializer(
+    "SubmissionCooldownOut",
+    {
+        "code": serializers.CharField(),
+        "detail": serializers.CharField(),
+        "retry_after": serializers.IntegerField(),
+    },
+)
+
+
+def cooldown_response(exc: service.SubmissionCooldown) -> Response:
+    """#547: ketma-ket vaqt tugashi — 429 `submission_cooldown` va `Retry-After`."""
+    return Response(
+        {
+            "code": "submission_cooldown",
+            "detail": (
+                "Oxirgi urinishlarda vaqt tugadi. "
+                f"{exc.retry_after} soniyadan keyin qayta topshiring."
+            ),
+            "retry_after": exc.retry_after,
+        },
+        status=status.HTTP_429_TOO_MANY_REQUESTS,
+        headers={"Retry-After": str(exc.retry_after)},
+    )
+
+
 def _lab_closed() -> Response:
     return Response(
         {"code": "lab_closed", "detail": "Laboratoriya yopiq."},
@@ -353,7 +379,7 @@ class MySubmissionsView(APIView):
 
     @extend_schema(
         request=_SubmitIn,
-        responses={202: SubmissionOut},
+        responses={202: SubmissionOut, 429: CooldownOut},
         summary="Topshirish: kod navbatga qo'yiladi (yashirin testlar sandbox'da)",
     )
     def post(self, request: Request, code: str) -> Response:
@@ -379,6 +405,8 @@ class MySubmissionsView(APIView):
                 {"code": "submission_pending", "detail": "Oldingi urinish hali tekshirilmoqda."},
                 status=status.HTTP_409_CONFLICT,
             )
+        except service.SubmissionCooldown as exc:
+            return cooldown_response(exc)
         return Response(_out(submission), status=status.HTTP_202_ACCEPTED)
 
 

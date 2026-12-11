@@ -7,12 +7,14 @@ tekshiradi (I3-15; AGR-07). Xato bo'lsa — ro'yxat va chiqish kodi 1.
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
+from apps.grading.service import GRADING_BUDGET
 from apps.grading.solutions import check_labs, docker_runner, launcher_runner, local_runner
 
 
@@ -38,7 +40,20 @@ class Command(BaseCommand):
             run = launcher_runner(options["launcher"], token)
         else:
             run = docker_runner(options["docker"])
-        checked, failures = check_labs(root, run, options.get("lab"))
+        slowest = 0.0
+        runner = run
+
+        def timed(payload: dict[str, Any]) -> dict[str, Any]:
+            # #547: eng sekin urinish — `GRADING_BUDGET` ga qancha zaxira qolganini ko'rsatadi.
+            nonlocal slowest
+            started = time.monotonic()
+            try:
+                return runner(payload)
+            finally:
+                slowest = max(slowest, time.monotonic() - started)
+
+        checked, failures = check_labs(root, timed, options.get("lab"))
+        self.stdout.write(f"Eng sekin urinish: {slowest:.1f} s (byudjet {GRADING_BUDGET} s)")
         for failure in failures:
             self.stderr.write(str(failure))
         if failures:

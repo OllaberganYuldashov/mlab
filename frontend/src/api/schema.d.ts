@@ -2083,9 +2083,10 @@ export interface components {
          *     * `monkeypatch` - monkeypatch
          *     * `process` - process
          *     * `dynamic_code` - dynamic_code
+         *     * `repeated_timeout` - repeated_timeout
          * @enum {string}
          */
-        CodeFlagsEnum: "trace" | "audit_hook" | "signal" | "frame_access" | "monkeypatch" | "process" | "dynamic_code";
+        CodeFlagsEnum: "trace" | "audit_hook" | "signal" | "frame_access" | "monkeypatch" | "process" | "dynamic_code" | "repeated_timeout";
         /**
          * @description * `gray` - gray
          *     * `blue` - blue
@@ -3220,6 +3221,11 @@ export interface components {
             best_final_score: string | null;
             submissions: components["schemas"]["StudentSubmissionItem"][];
         };
+        SubmissionCooldownOut: {
+            code: string;
+            detail: string;
+            retry_after: number;
+        };
         SubmissionDetailOut: {
             id: number;
             kind: components["schemas"]["WorkKindEnum"];
@@ -4347,6 +4353,14 @@ export interface operations {
                     "application/json": components["schemas"]["IndependentSubmissionOut"];
                 };
             };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionCooldownOut"];
+                };
+            };
         };
     };
     labs_messages_retrieve: {
@@ -4412,6 +4426,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionCooldownOut"];
                 };
             };
         };

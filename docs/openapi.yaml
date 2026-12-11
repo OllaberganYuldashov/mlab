@@ -855,6 +855,12 @@ paths:
               schema:
                 $ref: '#/components/schemas/IndependentSubmissionOut'
           description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionCooldownOut'
+          description: ''
   /api/labs/{code}/messages:
     get:
       operationId: labs_messages_retrieve
@@ -922,6 +928,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SubmissionOut'
+          description: ''
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubmissionCooldownOut'
           description: ''
   /api/labs/{code}/tutor:
     post:
@@ -3452,6 +3464,7 @@ components:
       - monkeypatch
       - process
       - dynamic_code
+      - repeated_timeout
       type: string
       description: |-
         * `trace` - trace
@@ -3461,6 +3474,7 @@ components:
         * `monkeypatch` - monkeypatch
         * `process` - process
         * `dynamic_code` - dynamic_code
+        * `repeated_timeout` - repeated_timeout
     ColorEnum:
       enum:
       - gray
@@ -6324,6 +6338,19 @@ components:
       required:
       - best_final_score
       - submissions
+    SubmissionCooldownOut:
+      type: object
+      properties:
+        code:
+          type: string
+        detail:
+          type: string
+        retry_after:
+          type: integer
+      required:
+      - code
+      - detail
+      - retry_after
     SubmissionDetailOut:
       type: object
       properties:
