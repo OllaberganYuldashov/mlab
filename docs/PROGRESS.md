@@ -4,9 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-11, run 2/2): main CI yashil (`89dfb19`), lokal backend 1820 passed (95.6%),
-  ochiq `alert:red-light` yo'q. Topildi va tuzatildi: 2 ta sertifikat testi kechqurun (UTC 19:00 dan keyin) yiqilardi
-  — sana UTC'da solishtirilgan (PR #615).
+- Holat: **Yashil** (2026-12-11, run 1/2): main CI yashil (`f33eeaa`), lokal backend 1865 passed (95.7%),
+  ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — avvalgidek soxta).
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
@@ -16,14 +15,15 @@
   ready 48, blocked 20 (bog'liqlik). Effort: low 34% / medium 31% / high 35% (high — xavfsizlik, auth, migratsiya).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — PR #541 (`needs:owner`): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-10 run 1/2 (5 ball):** #546 (PR #613), #559 (PR #612), #543 psycopg pool + ADR-0010 (PR #614),
-  #542 prod AI env (PR #611, `needs:owner`).
 - **2026-12-11 run 2/2 (6 ball):** #566 "Hozir ochish"da `proctored` (PR #615), #553 logout WS'larni yopadi va
   #564 rol o'zgarsa a'zolik yopiladi (PR #616), #545 runner'da toza builtins + `code_flags` (PR #617,
-  security-reviewer), #554 dataset `PROTECT` (shu PR).
+  security-reviewer), #554 dataset `PROTECT` (PR #618).
+- **2026-12-11 run 1/2 (5 ball):** #555 IntegrityNote/AuditLog indekslari (PR #620), #547 sandbox umumiy byudjeti
+  25 s + ketma-ket vaqt tugashiga 60 s cooldown (PR #621, security-reviewer), #552 tutor kvotasi faqat vaqtinchalik
+  xatoda qaytadi + AI murojaatlari 183 kunda tozalanadi (shu PR).
 
 ## Keyingi task
-- Claude (tavsiya tartibi): #544 tarmoq (S-05, `needs:owner`), #575 LAN pilot, #547 sandbox slot (S-06), #555, #552;
+- Claude (tavsiya tartibi): #544 tarmoq (S-05, `needs:owner`), #575 LAN pilot, #561 (500 xatolar), #560 sertifikat;
   so'ng egasi talablarining backend'i (#569 presence, #570 progress, #568 talaba kartasi, #567, #572, #573, #574).
 - Gemini: #579 mock-up (egasi tanlaydi), #593 mustaqil topshiriq UI (P1), #594 avtosaqlash, #595 sessiya, #583 layout,
   keyin #584–#598.
