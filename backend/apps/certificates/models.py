@@ -3,6 +3,9 @@
 FIO, kurs va o'qituvchi nomi berilgan paytdagi holatida saqlanadi (hujjat keyin o'zgarmaydi).
 `number` — hujjatdagi noyob raqam; `token` — QR'dagi tekshirish havolasi uchun taxmin qilib
 bo'lmaydigan kalit (GRD-06, #307). Bekor qilish (`revoked_at` + sabab) — #307.
+Talaba + kurs uchun bir vaqtda faqat bitta **faol** (bekor qilinmagan) sertifikat (#560): bekor
+qilingandan keyin ≥ 90 qayta tasdiqlansa yangi raqamli sertifikat beriladi, eskisi tarixda qoladi.
+`score` — berilgan paytdagi ball (keyin baho o'zgarsa ham hujjat o'zgarmaydi).
 """
 
 from __future__ import annotations
@@ -25,7 +28,7 @@ class Certificate(models.Model):
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
         related_name="certificates",
-        db_index=False,  # (student, course) noyob indeksi qoplaydi
+        db_index=False,  # (student, course) indeksi qoplaydi
     )
     course = models.ForeignKey(Course, on_delete=models.PROTECT, related_name="certificates")
     section = models.ForeignKey(
@@ -46,7 +49,9 @@ class Certificate(models.Model):
         verbose_name_plural = _("sertifikatlar")
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.UniqueConstraint(
-                fields=["student", "course"], name="certificates_certificate_student_course_uniq"
+                fields=["student", "course"],
+                condition=Q(revoked_at__isnull=True),
+                name="certificates_certificate_active_uniq",
             ),
             models.CheckConstraint(
                 condition=Q(score__gte=MIN_SCORE, score__lte=100),
@@ -57,6 +62,10 @@ class Certificate(models.Model):
                 | (Q(revoked_at__isnull=False) & Q(revoke_reason__regex=r"\S")),
                 name="certificates_certificate_revoke_reason",
             ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            # Talabaning barcha sertifikatlari (bekor qilinganlari ham) — qisman indeks qoplamaydi.
+            models.Index(fields=["student", "course"], name="cert_student_course_idx"),
         ]
 
     def __str__(self) -> str:

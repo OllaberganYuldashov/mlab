@@ -8,7 +8,7 @@ type GradebookOut = ApiSchema<"GradebookOut">;
 type GradebookColumn = ApiSchema<"ColumnOut">;
 type GradebookRow = ApiSchema<"RowOut">;
 type GradebookCell = ApiSchema<"CellOut">;
-type FinalScore = ApiSchema<"FinalScore">;
+type FinalScore = ApiSchema<"StaffFinalScore">;
 type Topic = ApiSchema<"TopicRef">;
 
 type StatusFilter = "" | "missing" | "pending" | "confirmed" | "unconfirmed";
@@ -20,7 +20,11 @@ const COMPONENT_LABELS: Record<string, MessageKey> = {
   activity: "gradebook.col.activity",
 };
 
-function buildQuery(topic: string, status: StatusFilter, page?: number): string {
+function buildQuery(
+  topic: string,
+  status: StatusFilter,
+  page?: number,
+): string {
   const params = new URLSearchParams();
   if (topic) params.set("topic", topic);
   if (status) params.set("status", status);
@@ -56,7 +60,10 @@ function CellView({ cell }: { cell: GradebookCell | undefined }) {
     <span className="gradebook-cell-score">
       <span>{cell.score ?? "0.00"}</span>
       {cell.late && (
-        <span className="badge badge-warn gradebook-late" title={t("gradebook.cell.late")}>
+        <span
+          className="badge badge-warn gradebook-late"
+          title={t("gradebook.cell.late")}
+        >
           !
         </span>
       )}
@@ -73,7 +80,7 @@ function ConfirmScoreModal({
   sectionId: number;
   row: GradebookRow;
   onClose: () => void;
-  onSaved: (score: string) => void;
+  onSaved: (score: string, certificateWarning: boolean) => void;
 }) {
   const [detail, setDetail] = useState<FinalScore | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,7 +128,8 @@ function ConfirmScoreModal({
 
   const recommended = detail?.recommended ?? row.recommended;
   const normalized = normalizeScore(scoreText);
-  const isOverride = normalized !== null && normalized !== Number(recommended).toFixed(2);
+  const isOverride =
+    normalized !== null && normalized !== Number(recommended).toFixed(2);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -146,7 +154,10 @@ function ConfirmScoreModal({
         },
       );
       if (res.ok) {
-        onSaved(res.data.total);
+        onSaved(
+          res.data.total,
+          res.data.certificate_warning === "below_threshold",
+        );
       } else if (res.status === 429) {
         setFormError(t("gradebook.modal.rateLimit"));
       } else {
@@ -178,7 +189,9 @@ function ConfirmScoreModal({
         </h3>
         <p className="muted">
           <code>{row.student.hemis_id}</code> ·{" "}
-          <strong>{t("gradebook.modal.recommended", { score: recommended })}</strong>
+          <strong>
+            {t("gradebook.modal.recommended", { score: recommended })}
+          </strong>
         </p>
 
         {loading && <p role="status">{t("common.loading")}</p>}
@@ -201,13 +214,18 @@ function ConfirmScoreModal({
                 </p>
                 {detail.confirmed.reason && (
                   <p className="muted">
-                    {t("gradebook.modal.prevReason", { reason: detail.confirmed.reason })}
+                    {t("gradebook.modal.prevReason", {
+                      reason: detail.confirmed.reason,
+                    })}
                   </p>
                 )}
               </div>
             )}
 
-            <dl className="status-kv gradebook-components" aria-label={t("gradebook.modal.components")}>
+            <dl
+              className="status-kv gradebook-components"
+              aria-label={t("gradebook.modal.components")}
+            >
               {detail.components.map((comp) => {
                 const labelKey = COMPONENT_LABELS[comp.key];
                 return (
@@ -279,7 +297,12 @@ function ConfirmScoreModal({
             <button type="submit" className="btn-primary" disabled={busy}>
               {busy ? t("gradebook.modal.saving") : t("gradebook.modal.save")}
             </button>
-            <button type="button" className="btn-secondary" disabled={busy} onClick={onClose}>
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={busy}
+              onClick={onClose}
+            >
               {t("gradebook.modal.cancel")}
             </button>
           </div>
@@ -301,7 +324,11 @@ function columnTitle(col: GradebookColumn): string {
     : col.title;
 }
 
-export default function SectionGradebookPanel({ sectionId }: { sectionId: number }) {
+export default function SectionGradebookPanel({
+  sectionId,
+}: {
+  sectionId: number;
+}) {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [topic, setTopic] = useState("");
   const [status, setStatus] = useState<StatusFilter>("");
@@ -438,11 +465,17 @@ export default function SectionGradebookPanel({ sectionId }: { sectionId: number
             <option value="missing">{t("gradebook.filter.missing")}</option>
             <option value="pending">{t("gradebook.filter.pending")}</option>
             <option value="confirmed">{t("gradebook.filter.confirmed")}</option>
-            <option value="unconfirmed">{t("gradebook.filter.unconfirmed")}</option>
+            <option value="unconfirmed">
+              {t("gradebook.filter.unconfirmed")}
+            </option>
           </select>
         </label>
 
-        {data && <span className="muted">{t("gradebook.count", { count: data.count })}</span>}
+        {data && (
+          <span className="muted">
+            {t("gradebook.count", { count: data.count })}
+          </span>
+        )}
       </div>
 
       {notice && (
@@ -458,7 +491,11 @@ export default function SectionGradebookPanel({ sectionId }: { sectionId: number
       {error && (
         <div role="alert" className="alert alert-error gradebook-error-row">
           <span>{error}</span>
-          <button type="button" className="btn-secondary btn-sm" onClick={() => setVersion((v) => v + 1)}>
+          <button
+            type="button"
+            className="btn-secondary btn-sm"
+            onClick={() => setVersion((v) => v + 1)}
+          >
             {t("gradebook.retry")}
           </button>
         </div>
@@ -496,7 +533,9 @@ export default function SectionGradebookPanel({ sectionId }: { sectionId: number
                   <tr key={row.student.id}>
                     <th scope="row" className="gradebook-student-cell">
                       <div>{row.student.full_name}</div>
-                      <div className="muted gradebook-hemis">{row.student.hemis_id}</div>
+                      <div className="muted gradebook-hemis">
+                        {row.student.hemis_id}
+                      </div>
                     </th>
                     {data.columns.map((col) => (
                       <td key={col.key}>
@@ -511,11 +550,21 @@ export default function SectionGradebookPanel({ sectionId }: { sectionId: number
                     <td>
                       <div className="gradebook-total-cell">
                         <strong>{row.total}</strong>
-                        <span className={`badge ${row.confirmed ? "badge-ok" : "badge-idle"}`}>
+                        <span
+                          className={`badge ${row.confirmed ? "badge-ok" : "badge-idle"}`}
+                        >
                           {row.confirmed
                             ? t("gradebook.badge.confirmed")
                             : t("gradebook.badge.recommended")}
                         </span>
+                        {row.certificate_warning === "below_threshold" && (
+                          <span
+                            className="badge badge-warn"
+                            title={t("gradebook.badge.certificateBelowTitle")}
+                          >
+                            {t("gradebook.badge.certificateBelow")}
+                          </span>
+                        )}
                       </div>
                     </td>
                     <td>
@@ -549,7 +598,10 @@ export default function SectionGradebookPanel({ sectionId }: { sectionId: number
                 {t("gradebook.prev")}
               </button>
               <span className="muted">
-                {t("gradebook.page", { page: data.page, total: data.num_pages })}
+                {t("gradebook.page", {
+                  page: data.page,
+                  total: data.num_pages,
+                })}
               </span>
               <button
                 type="button"
@@ -569,10 +621,18 @@ export default function SectionGradebookPanel({ sectionId }: { sectionId: number
           sectionId={sectionId}
           row={activeRow}
           onClose={() => setActiveRow(null)}
-          onSaved={(savedScore) => {
+          onSaved={(savedScore, certificateWarning) => {
             const name = activeRow.student.full_name;
             setActiveRow(null);
-            setNotice(t("gradebook.modal.saved", { name, score: savedScore }));
+            const saved = t("gradebook.modal.saved", {
+              name,
+              score: savedScore,
+            });
+            setNotice(
+              certificateWarning
+                ? `${saved} ${t("gradebook.modal.certificateBelow")}`
+                : saved,
+            );
             setVersion((v) => v + 1);
           }}
         />

@@ -3,7 +3,8 @@
 Ko'rish va bekor qilish — admin va super admin (egasining 2026-12-08 qarori): formada yagona
 maydon — sabab; saqlash `service.revoke` orqali (audit bilan, qator bloklanadi). Bekor qilingan
 sertifikat faqat ko'riladi (qaytarib bo'lmaydi). Qo'lda yaratish va o'chirish yo'q
-(yaratish — signal).
+(yaratish — signal). #560: "Joriy baho" filtri — faol sertifikat, lekin tasdiqlangan baho < 90
+(o'qituvchi jurnalda `below_threshold` ogohlantirishini ko'rib, admin'ga murojaat qiladi).
 """
 
 from __future__ import annotations
@@ -12,13 +13,15 @@ from typing import Any
 
 from django import forms
 from django.contrib import admin, messages
+from django.db.models import Exists, OuterRef, QuerySet
 from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.admin_access import RoleAccessAdmin
 from apps.accounts.models import Role, User
 from apps.certificates import service
-from apps.certificates.models import Certificate
+from apps.certificates.models import MIN_SCORE, Certificate
+from apps.grading.models import FinalGrade
 
 _SHOWN = (
     "number",
@@ -48,12 +51,36 @@ class RevokeForm(forms.ModelForm):  # type: ignore[type-arg]  # runtime generic 
         fields = ("revoke_reason",)
 
 
+class CurrentScoreFilter(admin.SimpleListFilter):
+    title = _("joriy baho")
+    parameter_name = "current_score"
+
+    def lookups(self, request: HttpRequest, model_admin: Any) -> list[tuple[str, Any]]:
+        return [("below", _("ball < 90 (faol sertifikat)"))]
+
+    def queryset(
+        self, request: HttpRequest, queryset: QuerySet[Certificate]
+    ) -> QuerySet[Certificate]:
+        if self.value() != "below":
+            return queryset
+        return queryset.filter(revoked_at__isnull=True, pk__in=_below_threshold_ids())
+
+
+def _below_threshold_ids() -> QuerySet[Certificate, int]:
+    low = FinalGrade.objects.filter(
+        student_id=OuterRef("student_id"),
+        course_id=OuterRef("course_id"),
+        confirmed_score__lt=MIN_SCORE,
+    )
+    return Certificate.objects.filter(Exists(low)).values_list("pk", flat=True)
+
+
 @admin.register(Certificate)
 class CertificateAdmin(RoleAccessAdmin):
     view_roles = (Role.ADMIN, Role.SUPER_ADMIN)
     change_roles = (Role.ADMIN, Role.SUPER_ADMIN)  # faqat bekor qilish (forma — bitta maydon)
     list_display = ("number", "full_name", "course_title", "score", "issued_at", "revoked_at")
-    list_filter = (("revoked_at", admin.EmptyFieldListFilter),)
+    list_filter = (("revoked_at", admin.EmptyFieldListFilter), CurrentScoreFilter)
     search_fields = ("number",)
     ordering = ("-issued_at",)
     form = RevokeForm

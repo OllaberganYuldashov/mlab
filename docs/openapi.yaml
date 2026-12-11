@@ -2715,7 +2715,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FinalScore'
+                $ref: '#/components/schemas/StaffFinalScore'
           description: ''
     put:
       operationId: sections_students_score_update
@@ -2745,7 +2745,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/FinalScore'
+                $ref: '#/components/schemas/StaffFinalScore'
           description: ''
   /api/sections/{section_id}/students/{student_id}/tutor-log:
     get:
@@ -3344,6 +3344,11 @@ components:
       description: |-
         * `valid` - valid
         * `revoked` - revoked
+    CertificateWarningEnum:
+      enum:
+      - below_threshold
+      type: string
+      description: '* `below_threshold` - below_threshold'
     ChangePasswordRequest:
       type: object
       properties:
@@ -5920,8 +5925,18 @@ components:
           type: string
         confirmed:
           type: boolean
+        certificate_warning:
+          nullable: true
+          description: |-
+            GRD-07 (#560): faol sertifikat bor, tasdiqlangan baho 90 dan past.
+
+            * `below_threshold` - below_threshold
+          oneOf:
+          - $ref: '#/components/schemas/CertificateWarningEnum'
+          - $ref: '#/components/schemas/NullEnum'
       required:
       - cells
+      - certificate_warning
       - components
       - confirmed
       - recommended
@@ -6147,6 +6162,39 @@ components:
       - minutes
       - time
       - weekday
+    StaffFinalScore:
+      type: object
+      properties:
+        total:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        recommended:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        max:
+          type: integer
+        components:
+          type: array
+          items:
+            $ref: '#/components/schemas/FinalScoreComponent'
+        confirmed:
+          allOf:
+          - $ref: '#/components/schemas/ConfirmedFinalScore'
+          nullable: true
+        certificate_warning:
+          nullable: true
+          oneOf:
+          - $ref: '#/components/schemas/CertificateWarningEnum'
+          - $ref: '#/components/schemas/NullEnum'
+      required:
+      - certificate_warning
+      - components
+      - confirmed
+      - max
+      - recommended
+      - total
     StatusEnum:
       enum:
       - pending

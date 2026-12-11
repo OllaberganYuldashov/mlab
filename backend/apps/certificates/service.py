@@ -1,8 +1,10 @@
-"""GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta yozuv); GRD-07 (#307).
+"""GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta faol); GRD-07 (#307).
 
-Bekor qilish — `revoke` (audit bilan, qaytarib bo'lmaydi).
+Bekor qilish — `revoke` (audit bilan, qaytarib bo'lmaydi). Bekor qilingandan keyin ≥ 90 qayta
+tasdiqlansa — yangi raqamli sertifikat (#560). Baho 90 dan pastga tushsa sertifikat avtomatik bekor
+qilinmaydi: o'qituvchi `below_threshold` ogohlantirishini ko'radi, qarorni admin qiladi.
 
-Qayta tasdiqlashda yangi sertifikat yaratilmaydi va mavjudi o'zgartirilmaydi (berilgan hujjat).
+Qayta tasdiqlashda faol sertifikat o'zgartirilmaydi (berilgan hujjat, ball muzlatilgan).
 Raqam tasodifiy (Crockford base32, 8 belgi ≈ 40 bit): tartib raqami emas — berilgan sertifikatlar
 sonini oshkor qilmaydi. To'qnashuv ehtimoli juda kichik, lekin noyob indeks bor — qayta urinish.
 """
@@ -11,9 +13,11 @@ from __future__ import annotations
 
 import logging
 import secrets
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from django.db import IntegrityError, transaction
+from django.db.models import Exists, OuterRef
 from django.utils import timezone
 
 from apps.audit import record, text_digest
@@ -29,6 +33,7 @@ logger = logging.getLogger(__name__)
 ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"  # Crockford: I, L, O, U yo'q
 NUMBER_ATTEMPTS = 3
 REVOKE_REASON_MAX = 500  # `Certificate.revoke_reason` max_length
+BELOW_THRESHOLD = "below_threshold"  # #560: faol sertifikat bor, tasdiqlangan baho < 90
 
 
 def new_number(year: int) -> str:
@@ -36,10 +41,17 @@ def new_number(year: int) -> str:
 
 
 def issue_if_eligible(grade: FinalGrade) -> Certificate | None:
-    """Tasdiqlangan ball ≥ 90 bo'lsa sertifikat (mavjud bo'lsa — o'sha); aks holda `None`."""
+    """Tasdiqlangan ball ≥ 90 bo'lsa sertifikat (faoli bo'lsa — o'sha); aks holda `None`."""
     if grade.confirmed_score < MIN_SCORE:
+        if below_threshold(grade.course_id, [grade.student_id]):
+            logger.warning(
+                "certificate.below_threshold",
+                extra={"student_id": grade.student_id, "course_id": grade.course_id},
+            )
         return None
-    existing = Certificate.objects.filter(student_id=grade.student_id, course_id=grade.course_id)
+    existing = Certificate.objects.filter(
+        student_id=grade.student_id, course_id=grade.course_id, revoked_at__isnull=True
+    )
     found = existing.first()
     if found is not None:
         return found
@@ -72,6 +84,26 @@ def issue_if_eligible(grade: FinalGrade) -> Certificate | None:
         )
         return cert
     return None  # pragma: no cover — sikl yuqorida qaytadi yoki xato ko'taradi
+
+
+def below_threshold(course_id: int, student_ids: Iterable[int]) -> set[int]:
+    """#560: faol sertifikati bor, lekin tasdiqlangan bahosi < 90 talabalar (bitta so'rov)."""
+    low_grade = FinalGrade.objects.filter(
+        student_id=OuterRef("student_id"),
+        course_id=OuterRef("course_id"),
+        confirmed_score__lt=MIN_SCORE,
+    )
+    return set(
+        Certificate.objects.filter(
+            course_id=course_id, student_id__in=list(student_ids), revoked_at__isnull=True
+        )
+        .filter(Exists(low_grade))
+        .values_list("student_id", flat=True)
+    )
+
+
+def certificate_warning(course_id: int, student_id: int) -> str | None:
+    return BELOW_THRESHOLD if below_threshold(course_id, [student_id]) else None
 
 
 class AlreadyRevokedError(Exception):

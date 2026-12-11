@@ -4,7 +4,8 @@ Talaba: `GET /api/me/score` - o'z tasdiqlangan guruhi kursi bo'yicha (a'zo emas 
 O'qituvchi: `GET/PUT /api/sections/{id}/students/{student_id}/score` - faqat o'z guruhi yoki admin
 (begona guruh - 404), talaba shu guruhning tasdiqlangan a'zosi bo'lishi shart (aks holda 404).
 PUT tavsiya ballni tasdiqlaydi yoki sabab bilan o'zgartiradi va audit jurnaliga yozadi (ADM-02).
-Parallel tasdiqlashlar talaba qatori qulfi bilan navbatlanadi (#561).
+Parallel tasdiqlashlar talaba qatori qulfi bilan navbatlanadi (#561). O'qituvchi javobida
+`certificate_warning` (#560): faol sertifikat bor, tasdiqlangan baho 90 dan past.
 Ballar satr ("72.50"): Decimal aniqligi saqlanadi (float yo'q).
 """
 
@@ -26,6 +27,7 @@ from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.audit import record
 from apps.audit.models import Action
+from apps.certificates import service as cert_service
 from apps.grading import final
 from apps.grading.models import FinalGrade
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
@@ -47,9 +49,8 @@ class ConfirmedFinalScoreSerializer(serializers.Serializer[dict[str, Any]]):
     confirmed_at = serializers.DateTimeField()
 
 
-ScoreOut = inline_serializer(
-    "FinalScore",
-    {
+def _score_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
+    return {
         "total": _points(),
         "recommended": _points(),
         "max": serializers.IntegerField(),
@@ -66,6 +67,19 @@ ScoreOut = inline_serializer(
             )
         ),
         "confirmed": ConfirmedFinalScoreSerializer(allow_null=True),
+    }
+
+
+ScoreOut = inline_serializer("FinalScore", _score_fields())
+
+# GRD-07 (#560): o'qituvchiga — faol sertifikat bor, tasdiqlangan baho < 90 bo'lsa ogohlantirish.
+StaffScoreOut = inline_serializer(
+    "StaffFinalScore",
+    {
+        **_score_fields(),
+        "certificate_warning": serializers.ChoiceField(
+            choices=[cert_service.BELOW_THRESHOLD], allow_null=True
+        ),
     },
 )
 
@@ -144,6 +158,14 @@ def _grade_snapshot(grade: FinalGrade) -> dict[str, Any]:
     }
 
 
+def _staff_payload(membership: Membership) -> dict[str, Any]:
+    course = membership.section.course
+    return {
+        **score_payload(final.compute(membership.student, course)),
+        "certificate_warning": cert_service.certificate_warning(course.pk, membership.student_id),
+    }
+
+
 class MyScoreView(APIView):
     permission_classes = (IsStudent,)
 
@@ -167,14 +189,14 @@ class StudentScoreView(APIView):
     parser_classes = (JSONParser,)
     throttle_classes = (GradeConfirmThrottle,)
 
-    @extend_schema(responses={200: ScoreOut}, summary="Talabaning yakuniy (tavsiya) bali")
+    @extend_schema(responses={200: StaffScoreOut}, summary="Talabaning yakuniy (tavsiya) bali")
     def get(self, request: Request, section_id: int, student_id: int) -> Response:
         membership = _approved_membership(request.user, section_id, student_id)
-        return Response(score_payload(final.compute(membership.student, membership.section.course)))
+        return Response(_staff_payload(membership))
 
     @extend_schema(
         request=ConfirmScoreIn,
-        responses={200: ScoreOut},
+        responses={200: StaffScoreOut},
         summary="Tavsiya ballni tasdiqlash yoki sabab bilan o'zgartirish (GRD-03)",
     )
     def put(self, request: Request, section_id: int, student_id: int) -> Response:
@@ -240,4 +262,4 @@ class StudentScoreView(APIView):
                     "student_id": student_id,
                 },
             )
-        return Response(score_payload(final.compute(membership.student, membership.section.course)))
+        return Response(_staff_payload(membership))

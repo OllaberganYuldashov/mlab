@@ -20,6 +20,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.certificates import service as cert_service
 from apps.grading import gradebook
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import Section
@@ -72,6 +73,11 @@ class RowOut(serializers.Serializer[Any]):
     recommended = serializers.CharField()
     total = serializers.CharField()
     confirmed = serializers.BooleanField()
+    certificate_warning = serializers.ChoiceField(
+        choices=[cert_service.BELOW_THRESHOLD],
+        allow_null=True,
+        help_text="GRD-07 (#560): faol sertifikat bor, tasdiqlangan baho 90 dan past.",
+    )
 
 
 class GradebookOut(serializers.Serializer[Any]):
