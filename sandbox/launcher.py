@@ -1,7 +1,7 @@
 """sandbox-launcher (ADR-0007 2-band; AGR-03, I3-18a): Docker'ga kiradigan yagona xizmat.
 
-Worker `POST /run` ga runner shartnomasidagi JSON yuboradi (`sandbox/runner.py`:
-code, params, time_limit, tests). Launcher har so'rov uchun yangi konteyner ishga tushiradi —
+Worker `POST /run` ga runner shartnomasidagi JSON yuboradi (`sandbox/runner.py`: code, params,
+time_limit, budget, tests). Launcher har so'rov uchun yangi konteyner ishga tushiradi —
 image va cheklovlar shu faylda qotirilgan, so'rov ularni o'zgartira olmaydi.
 Kod va testlar konteynerga stdin orqali, natija — stdout'dagi JSON.
 
@@ -81,9 +81,16 @@ class DockerUnavailable(Exception):
     """Docker CLI yoki daemon ishlamadi — 503 (infratuzilma xatosi)."""
 
 
-def _code_error(message: str) -> dict[str, Any]:
+def _code_error(message: str, *, timed_out: bool = False) -> dict[str, Any]:
     # Worker `_valid_result`: status ok|code_error va tests ro'yxati — bo'sh ro'yxat 0 ball beradi.
-    return {"status": "code_error", "error": message, "stdout": "", "tests": []}
+    # `timed_out` (#547) — worker ketma-ket vaqt tugashiga cooldown beradi.
+    return {
+        "status": "code_error",
+        "error": message,
+        "stdout": "",
+        "timed_out": timed_out,
+        "tests": [],
+    }
 
 
 class Launcher:
@@ -178,7 +185,9 @@ class Launcher:
                     target=self._remove, args=(name, self.remove_retry_timeout), daemon=True
                 ).start()
         if timed_out:
-            return _code_error(f"Vaqt chegarasi ({int(self.wall_timeout)} s) tugadi")
+            return _code_error(
+                f"Vaqt chegarasi ({int(self.wall_timeout)} s) tugadi", timed_out=True
+            )
         if overflow.is_set():
             return _code_error("Chiqish juda katta")
         if proc.returncode == 125:  # `docker run` o'zi ishlamadi (daemon, image)

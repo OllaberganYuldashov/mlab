@@ -30,6 +30,8 @@ FRAME_ACCESS = "frame_access"
 MONKEYPATCH = "monkeypatch"
 PROCESS = "process"
 DYNAMIC_CODE = "dynamic_code"
+# #547: AST belgisi emas — worker qo'yadi (ketma-ket vaqt tugashi, `service.TIMEOUT_STREAK`).
+REPEATED_TIMEOUT = "repeated_timeout"
 
 FLAGS: tuple[str, ...] = (
     TRACE,
@@ -39,6 +41,7 @@ FLAGS: tuple[str, ...] = (
     MONKEYPATCH,
     PROCESS,
     DYNAMIC_CODE,
+    REPEATED_TIMEOUT,
 )
 
 # To'liq nom (import taxalluslari yechilgandan keyin) → belgi.

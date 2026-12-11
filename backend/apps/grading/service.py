@@ -17,6 +17,7 @@ Commit va navbatga qo'yish orasida broker yiqilsa — `requeue_stale()` (davriy)
 from __future__ import annotations
 
 import logging
+import math
 import random
 import time
 from collections.abc import Callable
@@ -30,7 +31,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from apps.courses.models import Topic
-from apps.grading.code_flags import code_flags
+from apps.grading.code_flags import REPEATED_TIMEOUT, code_flags
 from apps.grading.models import (
     AssignmentStep,
     StudentAssignment,
@@ -54,6 +55,13 @@ MAX_ATTEMPTS = 3
 QUESTIONS_PER_ATTEMPT = 2  # INT-02
 POSITIONS_BROADCAST_LIMIT = 200  # navbat bundan uzun bo'lsa, qolganlar o'rnini API'dan oladi
 TIME_LIMIT = 10  # s: talaba kodi va har test uchun (runner ichida)
+# #547 (S-06): butun topshiriq (kod + barcha testlar) — runner shundan keyin to'xtatadi. Launcher
+# slotlari 2 ta: bitta urinish slotni 60 s band qilmasin. Kontent yechimlari shunga sig'adi
+# (`check_lab_solutions` eng sekin urinishni chiqaradi).
+GRADING_BUDGET = 25
+# #547: ketma-ket shuncha urinishda vaqt tugasa — keyingi topshirish COOLDOWN dan keyin.
+TIMEOUT_STREAK = 2
+COOLDOWN = timedelta(seconds=60)
 # Celery `task_time_limit` (110 s) dan uzoq "running" — worker o'lgan; qayta egallash mumkin.
 STALE_RUNNING = timedelta(seconds=180)
 # Shuncha vaqt "queued" turgan yozuv navbatga yetib bormagan bo'lishi mumkin (broker yiqilgan).
@@ -90,6 +98,47 @@ class SubmissionPending(Exception):
     """Shu topshiriqda navbatda yoki tekshirilayotgan urinish bor (bir vaqtda bittasi)."""
 
 
+class SubmissionCooldown(Exception):
+    """#547: talabaning oxirgi urinishlarida ketma-ket vaqt tugadi — `retry_after` soniya kutadi."""
+
+    def __init__(self, retry_after: int) -> None:
+        super().__init__(f"cooldown {retry_after} s")
+        self.retry_after = retry_after
+
+
+def timed_out(result: Any) -> bool:
+    """Runner yoki launcher natijasida vaqt tugaganmi (`timed_out`, #547)."""
+    return isinstance(result, dict) and result.get("timed_out") is True
+
+
+def _recent_timeouts(
+    student_id: int, exclude: int | None = None
+) -> list[tuple[bool, datetime | None]]:
+    """Talabaning oxirgi `TIMEOUT_STREAK` ta baholangan urinishi: (vaqt tugadimi, tugash vaqti).
+
+    Barcha topshiriqlar bo'yicha: launcher slotlari umumiy (adolat talaba bo'yicha).
+    """
+    rows = Submission.objects.filter(
+        student_assignment__student_id=student_id, status=SubmissionStatus.DONE
+    )
+    if exclude is not None:
+        rows = rows.exclude(pk=exclude)
+    latest = rows.order_by("-finished_at", "-pk").values_list("result", "finished_at")
+    return [(timed_out(result), finished) for result, finished in latest[:TIMEOUT_STREAK]]
+
+
+def cooldown_left(student_id: int, now: datetime | None = None) -> int:
+    """#547: ketma-ket `TIMEOUT_STREAK` ta vaqt tugashidan keyin qolgan kutish (s); 0 — yo'q."""
+    recent = _recent_timeouts(student_id)
+    if len(recent) < TIMEOUT_STREAK or not all(flag for flag, _ in recent):
+        return 0
+    last = recent[0][1]
+    if last is None:
+        return 0
+    left: float = (last + COOLDOWN - (now or timezone.now())).total_seconds()
+    return max(0, math.ceil(left))
+
+
 def enqueue(
     record: StudentAssignment,
     code: str,
@@ -101,7 +150,14 @@ def enqueue(
     """Yangi urinish (AGR-06: har biri alohida yozuv). Vazifa faqat commit'dan keyin qo'yiladi.
 
     Ochiq urinish bo'lsa — `SubmissionPending` (qisman unique indeks; poyga ham to'xtaydi).
+    Ketma-ket vaqt tugashidan keyin — `SubmissionCooldown` (#547).
     """
+    if wait := cooldown_left(record.student_id):
+        logger.info(
+            "grading.cooldown",
+            extra={"event": "grading.cooldown", "student_id": record.student_id, "wait_s": wait},
+        )
+        raise SubmissionCooldown(wait)
     try:
         with transaction.atomic():
             submission = Submission.objects.create(
@@ -237,6 +293,7 @@ def build_payload(submission: Submission) -> dict[str, Any]:
         "code": submission.code,
         "params": record.variant.params,
         "time_limit": TIME_LIMIT,
+        "budget": GRADING_BUDGET,
         "tests": [{"step": t.step.key, "kind": t.kind, "source": t.source} for t in tests],
     }
 
@@ -382,6 +439,9 @@ def grade(submission_id: int) -> str:
         "final_score": final,
         "result": result,
     }
+    if timed_out(result) and _timeout_streak(submission):
+        # #547: o'qituvchi halollik panelida ko'radi (ballga ta'sir yo'q).
+        done["code_flags"] = sorted({*submission.code_flags, REPEATED_TIMEOUT})
     pool = submission.student_assignment.variant.questions
     if submission.kind == WorkKind.LAB and len(pool) >= QUESTIONS_PER_ATTEMPT:
         # INT-02: har urinishga 2 ta savol (urinish raqamidan barqaror tanlov, javoblar serverda).
@@ -399,6 +459,13 @@ def grade(submission_id: int) -> str:
         if submission.kind == WorkKind.LAB:
             transaction.on_commit(lambda: _publish_monitor(submission.pk))
     return "done"
+
+
+def _timeout_streak(submission: Submission) -> bool:
+    """Shu urinish bilan ketma-ket `TIMEOUT_STREAK` ta vaqt tugashi bo'ldimi."""
+    student_id = submission.student_assignment.student_id
+    previous = _recent_timeouts(student_id, exclude=submission.pk)[: TIMEOUT_STREAK - 1]
+    return len(previous) == TIMEOUT_STREAK - 1 and all(flag for flag, _ in previous)
 
 
 def _publish_monitor(submission_id: int) -> None:
