@@ -115,6 +115,24 @@ docker build -f sandbox/Dockerfile -t mlab-sandbox:dev .
 echo '{"code": "x = 2 + 2", "tests": []}' | docker run --rm -i --network none mlab-sandbox:dev
 ```
 
+## 6b. Umumiy vaqt byudjeti va cooldown (#547, S-06)
+
+Muammo: launcher'da faqat **2 ta slot** bor. `time_limit` (10 s) talaba kodi va **har test** uchun
+alohida edi — 5 ta osilib qoladigan test 50 s, umumiy chegara esa konteyner umri (60 s). Ikki talaba
+butun guruhning baholash navbatini bir daqiqaga to'xtatishi mumkin edi.
+
+- **Byudjet** (`budget`, default 25 s, `service.GRADING_BUDGET`): ota jarayon butun topshiriq uchun
+  bitta muddat qo'yadi; har `read` shundan oshmaydi. Muddat tugasa bola o'ldiriladi:
+  `code_error` "Vaqt tugadi (umumiy 25 s)", tugagan test fayllari natijasi saqlanadi, qolganlari
+  o'tmagan. Kontent yechimlari sig'adi: `check_lab_solutions` eng sekin urinishni chiqaradi
+  (2026-12-11: 5.7 s, 225 variant).
+- **`timed_out`**: natijadagi belgi — talaba kodi yoki test vaqti tugadimi, byudjet yoki launcher'ning
+  60 s chegarasi. Ota **o'zi o'lchaydi** (bola "Vaqt tugadi" xabarini yashirsa ham).
+- **Cooldown** (talaba bo'yicha, barcha topshiriqlar): oxirgi 2 ta baholangan urinishda vaqt tugagan
+  bo'lsa, keyingi topshirish 60 s dan keyin — `429 submission_cooldown`, `Retry-After` sarlavhasi va
+  `retry_after` maydoni. Ikkinchi ketma-ket vaqt tugashi urinishga `repeated_timeout` belgisini
+  qo'yadi — o'qituvchi uni halollik panelida ko'radi (ballga ta'sir yo'q).
+
 ## 6a. Launcher amalda (I3-18a, #202)
 
 `sandbox/launcher.py` — ~250 qator, faqat Python standart kutubxonasi (yangi paket yo'q):

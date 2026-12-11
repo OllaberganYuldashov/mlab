@@ -3,14 +3,20 @@
 Konteyner ichida ishlaydi: stdin'dan bitta JSON, stdout'ga bitta JSON. Faqat standart kutubxona.
 
 Kirish:
-  {"code": "<talaba kodi>", "params": {...}, "time_limit": 10,
+  {"code": "<talaba kodi>", "params": {...}, "time_limit": 10, "budget": 25,
    "tests": [{"step": "load", "kind": "visible" | "hidden",
               "source": "def test_x(ns, params): ..."}]}
 Chiqish:
   {"status": "ok" | "code_error" | "bad_input",
    "error": "<talaba kodi xatosi: tur va qisqa xabar>" | null,
    "stdout": "<talaba chiqishi, qisqartirilgan>",
+   "timed_out": true | false,
    "tests": [{"step", "kind", "name", "passed", "message", "ms"}]}
+
+Vaqt (#547, S-06): `time_limit` — talaba kodi va har test uchun; `budget` — butun topshiriq uchun
+(kod + barcha test fayllari). Byudjet tugasa ota bolani o'ldiradi: `code_error` "Vaqt tugadi
+(umumiy N s)", tugagan fayllar natijasi saqlanadi, qolganlari o'tmagan. `timed_out` — vaqt tugadimi
+(ota o'lchaydi): worker shu bo'yicha ketma-ket vaqt tugashiga cooldown beradi.
 
 Ikki jarayon (#204):
 - **Ota** (shu fayl, `main`) kirishni, testlarni va natija kanalini (asl stdout) ushlaydi.
@@ -56,6 +62,8 @@ MAX_REPLY = 64_000  # bayt: bolaning bitta javob qatori
 DEFAULT_TIME_LIMIT = (
     10  # s: talaba kodi va har test uchun alohida; umumiy chegara — launcher (60 s)
 )
+DEFAULT_BUDGET = 25  # s: butun topshiriq — launcher slotini 60 s band qilmaslik uchun (#547)
+MAX_BUDGET = 55  # s: launcher konteyner umri (60 s) dan kichik
 GRACE = 5  # s: bola `_Timeout` ni yutib yuborsa, ota shu qo'shimcha vaqtdan keyin o'ldiradi
 
 CODE_FAILED = "RuntimeError: kod xato bilan tugagan"
@@ -117,11 +125,15 @@ def _validate(data: Any) -> dict[str, Any]:
     limit = data.get("time_limit", DEFAULT_TIME_LIMIT)
     if not isinstance(params, dict) or type(limit) is not int or not 1 <= limit <= 60:
         raise ValueError("params/time_limit")
+    budget = data.get("budget", DEFAULT_BUDGET)
+    if type(budget) is not int or not 1 <= budget <= MAX_BUDGET:
+        raise ValueError("budget")
     return {
         "code": data["code"],
         "tests": tests,
         "params": params,
         "time_limit": limit,
+        "budget": budget,
     }
 
 
@@ -258,6 +270,9 @@ class _Child:
 
     def __init__(self, data: dict[str, Any]) -> None:
         self.limit: int = data["time_limit"]
+        # #547: butun topshiriq muddati — har `read` shundan oshmaydi (bola uni o'zgartira olmaydi).
+        self.deadline = time.monotonic() + data["budget"]
+        self.timed_out = False
         out_r, out_w = os.pipe()
         res_r, res_w = os.pipe()
         flags = ["-I"] if sys.flags.isolated else []
@@ -306,10 +321,13 @@ class _Child:
 
     def read(self, seconds: float) -> dict[str, Any]:
         deadline = time.monotonic() + seconds
+        by_budget = self.deadline < deadline
+        deadline = min(deadline, self.deadline)
         while b"\n" not in self.buffer:
             left = deadline - time.monotonic()
             if left <= 0:
-                raise _Broken("vaqt")
+                self.timed_out = True
+                raise _Broken("byudjet" if by_budget else "vaqt")
             fds = [self.res] + ([self.out] if self.out is not None else [])
             ready, _, _ = select.select(fds, [], [], left)
             if self.out is not None and self.out in ready:
@@ -336,7 +354,11 @@ class _Child:
         return message
 
     def code_status(self) -> dict[str, Any]:
+        started = time.monotonic()
         message = self.read(self.limit + GRACE)
+        # Ota o'lchaydi: bola "Vaqt tugadi" xabarini yashirsa ham vaqt tugagani ma'lum.
+        if time.monotonic() - started >= self.limit:
+            self.timed_out = True
         if self.out is not None:
             self._drain()
         if self.buffer:
@@ -372,7 +394,12 @@ class _Child:
     def run_file(self, spec: dict[str, Any], names: list[str]) -> list[dict[str, Any]] | None:
         nonce = secrets.token_hex(16)
         self._send({"nonce": nonce, "step": spec["step"], "source": spec["source"], "names": names})
+        started = time.monotonic()
         message = self.read(self.limit * max(1, len(names)) + GRACE)
+        # #547: ota o'lchaydi — bola `_Timeout` ni yutib, "o'tdi" desa ham vaqt hisobga olinadi.
+        # Kontent testlari fayl uchun `limit` dan ancha tez (eng sekin butun urinish ~6 s).
+        if time.monotonic() - started >= self.limit:
+            self.timed_out = True
         rows = message.get("rows")
         if message.get("nonce") != nonce or self.buffer:
             raise _Broken("nonce")
@@ -441,14 +468,17 @@ def run(data: dict[str, Any]) -> dict[str, Any]:
     order = sorted(range(len(specs)), key=lambda i: specs[i]["kind"] == "hidden")
     rows: dict[int, list[dict[str, Any]] | None] = {}
     failed = ""
+    budget_error = f"Vaqt tugadi (umumiy {data['budget']} s)"
     child_proc = _Child(data)
     try:
         try:
             status = child_proc.code_status()
         except _Broken as exc:
             # `_Timeout` ni yutib yuborgan kod — ota GRACE dan keyin to'xtatadi.
-            timed_out = str(exc) == "vaqt"
-            error = f"Vaqt tugadi ({data['time_limit']} s)" if timed_out else CHANNEL_ERROR
+            error = {
+                "vaqt": f"Vaqt tugadi ({data['time_limit']} s)",
+                "byudjet": budget_error,
+            }.get(str(exc), CHANNEL_ERROR)
             status = {"status": "code_error", "error": error}
         if status["status"] != "ok":
             failed = CODE_FAILED
@@ -458,13 +488,23 @@ def run(data: dict[str, Any]) -> dict[str, Any]:
                 continue
             try:
                 rows[i] = child_proc.run_file(specs[i], file_names)
-            except _Broken:
+            except _Broken as exc:
+                if str(exc) == "byudjet":
+                    # Kanal buzilmagan: tugagan fayllar natijasi ishonchli, qolganlari o'tmagan.
+                    status = {"status": "code_error", "error": budget_error}
+                    failed = budget_error
+                    continue
                 status = {"status": "code_error", "error": CHANNEL_ERROR}
                 failed = CHANNEL_ERROR
                 rows.clear()  # buzilgan kanaldan kelgan oldingi natijalarga ham ishonmaymiz
     finally:
         child_proc.close()
-    result: dict[str, Any] = {**status, "stdout": child_proc.stdout_text(), "tests": []}
+    result: dict[str, Any] = {
+        **status,
+        "stdout": child_proc.stdout_text(),
+        "timed_out": child_proc.timed_out,
+        "tests": [],
+    }
     hidden_n = 0
     for i, spec in enumerate(specs):
         file_rows = _rows_for(spec, names[i], rows.get(i), failed)

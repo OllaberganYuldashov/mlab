@@ -34,6 +34,7 @@ from apps.grading.models import (
 )
 from apps.grading.views_student import (
     _POLICY,
+    CooldownOut,
     LabSubmitThrottle,
     _decimal,
     _no_assignment,
@@ -43,6 +44,7 @@ from apps.grading.views_student import (
     _topic_assignment,
     assignment_step_fields,
     best_score,
+    cooldown_response,
     question_fields,
     render_statement,
     result_out,
@@ -230,7 +232,7 @@ class MyIndependentSubmissionsView(APIView):
 
     @extend_schema(
         request=_SubmitIn,
-        responses={202: IndependentSubmissionOut},
+        responses={202: IndependentSubmissionOut, 429: CooldownOut},
         summary="Mustaqil topshiriqni topshirish (sandbox navbati)",
     )
     def post(self, request: Request, code: str) -> Response:
@@ -260,6 +262,8 @@ class MyIndependentSubmissionsView(APIView):
                 {"code": "submission_pending", "detail": "Oldingi urinish hali tekshirilmoqda."},
                 status=status.HTTP_409_CONFLICT,
             )
+        except service.SubmissionCooldown as exc:
+            return cooldown_response(exc)
         return Response(_out(submission), status=status.HTTP_202_ACCEPTED)
 
 

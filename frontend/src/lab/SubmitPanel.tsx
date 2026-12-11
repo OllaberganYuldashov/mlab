@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
+import { errorText } from "../pages/errorText";
 import {
   answerQuestions,
   getSubmission,
@@ -64,7 +65,12 @@ function Questions({
     try {
       const res = await answerQuestions(submission.id, chosen as number[]);
       if (res.ok) onAnswered({ ...submission, ...res.data, questions: null });
-      else setError(res.networkError ? t("common.networkError") : t("common.unexpectedError"));
+      else
+        setError(
+          res.networkError
+            ? t("common.networkError")
+            : t("common.unexpectedError"),
+        );
     } finally {
       setSending(false);
     }
@@ -245,9 +251,11 @@ export default function SubmitPanel({
             ? t("lab.submit.pending")
             : reason === "lab_closed"
               ? t("save.closed")
-              : res.status === 429
-                ? t("lab.submit.tooMany")
-                : t("common.unexpectedError"),
+              : reason === "submission_cooldown"
+                ? errorText(res.data)
+                : res.status === 429
+                  ? t("lab.submit.tooMany")
+                  : t("common.unexpectedError"),
       );
     } finally {
       setSending(false);
@@ -295,7 +303,9 @@ export default function SubmitPanel({
         </p>
       )}
       {best !== null && (
-        <p className="badge badge-ok">{t("lab.submit.best", { score: best })}</p>
+        <p className="badge badge-ok">
+          {t("lab.submit.best", { score: best })}
+        </p>
       )}
       {history.length > 0 && (
         <details className="submit-history">

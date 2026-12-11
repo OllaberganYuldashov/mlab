@@ -160,6 +160,7 @@ def test_agr_03_timeout_kills_and_removes_container(launcher: Any, fake: Fake) -
 
     assert result["status"] == "code_error"
     assert "Vaqt chegarasi" in result["error"]
+    assert result["timed_out"] is True  # #547: worker cooldown'i uchun
     assert result["tests"] == []
     assert fake.calls()[-1][:2] == ["rm", "-f"]
 
@@ -197,6 +198,7 @@ def test_agr_03_output_flood_is_cut(launcher: Any, fake: Fake) -> None:
     result = launcher.run(PAYLOAD)
 
     assert result == launcher_mod._code_error("Chiqish juda katta")
+    assert result["timed_out"] is False
     assert fake.calls()[-1][:2] == ["rm", "-f"]
 
 

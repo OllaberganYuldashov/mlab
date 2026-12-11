@@ -179,6 +179,11 @@ describe("SubmitPanel (AGR-02, AGR-04, AGR-05, AGR-06)", () => {
     [409, { code: "submission_pending" }, messages["lab.submit.pending"]],
     [403, { code: "lab_closed" }, messages["save.closed"]],
     [429, {}, messages["lab.submit.tooMany"]],
+    [
+      429,
+      { code: "submission_cooldown", detail: "x", retry_after: 42 },
+      messages["lab.submit.cooldown"].replace("{seconds}", "42"),
+    ],
     [500, null, messages["common.unexpectedError"]],
   ])("rad javobi %i — tushunarli xabar", async (status, body, text) => {
     mockApi({
