@@ -4,8 +4,10 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-11, run 1/2): main CI yashil (`f33eeaa`), lokal backend 1865 passed (95.7%),
-  ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — avvalgidek soxta).
+- Holat: **Yashil** (2026-12-12, run 2/2): main CI yashil (`4f09a7e`), lokal backend 1666 passed (yiqilgan yagona
+  `test_codemap` — run vaqtida qo'shilgan yangi fayl), ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
+- Kuzatuv: `test_agr_03_547_budget` dagi 2 ta test faqat parallel og'ir yuklamada (frontend + e2e bilan bir vaqtda)
+  yiqildi, alohida 8/8 o'tadi — vaqtga sezgir; CI'da takrorlansa, issue ochiladi.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
@@ -15,16 +17,16 @@
   ready 48, blocked 20 (bog'liqlik). Effort: low 34% / medium 31% / high 35% (high — xavfsizlik, auth, migratsiya).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — PR #541 (`needs:owner`): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-11 run 2/2 (6 ball):** #566 "Hozir ochish"da `proctored` (PR #615), #553 logout WS'larni yopadi va
-  #564 rol o'zgarsa a'zolik yopiladi (PR #616), #545 runner'da toza builtins + `code_flags` (PR #617,
-  security-reviewer), #554 dataset `PROTECT` (PR #618).
+- **2026-12-12 run 2/2 (5 ball):** #561 parallel birinchi tasdiqlash va NUL/surrogat → 400 `invalid_text` (PR #623),
+  #560 baho < 90 bo'lsa `certificate_warning` + bekor qilingandan keyin qayta berish, qisman unikal (PR #624),
+  #562 DRF va parol xabarlari o'zbekcha — `locale/uz` + `config/po.py` (shu PR).
 - **2026-12-11 run 1/2 (5 ball):** #555 IntegrityNote/AuditLog indekslari (PR #620), #547 sandbox umumiy byudjeti
   25 s + ketma-ket vaqt tugashiga 60 s cooldown (PR #621, security-reviewer), #552 tutor kvotasi faqat vaqtinchalik
-  xatoda qaytadi + AI murojaatlari 183 kunda tozalanadi (shu PR).
+  xatoda qaytadi + AI murojaatlari 183 kunda tozalanadi (PR #622).
 
 ## Keyingi task
-- Claude (tavsiya tartibi): #544 tarmoq (S-05, `needs:owner`), #575 LAN pilot, #561 (500 xatolar), #560 sertifikat;
-  so'ng egasi talablarining backend'i (#569 presence, #570 progress, #568 talaba kartasi, #567, #572, #573, #574).
+- Claude (tavsiya tartibi): #544 tarmoq (S-05, `needs:owner`) va #575 LAN pilot — ikkalasi `deploy/compose.prod.yaml`
+  ni o'zgartiradi, PR #611 bilan to'qnashmasligi uchun #611 merge bo'lgach; #567, #565; so'ng egasi talablarining backend'i (#569 presence, #570 progress, #568 talaba kartasi, #567, #572, #573, #574).
 - Gemini: #579 mock-up (egasi tanlaydi), #593 mustaqil topshiriq UI (P1), #594 avtosaqlash, #595 sessiya, #583 layout,
   keyin #584–#598.
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
