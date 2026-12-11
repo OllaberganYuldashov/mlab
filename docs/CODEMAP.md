@@ -96,7 +96,7 @@
 - `backend/apps/labs/dataset_views.py` — Dataset bo'yicha erkin laboratoriya API (LAB-04, LAB-05; #354).
 - `backend/apps/labs/integrity.py` — Shubhali holatlar (I3-14; INT-04, INT-05, ACC-09).
 - `backend/apps/labs/models.py` — Laboratoriya ishi (LAB-05): talaba x guruh x mavzu uchun bitta yozuv.
-- `backend/apps/labs/notebook.py` — Notebook holatining shakli (LAB-01, LAB-05).
+- `backend/apps/labs/notebook.py` — Notebook holatining shakli (LAB-01, LAB-05); NUL va juftsiz surrogat — 400 `invalid_text` (#561).
 - `backend/apps/labs/progress.py` — Laboratoriyalar progressi (LAB-05, AGR-05, MON-01; #352): talaba va o'qituvchi uchun.
 - `backend/apps/labs/urls.py`
 - `backend/apps/labs/views.py` — Laboratoriya ishi API (I2-16; LAB-05, ACC-06).
@@ -181,6 +181,7 @@
 - `backend/config/settings/dev.py` — Lokal ishlab chiqish. Qiymatlar .env.example asosida (soxta).
 - `backend/config/settings/prod.py` — Prod sozlamalari: universitet serveri, Caddy ortida (HTTPS Caddy'da tugaydi).
 - `backend/config/settings/test.py` — Test sozlamalari (pytest).
+- `backend/config/text.py` — NFR-07, LAB-05, COM-01 (#561): matnda saqlab bo'lmaydigan belgilar — bitta umumiy tekshiruv.
 - `backend/config/urls.py`
 - `backend/config/views.py` — Tizim darajasidagi endpoint'lar (biznes mantiqisiz).
 - `backend/config/wsgi.py`
@@ -194,7 +195,7 @@
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 16 fayl
 - `backend/tests/grading/` — 23 fayl
-- `backend/tests/labs/` — 6 fayl
+- `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 11 fayl
 - `backend/tests/reports/` — 3 fayl
 - `backend/tests/sandbox/` — 5 fayl

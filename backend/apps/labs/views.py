@@ -33,7 +33,7 @@ from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Topic
 from apps.labs.models import LabEvent, LabEventKind, LabWork
-from apps.labs.notebook import NotebookError, validate_notebook
+from apps.labs.notebook import NotebookError, notebook_validation_error, validate_notebook
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import AccessWindow, Membership, Section
 from apps.sections.policy import SubmissionStatus, submission_policy
@@ -181,7 +181,7 @@ class MyLabWorkView(APIView):
         try:
             notebook = validate_notebook(data.get("notebook"))
         except NotebookError as exc:
-            raise ValidationError({"notebook": [str(exc)]}) from exc
+            raise notebook_validation_error(exc) from exc
         policy = submission_policy(section, topic, timezone.now())
         if policy == SubmissionStatus.CLOSED:
             return Response(
