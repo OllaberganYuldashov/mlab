@@ -104,6 +104,8 @@ class AuditLog(models.Model):
             models.Index(fields=["actor", "created_at"], name="audit_actor_created_idx"),
             # Admin jurnali `-created_at` bo'yicha tartiblanadi (#416).
             models.Index(fields=["created_at"], name="audit_created_idx"),
+            # #555 (ARX-12): admin `list_filter=action` + `-created_at` tartibi.
+            models.Index(fields=["action", "created_at"], name="audit_action_created_idx"),
         ]
         constraints: ClassVar[list[models.BaseConstraint]] = [
             models.CheckConstraint(
