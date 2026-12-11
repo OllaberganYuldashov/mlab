@@ -125,7 +125,8 @@ def test_ai_07_retry_is_bounded(monkeypatch: pytest.MonkeyPatch, no_sleep: list[
     provider, fake = _gemini(monkeypatch, _http(503), _http(503), _ok())
     with pytest.raises(AiUnavailable) as exc:
         provider.answer(PROMPT)
-    assert exc.value.reason == "upstream"
+    assert exc.value.reason == "unavailable"  # #552: vaqtinchalik — kvota qaytadi
+    assert exc.value.refundable
     assert len(fake.requests) == 2  # ko'pi bilan 1 qayta urinish
 
 
