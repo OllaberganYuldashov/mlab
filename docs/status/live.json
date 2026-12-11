@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 58,
-   "closed_issues": 10
+   "open_issues": 55,
+   "closed_issues": 13
   }
  ],
  "tasks": [
@@ -3215,7 +3215,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 03:23"
+   "planned": "2026-12-12 23:23"
   },
   {
    "release": "R1",
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 23:23"
+   "planned": "2026-12-13 23:23"
   },
   {
    "release": "R1",
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 23:23"
+   "planned": "2026-12-13 23:23"
   },
   {
    "release": "R1",
@@ -3320,7 +3320,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23"
+   "planned": "2026-12-14 03:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23"
+   "planned": "2026-12-14 03:23"
   },
   {
    "release": "R1",
@@ -3350,7 +3350,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3360,12 +3360,12 @@
    "title": "[AI-05] Tutor: kvota faqat vaqtinchalik xatoda qaytsin va AI murojaatlarini 6 oyda tozalash (S-10, ARX-06)",
    "req": "AI-05",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#622",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-12 03:23"
+   "closed": "2026-12-12",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3425,7 +3425,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3440,7 +3440,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3480,12 +3480,12 @@
    "title": "[GRD-07] Sertifikat: baho 90 dan pastga tushsa ogohlantirish, bekor qilingandan keyin qayta berish (#538 F3)",
    "req": "GRD-07",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23"
+   "planned": "2026-12-12 23:23"
   },
   {
    "release": "R1",
@@ -3495,12 +3495,12 @@
    "title": "[LAB-05] 500 xatolarni tuzatish: parallel birinchi tasdiqlash, NUL va surrogat belgilar (#538 F4, F5)",
    "req": "LAB-05",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#623",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-15 03:23"
+   "closed": "2026-12-12",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3510,12 +3510,12 @@
    "title": "[NFR-14] Backend validatsiya xabarlari o'zbekcha (#538 F6)",
    "req": "NFR-14",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#625",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-15 23:23"
+   "closed": "2026-12-12",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3560,7 +3560,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3605,7 +3605,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3635,7 +3635,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3680,7 +3680,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3710,7 +3710,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
