@@ -1,7 +1,14 @@
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import messages from "../i18n/uz.json";
 import { mockApi } from "../test-utils";
 import SectionGradebookPanel from "./SectionGradebookPanel";
 
@@ -32,23 +39,45 @@ const WINDOWS = {
 
 const GRADEBOOK = {
   columns: [
-    { key: "A01", assignment: "A01", kind: "lab", topic: "M02", title: "Pandas va NumPy" },
-    { key: "A01:independent", assignment: "A01", kind: "independent", topic: "M02", title: "Pandas va NumPy" },
+    {
+      key: "A01",
+      assignment: "A01",
+      kind: "lab",
+      topic: "M02",
+      title: "Pandas va NumPy",
+    },
+    {
+      key: "A01:independent",
+      assignment: "A01",
+      kind: "independent",
+      topic: "M02",
+      title: "Pandas va NumPy",
+    },
   ],
   count: 2,
   page: 1,
   num_pages: 1,
   results: [
     {
-      student: { id: 11, full_name: "Aziza Karimova", hemis_id: "900000000011" },
+      student: {
+        id: 11,
+        full_name: "Aziza Karimova",
+        hemis_id: "900000000011",
+      },
       cells: {
         A01: { score: "92.00", status: "graded", late: false },
         "A01:independent": { score: "80.00", status: "graded", late: true },
       },
-      components: { practical: "36.80", independent: "20.00", knowledge: "18.00", activity: "10.00" },
+      components: {
+        practical: "36.80",
+        independent: "20.00",
+        knowledge: "18.00",
+        activity: "10.00",
+      },
       recommended: "84.80",
       total: "84.80",
       confirmed: false,
+      certificate_warning: null,
     },
     {
       student: { id: 12, full_name: "Bobur Alimov", hemis_id: "900000000012" },
@@ -56,10 +85,16 @@ const GRADEBOOK = {
         A01: { score: null, status: "pending", late: false },
         "A01:independent": { score: null, status: "missing", late: false },
       },
-      components: { practical: "0.00", independent: "0.00", knowledge: "15.00", activity: "8.00" },
+      components: {
+        practical: "0.00",
+        independent: "0.00",
+        knowledge: "15.00",
+        activity: "8.00",
+      },
       recommended: "23.00",
       total: "91.00",
       confirmed: true,
+      certificate_warning: null,
     },
   ],
 };
@@ -69,12 +104,37 @@ const SCORE_DETAIL = {
   recommended: "84.80",
   max: 100,
   components: [
-    { key: "practical", weight: 40, percent: "92.00", points: "36.80", available: true },
-    { key: "independent", weight: 25, percent: "80.00", points: "20.00", available: true },
-    { key: "knowledge", weight: 25, percent: "72.00", points: "18.00", available: true },
-    { key: "activity", weight: 10, percent: "100.00", points: "10.00", available: true },
+    {
+      key: "practical",
+      weight: 40,
+      percent: "92.00",
+      points: "36.80",
+      available: true,
+    },
+    {
+      key: "independent",
+      weight: 25,
+      percent: "80.00",
+      points: "20.00",
+      available: true,
+    },
+    {
+      key: "knowledge",
+      weight: 25,
+      percent: "72.00",
+      points: "18.00",
+      available: true,
+    },
+    {
+      key: "activity",
+      weight: 10,
+      percent: "100.00",
+      points: "10.00",
+      available: true,
+    },
   ],
   confirmed: null,
+  certificate_warning: null,
 };
 
 afterEach(() => {
@@ -90,10 +150,16 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
   it("jurnal jadvali, katak holatlari va SectionPage gradebook tabini ko'rsatadi", async () => {
     mockApi({
       "GET /api/auth/me": () => ({ status: 200, body: TEACHER }),
-      "GET /api/sections": () => ({ status: 200, body: { results: [SECTION] } }),
+      "GET /api/sections": () => ({
+        status: 200,
+        body: { results: [SECTION] },
+      }),
       "GET /api/sections/5": () => ({ status: 200, body: SECTION }),
       "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
-      "GET /api/sections/5/gradebook?page=1": () => ({ status: 200, body: GRADEBOOK }),
+      "GET /api/sections/5/gradebook?page=1": () => ({
+        status: 200,
+        body: GRADEBOOK,
+      }),
     });
     window.history.replaceState(null, "", "/sections/5/gradebook");
     render(<App />);
@@ -123,10 +189,14 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
         calls.push("topic");
         return { status: 200, body: GRADEBOOK };
       },
-      "GET /api/sections/5/gradebook?topic=M02&status=unconfirmed&page=1": () => {
-        calls.push("both");
-        return { status: 200, body: { ...GRADEBOOK, results: [GRADEBOOK.results[0]] } };
-      },
+      "GET /api/sections/5/gradebook?topic=M02&status=unconfirmed&page=1":
+        () => {
+          calls.push("both");
+          return {
+            status: 200,
+            body: { ...GRADEBOOK, results: [GRADEBOOK.results[0]] },
+          };
+        },
     });
 
     const user = userEvent.setup();
@@ -161,7 +231,10 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
             }
           : GRADEBOOK,
       }),
-      "GET /api/sections/5/students/11/score": () => ({ status: 200, body: SCORE_DETAIL }),
+      "GET /api/sections/5/students/11/score": () => ({
+        status: 200,
+        body: SCORE_DETAIL,
+      }),
       "PUT /api/sections/5/students/11/score": (call) => {
         putBody = call.body;
         confirmedNow = true;
@@ -202,10 +275,15 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     expect(putBody).toBeNull();
 
     // Sabab kiritib saqlash
-    await user.type(within(dialog).getByLabelText(/Sabab/i), "Og'zaki himoya a'lo");
+    await user.type(
+      within(dialog).getByLabelText(/Sabab/i),
+      "Og'zaki himoya a'lo",
+    );
     await user.click(within(dialog).getByRole("button", { name: /Saqlash/i }));
 
-    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
     expect(putBody).toEqual({ score: "90.00", reason: "Og'zaki himoya a'lo" });
     expect(await screen.findByText("90.00")).toBeInTheDocument();
   });
@@ -214,8 +292,14 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     let putBody: unknown = null;
     mockApi({
       "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
-      "GET /api/sections/5/gradebook?page=1": () => ({ status: 200, body: GRADEBOOK }),
-      "GET /api/sections/5/students/11/score": () => ({ status: 200, body: SCORE_DETAIL }),
+      "GET /api/sections/5/gradebook?page=1": () => ({
+        status: 200,
+        body: GRADEBOOK,
+      }),
+      "GET /api/sections/5/students/11/score": () => ({
+        status: 200,
+        body: SCORE_DETAIL,
+      }),
       "PUT /api/sections/5/students/11/score": (call) => {
         putBody = call.body;
         return { status: 200, body: SCORE_DETAIL };
@@ -236,7 +320,9 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     await user.click(within(row).getByRole("button", { name: /Tasdiqlash/i }));
     const dialog = await screen.findByRole("dialog");
     await user.click(within(dialog).getByRole("button", { name: /Saqlash/i }));
-    await waitFor(() => expect(putBody).toEqual({ score: "84.80", reason: "" }));
+    await waitFor(() =>
+      expect(putBody).toEqual({ score: "84.80", reason: "" }),
+    );
   });
 
   it("Excel eksportni joriy filtrlar bilan yuklaydi va 429 xatosini ko'rsatadi", async () => {
@@ -244,19 +330,36 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     const exportUrls: string[] = [];
     const createObjectURL = vi.fn(() => "blob:fake-xlsx");
     const revokeObjectURL = vi.fn();
-    Object.defineProperty(URL, "createObjectURL", { value: createObjectURL, configurable: true });
-    Object.defineProperty(URL, "revokeObjectURL", { value: revokeObjectURL, configurable: true });
+    Object.defineProperty(URL, "createObjectURL", {
+      value: createObjectURL,
+      configurable: true,
+    });
+    Object.defineProperty(URL, "revokeObjectURL", {
+      value: revokeObjectURL,
+      configurable: true,
+    });
 
     const origFetch = vi.fn(async (input: RequestInfo | URL) => {
       const url = typeof input === "string" ? input : input.toString();
       if (url.includes("gradebook.xlsx")) {
         exportUrls.push(url);
-        return new Response(exportStatus === 200 ? "xlsx-bytes" : JSON.stringify({ detail: "limit" }), {
-          status: exportStatus,
-          headers: { "Content-Type": exportStatus === 200 ? "application/octet-stream" : "application/json" },
-        });
+        return new Response(
+          exportStatus === 200
+            ? "xlsx-bytes"
+            : JSON.stringify({ detail: "limit" }),
+          {
+            status: exportStatus,
+            headers: {
+              "Content-Type":
+                exportStatus === 200
+                  ? "application/octet-stream"
+                  : "application/json",
+            },
+          },
+        );
       }
-      if (url.includes("/windows")) return new Response(JSON.stringify(WINDOWS), { status: 200 });
+      if (url.includes("/windows"))
+        return new Response(JSON.stringify(WINDOWS), { status: 200 });
       return new Response(JSON.stringify(GRADEBOOK), { status: 200 });
     });
     vi.stubGlobal("fetch", origFetch);
@@ -267,7 +370,9 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
 
     await user.selectOptions(screen.getByLabelText(/Mavzu/i), "M02");
     await user.click(screen.getByRole("button", { name: /Excel/i }));
-    await waitFor(() => expect(exportUrls).toContain("/api/sections/5/gradebook.xlsx?topic=M02"));
+    await waitFor(() =>
+      expect(exportUrls).toContain("/api/sections/5/gradebook.xlsx?topic=M02"),
+    );
     expect(createObjectURL).toHaveBeenCalled();
 
     exportStatus = 429;
@@ -291,13 +396,18 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
 
     fail = false;
     await user.click(screen.getByRole("button", { name: /Qayta/i }));
-    expect(await screen.findByText(/topilmadi|talaba yo'q/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/topilmadi|talaba yo'q/i),
+    ).toBeInTheDocument();
   });
 
   it("avval tasdiqlangan ballni tahrirlashda chegara va 429 xatosini ko'rsatadi", async () => {
     mockApi({
       "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
-      "GET /api/sections/5/gradebook?page=1": () => ({ status: 200, body: GRADEBOOK }),
+      "GET /api/sections/5/gradebook?page=1": () => ({
+        status: 200,
+        body: GRADEBOOK,
+      }),
       "GET /api/sections/5/students/12/score": () => ({
         status: 200,
         body: {
@@ -306,7 +416,13 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
           recommended: "23.00",
           components: [
             ...SCORE_DETAIL.components.slice(0, 3),
-            { key: "activity", weight: 10, percent: "0.00", points: "0.00", available: false },
+            {
+              key: "activity",
+              weight: 10,
+              percent: "0.00",
+              points: "0.00",
+              available: false,
+            },
           ],
           confirmed: {
             score: "91.00",
@@ -318,7 +434,10 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
           },
         },
       }),
-      "PUT /api/sections/5/students/12/score": () => ({ status: 429, body: { detail: "limit" } }),
+      "PUT /api/sections/5/students/12/score": () => ({
+        status: 429,
+        body: { detail: "limit" },
+      }),
     });
 
     const user = userEvent.setup();
@@ -330,7 +449,9 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     await user.click(within(row).getByRole("button", { name: /Tahrirlash/i }));
 
     const dialog = await screen.findByRole("dialog");
-    expect(await within(dialog).findByText("Avvalgi sabab: Avvalgi sabab")).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText("Avvalgi sabab: Avvalgi sabab"),
+    ).toBeInTheDocument();
     expect(within(dialog).getByText(/Hali hisoblanmagan/)).toBeInTheDocument();
 
     const scoreInput = within(dialog).getByLabelText(/Yakuniy ball/i);
@@ -343,5 +464,72 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     await user.type(scoreInput, "88");
     await user.click(within(dialog).getByRole("button", { name: /Saqlash/i }));
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(/ko'p/i);
+  });
+
+  it("GRD-07 (#560): baho 90 dan pastga tushsa — qatorda belgi va saqlashdan keyin ogohlantirish", async () => {
+    let lowered = false;
+    const warnedRow = {
+      ...GRADEBOOK.results[1],
+      total: "70.00",
+      certificate_warning: "below_threshold",
+    };
+    mockApi({
+      "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
+      "GET /api/sections/5/gradebook?page=1": () => ({
+        status: 200,
+        body: lowered
+          ? { ...GRADEBOOK, results: [GRADEBOOK.results[0], warnedRow] }
+          : GRADEBOOK,
+      }),
+      "GET /api/sections/5/students/12/score": () => ({
+        status: 200,
+        body: { ...SCORE_DETAIL, total: "91.00" },
+      }),
+      "PUT /api/sections/5/students/12/score": () => {
+        lowered = true;
+        return {
+          status: 200,
+          body: {
+            ...SCORE_DETAIL,
+            total: "70.00",
+            certificate_warning: "below_threshold",
+          },
+        };
+      },
+    });
+    const user = userEvent.setup();
+    render(<SectionGradebookPanel sectionId={5} />);
+    await screen.findByText("Bobur Alimov");
+    expect(
+      screen.queryByText(messages["gradebook.badge.certificateBelow"]),
+    ).toBeNull();
+
+    const row = screen.getByText("Bobur Alimov").closest("tr");
+    if (!row) throw new Error("row topilmadi");
+    await user.click(within(row).getByRole("button"));
+    const dialog = await screen.findByRole("dialog");
+    const scoreInput = within(dialog).getByLabelText(/Yakuniy ball/i);
+    await user.clear(scoreInput);
+    await user.type(scoreInput, "70");
+    await user.type(
+      within(dialog).getByLabelText(/Sabab/i),
+      "Qayta ko'rib chiqildi",
+    );
+    await user.click(within(dialog).getByRole("button", { name: /Saqlash/i }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(
+      await screen.findByText(/administratorga murojaat qiling/),
+    ).toBeInTheDocument();
+    const updated = (await screen.findByText("70.00")).closest("tr");
+    if (!updated) throw new Error("row topilmadi");
+    expect(
+      within(updated).getByText(messages["gradebook.badge.certificateBelow"]),
+    ).toHaveAttribute(
+      "title",
+      messages["gradebook.badge.certificateBelowTitle"],
+    );
   });
 });

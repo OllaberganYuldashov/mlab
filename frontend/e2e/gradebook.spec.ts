@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import messages from "../src/i18n/uz.json" with { type: "json" };
 
-/** GRD-04, GRD-03 (I5-06, #305): o'qituvchi baholash jurnalini filtr bilan ko'radi, ballni tasdiqlaydi va Excel yuklab oladi. */
+/** GRD-04, GRD-03 (I5-06, #305): o'qituvchi baholash jurnalini filtr bilan ko'radi, ballni tasdiqlaydi va Excel yuklab oladi.
+ * GRD-07 (#560): faol sertifikati bor, bahosi 90 dan past talaba qatorida ogohlantirish belgisi (yorug' va qorong'i). */
 test("GRD-04/03: baholash jurnali, filtrlar, ballni sabab bilan o'zgartirish va Excel eksport", async ({ page }) => {
   let confirmed = false;
   let totalScore = "84.80";
@@ -81,6 +82,7 @@ test("GRD-04/03: baholash jurnali, filtrlar, ballni sabab bilan o'zgartirish va 
         recommended: "84.80",
         total: totalScore,
         confirmed,
+        certificate_warning: null,
       },
       {
         student: { id: 12, full_name: "Bobur Alimov", hemis_id: "900000000012" },
@@ -92,6 +94,7 @@ test("GRD-04/03: baholash jurnali, filtrlar, ballni sabab bilan o'zgartirish va 
         recommended: "15.00",
         total: "15.00",
         confirmed: false,
+        certificate_warning: "below_threshold",
       },
     ].filter((r) => (statusFilter === "confirmed" ? r.confirmed : true));
 
@@ -153,6 +156,11 @@ test("GRD-04/03: baholash jurnali, filtrlar, ballni sabab bilan o'zgartirish va 
   });
 
   await page.goto("/sections/5/gradebook");
+  const certBadge = page
+    .locator("tr", { hasText: "Bobur Alimov" })
+    .getByText(messages["gradebook.badge.certificateBelow"]);
+  await expect(certBadge).toBeVisible();
+  await expect(certBadge).toHaveAttribute("title", messages["gradebook.badge.certificateBelowTitle"]);
   await expect(page.getByRole("heading", { name: messages["gradebook.title"] })).toBeVisible();
   await expect(page.getByText("Aziza Karimova")).toBeVisible();
   await expect(page.getByText("Bobur Alimov")).toBeVisible();
@@ -185,4 +193,6 @@ test("GRD-04/03: baholash jurnali, filtrlar, ballni sabab bilan o'zgartirish va 
   await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByText("Aziza Karimova", { exact: true })).toBeVisible();
+  await page.getByLabel(messages["gradebook.filter.status"]).selectOption("");
+  await expect(certBadge).toBeVisible();
 });

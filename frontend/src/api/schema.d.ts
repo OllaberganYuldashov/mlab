@@ -2030,6 +2030,11 @@ export interface components {
          * @enum {string}
          */
         CertificateVerifyOutStatusEnum: "valid" | "revoked";
+        /**
+         * @description * `below_threshold` - below_threshold
+         * @enum {string}
+         */
+        CertificateWarningEnum: "below_threshold";
         ChangePasswordRequest: {
             old_password: string;
             new_password: string;
@@ -2200,6 +2205,7 @@ export interface components {
             components: components["schemas"]["FinalScoreComponent"][];
             confirmed: components["schemas"]["ConfirmedFinalScore"] | null;
         };
+        /** @description Bitta klass — `FinalScore` va `StaffFinalScore` bir xil komponentni ishlatadi (#560). */
         FinalScoreComponent: {
             key: components["schemas"]["KeyEnum"];
             weight: number;
@@ -3057,6 +3063,12 @@ export interface components {
             recommended: string;
             total: string;
             confirmed: boolean;
+            /**
+             * @description GRD-07 (#560): faol sertifikat bor, tasdiqlangan baho 90 dan past.
+             *
+             *     * `below_threshold` - below_threshold
+             */
+            certificate_warning: (components["schemas"]["CertificateWarningEnum"] | components["schemas"]["NullEnum"]) | null;
         };
         /**
          * @description * `section` - section
@@ -3151,6 +3163,16 @@ export interface components {
             /** Format: time */
             time: string;
             minutes: number;
+        };
+        StaffFinalScore: {
+            /** Format: decimal */
+            total: string;
+            /** Format: decimal */
+            recommended: string;
+            max: number;
+            components: components["schemas"]["FinalScoreComponent"][];
+            confirmed: components["schemas"]["ConfirmedFinalScore"] | null;
+            certificate_warning: (components["schemas"]["CertificateWarningEnum"] | components["schemas"]["NullEnum"]) | null;
         };
         /**
          * @description * `pending` - Kutilmoqda
@@ -6076,7 +6098,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FinalScore"];
+                    "application/json": components["schemas"]["StaffFinalScore"];
                 };
             };
         };
@@ -6102,7 +6124,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["FinalScore"];
+                    "application/json": components["schemas"]["StaffFinalScore"];
                 };
             };
         };

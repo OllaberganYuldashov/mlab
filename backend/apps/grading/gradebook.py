@@ -25,6 +25,7 @@ import xlsxwriter
 from django.db.models import Count, Exists, Max, OuterRef, Q
 from django.utils.translation import gettext as _
 
+from apps.certificates import service as cert_service
 from apps.grading import final
 from apps.grading.models import (
     Assignment,
@@ -64,6 +65,7 @@ class Row:
     hemis_id: str
     cells: dict[str, Cell]
     score: final.FinalScore
+    certificate_warning: str | None = None  # GRD-07 (#560): `below_threshold`
 
     def matches(self, status: str | None) -> bool:
         if status is None:
@@ -149,6 +151,7 @@ def build(section: Section, *, topic: str | None = None, status: str | None = No
                 continue
             cells[(row["student_id"], key)] = cell
     scores = final.compute_many(section.course, ids)
+    warned = cert_service.below_threshold(section.course_id, ids) if ids else set()
     rows = [
         Row(
             student_id=sid,
@@ -156,6 +159,7 @@ def build(section: Section, *, topic: str | None = None, status: str | None = No
             hemis_id=hemis,
             cells={c.key: cells.get((sid, c.key), MISSING) for c in cols},
             score=scores[sid],
+            certificate_warning=cert_service.BELOW_THRESHOLD if sid in warned else None,
         )
         for sid, name, hemis in members
     ]
@@ -188,6 +192,7 @@ def row_payload(row: Row) -> dict[str, Any]:
         "recommended": f"{score.recommended:.2f}",
         "total": f"{score.total:.2f}",
         "confirmed": score.confirmed is not None,
+        "certificate_warning": row.certificate_warning,
     }
 
 

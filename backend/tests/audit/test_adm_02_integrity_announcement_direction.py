@@ -242,3 +242,6 @@ def test_adm_02_migration_0008_reversible() -> None:
             "SELECT convalidated FROM pg_constraint WHERE conname = 'audit_auditlog_action_valid'"
         )
         assert cursor.fetchone()[0] is True
+    # #560: audit'ni 0008 da qoldirmaymiz — keyingi tranzaksion testlar yangi amallarni yozadi.
+    executor.loader.build_graph()
+    executor.migrate(executor.loader.graph.leaf_nodes())

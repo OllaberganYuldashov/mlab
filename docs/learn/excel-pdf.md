@@ -105,3 +105,11 @@ cd backend && uv run pytest tests/test_grd_05_export_libs.py --no-cov -q
   `save_model` modelni o'zi saqlamaydi — `service.revoke()` ni chaqiradi: `select_for_update` (ikki admin bir vaqtda
   bossa, ikkinchisi xato oladi), audit (`CERTIFICATE_REVOKED`, sabab matni emas — `text_digest`). Bekor qilingan
   sertifikat uchun `has_change_permission` → `False`, sahifa faqat ko'rish rejimida.
+- **Ball muzlatiladi va baho tushsa ogohlantirish (#560):** sertifikatdagi `score`, FIO, kurs va o'qituvchi —
+  berilgan paytdagi holat (hujjat keyin o'zgarmaydi). Keyin baho 90 dan pastga tushirilsa, sertifikat **avtomatik
+  bekor qilinmaydi** (bekor qilish — inson qarori: admin, sabab, audit). O'qituvchi `PUT .../score` javobida va jurnal
+  qatorida `certificate_warning: "below_threshold"` ni ko'radi; admin ro'yxatida "Joriy baho: ball < 90" filtri bor.
+- **Qayta berish (#560):** unikal cheklov endi qisman — `UNIQUE (student, course) WHERE revoked_at IS NULL`: bir
+  vaqtda bitta **faol** sertifikat, bekor qilinganlari tarixda qoladi. Bekor qilingandan keyin ≥ 90 tasdiqlansa —
+  yangi raqam va yangi QR kaliti; eski QR havolasi "bekor qilingan" ko'rsatadi. Migratsiyani orqaga qaytarish qayta
+  berilgan sertifikat bo'lsa to'xtaydi (to'liq unikal cheklov sig'maydi) — ma'lumot o'chirilmaydi.

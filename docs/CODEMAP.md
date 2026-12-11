@@ -35,7 +35,7 @@
 - `backend/apps/certificates/apps.py`
 - `backend/apps/certificates/models.py` — GRD-05 (#306): sertifikat — 90+ ball tasdiqlanganda bir marta yaratiladigan hujjat yozuvi.
 - `backend/apps/certificates/pdf.py` — GRD-05 (#306, #521): sertifikat PDF'i (ReportLab canvas, Noto Sans/Serif, QR — ADR-0009).
-- `backend/apps/certificates/service.py` — GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta yozuv); GRD-07 (#307).
+- `backend/apps/certificates/service.py` — GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta faol); GRD-07 (#307).
 - `backend/apps/certificates/signals.py` — GRD-05 (#306): `FinalGrade` saqlanganda (API, admin, shell) — 90+ bo'lsa sertifikat beriladi.
 - `backend/apps/certificates/urls.py`
 - `backend/apps/certificates/views.py` — GRD-05 (#306): talabaning o'z sertifikatlari — ro'yxat va PDF; GRD-06 (#307) — tekshirish.
@@ -191,7 +191,7 @@
 - `backend/tests/` — 15 fayl
 - `backend/tests/accounts/` — 12 fayl
 - `backend/tests/audit/` — 3 fayl
-- `backend/tests/certificates/` — 2 fayl
+- `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
 - `backend/tests/courses/` — 16 fayl
 - `backend/tests/grading/` — 23 fayl
