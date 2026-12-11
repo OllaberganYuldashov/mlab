@@ -164,6 +164,7 @@
 - `backend/apps/tutor/prompts.py` — Ustoz-AI tizim ko'rsatmasi (AI-01, AI-02; I4-12, I4-13). Versiyalangan (`VERSION`).
 - `backend/apps/tutor/providers.py` — AI provayder qatlami (AI-07, AI-04; I4-12, ADR-0001).
 - `backend/apps/tutor/quota.py` — AI kunlik limitlari (AI-05; I4-14, #230): talaba va platforma bo'yicha, Asia/Tashkent kuni.
+- `backend/apps/tutor/tasks.py` — AI-06 (#552): AI murojaatlarini saqlash muddati (SRS 7: 6 oy) o'tgach o'chirish.
 - `backend/apps/tutor/urls.py`
 - `backend/apps/tutor/views.py` — Ustoz-AI proksisi (AI-04, AI-07; I4-12).
 
@@ -197,7 +198,7 @@
 - `backend/tests/reports/` — 3 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 17 fayl
-- `backend/tests/tutor/` — 10 fayl
+- `backend/tests/tutor/` — 11 fayl
 
 ## frontend/src
 

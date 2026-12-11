@@ -50,12 +50,27 @@ _OPENER = urllib.request.build_opener(_NoRedirect)
 _TRANSIENT_HTTP = frozenset({500, 502, 503, 504})
 
 
+# #552 (S-10): kvota faqat vaqtinchalik xatoda qaytadi — timeout, 5xx va tarmoq (urinishlar
+# tugagach `unavailable`). `bad_response` (masalan, xavfsizlik filtri), 4xx `upstream` va
+# `rate_limited` da so'rov sarflangan sanaladi: rad etiladigan so'rovlar limitdan
+# tashqari bo'lmasin.
+REFUNDABLE_REASONS = frozenset({"timeout", "unavailable"})
+
+
 class AiUnavailable(RuntimeError):
-    """AI javob bera olmadi. `reason`: timeout | rate_limited | upstream | bad_response."""
+    """AI javob bera olmadi.
+
+    `reason`: timeout | unavailable (5xx, tarmoq) | rate_limited | upstream (4xx) | bad_response.
+    """
 
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.reason = reason
+
+    @property
+    def refundable(self) -> bool:
+        """Talaba kvotasi qaytariladimi (#552)."""
+        return self.reason in REFUNDABLE_REASONS
 
 
 @dataclass(frozen=True)
@@ -143,10 +158,10 @@ class GeminiProvider:
                 if exc.reason != "retry":
                     raise
                 if attempt == MAX_ATTEMPTS:
-                    raise AiUnavailable("upstream") from None
+                    raise AiUnavailable("unavailable") from None
                 left = deadline - time.monotonic()
                 if left <= MIN_ATTEMPT_TIMEOUT:
-                    raise AiUnavailable("upstream") from None
+                    raise AiUnavailable("unavailable") from None
                 delay = min(
                     random.uniform(RETRY_MIN_DELAY, RETRY_MAX_DELAY),  # noqa: S311 - jitter
                     left - MIN_ATTEMPT_TIMEOUT,

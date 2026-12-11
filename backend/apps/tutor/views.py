@@ -384,7 +384,8 @@ class TutorAskView(APIView):
                     "tutor.unavailable",
                     extra={**log, "outcome": "unavailable", "reason": error.reason, "ms": ms},
                 )
-                if not deferred:
+                # #552: faqat vaqtinchalik xatoda (timeout, 5xx, tarmoq) kvota qaytadi.
+                if not deferred and error.refundable:
                     quota.release(prepared.ticket)
                 _save_safe(ctx, "", TutorOutcome.UNAVAILABLE)
                 resp = Response(
@@ -478,7 +479,8 @@ class TutorAskView(APIView):
                 "tutor.unavailable",
                 extra={**log, "outcome": "unavailable", "reason": exc.reason, "ms": ms},
             )
-            quota.release(ticket)
+            if exc.refundable:  # #552
+                quota.release(ticket)
             _save_safe(ctx, "", TutorOutcome.UNAVAILABLE)
             return Response(
                 {"code": "ai_unavailable", "detail": AI_UNAVAILABLE},

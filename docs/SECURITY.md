@@ -46,6 +46,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | INSTRUCTOR_LIMIT_RATE | O'qituvchi talaba limitini o'zgartirish, admin bo'yicha (default 60/hour) | .env.example | Server .env |
 | SECTION_MESSAGE_RATE, SECTION_ANNOUNCEMENT_RATE, SECTION_CHAT_RATE | O'qituvchi shaxsiy xabar, e'lon va chat yozish (POST) cheklovlari (default 60/min, 60/hour, 60/min) | .env.example | Server .env |
 | PROFILE_UPDATE_RATE | Profil va profil rasmini o'zgartirish (PATCH/PUT/DELETE), foydalanuvchi bo'yicha (default 30/hour) | .env.example | Server .env |
+| AI_RETENTION_DAYS | AI murojaatlari saqlash muddati (default 183 kun, `created_at` dan; SRS 7, #552) | .env.example | Server .env |
 | ACTIVITY_EVENT_RATE, ACTIVITY_RETENTION_DAYS | Sahifa ko'rish hodisalari cheklovi (default 60/min) va faollik jurnali saqlash muddati (default 365 kun, SRS 7) | .env.example | Server .env |
 | CERTIFICATE_DOWNLOAD_RATE | Sertifikat PDF yuklash, talaba bo'yicha (default 30/hour; GRD-05 — PDF yaratish CPU talab qiladi) | .env.example | Server .env |
 | CERTIFICATE_VERIFY_RATE | Sertifikatni ochiq tekshirish, IP bo'yicha (default 300/hour; GRD-06 — kalit 192 bit, cheklov yukdan himoya) | .env.example | Server .env |
@@ -87,7 +88,9 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
   transliteratsiya) ismi tozalanmaydi; Python builtin'iga teng ism qismi (`len`, `range`) kodni buzmaslik uchun
   olinmaydi. Xom (tozalanmagan) savol `TutorRequest` da saqlanadi va faqat o'z guruhi o'qituvchisiga ko'rinadi
   (AI-06, mo'ljallangan); saqlash muddati — pastdagi 6 oy qoidasi.
-- Saqlash muddatlari: faollik jurnali 12 oy, AI murojaatlari 6 oy (kurs tugagach) — Celery vazifasi tozalaydi.
+- Saqlash muddatlari: faollik jurnali 12 oy, AI murojaatlari 6 oy — Celery vazifalari har kuni tozalaydi:
+  `purge_old_tutor_requests` `AI_RETENTION_DAYS` (183 kun, `created_at` dan) dan eski `TutorRequest` ni
+  1000 talik partiyalarda o'chiradi (#552).
 - Faollik jurnali (RPT-03, #312): sessiya (qurilma, brauzer, OS, IP, onlayn vaqt), kirish/chiqish va ko'rilgan sahifa.
   Sessiya kaliti saqlanmaydi (faqat SHA-256 xeshi); sahifa yo'lidan so'rov satri tashlanadi, `/join/` tokeni va uzun
   token-segmentlar niqoblanadi. Ko'radi: talabaning o'zi (`/api/me/activity`), guruh o'qituvchisi va admin.

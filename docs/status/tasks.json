@@ -3373,7 +3373,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 23:23",
+   "planned": "2026-12-12 03:23",
    "points": 1
   },
   {
@@ -3405,7 +3405,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-11 23:23",
+   "planned": "2026-12-12 23:23",
    "points": 2
   },
   {
@@ -3448,12 +3448,12 @@
    "title": "[AGR-03] Sandbox slotini band qilishga qarshi: umumiy vaqt byudjeti va timeout cooldown'i (S-06)",
    "req": "AGR-03",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#621",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-12 03:23",
+   "closed": "2026-12-12",
+   "planned": "",
    "points": 2
   },
   {
@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 03:23",
+   "planned": "2026-12-12 23:23",
    "points": 2
   },
   {
@@ -3485,7 +3485,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 23:23",
+   "planned": "2026-12-13 23:23",
    "points": 2
   },
   {
@@ -3501,7 +3501,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 23:23",
+   "planned": "2026-12-13 23:23",
    "points": 1
   },
   {
@@ -3517,7 +3517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23",
+   "planned": "2026-12-14 03:23",
    "points": 2
   },
   {
@@ -3528,12 +3528,12 @@
    "title": "[AI-05] Tutor: kvota faqat vaqtinchalik xatoda qaytsin va AI murojaatlarini 6 oyda tozalash (S-10, ARX-06)",
    "req": "AI-05",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23",
+   "planned": "2026-12-12 03:23",
    "points": 2
   },
   {
@@ -3576,12 +3576,12 @@
    "title": "[NFR-01] IntegrityNote va AuditLog indekslari (ARX-12)",
    "req": "NFR-01",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#620",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-14 03:23",
+   "closed": "2026-12-11",
+   "planned": "",
    "points": 1
   },
   {
@@ -3613,7 +3613,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23",
+   "planned": "2026-12-14 23:23",
    "points": 1
   },
   {
@@ -3661,7 +3661,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23",
+   "planned": "2026-12-15 03:23",
    "points": 2
   },
   {
@@ -3693,7 +3693,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23",
+   "planned": "2026-12-15 23:23",
    "points": 1
   },
   {
@@ -3741,7 +3741,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23",
+   "planned": "2026-12-16 03:23",
    "points": 2
   },
   {
@@ -3789,7 +3789,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23",
+   "planned": "2026-12-16 23:23",
    "points": 2
   },
   {
@@ -3821,7 +3821,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23",
+   "planned": "2026-12-17 03:23",
    "points": 2
   },
   {
@@ -3869,7 +3869,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
@@ -3901,7 +3901,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-18 03:23",
    "points": 2
   },
   {

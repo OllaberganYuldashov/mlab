@@ -59,7 +59,7 @@ def test_ai_07_gemini_budget_clamps_timeout_and_skips_late_retry(
         raise urllib.error.URLError("slow")
 
     monkeypatch.setattr(providers._OPENER, "open", slow_fail)
-    with pytest.raises(AiUnavailable, match="upstream"):
+    with pytest.raises(AiUnavailable, match="unavailable"):
         provider.answer(_prompt())
     assert len(timeouts) == 1
     assert timeouts[0] <= providers.TOTAL_TIMEOUT

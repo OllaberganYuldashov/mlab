@@ -250,6 +250,11 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.monitoring.tasks.purge_old_activity",
         "schedule": 24 * 60 * 60.0,
     },
+    # AI-06 (#552): AI murojaatlari saqlash muddati (SRS 7: 6 oy), kuniga bir marta
+    "purge-old-tutor-requests": {
+        "task": "apps.tutor.tasks.purge_old_tutor_requests",
+        "schedule": 24 * 60 * 60.0,
+    },
 }
 SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
@@ -330,6 +335,8 @@ CERTIFICATE_VERIFY_RATE = env.optional("CERTIFICATE_VERIFY_RATE", "300/hour")
 # RPT-05 (#313): "Mening ma'lumotlarim" to'liq JSON eksporti, foydalanuvchi bo'yicha
 MY_DATA_EXPORT_RATE = env.optional("MY_DATA_EXPORT_RATE", "10/hour")
 ACTIVITY_RETENTION_DAYS = env.optional_int("ACTIVITY_RETENTION_DAYS", 365)
+# AI-06 (#552): AI murojaatlari `created_at` dan shuncha kun saqlanadi (SRS 7: 6 oy)
+AI_RETENTION_DAYS = env.optional_int("AI_RETENTION_DAYS", 183)
 # Sessiya 12 soat (kompyuter xonasida unutilgan sessiya uzoq yashamasin).
 SESSION_COOKIE_AGE = 12 * 60 * 60
 # Lockout (5 xato -> 15 daqiqa) API va Django Admin login'ida bir xil ishlaydi.
