@@ -13,3 +13,6 @@ da509754bea0fbc2add8b76337f1b262bc9ff621:backend/tests/courses/test_cnt_01_impor
 36cf52f6f128f1cc02bbf4727d31de1038ca8f27:frontend/src/pages/auth-pages.test.tsx:generic-api-key:238
 # I1-13: testdagi soxta qo'shilish tokeni (secret emas, faqat format uchun)
 5f4ba1c586c6c0fb123447456203ac5843f38b9c:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+# #562 (PR #625), commit e4d624f: testdagi ochiq yozilgan soxta parol ("password": ...) — secret emas.
+# Keyingi commit'da secrets.token_urlsafe() bilan almashtirildi; tarix qayta yozilmadi.
+e4d624fa690950f654ed5679e7f1e81e57d74393:backend/tests/accounts/test_nfr_14_562_uz_messages.py:generic-api-key:37

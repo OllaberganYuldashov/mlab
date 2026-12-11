@@ -1,0 +1,194 @@
+# NFR-14 (#562): DRF va Django parol validatorlarining o'zbekcha (lotin) xabarlari.
+# Django'ning o'z `uz` katalogida bu satrlar tarjimasiz, DRF'da `uz` umuman yo'q.
+# Apostrof — ASCII ' (#592 D-18 qaroridan keyin almashtiriladi).
+# `.mo`: cd backend && uv run python -m config.po locale/uz/LC_MESSAGES/django.po
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: uz\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+# --- Django: parol validatorlari (django.contrib.auth.password_validation) ---
+msgid "This password is too short. It must contain at least %d character."
+msgid_plural "This password is too short. It must contain at least %d characters."
+msgstr[0] "Parol juda qisqa. U kamida %d ta belgidan iborat bo'lishi kerak."
+
+msgid "Your password must contain at least %(min_length)d character."
+msgid_plural "Your password must contain at least %(min_length)d characters."
+msgstr[0] "Parol kamida %(min_length)d ta belgidan iborat bo'lishi kerak."
+
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "Parol %(verbose_name)s ga juda o'xshash."
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "Parol shaxsiy ma'lumotlaringizga (FIO, Hemis ID) juda o'xshash bo'lmasligi kerak."
+
+msgid "This password is too common."
+msgstr "Bu parol juda keng tarqalgan."
+
+msgid "Your password can’t be a commonly used password."
+msgstr "Keng tarqalgan paroldan foydalanib bo'lmaydi."
+
+msgid "This password is entirely numeric."
+msgstr "Parol faqat raqamlardan iborat."
+
+msgid "Your password can’t be entirely numeric."
+msgstr "Parol faqat raqamlardan iborat bo'lmasligi kerak."
+
+# --- DRF: maydonlar (rest_framework.fields, serializers) ---
+msgid "This field may not be null."
+msgstr "Bu maydon null bo'lishi mumkin emas."
+
+msgid "This field may not be blank."
+msgstr "Bu maydon bo'sh bo'lishi mumkin emas."
+
+msgid "Must be a valid boolean."
+msgstr "Mantiqiy qiymat (true yoki false) bo'lishi kerak."
+
+msgid "Not a valid string."
+msgstr "Matn (satr) bo'lishi kerak."
+
+msgid "Ensure this field has no more than {max_length} characters."
+msgstr "Bu maydon {max_length} belgidan oshmasligi kerak."
+
+msgid "Ensure this field has at least {min_length} characters."
+msgstr "Bu maydon kamida {min_length} belgidan iborat bo'lishi kerak."
+
+msgid "Enter a valid email address."
+msgstr "To'g'ri email manzilini kiriting."
+
+msgid "This value does not match the required pattern."
+msgstr "Qiymat talab qilingan shaklga mos emas."
+
+msgid "Enter a valid URL."
+msgstr "To'g'ri URL kiriting."
+
+msgid "Must be a valid UUID."
+msgstr "To'g'ri UUID bo'lishi kerak."
+
+msgid "A valid integer is required."
+msgstr "Butun son kiriting."
+
+msgid "Ensure this value is less than or equal to {max_value}."
+msgstr "Qiymat {max_value} dan katta bo'lmasligi kerak."
+
+msgid "Ensure this value is greater than or equal to {min_value}."
+msgstr "Qiymat {min_value} dan kichik bo'lmasligi kerak."
+
+msgid "String value too large."
+msgstr "Qiymat juda uzun."
+
+msgid "A valid number is required."
+msgstr "Son kiriting."
+
+msgid "Ensure that there are no more than {max_digits} digits in total."
+msgstr "Jami {max_digits} ta raqamdan oshmasligi kerak."
+
+msgid "Ensure that there are no more than {max_decimal_places} decimal places."
+msgstr "Verguldan keyin {max_decimal_places} ta raqamdan oshmasligi kerak."
+
+msgid "Ensure that there are no more than {max_whole_digits} digits before the decimal point."
+msgstr "Verguldan oldin {max_whole_digits} ta raqamdan oshmasligi kerak."
+
+msgid "Datetime has wrong format. Use one of these formats instead: {format}."
+msgstr "Sana va vaqt formati noto'g'ri. Quyidagilardan birini ishlating: {format}."
+
+msgid "Expected a datetime but got a date."
+msgstr "Sana va vaqt kutilgan, faqat sana keldi."
+
+msgid "Date has wrong format. Use one of these formats instead: {format}."
+msgstr "Sana formati noto'g'ri. Quyidagilardan birini ishlating: {format}."
+
+msgid "Expected a date but got a datetime."
+msgstr "Sana kutilgan, sana va vaqt keldi."
+
+msgid "Time has wrong format. Use one of these formats instead: {format}."
+msgstr "Vaqt formati noto'g'ri. Quyidagilardan birini ishlating: {format}."
+
+msgid "\"{input}\" is not a valid choice."
+msgstr "\"{input}\" ruxsat etilgan qiymatlardan biri emas."
+
+msgid "Expected a list of items but got type \"{input_type}\"."
+msgstr "Ro'yxat kutilgan, \"{input_type}\" turi keldi."
+
+msgid "This list may not be empty."
+msgstr "Ro'yxat bo'sh bo'lishi mumkin emas."
+
+msgid "This selection may not be empty."
+msgstr "Kamida bittasini tanlang."
+
+msgid "Ensure this field has at least {min_length} elements."
+msgstr "Kamida {min_length} ta element bo'lishi kerak."
+
+msgid "Ensure this field has no more than {max_length} elements."
+msgstr "{max_length} ta elementdan oshmasligi kerak."
+
+msgid "Expected a dictionary of items but got type \"{input_type}\"."
+msgstr "Lug'at (obyekt) kutilgan, \"{input_type}\" turi keldi."
+
+msgid "This dictionary may not be empty."
+msgstr "Lug'at (obyekt) bo'sh bo'lishi mumkin emas."
+
+msgid "Value must be valid JSON."
+msgstr "Qiymat to'g'ri JSON bo'lishi kerak."
+
+msgid "No file was submitted."
+msgstr "Fayl yuborilmadi."
+
+msgid "The submitted data was not a file. Check the encoding type on the form."
+msgstr "Yuborilgan ma'lumot fayl emas. Forma kodlash turini tekshiring."
+
+msgid "The submitted file is empty."
+msgstr "Yuborilgan fayl bo'sh."
+
+msgid "No filename could be determined."
+msgstr "Fayl nomini aniqlab bo'lmadi."
+
+msgid "Ensure this filename has at most {max_length} characters (it has {length})."
+msgstr "Fayl nomi {max_length} belgidan oshmasligi kerak (hozir {length})."
+
+msgid "Invalid data. Expected a dictionary, but got {datatype}."
+msgstr "Ma'lumot noto'g'ri: lug'at (obyekt) kutilgan, {datatype} keldi."
+
+msgid "This field must be unique."
+msgstr "Bu qiymat allaqachon mavjud."
+
+msgid "Surrogate characters are not allowed: U+{code_point:X}."
+msgstr "Buzilgan Unicode belgisiga ruxsat yo'q: U+{code_point:X}."
+
+msgid "Null characters are not allowed."
+msgstr "NUL belgisiga ruxsat yo'q."
+
+# --- DRF: istisnolar (rest_framework.exceptions) ---
+msgid "A server error occurred."
+msgstr "Serverda xato yuz berdi."
+
+msgid "Invalid input."
+msgstr "Ma'lumot noto'g'ri."
+
+msgid "Malformed request."
+msgstr "So'rov noto'g'ri tuzilgan."
+
+msgid "Incorrect authentication credentials."
+msgstr "Kirish ma'lumotlari noto'g'ri."
+
+msgid "Authentication credentials were not provided."
+msgstr "Tizimga kirilmagan."
+
+msgid "You do not have permission to perform this action."
+msgstr "Bu amal uchun ruxsatingiz yo'q."
+
+msgid "Not found."
+msgstr "Topilmadi."
+
+msgid "Method \"{method}\" not allowed."
+msgstr "\"{method}\" usuliga ruxsat yo'q."
+
+msgid "Could not satisfy the request Accept header."
+msgstr "So'rovning Accept sarlavhasiga mos javob yo'q."
+
+msgid "Unsupported media type \"{media_type}\" in request."
+msgstr "So'rovdagi \"{media_type}\" turi qo'llab-quvvatlanmaydi."
+
+msgid "Request was throttled."
+msgstr "So'rovlar juda ko'p. Birozdan keyin qayta urinib ko'ring."

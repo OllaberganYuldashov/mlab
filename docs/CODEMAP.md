@@ -176,6 +176,7 @@
 - `backend/config/env.py` — Muhit o'zgaruvchilarini qat'iy o'qish (NFR-16, fail fast).
 - `backend/config/images.py` — Yuklangan rasmni tekshirish va metadatasiz qayta kodlash (AUTH-09 profil rasmi).
 - `backend/config/observability.py` — Kuzatuvchanlik (NFR-17) va loglarda maxfiylik (NFR-11, docs/SECURITY.md).
+- `backend/config/po.py` — NFR-14 (#562): `.po` → `.mo` kompilyatori (GNU gettext `msgfmt` o'rniga, bog'liqliksiz).
 - `backend/config/settings/base.py` — Umumiy sozlamalar. Muhitga xos fayllar: dev.py, test.py, prod.py.
 - `backend/config/settings/dev.py` — Lokal ishlab chiqish. Qiymatlar .env.example asosida (soxta).
 - `backend/config/settings/prod.py` — Prod sozlamalari: universitet serveri, Caddy ortida (HTTPS Caddy'da tugaydi).
@@ -188,7 +189,7 @@
 ## backend/tests
 
 - `backend/tests/` — 15 fayl
-- `backend/tests/accounts/` — 11 fayl
+- `backend/tests/accounts/` — 12 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 5 fayl
