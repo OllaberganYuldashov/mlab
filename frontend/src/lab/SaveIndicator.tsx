@@ -36,7 +36,7 @@ export function SaveIndicator({
     case "error":
       return (
         <span role="alert" className="error">
-          {t("save.error")}
+          {t(status.invalidText ? "save.invalidText" : "save.error")}
         </span>
       );
     case "conflict":

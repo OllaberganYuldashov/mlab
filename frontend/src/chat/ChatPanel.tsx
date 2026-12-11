@@ -51,7 +51,12 @@ function parseRecipients(data: unknown): ChatRecipient[] {
     return obj.results
       .map((item) => item.student)
       .filter((s): s is { id: number; full_name: string } => Boolean(s))
-      .map((s) => ({ id: s.id, full_name: s.full_name, role: "student", photo_url: null }));
+      .map((s) => ({
+        id: s.id,
+        full_name: s.full_name,
+        role: "student",
+        photo_url: null,
+      }));
   }
   return [];
 }
@@ -80,10 +85,14 @@ export default function ChatPanel({
   const [extraDirect, setExtraDirect] = useState<number[][]>([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
-  const [seenMap, setSeenMap] = useState<Record<string, number>>(() => readSeenMap(storageKey));
+  const [seenMap, setSeenMap] = useState<Record<string, number>>(() =>
+    readSeenMap(storageKey),
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(null);
+  const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     if (!recipientsUrl) return;
@@ -103,7 +112,9 @@ export default function ChatPanel({
     const refresh = async () => {
       const res = await api<ChatHistory>(url);
       if (!active || !res.ok) return;
-      setMessages((prev) => mergeMessages(first ? [] : prev, res.data.messages));
+      setMessages((prev) =>
+        mergeMessages(first ? [] : prev, res.data.messages),
+      );
       setEnabled(res.data.chat_enabled);
       if (first) setBefore(res.data.next_before);
       first = false;
@@ -188,7 +199,10 @@ export default function ChatPanel({
     };
   }, [url, socketPath, socket]);
 
-  const recipientIdsSet = useMemo(() => new Set(recipients.map((r) => r.id)), [recipients]);
+  const recipientIdsSet = useMemo(
+    () => new Set(recipients.map((r) => r.id)),
+    [recipients],
+  );
 
   const threads = useMemo(
     () =>
@@ -216,7 +230,8 @@ export default function ChatPanel({
       messages.filter(
         (m) =>
           (m.scope ?? "section") !== "lab" &&
-          messageThreadId(m, recipientIdsSet) === (activeThread?.id ?? "section"),
+          messageThreadId(m, recipientIdsSet) ===
+            (activeThread?.id ?? "section"),
       ),
     [messages, recipientIdsSet, activeThread],
   );
@@ -245,7 +260,11 @@ export default function ChatPanel({
     if (selectedIds.length === 0) return;
     const sorted = [...selectedIds].sort((a, b) => a - b);
     const tid = directThreadId(sorted);
-    setExtraDirect((prev) => (prev.some((arr) => directThreadId(arr) === tid) ? prev : [...prev, sorted]));
+    setExtraDirect((prev) =>
+      prev.some((arr) => directThreadId(arr) === tid)
+        ? prev
+        : [...prev, sorted],
+    );
     setActiveThreadId(tid);
     setSelectedIds([]);
     setPickerOpen(false);
@@ -259,20 +278,29 @@ export default function ChatPanel({
     setBefore(res.data.next_before);
   }
 
-  async function send({ text, image }: { text: string; image: File | null }): Promise<boolean> {
+  async function send({
+    text,
+    image,
+  }: {
+    text: string;
+    image: File | null;
+  }): Promise<boolean> {
     setBusy(true);
     setError(null);
-    const targetIds = activeThread?.kind === "direct" ? activeThread.recipientIds : [];
+    const targetIds =
+      activeThread?.kind === "direct" ? activeThread.recipientIds : [];
     try {
       let body: FormData | { text: string; recipient_ids?: number[] };
       if (image) {
         const fd = new FormData();
         if (text.trim()) fd.append("text", text);
         fd.append("image", image);
-        if (targetIds.length > 0) fd.append("recipient_ids", JSON.stringify(targetIds));
+        if (targetIds.length > 0)
+          fd.append("recipient_ids", JSON.stringify(targetIds));
         body = fd;
       } else {
-        body = targetIds.length > 0 ? { text, recipient_ids: targetIds } : { text };
+        body =
+          targetIds.length > 0 ? { text, recipient_ids: targetIds } : { text };
       }
       const res = await api<ChatMessage>(url, { method: "POST", body });
       if (res.ok) {
@@ -291,7 +319,9 @@ export default function ChatPanel({
             ? t("chat.tooFast")
             : code === "chat_disabled"
               ? t("chat.disabled")
-              : t("chat.failed"),
+              : code === "invalid_text"
+                ? t("chat.invalidText")
+                : t("chat.failed"),
       );
       return false;
     } finally {
@@ -307,7 +337,9 @@ export default function ChatPanel({
       return;
     }
     setMessages((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, deleted: true, text: "", image_url: null } : m)),
+      prev.map((m) =>
+        m.id === id ? { ...m, deleted: true, text: "", image_url: null } : m,
+      ),
     );
   }
 
@@ -359,7 +391,11 @@ export default function ChatPanel({
                   >
                     <span className="chat-thread-meta">
                       <span className="chat-thread-title">{th.title}</span>
-                      {th.subtitle && <span className="muted chat-thread-sub">{th.subtitle}</span>}
+                      {th.subtitle && (
+                        <span className="muted chat-thread-sub">
+                          {th.subtitle}
+                        </span>
+                      )}
                     </span>
                     {th.unread > 0 && (
                       <span
@@ -398,7 +434,9 @@ export default function ChatPanel({
                             />{" "}
                             <span>
                               {r.full_name}
-                              {r.role !== "student" ? ` (${t("chat.instructor")})` : ""}
+                              {r.role !== "student"
+                                ? ` (${t("chat.instructor")})`
+                                : ""}
                             </span>
                           </label>
                         </li>
@@ -436,7 +474,9 @@ export default function ChatPanel({
             <div className="chat-active-head">
               <strong>{activeThread.title}</strong>
               {activeThread.kind === "direct" && (
-                <span className="badge badge-idle">{t("chat.thread.direct")}</span>
+                <span className="badge badge-idle">
+                  {t("chat.thread.direct")}
+                </span>
               )}
             </div>
           )}
@@ -466,7 +506,8 @@ export default function ChatPanel({
                     />
                     <span>
                       <strong>{m.author.full_name}</strong>
-                      {m.author.role !== "student" && ` (${t("chat.instructor")})`}
+                      {m.author.role !== "student" &&
+                        ` (${t("chat.instructor")})`}
                       {", "}
                       {showTime(m.created_at)}
                     </span>
@@ -484,13 +525,17 @@ export default function ChatPanel({
                           onClick={() =>
                             setLightbox({
                               src: m.image_url as string,
-                              alt: t("chat.imageAlt", { name: m.author.full_name }),
+                              alt: t("chat.imageAlt", {
+                                name: m.author.full_name,
+                              }),
                             })
                           }
                         >
                           <img
                             src={m.image_url}
-                            alt={t("chat.imageAlt", { name: m.author.full_name })}
+                            alt={t("chat.imageAlt", {
+                              name: m.author.full_name,
+                            })}
                             className="chat-image-thumb"
                           />
                         </button>
@@ -501,7 +546,9 @@ export default function ChatPanel({
                     <button
                       type="button"
                       className="btn-danger btn-sm"
-                      aria-label={t("chat.delete", { name: m.author.full_name })}
+                      aria-label={t("chat.delete", {
+                        name: m.author.full_name,
+                      })}
                       onClick={() => void remove(m.id)}
                     >
                       {t("chat.deleteShort")}

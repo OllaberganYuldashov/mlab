@@ -17,7 +17,7 @@ from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Dataset
 from apps.labs.models import DatasetLabWork
-from apps.labs.notebook import NotebookError, validate_notebook
+from apps.labs.notebook import NotebookError, notebook_validation_error, validate_notebook
 from apps.labs.views import LabSaveThrottle, SaveIn, _conflict
 from apps.sections.models import Membership
 
@@ -104,7 +104,7 @@ class DatasetLabWorkView(APIView):
         try:
             notebook = validate_notebook(data.get("notebook"))
         except NotebookError as exc:
-            raise ValidationError({"notebook": [str(exc)]}) from exc
+            raise notebook_validation_error(exc) from exc
         try:
             with transaction.atomic():
                 work = (

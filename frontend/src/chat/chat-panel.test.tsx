@@ -14,7 +14,12 @@ function msg(
   return {
     id,
     text,
-    author: { id: 1, full_name: "Aliyev Vali", role: "student", photo_url: null },
+    author: {
+      id: 1,
+      full_name: "Aliyev Vali",
+      role: "student",
+      photo_url: null,
+    },
     created_at: "2026-12-01T05:00:00Z",
     deleted: false,
     scope: "section",
@@ -60,7 +65,12 @@ describe("COM-01: guruh chati", () => {
           messages: [
             msg(3, "<b>salom</b>"),
             msg(2, "ikkinchi", {
-              author: { id: 9, full_name: "Ustoz", role: "instructor", photo_url: null },
+              author: {
+                id: 9,
+                full_name: "Ustoz",
+                role: "instructor",
+                photo_url: null,
+              },
             }),
           ],
           next_before: 2,
@@ -208,6 +218,13 @@ describe("COM-01: guruh chati", () => {
     );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       messages["chat.failed"],
+    );
+    reply = { status: 400, body: { code: "invalid_text", text: ["x"] } };
+    await user.click(
+      screen.getByRole("button", { name: messages["chat.send"] }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      messages["chat.invalidText"],
     );
     reply = { status: 403, body: { code: "chat_disabled" } };
     await user.click(

@@ -1,4 +1,4 @@
-"""Notebook holatining shakli (LAB-01, LAB-05).
+"""Notebook holatining shakli (LAB-01, LAB-05); NUL va juftsiz surrogat — 400 `invalid_text` (#561).
 
 Faqat kataklar manbasi saqlanadi — chiqishlar (grafik, matn) brauzerda qayta hosil qilinadi,
 shuning uchun saqlangan hajm kichik va bashorat qilinadigan.
@@ -12,6 +12,10 @@ import json
 import re
 from typing import Any
 
+from rest_framework.exceptions import ValidationError
+
+from config.text import has_invalid_chars, invalid_text_error
+
 NOTEBOOK_FORMAT = 1
 MAX_CELLS = 200
 MAX_NOTEBOOK_BYTES = 1024 * 1024  # 1 MB JSON
@@ -21,6 +25,16 @@ _CELL_TYPES = ("code", "markdown")
 
 class NotebookError(ValueError):
     pass
+
+
+class NotebookTextError(NotebookError):
+    """Katak manbasida saqlab bo'lmaydigan belgi (config.text) — javob kodi `invalid_text`."""
+
+
+def notebook_validation_error(exc: NotebookError) -> ValidationError:
+    if isinstance(exc, NotebookTextError):
+        return invalid_text_error("notebook")
+    return ValidationError({"notebook": [str(exc)]})
 
 
 def validate_notebook(value: Any) -> dict[str, Any]:
@@ -44,6 +58,8 @@ def validate_notebook(value: Any) -> dict[str, Any]:
             raise NotebookError("katak turi: code yoki markdown")
         if not isinstance(cell["source"], str):
             raise NotebookError("katak manbasi matn bo'lishi kerak")
+        if has_invalid_chars(cell["source"]):
+            raise NotebookTextError("katak manbasida saqlab bo'lmaydigan belgi bor")
     if len(json.dumps(value, ensure_ascii=False).encode()) > MAX_NOTEBOOK_BYTES:
         raise NotebookError(f"notebook {MAX_NOTEBOOK_BYTES // 1024} KB dan katta")
     return value

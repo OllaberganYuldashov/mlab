@@ -4,6 +4,7 @@ Talaba: `GET /api/me/score` - o'z tasdiqlangan guruhi kursi bo'yicha (a'zo emas 
 O'qituvchi: `GET/PUT /api/sections/{id}/students/{student_id}/score` - faqat o'z guruhi yoki admin
 (begona guruh - 404), talaba shu guruhning tasdiqlangan a'zosi bo'lishi shart (aks holda 404).
 PUT tavsiya ballni tasdiqlaydi yoki sabab bilan o'zgartiradi va audit jurnaliga yozadi (ADM-02).
+Parallel tasdiqlashlar talaba qatori qulfi bilan navbatlanadi (#561).
 Ballar satr ("72.50"): Decimal aniqligi saqlanadi (float yo'q).
 """
 
@@ -185,6 +186,9 @@ class StudentScoreView(APIView):
         actor = request.user
         assert isinstance(actor, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
         with transaction.atomic():
+            # #561: talaba qatori qulfi — parallel birinchi tasdiqlashlar navbat bilan o'tadi
+            # (aks holda ikkalasi ham FinalGrade topmaydi va create IntegrityError → 500 beradi).
+            User.objects.select_for_update(no_key=True).filter(pk=membership.student_id).first()
             computed = final.compute(membership.student, membership.section.course)
             rec = computed.recommended
             new_score = rec if raw_score is None else raw_score.quantize(final.CENT)

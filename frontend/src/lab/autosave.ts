@@ -6,6 +6,7 @@
  *   (2 → 60 s) yoki `online` hodisasida. Sahifa qayta ochilsa, yuborilmagan nusxa tiklanadi.
  * - 409: ish boshqa oynada o'zgargan — foydalanuvchi tanlaydi (o'zimniki / serverdagi).
  * - 403 `lab_closed`: oyna yopildi — saqlash to'xtaydi, lokal nusxa qoladi.
+ * - 400 `invalid_text` (#561): matnda NUL yoki buzilgan Unicode — aniq xabar, belgi o'chirilgach saqlanadi.
  */
 import { api, type ApiSchema } from "../api";
 import type { Notebook } from "./notebook";
@@ -20,14 +21,14 @@ export type SaveStatus =
   | { kind: "offline"; retryInMs: number }
   | { kind: "conflict"; serverVersion: number; serverNotebook: Notebook | null }
   | { kind: "closed" }
-  | { kind: "error" };
+  | { kind: "error"; invalidText?: boolean };
 
 export type SaveOutcome =
   | { kind: "saved"; version: number; savedAt: string }
   | { kind: "conflict"; version: number; notebook: Notebook | null }
   | { kind: "closed" }
   | { kind: "offline" }
-  | { kind: "error" };
+  | { kind: "error"; invalidText?: boolean };
 
 interface LocalCopy {
   base: number;
@@ -46,7 +47,10 @@ export function clearLabDrafts(): void {
       window.localStorage.key(i),
     );
     for (const k of keys) {
-      if (k && (SESSION_PREFIXES.some((p) => k.startsWith(p)) || SESSION_KEYS.has(k))) {
+      if (
+        k &&
+        (SESSION_PREFIXES.some((p) => k.startsWith(p)) || SESSION_KEYS.has(k))
+      ) {
         window.localStorage.removeItem(k);
       }
     }
@@ -83,7 +87,9 @@ export async function putWorkAt(
   notebook: Notebook,
 ): Promise<SaveOutcome> {
   try {
-    const result = await api<ApiSchema<"LabSaveOut"> | ApiSchema<"DatasetLabSaveOut">>(url, {
+    const result = await api<
+      ApiSchema<"LabSaveOut"> | ApiSchema<"DatasetLabSaveOut">
+    >(url, {
       method: "PUT",
       body: { version, notebook },
     });
@@ -106,6 +112,8 @@ export async function putWorkAt(
       };
     if (result.status === 403 && data.code === "lab_closed")
       return { kind: "closed" };
+    if (result.status === 400 && data.code === "invalid_text")
+      return { kind: "error", invalidText: true };
     if (result.networkError || result.status >= 500 || result.status === 429)
       return { kind: "offline" };
     return { kind: "error" };
@@ -241,7 +249,11 @@ export class Autosave {
         this.onStatus({ kind: "closed" });
         return;
       case "error":
-        this.onStatus({ kind: "error" });
+        this.onStatus(
+          outcome.invalidText
+            ? { kind: "error", invalidText: true }
+            : { kind: "error" },
+        );
         return;
     }
     if (this.again) {

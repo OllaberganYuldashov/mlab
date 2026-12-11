@@ -56,6 +56,7 @@ from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
 from apps.sections.views import visible_sections
 from config.api import UserSettingThrottle
+from config.text import ensure_valid_text
 
 PAGE_SIZE = 50
 MAX_RECIPIENTS = 50
@@ -316,7 +317,7 @@ def _parse_message_inputs(
         raw_text = ""
     if not isinstance(raw_text, str):
         raise ValidationError({"text": ["Matn satr bo'lishi kerak."]})
-    text = raw_text.strip()
+    text = ensure_valid_text(raw_text.strip(), "text")
     if len(text) > TEXT_MAX_LENGTH:
         raise ValidationError({"text": [f"Matn {TEXT_MAX_LENGTH} belgidan oshmasligi kerak."]})
 

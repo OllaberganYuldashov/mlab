@@ -127,6 +127,10 @@ describe("Autosave (LAB-05)", () => {
     e.saver.change(nb("x"));
     await e.saver.flush();
     expect(e.statuses.at(-1)).toEqual({ kind: "error" });
+    const bad = harness([{ kind: "error", invalidText: true }]);
+    bad.saver.change(nb("x"));
+    await bad.saver.flush();
+    expect(bad.statuses.at(-1)).toEqual({ kind: "error", invalidText: true });
   });
 
   it("initial: yuborilmagan lokal nusxa tiklanadi, aks holda serverdagi", () => {
@@ -200,7 +204,16 @@ describe("putWork (server javoblari)", () => {
     Object.assign(reply, { status: 503, body: null });
     expect((await putWork("M01", 3, nb("x"))).kind).toBe("offline");
     Object.assign(reply, { status: 400, body: { notebook: ["x"] } });
-    expect((await putWork("M01", 3, nb("x"))).kind).toBe("error");
+    expect(await putWork("M01", 3, nb("x"))).toEqual({ kind: "error" });
+    // #561: NUL yoki juftsiz surrogat — server 400 `invalid_text` (avval 500 → cheksiz "offline").
+    Object.assign(reply, {
+      status: 400,
+      body: { code: "invalid_text", notebook: ["x"] },
+    });
+    expect(await putWork("M01", 3, nb("x"))).toEqual({
+      kind: "error",
+      invalidText: true,
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => Promise.reject(new TypeError("Failed to fetch"))),
