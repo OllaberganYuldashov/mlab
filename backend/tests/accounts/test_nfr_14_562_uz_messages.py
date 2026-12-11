@@ -6,6 +6,7 @@ kompilyatsiya qilinadi (msgfmt shart emas) va repoda saqlanadi — test sinxronl
 
 from __future__ import annotations
 
+import secrets
 from pathlib import Path
 
 import pytest
@@ -34,7 +35,7 @@ def _register(**overrides: object) -> dict[str, list[str]]:
         "hemis_id": "123456789012",
         "full_name": "Oʻgʻiloy Gʻaniyeva",
         "direction": make_direction().pk,
-        "password": "Qiyin-parol-2026",
+        "password": secrets.token_urlsafe(12),
         "consent": True,
         "policy_version": settings.PRIVACY_POLICY_VERSION,
     }
