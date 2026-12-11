@@ -115,6 +115,12 @@ class IntegrityNote(models.Model):
     class Meta:
         verbose_name = _("halollik izohi")
         verbose_name_plural = _("halollik izohlari")
+        # #555 (ARX-12): talaba yoki muallif bo'yicha qidiruv va foydalanuvchini o'chirishdagi
+        # PROTECT tekshiruvi butun jadvalni o'qimasin (FK'lar `db_index=False`).
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["student"], name="labs_intnote_student_idx"),
+            models.Index(fields=["author"], name="labs_intnote_author_idx"),
+        ]
         constraints: ClassVar[list[models.BaseConstraint]] = [
             # Prefiks (section, topic) guruh x mavzu ro'yxatini ham qoplaydi.
             models.UniqueConstraint(
