@@ -3405,7 +3405,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 03:23",
+   "planned": "2026-12-11 23:23",
    "points": 2
   },
   {
@@ -3416,12 +3416,12 @@
    "title": "[AGR-05] Testlarni aldashga qarshi: runner'da toza builtins va code_flags kuchaytirish (S-02)",
    "req": "AGR-05",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#617",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-11 23:23",
+   "closed": "2026-12-11",
+   "planned": "",
    "points": 2
   },
   {
@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-12 23:23",
+   "planned": "2026-12-12 03:23",
    "points": 2
   },
   {
@@ -3501,7 +3501,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23",
+   "planned": "2026-12-12 23:23",
    "points": 1
   },
   {
@@ -3533,7 +3533,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23",
+   "planned": "2026-12-13 23:23",
    "points": 2
   },
   {
@@ -3560,12 +3560,12 @@
    "title": "[DAT-01] Kontent importi talabalarning dataset notebook'larini o'chirmasin (ARX-07)",
    "req": "DAT-01",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#618",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-11 23:23",
+   "closed": "2026-12-11",
+   "planned": "",
    "points": 1
   },
   {
@@ -3597,7 +3597,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23",
+   "planned": "2026-12-14 03:23",
    "points": 2
   },
   {
@@ -3613,7 +3613,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23",
+   "planned": "2026-12-14 03:23",
    "points": 1
   },
   {
@@ -3629,7 +3629,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23",
+   "planned": "2026-12-14 23:23",
    "points": 2
   },
   {
@@ -3661,7 +3661,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23",
+   "planned": "2026-12-14 23:23",
    "points": 2
   },
   {
@@ -3677,7 +3677,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23",
+   "planned": "2026-12-15 03:23",
    "points": 2
   },
   {
@@ -3693,7 +3693,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23",
+   "planned": "2026-12-15 03:23",
    "points": 1
   },
   {
@@ -3709,7 +3709,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23",
+   "planned": "2026-12-15 23:23",
    "points": 2
   },
   {
@@ -3741,7 +3741,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23",
+   "planned": "2026-12-15 23:23",
    "points": 2
   },
   {
@@ -3773,7 +3773,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23",
+   "planned": "2026-12-16 03:23",
    "points": 1
   },
   {
@@ -3789,7 +3789,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23",
+   "planned": "2026-12-16 03:23",
    "points": 2
   },
   {
@@ -3805,7 +3805,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-16 23:23",
    "points": 2
   },
   {
@@ -3821,7 +3821,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-16 23:23",
    "points": 2
   },
   {
@@ -3853,7 +3853,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-17 03:23",
    "points": 2
   },
   {
@@ -3869,7 +3869,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-17 03:23",
    "points": 2
   },
   {
@@ -3885,7 +3885,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
@@ -3901,7 +3901,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
