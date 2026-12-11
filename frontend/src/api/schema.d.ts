@@ -2205,6 +2205,7 @@ export interface components {
             components: components["schemas"]["FinalScoreComponent"][];
             confirmed: components["schemas"]["ConfirmedFinalScore"] | null;
         };
+        /** @description Bitta klass — `FinalScore` va `StaffFinalScore` bir xil komponentni ishlatadi (#560). */
         FinalScoreComponent: {
             key: components["schemas"]["KeyEnum"];
             weight: number;

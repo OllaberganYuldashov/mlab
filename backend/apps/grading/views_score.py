@@ -49,23 +49,22 @@ class ConfirmedFinalScoreSerializer(serializers.Serializer[dict[str, Any]]):
     confirmed_at = serializers.DateTimeField()
 
 
+class FinalScoreComponentSerializer(serializers.Serializer[dict[str, Any]]):
+    """Bitta klass — `FinalScore` va `StaffFinalScore` bir xil komponentni ishlatadi (#560)."""
+
+    key = serializers.ChoiceField(choices=list(final.ORDER))
+    weight = serializers.IntegerField()
+    percent = _points()
+    points = _points()
+    available = serializers.BooleanField()
+
+
 def _score_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
     return {
         "total": _points(),
         "recommended": _points(),
         "max": serializers.IntegerField(),
-        "components": serializers.ListField(
-            child=inline_serializer(
-                "FinalScoreComponent",
-                {
-                    "key": serializers.ChoiceField(choices=list(final.ORDER)),
-                    "weight": serializers.IntegerField(),
-                    "percent": _points(),
-                    "points": _points(),
-                    "available": serializers.BooleanField(),
-                },
-            )
-        ),
+        "components": serializers.ListField(child=FinalScoreComponentSerializer()),
         "confirmed": ConfirmedFinalScoreSerializer(allow_null=True),
     }
 

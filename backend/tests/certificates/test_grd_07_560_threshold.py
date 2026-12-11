@@ -184,16 +184,25 @@ def test_grd_07_560_openapi_contract() -> None:
     assert book["results"][0]["certificate_warning"] == BELOW
 
 
+def _migrate_to_latest() -> None:
+    """Boshqa migratsiya testlari ilovalarni oraliq holatda qoldirishi mumkin."""
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())
+
+
 @pytest.mark.django_db(transaction=True)
 def test_grd_07_560_migration_0002_reversible() -> None:
+    _migrate_to_latest()
     executor = MigrationExecutor(connection)
     executor.migrate([("certificates", "0001_initial")])
     executor.loader.build_graph()
     executor.migrate([("certificates", "0002_active_certificate_unique")])
+    _migrate_to_latest()
 
 
 @pytest.mark.django_db(transaction=True)
 def test_grd_07_560_migration_reverse_refuses_with_reissued_certificates() -> None:
+    _migrate_to_latest()
     lab = _approved()
     _confirm(lab, "95.00")
     service.revoke(Certificate.objects.get().pk, actor=_admin(), reason="Sabab")
