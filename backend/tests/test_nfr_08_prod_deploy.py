@@ -138,10 +138,13 @@ def test_nfr_08_database_and_redis_are_internal_only() -> None:
 
 def test_nfr_08_544_redis_requires_password() -> None:
     redis = SERVICES["redis"]
-    command = redis["command"]
-    assert "--requirepass" in command
-    password = command[command.index("--requirepass") + 1]
-    assert password.startswith("${REDIS_PASSWORD:?"), "Redis paroli majburiy emas"
+    # Parol argv'da emas: `sh -c` uni konteyner muhitidan oladi (`$$` — compose interpolatsiyasiz).
+    assert redis["command"][:2] == ["sh", "-c"]
+    assert '--requirepass "$$REDIS_PASSWORD"' in redis["command"][2]
+    assert "--appendonly yes" in redis["command"][2]
+    # Rasmiy image entrypoint'i orqali — aks holda redis root bo'lib ishlaydi.
+    assert redis["command"][2].startswith("exec docker-entrypoint.sh redis-server ")
+    assert redis["environment"]["REDIS_PASSWORD"].startswith("${REDIS_PASSWORD:?")
     # redis-cli parolni REDISCLI_AUTH dan oladi — healthcheck parol bilan (argv'da ko'rinmaydi).
     assert redis["environment"]["REDISCLI_AUTH"].startswith("${REDIS_PASSWORD:?")
     assert "redis-cli" in " ".join(redis["healthcheck"]["test"])
