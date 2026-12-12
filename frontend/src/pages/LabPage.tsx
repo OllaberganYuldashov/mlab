@@ -158,6 +158,7 @@ export default function LabPage({ code }: { code: string }) {
     (error: string) => activity.current?.error(error),
     [],
   );
+  const onRunOk = useCallback(() => activity.current?.ok(), []);
 
   // INT-05, ACC-09: nazorat rejimida boshqa tab yoki oynaga o'tish qayd qilinadi (server ham tekshiradi).
   const proctored = Boolean(loaded?.work.proctored) && canSave;
@@ -329,6 +330,7 @@ export default function LabPage({ code }: { code: string }) {
                   getNotebook={() => latest.current ?? loaded.notebook}
                   onStep={onStep}
                   onError={onRunError}
+                  onOk={onRunOk}
                   onInsertCode={insertCode}
                   helpSlot={<HelpButton code={code} />}
                 />
@@ -410,6 +412,7 @@ export default function LabPage({ code }: { code: string }) {
               }}
               onPaste={onPaste}
               onError={onRunError}
+              onOk={onRunOk}
             />
             {(APP_TOPICS.has(code) ||
               (hasApp ?? findAppSource(shown ?? loaded.notebook) !== null)) && (

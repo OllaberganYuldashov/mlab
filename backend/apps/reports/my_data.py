@@ -37,6 +37,7 @@ from apps.labs.models import DatasetLabWork, LabEvent, LabWork
 from apps.monitoring.models import ActivityEvent, InstructorMessage, UserSession
 from apps.sections.models import Membership
 from apps.tutor.models import TutorRequest
+from config.api import api_datetime
 
 VIEW_LIMIT = 100
 EXPORT_CHUNK = 500
@@ -44,7 +45,7 @@ FORMAT_VERSION = 1
 
 
 def _iso(value: datetime | None) -> str | None:
-    return value.isoformat() if value else None
+    return api_datetime(value)
 
 
 def _money(value: Any) -> str | None:

@@ -4,6 +4,7 @@
  * - Heartbeat — har 15 s, faqat sahifa ko'rinib turganda va shu oraliqda boshqa xabar ketmagan bo'lsa.
  * - Qadam va xato — 1 s debounce bilan bitta so'rovga yig'iladi (ketma-ket xatolar serverni bosmaydi).
  * - Faqat matn va holat yuboriladi (kod emas — AGR-03); xato — traceback'ning oxirgi qatori.
+ * - Xatosiz ishga tushirish — `ok: true` (#565): plitkadagi "oxirgi xato" tozalanadi.
  * - Tarmoq yoki server xatosi jim: monitoring laboratoriya ishini hech qachon buzmaydi.
  */
 import { api, type ApiSchema } from "../api";
@@ -79,7 +80,13 @@ export class Activity {
 
   error(text: string): void {
     const error = shortError(text);
-    if (error) this.queue({ error });
+    if (error) this.queue({ error, ok: undefined });
+  }
+
+  /** #565: katak yoki "Tekshirish" xatosiz tugadi — kutilayotgan xato ham bekor bo'ladi. */
+  ok(): void {
+    if (this.pending?.ok) return;
+    this.queue({ ok: true, error: undefined });
   }
 
   /** Har HEARTBEAT_MS da chaqiriladi (LabPage). */
@@ -98,7 +105,10 @@ export class Activity {
 
   private queue(part: ActivityPayload): void {
     if (this.stopped) return;
-    this.pending = { ...this.pending, ...part };
+    const merged: ActivityPayload = { ...this.pending, ...part };
+    if (merged.error === undefined) delete merged.error;
+    if (merged.ok === undefined) delete merged.ok;
+    this.pending = merged;
     this.timer ??= setTimeout(() => {
       this.timer = null;
       const payload = this.pending ?? {};

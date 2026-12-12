@@ -134,6 +134,29 @@ describe("Notebook (LAB-01)", () => {
     expect(within(region).getByRole("textbox")).toBeInTheDocument();
   });
 
+  it("#565: xatosiz katak onOk, xato onError, to'xtatish hech birini chaqirmaydi", async () => {
+    const calls: string[] = [];
+    const user = userEvent.setup();
+    render(
+      <NotebookView
+        initial={INITIAL}
+        onOk={() => calls.push("ok")}
+        onError={(e) => calls.push(`error:${e}`)}
+      />,
+    );
+    const run = () => user.click(screen.getByRole("button", { name: "1-katakni ishga tushirish" }));
+    fake.run = async () => ({ ok: true, result: null, error: null });
+    await run();
+    await waitFor(() => expect(calls).toEqual(["ok"]));
+    fake.run = async () => ({ ok: false, result: null, error: "NameError: x" });
+    await run();
+    await waitFor(() => expect(calls).toEqual(["ok", "error:NameError: x"]));
+    fake.run = async () => ({ ok: false, result: null, error: null, interrupted: true });
+    await run();
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["lab.interrupted"]);
+    expect(calls).toHaveLength(2);
+  });
+
   it("xato va to'xtatish", async () => {
     let finish: (r: RunResult) => void = () => undefined;
     fake.run = () => new Promise((resolve) => (finish = resolve));

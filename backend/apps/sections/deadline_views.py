@@ -21,7 +21,7 @@ from apps.audit.models import Action
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import IndependentDeadline, Membership
 from apps.sections.views import _locked_visible_section, visible_sections
-from config.api import inline_factory
+from config.api import api_datetime, inline_factory
 
 _CODE_RE = re.compile(r"^A(0[1-9]|[1-9][0-9])$")
 
@@ -75,18 +75,18 @@ class DeadlineDetailView(APIView):
         with transaction.atomic():
             section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
             deadline = IndependentDeadline.objects.filter(section=section, assignment=code).first()
-            before = deadline.due_at.isoformat() if deadline else None
+            before = api_datetime(deadline.due_at) if deadline else None
             if deadline is None:
                 deadline = IndependentDeadline(section=section, assignment=code, due_at=due_at)
             deadline.due_at = due_at
-            if before != due_at.isoformat():
+            if before != api_datetime(due_at):
                 deadline.save()
                 record(
                     Action.DEADLINE_CHANGED,
                     actor=request.user,  # type: ignore[arg-type]
                     target=deadline,
                     before={"due_at": before},
-                    after={"due_at": due_at.isoformat()},
+                    after={"due_at": api_datetime(due_at)},
                 )
         return Response({"assignment": deadline.assignment, "due_at": deadline.due_at})
 
@@ -101,7 +101,7 @@ class DeadlineDetailView(APIView):
                     Action.DEADLINE_CHANGED,
                     actor=request.user,  # type: ignore[arg-type]
                     target=deadline,
-                    before={"due_at": deadline.due_at.isoformat()},
+                    before={"due_at": api_datetime(deadline.due_at)},
                     after={"due_at": None},
                 )
                 deadline.delete()

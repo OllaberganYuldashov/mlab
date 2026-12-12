@@ -25,6 +25,7 @@ from apps.grading.sandbox import SandboxUnavailable, get_sandbox
 from apps.tutor import quota
 from apps.tutor.models import TutorQuota
 from config import observability
+from config.api import api_datetime
 
 logger = logging.getLogger("mlab.system_status")
 
@@ -143,7 +144,7 @@ def _disk() -> dict[str, Any]:
 def collect(now: datetime | None = None) -> dict[str, Any]:
     at = now or timezone.now()
     return {
-        "checked_at": at.isoformat(),
+        "checked_at": api_datetime(at),
         "services": observability.readiness(),
         "queue": _queue(at),
         "sandbox": _sandbox(),

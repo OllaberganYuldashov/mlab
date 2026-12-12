@@ -3103,6 +3103,9 @@ components:
         error:
           type: string
           maxLength: 2000
+        ok:
+          type: boolean
+          description: Oxirgi ishga tushirish xatosiz — eski xato tozalanadi (#565)
     ActivityPaste:
       type: object
       properties:

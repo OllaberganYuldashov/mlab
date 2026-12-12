@@ -36,8 +36,14 @@ def record(
     *,
     step: str | None = None,
     error: str | None = None,
+    ok: bool = False,
     now: datetime | None = None,
 ) -> LiveStatus:
+    """`ok` — oxirgi ishga tushirish xatosiz (#565): plitkadagi "oxirgi xato" tozalanadi.
+
+    Xato sanagichi qadamga bog'liq qoladi (takroriy xatolar sariq rangi). Bir so'rovda `error`
+    ham bo'lsa — xato ustun.
+    """
     at = now or timezone.now()
     with transaction.atomic():
         status = _locked(student_id, section_id, topic_id)
@@ -47,6 +53,8 @@ def record(
         if error:
             status.last_error = error[:ERROR_MAX_LENGTH]
             status.errors_on_step = min(status.errors_on_step + 1, ERRORS_CAP)
+        elif ok:
+            status.last_error = ""
         status.save()
     return status
 

@@ -55,7 +55,7 @@ from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
 from apps.sections.views import visible_sections
-from config.api import UserSettingThrottle
+from config.api import UserSettingThrottle, api_datetime
 from config.text import ensure_valid_text
 
 PAGE_SIZE = 50
@@ -192,7 +192,7 @@ def message_out(
             "role": author.role,
             "photo_url": photo_url(author),
         },
-        "created_at": message.created_at.isoformat(),
+        "created_at": api_datetime(message.created_at),
         "deleted": deleted,
         "scope": message.scope,
         "topic": topic_code,
@@ -789,8 +789,8 @@ def announcement_out(item: Announcement) -> dict[str, Any]:
         "id": item.pk,
         "text": item.text,
         "author": item.author.full_name,
-        "created_at": item.created_at.isoformat(),
-        "updated_at": item.updated_at.isoformat(),
+        "created_at": api_datetime(item.created_at),
+        "updated_at": api_datetime(item.updated_at),
     }
 
 
@@ -879,6 +879,7 @@ class SectionAnnouncementView(APIView):
             item = self._item(request, section_id, announcement_id, lock=True)
             before = _ann_audit(item)
             item.text = new_text
+            item.updated_at = timezone.now()  # #565: auto_now yo'q — tahrir vaqti shu yerda
             item.save(update_fields=["text", "updated_at"])
             record(
                 Action.ANNOUNCEMENT_UPDATED,
