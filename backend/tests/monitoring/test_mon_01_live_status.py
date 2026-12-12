@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
 from django.db import IntegrityError, transaction
@@ -87,7 +88,7 @@ def member(db: None) -> tuple[Membership, Topic]:
     return membership, topic
 
 
-def _record(member: tuple[Membership, Topic], at: datetime, **kwargs: str) -> LiveStatus:
+def _record(member: tuple[Membership, Topic], at: datetime, **kwargs: Any) -> LiveStatus:
     membership, topic = member
     return service.record(membership.student_id, membership.section_id, topic.pk, now=at, **kwargs)
 
