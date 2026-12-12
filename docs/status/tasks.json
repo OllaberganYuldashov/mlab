@@ -3368,12 +3368,12 @@
    "title": "[NFR-08] Prod compose: AI sozlamalarini konteynerlarga uzatish (ARX-01, P0)",
    "req": "NFR-08",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#611",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-12 23:23",
+   "closed": "2026-12-12",
+   "planned": "",
    "points": 1
   },
   {
@@ -3400,7 +3400,7 @@
    "title": "[NFR-08] Prod tarmoqlarini ajratish, Redis paroli, launcher tokeni faqat worker'ga (S-05, S-04)",
    "req": "NFR-08",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23",
+   "planned": "2026-12-14 03:23",
    "points": 2
   },
   {
@@ -3501,7 +3501,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23",
+   "planned": "2026-12-14 23:23",
    "points": 1
   },
   {
@@ -3597,7 +3597,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23",
+   "planned": "2026-12-15 03:23",
    "points": 2
   },
   {
@@ -3629,7 +3629,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23",
+   "planned": "2026-12-15 23:23",
    "points": 2
   },
   {
@@ -3656,12 +3656,12 @@
    "title": "[GRD-07] Sertifikat: baho 90 dan pastga tushsa ogohlantirish, bekor qilingandan keyin qayta berish (#538 F3)",
    "req": "GRD-07",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#624",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-12 23:23",
+   "closed": "2026-12-12",
+   "planned": "",
    "points": 2
   },
   {
@@ -3736,12 +3736,12 @@
    "title": "[COM-03] Kichik backend tuzatishlar: e'lon \"(tahrirlangan)\", monitor eskirgan xato, API vaqt formati (#540 F6, F15, #538 F10)",
    "req": "COM-03",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23",
+   "planned": "2026-12-13 23:23",
    "points": 2
   },
   {
@@ -3768,12 +3768,12 @@
    "title": "[RPT-05] \"Mening ma'lumotlarim\": 5 bo'lim, JSON eksport olib tashlanadi (backend)",
    "req": "RPT-05",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#628",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-16 03:23",
+   "closed": "2026-12-12",
+   "planned": "",
    "points": 1
   },
   {
@@ -3805,7 +3805,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23",
+   "planned": "2026-12-16 03:23",
    "points": 2
   },
   {
@@ -3853,7 +3853,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-16 23:23",
    "points": 2
   },
   {
@@ -3885,7 +3885,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-17 03:23",
    "points": 2
   },
   {
@@ -4280,11 +4280,11 @@
    "title": "[RPT-05] \"Mening ma'lumotlarim\" sahifasi: 5 bo'lim, JSON eksport tugmasi olib tashlanadi",
    "req": "RPT-05",
    "size": "S",
-   "status": "blocked",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#628",
    "agent": "gemini",
-   "closed": "",
+   "closed": "2026-12-12",
    "planned": "",
    "points": 1
   },

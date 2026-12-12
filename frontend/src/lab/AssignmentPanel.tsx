@@ -117,6 +117,7 @@ export default function AssignmentPanel({
   getNotebook,
   onStep,
   onError,
+  onOk,
   onInsertCode,
   helpSlot,
 }: {
@@ -125,6 +126,8 @@ export default function AssignmentPanel({
   /** MON-02: talabaning joriy qadami (yuklanganda va har "Tekshirish"dan keyin). */
   onStep?: (key: string) => void;
   onError?: (error: string) => void;
+  /** MON-02 (#565): "Tekshirish" xatosiz ishladi (testlar o'tmagan bo'lsa ham). */
+  onOk?: () => void;
   /** UI-10 (#351): topshiriq shartidagi tayyorlash kodini notebook katagiga qo'yish. */
   onInsertCode?: (code: string) => void;
   /** UI-10 (#351): pastki amallar panelidagi "Yordam so'rash" tugmasi. */
@@ -190,6 +193,7 @@ export default function AssignmentPanel({
       const step = currentStep(assignment.steps, outcome);
       if (step) onStep?.(step);
       if (outcome.error) onError?.(outcome.error);
+      else onOk?.();
     } finally {
       setChecking(false);
     }

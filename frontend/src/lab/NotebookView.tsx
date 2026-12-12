@@ -111,6 +111,8 @@ interface Props {
   onPaste?: (cellId: string, size: number) => boolean;
   /** MON-02: ishga tushirish xatosi (matn) — o'qituvchi plitkasi uchun. */
   onError?: (error: string) => void;
+  /** MON-02 (#565): katak xatosiz tugadi — plitkadagi eski xato tozalanadi. */
+  onOk?: () => void;
   /** UI-09 (#350): yuqori panelda ko'rsatiladigan saqlanish holati. */
   saveIndicator?: ReactNode;
 }
@@ -122,6 +124,7 @@ export default function NotebookView({
   onRun,
   onPaste,
   onError,
+  onOk,
   saveIndicator,
 }: Props) {
   const runtime = getRuntime();
@@ -202,6 +205,7 @@ export default function NotebookView({
     }));
     setRunning((n) => n - 1);
     if (result.error && !result.interrupted) onError?.(result.error);
+    else if (!result.error && !result.interrupted) onOk?.();
     const nowIdx = current.current.cells.findIndex((c) => c.id === id);
     if (nowIdx !== -1) {
       if (action === "insert") {

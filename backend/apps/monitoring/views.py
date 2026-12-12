@@ -61,6 +61,9 @@ class ActivityIn(serializers.Serializer[dict[str, Any]]):
     error = serializers.CharField(
         max_length=ERROR_INPUT_MAX, required=False, allow_blank=True, trim_whitespace=True
     )
+    ok = serializers.BooleanField(
+        required=False, help_text="Oxirgi ishga tushirish xatosiz — eski xato tozalanadi (#565)"
+    )
 
 
 class LabActivityView(APIView):
@@ -98,6 +101,7 @@ class LabActivityView(APIView):
             topic.pk,
             step=step,
             error=data.validated_data.get("error") or None,
+            ok=bool(data.validated_data.get("ok")),
         )
         _publish(section, topic, student.pk)
         activity.best_effort(activity.touch_session, request)  # RPT-03: onlayn vaqt

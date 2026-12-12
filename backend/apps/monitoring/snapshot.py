@@ -18,10 +18,11 @@ from apps.grading.models import StudentAssignment, Submission, SubmissionPolicy,
 from apps.monitoring.colors import tile_color
 from apps.monitoring.models import LiveStatus
 from apps.sections.models import Membership, Section
+from config.api import api_datetime
 
 
 def _iso(value: datetime | None) -> str | None:
-    return value.isoformat() if value is not None else None
+    return api_datetime(value)
 
 
 def tiles(

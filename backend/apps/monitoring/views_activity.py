@@ -26,7 +26,7 @@ from apps.monitoring import activity
 from apps.monitoring.models import ActivityEvent, ActivityKind, UserSession
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership
-from config.api import UserSettingThrottle
+from config.api import UserSettingThrottle, api_datetime
 
 SESSIONS_LIMIT = 50
 EVENTS_LIMIT = 100
@@ -93,9 +93,9 @@ def _report(user_id: int, pastes: QuerySet[LabEvent]) -> dict[str, Any]:
         "sessions": [
             {
                 "id": s.pk,
-                "started_at": s.started_at.isoformat(),
-                "last_seen_at": s.last_seen_at.isoformat(),
-                "ended_at": s.ended_at.isoformat() if s.ended_at else None,
+                "started_at": api_datetime(s.started_at),
+                "last_seen_at": api_datetime(s.last_seen_at),
+                "ended_at": api_datetime(s.ended_at),
                 "online_seconds": int((s.last_seen_at - s.started_at).total_seconds()),
                 "ip": s.ip,
                 "device": s.device,
@@ -105,11 +105,11 @@ def _report(user_id: int, pastes: QuerySet[LabEvent]) -> dict[str, Any]:
             for s in sessions[:SESSIONS_LIMIT]
         ],
         "events": [
-            {"kind": e.kind, "path": e.path, "session_id": e.session_id, "at": e.at.isoformat()}
+            {"kind": e.kind, "path": e.path, "session_id": e.session_id, "at": api_datetime(e.at)}
             for e in events[:EVENTS_LIMIT]
         ],
         "pastes": [
-            {"topic": p.topic.code, "kind": p.kind, "size": p.size, "at": p.at.isoformat()}
+            {"topic": p.topic.code, "kind": p.kind, "size": p.size, "at": api_datetime(p.at)}
             for p in pastes.select_related("topic").order_by("-at", "-id")[:PASTES_LIMIT]
         ],
     }

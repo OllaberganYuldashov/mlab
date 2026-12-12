@@ -1,12 +1,12 @@
 {
  "rows": [
   {
-   "as_of": "2026-12-12",
+   "as_of": "2026-12-13",
    "velocity_per_day": 9,
    "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
    "current_release": "R1",
    "current_iteration": "I6",
-   "next_task": "#544 [NFR-08] Prod tarmoqlarini ajratish, Redis paroli, launcher tokeni faqat worker'ga (S-05, S-04)"
+   "next_task": "#548 [ADM-04] Ekspluatatsiya: log aylantirish, restore'da worker/beat'ni to'xtatish, mem_limit muvozanati (ARX-04, ARX-05, ARX-13)"
   }
  ]
 }

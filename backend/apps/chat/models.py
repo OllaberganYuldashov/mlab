@@ -7,11 +7,12 @@ Matn oddiy matn sifatida saqlanadi va ko'rsatiladi (HTML talqin qilinmaydi).
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import Any, ClassVar
 
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 TEXT_MAX_LENGTH = 1000
@@ -184,8 +185,10 @@ class Announcement(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+", db_index=False
     )
     text = models.CharField(_("matn"), max_length=ANNOUNCEMENT_MAX_LENGTH)
-    created_at = models.DateTimeField(_("yaratilgan"), auto_now_add=True)
-    updated_at = models.DateTimeField(_("o'zgartirilgan"), auto_now=True)
+    # #565: ikkalasi bir vaqtdan — yangi e'lon "(tahrirlangan)" ko'rinmasin (auto_now_add va
+    # auto_now vaqtni alohida olib, mikrosekundda farq qilardi). Tahrirda `updated_at` view'da.
+    created_at = models.DateTimeField(_("yaratilgan"), default=timezone.now)
+    updated_at = models.DateTimeField(_("o'zgartirilgan"), default=timezone.now)
 
     class Meta:
         verbose_name = _("e'lon")
@@ -201,3 +204,8 @@ class Announcement(models.Model):
 
     def __str__(self) -> str:
         return f"{self.section_id}/{self.pk}"
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        if self._state.adding:
+            self.updated_at = self.created_at
+        super().save(*args, **kwargs)

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -28,7 +28,7 @@ from apps.sections.models import AccessWindow, Membership, Section, WindowMode
 from apps.sections.planning import MAX_SLOT_MINUTES, Slot, plan_slots
 from apps.sections.views import _locked_visible_section, visible_sections
 from apps.sections.windows import window_state
-from config.api import inline_factory
+from config.api import api_datetime, inline_factory
 
 MAX_OPEN_MINUTES = 7 * 24 * 60
 
@@ -43,8 +43,8 @@ def _snapshot(window: AccessWindow | None) -> dict[str, Any]:
         }
     return {
         "mode": window.mode,
-        "opens_at": window.opens_at.isoformat() if window.opens_at else None,
-        "closes_at": window.closes_at.isoformat() if window.closes_at else None,
+        "opens_at": api_datetime(window.opens_at),
+        "closes_at": api_datetime(window.closes_at),
         "proctored": window.proctored,
     }
 
@@ -105,7 +105,7 @@ def change_window(
                 "mode": str(row["mode"]),
                 "proctored": bool(row["proctored"]),
                 "state": {
-                    k: v.isoformat() if hasattr(v, "isoformat") else v
+                    k: api_datetime(v) if isinstance(v, datetime) else v
                     for k, v in row["state"].items()
                 },
             },

@@ -28,7 +28,7 @@ from apps.monitoring.models import MESSAGE_MAX_LENGTH, InstructorMessage
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.realtime import user_event
-from config.api import UserSettingThrottle
+from config.api import UserSettingThrottle, api_datetime
 
 LIST_LIMIT = 20
 
@@ -48,7 +48,7 @@ def _out(message: InstructorMessage, sender_name: str) -> dict[str, Any]:
         "id": message.pk,
         "text": message.text,
         "sender": sender_name,
-        "created_at": message.created_at.isoformat(),
+        "created_at": api_datetime(message.created_at),
     }
 
 

@@ -124,6 +124,17 @@ describe("Activity (MON-06)", () => {
     expect(send).toHaveBeenCalledTimes(1);
   });
 
+  it("#565: xatosiz ishga tushirish ok yuboradi va kutilayotgan xatoni bekor qiladi", () => {
+    activity.error("NameError: x");
+    activity.ok();
+    vi.advanceTimersByTime(DEBOUNCE_MS);
+    expect(send.mock.calls).toEqual([["M01", { ok: true }]]);
+    activity.ok();
+    activity.error("ValueError: y"); // keyingi xato ok'ni bekor qiladi
+    vi.advanceTimersByTime(DEBOUNCE_MS);
+    expect(send.mock.calls[1]).toEqual(["M01", { error: "ValueError: y" }]);
+  });
+
   it("heartbeat faqat ko'rinib turganda va oraliqda boshqa xabar bo'lmasa", () => {
     activity.start();
     activity.tick(Date.now() + 1000);

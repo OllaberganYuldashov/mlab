@@ -32,7 +32,7 @@ from apps.grading import final
 from apps.grading.models import FinalGrade
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership
-from config.api import UserSettingThrottle
+from config.api import UserSettingThrottle, api_datetime
 
 
 def _points() -> serializers.DecimalField:
@@ -115,7 +115,7 @@ def score_payload(score: final.FinalScore) -> dict[str, Any]:
             "overridden": c.overridden,
             "reason": c.reason,
             "confirmed_by": c.confirmed_by,
-            "confirmed_at": c.confirmed_at.isoformat(),
+            "confirmed_at": api_datetime(c.confirmed_at),
         }
     return {
         "total": f"{score.total:.2f}",

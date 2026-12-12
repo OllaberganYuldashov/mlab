@@ -1910,6 +1910,8 @@ export interface components {
         ActivityInRequest: {
             step?: string;
             error?: string;
+            /** @description Oxirgi ishga tushirish xatosiz — eski xato tozalanadi (#565) */
+            ok?: boolean;
         };
         ActivityPaste: {
             topic: string;

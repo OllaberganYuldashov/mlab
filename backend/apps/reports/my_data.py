@@ -36,12 +36,13 @@ from apps.grading.views_score import score_payload
 from apps.labs.models import LabEvent
 from apps.monitoring.models import ActivityEvent, UserSession
 from apps.sections.models import Membership
+from config.api import api_datetime
 
 VIEW_LIMIT = 100
 
 
 def _iso(value: datetime | None) -> str | None:
-    return value.isoformat() if value else None
+    return api_datetime(value)
 
 
 def _money(value: Any) -> str | None:

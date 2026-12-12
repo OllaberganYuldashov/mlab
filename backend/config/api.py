@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 from django.conf import settings
 from drf_spectacular.utils import inline_serializer
+from rest_framework import serializers
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
 from rest_framework.throttling import SimpleRateThrottle
@@ -14,6 +16,16 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import has_role
+
+_DATETIME = serializers.DateTimeField()
+
+
+def api_datetime(value: datetime | None) -> str | None:
+    """#565: qo'lda yig'iladigan javoblarda vaqt — DRF serializer'lari bilan aynan bir format.
+
+    `TIME_ZONE` (Asia/Tashkent) bo'yicha, masalan `2026-12-12T12:30:00+05:00`; `None` — `None`.
+    """
+    return None if value is None else _DATETIME.to_representation(value)
 
 
 class IsStaffRole(BasePermission):
