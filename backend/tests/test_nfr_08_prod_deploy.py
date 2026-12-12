@@ -6,7 +6,10 @@ Docker daemon bulut CI'da yo'q: image build o'rniga konfiguratsiya qoidalari tek
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -271,3 +274,78 @@ def test_lab_08_caddy_serves_stlite_immutable_without_spa_fallback() -> None:
     assert "immutable" in block
     assert "try_files" not in block
     assert caddy.index("handle /stlite/*") < caddy.index("\thandle {")
+
+
+# --- #542 (ARX-01): prod sozlamalari talab qilgan har o'zgaruvchi compose'dan uzatiladi ---
+
+_INTERPOLATION = re.compile(r"\$\{(?P<name>[A-Z0-9_]+)(?::(?P<op>[?-])(?P<arg>[^}]*))?\}")
+# `${VAR:?...}` (server .env dan majburiy) uchun soxta, validatorlardan o'tadigan qiymatlar.
+_FAKE_SERVER_ENV = {
+    "SECRET_KEY": "q8Z2r7Lw4Xn1Tp9Vb3Kd6Hs0Fm5Jc8Ny2Ue7Ia4Og1Pl9Qt3Wx6Rv0Bz5Ck8Mj2Ed",
+    "ALLOWED_HOSTS": "mlab.example.uz",
+    "CSRF_TRUSTED_ORIGINS": "https://mlab.example.uz",
+    "POSTGRES_PASSWORD": "fake-postgres-password-for-tests",
+    "SANDBOX_LAUNCHER_TOKEN": "fake-launcher-token-0123456789abcdef",
+    "AI_PROVIDER": "gemini",
+    "GEMINI_API_KEY": "fake-gemini-key",
+}
+
+
+def _compose_backend_env() -> dict[str, str]:
+    """`x-backend-env` ni `docker compose` kabi interpolatsiya qiladi (soxta server .env bilan)."""
+
+    def substitute(match: re.Match[str]) -> str:
+        name, op, arg = match.group("name"), match.group("op"), match.group("arg")
+        if name in _FAKE_SERVER_ENV:
+            return _FAKE_SERVER_ENV[name]
+        assert op != "?", f"{name}: majburiy, lekin testdagi soxta .env da yo'q"
+        return arg or ""
+
+    return {
+        key: _INTERPOLATION.sub(substitute, str(value))
+        for key, value in COMPOSE["x-backend-env"].items()
+    }
+
+
+def _env_names_required_by_code() -> set[str]:
+    """Koddan: base.py dagi `env.required*`/`env.database` va prod.py tekshiradigan sozlamalar."""
+    settings_dir = ROOT / "backend" / "config" / "settings"
+    base = (settings_dir / "base.py").read_text(encoding="utf-8")
+    prod = (settings_dir / "prod.py").read_text(encoding="utf-8")
+    names = set(re.findall(r"env\.(?:required(?:_list)?|database)\(\s*\"([A-Z0-9_]+)\"", base))
+    imported = re.search(r"from config\.settings\.base import \(([^)]*)\)", prod)
+    assert imported, "prod.py: base'dan tekshiriladigan sozlamalar importi topilmadi"
+    names |= {n.strip() for n in imported.group(1).split(",") if n.strip()}
+    if "AI_PROVIDER" in names:  # gemini kalitsiz ishga tushmaydi (base.py, fail fast)
+        names.add("GEMINI_API_KEY")
+    return names
+
+
+def test_nfr_08_compose_passes_all_required_env() -> None:
+    required = _env_names_required_by_code()
+    assert {"SECRET_KEY", "DATABASE_URL", "AI_PROVIDER", "GEMINI_API_KEY"} <= required
+    missing = required - set(COMPOSE["x-backend-env"])
+    assert not missing, f"x-backend-env da yo'q: {sorted(missing)}"
+
+
+def test_nfr_08_ai_secrets_are_mandatory_in_compose() -> None:
+    backend_env = COMPOSE["x-backend-env"]
+    for var in ("AI_PROVIDER", "GEMINI_API_KEY"):
+        assert str(backend_env[var]).startswith(f"${{{var}:?"), f"{var} majburiy emas"
+
+
+def test_nfr_08_prod_settings_load_with_compose_env() -> None:
+    """Birinchi deploy'da `migrate` yiqilmasin: compose env bilan prod sozlamalari yuklanadi."""
+    env = {key: os.environ[key] for key in ("PATH", "HOME") if key in os.environ}
+    env |= _compose_backend_env()
+    assert env["AI_PROVIDER"] == "gemini"
+    result = subprocess.run(
+        [sys.executable, "-c", "import django; django.setup()"],
+        cwd=ROOT / "backend",
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr[-2000:]

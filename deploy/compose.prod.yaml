@@ -28,6 +28,13 @@ x-backend-env: &backend-env
   SANDBOX_LAUNCHER_URL: http://sandbox-launcher:8080
   # #490: launcher `POST /run` uchun umumiy secret (worker va launcher'da bir xil; kamida 32 belgi).
   SANDBOX_LAUNCHER_TOKEN: ${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}
+  # #542 (ARX-01): prod.py `fake` ni taqiqlaydi, gemini kalitsiz ishga tushmaydi — ikkalasi majburiy.
+  AI_PROVIDER: ${AI_PROVIDER:?AI_PROVIDER kerak (prod - gemini)}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY kerak}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+  AI_TUTOR_RATE: ${AI_TUTOR_RATE:-10/min}
+  AI_DAILY_LIMIT_PER_STUDENT: ${AI_DAILY_LIMIT_PER_STUDENT:-30}
+  AI_DAILY_LIMIT_TOTAL: ${AI_DAILY_LIMIT_TOTAL:-1000}
 
 services:
   db:
