@@ -2,6 +2,22 @@
 
 > Har run oxirida Claude qo'shadi. Eng yangisi yuqorida.
 
+### 2026-12-13 — haftalik review
+- **Nimalar qurildi (hafta):** I5 — 100 ballik baho, faollik, sertifikat (QR, tekshirish sahifasi, bekor qilish,
+  `certificate_warning`), jurnal va Excel hisobotlari, "Mening ma'lumotlarim" (5 bo'lim); AI tutor himoyasi (kvota,
+  FIO'ni yashirish, kechiktirilgan bo'shatish); launcher tokeni; DRF va parol xabarlari o'zbekcha (`locale/uz`);
+  prod tarmoqlari va Redis paroli (PR #627, egasida). SRS v2.2 merge bo'ldi, I6 rejalashtirildi (68 issue).
+- **Review natijasi:** auto-merge PR'lar toza (skip/xfail 0, o'chirilgan test 0, coverage o'zgarmagan). Diff'da N+1,
+  `fields="__all__"`, xom SQL topilmadi; `except Exception` (10 joy) — hammasi log bilan, asosiy oqimni himoya qiladi.
+  Tech-debt (issue'lar #630–#632): (1) beqaror `test_agr_03_547_budget`; (2) `request.user` uchun 36 ta `type: ignore[arg-type]` va 34 ta
+  `assert isinstance(..., User)` — tiplangan yordamchi kerak; (3) `apps/tutor/views.py` (588 qator) — async xato
+  oqimi view ichida, servisga ajratish kerak.
+- **O'rganish uchun:** (1) Django `sync_to_async` va thread pool — tutor'da qulf/kvota nega `finally` da bo'shatiladi;
+  (2) `gettext` va `.po` fayllari (`locale/uz`); (3) Docker `internal` tarmoqlari (PR #627).
+- **Keyingi hafta rejasi:** Claude — #575 LAN pilot (#627 dan keyin), #556, #569, #570, #568, #572–#574;
+  Gemini — #579 mock-up, #593, #594, #595, #583, so'ng #584–#598. I6 muddati ~2026-12-24.
+- **Savollar / bloklar:** PR #627 (`REDIS_PASSWORD`), #579 variant tanlash, #592 apostrof, server/LAN pilot sanasi.
+
 ### 2026-12-06 — haftalik review
 - **Nimalar qurildi (hafta):** I4 deyarli tugadi — jonli monitoring, yordam navbati, chat va moderatsiya, AI tutor
   (provayder qatlami, limitlar, rejimlar, laboratoriyadagi panel), stlite (A15). UI: dizayn tizimi, qorong'i rejim,

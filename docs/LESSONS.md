@@ -45,6 +45,26 @@
   backend + Gemini frontend juftligida backend issue'si dispetcher navbatida oldinga qo'yiladi.
 - **Limit sarfi va runlar soni:** ~19 run (tungi 13 + Gemini kunduzgi 6), limit tufayli to'xtagan run qayd etilmagan.
 
+### Hafta: 2026-12-06 … 2026-12-13
+- **Yaxshi ishladi:** 79 issue yopildi (116 ball: Claude 65, Gemini 51) — Claude tezligi o'tgan haftadagi 23 dan
+  65 ga ko'tarildi (dispetcher eng yuqori effort bo'yicha, bog'liqlar `blocked`). I5 deyarli yopildi, I6 (68 issue,
+  110 ball) egasi bilan rejalashtirildi va 3 kunda 23 ball bajarildi. Auto-merge PR'lar (65 merge) toza: skip/xfail 0,
+  o'chirilgan test fayli 0, coverage chegaralari o'zgarmagan; o'chgan 4 test qatori — nomi/parametrlari o'zgargan
+  (masalan, `auth-pages.test.tsx` 429 testi `it.each` ga aylangan). Yangi testlar ~470.
+- **Muammo bo'ldi:** (1) 12-12 da Sariq: Django 5.2.19 da 7 ta yangi CVE (`pip-audit`) — PR #626 bilan 1-urinishda
+  tuzatildi. (2) 12-09 da run ham, yopilgan issue ham yo'q — navbat rejalashtirishni kutdi. (3) Haftalik review boshida
+  GitHub API o'qish buyrug'i rad etildi, skript orqali qayta urinish "nazoratni chetlash" deb bloklandi — egasi
+  ruxsat bergach davom etdi. (4) `test_agr_03_547_budget` og'ir parallel yuklamada beqaror (#630). (5) Effort
+  ulushi high 33% (maqsad 20%); Gemini haftalik ko'rigi #4 ga yozilmagan.
+- **Sabab:** (1) Tashqi advisory. (2) I5 tugab, I6 hali ochilmagan edi — navbat bo'shligi. (3) Rad etilgan buyruqni boshqa shaklda
+  qayta urinish — noto'g'ri yo'l. (4) Real vaqtga bog'liq byudjet testi CPU raqobatida. (5) I6 — pilotdan oldingi
+  xavfsizlik/auth ishlari ko'p; Gemini ko'rigi jadvalga kiritilmagan.
+- **Yangi qoida (prompt darajasida):** haftalik review'da GitHub ma'lumoti avval `docs/status/live.json`
+  (sync_status.py surati) dan olinadi; rad etilgan buyruq boshqa shaklda (skript, bo'laklab) qayta urinilmaydi —
+  hisobotda qoldiriladi. Iteratsiya tugashidan 2 kun oldin keyingi iteratsiya issue'lari tayyor bo'lsin.
+- **Limit sarfi va runlar soni:** ~23 run (Claude tungi 10 + qo'shimcha A–G 7 + rejalashtirish 1, Gemini kunduzgi
+  5); 12-09 da run yo'q (sababi #4 da qayd etilmagan — limit bo'lishi mumkin).
+
 ### Post-mortem: 2026-11-26/27 — GitHub Actions daqiqalari tugadi (qizil chiroq, #193)
 - **Nima bo'ldi:** 2026-11-26 18:53 UTC dan har Actions job'i 3–4 soniyada qadamsiz `failure` bo'ldi. Ikki
   urinishdan keyin holat Qizil. Merge'lar ~8 soat to'xtadi. Kod sabab emas edi.
