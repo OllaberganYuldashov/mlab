@@ -7,4 +7,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versiyalar: [SemVer](ht
 
 ## [Unreleased]
 
-_2026-12-06 dan keyingi merge'lar. Oldingi davr — `docs/changelogs/2026-12-02_2026-12-06.md`._
+_2026-12-13 dan keyingi merge'lar. Oldingi davr — `docs/changelogs/2026-12-06_2026-12-13.md`._

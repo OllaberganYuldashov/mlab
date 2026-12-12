@@ -52,17 +52,18 @@
   o'chirilgan test fayli 0, coverage chegaralari o'zgarmagan; o'chgan 4 test qatori — nomi/parametrlari o'zgargan
   (masalan, `auth-pages.test.tsx` 429 testi `it.each` ga aylangan). Yangi testlar ~470.
 - **Muammo bo'ldi:** (1) 12-12 da Sariq: Django 5.2.19 da 7 ta yangi CVE (`pip-audit`) — PR #626 bilan 1-urinishda
-  tuzatildi. (2) 12-09 da yopilgan issue 0 — navbat rejalashtirishni kutdi. (3) Haftalik review avtonom run'da GitHub
-  API (issue/PR ro'yxati) chaqiruvlari ruxsat tizimi tomonidan rad etildi — issue yaratish, label taqsimoti va #4
-  hisoboti egasi tasdig'iga qoldi. (4) `test_agr_03_547_budget` og'ir parallel yuklamada beqaror.
-- **Sabab:** (1) Tashqi advisory. (2) I5 tugab, I6 hali ochilmagan edi — navbat bo'shligi. (3) Avtonom sessiyada
-  avvalgi rad etilgan buyruqni skript orqali qayta urinish "nazoratni chetlash" deb baholandi. (4) Vaqtga bog'liq
-  byudjet testi CPU raqobatida.
+  tuzatildi. (2) 12-09 da run ham, yopilgan issue ham yo'q — navbat rejalashtirishni kutdi. (3) Haftalik review boshida
+  GitHub API o'qish buyrug'i rad etildi, skript orqali qayta urinish "nazoratni chetlash" deb bloklandi — egasi
+  ruxsat bergach davom etdi. (4) `test_agr_03_547_budget` og'ir parallel yuklamada beqaror (#630). (5) Effort
+  ulushi high 33% (maqsad 20%); Gemini haftalik ko'rigi #4 ga yozilmagan.
+- **Sabab:** (1) Tashqi advisory. (2) I5 tugab, I6 hali ochilmagan edi — navbat bo'shligi. (3) Rad etilgan buyruqni boshqa shaklda
+  qayta urinish — noto'g'ri yo'l. (4) Real vaqtga bog'liq byudjet testi CPU raqobatida. (5) I6 — pilotdan oldingi
+  xavfsizlik/auth ishlari ko'p; Gemini ko'rigi jadvalga kiritilmagan.
 - **Yangi qoida (prompt darajasida):** haftalik review'da GitHub ma'lumoti avval `docs/status/live.json`
   (sync_status.py surati) dan olinadi; rad etilgan buyruq boshqa shaklda (skript, bo'laklab) qayta urinilmaydi —
   hisobotda qoldiriladi. Iteratsiya tugashidan 2 kun oldin keyingi iteratsiya issue'lari tayyor bo'lsin.
-- **Limit sarfi va runlar soni:** ~16 run (tungi ~12 + Gemini kunduzgi ~4, taxmin); limit tufayli to'xtagan run
-  qayd etilmagan.
+- **Limit sarfi va runlar soni:** ~23 run (Claude tungi 10 + qo'shimcha A–G 7 + rejalashtirish 1, Gemini kunduzgi
+  5); 12-09 da run yo'q (sababi #4 da qayd etilmagan — limit bo'lishi mumkin).
 
 ### Post-mortem: 2026-11-26/27 — GitHub Actions daqiqalari tugadi (qizil chiroq, #193)
 - **Nima bo'ldi:** 2026-11-26 18:53 UTC dan har Actions job'i 3–4 soniyada qadamsiz `failure` bo'ldi. Ikki

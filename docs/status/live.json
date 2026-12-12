@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 51,
-   "closed_issues": 17
+   "open_issues": 50,
+   "closed_issues": 18
   }
  ],
  "tasks": [
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-13 23:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-14 03:23"
   },
   {
    "release": "R1",
@@ -3425,7 +3425,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3555,12 +3555,12 @@
    "title": "[COM-03] Kichik backend tuzatishlar: e'lon \"(tahrirlangan)\", monitor eskirgan xato, API vaqt formati (#540 F6, F15, #538 F10)",
    "req": "COM-03",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#629",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-13 23:23"
+   "closed": "2026-12-13",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3605,7 +3605,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3635,7 +3635,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3680,7 +3680,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3705,12 +3705,12 @@
    "title": "[ADM-05] LAN pilot profili: compose profili (HTTP, yopiq tarmoq) va docs/learn/lan-pilot.md",
    "req": "ADM-05",
    "size": "M",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -4050,7 +4050,7 @@
    "title": "[GRD-07] Jurnalda sertifikat ogohlantirishi (baho < 90)",
    "req": "GRD-07",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4221,6 +4221,51 @@
    "agent": "gemini",
    "closed": "",
    "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#630",
+   "issue": "#630",
+   "title": "[AGR-03] Beqaror test: test_agr_03_547_budget parallel yuklamada yiqiladi",
+   "req": "AGR-03",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-17 03:23"
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#631",
+   "issue": "#631",
+   "title": "[NFR-08] request.user tiplari: type: ignore va assert isinstance o'rniga tiplangan yordamchi",
+   "req": "NFR-08",
+   "size": "M",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#632",
+   "issue": "#632",
+   "title": "[AI-05] Tutor: async xato oqimini apps/tutor/views.py dan servisga ajratish",
+   "req": "AI-05",
+   "size": "M",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-17 23:23"
   }
  ]
 }

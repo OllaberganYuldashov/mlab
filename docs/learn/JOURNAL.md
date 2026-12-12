@@ -9,7 +9,7 @@
   prod tarmoqlari va Redis paroli (PR #627, egasida). SRS v2.2 merge bo'ldi, I6 rejalashtirildi (68 issue).
 - **Review natijasi:** auto-merge PR'lar toza (skip/xfail 0, o'chirilgan test 0, coverage o'zgarmagan). Diff'da N+1,
   `fields="__all__"`, xom SQL topilmadi; `except Exception` (10 joy) — hammasi log bilan, asosiy oqimni himoya qiladi.
-  Tech-debt: (1) beqaror `test_agr_03_547_budget`; (2) `request.user` uchun 36 ta `type: ignore[arg-type]` va 34 ta
+  Tech-debt (issue'lar #630–#632): (1) beqaror `test_agr_03_547_budget`; (2) `request.user` uchun 36 ta `type: ignore[arg-type]` va 34 ta
   `assert isinstance(..., User)` — tiplangan yordamchi kerak; (3) `apps/tutor/views.py` (588 qator) — async xato
   oqimi view ichida, servisga ajratish kerak.
 - **O'rganish uchun:** (1) Django `sync_to_async` va thread pool — tutor'da qulf/kvota nega `finally` da bo'shatiladi;
