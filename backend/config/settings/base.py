@@ -332,8 +332,6 @@ ACTIVITY_EVENT_RATE = env.optional("ACTIVITY_EVENT_RATE", "60/min")
 CERTIFICATE_DOWNLOAD_RATE = env.optional("CERTIFICATE_DOWNLOAD_RATE", "30/hour")
 # GRD-06 (#307): ochiq tekshirish sahifasi, IP bo'yicha (kompyuter xonasi/ish beruvchi NAT ortida)
 CERTIFICATE_VERIFY_RATE = env.optional("CERTIFICATE_VERIFY_RATE", "300/hour")
-# RPT-05 (#313): "Mening ma'lumotlarim" to'liq JSON eksporti, foydalanuvchi bo'yicha
-MY_DATA_EXPORT_RATE = env.optional("MY_DATA_EXPORT_RATE", "10/hour")
 ACTIVITY_RETENTION_DAYS = env.optional_int("ACTIVITY_RETENTION_DAYS", 365)
 # AI-06 (#552): AI murojaatlari `created_at` dan shuncha kun saqlanadi (SRS 7: 6 oy)
 AI_RETENTION_DAYS = env.optional_int("AI_RETENTION_DAYS", 183)
