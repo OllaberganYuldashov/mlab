@@ -1,33 +1,29 @@
 import { expect, test } from "@playwright/test";
 import messages from "../src/i18n/uz.json" with { type: "json" };
 
-/** RPT-05 (I5-15, #314): talaba o'z ma'lumotlarini bo'limlar bo'yicha ko'radi va JSON yuklab oladi. */
+/** RPT-05 (I5-15, #314; #599): talaba o'z ma'lumotlarini aynan 5 bo'limda ko'radi; JSON eksport yo'q. */
 const SAMPLE_DATA = {
-  export: {
-    format_version: 1,
-    generated_at: "2026-12-08T08:00:00Z",
-    complete: false,
-    view_limit: 100,
-  },
-  account: {
-    hemis_id: "300000000001",
-    full_name: "Karimov Jasur",
-    role: "student",
-    direction: "Sun'iy intellekt",
-    date_joined: "2026-09-01T05:00:00Z",
-    last_login: "2026-12-08T07:30:00Z",
-  },
   profile: {
-    bio: "ML talaba",
-    email: "jasur@example.uz",
-    phone: "+998901234567",
-    photo_url: null,
+    account: {
+      hemis_id: "300000000001",
+      full_name: "Karimov Jasur",
+      role: "student",
+      direction: "Sun'iy intellekt",
+      date_joined: "2026-09-01T05:00:00Z",
+      last_login: "2026-12-08T07:30:00Z",
+    },
+    contacts: {
+      bio: "ML talaba",
+      email: "jasur@example.uz",
+      phone: "+998901234567",
+      photo_url: null,
+    },
+    consents: {
+      total: 1,
+      items: [{ policy_version: "2026-09-01", accepted_at: "2026-09-01T05:01:00Z" }],
+    },
   },
-  consents: {
-    total: 1,
-    items: [{ policy_version: "2026-09-01", accepted_at: "2026-09-01T05:01:00Z" }],
-  },
-  memberships: {
+  membership: {
     total: 1,
     items: [
       {
@@ -39,7 +35,7 @@ const SAMPLE_DATA = {
       },
     ],
   },
-  results: {
+  scores: {
     score: {
       total: "84.50",
       recommended: "84.50",
@@ -105,42 +101,21 @@ const SAMPLE_DATA = {
     events: { total: 4, items: [] },
     lab_events: { total: 1, items: [] },
   },
-  lab_works: {
-    total: 1,
-    items: [{ section: "AI-21", topic: "M02", version: 3, saved_at: "2026-10-10T09:59:00Z" }],
-  },
-  dataset_works: { total: 0, items: [] },
-  chat_messages: {
+  certificates: {
     total: 1,
     items: [
       {
-        section: "AI-21",
-        scope: "section",
-        topic: null,
-        text: "Salom hammaga!",
-        has_image: false,
-        created_at: "2026-11-01T08:00:00Z",
-        deleted_at: null,
-      },
-    ],
-  },
-  instructor_messages: { total: 0, items: [] },
-  tutor_requests: {
-    total: 1,
-    items: [
-      {
-        topic: "M02",
-        mode: "guide",
-        question: "MSE nimani o'lchaydi?",
-        answer: "O'rtacha kvadrat xatoni.",
-        outcome: "ok",
-        created_at: "2026-10-09T14:00:00Z",
+        number: "MLAB-2026-ABCD1234",
+        course: "Machine Learning",
+        score: "95.00",
+        issued_at: "2026-12-07T10:05:00Z",
+        revoked_at: null,
       },
     ],
   },
 };
 
-test("RPT-05: talaba Mening ma'lumotlarim sahifasini ko'radi va JSON yuklab oladi", async ({ page }) => {
+test("RPT-05: talaba Mening ma'lumotlarim sahifasini 5 bo'limda ko'radi", async ({ page }) => {
   let exportCalls = 0;
   await page.route("**/api/auth/me", (route) =>
     route.fulfill({
@@ -165,19 +140,7 @@ test("RPT-05: talaba Mening ma'lumotlarim sahifasini ko'radi va JSON yuklab olad
   );
   await page.route("**/api/me/data/export", (route) => {
     exportCalls += 1;
-    if (exportCalls === 1) {
-      return route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        headers: { "Content-Disposition": 'attachment; filename="mlab-malumotlarim-2026-12-08.json"' },
-        body: JSON.stringify({ ...SAMPLE_DATA, export: { ...SAMPLE_DATA.export, complete: true } }),
-      });
-    }
-    return route.fulfill({
-      status: 429,
-      contentType: "application/json",
-      body: JSON.stringify({ detail: "Request was throttled." }),
-    });
+    return route.fulfill({ status: 404, contentType: "application/json", body: "{}" });
   });
   await page.route("**/api/me/data", (route) =>
     route.fulfill({
@@ -193,46 +156,29 @@ test("RPT-05: talaba Mening ma'lumotlarim sahifasini ko'radi va JSON yuklab olad
   const account = page.getByRole("region", { name: messages["myData.section.account"] });
   await expect(account).toContainText("300000000001");
   await expect(account).toContainText("Sun'iy intellekt");
+  await expect(account).toContainText("2026-09-01");
 
-  await expect(page.getByRole("region", { name: messages["myData.section.consents"] })).toContainText(
-    "2026-09-01",
-  );
+  await expect(page.getByRole("main").getByRole("region")).toHaveCount(5);
   await expect(page.getByRole("region", { name: messages["myData.section.memberships"] })).toContainText(
     "AI-21",
   );
-  await expect(page.getByRole("region", { name: messages["myData.section.scores"] })).toContainText(
-    "84.50",
-  );
-  await expect(page.getByRole("region", { name: messages["myData.section.quizzes"] })).toContainText(
-    "9 / 10",
-  );
-  await expect(page.getByRole("region", { name: messages["myData.section.submissions"] })).toContainText(
-    "Chiziqli regressiya",
-  );
+  const scores = page.getByRole("region", { name: messages["myData.section.scores"] });
+  await expect(scores).toContainText("84.50");
+  await expect(scores).toContainText("9 / 10");
+  await expect(scores).toContainText("Chiziqli regressiya");
   await expect(page.getByRole("region", { name: messages["myData.section.sessions"] })).toContainText(
     "198.51.100.10",
   );
-  await expect(page.getByRole("region", { name: messages["myData.section.chat"] })).toContainText(
-    "Salom hammaga!",
-  );
-  await expect(page.getByRole("region", { name: messages["myData.section.tutor"] })).toContainText(
-    "MSE nimani o'lchaydi?",
-  );
+  const certs = page.getByRole("region", { name: messages["myData.section.certificates"] });
+  await expect(certs).toContainText("MLAB-2026-ABCD1234");
+
+  // Chat va AI matni sahifada yo'q; JSON eksport tugmasi ham, so'rovi ham yo'q
+  await expect(page.getByRole("button", { name: /JSON/ })).toHaveCount(0);
+  expect(exportCalls).toBe(0);
 
   // Qorong'i rejimda ham bo'limlar aniq ko'rinadi
   await page.getByRole("button", { name: messages["theme.label"] }).click();
   await page.getByRole("menuitemradio", { name: new RegExp(messages["theme.dark"]) }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(account).toBeVisible();
-
-  // JSON yuklab olish tugmasi /api/me/data/export ni chaqiradi va fayl yuklaydi
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: messages["myData.download"] }).click();
-  const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("mlab-malumotlarim-2026-12-08.json");
-  expect(exportCalls).toBe(1);
-
-  // 429 tezlik cheklovi xatosi ko'rsatiladi
-  await page.getByRole("button", { name: messages["myData.download"] }).click();
-  await expect(page.getByRole("alert")).toContainText(messages["myData.exportRateLimited"]);
 });
