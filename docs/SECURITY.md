@@ -50,7 +50,6 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | ACTIVITY_EVENT_RATE, ACTIVITY_RETENTION_DAYS | Sahifa ko'rish hodisalari cheklovi (default 60/min) va faollik jurnali saqlash muddati (default 365 kun, SRS 7) | .env.example | Server .env |
 | CERTIFICATE_DOWNLOAD_RATE | Sertifikat PDF yuklash, talaba bo'yicha (default 30/hour; GRD-05 — PDF yaratish CPU talab qiladi) | .env.example | Server .env |
 | CERTIFICATE_VERIFY_RATE | Sertifikatni ochiq tekshirish, IP bo'yicha (default 300/hour; GRD-06 — kalit 192 bit, cheklov yukdan himoya) | .env.example | Server .env |
-| MY_DATA_EXPORT_RATE | "Mening ma'lumotlarim" to'liq JSON eksporti, foydalanuvchi bo'yicha (default 10/hour; RPT-05) | .env.example | Server .env |
 | DB_POOL_MIN_SIZE, DB_POOL_MAX_SIZE | Jarayon ichidagi PostgreSQL ulanish puli (default 1 va 10; ADR-0010) — secret emas | .env.example | Server .env |
 | POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB | Prod PostgreSQL (compose.prod.yaml; parol majburiy, kamida 24 belgi tasodifiy) | .env.example (soxta) | Server .env |
 | SITE_ADDRESS | Caddy domeni (masalan `mlab.example.uz`; sinov uchun `:80`) — secret emas | .env.example | Server .env |
