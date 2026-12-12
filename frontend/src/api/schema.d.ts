@@ -813,23 +813,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/me/data/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Mening ma'lumotlarim — to'liq JSON fayl (RPT-05) */
-        get: operations["me_data_export_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/me/deadlines": {
         parameters: {
             query?: never;
@@ -2570,19 +2553,13 @@ export interface components {
             has_challenge: boolean;
             challenge: string | null;
         };
+        /** @description Aynan 5 bo'lim (SRS RPT-05 v2.2). */
         MyData: {
-            export: components["schemas"]["MyDataMeta"];
-            account: components["schemas"]["MyDataAccount"];
             profile: components["schemas"]["MyDataProfile"];
-            consents: components["schemas"]["MyDataConsents"];
-            memberships: components["schemas"]["MyDataMemberships"];
-            results: components["schemas"]["MyDataResults"];
+            membership: components["schemas"]["MyDataMemberships"];
+            scores: components["schemas"]["MyDataScores"];
             activity: components["schemas"]["MyDataActivity"];
-            lab_works: components["schemas"]["MyDataLabWorks"];
-            dataset_works: components["schemas"]["MyDataDatasetWorks"];
-            chat_messages: components["schemas"]["MyDataChatMessages"];
-            instructor_messages: components["schemas"]["MyDataInstructorMessages"];
-            tutor_requests: components["schemas"]["MyDataTutorRequests"];
+            certificates: components["schemas"]["MyDataCertificates"];
         };
         MyDataAccount: {
             hemis_id: string;
@@ -2599,20 +2576,18 @@ export interface components {
             events: components["schemas"]["MyDataEvents"];
             lab_events: components["schemas"]["MyDataLabEvents"];
         };
-        MyDataChatMessage: {
-            section: string;
-            scope: components["schemas"]["ScopeEnum"];
-            topic: string | null;
-            text: string;
-            has_image: boolean;
+        MyDataCertificate: {
+            number: string;
+            course: string;
+            score: string;
             /** Format: date-time */
-            created_at: string;
+            issued_at: string;
             /** Format: date-time */
-            deleted_at: string | null;
+            revoked_at: string | null;
         };
-        MyDataChatMessages: {
+        MyDataCertificates: {
             total: number;
-            items: components["schemas"]["MyDataChatMessage"][];
+            items: components["schemas"]["MyDataCertificate"][];
         };
         MyDataConsent: {
             policy_version: string;
@@ -2623,17 +2598,11 @@ export interface components {
             total: number;
             items: components["schemas"]["MyDataConsent"][];
         };
-        MyDataDatasetWork: {
-            dataset: string;
-            version: number;
-            /** Format: date-time */
-            saved_at: string;
-            /** @description Faqat eksportda */
-            notebook?: unknown;
-        };
-        MyDataDatasetWorks: {
-            total: number;
-            items: components["schemas"]["MyDataDatasetWork"][];
+        MyDataContacts: {
+            bio: string;
+            email: string;
+            phone: string;
+            photo_url: string | null;
         };
         MyDataEvent: {
             kind: components["schemas"]["ActivityEventItemKindEnum"];
@@ -2659,17 +2628,6 @@ export interface components {
             total: number;
             items: components["schemas"]["MyDataFinalGrade"][];
         };
-        MyDataInstructorMessage: {
-            section: string;
-            topic: string | null;
-            text: string;
-            /** Format: date-time */
-            created_at: string;
-        };
-        MyDataInstructorMessages: {
-            total: number;
-            items: components["schemas"]["MyDataInstructorMessage"][];
-        };
         MyDataLabEvent: {
             topic: string;
             kind: components["schemas"]["LabEventKindEnum"];
@@ -2681,19 +2639,6 @@ export interface components {
         MyDataLabEvents: {
             total: number;
             items: components["schemas"]["MyDataLabEvent"][];
-        };
-        MyDataLabWork: {
-            section: string;
-            topic: string;
-            version: number;
-            /** Format: date-time */
-            saved_at: string;
-            /** @description Faqat eksportda */
-            notebook?: unknown;
-        };
-        MyDataLabWorks: {
-            total: number;
-            items: components["schemas"]["MyDataLabWork"][];
         };
         MyDataMembership: {
             section: string;
@@ -2708,19 +2653,10 @@ export interface components {
             total: number;
             items: components["schemas"]["MyDataMembership"][];
         };
-        MyDataMeta: {
-            format_version: number;
-            /** Format: date-time */
-            generated_at: string;
-            /** @description true — to'liq eksport, false — ko'rish */
-            complete: boolean;
-            view_limit: number | null;
-        };
         MyDataProfile: {
-            bio: string;
-            email: string;
-            phone: string;
-            photo_url: string | null;
+            account: components["schemas"]["MyDataAccount"];
+            contacts: components["schemas"]["MyDataContacts"];
+            consents: components["schemas"]["MyDataConsents"];
         };
         MyDataQuiz: {
             topic: string;
@@ -2736,7 +2672,7 @@ export interface components {
             total: number;
             items: components["schemas"]["MyDataQuiz"][];
         };
-        MyDataResults: {
+        MyDataScores: {
             score: components["schemas"]["FinalScore"] | null;
             final_grades: components["schemas"]["MyDataFinalGrades"];
             quizzes: components["schemas"]["MyDataQuizzes"];
@@ -2774,25 +2710,10 @@ export interface components {
             created_at: string;
             /** Format: date-time */
             finished_at: string | null;
-            /** @description Faqat eksportda */
-            code?: string;
         };
         MyDataSubmissions: {
             total: number;
             items: components["schemas"]["MyDataSubmission"][];
-        };
-        MyDataTutorRequest: {
-            topic: string | null;
-            mode: components["schemas"]["TutorStatusOutModeEnum"];
-            question: string;
-            answer: string;
-            outcome: components["schemas"]["OutcomeEnum"];
-            /** Format: date-time */
-            created_at: string;
-        };
-        MyDataTutorRequests: {
-            total: number;
-            items: components["schemas"]["MyDataTutorRequest"][];
         };
         MyDeadlines: {
             deadlines: components["schemas"]["IndependentDeadline"][];
@@ -4750,25 +4671,6 @@ export interface operations {
         };
     };
     me_data_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyData"];
-                };
-            };
-        };
-    };
-    me_data_export_retrieve: {
         parameters: {
             query?: never;
             header?: never;

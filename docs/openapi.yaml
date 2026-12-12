@@ -1220,21 +1220,6 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyData'
           description: ''
-  /api/me/data/export:
-    get:
-      operationId: me_data_export_retrieve
-      summary: Mening ma'lumotlarim — to'liq JSON fayl (RPT-05)
-      tags:
-      - me
-      security:
-      - cookieAuth: []
-      responses:
-        '200':
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MyData'
-          description: ''
   /api/me/deadlines:
     get:
       operationId: me_deadlines_retrieve
@@ -4700,44 +4685,24 @@ components:
       - title
     MyData:
       type: object
+      description: Aynan 5 bo'lim (SRS RPT-05 v2.2).
       properties:
-        export:
-          $ref: '#/components/schemas/MyDataMeta'
-        account:
-          $ref: '#/components/schemas/MyDataAccount'
         profile:
           $ref: '#/components/schemas/MyDataProfile'
-        consents:
-          $ref: '#/components/schemas/MyDataConsents'
-        memberships:
+        membership:
           $ref: '#/components/schemas/MyDataMemberships'
-        results:
-          $ref: '#/components/schemas/MyDataResults'
+        scores:
+          $ref: '#/components/schemas/MyDataScores'
         activity:
           $ref: '#/components/schemas/MyDataActivity'
-        lab_works:
-          $ref: '#/components/schemas/MyDataLabWorks'
-        dataset_works:
-          $ref: '#/components/schemas/MyDataDatasetWorks'
-        chat_messages:
-          $ref: '#/components/schemas/MyDataChatMessages'
-        instructor_messages:
-          $ref: '#/components/schemas/MyDataInstructorMessages'
-        tutor_requests:
-          $ref: '#/components/schemas/MyDataTutorRequests'
+        certificates:
+          $ref: '#/components/schemas/MyDataCertificates'
       required:
-      - account
       - activity
-      - chat_messages
-      - consents
-      - dataset_works
-      - export
-      - instructor_messages
-      - lab_works
-      - memberships
+      - certificates
+      - membership
       - profile
-      - results
-      - tutor_requests
+      - scores
     MyDataAccount:
       type: object
       properties:
@@ -4777,36 +4742,29 @@ components:
       - events
       - lab_events
       - sessions
-    MyDataChatMessage:
+    MyDataCertificate:
       type: object
       properties:
-        section:
+        number:
           type: string
-        scope:
-          $ref: '#/components/schemas/ScopeEnum'
-        topic:
+        course:
           type: string
-          nullable: true
-        text:
+        score:
           type: string
-        has_image:
-          type: boolean
-        created_at:
+        issued_at:
           type: string
           format: date-time
-        deleted_at:
+        revoked_at:
           type: string
           format: date-time
           nullable: true
       required:
-      - created_at
-      - deleted_at
-      - has_image
-      - scope
-      - section
-      - text
-      - topic
-    MyDataChatMessages:
+      - course
+      - issued_at
+      - number
+      - revoked_at
+      - score
+    MyDataCertificates:
       type: object
       properties:
         total:
@@ -4814,7 +4772,7 @@ components:
         items:
           type: array
           items:
-            $ref: '#/components/schemas/MyDataChatMessage'
+            $ref: '#/components/schemas/MyDataCertificate'
       required:
       - items
       - total
@@ -4841,34 +4799,23 @@ components:
       required:
       - items
       - total
-    MyDataDatasetWork:
+    MyDataContacts:
       type: object
       properties:
-        dataset:
+        bio:
           type: string
-        version:
-          type: integer
-        saved_at:
+        email:
           type: string
-          format: date-time
-        notebook:
-          description: Faqat eksportda
+        phone:
+          type: string
+        photo_url:
+          type: string
+          nullable: true
       required:
-      - dataset
-      - saved_at
-      - version
-    MyDataDatasetWorks:
-      type: object
-      properties:
-        total:
-          type: integer
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/MyDataDatasetWork'
-      required:
-      - items
-      - total
+      - bio
+      - email
+      - phone
+      - photo_url
     MyDataEvent:
       type: object
       properties:
@@ -4937,36 +4884,6 @@ components:
       required:
       - items
       - total
-    MyDataInstructorMessage:
-      type: object
-      properties:
-        section:
-          type: string
-        topic:
-          type: string
-          nullable: true
-        text:
-          type: string
-        created_at:
-          type: string
-          format: date-time
-      required:
-      - created_at
-      - section
-      - text
-      - topic
-    MyDataInstructorMessages:
-      type: object
-      properties:
-        total:
-          type: integer
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/MyDataInstructorMessage'
-      required:
-      - items
-      - total
     MyDataLabEvent:
       type: object
       properties:
@@ -4996,37 +4913,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MyDataLabEvent'
-      required:
-      - items
-      - total
-    MyDataLabWork:
-      type: object
-      properties:
-        section:
-          type: string
-        topic:
-          type: string
-        version:
-          type: integer
-        saved_at:
-          type: string
-          format: date-time
-        notebook:
-          description: Faqat eksportda
-      required:
-      - saved_at
-      - section
-      - topic
-      - version
-    MyDataLabWorks:
-      type: object
-      properties:
-        total:
-          type: integer
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/MyDataLabWork'
       required:
       - items
       - total
@@ -5064,42 +4950,19 @@ components:
       required:
       - items
       - total
-    MyDataMeta:
-      type: object
-      properties:
-        format_version:
-          type: integer
-        generated_at:
-          type: string
-          format: date-time
-        complete:
-          type: boolean
-          description: true — to'liq eksport, false — ko'rish
-        view_limit:
-          type: integer
-          nullable: true
-      required:
-      - complete
-      - format_version
-      - generated_at
-      - view_limit
     MyDataProfile:
       type: object
       properties:
-        bio:
-          type: string
-        email:
-          type: string
-        phone:
-          type: string
-        photo_url:
-          type: string
-          nullable: true
+        account:
+          $ref: '#/components/schemas/MyDataAccount'
+        contacts:
+          $ref: '#/components/schemas/MyDataContacts'
+        consents:
+          $ref: '#/components/schemas/MyDataConsents'
       required:
-      - bio
-      - email
-      - phone
-      - photo_url
+      - account
+      - consents
+      - contacts
     MyDataQuiz:
       type: object
       properties:
@@ -5138,7 +5001,7 @@ components:
       required:
       - items
       - total
-    MyDataResults:
+    MyDataScores:
       type: object
       properties:
         score:
@@ -5235,9 +5098,6 @@ components:
           type: string
           format: date-time
           nullable: true
-        code:
-          type: string
-          description: Faqat eksportda
       required:
       - assignment
       - created_at
@@ -5259,42 +5119,6 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/MyDataSubmission'
-      required:
-      - items
-      - total
-    MyDataTutorRequest:
-      type: object
-      properties:
-        topic:
-          type: string
-          nullable: true
-        mode:
-          $ref: '#/components/schemas/TutorStatusOutModeEnum'
-        question:
-          type: string
-        answer:
-          type: string
-        outcome:
-          $ref: '#/components/schemas/OutcomeEnum'
-        created_at:
-          type: string
-          format: date-time
-      required:
-      - answer
-      - created_at
-      - mode
-      - outcome
-      - question
-      - topic
-    MyDataTutorRequests:
-      type: object
-      properties:
-        total:
-          type: integer
-        items:
-          type: array
-          items:
-            $ref: '#/components/schemas/MyDataTutorRequest'
       required:
       - items
       - total

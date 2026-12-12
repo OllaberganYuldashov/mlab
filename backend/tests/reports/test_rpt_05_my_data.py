@@ -1,10 +1,13 @@
-"""RPT-05 (#313): "Mening ma'lumotlarim" API — faqat o'z ma'lumotini ko'rish va yuklab olish.
+"""RPT-05 (#313, #567): "Mening ma'lumotlarim" API — talaba o'z ma'lumotini 5 bo'limda ko'radi.
 
-`GET /api/me/data` — ko'rish (har ro'yxat: jami soni + oxirgi yozuvlar, kod va daftarsiz);
-`GET /api/me/data/export` — to'liq JSON fayl (kod va daftarlar bilan), alohida tezlik cheklovi.
+`GET /api/me/data` — aynan 5 bo'lim: `profile` (profil va akkaunt), `membership` (guruh va
+a'zolik), `scores` (ballar), `activity` (faollik va sessiyalar), `certificates` (sertifikat).
+Har ro'yxat — jami soni + oxirgi yozuvlar. JSON eksport (`/api/me/data/export`) olib tashlangan
+(DECISIONS 2026-12-10).
+Sahifaga chiqmaydi: kod, daftar mazmuni, chat matni, o'qituvchi xabarlari, AI murojaatlari.
 IDOR: URL'da id yo'q; boshqa talabaning yozuvlari (va `?user_id=`) javobga hech qachon tushmaydi.
 Ichki maydonlar (parol xeshi, sessiya kaliti xeshi, yashirin test natijasi, seed, o'qituvchi
-halollik izohi) — hech bir javobda yo'q.
+halollik izohi, sertifikat tekshirish kaliti) — javobda yo'q.
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Consent, Profile, User
+from apps.certificates.models import Certificate
 from apps.chat.models import ChatMessage, MessageScope
 from apps.courses.models import AiMode, QuizAttempt, Topic
 from apps.grading.models import (
@@ -49,6 +53,7 @@ pytestmark = pytest.mark.django_db
 
 VIEW_URL = "/api/me/data"
 EXPORT_URL = "/api/me/data/export"
+SECTIONS = ["profile", "membership", "scores", "activity", "certificates"]
 HIDDEN_SECRET = "HIDDEN-TEST-SECRET-42"
 NOTE_SECRET = "o'qituvchi ichki izohi 7f3a"
 SESSION_HASH = "a" * 64
@@ -159,6 +164,17 @@ def _fill(student: User, section: Section, topic: Topic, assignment: Assignment,
         author=section.instructor,
         text=f"{NOTE_SECRET} {tag}",
     )
+    Certificate.objects.create(
+        student=student,
+        course=section.course,
+        section=section,
+        number=f"MLAB-2026-{tag.upper():0>8}"[:18],
+        token=f"cert-token-{tag}-" + "z" * 20,
+        score=Decimal("95.00"),
+        full_name=student.full_name,
+        course_title=section.course.title,
+        instructor_name=section.instructor.full_name,
+    )
 
 
 @pytest.fixture
@@ -179,7 +195,16 @@ def world() -> dict[str, Any]:
 
 def test_rpt_05_anonymous_is_rejected() -> None:
     assert _client().get(VIEW_URL).status_code in (401, 403)
-    assert _client().get(EXPORT_URL).status_code in (401, 403)
+
+
+def test_rpt_05_567_export_endpoint_is_removed(world: dict[str, Any]) -> None:
+    # DECISIONS 2026-12-10: JSON eksport yo'q — kirish huquqi sahifa orqali.
+    assert _client(world["ali"]).get(EXPORT_URL).status_code == 404
+
+
+def test_rpt_05_567_response_has_exactly_five_sections(world: dict[str, Any]) -> None:
+    data = _client(world["ali"]).get(VIEW_URL).json()
+    assert list(data) == SECTIONS
 
 
 def test_rpt_05_view_contains_own_data(world: dict[str, Any]) -> None:
@@ -188,81 +213,92 @@ def test_rpt_05_view_contains_own_data(world: dict[str, Any]) -> None:
     assert response.status_code == 200
     assert response["Cache-Control"] == "no-store"
     data = response.json()
-    assert data["account"]["hemis_id"] == ali.hemis_id
-    assert data["account"]["full_name"] == "Aliyev Ali"
-    assert data["account"]["direction"] == ali.direction.name  # type: ignore[union-attr]
-    assert data["profile"]["bio"] == "bio-ali"
-    assert data["profile"]["email"] == "ali@example.com"
-    assert data["consents"]["items"][0]["policy_version"] == "2026-11-22"
-    assert data["memberships"]["items"][0]["section"] == "ML-01"
-    assert data["memberships"]["items"][0]["status"] == MembershipStatus.APPROVED
 
-    results = data["results"]
-    assert results["score"] is not None
-    assert results["score"]["max"] == 100
-    assert results["final_grades"]["items"][0]["confirmed_score"] == "72.00"
-    assert results["quizzes"]["items"][0] == {
+    profile = data["profile"]
+    assert profile["account"]["hemis_id"] == ali.hemis_id
+    assert profile["account"]["full_name"] == "Aliyev Ali"
+    assert profile["account"]["direction"] == ali.direction.name  # type: ignore[union-attr]
+    assert profile["contacts"]["bio"] == "bio-ali"
+    assert profile["contacts"]["email"] == "ali@example.com"
+    assert profile["consents"]["items"][0]["policy_version"] == "2026-11-22"
+
+    membership = data["membership"]
+    assert membership["total"] == 1
+    assert membership["items"][0]["section"] == "ML-01"
+    assert membership["items"][0]["status"] == MembershipStatus.APPROVED
+
+    scores = data["scores"]
+    assert scores["score"] is not None
+    assert scores["score"]["max"] == 100
+    assert scores["final_grades"]["items"][0]["confirmed_score"] == "72.00"
+    assert scores["quizzes"]["items"][0] == {
         "topic": "M01",
         "number": 1,
-        "started_at": results["quizzes"]["items"][0]["started_at"],
-        "submitted_at": results["quizzes"]["items"][0]["submitted_at"],
+        "started_at": scores["quizzes"]["items"][0]["started_at"],
+        "submitted_at": scores["quizzes"]["items"][0]["submitted_at"],
         "score": 7,
         "max_score": 10,
     }
-    sub = results["submissions"]["items"][0]
+    sub = scores["submissions"]["items"][0]
     assert sub["assignment"] == "A01"
     assert sub["final_score"] == "80.00"
-    assert "code" not in sub  # ko'rishda kod yo'q — faqat eksportda
 
     activity = data["activity"]
+    assert set(activity) == {"sessions", "events", "lab_events"}
     assert activity["sessions"]["items"][0]["ip"] == "10.0.0.7"
     assert activity["sessions"]["items"][0]["online_seconds"] >= 1799
     assert activity["events"]["items"][0]["path"] == "/page-ali"
     assert activity["lab_events"]["items"][0]["kind"] == LabEventKind.PASTE
-    assert data["lab_works"]["items"][0]["topic"] == "M01"
-    assert "notebook" not in data["lab_works"]["items"][0]
-    assert data["chat_messages"]["items"][0]["text"] == "chat-ali"
-    assert data["instructor_messages"]["items"][0]["text"] == "teacher-msg-ali"
-    tutor = data["tutor_requests"]["items"][0]
-    assert (tutor["question"], tutor["answer"]) == ("question-ali", "answer-ali")
+
+    certificates = data["certificates"]
+    assert certificates["total"] == 1
+    cert = certificates["items"][0]
+    assert cert["number"] == Certificate.objects.get(student=ali).number
+    assert (cert["course"], cert["score"], cert["revoked_at"]) == (
+        world["section"].course.title,
+        "95.00",
+        None,
+    )
 
 
-def test_rpt_05_export_is_full_json_attachment(world: dict[str, Any]) -> None:
-    response = _client(world["ali"]).get(EXPORT_URL)
-    assert response.status_code == 200
-    assert response["Content-Type"].startswith("application/json")
-    assert response["Content-Disposition"].startswith('attachment; filename="mlab-')
-    assert response["Cache-Control"] == "no-store"
-    data = json.loads(response.content)
-    assert data["results"]["submissions"]["items"][0]["code"] == "print('code-ali')"
-    assert data["lab_works"]["items"][0]["notebook"] == {"cells": ["nb-ali"]}
-    assert data["export"]["complete"] is True
-
-
-@pytest.mark.parametrize("url", [VIEW_URL, EXPORT_URL])
-def test_rpt_05_other_student_data_never_leaks(world: dict[str, Any], url: str) -> None:
-    """IDOR: begona talabaning id'si so'rovda bo'lsa ham faqat o'z ma'lumoti qaytadi."""
-    vali: User = world["vali"]
-    response = _client(world["ali"]).get(url, {"user_id": vali.pk, "student_id": vali.pk})
-    assert response.status_code == 200
-    body = response.content.decode()
-    for marker in ("vali", vali.hemis_id, "10.9.9.9", "Valiyev"):
+def test_rpt_05_567_heavy_and_third_party_text_is_not_on_page(world: dict[str, Any]) -> None:
+    """Kod, daftar, chat, o'qituvchi xabari va AI murojaati matni sahifaga chiqmaydi."""
+    body = _client(world["ali"]).get(VIEW_URL).content.decode()
+    for marker in (
+        "print('code-ali')",
+        "nb-ali",
+        "chat-ali",
+        "teacher-msg-ali",
+        "question-ali",
+        "answer-ali",
+    ):
         assert marker not in body, marker
 
 
-@pytest.mark.parametrize("url", [VIEW_URL, EXPORT_URL])
-def test_rpt_05_internal_fields_are_excluded(world: dict[str, Any], url: str) -> None:
+def test_rpt_05_other_student_data_never_leaks(world: dict[str, Any]) -> None:
+    """IDOR: begona talabaning id'si so'rovda bo'lsa ham faqat o'z ma'lumoti qaytadi."""
+    vali: User = world["vali"]
+    response = _client(world["ali"]).get(VIEW_URL, {"user_id": vali.pk, "student_id": vali.pk})
+    assert response.status_code == 200
+    body = response.content.decode()
+    vali_cert = Certificate.objects.get(student=vali).number
+    for marker in ("vali", vali.hemis_id, "10.9.9.9", "Valiyev", vali_cert):
+        assert marker not in body, marker
+
+
+def test_rpt_05_internal_fields_are_excluded(world: dict[str, Any]) -> None:
     ali: User = world["ali"]
-    body = _client(ali).get(url).content.decode()
-    for secret in (ali.password, SESSION_HASH, HIDDEN_SECRET, "987654321", NOTE_SECRET):
+    body = _client(ali).get(VIEW_URL).content.decode()
+    token = Certificate.objects.get(student=ali).token
+    for secret in (ali.password, SESSION_HASH, HIDDEN_SECRET, "987654321", NOTE_SECRET, token):
         assert secret not in body, secret
     data = json.loads(body)
     assert "session_key_hash" not in data["activity"]["sessions"]["items"][0]
-    assert "seed" not in data["results"]["submissions"]["items"][0]
-    assert "result" not in data["results"]["submissions"]["items"][0]
+    sub = data["scores"]["submissions"]["items"][0]
+    assert not {"seed", "result", "code"} & set(sub)
 
 
-def test_rpt_05_view_lists_are_capped_export_is_not(
+def test_rpt_05_view_lists_are_capped(
     world: dict[str, Any], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ali: User = world["ali"]
@@ -282,49 +318,36 @@ def test_rpt_05_view_lists_are_capped_export_is_not(
     view = _client(ali).get(VIEW_URL).json()["activity"]["events"]
     assert view["total"] == 5
     assert [e["path"] for e in view["items"]] == ["/p3", "/p2"]  # eng yangilari
-    export = json.loads(_client(ali).get(EXPORT_URL).content)["activity"]["events"]
-    assert export["total"] == 5
-    assert len(export["items"]) == 5
-
-
-def test_rpt_05_export_is_throttled(world: dict[str, Any], settings: Any) -> None:
-    settings.MY_DATA_EXPORT_RATE = "2/hour"
-    client = _client(world["ali"])
-    assert client.get(EXPORT_URL).status_code == 200
-    assert client.get(EXPORT_URL).status_code == 200
-    assert client.get(EXPORT_URL).status_code == 429
-    assert client.get(VIEW_URL).status_code == 200  # ko'rish eksport limitiga kirmaydi
-    assert (
-        _client(world["vali"]).get(EXPORT_URL).status_code == 200
-    )  # limit — foydalanuvchi bo'yicha
 
 
 def test_rpt_05_student_without_group_and_instructor_get_own_data(world: dict[str, Any]) -> None:
     lonely = make_user(full_name="Yolg'iz Talaba")
     data = _client(lonely).get(VIEW_URL).json()
-    assert data["results"]["score"] is None
-    assert data["memberships"] == {"total": 0, "items": []}
-    assert data["profile"] == {"bio": "", "email": "", "phone": "", "photo_url": None}
+    assert data["scores"]["score"] is None
+    assert data["membership"] == {"total": 0, "items": []}
+    assert data["certificates"] == {"total": 0, "items": []}
+    assert data["profile"]["contacts"] == {"bio": "", "email": "", "phone": "", "photo_url": None}
 
     instructor: User = world["section"].instructor
     data = _client(instructor).get(VIEW_URL).json()
-    assert data["account"]["hemis_id"] == instructor.hemis_id
-    assert data["memberships"]["total"] == 0
-    assert data["results"]["score"] is None
+    assert list(data) == SECTIONS
+    assert data["profile"]["account"]["hemis_id"] == instructor.hemis_id
+    assert data["membership"]["total"] == 0
+    assert data["scores"]["score"] is None
 
 
-def _queries(client: APIClient, url: str) -> int:
+def _queries(client: APIClient) -> int:
     with CaptureQueriesContext(connection) as ctx:
-        assert client.get(url).status_code == 200
+        assert client.get(VIEW_URL).status_code == 200
     return len(ctx.captured_queries)
 
 
 def test_rpt_05_query_count_does_not_grow_with_rows(world: dict[str, Any]) -> None:
-    """N+1 yo'q: yozuvlar ko'paysa ham so'rovlar soni o'zgarmaydi (ko'rish va eksport)."""
+    """N+1 yo'q: yozuvlar ko'paysa ham so'rovlar soni o'zgarmaydi."""
     ali: User = world["ali"]
     section: Section = world["section"]
     client = _client(ali)
-    before = {url: _queries(client, url) for url in (VIEW_URL, EXPORT_URL)}
+    before = _queries(client)
     assignment = Assignment.objects.get(code="A01")
     for i in range(5):
         t = Topic.objects.create(
@@ -354,18 +377,15 @@ def test_rpt_05_query_count_does_not_grow_with_rows(world: dict[str, Any]) -> No
             outcome=TutorOutcome.OK,
             prompt_version="v1",
         )
-    cache.clear()  # eksport limiti
-    after = {url: _queries(client, url) for url in (VIEW_URL, EXPORT_URL)}
-    assert after == before
+    cache.clear()
+    assert _queries(client) == before
 
 
-@pytest.mark.parametrize("url", [VIEW_URL, EXPORT_URL])
 def test_rpt_05_response_matches_openapi(
     world: dict[str, Any],
     openapi: dict[str, Any],  # noqa: F811
-    url: str,
 ) -> None:
-    """NFR-08: javob `docs/openapi.yaml` sxemasiga aynan mos (frontend #314 `schema.d.ts` dan)."""
-    response = _client(world["ali"]).get(url)
+    """NFR-08: javob `docs/openapi.yaml` sxemasiga aynan mos (frontend `schema.d.ts` dan)."""
+    response = _client(world["ali"]).get(VIEW_URL)
     assert response.status_code == 200
-    _check(openapi, url, json.loads(response.content))
+    _check(openapi, VIEW_URL, json.loads(response.content))

@@ -124,7 +124,7 @@
 ## backend/apps/reports
 
 - `backend/apps/reports/apps.py`
-- `backend/apps/reports/my_data.py` — RPT-05 (#313): "Mening ma'lumotlarim" — foydalanuvchining o'zi haqidagi ma'lumotlar to'plami.
+- `backend/apps/reports/my_data.py` — RPT-05 (#313, #567): "Mening ma'lumotlarim" — foydalanuvchining o'z ma'lumotlari, 5 bo'lim.
 - `backend/apps/reports/pdf.py` — O'qituvchi hisobotlari PDF formatida (RPT-02; I5-11, #310; ADR-0009).
 - `backend/apps/reports/tables.py` — O'qituvchi hisobotlari (RPT-01; I5-10, #309): ma'lumot jadvallari formatdan alohida.
 - `backend/apps/reports/urls.py`
@@ -188,15 +188,15 @@
 
 ## backend/tests
 
-- `backend/tests/` — 15 fayl
+- `backend/tests/` — 16 fayl
 - `backend/tests/accounts/` — 12 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
-- `backend/tests/chat/` — 5 fayl
+- `backend/tests/chat/` — 6 fayl
 - `backend/tests/courses/` — 16 fayl
 - `backend/tests/grading/` — 23 fayl
 - `backend/tests/labs/` — 7 fayl
-- `backend/tests/monitoring/` — 11 fayl
+- `backend/tests/monitoring/` — 12 fayl
 - `backend/tests/reports/` — 3 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 17 fayl
@@ -266,7 +266,7 @@
 - `frontend/src/pages/LoginPage.tsx`
 - `frontend/src/pages/MonitorPage.tsx` — MON-01, MON-02, MON-03, MON-04, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
 - `frontend/src/pages/MyCertificates.tsx` — GRD-05, GRD-07 (I5-09, #308): talabaning sertifikatlari — "Mening ballarim" sahifasidagi bo'lim.
-- `frontend/src/pages/MyDataPage.tsx` — RPT-05 (I5-15, #314): "Mening ma'lumotlarim" sahifasi — ko'rish (`GET /api/me/data`) va JSON eksport (`GET /api/me/data/export`).
+- `frontend/src/pages/MyDataPage.tsx` — RPT-05 (I5-15, #314; #567, #599): "Mening ma'lumotlarim" — 5 bo'lim (`GET /api/me/data`), JSON eksport yo'q.
 - `frontend/src/pages/MyScoresPage.tsx` — GRD-01, GRD-03 (I5-18, #317): talabaning "Mening ballarim" sahifasi (`GET /api/me/score`).
 - `frontend/src/pages/PolicyPage.tsx` — SRS 7-bo'lim siyosat tarkibi. Matn faqat `uz.json` da; versiya backend'dan (`Consent` bilan bir manba).
 - `frontend/src/pages/ProfilePage.tsx` — AUTH-09 (#366): foydalanuvchi profil sahifasi — ma'lumotlarni ko'rish, tahrirlash va rasm yuklash.
@@ -334,7 +334,7 @@
 - `frontend/e2e/labs-content.spec.ts` — AGR-07 (I3-15): kontentdagi haqiqiy topshiriqlarning ko'rinadigan testlari brauzerdagi Python'da (Pyodide) ham
 - `frontend/e2e/lecture.spec.ts` — CNT-02: talaba mavzular ro'yxatidan ma'ruzani ochadi, klaviatura bilan qadamlarni o'tadi va tezkor savolga javob beradi.
 - `frontend/e2e/monitor.spec.ts` — MON-01, MON-02, MON-06 (I4-04): o'qituvchi guruh sahifasidan jonli panelni ochadi; 30 plitka bir ekranga
-- `frontend/e2e/my-data.spec.ts` — RPT-05 (I5-15, #314): talaba o'z ma'lumotlarini bo'limlar bo'yicha ko'radi va JSON yuklab oladi.
+- `frontend/e2e/my-data.spec.ts` — RPT-05 (I5-15, #314; #599): talaba o'z ma'lumotlarini aynan 5 bo'limda ko'radi; JSON eksport yo'q.
 - `frontend/e2e/my-scores.spec.ts` — GRD-01, GRD-03 (I5-18, #317): talaba /my-scores sahifasida 4 komponent va tavsiya/tasdiqlangan belgilarni yorug' va qorong'i rejimda ko'radi.
 - `frontend/e2e/navigation.spec.ts` — UI-07 (#347; NFR-12): barcha ichki sahifalarda breadcrumbs, ma'ruza yakuni va 404 dan 1 bosishda qaytish.
 - `frontend/e2e/notebook.spec.ts` — LAB-01: haqiqiy CodeMirror va Pyodide — yozish, Shift+Enter, o'zgaruvchi kataklar orasida, grafik, matn katagi.
