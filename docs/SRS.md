@@ -1,6 +1,6 @@
-# L1 · MLab — Talablar spetsifikatsiyasi (SRS) v2.1
+# L1 · MLab — Talablar spetsifikatsiyasi (SRS) v2.2
 
-Versiya: v2.1 (2026-12-04, egasining so'rovi — 12.1-bo'lim) · v2 tasdiqlangan: 2026-11-22 · Asl nusxa: Claude Docs (https://claude.ai/artifact/Hc2ZCzaWKtRwkd1CJzBXTK)
+Versiya: v2.2 (2026-12-10, egasining qarorlari — 12.2-bo'lim) · v2.1: 2026-12-04 (12.1-bo'lim) · v2 tasdiqlangan: 2026-11-22 · Asl nusxa: Claude Docs (https://claude.ai/artifact/Hc2ZCzaWKtRwkd1CJzBXTK)
 
 MLab — Machine Learning fanini bakalavr talabalariga amaliyot, o'yin va individual yondashuv orqali o'qitadigan yopiq (private) web platforma. Hujjat ISO/IEC/IEEE 29148 tuzilmasiga tayanadi; talablar ID, MoSCoW ustuvorligi (Must, Should, Could, Won't) va reliz bilan belgilangan. Ish iterativ olib boriladi: avval MVP, keyingi relizlarda takomillashtiriladi. Bu versiya v1 TZ o'rnini bosadi.
 
@@ -139,6 +139,7 @@ Har talab ID, MoSCoW ustuvorligi va reliz bilan berilgan. R1 = MVP. "Must" talab
 | AUTH-07 | Google akkaunti orqali kirish | Could | R3 |
 | AUTH-08 | Email orqali parolni tiklash | Could | R3 |
 | AUTH-09 | Profil: rasm, qisqa bio, email, telefon — barchasi ixtiyoriy; foydalanuvchi o'zi tahrirlaydi. Email keyin AUTH-08 uchun ishlatiladi (v2.1) | Should | R1 |
+| AUTH-10 | Bitta faol sessiya — faqat talabaning guruhida nazorat rejimidagi (ACC-09) kirish oynasi ochiq bo'lganda: yangi kirish talabaning boshqa sessiyalarini yopadi (audit). Boshqa paytda cheklov yo'q (kompyuter xonasida joy almashish) (v2.2) | Should | R1 |
 
 ### 4.2. Guruhlar va a'zolik (SEC)
 
@@ -159,7 +160,7 @@ O'qituvchi darsni emas, guruhning mavzular laboratoriyasiga kirish vaqtini boshq
 
 | ID | Talab | Ustuvorlik | Reliz |
 | --- | --- | --- | --- |
-| ACC-01 | Ma'ruzalar, mashq testlari va mustaqil topshiriqlar a'zo talabaga doim ochiq | Must | R1 |
+| ACC-01 | Ma'ruzalar, mashq testlari va mustaqil topshiriqlar a'zo talabaga doim ochiq. Istisno: guruhda qat'iy ketma-ketlik (ACC-13) yoqilgan bo'lsa, uning qulflari amal qiladi (v2.2) | Must | R1 |
 | ACC-02 | Laboratoriya mashg'uloti default yopiq; guruh × mavzu uchun kirish oynasi belgilanadi | Must | R1 |
 | ACC-03 | Oyna rejimlari: Yopiq; Hozir ochish (qo'lda yopish yoki N daqiqadan keyin avtomatik); Jadval (ochilish va yopilish sanasi va vaqti) | Must | R1 |
 | ACC-04 | Takroriy jadval yordamchisi: haftalik slot (masalan, seshanba 10:00, 80 daqiqa) va boshlanish sanasi kiritilsa, mavzular tartib bilan keyingi slotlarga joylashadi; har birini surish mumkin | Should | R1 |
@@ -171,6 +172,7 @@ O'qituvchi darsni emas, guruhning mavzular laboratoriyasiga kirish vaqtini boshq
 | ACC-10 | Mustaqil topshiriqlar uchun guruh bo'yicha topshirish muddati (deadline) | Must | R1 |
 | ACC-11 | Barcha oyna o'zgarishlari audit jurnaliga yoziladi | Must | R1 |
 | ACC-12 | O'qituvchining barcha guruhlari oynalari uchun kalendar ko'rinishi | Could | R2 |
+| ACC-13 | Qat'iy ketma-ketlik — guruh sozlamasi, default o'chiq. Yoqilsa: mavzu ma'ruzasi ko'rilmaguncha laboratoriyasi yopiq; laboratoriya topshirilmaguncha mavzu testi yopiq; N-mavzu (ma'ruza, laboratoriya va test) yakunlanmaguncha N+1-mavzu yopiq. Laboratoriyasiz mavzuda: ma'ruza → test. Qulf kirish oynalari (ACC-02–03) ustidan qo'shimcha shart; serverda har endpoint'da tekshiriladi, interfeysda qulf belgisi va sababi ko'rinadi (v2.2) | Should | R1 |
 
 ### 4.4. Guruh sozlamalari (SET)
 
@@ -200,6 +202,7 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | CNT-09 | Vizual kontent muharriri | Could | R3 |
 | CNT-10 | Glossariy: ma'ruzadagi asosiy atamalar havola; bosilganda sahifa o'zgarmasdan qalqib chiquvchi oynada qisqa ta'rif; alohida glossariy sahifasi (v2.1) | Should | R1 |
 | CNT-11 | "O'zing sinab ko'r" kodidan keyin sodda izoh: nima chaqirilgan, nima qiladi, nima qaytaradi (v2.1) | Should | R1 |
+| CNT-12 | Ma'ruzalar sahifasida har mavzu bo'yicha bir qarashda: ma'ruza ko'rilgan/ko'rilmagan, test ishlangan/ishlanmagan, laboratoriya topshirilgan/jarayonda/boshlanmagan; modul kartochkalari (darslar soni, laboratoriyalar x/y, foiz) (v2.2) | Should | R1 |
 
 ### 4.6. Laboratoriya (LAB)
 
@@ -231,6 +234,7 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | AGR-07 | A1–A15 har biri uchun: umumiy topshiriq, 3 daraja × kamida 5 variant, 1 challenge, 1 mustaqil topshiriq | Must | R1 |
 | AGR-08 | Variant parametrlari va dataset qismi talabaga deterministik tarzda (talaba ID asosida) beriladi | Must | R1 |
 | AGR-09 | Oldindan isitilgan konteynerlar puli (tezroq tekshiruv) | Could | R2 |
+| AGR-10 | O'qituvchining ko'rib chiqish rejimi: o'qituvchi (va admin) o'z guruhi mavzularidagi laboratoriya va testlarni talaba kabi ishlatadi; natija baho, baholash jurnali, hisobot, faollik, monitoring va reytingga yozilmaydi (v2.2) | Should | R1 |
 
 ### 4.8. Moslashuvchan o'qitish (ADP)
 
@@ -238,7 +242,7 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | --- | --- | --- | --- |
 | ADP-01 | Individual variant darajasi (asosiy, o'rta, ilg'or) qoida asosida tanlanadi: mavzu testi va oldingi topshiriqlar natijasi bo'yicha | Must | R1 |
 | ADP-02 | O'qituvchi darajani qo'lda o'zgartira oladi | Must | R1 |
-| ADP-03 | Tez tugatgan talabaga challenge taklif qilinadi | Should | R1 |
+| ADP-03 | Tez tugatgan talabaga challenge taklif qilinadi. R1 da challenge faqat matn: topshirish va avtobaholash yo'q (v2.2) | Should | R1 |
 | ADP-04 | To'liq mastery tizimi: 5 daraja, ko'nikmalar xaritasi, talabaga ko'rinadigan progress | Should | R2 |
 | ADP-05 | Takrorlash (spaced repetition) savollari | Could | R3 |
 
@@ -265,6 +269,8 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | MON-06 | Holat 5 soniyadan kechikmay yangilanadi | Must | R1 |
 | MON-07 | Guruh bo'yicha umumiy grafik: nechta talaba qaysi qadamda | Should | R1 |
 | MON-08 | Kod yozilish jarayonini qayta ko'rish (code playback) | Should | R2 |
+| MON-09 | Jonli panelda guruhning har talabasi onlayn yoki oflayn; onlaynlar uchun joriy sahifa va faoliyat (ma'ruza N-qadam, laboratoriya, test); "faqat onlayn" filtri (v2.2) | Should | R1 |
+| MON-10 | Jonli ulanish indikatori (yashil — jonli, sariq — qayta ulanmoqda, qizil — uzilgan) va o'qituvchining yuqori panelida "Jonli (N)" chipi: bosilganda onlayn talabalar ro'yxati (v2.2) | Should | R1 |
 
 ### 4.11. Muloqot (COM)
 
@@ -276,6 +282,9 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | COM-04 | Har laboratoriya (mavzu) uchun izohlar kanali; o'qituvchi ochadi va yopadi (v2.1: R2 → R1) | Should | R1 |
 | COM-05 | Xabarni bitta yoki bir nechta talabaga yoki o'qituvchiga yo'naltirish (faqat o'z guruhi ichida) (v2.1) | Should | R1 |
 | COM-06 | Chatga rasm (screenshot) biriktirish: PNG/JPEG/WebP, hajm cheklangan, faqat qabul qiluvchilar ko'radi (v2.1) | Should | R1 |
+| COM-07 | Talaba uchun menyuda alohida "Chat" sahifasi (Telegram uslubi: chapda suhbatlar, o'ngda yozishma); rasm yoki skrinshotni sudrab tashlash va Ctrl+V bilan biriktirish (v2.2) | Should | R1 |
+| COM-08 | Enter — yuborish, Shift+Enter — yangi qator; o'qilmagan xabarlar belgisi; suhbatni ovozsiz qilish (mute) va yuqoriga qadash (pin); xabarni "faqat menda o'chirish" (v2.2) | Should | R1 |
+| COM-09 | Chatda Python kod bloklari: sintaksis ranglash va "laboratoriyaga nusxalash" (INT-01 paste qoidasi va nazorat rejimi amal qiladi) (v2.2) | Should | R1 |
 
 ### 4.12. AI tutor — Ustoz-AI (AI)
 
@@ -311,9 +320,9 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | GRD-02 | Faollik balli: qatnashilgan kirish oynalari ulushi, muddatida topshirish, muntazamlik | Must | R1 |
 | GRD-03 | Tavsiya ball istalgan paytda ko'rinadi; o'qituvchi tasdiqlaydi yoki sabab ko'rsatib o'zgartiradi (audit) | Must | R1 |
 | GRD-04 | Baholash jurnali: guruh × topshiriqlar jadvali, filtrlar, Excel eksport | Must | R1 |
-| GRD-05 | 90 va undan yuqori ball tasdiqlanganda sertifikat avtomatik yaratiladi (PDF): FIO, kurs, o'qituvchi, kafedra (Kompyuter ilmlari va sun'iy intellekt texnologiyalari), universitet (Abu Rayhon Beruniy nomidagi Urganch davlat universiteti), platforma (MLab), ball, sana, noyob raqam, QR | Must | R1 |
+| GRD-05 | 90 va undan yuqori ball tasdiqlanganda sertifikat avtomatik yaratiladi (PDF): FIO, kurs, o'qituvchi, kafedra (Kompyuter ilmlari va sun'iy intellekt texnologiyalari), universitet (Abu Rayhon Beruniy nomidagi Urganch davlat universiteti), platforma (MLab), sana, noyob raqam, QR. Jami ball sertifikatda ko'rsatilmaydi — u tizimda saqlanadi va talabaning natijalar sahifasida ko'rinadi (v2.2) | Must | R1 |
 | GRD-06 | QR orqali ochiladigan tekshirish sahifasi (autentifikatsiyasiz): haqiqiyligi, kimga va qachon berilgan; Hemis ID ko'rsatilmaydi | Must | R1 |
-| GRD-07 | Sertifikatni bekor qilish (tekshirish sahifasida "bekor qilingan") | Should | R1 |
+| GRD-07 | Sertifikatni bekor qilish (tekshirish sahifasida "bekor qilingan"): faqat admin va super admin, sabab va audit bilan. Tasdiqlangan ball 90 dan pastga tushirilsa sertifikat avtomatik bekor qilinmaydi — o'qituvchiga ogohlantirish chiqadi. Bekor qilingan talabaga keyin ≥ 90 tasdiqlansa yangi raqamli sertifikat beriladi (v2.2) | Should | R1 |
 
 ### 4.15. Hisobotlar va faollik (RPT)
 
@@ -323,7 +332,8 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | RPT-02 | Hisobotlar PDF formatida | Should | R1 |
 | RPT-03 | Faollik hodisalarini yig'ish: kirish va chiqish, sessiyalar, onlayn vaqt, qurilma, IP, ko'rilgan sahifa va topshiriqlar, paste | Must | R1 |
 | RPT-04 | Faollik tahlili paneli: grafiklar, qurilmalar, IP ro'yxati, joriy faol qurilma | Should | R2 |
-| RPT-05 | "Mening ma'lumotlarim" sahifasi: talaba o'z ma'lumotlarini ko'radi va yuklab oladi | Must | R1 |
+| RPT-05 | "Mening ma'lumotlarim" sahifasi: talaba o'z ma'lumotlarini 5 bo'limda ko'radi — Profil va akkaunt; Guruh va a'zolik; Ballar; Faollik va sessiyalar; Sertifikat. Fayl (JSON) eksporti yo'q: kirish huquqi sahifa orqali ta'minlanadi (v2.2) | Must | R1 |
+| RPT-06 | O'qituvchi uchun "Talaba kartasi": talabaning barcha ma'lumotlari, qachon qaysi sahifaga kirgani va nima qilgani, natijalari, AI tutor savollari — faqat o'z guruhi talabalari. Butun guruh ma'lumotlarini eksport qilish RPT-01/02 orqali (v2.2) | Should | R1 |
 
 ### 4.16. Ma'muriyat (ADM)
 
@@ -356,6 +366,20 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | Online Retail | A11, assotsiativ qoidalar | UCI | CC BY 4.0 |
 | Titanic | A1–A3 | OpenML | Tekshiriladi |
 | Fashion-MNIST (kichik qismi) | A13–A14 | Zalando Research | MIT |
+
+### 4.18. Gamifikatsiya — XP va reyting (GAM)
+
+O'yin elementlari o'quv motivatsiyasi uchun. XP rasmiy bahoga (GRD) ta'sir qilmaydi; o'qituvchining ko'rib chiqish rejimi (AGR-10) XP bermaydi (v2.2).
+
+| ID | Talab | Ustuvorlik | Reliz |
+| --- | --- | --- | --- |
+| GAM-01 | XP faqat server tasdiqlagan hodisalardan beriladi (masalan, ma'ruza yakunlandi, test topshirildi, laboratoriya topshirildi yoki ball oshdi, mustaqil topshiriq); bitta hodisa uchun bir marta; kunlik XP chegarasi bor; XP qoidalari ADR'da | Should | R1 |
+| GAM-02 | Darajalar va ML unvonlari: "Data Explorer" → "Junior ML Engineer" → "ML Engineer" → "ML Researcher"; yuqori panelda talabaning XP va darajasi | Should | R1 |
+| GAM-03 | Nishonlar (badge): aniq shartli yutuqlar (masalan, birinchi laboratoriya, 100 ball, ketma-ket haftalar) | Should | R1 |
+| GAM-04 | "Sizning o'rningiz" kartochkasi: guruhdagi o'rin, XP, keyingi o'ringacha farq va "Keyingi laboratoriya" havolasi | Should | R1 |
+| GAM-05 | Guruh reytingi: top-3 medallari; davr filtri (hafta, oy, semestr); "atrofingiz" (o'z o'rningizdan ±5); talaba faqat o'z guruhini, o'qituvchi o'z guruhlarini ko'radi | Should | R1 |
+| GAM-06 | Reytingda nofaol talabalar (davr ichida XP olmaganlar) yashiriladi | Should | R1 |
+| GAM-07 | Maxfiylik: reytingda faqat ko'rinadigan ism (Hemis ID va boshqa ma'lumot yo'q); talaba o'zini reytingdan yashirishi mumkin (o'z o'rnini baribir ko'radi) | Should | R1 |
 
 ## 5. Nofunksional talablar
 
@@ -419,7 +443,7 @@ Men MLab platformasining Foydalanish va maxfiylik siyosati bilan tanishdim va ro
 | Kim ko'radi | Talabaning o'zi; uning guruhi o'qituvchisi; admin va super admin (texnik zarurat bilan). Boshqa talabalar ko'rmaydi |
 | Uchinchi tomon | Faqat Google Gemini: savol va kod matni, ismsiz. Bepul tarifda Google bu matnlarni o'z xizmatlarini yaxshilash uchun ishlatishi mumkinligi ochiq aytiladi |
 | Saqlash muddati | Faollik jurnali — kurs tugaganidan keyin 12 oy; AI murojaatlari — 6 oy; baholar va sertifikatlar — universitet talab qilgan muddat |
-| Talaba huquqlari | O'z ma'lumotlarini ko'rish va yuklab olish; xatoni tuzatishni so'rash; kurs tugagach o'chirishni so'rash (baho va sertifikat yozuvlaridan tashqari) |
+| Talaba huquqlari | O'z ma'lumotlarini ko'rish ("Mening ma'lumotlarim" sahifasi, RPT-05); xatoni tuzatishni so'rash; kurs tugagach o'chirishni so'rash (baho va sertifikat yozuvlaridan tashqari) |
 | Xavfsizlik | 5 va 8-bo'limlardagi choralar; buzilish holatida foydalanuvchilarga xabar berish |
 | Foydalanish qoidalari | Akkauntni boshqalarga bermaslik; platformaga hujum qilmaslik; akademik halollik; chatda odob |
 
@@ -469,7 +493,7 @@ Ish iterativ olib boriladi: har iteratsiya 2 hafta, oxirida ishlaydigan demo, qi
 | Reliz | Maqsad | Tarkibi (talablar) | Taxminiy hajm |
 | --- | --- | --- | --- |
 | R0 — Poydevor | Xavfsiz va avtomatlashtirilgan asos | Repo, CI/CD, server (Docker Compose, Caddy, HTTPS, zaxira), Django loyihasi, AUTH-01–05, rollar, Django Admin, kontent import formati (CNT-01), rozilik va siyosat sahifasi | 1 iteratsiya |
-| R1 — MVP | Bir guruh bilan to'liq semestr o'tkazish | SEC, ACC (01–11), SET (01–05), CNT (02–07, 10–11), LAB (01–08, 11–12), AGR (01–08), ADP (01–03), INT (01–05), MON (01–07), COM (01–06), AUTH-09, AI (01–07), GRD, RPT (01–03, 05), ADM | 5 iteratsiya |
+| R1 — MVP | Bir guruh bilan to'liq semestr o'tkazish | SEC, ACC (01–11, 13), SET (01–05), CNT (02–07, 10–12), LAB (01–08, 11–12), AGR (01–08, 10), ADP (01–03), INT (01–05), MON (01–07, 09–10), COM (01–09), AUTH-09–10, AI (01–07), GRD, RPT (01–03, 05–06), ADM, GAM (01–07) | 6 iteratsiya |
 | R2 — Faollik va o'yin | Jamoaviy ish, chuqur individuallashtirish, kengaytirilgan tahlil | TEAM, ADP-04, MON-08, AI-08, INT-06–07, RPT-04, LAB-09, CNT-08, AUTH-06, AGR-09, ACC-12; gVisor baholash | 3 iteratsiya |
 | R3 — Kengayish | Ko'proq o'qituvchi va foydalanuvchi | AUTH-07–08, rus tili, SET-06 (o'qituvchi darajasida sozlash), CNT-09, ADP-05; 250 faol foydalanuvchi | 3 iteratsiya |
 | R4 — Ilg'or ML va mahsulot | Chuqur o'rganish va pullik model | LAB-10 (TensorFlow.js CNN/RNN), GPU imkoniyati, AI-09, bir nechta OTM, to'lov | Pilot natijalariga qarab |
@@ -483,6 +507,7 @@ Ish iterativ olib boriladi: har iteratsiya 2 hafta, oxirida ishlaydigan demo, qi
 | I3 | Topshiriqlar va avtobaholovchi (sandbox), A1–A15 variantlari, moslashuvchan daraja, akademik halollik |
 | I4 | Jonli panel, yordam navbati, guruh chati, AI tutor (Gemini) |
 | I5 | Baholash jurnali, sertifikat va QR, hisobotlar, audit; yuklama va xavfsizlik sinovlari, kompyuter xonasida sinov |
+| I6 | Pilotdan oldin: 2026-12-08 audit tuzatishlari va egasining 2026-12-10 talablari (v2.2: ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM) |
 
 **Taxminiy muddat:** R0 + R1 — taxminan 12 hafta tungi ish (Claude Pro) va egasining har kungi 10–20 daqiqalik ko'rigi. Aniq muddat I1 tugagach qayta baholanadi. MVP'ni darsda qo'llash sanasi R1 qabul qilingach belgilanadi.
 
@@ -498,7 +523,7 @@ R1 barcha "Must" talablari bajarilganda va quyidagi mezonlar tasdiqlanganda qabu
 - [ ] O'qituvchi guruh yaratadi; 30 talaba QR orqali so'rov yuboradi va ommaviy tasdiqlanadi.
 - [ ] Kirish oynalari: qo'lda ochish va yopish, jadval va takroriy slot ishlaydi; yopilganda ish saqlanadi.
 - [ ] 22 ma'ruza qadamlarga bo'lingan; testlar import qilingan.
-- [ ] A1–A15: umumiy topshiriq, 3 daraja × 5 variant, challenge va mustaqil topshiriq avtomatik baholanadi.
+- [ ] A1–A15: umumiy topshiriq, 3 daraja × 5 variant va mustaqil topshiriq avtomatik baholanadi; challenge R1 da matn sifatida taklif qilinadi (ADP-03, v2.2).
 - [ ] Laboratoriya kompyuter xonasidagi monoblokda 2 daqiqada ishga tushadi.
 - [ ] Jonli panel 30 talabani 5 soniyalik kechikish bilan ko'rsatadi; yordam navbati ishlaydi.
 - [ ] AI tutor rejimlari va guruh chegarasi ishlaydi; uni bir tugma bilan o'chirish mumkin.
@@ -560,6 +585,23 @@ v2 da quyidagi o'zgarishlar kiritildi. Birinchi uchtasi egasining qarori, qolgan
 Interfeys takliflari (yuqori panel, navigatsiya, Colab uslubidagi notebook, vizual vidjetlar, test sessiyasini tiklash)
 mavjud talablar (NFR-12, NFR-13, LAB-01, CNT-03, CNT-06) doirasida bajariladi.
 
+### 12.2. v2.2 o'zgarishlari (egasining 2026-12-10 qarorlari, `docs/DECISIONS.md`)
+
+| # | O'zgarish | Talab |
+| --- | --- | --- |
+| 1 | Qat'iy ketma-ketlik (guruh sozlamasi, default o'chiq) — ACC-01 ga istisno | ACC-01, ACC-13 |
+| 2 | "Mening ma'lumotlarim" — 5 bo'lim, JSON eksport yo'q; o'qituvchi uchun "Talaba kartasi", guruh eksporti RPT-01/02 da qoladi | RPT-05, RPT-06, 7 |
+| 3 | Sertifikatda jami ball ko'rsatilmaydi (#521 qarori); baho < 90 da ogohlantirish, bekor qilingandan keyin qayta berish | GRD-05, GRD-07 |
+| 4 | Challenge R1 da faqat matn | ADP-03, 10 |
+| 5 | Jonli panel: onlayn/oflayn, joriy faoliyat, "faqat onlayn" filtri; ulanish indikatori va "Jonli (N)" chipi | MON-09, MON-10 |
+| 6 | Ma'ruzalar sahifasida ma'ruza/test/laboratoriya holati va modul kartochkalari | CNT-12 |
+| 7 | Gamifikatsiya: XP, darajalar va ML unvonlari, nishonlar, guruh reytingi, maxfiylik | GAM-01–07 |
+| 8 | O'qituvchining ko'rib chiqish rejimi | AGR-10 |
+| 9 | Chat: alohida sahifa (Telegram uslubi), sudrab tashlash, Enter/Shift+Enter, o'qilmaganlar, mute, pin, "faqat menda o'chirish", Python kod bloklari | COM-07–09 |
+| 10 | Bitta faol sessiya — faqat nazorat rejimidagi oyna paytida | AUTH-10 |
+
+R2 ga qoldirilgan g'oyalar va rad etilganlar — `docs/IDEAS.md`.
+
 **Ochiq savollar (ish davomida aniqlanadi):**
 
 - Kompyuter xonasidagi monobloklar parametrlari (RAM, brauzer) — I2 dagi sinov uchun.
@@ -569,7 +611,7 @@ mavjud talablar (NFR-12, NFR-13, LAB-01, CNT-03, CNT-06) doirasida bajariladi.
 
 ## 13. Izlanuvchanlik (traceability)
 
-Egasining dastlabki 27 talabining har biri qaysi talablar bilan qoplanganini ko'rsatadi.
+Egasining dastlabki 27 talabining (va 2026-12-10 dagi 28–35-talablarning) har biri qaysi talablar bilan qoplanganini ko'rsatadi.
 
 | # | Egasining talabi (qisqa) | Qoplovchi talablar | Reliz |
 | --- | --- | --- | --- |
@@ -600,3 +642,11 @@ Egasining dastlabki 27 talabining har biri qaysi talablar bilan qoplanganini ko'
 | 25 | Ma'ruza va mustaqil ta'lim ochiq; amaliy faqat ruxsat yoki jadval bo'yicha | ACC-01–04 | R1 |
 | 26 | Turli interaktiv topshiriqlar | CNT-03; CNT-08 | R1; R2 |
 | 27 | Tavsiya baholar | GRD-01–03 | R1 |
+| 28 | Reyting va XP (o'yin elementlari), rasmiy bahoga ta'sirsiz (2026-12-10) | GAM-01–07 | R1 |
+| 29 | Qat'iy ketma-ketlik: ma'ruza → laboratoriya → test → keyingi mavzu (2026-12-10) | ACC-13 | R1 |
+| 30 | O'qituvchi talabaning to'liq kartasini ko'radi; talaba o'z ma'lumotlarini 5 bo'limda ko'radi (2026-12-10) | RPT-05, RPT-06 | R1 |
+| 31 | Jonli panelda onlayn holat va joriy faoliyat (2026-12-10) | MON-09, MON-10 | R1 |
+| 32 | Ma'ruzalar sahifasida bir qarashda progress (2026-12-10) | CNT-12 | R1 |
+| 33 | O'qituvchi topshiriqlarni talaba kabi sinab ko'radi (2026-12-10) | AGR-10 | R1 |
+| 34 | Telegram uslubidagi chat va kod bloklari (2026-12-10) | COM-07–09 | R1 |
+| 35 | Nazorat ishi paytida bitta sessiya (2026-12-10) | AUTH-10 | R1 |
