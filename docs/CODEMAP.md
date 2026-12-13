@@ -59,6 +59,8 @@
 - `backend/apps/courses/content.py` — `content/` papkasini o'qish, tekshirish va bazaga yuklash (CNT-01, ADR-0002).
 - `backend/apps/courses/management/commands/import_content.py` — `manage.py import_content <papka>` — kurs kontentini bazaga yuklaydi (CNT-01, ADR-0002).
 - `backend/apps/courses/models.py` — Kurs kontenti (CNT-01, ADR-0002): Course → Topic → Lecture → LectureStep.
+- `backend/apps/courses/progress.py` — Ma'ruza progressi (CNT-12, #570): talaba qaysi qadamgacha yetgani — monoton, idempotent.
+- `backend/apps/courses/progress_views.py` — Ma'ruza progressi API (CNT-12, #570): `POST /api/course/topics/{code}/lecture/progress`.
 - `backend/apps/courses/quiz.py` — Mavzu testi (I2-07; CNT-06): urinish boshlash, topshirish, muddati o'tganini yakunlash.
 - `backend/apps/courses/quiz_views.py` — Mavzu testi API (I2-07; CNT-06). Faqat kursga a'zo talaba; boshqa talabaning urinishi — 404.
 - `backend/apps/courses/tasks.py` — Kurs Celery vazifalari (CNT-06; #421): muddati o'tgan test urinishlarini yopish.
@@ -131,10 +133,12 @@
 - `backend/apps/reports/apps.py`
 - `backend/apps/reports/my_data.py` — RPT-05 (#313, #567): "Mening ma'lumotlarim" — foydalanuvchining o'z ma'lumotlari, 5 bo'lim.
 - `backend/apps/reports/pdf.py` — O'qituvchi hisobotlari PDF formatida (RPT-02; I5-11, #310; ADR-0009).
+- `backend/apps/reports/progress.py` — Talabaning mavzular bo'yicha progressi (CNT-12, #570): ma'ruza, test, laboratoriya, mustaqil.
 - `backend/apps/reports/tables.py` — O'qituvchi hisobotlari (RPT-01; I5-10, #309): ma'lumot jadvallari formatdan alohida.
 - `backend/apps/reports/urls.py`
 - `backend/apps/reports/views.py` — O'qituvchi hisobotlari API (RPT-01, RPT-02; I5-10 #309, I5-11 #310).
 - `backend/apps/reports/views_my_data.py` — RPT-05 (#313): "Mening ma'lumotlarim" API — faqat o'z ma'lumotlari (`apps.reports.my_data`).
+- `backend/apps/reports/views_progress.py` — Mening progressim (CNT-12, #570): `GET /api/me/progress` — har mavzu bo'yicha holat.
 
 ## backend/apps/sections
 
@@ -199,7 +203,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 6 fayl
-- `backend/tests/courses/` — 16 fayl
+- `backend/tests/courses/` — 17 fayl
 - `backend/tests/grading/` — 23 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 13 fayl

@@ -1,9 +1,10 @@
 from django.urls import URLPattern, path
 
-from apps.reports import views, views_my_data
+from apps.reports import views, views_my_data, views_progress
 
 urlpatterns: list[URLPattern] = [
     path("me/data", views_my_data.MyDataView.as_view(), name="my-data"),
+    path("me/progress", views_progress.MyProgressView.as_view(), name="my-progress"),
     path(
         "sections/<int:section_id>/reports/group.xlsx",
         views.GroupReportView.as_view(),

@@ -336,6 +336,33 @@ paths:
               schema:
                 $ref: '#/components/schemas/LectureOut'
           description: ''
+  /api/course/topics/{code}/lecture/progress:
+    post:
+      operationId: course_topics_lecture_progress_create
+      summary: Ma'ruzaning ko'rilgan qadami (CNT-12)
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      tags:
+      - course
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LectureProgressInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LectureProgressOut'
+          description: ''
   /api/course/topics/{code}/quiz:
     get:
       operationId: course_topics_quiz_retrieve
@@ -1391,6 +1418,21 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/me/progress:
+    get:
+      operationId: me_progress_retrieve
+      summary: Mavzular progressi (CNT-12)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyProgress'
+          description: ''
   /api/me/score:
     get:
       operationId: me_score_retrieve
@@ -4445,6 +4487,28 @@ components:
       - steps
       - title
       - topic
+    LectureProgressInRequest:
+      type: object
+      properties:
+        step:
+          type: integer
+          maximum: 32767
+          minimum: 1
+      required:
+      - step
+    LectureProgressOut:
+      type: object
+      properties:
+        step:
+          type: integer
+        total:
+          type: integer
+        completed:
+          type: boolean
+      required:
+      - completed
+      - step
+      - total
     LectureStepOut:
       type: object
       properties:
@@ -5331,6 +5395,15 @@ components:
       - next
       - open
       - server_time
+    MyProgress:
+      type: object
+      properties:
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopicProgress'
+      required:
+      - topics
     NullEnum:
       enum:
       - null
@@ -6734,6 +6807,96 @@ components:
       - questions
       - steps
       - title
+    TopicIndependentProgress:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/TopicIndependentProgressStatusEnum'
+      required:
+      - status
+    TopicIndependentProgressStatusEnum:
+      enum:
+      - not_started
+      - submitted
+      type: string
+      description: |-
+        * `not_started` - not_started
+        * `submitted` - submitted
+    TopicLabProgress:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/TopicLabProgressStatusEnum'
+        score:
+          type: string
+          nullable: true
+      required:
+      - score
+      - status
+    TopicLabProgressStatusEnum:
+      enum:
+      - not_started
+      - in_progress
+      - submitted
+      type: string
+      description: |-
+        * `not_started` - not_started
+        * `in_progress` - in_progress
+        * `submitted` - submitted
+    TopicLectureProgress:
+      type: object
+      properties:
+        step:
+          type: integer
+        total:
+          type: integer
+        completed:
+          type: boolean
+      required:
+      - completed
+      - step
+      - total
+    TopicProgress:
+      type: object
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+        order:
+          type: integer
+        lecture:
+          $ref: '#/components/schemas/TopicLectureProgress'
+        quiz:
+          $ref: '#/components/schemas/TopicQuizProgress'
+        lab:
+          allOf:
+          - $ref: '#/components/schemas/TopicLabProgress'
+          nullable: true
+        independent:
+          allOf:
+          - $ref: '#/components/schemas/TopicIndependentProgress'
+          nullable: true
+      required:
+      - code
+      - independent
+      - lab
+      - lecture
+      - order
+      - quiz
+      - title
+    TopicQuizProgress:
+      type: object
+      properties:
+        attempted:
+          type: boolean
+        best:
+          type: integer
+          nullable: true
+          description: Eng yaxshi urinish, foiz (0-100)
+      required:
+      - attempted
+      - best
     TopicRef:
       type: object
       properties:
