@@ -4,9 +4,9 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-13, run 1/2): main CI yashil (`6b8d66f`), lokal backend 1953 passed (96%), ochiq
-  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Run davomida topildi: `test_grd_02_activity` dushanba
-  00:00–03:00 (Toshkent) da hafta chegarasida yiqiladi (main'da ham) → #637, PR #638 (test tuzatildi, kod to'g'ri).
+- Holat: **Yashil** (2026-12-14, run 2/2): main CI yashil (`f150b3d`), lokal backend 1964–1989 passed (96%), ochiq
+  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Eslatma: lokalda boshqa `DATABASE_URL` bazasi bilan
+  `test_nfr_01_asgi_parallel_requests_stay_within_pool` yiqiladi (probe asosiy bazaga ulanadi) — kod xatosi emas.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
@@ -16,21 +16,22 @@
   ready 48, blocked 20 (bog'liqlik). Effort: low 34% / medium 31% / high 35% (high — xavfsizlik, auth, migratsiya).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — merge bo'ldi (PR #541): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-12 run 2/2 (5 ball):** #561 (PR #623), #560 (PR #624), #562 DRF va parol xabarlari o'zbekcha (PR #625).
-- **2026-12-13 run 1/2 (6 ball):** #632 tutor oqimi `apps/tutor/service.py` ga, view faqat HTTP (PR #634);
-  #630 beqaror byudjet testlari — asl sabab runner'da: vaqt bolaga **yuborilgandan keyin** o'lchanardi, CPU raqobatida
-  `timed_out` (AGR-04 cooldown) yo'qolardi; tuzatildi + soxta soatli testlar, yuklamada 20/20 (PR #636); #637 hafta
-  chegarasi testi (PR #638); #640 AuditLog tartibsiz o'qilgan test (PR #641); #556 `_student_context` → `sections.access.approved_membership_topic`, AST qoidasi
-  "view boshqa ilova `views` ini import qilmaydi" (shu PR). Davomi — #635 (`member_views` yordamchilari, blocked → #556).
+- **2026-12-13 run 1/2 (7 ball):** #632 tutor servisi (PR #634), #630 byudjet testlari (PR #636), #637 (PR #638),
+  #640 (PR #641), #556 `_student_context` → `sections.access` (PR #639).
+- **2026-12-14 run 2/2 (5 ball):** #635 view yordamchilari servisga, qoida `views_*`/`*_views` ga kengaydi (PR #642);
+  #569 onlayn holat API — `StudentPresence`, `POST /api/me/presence`, `GET /api/sections/{id}/presence`,
+  `GET /api/me/live-count`, WS `presence.changed` (PR #645); #570 ma'ruza progressi va `GET /api/me/progress`
+  (shu PR). Modul kartochkalari — #644 (egasining qarori).
 
 ## Keyingi task
-- Claude: #635 (#556 dan keyin ready), #569, #570, #568, #572–#574, #563, #557, #558; #575 LAN pilot (`blocked` — PR #627); ops: #548–#551 (`needs:owner`).
-- Gemini: #579 mock-up (egasi tanlaydi), #598 (endi ready), #631 (tiplar), #593 mustaqil topshiriq UI (P1), #594 avtosaqlash, #595 sessiya, #583 layout,
-  keyin #584–#598. #599 Claude tomonidan #567 bilan birga qilindi.
+- Claude: #568, #572, #573, #574, #563, #557, #558; #575 LAN pilot (`blocked` — PR #627); ops: #548–#551 (`needs:owner`).
+- Gemini: #579 mock-up, #598, #631, #593–#595, #583, #584–#598; #581/#582 (#569 dan keyin), #601/#602 (#570 dan keyin).
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **#579** — mock-up tayyor bo'lgach variant tanlash (lab va monitor).
+- **#644 modul kartochkalari (CNT-12):** mavzular modullarga qanday bo'linadi — A `meta.yaml` da `module` (tavsiya),
+  B `course.yaml` da `modules` ro'yxati, C avtomatik 4 tadan?
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
 - **PR #627 (#544, `needs:owner`)** — `deploy/compose.prod.yaml`: server `.env` ga **`REDIS_PASSWORD`** (`openssl rand -hex 32`)
   kerak. Keyingi `needs:owner`: #548, #549, #550, #551, #558, #575 (deploy/ yoki CLAUDE.md).

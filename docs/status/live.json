@@ -48,7 +48,7 @@
    "iteration": "I6",
    "state": "open",
    "open_issues": 51,
-   "closed_issues": 19
+   "closed_issues": 22
   }
  ],
  "tasks": [
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3320,7 +3320,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3350,7 +3350,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3420,12 +3420,12 @@
    "title": "[ARX] Ilovalar chegarasi: _student_context ni sections.access servisiga ko'chirish (ARX-08)",
    "req": "ARX",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#639",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-14 03:23"
+   "closed": "2026-12-14",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3440,7 +3440,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3530,7 +3530,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3605,7 +3605,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3615,12 +3615,12 @@
    "title": "[MON-09] Jonli panel: guruh bo'yicha onlayn/oflayn va joriy faoliyat (backend)",
    "req": "MON-09",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3630,12 +3630,12 @@
    "title": "[CNT-12] Mavzular progressi API: ma'ruza ko'rilgan, test, laboratoriya holati (backend)",
    "req": "CNT-12",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -4230,12 +4230,12 @@
    "title": "[AGR-03] Beqaror test: test_agr_03_547_budget parallel yuklamada yiqiladi",
    "req": "AGR-03",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#636",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-14 23:23"
+   "closed": "2026-12-14",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -4275,12 +4275,12 @@
    "title": "[ARX] Ilovalar chegarasi 2: member_views yordamchilarini sections.access ga ko'chirish (ARX-08)",
    "req": "ARX",
    "size": "S",
-   "status": "blocked",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -4295,6 +4295,51 @@
    "pr": "#638",
    "agent": "claude",
    "closed": "2026-12-14",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#640",
+   "issue": "#640",
+   "title": "[SET-02] Beqaror test: AuditLog tartibsiz o'qiladi (test_set_02_ai_disable_and_enable)",
+   "req": "SET-02",
+   "size": "S",
+   "status": "done",
+   "outcome": "",
+   "pr": "#641",
+   "agent": "claude",
+   "closed": "2026-12-14",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#643",
+   "issue": "#643",
+   "title": "[MON-09] Jonli panel frontend: talaba konteksti, onlayn/oflayn, \"Jonli (N)\" chipi",
+   "req": "MON-09",
+   "size": "M",
+   "status": "done",
+   "outcome": "",
+   "pr": "",
+   "agent": "gemini",
+   "closed": "2026-12-14",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#644",
+   "issue": "#644",
+   "title": "[CNT-12] Modul kartochkalari: mavzularni modullarga guruhlash (egasining qarori)",
+   "req": "CNT-12",
+   "size": "S",
+   "status": "blocked",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
    "planned": ""
   }
  ]
