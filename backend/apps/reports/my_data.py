@@ -32,7 +32,7 @@ from apps.certificates.models import Certificate
 from apps.courses.models import QuizAttempt
 from apps.grading import final
 from apps.grading.models import FinalGrade, Submission
-from apps.grading.views_score import score_payload
+from apps.grading.score_schema import score_payload
 from apps.labs.models import LabEvent
 from apps.monitoring.models import ActivityEvent, UserSession
 from apps.sections.models import Membership

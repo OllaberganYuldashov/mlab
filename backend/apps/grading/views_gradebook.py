@@ -20,12 +20,11 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
 from apps.certificates import service as cert_service
 from apps.grading import gradebook
-from apps.sections.access import visible_sections
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR
-from apps.sections.models import Section
-from config.api import UserSettingThrottle
+from apps.grading.throttles import GradebookExportThrottle
+from apps.sections.access import visible_section
 
 MAX_PAGE_SIZE = 100
 DEFAULT_PAGE_SIZE = 50
@@ -88,25 +87,6 @@ class GradebookOut(serializers.Serializer[Any]):
     results = RowOut(many=True)
 
 
-class GradebookExportThrottle(UserSettingThrottle):
-    """Excel eksport (jurnal va hisobotlar, RPT-01) — o'qituvchi bo'yicha umumiy cheklov."""
-
-    scope = "gradebook-export"
-    setting_name = "GRADEBOOK_EXPORT_RATE"
-
-
-def _section(request: Request, section_id: int) -> Section:
-    section = (
-        visible_sections(request.user)  # type: ignore[arg-type]
-        .select_related("course")
-        .filter(pk=section_id)
-        .first()
-    )
-    if section is None:
-        raise NotFound
-    return section
-
-
 def _filters(request: Request) -> dict[str, Any]:
     payload = FiltersIn(data=request.query_params)
     payload.is_valid(raise_exception=True)
@@ -126,7 +106,7 @@ class GradebookView(APIView):
         summary="Baholash jurnali (guruh x topshiriqlar)",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        section = _section(request, section_id)
+        section = visible_section(request.user, section_id)
         f = _filters(request)
         rows = gradebook.build(section, topic=f.get("topic"), status=f.get("status"))
         size = f["page_size"]
@@ -162,7 +142,7 @@ class GradebookExportView(APIView):
         summary="Baholash jurnali — Excel eksport",
     )
     def get(self, request: Request, section_id: int) -> HttpResponse:
-        section = _section(request, section_id)
+        section = visible_section(request.user, section_id)
         f = _filters(request)
         topic = f.get("topic")
         rows = gradebook.build(section, topic=topic, status=f.get("status"))

@@ -18,8 +18,8 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsAdmin, IsInstructor, IsSuperAdmin
-from apps.sections.access import visible_sections
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.sections.access import visible_section_id, visible_sections
 from apps.sections.models import Membership, MembershipStatus
 from apps.sections.services import (
     JoinRefused,
@@ -29,7 +29,6 @@ from apps.sections.services import (
 )
 
 MAX_BULK = 500
-STAFF_OR_INSTRUCTOR = (IsInstructor | IsAdmin | IsSuperAdmin,)
 
 
 class StudentBriefSerializer(serializers.Serializer[Any]):
@@ -61,12 +60,6 @@ class DecideSerializer(serializers.Serializer[Any]):
     decision = serializers.ChoiceField(choices=("approve", "reject"))
 
 
-def _visible_section_id(user: Any, section_id: int) -> int:
-    if not visible_sections(user).filter(pk=section_id).exists():
-        raise NotFound
-    return section_id
-
-
 @extend_schema(
     parameters=[
         OpenApiParameter("status", enum=["pending", "approved"], required=False, default="pending")
@@ -78,7 +71,7 @@ class MemberListView(generics.ListAPIView[Membership]):
     pagination_class = MemberCursorPagination
 
     def get_queryset(self) -> QuerySet[Membership]:
-        section_id = _visible_section_id(self.request.user, self.kwargs["section_id"])
+        section_id = visible_section_id(self.request.user, self.kwargs["section_id"])
         wanted = self.request.query_params.get("status", MembershipStatus.PENDING)
         if wanted not in (MembershipStatus.PENDING, MembershipStatus.APPROVED):
             raise serializers.ValidationError({"status": ["pending yoki approved"]})
@@ -110,7 +103,7 @@ class DecideView(APIView):
         summary="So'rovlarni tasdiqlash yoki rad etish (bittalab yoki ommaviy)",
     )
     def post(self, request: Request, section_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         payload = DecideSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
         actor = request.user
@@ -177,7 +170,7 @@ class RemoveView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Talabani guruhdan chiqarish")
     def post(self, request: Request, section_id: int, membership_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         actor = request.user
         assert isinstance(actor, User)  # noqa: S101
         try:

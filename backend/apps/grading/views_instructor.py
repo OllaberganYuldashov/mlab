@@ -18,6 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
 from apps.courses.models import Topic
 from apps.grading import results, variants
 from apps.grading.models import (
@@ -38,7 +39,7 @@ from apps.grading.views_student import (
     result_out,
     submission_fields,
 )
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import visible_section_id
 from apps.sections.models import Membership
 
 StudentSubmissionsOut = inline_serializer(
@@ -94,7 +95,7 @@ def _section_student(
     user: Any, section_id: int, code: str, student_id: int
 ) -> tuple[Membership, Assignment]:
     """O'qituvchining o'z guruhidagi tasdiqlangan talaba va mavzu topshirig'i; aks holda 404."""
-    _visible_section_id(user, section_id)
+    visible_section_id(user, section_id)
     membership = (
         Membership.objects.approved()
         .filter(section_id=section_id, student_id=student_id)

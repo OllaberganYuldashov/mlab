@@ -26,13 +26,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
 from apps.audit import record, text_digest
 from apps.audit.models import Action
 from apps.courses.models import Topic
 from apps.grading.code_flags import FLAGS
 from apps.grading.models import Assignment, Submission, SubmissionStatus, Understanding
 from apps.labs.models import NOTE_MAX_LENGTH, IntegrityNote, LabEvent, LabEventKind
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import visible_section_id
 from apps.sections.models import Membership, Section
 
 # Topshiriq berilganidan shu vaqt ichida to'liq ball — "juda tez" (faqat belgi, jazo emas).
@@ -40,7 +41,7 @@ FAST_FULL_SCORE = timedelta(minutes=10)
 
 
 def _section_topic(user: Any, section_id: int, code: str) -> tuple[Section, Topic]:
-    _visible_section_id(user, section_id)
+    visible_section_id(user, section_id)
     section = Section.objects.select_related("course").get(pk=section_id)
     topic = Topic.objects.filter(course_id=section.course_id, code=code).first()
     if topic is None:

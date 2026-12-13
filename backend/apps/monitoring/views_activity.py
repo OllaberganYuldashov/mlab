@@ -21,10 +21,11 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
 from apps.labs.models import LabEvent, LabEventKind
 from apps.monitoring import activity
 from apps.monitoring.models import ActivityEvent, ActivityKind, UserSession
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import visible_section_id
 from apps.sections.models import Membership
 from config.api import UserSettingThrottle, api_datetime
 
@@ -149,7 +150,7 @@ class StudentActivityView(APIView):
 
     @extend_schema(responses={200: ActivityOut}, summary="Talaba faolligi (RPT-03)")
     def get(self, request: Request, section_id: int, student_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         if (
             not Membership.objects.approved()
             .filter(section_id=section_id, student_id=student_id)

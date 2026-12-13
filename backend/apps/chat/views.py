@@ -34,7 +34,7 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.accounts.profiles import photo_url
 from apps.audit import record, text_digest
 from apps.audit.models import Action
@@ -51,8 +51,7 @@ from apps.chat.models import (
     MessageScope,
 )
 from apps.courses.models import Topic
-from apps.sections.access import visible_sections
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import visible_section_id, visible_sections
 from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
 from config.api import UserSettingThrottle, api_datetime
@@ -540,7 +539,7 @@ class SectionChatView(APIView):
     throttle_classes = (StaffChatWriteThrottle, SectionChatThrottle)
 
     def _section(self, request: Request, section_id: int) -> Section:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         return Section.objects.select_related("course").get(pk=section_id)
 
     @extend_schema(
@@ -570,7 +569,7 @@ class SectionChatMessageView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Chat xabarini o'chirish")
     def delete(self, request: Request, section_id: int, message_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         return _soft_delete(request, section_id, message_id)
 
 
@@ -693,7 +692,7 @@ class SectionLabCommentsView(APIView):
         summary="Laboratoriya izohlari (o'qituvchi)",
     )
     def get(self, request: Request, section_id: int, code: str) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         section = Section.objects.select_related("course").get(pk=section_id)
         return _lab_history(section, _topic_for_section(section, code), request)
 
@@ -703,7 +702,7 @@ class SectionLabCommentsView(APIView):
         summary="Laboratoriya izohiga yozish (o'qituvchi)",
     )
     def post(self, request: Request, section_id: int, code: str) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         section = Section.objects.select_related("course").get(pk=section_id)
         return _post(section, request, student=False, topic=_topic_for_section(section, code))
 
@@ -721,7 +720,7 @@ class SectionLabCommentsStateView(APIView):
         summary="Laboratoriya izoh kanalini ochish/yopish",
     )
     def patch(self, request: Request, section_id: int, code: str) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         section = Section.objects.select_related("course").get(pk=section_id)
         topic = _topic_for_section(section, code)
         data = LabCommentsStateIn(data=request.data)
@@ -757,7 +756,7 @@ class SectionLabCommentMessageView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Laboratoriya izohini o'chirish")
     def delete(self, request: Request, section_id: int, code: str, message_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         section = Section.objects.select_related("course").get(pk=section_id)
         topic = _topic_for_section(section, code)
         return _soft_delete(request, section_id, message_id, topic=topic)
@@ -829,12 +828,12 @@ class SectionAnnouncementsView(APIView):
 
     @extend_schema(responses={200: AnnouncementsOut}, summary="Guruh e'lonlari (o'qituvchi)")
     def get(self, request: Request, section_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         return _announcements(section_id)
 
     @extend_schema(request=AnnouncementIn, responses={201: AnnouncementOut}, summary="E'lon berish")
     def post(self, request: Request, section_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         text = _text(request)
         author = request.user
         assert isinstance(author, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
@@ -857,7 +856,7 @@ class SectionAnnouncementView(APIView):
     def _item(
         self, request: Request, section_id: int, announcement_id: int, *, lock: bool = False
     ) -> Announcement:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         qs = Announcement.objects.select_related("author").filter(
             section_id=section_id, pk=announcement_id
         )

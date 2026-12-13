@@ -79,9 +79,11 @@
 - `backend/apps/grading/models.py` — Amaliy topshiriqlar (AGR-07; I3-02). Manba — `content/labs/<A##>-<slug>/`.
 - `backend/apps/grading/results.py` — Talabaga ko'rsatiladigan natija (I3-08; AGR-05, AGR-06).
 - `backend/apps/grading/sandbox.py` — Sandbox chaqiruvi interfeysi (ADR-0007; AGR-03, I3-06).
+- `backend/apps/grading/score_schema.py` — Yakuniy natija javobining shakli (GRD-01): serializer va `FinalScore` → JSON (#635).
 - `backend/apps/grading/service.py` — Baholash navbati (I3-06; AGR-02, AGR-04, AGR-06; ADR-0007).
 - `backend/apps/grading/solutions.py` — Kontent yechimlari tekshiruvi (I3-15; AGR-07): har variantda yechim barcha testlardan o'tadimi.
 - `backend/apps/grading/tasks.py` — Celery vazifalari (I3-06; AGR-04).
+- `backend/apps/grading/throttles.py` — Jurnal va hisobot eksporti tezlik cheklovi (RPT-01, #635).
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
 - `backend/apps/grading/views_gradebook.py` — Baholash jurnali API (GRD-04; I5-05, #304). Hisob — `apps.grading.gradebook`.

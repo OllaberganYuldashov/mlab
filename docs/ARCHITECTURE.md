@@ -43,9 +43,12 @@
 
 - View (`views*.py`, `*_views.py`) faqat HTTP qatlami: kirish, ruxsat, validatsiya, javob. Biznes mantiq va
   ilovalararo umumiy yordamchilar servis modullarida (`access.py`, `service.py`, `throttles.py`, `policy.py` ...).
-- View **boshqa ilovaning `views` modulini import qilmaydi** — `tests/test_arx_08_556_view_boundaries.py` (AST)
-  tekshiradi. Talabaning guruhi va mavzusi — `apps/sections/access.approved_membership_topic`, ko'rinadigan
-  guruhlar — `apps/sections/access.visible_sections`, laboratoriya throttle'lari — `apps/labs/throttles.py`.
+- View **boshqa ilovaning view modulini (`views`, `views_*`, `*_views`) import qilmaydi** —
+  `tests/test_arx_08_556_view_boundaries.py` (AST) tekshiradi (#556, #635). Talabaning guruhi va mavzusi —
+  `apps/sections/access.approved_membership_topic`, ko'rinadigan guruhlar — `apps/sections/access.visible_sections`,
+  `visible_section` (kursi bilan) va `visible_section_id` (begona — 404), rol to'plami
+  `apps/accounts/permissions.STAFF_OR_INSTRUCTOR`, laboratoriya throttle'lari — `apps/labs/throttles.py`, eksport
+  throttle'i — `apps/grading/throttles.py`, yakuniy natija shakli — `apps/grading/score_schema.py`.
 - Ustoz-AI: `apps/tutor/service.py` (kvota, qulf, provayder), view — faqat HTTP (#632).
 
 ## Ma'lumotlar modeli

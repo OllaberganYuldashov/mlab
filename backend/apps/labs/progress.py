@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.grading.models import (
     Assignment,
     Submission,
@@ -29,7 +29,7 @@ from apps.grading.models import (
     Understanding,
 )
 from apps.labs.models import LabWork
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import visible_section_id
 from apps.sections.models import Membership, Section
 
 STATUS_CHOICES = ("not_started", "in_progress", "submitted", "completed")
@@ -243,6 +243,6 @@ class SectionLabProgressView(APIView):
         summary="Guruhning laboratoriyalar progressi (o'qituvchi)",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        sid = _visible_section_id(request.user, section_id)
+        sid = visible_section_id(request.user, section_id)
         section = Section.objects.only("id", "course_id").get(pk=sid)
         return Response(section_lab_progress(section))
