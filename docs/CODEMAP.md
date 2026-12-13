@@ -111,6 +111,7 @@
 - `backend/apps/monitoring/colors.py` — Plitka rangi (MON-01) — sof funksiya, vaqt tashqaridan beriladi (testlar soatsiz).
 - `backend/apps/monitoring/consumers.py` — O'qituvchining jonli monitoring ulanishi (MON-06): `ws/sections/<id>/monitoring`.
 - `backend/apps/monitoring/models.py` — Jonli monitoring (MON-01, MON-02): talaba x guruh x mavzu uchun joriy holat — bitta yozuv.
+- `backend/apps/monitoring/presence.py` — Onlayn holat va joriy faoliyat (MON-09, MON-10; #569).
 - `backend/apps/monitoring/realtime.py` — O'qituvchi paneliga jonli yangilanish (MON-06): `monitor-<section_id>` kanali.
 - `backend/apps/monitoring/routing.py`
 - `backend/apps/monitoring/service.py` — Talaba holatini yangilash (MON-02, MON-06): heartbeat, qadam va xato bitta funksiyada.
@@ -122,6 +123,7 @@
 - `backend/apps/monitoring/views.py` — Monitoring API (MON-01, MON-02, MON-06, MON-07).
 - `backend/apps/monitoring/views_activity.py` — RPT-03 (#312): faollik hodisalari API.
 - `backend/apps/monitoring/views_messages.py` — Shaxsiy xabar (MON-05, I4-07): o'qituvchi plitkadan talabaga qisqa xabar yoki maslahat yuboradi.
+- `backend/apps/monitoring/views_presence.py` — Onlayn holat API (MON-09, MON-10; #569). Mantiq — `apps.monitoring.presence`.
 - `backend/apps/monitoring/views_system.py` — Tizim holati API (ADM-03; I5-16, #315): `GET /api/admin/system-status` — faqat super admin.
 
 ## backend/apps/reports
@@ -200,7 +202,7 @@
 - `backend/tests/courses/` — 16 fayl
 - `backend/tests/grading/` — 23 fayl
 - `backend/tests/labs/` — 7 fayl
-- `backend/tests/monitoring/` — 12 fayl
+- `backend/tests/monitoring/` — 13 fayl
 - `backend/tests/reports/` — 3 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 17 fayl

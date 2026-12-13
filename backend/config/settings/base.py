@@ -201,6 +201,8 @@ SPECTACULAR_SETTINGS = {
         "ActivityEventItemKindEnum": ["login", "logout", "page_view"],
         "LabEventKindEnum": ["paste", "paste_blocked", "tab_hidden"],
         "TutorStatusOutModeEnum": ["off", "guide", "explain", "full"],
+        # MON-09 (#569): onlayn holatdagi faoliyat turi.
+        "PresenceKindEnum": "apps.monitoring.models.PresenceKind",
     },
 }
 
@@ -218,6 +220,8 @@ LAB_SAVE_RATE = env.optional("LAB_SAVE_RATE", "60/min")
 LAB_EVENT_RATE = env.optional("LAB_EVENT_RATE", "120/min")
 # MON-06: faollik (heartbeat 15 s + qadam/xato), talaba bo'yicha.
 LAB_ACTIVITY_RATE = env.optional("LAB_ACTIVITY_RATE", "30/min")
+# MON-09 (#569): onlayn holat heartbeat'i va sahifa almashishi, talaba bo'yicha
+PRESENCE_RATE = env.optional("PRESENCE_RATE", "30/min")
 # AGR-02: topshirish, talaba bo'yicha (bir vaqtda bitta ochiq urinish — model cheklovi)
 LAB_SUBMIT_RATE = env.optional("LAB_SUBMIT_RATE", "10/min")
 # AGR-08: variant tanlash HMAC kaliti; bo'sh bo'lsa SECRET_KEY dan hosil qilinadi.

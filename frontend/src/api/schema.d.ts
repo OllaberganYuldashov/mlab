@@ -853,6 +853,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/live-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Jonli (N): o'z guruhlarim (MON-10) */
+        get: operations["me_live_count_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/membership": {
         parameters: {
             query?: never;
@@ -887,6 +904,23 @@ export interface paths {
         get: operations["me_next_window_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Onlayn holat va joriy faoliyat (MON-09) */
+        post: operations["me_presence_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1552,6 +1586,23 @@ export interface paths {
         put?: never;
         /** Talabaga shaxsiy xabar (MON-05) */
         post: operations["sections_monitoring_messages_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/presence": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Guruh: onlayn/oflayn va faoliyat (MON-09) */
+        get: operations["sections_presence_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2453,6 +2504,22 @@ export interface components {
          * @enum {string}
          */
         LevelSourceEnum: "rule" | "instructor";
+        LiveCount: {
+            count: number;
+            students: components["schemas"]["LivePresenceEntry"][];
+        };
+        LivePresenceEntry: {
+            student: components["schemas"]["PresenceStudent"];
+            online: boolean;
+            /** Format: date-time */
+            last_seen: string | null;
+            activity: components["schemas"]["PresenceActivity"] | null;
+            section: components["schemas"]["LivePresenceSection"];
+        };
+        LivePresenceSection: {
+            id: number;
+            name: string;
+        };
         LoginFailed: {
             detail: string;
         };
@@ -2869,6 +2936,39 @@ export interface components {
         PolicyVersion: {
             version: string;
         };
+        PresenceActivity: {
+            kind: components["schemas"]["PresenceKindEnum"];
+            topic: string | null;
+            step: string;
+            path: string;
+        };
+        PresenceEntry: {
+            student: components["schemas"]["PresenceStudent"];
+            online: boolean;
+            /** Format: date-time */
+            last_seen: string | null;
+            activity: components["schemas"]["PresenceActivity"] | null;
+        };
+        PresenceInRequest: {
+            kind: components["schemas"]["PresenceKindEnum"];
+            topic?: string;
+            /** @description Ma'ruza qadami yoki lab qadami */
+            step?: string;
+            path?: string;
+        };
+        /**
+         * @description * `lecture` - Ma'ruza
+         *     * `lab` - Laboratoriya
+         *     * `quiz` - Test
+         *     * `other` - Boshqa sahifa
+         * @enum {string}
+         */
+        PresenceKindEnum: "lecture" | "lab" | "quiz" | "other";
+        PresenceStudent: {
+            id: number;
+            hemis_id: string;
+            full_name: string;
+        };
         /** @description O'z profili: barcha maydonlar ixtiyoriy; bo'sh satr — maydonni tozalash. */
         Profile: {
             bio?: string;
@@ -3028,6 +3128,10 @@ export interface components {
         SectionLabProgressResponse: {
             total: number;
             students: components["schemas"]["SectionStudentProgress"][];
+        };
+        SectionPresence: {
+            online_window_seconds: number;
+            students: components["schemas"]["PresenceEntry"][];
         };
         SectionRequest: {
             /** Nomi */
@@ -4727,6 +4831,25 @@ export interface operations {
             };
         };
     };
+    me_live_count_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveCount"];
+                };
+            };
+        };
+    };
     me_membership_retrieve: {
         parameters: {
             query?: never;
@@ -4762,6 +4885,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MyNextWindow"];
                 };
+            };
+        };
+    };
+    me_presence_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresenceInRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -5823,6 +5968,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InstructorMessage"];
+                };
+            };
+        };
+    };
+    sections_presence_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SectionPresence"];
                 };
             };
         };
