@@ -21,11 +21,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.courses.models import Topic
 from apps.monitoring.models import MESSAGE_MAX_LENGTH, InstructorMessage
-from apps.sections.access import approved_membership_topic
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import approved_membership_topic, visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.realtime import user_event
 from config.api import UserSettingThrottle, api_datetime
@@ -74,7 +73,7 @@ class SectionMessageView(APIView):
         summary="Talabaga shaxsiy xabar (MON-05)",
     )
     def post(self, request: Request, section_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         data = MessageIn(data=request.data)
         data.is_valid(raise_exception=True)
         section = Section.objects.only("id", "course_id").get(pk=section_id)

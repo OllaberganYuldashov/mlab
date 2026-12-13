@@ -30,14 +30,13 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.courses.models import Topic
 from apps.grading.models import AssignmentStep
 from apps.labs.throttles import LabSaveThrottle
 from apps.monitoring import activity, realtime, service, snapshot
 from apps.monitoring.models import STEP_MAX_LENGTH, LiveStatus
-from apps.sections.access import approved_membership_topic
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import approved_membership_topic, visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 
@@ -220,7 +219,7 @@ class HelpSeenView(APIView):
         summary="Yordam so'rovi ko'rildi (MON-04): navbatdan chiqadi",
     )
     def post(self, request: Request, section_id: int, student_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         data = HelpSeenIn(data=request.data)
         data.is_valid(raise_exception=True)
         section = Section.objects.only("id", "course_id").get(pk=section_id)
@@ -243,7 +242,7 @@ class SectionMonitorView(APIView):
         summary="Jonli monitoring: guruh plitkalari",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         code = request.query_params.get("topic", "")
         if not code:
             raise ValidationError({"topic": ["Mavzu kodi majburiy."]})

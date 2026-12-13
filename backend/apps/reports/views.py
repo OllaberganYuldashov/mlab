@@ -17,9 +17,10 @@ from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
-from apps.grading.views_gradebook import GradebookExportThrottle, _section
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.grading.throttles import GradebookExportThrottle
 from apps.reports import pdf, tables
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR
+from apps.sections.access import visible_section
 
 XLSX_RESPONSE = {
     (200, tables.XLSX_TYPE): OpenApiResponse(OpenApiTypes.BINARY, description="Excel fayl")
@@ -40,7 +41,7 @@ class GroupReportView(APIView):
 
     @extend_schema(responses=XLSX_RESPONSE, summary="Guruh hisoboti — Excel")
     def get(self, request: Request, section_id: int) -> HttpResponse:
-        section = _section(request, section_id)
+        section = visible_section(request.user, section_id)
         data = tables.to_xlsx(tables.group_report(section))
         return _download(data, f"guruh-{section.pk}.xlsx")
 
@@ -51,7 +52,7 @@ class GroupReportPdfView(APIView):
 
     @extend_schema(responses=PDF_RESPONSE, summary="Guruh hisoboti — PDF")
     def get(self, request: Request, section_id: int) -> HttpResponse:
-        section = _section(request, section_id)
+        section = visible_section(request.user, section_id)
         report = tables.group_report(section)
         title = _("Guruh hisoboti: %(section)s") % {"section": section.name}
         data = pdf.render_tables(title, report, subtitle=section.course.title, landscape_page=True)
@@ -64,7 +65,7 @@ class StudentReportView(APIView):
 
     @extend_schema(responses=XLSX_RESPONSE, summary="Talaba hisoboti — Excel")
     def get(self, request: Request, section_id: int, student_id: int) -> HttpResponse:
-        section = _section(request, section_id)
+        section = visible_section(request.user, section_id)
         report = tables.student_report(section, student_id)
         if report is None:
             raise NotFound
@@ -77,7 +78,7 @@ class StudentReportPdfView(APIView):
 
     @extend_schema(responses=PDF_RESPONSE, summary="Talaba hisoboti — PDF")
     def get(self, request: Request, section_id: int, student_id: int) -> HttpResponse:
-        section = _section(request, section_id)
+        section = visible_section(request.user, section_id)
         report = tables.student_report(section, student_id)
         if report is None:
             raise NotFound

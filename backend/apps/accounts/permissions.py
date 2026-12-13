@@ -51,3 +51,9 @@ class IsInstructor(_HasRole):
 
 class IsStudent(_HasRole):
     roles = (Role.STUDENT,)
+
+
+# O'qituvchi yoki xodim (admin, super admin) — guruh sahifalari uchun umumiy rol to'plami
+# (#635: avval `sections.member_views` da edi). Obyekt darajasi alohida:
+# `apps.sections.access.visible_section_id`.
+STAFF_OR_INSTRUCTOR = (IsInstructor | IsAdmin | IsSuperAdmin,)

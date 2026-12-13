@@ -18,7 +18,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
 from apps.grading.models import SubmissionPolicy, SubmissionStatus, Understanding, WorkKind
-from apps.grading.views_score import ScoreOut
+from apps.grading.score_schema import ScoreOut
 from apps.labs.models import LabEventKind
 from apps.monitoring.models import ActivityKind
 from apps.reports import my_data

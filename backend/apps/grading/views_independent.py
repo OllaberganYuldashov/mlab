@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.courses.models import Topic
 from apps.grading import results, service, variants
 from apps.grading.models import (
@@ -50,7 +50,7 @@ from apps.grading.views_student import (
     result_out,
     submission_fields,
 )
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import visible_section_id
 from apps.sections.models import IndependentDeadline, Membership, Section
 from apps.sections.policy import SubmissionStatus, independent_policy
 from apps.sections.settings import effective_settings
@@ -277,7 +277,7 @@ class StudentIndependentSubmissionsView(APIView):
         summary="Talabaning mustaqil topshiriq urinishlari (o'qituvchiga)",
     )
     def get(self, request: Request, section_id: int, code: str, student_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         membership = (
             Membership.objects.approved()
             .filter(section_id=section_id, student_id=student_id)

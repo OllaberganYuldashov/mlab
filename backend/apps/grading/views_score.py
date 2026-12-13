@@ -24,58 +24,22 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.audit import record
 from apps.audit.models import Action
 from apps.certificates import service as cert_service
 from apps.grading import final
 from apps.grading.models import FinalGrade
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.grading.score_schema import ScoreOut, score_fields, score_payload
+from apps.sections.access import visible_section_id
 from apps.sections.models import Membership
-from config.api import UserSettingThrottle, api_datetime
-
-
-def _points() -> serializers.DecimalField:
-    """#414: har maydonga yangi obyekt (umumiy Field'ni drf-spectacular tashlab yuboradi)."""
-    return serializers.DecimalField(max_digits=5, decimal_places=2)
-
-
-class ConfirmedFinalScoreSerializer(serializers.Serializer[dict[str, Any]]):
-    score = _points()
-    recommended = _points()
-    overridden = serializers.BooleanField()
-    reason = serializers.CharField()
-    confirmed_by = serializers.CharField()
-    confirmed_at = serializers.DateTimeField()
-
-
-class FinalScoreComponentSerializer(serializers.Serializer[dict[str, Any]]):
-    """Bitta klass — `FinalScore` va `StaffFinalScore` bir xil komponentni ishlatadi (#560)."""
-
-    key = serializers.ChoiceField(choices=list(final.ORDER))
-    weight = serializers.IntegerField()
-    percent = _points()
-    points = _points()
-    available = serializers.BooleanField()
-
-
-def _score_fields() -> dict[str, serializers.Field[Any, Any, Any, Any]]:
-    return {
-        "total": _points(),
-        "recommended": _points(),
-        "max": serializers.IntegerField(),
-        "components": serializers.ListField(child=FinalScoreComponentSerializer()),
-        "confirmed": ConfirmedFinalScoreSerializer(allow_null=True),
-    }
-
-
-ScoreOut = inline_serializer("FinalScore", _score_fields())
+from config.api import UserSettingThrottle
 
 # GRD-07 (#560): o'qituvchiga — faol sertifikat bor, tasdiqlangan baho < 90 bo'lsa ogohlantirish.
 StaffScoreOut = inline_serializer(
     "StaffFinalScore",
     {
-        **_score_fields(),
+        **score_fields(),
         "certificate_warning": serializers.ChoiceField(
             choices=[cert_service.BELOW_THRESHOLD], allow_null=True
         ),
@@ -105,38 +69,8 @@ class GradeConfirmThrottle(UserSettingThrottle):
     methods = ("PUT",)
 
 
-def score_payload(score: final.FinalScore) -> dict[str, Any]:
-    confirmed = None
-    if score.confirmed is not None:
-        c = score.confirmed
-        confirmed = {
-            "score": f"{c.score:.2f}",
-            "recommended": f"{c.recommended:.2f}",
-            "overridden": c.overridden,
-            "reason": c.reason,
-            "confirmed_by": c.confirmed_by,
-            "confirmed_at": api_datetime(c.confirmed_at),
-        }
-    return {
-        "total": f"{score.total:.2f}",
-        "recommended": f"{score.recommended:.2f}",
-        "max": 100,
-        "components": [
-            {
-                "key": c.key,
-                "weight": c.weight,
-                "percent": f"{c.percent:.2f}",
-                "points": f"{c.points:.2f}",
-                "available": c.available,
-            }
-            for c in score.components
-        ],
-        "confirmed": confirmed,
-    }
-
-
 def _approved_membership(actor: Any, section_id: int, student_id: int) -> Membership:
-    _visible_section_id(actor, section_id)
+    visible_section_id(actor, section_id)
     membership = (
         Membership.objects.approved()
         .filter(section_id=section_id, student_id=student_id)

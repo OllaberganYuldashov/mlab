@@ -39,10 +39,9 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.courses.models import AiMode
-from apps.sections.access import approved_membership_topic
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import approved_membership_topic, visible_section_id
 from apps.sections.models import Membership
 from apps.tutor import quota, service
 from apps.tutor.models import TutorRequest
@@ -260,7 +259,7 @@ class TutorLogView(generics.ListAPIView[TutorRequest]):
     pagination_class = _LogPagination
 
     def get_queryset(self) -> QuerySet[TutorRequest]:
-        section_id = _visible_section_id(self.request.user, self.kwargs["section_id"])
+        section_id = visible_section_id(self.request.user, self.kwargs["section_id"])
         student_id = self.kwargs["student_id"]
         if (
             not Membership.objects.approved()

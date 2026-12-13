@@ -27,13 +27,12 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.courses.models import Topic
 from apps.labs.models import LabEvent, LabEventKind, LabWork
 from apps.labs.notebook import NotebookError, notebook_validation_error, validate_notebook
 from apps.labs.throttles import LabEventThrottle, LabSaveThrottle
-from apps.sections.access import approved_membership_topic
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
+from apps.sections.access import approved_membership_topic, visible_section_id
 from apps.sections.models import AccessWindow, Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 
@@ -183,7 +182,7 @@ class StudentLabWorkView(APIView):
 
     @extend_schema(responses={200: WorkOut}, summary="Talabaning laboratoriya ishi (o'qituvchiga)")
     def get(self, request: Request, section_id: int, code: str, student_id: int) -> Response:
-        _visible_section_id(request.user, section_id)
+        visible_section_id(request.user, section_id)
         work = (
             LabWork.objects.filter(section_id=section_id, topic__code=code, student_id=student_id)
             .select_related("section__course", "topic")

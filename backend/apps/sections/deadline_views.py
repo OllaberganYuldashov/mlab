@@ -15,11 +15,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.audit import record
 from apps.audit.models import Action
 from apps.sections.access import visible_sections
-from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import IndependentDeadline, Membership
 from apps.sections.views import _locked_visible_section
 from config.api import api_datetime, inline_factory
