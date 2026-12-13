@@ -20,7 +20,7 @@
 - **2026-12-13 run 1/2 (6 ball):** #632 tutor oqimi `apps/tutor/service.py` ga, view faqat HTTP (PR #634);
   #630 beqaror byudjet testlari — asl sabab runner'da: vaqt bolaga **yuborilgandan keyin** o'lchanardi, CPU raqobatida
   `timed_out` (AGR-04 cooldown) yo'qolardi; tuzatildi + soxta soatli testlar, yuklamada 20/20 (PR #636); #637 hafta
-  chegarasi testi (PR #638); #556 `_student_context` → `sections.access.approved_membership_topic`, AST qoidasi
+  chegarasi testi (PR #638); #640 AuditLog tartibsiz o'qilgan test (PR #641); #556 `_student_context` → `sections.access.approved_membership_topic`, AST qoidasi
   "view boshqa ilova `views` ini import qilmaydi" (shu PR). Davomi — #635 (`member_views` yordamchilari, blocked → #556).
 
 ## Keyingi task
