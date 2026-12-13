@@ -95,6 +95,7 @@ class _Sim:
 
     def __init__(self, script: list[Step]) -> None:
         self.now = START
+        self.preempt = 0.0  # ota `flush` dan keyin necha soniya ishlamay turadi
         self.script = list(script)
         self.pending: list[tuple[float, bytes]] = []
         self.received: list[dict[str, Any]] = []
@@ -144,22 +145,16 @@ def fake() -> Iterator[Callable[[list[Step]], tuple[ModuleType, _Sim]]]:
                 sim.receive(data)
 
             def flush(self) -> None:
-                pass
+                # Ota yuborgandan keyin CPU raqobatida kechikadi — bola esa allaqachon ishlayapti.
+                sim.now += sim.preempt
 
         class FakeChild(runner._Child):  # type: ignore[name-defined,misc]
-            """Jarayon ochmaydi; `close` haqiqiy `killpg` chaqirmaydi."""
+            """Jarayon ochmaydi (`_spawn`); `close` haqiqiy `killpg` chaqirmaydi."""
 
-            def __init__(self, data: dict[str, Any]) -> None:
-                self.limit = data["time_limit"]
-                self.deadline = sim.now + data["budget"]
-                self.timed_out = False
+            def _spawn(self) -> None:
                 self.proc = SimpleNamespace(stdin=_Stdin())
                 self.out = None
                 self.res = sim.r
-                self.buffer = b""
-                self.stdout = bytearray()
-                self.stdout_total = 0
-                self._send({"code": data["code"], "params": {}, "time_limit": self.limit})
 
             def _foreign_processes(self) -> bool:
                 return False
@@ -272,6 +267,23 @@ def test_agr_03_547_parent_measures_file_time(fake: Any, took: float, timed_out:
 
     assert result["status"] == "ok"
     assert result["timed_out"] is timed_out
+
+
+@pytest.mark.parametrize("stage", ["code", "file"])
+def test_agr_03_630_parent_preempted_after_send_still_sets_timed_out(fake: Any, stage: str) -> None:
+    """Bola to'liq `limit` ishladi, ota esa yuborgandan keyin 0.25 s kechikdi (CPU raqobati).
+
+    Avval vaqt yuborishdan keyin o'lchanardi: 1.0 - 0.25 < limit — `timed_out` yo'qolardi va AGR-04
+    cooldown ishlamasdi (yuklamada `single_test_timeout` va `swallowed_...` testlari yiqilardi).
+    """
+    code_delay, file_delay = (1.0, 0.25) if stage == "code" else (0.25, 1.0)
+    runner, sim = fake([(code_delay, _code_ok), (file_delay, _rows(False, 1000))])
+    sim.preempt = 0.25
+    data = _data(runner, _tests(("a", "visible", OK)), time_limit=1, budget=25)
+
+    result = runner.run(data)
+
+    assert result["timed_out"] is True
 
 
 # --- haqiqiy runner (subprocess): faqat natija mazmuni -------------------------------------------

@@ -273,6 +273,17 @@ class _Child:
         # #547: butun topshiriq muddati — har `read` shundan oshmaydi (bola uni o'zgartira olmaydi).
         self.deadline = time.monotonic() + data["budget"]
         self.timed_out = False
+        self.buffer = b""
+        self.stdout = bytearray()
+        self.stdout_total = 0
+        self._spawn()
+        # #630: vaqt buyruqni yuborishdan OLDIN olinadi. Keyin olinsa, ota yuborgach kechiksa
+        # (CPU raqobati), bola allaqachon ishlayotgan bo'ladi va to'liq `limit` ishlagan kod
+        # `timed_out` belgisini olmaydi (AGR-04 cooldown o'tkazib yuboriladi).
+        self.code_started = time.monotonic()
+        self._send({"code": data["code"], "params": data["params"], "time_limit": self.limit})
+
+    def _spawn(self) -> None:
         out_r, out_w = os.pipe()
         res_r, res_w = os.pipe()
         flags = ["-I"] if sys.flags.isolated else []
@@ -288,10 +299,6 @@ class _Child:
         os.close(res_w)
         self.out: int | None = out_r
         self.res = res_r
-        self.buffer = b""
-        self.stdout = bytearray()
-        self.stdout_total = 0
-        self._send({"code": data["code"], "params": data["params"], "time_limit": self.limit})
 
     def _send(self, message: dict[str, Any]) -> None:
         if self.proc.stdin is None:  # Popen(stdin=PIPE) — bo'lmaydi
@@ -354,10 +361,9 @@ class _Child:
         return message
 
     def code_status(self) -> dict[str, Any]:
-        started = time.monotonic()
         message = self.read(self.limit + GRACE)
         # Ota o'lchaydi: bola "Vaqt tugadi" xabarini yashirsa ham vaqt tugagani ma'lum.
-        if time.monotonic() - started >= self.limit:
+        if time.monotonic() - self.code_started >= self.limit:
             self.timed_out = True
         if self.out is not None:
             self._drain()
@@ -393,8 +399,8 @@ class _Child:
 
     def run_file(self, spec: dict[str, Any], names: list[str]) -> list[dict[str, Any]] | None:
         nonce = secrets.token_hex(16)
+        started = time.monotonic()  # #630: yuborishdan oldin (yuqoridagi `code_started` ga qarang)
         self._send({"nonce": nonce, "step": spec["step"], "source": spec["source"], "names": names})
-        started = time.monotonic()
         message = self.read(self.limit * max(1, len(names)) + GRACE)
         # #547: ota o'lchaydi — bola `_Timeout` ni yutib, "o'tdi" desa ham vaqt hisobga olinadi.
         # Kontent testlari fayl uchun `limit` dan ancha tez (eng sekin butun urinish ~6 s).
