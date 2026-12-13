@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-13",
+ "as_of": "2026-12-14",
  "next_task": "#548 [ADM-04] Ekspluatatsiya: log aylantirish, restore'da worker/beat'ni to'xtatish, mem_limit muvozanati (ARX-04, ARX-05, ARX-13)",
  "milestones": [
   {
@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 50,
-   "closed_issues": 18
+   "open_issues": 51,
+   "closed_issues": 19
   }
  ],
  "tasks": [
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23"
+   "planned": "2026-12-14 03:23"
   },
   {
    "release": "R1",
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-13 23:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -3320,7 +3320,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 03:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3350,7 +3350,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3420,12 +3420,12 @@
    "title": "[ARX] Ilovalar chegarasi: _student_context ni sections.access servisiga ko'chirish (ARX-08)",
    "req": "ARX",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-14 03:23"
   },
   {
    "release": "R1",
@@ -3440,7 +3440,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3530,7 +3530,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3605,7 +3605,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3620,7 +3620,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3635,7 +3635,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3665,7 +3665,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3680,7 +3680,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
@@ -3695,7 +3695,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
@@ -4230,12 +4230,12 @@
    "title": "[AGR-03] Beqaror test: test_agr_03_547_budget parallel yuklamada yiqiladi",
    "req": "AGR-03",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-14 23:23"
   },
   {
    "release": "R1",
@@ -4260,12 +4260,42 @@
    "title": "[AI-05] Tutor: async xato oqimini apps/tutor/views.py dan servisga ajratish",
    "req": "AI-05",
    "size": "M",
-   "status": "ready",
+   "status": "done",
+   "outcome": "",
+   "pr": "#634",
+   "agent": "claude",
+   "closed": "2026-12-13",
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#635",
+   "issue": "#635",
+   "title": "[ARX] Ilovalar chegarasi 2: member_views yordamchilarini sections.access ga ko'chirish (ARX-08)",
+   "req": "ARX",
+   "size": "S",
+   "status": "blocked",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": ""
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#637",
+   "issue": "#637",
+   "title": "[GRD-02] Beqaror test: faollik testi dushanba 00:00–03:00 da hafta chegarasida yiqiladi",
+   "req": "GRD-02",
+   "size": "S",
+   "status": "done",
+   "outcome": "",
+   "pr": "#638",
+   "agent": "claude",
+   "closed": "2026-12-14",
+   "planned": ""
   }
  ]
 }
