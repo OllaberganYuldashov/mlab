@@ -20,7 +20,7 @@ from django.utils import timezone
 
 from apps.courses.models import Topic
 from apps.sections.models import AccessWindow, WindowMode
-from apps.tutor import providers, quota, views
+from apps.tutor import providers, quota, service
 from apps.tutor.models import TutorRequest
 from apps.tutor.providers import AiUnavailable, GeminiProvider, TutorPrompt
 from tests.accounts.factories import make_user
@@ -157,7 +157,7 @@ def test_ai_07_40_parallel_tutor_requests_do_not_block_healthz_or_lab_api(
             time.sleep(5.0)
             return "Parallel javob"
 
-    monkeypatch.setattr(views, "get_provider", lambda: _SlowProvider())
+    monkeypatch.setattr(service, "get_provider", lambda: _SlowProvider())
 
     async def scenario() -> tuple[
         list[int], list[tuple[int, float]], list[tuple[int, float]], float
@@ -225,13 +225,13 @@ def test_ai_07_client_disconnect_keeps_quota_and_lock_until_provider_finishes(
     async def scenario() -> None:
         loop = asyncio.get_running_loop()
         future: asyncio.Future[str] = loop.create_future()
-        views._release_when_done(future, prepared)
+        service._release_when_done(future, prepared)
         await asyncio.sleep(0)
         assert released == []  # provayder hali ishlayapti — qulf saqlanadi
         future.set_result("javob")
         await asyncio.sleep(0)
 
     asyncio.run(scenario())
-    views._TUTOR_POOL.submit(lambda: None).result(timeout=5)  # navbatdagi bo'shatish tugasin
+    service._TUTOR_POOL.submit(lambda: None).result(timeout=5)  # navbatdagi bo'shatish tugasin
     assert released == [(7, "tok")]
     assert refunded == []

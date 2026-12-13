@@ -15,7 +15,7 @@ import pytest
 from django.core.cache import cache
 from django.test import override_settings
 
-from apps.tutor import quota, views
+from apps.tutor import quota, service
 from apps.tutor.models import TutorOutcome, TutorRequest
 from apps.tutor.providers import TutorPrompt
 from tests.labs.test_lab_05_autosave import _approved, _client
@@ -47,7 +47,7 @@ class _GatedProvider:
 
 
 def _drain_pool() -> None:
-    views._TUTOR_POOL.submit(lambda: None).result(timeout=5)
+    service._TUTOR_POOL.submit(lambda: None).result(timeout=5)
 
 
 def _wait_for(event: threading.Event) -> None:
@@ -61,8 +61,8 @@ def test_ai_05_timeout_keeps_lock_and_quota_until_provider_finishes(
     lab = _approved()
     student = lab.student
     provider = _GatedProvider()
-    monkeypatch.setattr(views, "get_provider", lambda: provider)
-    monkeypatch.setattr(views, "TOTAL_TIMEOUT", -0.9)  # wait_for 0.1 s
+    monkeypatch.setattr(service, "get_provider", lambda: provider)
+    monkeypatch.setattr(service, "TOTAL_TIMEOUT", -0.9)  # wait_for 0.1 s
     released: list[tuple[int, str]] = []
     refunded: list[quota.Ticket] = []
     unlocked = threading.Event()
@@ -112,5 +112,5 @@ def test_ai_05_late_release_refund_failure_still_unlocks(
     monkeypatch.setattr(quota, "release", _boom)
     ctx: Any = type("Ctx", (), {"student": type("S", (), {"pk": 9})()})()
     prepared: Any = type("P", (), {"ctx": ctx, "lock_token": "t9", "ticket": object()})()
-    views._release_late(prepared, refund=True)
+    service._release_late(prepared, refund=True)
     assert released == [(9, "t9")]
