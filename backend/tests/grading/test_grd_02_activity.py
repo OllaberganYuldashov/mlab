@@ -6,7 +6,7 @@ boshqa guruh aralashmasligi, so'rovlar soni va 100 ballik natijaga ulanish teksh
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 from fractions import Fraction
 from typing import Any
@@ -236,13 +236,18 @@ def test_grd_02_week_starts_on_monday_in_local_time() -> None:
 
 def test_grd_02_activity_component_in_final_score_and_api() -> None:
     now = timezone.now()
+    # #637: hamma vaqt joriy haftada. Avval `now - 3h` edi: dushanba 00:00-03:00 (mahalliy) da o'tgan
+    # haftaga tushib, muntazamlik 1/2 hafta (83.33%) bo'lardi.
+    week_start = timezone.make_aware(datetime.combine(_week(now), time.min))
+    start = max(now - timedelta(hours=3), week_start)
+    step = (now - start) / 3
     section = make_section()
     course = section.course
     topic = _topic(course, "M01", 1)
     a1 = _assignment(course, "A01", "M01")
-    _window(section, topic, now - timedelta(hours=3), now - timedelta(hours=1))
+    _window(section, topic, start, start + 2 * step)
     student = _student(section)
-    _submit(student, a1, now - timedelta(hours=2), SubmissionPolicy.ON_TIME)
+    _submit(student, a1, start + step, SubmissionPolicy.ON_TIME)
 
     comps = {c.key: c for c in final.compute(student, course).components}
     activity = comps["activity"]
