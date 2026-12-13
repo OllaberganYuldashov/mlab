@@ -1253,6 +1253,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyLabProgressResponse'
           description: ''
+  /api/me/live-count:
+    get:
+      operationId: me_live_count_retrieve
+      summary: 'Jonli (N): o''z guruhlarim (MON-10)'
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveCount'
+          description: ''
   /api/me/membership:
     get:
       operationId: me_membership_retrieve
@@ -1288,6 +1303,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyNextWindow'
           description: ''
+  /api/me/presence:
+    post:
+      operationId: me_presence_create
+      summary: Onlayn holat va joriy faoliyat (MON-09)
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PresenceInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/me/profile:
     get:
       operationId: me_profile_retrieve
@@ -2503,6 +2535,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/InstructorMessage'
+          description: ''
+  /api/sections/{section_id}/presence:
+    get:
+      operationId: sections_presence_retrieve
+      summary: 'Guruh: onlayn/oflayn va faoliyat (MON-09)'
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionPresence'
           description: ''
   /api/sections/{section_id}/reports/group.pdf:
     get:
@@ -4426,6 +4479,51 @@ components:
       description: |-
         * `rule` - rule
         * `instructor` - instructor
+    LiveCount:
+      type: object
+      properties:
+        count:
+          type: integer
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/LivePresenceEntry'
+      required:
+      - count
+      - students
+    LivePresenceEntry:
+      type: object
+      properties:
+        student:
+          $ref: '#/components/schemas/PresenceStudent'
+        online:
+          type: boolean
+        last_seen:
+          type: string
+          format: date-time
+          nullable: true
+        activity:
+          allOf:
+          - $ref: '#/components/schemas/PresenceActivity'
+          nullable: true
+        section:
+          $ref: '#/components/schemas/LivePresenceSection'
+      required:
+      - activity
+      - last_seen
+      - online
+      - section
+      - student
+    LivePresenceSection:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+      required:
+      - id
+      - name
     LoginFailed:
       type: object
       properties:
@@ -5456,6 +5554,88 @@ components:
           type: string
       required:
       - version
+    PresenceActivity:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PresenceKindEnum'
+        topic:
+          type: string
+          nullable: true
+        step:
+          type: string
+        path:
+          type: string
+      required:
+      - kind
+      - path
+      - step
+      - topic
+    PresenceEntry:
+      type: object
+      properties:
+        student:
+          $ref: '#/components/schemas/PresenceStudent'
+        online:
+          type: boolean
+        last_seen:
+          type: string
+          format: date-time
+          nullable: true
+        activity:
+          allOf:
+          - $ref: '#/components/schemas/PresenceActivity'
+          nullable: true
+      required:
+      - activity
+      - last_seen
+      - online
+      - student
+    PresenceInRequest:
+      type: object
+      properties:
+        kind:
+          $ref: '#/components/schemas/PresenceKindEnum'
+        topic:
+          type: string
+          minLength: 1
+          pattern: ^[A-Za-z0-9_-]{1,32}$
+        step:
+          type: string
+          minLength: 1
+          description: Ma'ruza qadami yoki lab qadami
+          pattern: ^[A-Za-z0-9_-]{1,32}$
+        path:
+          type: string
+          minLength: 1
+          maxLength: 2048
+      required:
+      - kind
+    PresenceKindEnum:
+      enum:
+      - lecture
+      - lab
+      - quiz
+      - other
+      type: string
+      description: |-
+        * `lecture` - Ma'ruza
+        * `lab` - Laboratoriya
+        * `quiz` - Test
+        * `other` - Boshqa sahifa
+    PresenceStudent:
+      type: object
+      properties:
+        id:
+          type: integer
+        hemis_id:
+          type: string
+        full_name:
+          type: string
+      required:
+      - full_name
+      - hemis_id
+      - id
     Profile:
       type: object
       description: 'O''z profili: barcha maydonlar ixtiyoriy; bo''sh satr — maydonni
@@ -5854,6 +6034,18 @@ components:
       required:
       - students
       - total
+    SectionPresence:
+      type: object
+      properties:
+        online_window_seconds:
+          type: integer
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/PresenceEntry'
+      required:
+      - online_window_seconds
+      - students
     SectionRequest:
       type: object
       properties:

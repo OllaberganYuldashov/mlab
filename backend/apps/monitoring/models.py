@@ -66,6 +66,72 @@ class LiveStatus(models.Model):
         return f"{self.section_id}/{self.topic_id}/{self.student_id} {self.step}"
 
 
+# --- MON-09, MON-10 (#569): onlayn holat va joriy faoliyat ---
+
+
+class PresenceKind(models.TextChoices):
+    LECTURE = "lecture", _("Ma'ruza")
+    LAB = "lab", _("Laboratoriya")
+    QUIZ = "quiz", _("Test")
+    OTHER = "other", _("Boshqa sahifa")
+
+
+PRESENCE_PATH_MAX_LENGTH = 200  # PATH_MAX_LENGTH bilan bir xil (pastda, faollik jurnali)
+
+
+class StudentPresence(models.Model):
+    """Talabaning oxirgi heartbeat'i va joriy faoliyati — talaba bo'yicha bitta qator (tarix emas).
+
+    Onlayn = `last_seen` server vaqti bo'yicha `presence.ONLINE_WINDOW` ichida. Qator kesh kabi:
+    talaba yoki mavzu o'chirilsa birga o'chadi (CASCADE — qiymati yo'q). Guruh saqlanmaydi:
+    talabaning tasdiqlangan a'zoligidan olinadi (guruh almashtirilsa qator ham "ko'chadi").
+    """
+
+    student = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="presence",
+    )
+    kind = models.CharField(_("faoliyat"), max_length=8, choices=PresenceKind.choices)
+    topic = models.ForeignKey(
+        "courses.Topic",
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_index=False,  # pastdagi nomli indeks
+    )
+    step = models.CharField(_("qadam"), max_length=STEP_MAX_LENGTH, blank=True, default="")
+    path = models.CharField(
+        _("sahifa"), max_length=PRESENCE_PATH_MAX_LENGTH, blank=True, default=""
+    )
+    last_seen = models.DateTimeField(_("oxirgi heartbeat"))
+
+    class Meta:
+        verbose_name = _("onlayn holat")
+        verbose_name_plural = _("onlayn holatlar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(
+                condition=Q(kind__in=PresenceKind.values), name="monitoring_presence_kind"
+            ),
+            # Ma'ruza, laboratoriya va test — doim mavzu bilan; mavzusiz faqat "boshqa sahifa".
+            models.CheckConstraint(
+                condition=Q(kind=PresenceKind.OTHER) | Q(topic__isnull=False),
+                name="monitoring_presence_topic",
+            ),
+            models.CheckConstraint(
+                condition=Q(path="") | Q(path__startswith="/"), name="monitoring_presence_path"
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["topic"], name="monitoring_presence_topic_ix"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id} {self.kind} {self.last_seen:%H:%M:%S}"
+
+
 MESSAGE_MAX_LENGTH = 500
 
 

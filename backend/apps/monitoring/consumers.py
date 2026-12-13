@@ -80,3 +80,7 @@ class MonitorConsumer(StudentConsumer):
 
     async def monitor_tile(self, event: dict[str, Any]) -> None:
         await self.send_json(event)
+
+    async def presence_changed(self, event: dict[str, Any]) -> None:
+        """MON-09 (#569): talaba onlayn bo'ldi yoki faoliyati o'zgardi."""
+        await self.send_json(event)
