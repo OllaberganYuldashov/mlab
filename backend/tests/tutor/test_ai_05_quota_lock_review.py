@@ -58,7 +58,7 @@ def test_ai_05_save_error_refunds_quota_and_hides_detail(
     def boom(*args: object, **kwargs: object) -> None:
         raise RuntimeError("secret db failure")
 
-    monkeypatch.setattr("apps.tutor.views._save", boom)
+    monkeypatch.setattr("apps.tutor.service._save", boom)
 
     with caplog.at_level(logging.ERROR, logger="mlab.tutor"):
         response = _client(lab.student).post(URL, {"question": "Loss nima?"}, format="json")
