@@ -140,9 +140,9 @@ def test_set_02_ai_disable_and_enable_immediately() -> None:
     section.refresh_from_db()
     assert effective_settings(section).ai_enabled is True
     actions = list(
-        AuditLog.objects.filter(action=Action.SECTION_SETTINGS_CHANGED).values_list(
-            "after", flat=True
-        )
+        AuditLog.objects.filter(action=Action.SECTION_SETTINGS_CHANGED)
+        .order_by("id")  # #640: Meta'da tartib yo'q — PostgreSQL istalgan tartibda qaytaradi
+        .values_list("after", flat=True)
     )
     assert actions == [{"ai_enabled": False}, {"ai_enabled": True}]
 
