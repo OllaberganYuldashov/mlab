@@ -323,6 +323,8 @@ GRADEBOOK_EXPORT_RATE = env.optional("GRADEBOOK_EXPORT_RATE", "60/hour")
 QUIZ_START_RATE = env.optional("QUIZ_START_RATE", "30/hour")
 QUIZ_ANSWERS_RATE = env.optional("QUIZ_ANSWERS_RATE", "60/min")
 QUIZ_SUBMIT_RATE = env.optional("QUIZ_SUBMIT_RATE", "30/hour")
+# CNT-12 (#570): ma'ruza qadami progressi, talaba bo'yicha
+LECTURE_PROGRESS_RATE = env.optional("LECTURE_PROGRESS_RATE", "60/min")
 SUBMISSION_ANSWERS_RATE = env.optional("SUBMISSION_ANSWERS_RATE", "30/hour")
 INSTRUCTOR_LIMIT_RATE = env.optional("INSTRUCTOR_LIMIT_RATE", "60/hour")
 SECTION_MESSAGE_RATE = env.optional("SECTION_MESSAGE_RATE", "60/min")

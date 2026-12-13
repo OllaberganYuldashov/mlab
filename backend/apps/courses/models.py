@@ -197,6 +197,49 @@ class LectureStep(models.Model):
         return f"{self.order}. {self.title}"
 
 
+class LectureProgress(models.Model):
+    """CNT-12 (#570): talaba ma'ruzaning qaysi qadamigacha yetgani — talaba x mavzu bitta qator.
+
+    `max_step` faqat o'sadi (orqaga qaytish progressni kamaytirmaydi); oxirgi qadamga yetganda
+    `completed_at` bir marta qo'yiladi. Qadam raqami 1 dan; 0 — hali yozuv yo'q bilan teng.
+    """
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="lecture_progress",
+        db_index=False,  # (student, topic) unikal indeksi prefiks sifatida qoplaydi
+    )
+    topic = models.ForeignKey(Topic, on_delete=models.PROTECT, related_name="+", db_index=False)
+    max_step = models.PositiveSmallIntegerField(_("eng katta qadam"), default=0)
+    completed_at = models.DateTimeField(_("tugatilgan"), null=True, blank=True)
+    updated_at = models.DateTimeField(_("yangilangan"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("ma'ruza progressi")
+        verbose_name_plural = _("ma'ruza progresslari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["student", "topic"], name="courses_lecture_progress_uniq"
+            ),
+            models.CheckConstraint(
+                condition=Q(max_step__gte=0), name="courses_lecture_progress_step"
+            ),
+            # Tugatilgan ma'ruzada kamida bitta qadam ko'rilgan.
+            models.CheckConstraint(
+                condition=Q(completed_at__isnull=True) | Q(max_step__gte=1),
+                name="courses_lecture_progress_done",
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            # Topic FK (PROTECT tekshiruvi).
+            models.Index(fields=["topic"], name="courses_lecture_progress_topic"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id}/{self.topic_id} {self.max_step}"
+
+
 MAX_IMAGE_BYTES = 500 * 1024
 
 

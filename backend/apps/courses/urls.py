@@ -1,10 +1,15 @@
 from django.urls import URLPattern, path
 
-from apps.courses import quiz_views, views
+from apps.courses import progress_views, quiz_views, views
 
 urlpatterns: list[URLPattern] = [
     path("course/topics", views.TopicListView.as_view(), name="course-topics"),
     path("course/topics/<str:code>/lecture", views.LectureView.as_view(), name="course-lecture"),
+    path(
+        "course/topics/<str:code>/lecture/progress",
+        progress_views.LectureProgressView.as_view(),
+        name="course-lecture-progress",
+    ),
     path("course/images/<str:sha256>", views.LectureImageView.as_view(), name="course-image"),
     path("course/topics/<str:code>/quiz", quiz_views.QuizSummaryView.as_view(), name="quiz"),
     path(

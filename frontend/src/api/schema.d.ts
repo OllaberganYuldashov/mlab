@@ -291,6 +291,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course/topics/{code}/lecture/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ma'ruzaning ko'rilgan qadami (CNT-12) */
+        post: operations["course_topics_lecture_progress_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/course/topics/{code}/quiz": {
         parameters: {
             query?: never;
@@ -970,6 +987,23 @@ export interface paths {
          * @description Profil rasmini yuklash (PNG/JPEG/WebP ≤ 1 MB, qayta kodlanadi, EXIF'siz) yoki o'chirish.
          */
         delete: operations["me_profile_photo_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mavzular progressi (CNT-12) */
+        get: operations["me_progress_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2485,6 +2519,14 @@ export interface components {
             next: string | null;
             steps: components["schemas"]["LectureStepOut"][];
         };
+        LectureProgressInRequest: {
+            step: number;
+        };
+        LectureProgressOut: {
+            step: number;
+            total: number;
+            completed: boolean;
+        };
         LectureStepOut: {
             order: number;
             title: string;
@@ -2820,6 +2862,9 @@ export interface components {
             server_time: string;
             open: components["schemas"]["AccessWindowRow"][];
             next: components["schemas"]["AccessWindowRow"] | null;
+        };
+        MyProgress: {
+            topics: components["schemas"]["TopicProgress"][];
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -3394,6 +3439,45 @@ export interface components {
             steps: number;
             questions: number;
         };
+        TopicIndependentProgress: {
+            status: components["schemas"]["TopicIndependentProgressStatusEnum"];
+        };
+        /**
+         * @description * `not_started` - not_started
+         *     * `submitted` - submitted
+         * @enum {string}
+         */
+        TopicIndependentProgressStatusEnum: "not_started" | "submitted";
+        TopicLabProgress: {
+            status: components["schemas"]["TopicLabProgressStatusEnum"];
+            score: string | null;
+        };
+        /**
+         * @description * `not_started` - not_started
+         *     * `in_progress` - in_progress
+         *     * `submitted` - submitted
+         * @enum {string}
+         */
+        TopicLabProgressStatusEnum: "not_started" | "in_progress" | "submitted";
+        TopicLectureProgress: {
+            step: number;
+            total: number;
+            completed: boolean;
+        };
+        TopicProgress: {
+            code: string;
+            title: string;
+            order: number;
+            lecture: components["schemas"]["TopicLectureProgress"];
+            quiz: components["schemas"]["TopicQuizProgress"];
+            lab: components["schemas"]["TopicLabProgress"] | null;
+            independent: components["schemas"]["TopicIndependentProgress"] | null;
+        };
+        TopicQuizProgress: {
+            attempted: boolean;
+            /** @description Eng yaxshi urinish, foiz (0-100) */
+            best: number | null;
+        };
         TopicRef: {
             code: string;
             title: string;
@@ -3888,6 +3972,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LectureOut"];
+                };
+            };
+        };
+    };
+    course_topics_lecture_progress_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LectureProgressInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LectureProgressOut"];
                 };
             };
         };
@@ -4990,6 +5099,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    me_progress_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProgress"];
+                };
             };
         };
     };
