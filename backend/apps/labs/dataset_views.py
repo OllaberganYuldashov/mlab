@@ -18,7 +18,8 @@ from apps.accounts.permissions import IsStudent
 from apps.courses.models import Dataset
 from apps.labs.models import DatasetLabWork
 from apps.labs.notebook import NotebookError, notebook_validation_error, validate_notebook
-from apps.labs.views import LabSaveThrottle, SaveIn, _conflict
+from apps.labs.throttles import LabSaveThrottle
+from apps.labs.views import SaveIn, _conflict
 from apps.sections.models import Membership
 
 DatasetBriefOut = inline_serializer(

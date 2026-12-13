@@ -16,6 +16,7 @@ from channels.db import database_sync_to_async
 
 from apps.accounts.models import Role, User
 from apps.monitoring.realtime import monitor_group
+from apps.sections.access import visible_sections
 from apps.sections.consumers import (
     CLOSE_ERROR,
     CLOSE_FORBIDDEN,
@@ -25,7 +26,6 @@ from apps.sections.consumers import (
     StudentConsumer,
 )
 from apps.sections.realtime import user_group
-from apps.sections.views import visible_sections
 
 logger = logging.getLogger("mlab.realtime")
 STAFF_ROLES = (Role.INSTRUCTOR, Role.ADMIN, Role.SUPER_ADMIN)

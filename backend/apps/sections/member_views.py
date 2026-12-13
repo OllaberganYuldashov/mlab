@@ -19,6 +19,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.accounts.permissions import IsAdmin, IsInstructor, IsSuperAdmin
+from apps.sections.access import visible_sections
 from apps.sections.models import Membership, MembershipStatus
 from apps.sections.services import (
     JoinRefused,
@@ -26,7 +27,6 @@ from apps.sections.services import (
     move_membership,
     remove_membership,
 )
-from apps.sections.views import visible_sections
 
 MAX_BULK = 500
 STAFF_OR_INSTRUCTOR = (IsInstructor | IsAdmin | IsSuperAdmin,)

@@ -98,6 +98,7 @@
 - `backend/apps/labs/models.py` — Laboratoriya ishi (LAB-05): talaba x guruh x mavzu uchun bitta yozuv.
 - `backend/apps/labs/notebook.py` — Notebook holatining shakli (LAB-01, LAB-05); NUL va juftsiz surrogat — 400 `invalid_text` (#561).
 - `backend/apps/labs/progress.py` — Laboratoriyalar progressi (LAB-05, AGR-05, MON-01; #352): talaba va o'qituvchi uchun.
+- `backend/apps/labs/throttles.py` — Laboratoriya API throttle'lari (LAB-05, INT-01): talaba bo'yicha, IP emas (sinf — bitta NAT).
 - `backend/apps/labs/urls.py`
 - `backend/apps/labs/views.py` — Laboratoriya ishi API (I2-16; LAB-05, ACC-06).
 
@@ -133,7 +134,7 @@
 
 ## backend/apps/sections
 
-- `backend/apps/sections/access.py` — Kursga kirish (SEC-05): tasdiqlangan a'zo kursga avtomatik yozilgan — alohida obuna yo'q.
+- `backend/apps/sections/access.py` — Kirish qoidalari servisi (SEC-05, ARX-08): view'lar va WS consumer'lar uchun umumiy yordamchilar.
 - `backend/apps/sections/apps.py`
 - `backend/apps/sections/consumers.py` — Talabaning WebSocket ulanishi (ACC-05). Faqat serverdan xabar; mijoz yozgani o'qilmaydi.
 - `backend/apps/sections/deadline_views.py` — Mustaqil topshiriq muddatlari API (I1-10; ACC-10). Begona guruh — 404, talaba — 403.
@@ -189,7 +190,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 16 fayl
+- `backend/tests/` — 17 fayl
 - `backend/tests/accounts/` — 12 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl

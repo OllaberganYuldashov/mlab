@@ -4,9 +4,9 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-12, run 1/2). Run boshida **Sariq** edi: main CI `pip-audit` — Django 5.2.19 da 7 ta yangi CVE
-  (testlar yashil) → PR #626 (Django 5.2.20, 1-urinish) merge, main yana yashil. Ochiq `alert:red-light` yo'q
-  (main-guard #272/#273/#275 — soxta).
+- Holat: **Yashil** (2026-12-13, run 1/2): main CI yashil (`6b8d66f`), lokal backend 1953 passed (96%), ochiq
+  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Run davomida topildi: `test_grd_02_activity` dushanba
+  00:00–03:00 (Toshkent) da hafta chegarasida yiqiladi (main'da ham) → #637, PR #638 (test tuzatildi, kod to'g'ri).
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
@@ -16,16 +16,15 @@
   ready 48, blocked 20 (bog'liqlik). Effort: low 34% / medium 31% / high 35% (high — xavfsizlik, auth, migratsiya).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — merge bo'ldi (PR #541): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-12 run 1/2 (6 ball):** #544 prod tarmoqlari (`data`/`edge`/`sandbox` internal, `egress` faqat web, `public`
-  faqat caddy), Redis paroli, launcher tokeni faqat worker'da (PR #627, `needs:owner`, security-reviewer); #567 + #599
-  "Mening ma'lumotlarim" 5 bo'lim, JSON eksport yo'q (PR #628); #565 e'lon "(tahrirlangan)", plitkadagi eski xato, API vaqt
-  formati (shu PR).
-- **2026-12-12 run 2/2 (5 ball):** #561 parallel birinchi tasdiqlash va NUL/surrogat → 400 `invalid_text` (PR #623),
-  #560 baho < 90 bo'lsa `certificate_warning` + bekor qilingandan keyin qayta berish, qisman unikal (PR #624),
-  #562 DRF va parol xabarlari o'zbekcha — `locale/uz` + `config/po.py` (shu PR).
+- **2026-12-12 run 2/2 (5 ball):** #561 (PR #623), #560 (PR #624), #562 DRF va parol xabarlari o'zbekcha (PR #625).
+- **2026-12-13 run 1/2 (6 ball):** #632 tutor oqimi `apps/tutor/service.py` ga, view faqat HTTP (PR #634);
+  #630 beqaror byudjet testlari — asl sabab runner'da: vaqt bolaga **yuborilgandan keyin** o'lchanardi, CPU raqobatida
+  `timed_out` (AGR-04 cooldown) yo'qolardi; tuzatildi + soxta soatli testlar, yuklamada 20/20 (PR #636); #637 hafta
+  chegarasi testi (PR #638); #640 AuditLog tartibsiz o'qilgan test (PR #641); #556 `_student_context` → `sections.access.approved_membership_topic`, AST qoidasi
+  "view boshqa ilova `views` ini import qilmaydi" (shu PR). Davomi — #635 (`member_views` yordamchilari, blocked → #556).
 
 ## Keyingi task
-- Claude: #556, #630 (beqaror test), #632 (tutor servisi), #575 LAN pilot (`blocked` — PR #627), #569, #570, #568, #572–#574; ops: #548–#551 (`needs:owner`).
+- Claude: #635 (#556 dan keyin ready), #569, #570, #568, #572–#574, #563, #557, #558; #575 LAN pilot (`blocked` — PR #627); ops: #548–#551 (`needs:owner`).
 - Gemini: #579 mock-up (egasi tanlaydi), #598 (endi ready), #631 (tiplar), #593 mustaqil topshiriq UI (P1), #594 avtosaqlash, #595 sessiya, #583 layout,
   keyin #584–#598. #599 Claude tomonidan #567 bilan birga qilindi.
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.

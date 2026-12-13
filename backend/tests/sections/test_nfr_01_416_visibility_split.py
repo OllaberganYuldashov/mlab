@@ -19,8 +19,9 @@ from apps.accounts.models import Role
 from apps.audit.models import AuditLog
 from apps.courses.models import LectureImage, QuizAttempt, Topic
 from apps.monitoring.models import LiveStatus
+from apps.sections.access import visible_sections
 from apps.sections.models import AccessWindow, MembershipStatus, Section, WindowMode
-from apps.sections.views import sections_with_counts, visible_sections
+from apps.sections.views import sections_with_counts
 from tests.accounts.factories import make_user
 from tests.sections.factories import make_instructor, make_membership, make_section
 
