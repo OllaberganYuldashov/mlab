@@ -39,6 +39,15 @@
 | `reports` | Excel/PDF hisobotlar, ActivityEvent, "Mening ma'lumotlarim" | RPT |
 | `audit` | AuditLog, tizim holati | ADM |
 
+### Qatlamlar qoidasi (ARX-08, #556)
+
+- View (`views*.py`, `*_views.py`) faqat HTTP qatlami: kirish, ruxsat, validatsiya, javob. Biznes mantiq va
+  ilovalararo umumiy yordamchilar servis modullarida (`access.py`, `service.py`, `throttles.py`, `policy.py` ...).
+- View **boshqa ilovaning `views` modulini import qilmaydi** — `tests/test_arx_08_556_view_boundaries.py` (AST)
+  tekshiradi. Talabaning guruhi va mavzusi — `apps/sections/access.approved_membership_topic`, ko'rinadigan
+  guruhlar — `apps/sections/access.visible_sections`, laboratoriya throttle'lari — `apps/labs/throttles.py`.
+- Ustoz-AI: `apps/tutor/service.py` (kvota, qulf, provayder), view — faqat HTTP (#632).
+
 ## Ma'lumotlar modeli
 
 `docs/SRS.md` 3-bo'lim. Asosiy qoidalar:

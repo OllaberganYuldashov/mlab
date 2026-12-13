@@ -17,54 +17,28 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers, status
-from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
+from rest_framework.exceptions import NotFound, ValidationError
 from rest_framework.parsers import JSONParser
 from rest_framework.request import Request
 from rest_framework.response import Response
-from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Topic
 from apps.labs.models import LabEvent, LabEventKind, LabWork
 from apps.labs.notebook import NotebookError, notebook_validation_error, validate_notebook
+from apps.labs.throttles import LabEventThrottle, LabSaveThrottle
+from apps.sections.access import approved_membership_topic
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
-from apps.sections.models import AccessWindow, Membership, Section
+from apps.sections.models import AccessWindow, Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 
 # Bufer hajmi juda katta bo'lsa ham son sifatida yoziladi; undan kattasi — yolg'on qiymat.
 MAX_PASTE_SIZE = 10_000_000
-
-
-class LabSaveThrottle(SimpleRateThrottle):
-    """Avtosaqlash — talaba bo'yicha (bir sinf bitta NAT ortida bo'lgani uchun IP emas)."""
-
-    scope = "lab-save"
-
-    def get_rate(self) -> str:
-        return str(settings.LAB_SAVE_RATE)
-
-    def allow_request(self, request: Request, view: APIView) -> bool:
-        return request.method != "PUT" or super().allow_request(request, view)
-
-    def get_cache_key(self, request: Request, view: APIView) -> str:
-        return self.cache_format % {"scope": self.scope, "ident": str(request.user.pk)}
-
-
-class LabEventThrottle(LabSaveThrottle):
-    scope = "lab-event"
-
-    def get_rate(self) -> str:
-        return str(settings.LAB_EVENT_RATE)
-
-    def allow_request(self, request: Request, view: APIView) -> bool:
-        return SimpleRateThrottle.allow_request(self, request, view)
 
 
 WorkOut = inline_serializer(
@@ -116,19 +90,6 @@ SaveIn = inline_serializer(
 )
 
 
-def _student_context(user: Any, code: str) -> tuple[User, Section, Topic]:
-    assert isinstance(user, User)  # IsStudent kafolatlaydi  # noqa: S101
-    membership = (
-        Membership.objects.approved().filter(student=user).select_related("section__course").first()
-    )
-    if membership is None:
-        raise PermissionDenied("Siz hali tasdiqlangan guruh a'zosi emassiz.")
-    topic = Topic.objects.filter(course_id=membership.section.course_id, code=code).first()
-    if topic is None:
-        raise NotFound
-    return user, membership.section, topic
-
-
 def _work_payload(
     work: LabWork | None, policy: SubmissionStatus, section: Section, topic: Topic
 ) -> dict[str, Any]:
@@ -162,7 +123,7 @@ class MyLabWorkView(APIView):
 
     @extend_schema(responses={200: WorkOut}, summary="Mening laboratoriya ishim")
     def get(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         work = LabWork.objects.filter(student=student, section=section, topic=topic).first()
         policy = submission_policy(section, topic, timezone.now())
         return Response(_work_payload(work, policy, section, topic))
@@ -173,7 +134,7 @@ class MyLabWorkView(APIView):
         summary="Avtosaqlash (optimistik versiya bilan)",
     )
     def put(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         data = request.data if isinstance(request.data, dict) else {}
         version = data.get("version")
         if type(version) is not int or version < 0:
@@ -243,7 +204,7 @@ class MyLabEventView(APIView):
 
     @extend_schema(request=_EventIn, responses={201: EventOut}, summary="Laboratoriya hodisasi")
     def post(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         data = _EventIn(data=request.data)
         data.is_valid(raise_exception=True)
         # #413: oyna yopiq — hodisa yozilmaydi (autosave bilan bir xil javob).

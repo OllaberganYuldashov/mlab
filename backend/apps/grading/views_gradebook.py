@@ -22,9 +22,9 @@ from rest_framework.views import APIView
 
 from apps.certificates import service as cert_service
 from apps.grading import gradebook
+from apps.sections.access import visible_sections
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import Section
-from apps.sections.views import visible_sections
 from config.api import UserSettingThrottle
 
 MAX_PAGE_SIZE = 100

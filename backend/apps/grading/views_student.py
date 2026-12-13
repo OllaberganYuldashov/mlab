@@ -40,8 +40,7 @@ from apps.grading.models import (
     WorkKind,
 )
 from apps.grading.models import SubmissionStatus as SubmissionState
-from apps.labs.views import _student_context
-from apps.sections.access import can_access_course
+from apps.sections.access import approved_membership_topic, can_access_course
 from apps.sections.models import Section
 from apps.sections.policy import SubmissionStatus, submission_policy
 from apps.sections.settings import effective_settings
@@ -142,7 +141,7 @@ class MyAssignmentView(APIView):
 
     @extend_schema(responses={200: AssignmentOut}, summary="Mening topshirig'im (shart va testlar)")
     def get(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         if submission_policy(section, topic, timezone.now()) == SubmissionStatus.CLOSED:
             return _lab_closed()
         assignment = _topic_assignment(section, topic)
@@ -358,7 +357,7 @@ class MySubmissionsView(APIView):
 
     @extend_schema(responses={200: SubmissionListOut}, summary="Mening urinishlarim (oxirgi 20)")
     def get(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         assignment = _topic_assignment(section, topic)
         if assignment is None:
             return _no_assignment()
@@ -383,7 +382,7 @@ class MySubmissionsView(APIView):
         summary="Topshirish: kod navbatga qo'yiladi (yashirin testlar sandbox'da)",
     )
     def post(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         data = _SubmitIn(data=request.data)
         data.is_valid(raise_exception=True)
         policy = submission_policy(section, topic, timezone.now())

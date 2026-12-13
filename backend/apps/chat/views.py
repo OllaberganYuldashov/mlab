@@ -51,10 +51,10 @@ from apps.chat.models import (
     MessageScope,
 )
 from apps.courses.models import Topic
+from apps.sections.access import visible_sections
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.settings import effective_settings
-from apps.sections.views import visible_sections
 from config.api import UserSettingThrottle, api_datetime
 from config.text import ensure_valid_text
 

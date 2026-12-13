@@ -17,10 +17,11 @@ from apps.accounts.models import User
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import MAX_LATE_HOURS, AiMode
+from apps.sections.access import visible_sections
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR
 from apps.sections.models import Section
 from apps.sections.settings import OVERRIDABLE, course_defaults, effective_settings, overrides
-from apps.sections.views import _locked_visible_section, visible_sections
+from apps.sections.views import _locked_visible_section
 
 
 class OverridesSerializer(serializers.Serializer[Any]):

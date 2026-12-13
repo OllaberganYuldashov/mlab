@@ -24,12 +24,13 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.models import Role, User
+from apps.accounts.models import User
 from apps.accounts.permissions import IsAdmin, IsInstructor, IsSuperAdmin
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import Course
 from apps.monitoring.models import LiveStatus
+from apps.sections.access import visible_sections
 from apps.sections.models import (
     AccessWindow,
     Membership,
@@ -52,19 +53,6 @@ class SectionCursorPagination(CursorPagination):
     page_size = 50
     page_size_query_param = "page_size"
     max_page_size = 100
-
-
-def visible_sections(user: User) -> QuerySet[Section]:
-    """Foydalanuvchi ko'ra oladigan guruhlar — yengil ko'rinish tekshiruvi (JOIN va COUNT yo'q).
-
-    Obyekt darajasidagi qoida bitta joyda: har endpoint va WS ulanish shu yerdan (#416).
-    """
-    qs = Section.objects.all()
-    if user.role == Role.INSTRUCTOR:
-        return qs.filter(instructor=user)
-    if user.role in (Role.ADMIN, Role.SUPER_ADMIN):
-        return qs
-    return qs.none()
 
 
 def _count(queryset: QuerySet[Any]) -> Subquery:

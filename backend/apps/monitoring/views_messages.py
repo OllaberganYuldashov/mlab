@@ -23,8 +23,8 @@ from rest_framework.views import APIView
 from apps.accounts.models import User
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Topic
-from apps.labs.views import _student_context
 from apps.monitoring.models import MESSAGE_MAX_LENGTH, InstructorMessage
+from apps.sections.access import approved_membership_topic
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.realtime import user_event
@@ -111,7 +111,7 @@ class LabMessagesView(APIView):
         summary="O'qituvchidan kelgan xabarlar (MON-05)",
     )
     def get(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         rows = (
             InstructorMessage.objects.filter(student=student, section=section, topic=topic)
             .select_related("sender")

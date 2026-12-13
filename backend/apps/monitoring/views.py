@@ -33,9 +33,10 @@ from rest_framework.views import APIView
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import Topic
 from apps.grading.models import AssignmentStep
-from apps.labs.views import LabSaveThrottle, _student_context
+from apps.labs.throttles import LabSaveThrottle
 from apps.monitoring import activity, realtime, service, snapshot
 from apps.monitoring.models import STEP_MAX_LENGTH, LiveStatus
+from apps.sections.access import approved_membership_topic
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership, Section
 from apps.sections.policy import SubmissionStatus, submission_policy
@@ -77,7 +78,7 @@ class LabActivityView(APIView):
         summary="Laboratoriyadagi faollik: heartbeat, qadam, xato",
     )
     def post(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         data = ActivityIn(data=request.data)
         data.is_valid(raise_exception=True)
         step: str | None = data.validated_data.get("step")
@@ -144,13 +145,13 @@ class LabHelpView(APIView):
 
     @extend_schema(responses={200: HelpOut}, summary="Yordam so'rovi holati (MON-04)")
     def get(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         item = LiveStatus.objects.filter(student=student, section=section, topic=topic).first()
         return Response(_help_state(item))
 
     @extend_schema(request=None, responses={200: HelpOut}, summary="Yordam so'rash (idempotent)")
     def post(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         if submission_policy(section, topic, timezone.now()) == SubmissionStatus.CLOSED:
             return Response(
                 {"code": "lab_closed", "detail": "Laboratoriya yopiq."},
@@ -162,7 +163,7 @@ class LabHelpView(APIView):
 
     @extend_schema(responses={200: HelpOut}, summary="Yordam so'rovini bekor qilish (idempotent)")
     def delete(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         item = service.cancel_help(student.pk, section.pk, topic.pk)
         _publish(section, topic, student.pk)
         return Response(_help_state(item))

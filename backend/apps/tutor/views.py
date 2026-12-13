@@ -41,7 +41,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.permissions import IsStudent
 from apps.courses.models import AiMode
-from apps.labs.views import _student_context
+from apps.sections.access import approved_membership_topic
 from apps.sections.member_views import STAFF_OR_INSTRUCTOR, _visible_section_id
 from apps.sections.models import Membership
 from apps.tutor import quota, service
@@ -101,7 +101,7 @@ class TutorStatusView(APIView):
         summary="Ustoz-AI holati (rejim va qolgan kunlik limit)",
     )
     def get(self, request: Request, code: str) -> Response:
-        student, section, topic = _student_context(request.user, code)
+        student, section, topic = approved_membership_topic(request.user, code)
         mode, deny_code = resolve_ai_mode(section, topic)
         return Response(
             {
@@ -187,7 +187,7 @@ class TutorAskView(APIView):
 
     @staticmethod
     def _prepare_ask(user: Any, code: str, payload: Any) -> service.Prepared | service.Outcome:
-        student, section, topic = _student_context(user, code)
+        student, section, topic = approved_membership_topic(user, code)
         data = _AskIn(data=payload)
         data.is_valid(raise_exception=True)
         return service.prepare(
