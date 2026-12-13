@@ -236,7 +236,7 @@ def test_grd_02_week_starts_on_monday_in_local_time() -> None:
 
 def test_grd_02_activity_component_in_final_score_and_api() -> None:
     now = timezone.now()
-    # #637: hamma vaqt joriy haftada. Avval `now - 3h` edi: dushanba 00:00-03:00 (mahalliy) da o'tgan
+    # #637: vaqtlar joriy haftada. Avval `now - 3h` edi: dushanba 00:00-03:00 (mahalliy) da o'tgan
     # haftaga tushib, muntazamlik 1/2 hafta (83.33%) bo'lardi.
     week_start = timezone.make_aware(datetime.combine(_week(now), time.min))
     start = max(now - timedelta(hours=3), week_start)
