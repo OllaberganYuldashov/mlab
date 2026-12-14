@@ -19,6 +19,7 @@ from django.db import models, transaction
 from django.db.models import F, Func, Q, TextField
 from django.db.models.functions import Now
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext_lazy as _
 
 # Egasining qarori (#8): Hemis ID — 12 xonali, faqat ASCII raqamlar.
@@ -140,6 +141,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
     date_joined = models.DateTimeField(_("ro'yxatdan o'tgan vaqt"), default=timezone.now)
     updated_at = models.DateTimeField(_("o'zgartirilgan vaqt"), auto_now=True)
+    # AUTH-10 (#574): oshirilsa, shu foydalanuvchining boshqa barcha sessiyalari bekor bo'ladi
+    # (sessiya xeshi o'zgaradi). `apps.sections.proctoring` — nazorat oynasi paytidagi kirish.
+    session_epoch = models.PositiveIntegerField(_("sessiya davri"), default=0, db_default=0)
 
     objects: ClassVar[UserManager] = UserManager()
 
@@ -211,6 +215,18 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def has_module_perms(self, app_label: str) -> bool:
         return False
+
+    def _get_session_auth_hash(self, secret: str | None = None) -> str:
+        """AUTH-10: xesh parol va `session_epoch`dan. 0 da — Django'ning o'zi (eski sessiyalar
+        deploy'dan keyin ham amal qiladi); `SECRET_KEY_FALLBACKS` ham shu yo'ldan o'tadi."""
+        if not self.session_epoch:
+            return str(super()._get_session_auth_hash(secret=secret))  # type: ignore[misc]  # stubs'da yo'q
+        return salted_hmac(
+            "apps.accounts.User.session_epoch",
+            f"{self.password}:{self.session_epoch}",
+            secret=secret,
+            algorithm="sha256",
+        ).hexdigest()
 
     def clean(self) -> None:
         super().clean()

@@ -64,6 +64,11 @@ class Action(models.TextChoices):
     CERTIFICATE_REVOKED = "certificate_revoked", _("Sertifikat bekor qilindi")
     # #489: infratuzilma xatosidan keyin qayta baholash (`manage.py regrade_submissions`)
     SUBMISSION_REGRADED = "submission_regraded", _("Topshiriq qayta baholashga qo'yildi")
+    # AUTH-10 (#574): nazorat oynasi paytidagi kirish boshqa sessiyalarni bekor qildi
+    SESSION_REPLACED_PROCTORED = (
+        "session_replaced_proctored",
+        _("Nazorat oynasida boshqa sessiyalar yopildi"),
+    )
 
 
 class AuditLogQuerySet(models.QuerySet["AuditLog"]):

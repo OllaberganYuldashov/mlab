@@ -154,6 +154,7 @@
 - `backend/apps/sections/models.py` — Guruhlar va a'zolik (SEC, I1-01).
 - `backend/apps/sections/planning.py` — ACC-04: takroriy jadval yordamchisi — haftalik slotlar bo'yicha mavzularni joylashtirish.
 - `backend/apps/sections/policy.py` — Topshirish siyosati (I1-10; ACC-06..08, ACC-10). I3 topshirish va baholash shuni chaqiradi.
+- `backend/apps/sections/proctoring.py` — Nazorat oynasi paytida bitta faol sessiya (AUTH-10, ACC-09; #574).
 - `backend/apps/sections/realtime.py` — Real vaqt xabarlari (ACC-05). Xabar tranzaksiya tasdiqlangandan keyin ketadi (`on_commit`).
 - `backend/apps/sections/routing.py`
 - `backend/apps/sections/serializers.py` — Guruh API serializer'lari (I1-02).
@@ -201,7 +202,7 @@
 ## backend/tests
 
 - `backend/tests/` — 17 fayl
-- `backend/tests/accounts/` — 12 fayl
+- `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 6 fayl

@@ -170,6 +170,8 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    # AUTH-10 (#574): 403 `not_authenticated` javobida `code` maydoni.
+    "EXCEPTION_HANDLER": "config.api.api_exception_handler",
     # Caddy ortida: X-Forwarded-For dagi oxirgi N proksi (prod'da 1). Throttle shu IP bo'yicha.
     "NUM_PROXIES": env.optional_int("TRUSTED_PROXY_COUNT", 0),
 }
