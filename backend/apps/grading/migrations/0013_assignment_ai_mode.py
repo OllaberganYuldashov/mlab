@@ -6,7 +6,6 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("courses", "0014_lecture_progress"),
         ("grading", "0012_independent_work_kind"),
     ]
 

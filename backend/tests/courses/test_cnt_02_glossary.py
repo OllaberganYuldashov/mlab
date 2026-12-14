@@ -243,3 +243,7 @@ def test_cnt_02_glossary_migration_is_reversible() -> None:
     executor.migrate([("courses", "0011_backfill_question_snapshot")])
     executor.loader.build_graph()
     executor.migrate([("courses", "0012_glossary_term")])
+    # Keyingi transaction testlari uchun sxema to'liq holatga qaytadi (#563: 0012 da to'xtash
+    # boshqa ilovalarning courses'ga bog'liq migratsiyalarini qaytarilmagan holda qoldirardi).
+    executor.loader.build_graph()
+    executor.migrate(executor.loader.graph.leaf_nodes())
