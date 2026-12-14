@@ -199,6 +199,11 @@ class LoginView(APIView):
         if not isinstance(user, User):
             return Response({"detail": LOGIN_FAILED}, status=status.HTTP_400_BAD_REQUEST)
         login(django_request, user)  # sessiya kaliti yangilanadi (session fixation'ga qarshi)
+        # AUTH-10 (#574): nazorat oynasi paytida boshqa sessiyalar yopiladi. Ilovalar chegarasi:
+        # sections'ga kech import (LogoutView'dagi kabi).
+        from apps.sections.proctoring import end_other_sessions_if_proctored
+
+        end_other_sessions_if_proctored(django_request, user)
         return Response(MeSerializer(user).data)
 
 

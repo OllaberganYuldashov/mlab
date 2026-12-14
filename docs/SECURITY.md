@@ -114,6 +114,17 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 
 Hisoblagichlar Redis'da Lua skripti bilan atomik (TTL'siz yoki manfiy qiymat qolmaydi); kalitlar SHA-256 xeshi.
 
+## Nazorat oynasida bitta sessiya (AUTH-10, #574)
+
+- Talabaning tasdiqlangan guruhida `proctored` kirish oynasi **ochiq** bo'lsa, har yangi kirish `User.session_epoch`ni
+  oshiradi: sessiya xeshi (`get_session_auth_hash`) o'zgaradi, boshqa barcha sessiyalar keyingi HTTP so'rovida
+  403 `{"code": "not_authenticated"}`, WebSocket qayta ulanishida 4403 oladi; ochiq soketlar darhol `force.close`.
+  Audit: `session_replaced_proctored` (guruh, mavzu, maskalangan IP; sessiya kaliti yozilmaydi).
+- `session_epoch = 0` da xesh Django'nikiga teng — deploy mavjud sessiyalarni bekor qilmaydi.
+- Qoldiq xavf (tanlov #574): oyna ochilishidan **oldin** ikki joyda kirgan talabaning ikkala sessiyasi oyna paytidagi
+  keyingi kirishigacha amal qiladi. Nazorat ishi boshida talabalar qayta kirsa (yoki o'qituvchi kompyuterlarda
+  kirishni so'rasa) — faqat oxirgisi qoladi. O'qituvchi va admin cheklanmaydi.
+
 ## Sandbox tahdidlar modeli (SRS 8-bo'lim)
 
 | Tahdid | Himoya |

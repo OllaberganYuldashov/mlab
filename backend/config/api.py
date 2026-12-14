@@ -9,10 +9,12 @@ from typing import Any
 from django.conf import settings
 from drf_spectacular.utils import inline_serializer
 from rest_framework import serializers
+from rest_framework.exceptions import NotAuthenticated
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
+from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
-from rest_framework.views import APIView
+from rest_framework.views import APIView, exception_handler
 
 from apps.accounts.models import Role
 from apps.accounts.permissions import has_role
@@ -69,3 +71,17 @@ def inline_factory(name: str, fields: dict[str, Any]) -> Callable[..., Any]:
         return cls(**kwargs)
 
     return make
+
+
+def api_exception_handler(exc: Exception, context: dict[str, Any]) -> Response | None:
+    """DRF xato javobi + `code` (AUTH-10, #574): `not_authenticated` — sessiya tugagan yoki
+    nazorat oynasida boshqa joydan kirilgan; frontend (#595) "Sessiya tugadi" ni shundan ajratadi
+    (`permission_denied` 403 bilan aralashmaydi)."""
+    response = exception_handler(exc, context)
+    if (
+        response is not None
+        and isinstance(exc, NotAuthenticated)
+        and isinstance(response.data, dict)
+    ):
+        response.data.setdefault("code", exc.default_code)
+    return response
