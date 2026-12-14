@@ -5,8 +5,8 @@
 
 ## Sog'liq
 - Holat: **Yashil** (2026-12-14, run 1/2): main CI yashil (`ca958cb`), lokal backend 2024 passed (95%), ochiq
-  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Eslatma: parallel yuklamada
-  `test_agr_08_concurrent_first_open_creates_single_record` va `test_nfr_01_asgi_parallel_*` ba'zan yiqiladi, alohida yashil.
+  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). PR #647 1-urinishda qizil (migratsiya bog'liqligi va
+  glossary migratsiya testi sxemani to'liq qaytarmasdi) — o'sha PR'da tuzatildi.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
