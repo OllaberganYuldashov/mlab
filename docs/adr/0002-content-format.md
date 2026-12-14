@@ -51,3 +51,7 @@ content/
 - **2026-11-24 (I3-02):** `labs/<A##>-<slug>/` — `assignment.yaml`, `variants/`, `tests/visible|hidden/`; `solutions/` import qilinmaydi. Yangi `apps.grading` (Assignment, AssignmentStep, Variant, TestFile). Import buyrug'i avval kurs va topshiriqlarni tekshiradi, keyin bitta tranzaksiyada yozadi.
 - **2026-12-06 (#357, CNT-02):** `content/glossary.yaml` — kurs glossariysi (`slug`, `term`, `definition`, ixtiyoriy `example` va `topics`). Ma'ruzada `[[atama]]` yoki `[[matn|atama]]` havolalari importda tekshiriladi (`glossary.yaml` dagi `slug` yoki `term` da bo'lishi shart; kod bloklari bundan mustasno). Bazada `GlossaryTerm` saqlanadi va `content_hash` ga kiradi.
 - **2026-12-06 (#376, AGR-07):** `labs/<A##>-<slug>/independent/` — mustaqil topshiriq formati: `task.yaml` (`statement`, `steps` jami 100), `tests/visible|hidden/<qadam>.py` (`AssignmentStep.kind = "independent"`) va `solutions/` (`import_content` o'qimaydi, `check_lab_solutions` tekshiradi).
+- **2026-12-14 (#563, AI-01):** `assignment.yaml` da ixtiyoriy `ai_mode` — `off|guide|explain|full` (default `full`),
+  `Assignment.ai_mode` ga yoziladi (CHECK cheklovi bilan). Samarali AI rejimi — `min(topshiriq, guruh chegarasi)`
+  (`sections.settings.effective_ai_mode`); `off` — tutor 403 `ai_disabled`. Qo'shtirnoqsiz `off` (YAML 1.1 da `false`)
+  ham `off` deb qabul qilinadi. Kursdagi lab'larda qiymat qo'yilmagan — qayerda cheklash egasining kontent qarori.

@@ -123,7 +123,9 @@ Har biri: umumiy topshiriq, 3 daraja × kamida 5 variant, 1 challenge, 1 mustaqi
 ```text
 labs/A01-pandas-numpy/
   assignment.yaml            # code, title, topic (M02), statement ({parametr} bilan), steps [{key, title, points}] — jami 100,
-                             # challenge, independent (ixtiyoriy)
+                             # challenge, independent (ixtiyoriy);
+                             # ai_mode (ixtiyoriy, AI-01 #563): off|guide|explain|full, default full — guruh
+                             # chegarasi (ai_max_mode) undan yuqori bo'lsa ham topshiriq rejimi oshmaydi
   variants/basic-1.yaml      # params: {dataset: iris, column: ...}; har daraja (basic, medium, advanced) kamida 5 ta
   tests/visible/<qadam>.py   # "Tekshirish" — brauzerda (ixtiyoriy)
   tests/hidden/<qadam>.py    # "Topshirish" — faqat sandbox'da, har qadamga majburiy; talabaga hech qachon ko'rinmaydi

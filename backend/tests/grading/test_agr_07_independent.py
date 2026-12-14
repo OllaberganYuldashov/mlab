@@ -446,6 +446,9 @@ def test_agr_07_independent_migration_is_reversible() -> None:
     executor.migrate([("grading", "0011_submission_requeued_at")])
     executor.loader.build_graph()
     executor.migrate([("grading", "0012_independent_work_kind")])
+    # Keyingi transaction testlari uchun sxema to'liq holatga qaytadi (#563: grading.0013 ai_mode).
+    executor.loader.build_graph()
+    executor.migrate(executor.loader.graph.leaf_nodes())
 
 
 def test_agr_07_491_fallback_code_requires_topic_in_course_acc_01(ind_content: Path) -> None:

@@ -215,7 +215,8 @@ class _Reader:
                     continue
                 raise ContentError(rel, 1, f"'{key}' kaliti yo'q")
             value = data[key]
-            if isinstance(value, bool) or not isinstance(value, expected):
+            allowed = expected if isinstance(expected, tuple) else (expected,)
+            if (isinstance(value, bool) and bool not in allowed) or not isinstance(value, expected):
                 raise ContentError(rel, lines[key], f"'{key}' qiymati noto'g'ri turda")
             if isinstance(value, str) and not value.strip():
                 raise ContentError(rel, lines[key], f"'{key}' bo'sh")
