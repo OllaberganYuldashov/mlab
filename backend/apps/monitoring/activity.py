@@ -16,6 +16,7 @@ import logging
 import re
 from datetime import timedelta
 from typing import Any
+from urllib.parse import parse_qs
 
 from django.db import IntegrityError, transaction
 from django.utils import timezone
@@ -36,6 +37,8 @@ _PATH_RE = re.compile(r"^/[A-Za-z0-9/_.\-]*\Z")
 # Uzun tasodifiy ko'rinadigan segment (token, kod) — saqlanmaydi.
 _TOKENISH_RE = re.compile(r"^[A-Za-z0-9_\-]{24,}\Z")
 _SECRET_PREFIXES = ("/join/",)
+_LECTURE_RE = re.compile(r"^/topics/[A-Z][0-9]{2}\Z")
+_STEP_RE = re.compile(r"^[0-9]{1,3}\Z")
 
 
 def hash_session_key(key: str) -> str:
@@ -81,15 +84,25 @@ def device_from_user_agent(raw: str) -> tuple[str, str, str]:
 
 
 def normalize_path(raw: str) -> str:
-    """Brauzer sahifa yo'li: faqat yo'l qismi; noto'g'ri bo'lsa ValueError."""
-    path = raw.split("?", 1)[0].split("#", 1)[0]
+    """Brauzer sahifa yo'li: faqat yo'l qismi; noto'g'ri bo'lsa ValueError.
+
+    Yagona istisno (RPT-06, #568): ma'ruza sahifasining `?step=N` (1-3 raqam) qadami saqlanadi —
+    "Talaba kartasi" lentasida "Ma'ruza M04, 3-qadam". Boshqa query va fragment tashlanadi.
+    """
+    path, _sep, rest = raw.partition("?")
+    path = path.split("#", 1)[0]
     if len(path) > PATH_MAX_LENGTH or not _PATH_RE.match(path):
         raise ValueError("Sahifa yo'li noto'g'ri.")
     for prefix in _SECRET_PREFIXES:
         if path.startswith(prefix):
             return prefix + REDACTED
     parts = [REDACTED if _TOKENISH_RE.match(p) else p for p in path.split("/")]
-    return "/".join(parts)
+    path = "/".join(parts)
+    if _LECTURE_RE.match(path):
+        step = parse_qs(rest.split("#", 1)[0]).get("step", [""])[0]
+        if _STEP_RE.match(step):
+            return f"{path}?step={step}"
+    return path
 
 
 def _ip(request: Any) -> str | None:

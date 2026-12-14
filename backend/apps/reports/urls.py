@@ -1,6 +1,6 @@
 from django.urls import URLPattern, path
 
-from apps.reports import views, views_my_data, views_progress
+from apps.reports import views, views_card, views_my_data, views_progress
 
 urlpatterns: list[URLPattern] = [
     path("me/data", views_my_data.MyDataView.as_view(), name="my-data"),
@@ -24,5 +24,16 @@ urlpatterns: list[URLPattern] = [
         "sections/<int:section_id>/students/<int:student_id>/report.pdf",
         views.StudentReportPdfView.as_view(),
         name="section-student-report-pdf",
+    ),
+    # RPT-06 (#568): talaba kartasi va faollik lentasi
+    path(
+        "sections/<int:section_id>/students/<int:student_id>/card",
+        views_card.StudentCardView.as_view(),
+        name="section-student-card",
+    ),
+    path(
+        "sections/<int:section_id>/students/<int:student_id>/feed",
+        views_card.StudentFeedView.as_view(),
+        name="section-student-feed",
     ),
 ]

@@ -1715,6 +1715,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sections/{section_id}/students/{student_id}/card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Talaba kartasi (RPT-06)
+         * @description RPT-06: guruh o'qituvchisi (o'z guruhi) va admin.
+         */
+        get: operations["sections_students_card_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/students/{student_id}/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Talaba faollik lentasi (RPT-06)
+         * @description RPT-06: faollik lentasi, keyset paginatsiya (eng yangisi birinchi).
+         */
+        get: operations["sections_students_feed_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/students/{student_id}/report.pdf": {
         parameters: {
             query?: never;
@@ -3236,6 +3276,13 @@ export interface components {
             time: string;
             minutes: number;
         };
+        /**
+         * @description * `submission` - submission
+         *     * `lab` - lab
+         *     * `page` - page
+         * @enum {string}
+         */
+        SourceEnum: "submission" | "lab" | "page";
         StaffFinalScore: {
             /** Format: decimal */
             total: string;
@@ -3258,6 +3305,120 @@ export interface components {
             id: number;
             hemis_id: string;
             full_name: string;
+        };
+        StudentCard: {
+            score: components["schemas"]["FinalScore"];
+            student: components["schemas"]["StudentCardProfile"];
+            memberships: components["schemas"]["StudentCardMembership"][];
+            topics: components["schemas"]["TopicProgress"][];
+            submissions: components["schemas"]["StudentCardSubmissions"];
+            quizzes: components["schemas"]["StudentCardQuizzes"];
+            sessions: components["schemas"]["StudentCardSessions"];
+            tutor: components["schemas"]["StudentCardTutor"];
+        };
+        StudentCardMembership: {
+            section: string;
+            status: string;
+            /** Format: date-time */
+            requested_at: string;
+            /** Format: date-time */
+            decided_at: string | null;
+        };
+        StudentCardProfile: {
+            id: number;
+            full_name: string;
+            hemis_id: string;
+            direction: string | null;
+            photo_url: string | null;
+            email: string;
+            phone: string;
+            /** Format: date-time */
+            date_joined: string;
+            /** Format: date-time */
+            last_login: string | null;
+        };
+        StudentCardQuizzes: {
+            total: number;
+            items: components["schemas"]["StudentCardQuizzesItem"][];
+        };
+        StudentCardQuizzesItem: {
+            topic: string;
+            number: number;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            submitted_at: string | null;
+            score: number | null;
+            max_score: number;
+        };
+        StudentCardSessions: {
+            total: number;
+            items: components["schemas"]["StudentCardSessionsItem"][];
+        };
+        StudentCardSessionsItem: {
+            id: number;
+            /** Format: date-time */
+            started_at: string;
+            /** Format: date-time */
+            last_seen_at: string;
+            /** Format: date-time */
+            ended_at: string | null;
+            online_seconds: number;
+            ip: string | null;
+            device: string;
+            browser: string;
+            os: string;
+        };
+        StudentCardSubmissions: {
+            total: number;
+            items: components["schemas"]["StudentCardSubmissionsItem"][];
+        };
+        StudentCardSubmissionsItem: {
+            id: number;
+            assignment: string;
+            topic: string;
+            title: string;
+            kind: string;
+            status: string;
+            score: number | null;
+            final_score: string | null;
+            penalty_percent: number;
+            policy: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+        };
+        StudentCardTutor: {
+            total: number;
+            items: components["schemas"]["StudentCardTutorItem"][];
+        };
+        StudentCardTutorItem: {
+            id: number;
+            topic: string;
+            mode: string;
+            outcome: string;
+            question: string;
+            /** Format: date-time */
+            created_at: string;
+        };
+        StudentFeedItem: {
+            /** Format: date-time */
+            at: string;
+            source: components["schemas"]["SourceEnum"];
+            id: number;
+            kind: string;
+            /** @description Odam o'qiydigan yorliq */
+            label: string;
+            topic: string | null;
+            detail: {
+                [key: string]: unknown;
+            };
+        };
+        StudentFeedPage: {
+            /** @description Keyingi sahifa URL'i */
+            next: string | null;
+            results: components["schemas"]["StudentFeedItem"][];
         };
         StudentIndependentSubmissionItem: {
             id: number;
@@ -6229,6 +6390,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActivityReport"];
+                };
+            };
+        };
+    };
+    sections_students_card_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentCard"];
+                };
+            };
+        };
+    };
+    sections_students_feed_retrieve: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                section_id: number;
+                student_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentFeedPage"];
                 };
             };
         };
