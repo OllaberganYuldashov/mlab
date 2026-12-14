@@ -188,9 +188,9 @@ class StudentFeedView(APIView):
         summary="Talaba faollik lentasi (RPT-06)",
     )
     def get(self, request: Request, section_id: int, student_id: int) -> Response:
+        section, student = _member(request, section_id, student_id)  # avval ruxsat (404), keyin 400
         query = _FeedQuery(data=request.query_params)
         query.is_valid(raise_exception=True)
-        section, student = _member(request, section_id, student_id)
         token = query.validated_data.get("cursor")
         try:
             cursor = card.Cursor.decode(token) if token else None
