@@ -26,7 +26,7 @@ from typing import Any
 from django.db import transaction
 
 from apps.courses.content import ContentError, ImportReport, _Reader
-from apps.courses.models import Course, Topic
+from apps.courses.models import AiMode, Course, Topic
 from apps.grading.models import (
     Assignment,
     AssignmentStep,
@@ -67,6 +67,7 @@ class LabData:
     # (daraja, raqam) -> tushunish savollari; javoblar faqat serverda (INT-02)
     questions: dict[tuple[str, int], list[dict[str, Any]]]
     independent_steps: tuple[StepData, ...] = ()
+    ai_mode: AiMode = AiMode.FULL
 
 
 def _compile(rel: str, source: str) -> None:
@@ -194,6 +195,18 @@ def _load_independent(
     return statement, _load_step_tests(reader, ind_dir, steps_raw, keys)
 
 
+def _ai_mode(rel: str, line: int | None, raw: str | bool) -> AiMode:
+    """AI-01 (#563): `ai_mode` — off|guide|explain|full.
+
+    YAML 1.1 qo'shtirnoqsiz `off` ni `False` deb o'qiydi — uni `off` deb qabul qilamiz;
+    `true`/`on` esa rejim emas.
+    """
+    value = AiMode.OFF.value if raw is False else raw
+    if not isinstance(value, str) or value not in AiMode.values:
+        raise ContentError(rel, line, f"'ai_mode' bittasi: {', '.join(AiMode.values)}")
+    return AiMode(value)
+
+
 def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
     rel_dir = reader.rel(lab_dir)
     match = _DIR_RE.match(lab_dir.name)
@@ -208,8 +221,9 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
             "steps": list,
             "challenge": str,
             "independent": str,
+            "ai_mode": (str, bool),
         },
-        optional=frozenset({"challenge", "independent"}),
+        optional=frozenset({"challenge", "independent", "ai_mode"}),
     )
     rel, lines = reader.rel(path), meta["__lines__"]
     code = meta["code"]
@@ -217,6 +231,7 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
         raise ContentError(
             rel, lines["code"], "kod formati A## va papka nomi '<kod>-<slug>' bo'lishi kerak"
         )
+    ai_mode = _ai_mode(rel, lines.get("ai_mode"), meta.get("ai_mode", AiMode.FULL.value))
     steps_raw, keys = _parse_steps_meta(rel, lines["steps"], meta["steps"])
     steps = _load_step_tests(reader, lab_dir, steps_raw, keys)
     ind_statement, ind_steps = _load_independent(
@@ -272,6 +287,7 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
         variants=tuple(sorted(variants)),
         questions=questions,
         independent_steps=ind_steps,
+        ai_mode=ai_mode,
     )
 
 
@@ -335,6 +351,7 @@ def apply_labs(
             "statement": lab.statement,
             "challenge": lab.challenge,
             "independent": lab.independent,
+            "ai_mode": lab.ai_mode,
         }
         assignment = existing.get(lab.code)
         if assignment is None:

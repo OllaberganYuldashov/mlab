@@ -14,7 +14,7 @@ from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.courses.models import Course
+from apps.courses.models import AiMode, Course
 
 
 class Level(models.TextChoices):
@@ -33,6 +33,15 @@ class Assignment(models.Model):
     statement = models.TextField(_("shart (Markdown, {parametr} bilan)"))
     challenge = models.TextField(_("challenge"), blank=True)
     independent = models.TextField(_("mustaqil topshiriq"), blank=True)
+    # AI-01 (#563): topshiriqning default AI rejimi; samarali rejim — guruh chegarasi bilan minimum
+    # (`sections.settings.effective_ai_mode`). Manba — `assignment.yaml` dagi ixtiyoriy `ai_mode`.
+    ai_mode = models.CharField(
+        _("AI rejimi"),
+        max_length=16,
+        choices=AiMode.choices,
+        default=AiMode.FULL,
+        db_default=AiMode.FULL,
+    )
 
     class Meta:
         verbose_name = _("topshiriq")
@@ -42,6 +51,9 @@ class Assignment(models.Model):
             models.UniqueConstraint(fields=["course", "code"], name="grading_assignment_code_uniq"),
             models.CheckConstraint(
                 condition=Q(code__regex=r"^A[0-9]{2}$"), name="grading_assignment_code"
+            ),
+            models.CheckConstraint(
+                condition=Q(ai_mode__in=AiMode.values), name="grading_assignment_ai_mode"
             ),
         ]
 

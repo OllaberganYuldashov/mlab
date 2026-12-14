@@ -30,6 +30,7 @@ from rest_framework import status
 
 from apps.accounts.models import User
 from apps.courses.models import AiMode, Topic
+from apps.grading.models import Assignment
 from apps.monitoring import realtime
 from apps.monitoring import service as monitoring
 from apps.sections.models import AccessWindow, Section
@@ -86,13 +87,30 @@ class Prepared(NamedTuple):
     ticket: quota.Ticket
 
 
+def task_ai_mode(topic: Topic) -> AiMode:
+    """AI-01 (#563): mavzu topshirig'ining default rejimi (bir mavzu — bir lab, #559).
+
+    Mavzuda lab yo'q — `full` (faqat guruh chegarasi cheklaydi).
+    """
+    mode = (
+        Assignment.objects.filter(course_id=topic.course_id, topic_code=topic.code)
+        .values_list("ai_mode", flat=True)
+        .first()
+    )
+    return AiMode(mode) if mode else AiMode.FULL
+
+
 def resolve_ai_mode(
-    section: Section, topic: Topic, task_mode: AiMode | str = AiMode.FULL
+    section: Section, topic: Topic, task_mode: AiMode | str | None = None
 ) -> tuple[AiMode, str | None]:
-    """AI-01, ACC-09: samarali AI rejimi va rad etish kodi (`ai_proctored` / `ai_disabled`)."""
+    """AI-01, ACC-09: samarali AI rejimi va rad etish kodi (`ai_proctored` / `ai_disabled`).
+
+    `task_mode` berilmasa — mavzu topshirig'idan (`task_ai_mode`);
+    guruh chegarasi — `effective_ai_mode` da.
+    """
     if AccessWindow.objects.filter(section=section, topic=topic, proctored=True).exists():
         return AiMode.OFF, "ai_proctored"
-    mode = effective_ai_mode(section, task_mode)
+    mode = effective_ai_mode(section, task_ai_mode(topic) if task_mode is None else task_mode)
     if mode == AiMode.OFF:
         return AiMode.OFF, "ai_disabled"
     return mode, None
