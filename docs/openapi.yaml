@@ -2717,6 +2717,68 @@ paths:
               schema:
                 $ref: '#/components/schemas/ActivityReport'
           description: ''
+  /api/sections/{section_id}/students/{student_id}/card:
+    get:
+      operationId: sections_students_card_retrieve
+      description: 'RPT-06: guruh o''qituvchisi (o''z guruhi) va admin.'
+      summary: Talaba kartasi (RPT-06)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentCard'
+          description: ''
+  /api/sections/{section_id}/students/{student_id}/feed:
+    get:
+      operationId: sections_students_feed_retrieve
+      description: 'RPT-06: faollik lentasi, keyset paginatsiya (eng yangisi birinchi).'
+      summary: Talaba faollik lentasi (RPT-06)
+      parameters:
+      - in: query
+        name: cursor
+        schema:
+          type: string
+      - in: query
+        name: limit
+        schema:
+          type: integer
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: student_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentFeedPage'
+          description: ''
   /api/sections/{section_id}/students/{student_id}/report.pdf:
     get:
       operationId: sections_students_report.pdf_retrieve
@@ -6256,6 +6318,16 @@ components:
       - minutes
       - time
       - weekday
+    SourceEnum:
+      enum:
+      - submission
+      - lab
+      - page
+      type: string
+      description: |-
+        * `submission` - submission
+        * `lab` - lab
+        * `page` - page
     StaffFinalScore:
       type: object
       properties:
@@ -6314,6 +6386,314 @@ components:
       - full_name
       - hemis_id
       - id
+    StudentCard:
+      type: object
+      properties:
+        score:
+          $ref: '#/components/schemas/FinalScore'
+        student:
+          $ref: '#/components/schemas/StudentCardProfile'
+        memberships:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentCardMembership'
+        topics:
+          type: array
+          items:
+            $ref: '#/components/schemas/TopicProgress'
+        submissions:
+          $ref: '#/components/schemas/StudentCardSubmissions'
+        quizzes:
+          $ref: '#/components/schemas/StudentCardQuizzes'
+        sessions:
+          $ref: '#/components/schemas/StudentCardSessions'
+        tutor:
+          $ref: '#/components/schemas/StudentCardTutor'
+      required:
+      - memberships
+      - quizzes
+      - score
+      - sessions
+      - student
+      - submissions
+      - topics
+      - tutor
+    StudentCardMembership:
+      type: object
+      properties:
+        section:
+          type: string
+        status:
+          type: string
+        requested_at:
+          type: string
+          format: date-time
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - decided_at
+      - requested_at
+      - section
+      - status
+    StudentCardProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        full_name:
+          type: string
+        hemis_id:
+          type: string
+        direction:
+          type: string
+          nullable: true
+        photo_url:
+          type: string
+          nullable: true
+        email:
+          type: string
+        phone:
+          type: string
+        date_joined:
+          type: string
+          format: date-time
+        last_login:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - date_joined
+      - direction
+      - email
+      - full_name
+      - hemis_id
+      - id
+      - last_login
+      - phone
+      - photo_url
+    StudentCardQuizzes:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentCardQuizzesItem'
+      required:
+      - items
+      - total
+    StudentCardQuizzesItem:
+      type: object
+      properties:
+        topic:
+          type: string
+        number:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        submitted_at:
+          type: string
+          format: date-time
+          nullable: true
+        score:
+          type: integer
+          nullable: true
+        max_score:
+          type: integer
+      required:
+      - max_score
+      - number
+      - score
+      - started_at
+      - submitted_at
+      - topic
+    StudentCardSessions:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentCardSessionsItem'
+      required:
+      - items
+      - total
+    StudentCardSessionsItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        started_at:
+          type: string
+          format: date-time
+        last_seen_at:
+          type: string
+          format: date-time
+        ended_at:
+          type: string
+          format: date-time
+          nullable: true
+        online_seconds:
+          type: integer
+        ip:
+          type: string
+          nullable: true
+        device:
+          type: string
+        browser:
+          type: string
+        os:
+          type: string
+      required:
+      - browser
+      - device
+      - ended_at
+      - id
+      - ip
+      - last_seen_at
+      - online_seconds
+      - os
+      - started_at
+    StudentCardSubmissions:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentCardSubmissionsItem'
+      required:
+      - items
+      - total
+    StudentCardSubmissionsItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        assignment:
+          type: string
+        topic:
+          type: string
+        title:
+          type: string
+        kind:
+          type: string
+        status:
+          type: string
+        score:
+          type: integer
+          nullable: true
+        final_score:
+          type: string
+          nullable: true
+        penalty_percent:
+          type: integer
+        policy:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - assignment
+      - created_at
+      - final_score
+      - finished_at
+      - id
+      - kind
+      - penalty_percent
+      - policy
+      - score
+      - status
+      - title
+      - topic
+    StudentCardTutor:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentCardTutorItem'
+      required:
+      - items
+      - total
+    StudentCardTutorItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        topic:
+          type: string
+        mode:
+          type: string
+        outcome:
+          type: string
+        question:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      required:
+      - created_at
+      - id
+      - mode
+      - outcome
+      - question
+      - topic
+    StudentFeedItem:
+      type: object
+      properties:
+        at:
+          type: string
+          format: date-time
+        source:
+          $ref: '#/components/schemas/SourceEnum'
+        id:
+          type: integer
+        kind:
+          type: string
+        label:
+          type: string
+          description: Odam o'qiydigan yorliq
+        topic:
+          type: string
+          nullable: true
+        detail:
+          type: object
+          additionalProperties: {}
+      required:
+      - at
+      - detail
+      - id
+      - kind
+      - label
+      - source
+      - topic
+    StudentFeedPage:
+      type: object
+      properties:
+        next:
+          type: string
+          nullable: true
+          description: Keyingi sahifa URL'i
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentFeedItem'
+      required:
+      - next
+      - results
     StudentIndependentSubmissionItem:
       type: object
       properties:

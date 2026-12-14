@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 51,
-   "closed_issues": 22
+   "open_issues": 48,
+   "closed_issues": 25
   }
  ],
  "tasks": [
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-14 23:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3320,7 +3320,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23"
+   "planned": "2026-12-16 03:23"
   },
   {
    "release": "R1",
@@ -3350,7 +3350,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3440,7 +3440,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3525,12 +3525,12 @@
    "title": "[AI-01] Topshiriq darajasidagi default AI rejimi (#538 F7)",
    "req": "AI-01",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-15 03:23"
   },
   {
    "release": "R1",
@@ -3600,12 +3600,12 @@
    "title": "[RPT-06] O'qituvchi uchun \"Talaba kartasi\" API (faqat o'z guruhi)",
    "req": "RPT-06",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-15 23:23"
   },
   {
    "release": "R1",
@@ -3615,12 +3615,12 @@
    "title": "[MON-09] Jonli panel: guruh bo'yicha onlayn/oflayn va joriy faoliyat (backend)",
    "req": "MON-09",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#645",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-14 23:23"
+   "closed": "2026-12-14",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3630,12 +3630,12 @@
    "title": "[CNT-12] Mavzular progressi API: ma'ruza ko'rilgan, test, laboratoriya holati (backend)",
    "req": "CNT-12",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#646",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-15 03:23"
+   "closed": "2026-12-14",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3810,7 +3810,7 @@
    "title": "[MON-10] Ulanish indikatori (J1), \"Jonli (N)\" chipi (J2) va talaba faoliyat kontekstini yuborish",
    "req": "MON-10",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4095,7 +4095,7 @@
    "title": "[CNT-12] Ma'ruzalar sahifasida holat belgilari va modul kartochkalari (D3, D-09)",
    "req": "CNT-12",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4110,7 +4110,7 @@
    "title": "[CNT-12] Talaba bosh sahifasi \"Davom ettirish\" va /labs sahifasi (D-03, D-09)",
    "req": "CNT-12",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4275,12 +4275,12 @@
    "title": "[ARX] Ilovalar chegarasi 2: member_views yordamchilarini sections.access ga ko'chirish (ARX-08)",
    "req": "ARX",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#642",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-15 03:23"
+   "closed": "2026-12-14",
+   "planned": ""
   },
   {
    "release": "R1",

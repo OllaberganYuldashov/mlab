@@ -131,12 +131,14 @@
 ## backend/apps/reports
 
 - `backend/apps/reports/apps.py`
+- `backend/apps/reports/card.py` — RPT-06 (#568): o'qituvchi uchun "Talaba kartasi" va faollik lentasi.
 - `backend/apps/reports/my_data.py` — RPT-05 (#313, #567): "Mening ma'lumotlarim" — foydalanuvchining o'z ma'lumotlari, 5 bo'lim.
 - `backend/apps/reports/pdf.py` — O'qituvchi hisobotlari PDF formatida (RPT-02; I5-11, #310; ADR-0009).
 - `backend/apps/reports/progress.py` — Talabaning mavzular bo'yicha progressi (CNT-12, #570): ma'ruza, test, laboratoriya, mustaqil.
 - `backend/apps/reports/tables.py` — O'qituvchi hisobotlari (RPT-01; I5-10, #309): ma'lumot jadvallari formatdan alohida.
 - `backend/apps/reports/urls.py`
 - `backend/apps/reports/views.py` — O'qituvchi hisobotlari API (RPT-01, RPT-02; I5-10 #309, I5-11 #310).
+- `backend/apps/reports/views_card.py` — RPT-06 (#568): "Talaba kartasi" va faollik lentasi API.
 - `backend/apps/reports/views_my_data.py` — RPT-05 (#313): "Mening ma'lumotlarim" API — faqat o'z ma'lumotlari (`apps.reports.my_data`).
 - `backend/apps/reports/views_progress.py` — Mening progressim (CNT-12, #570): `GET /api/me/progress` — har mavzu bo'yicha holat.
 
@@ -207,7 +209,7 @@
 - `backend/tests/grading/` — 23 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 13 fayl
-- `backend/tests/reports/` — 3 fayl
+- `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 17 fayl
 - `backend/tests/tutor/` — 13 fayl

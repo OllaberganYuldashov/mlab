@@ -4,9 +4,9 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-14, run 2/2): main CI yashil (`f150b3d`), lokal backend 1964–1989 passed (96%), ochiq
-  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Eslatma: lokalda boshqa `DATABASE_URL` bazasi bilan
-  `test_nfr_01_asgi_parallel_requests_stay_within_pool` yiqiladi (probe asosiy bazaga ulanadi) — kod xatosi emas.
+- Holat: **Yashil** (2026-12-14, run 1/2): main CI yashil (`ca958cb`), lokal backend 2024 passed (95%), ochiq
+  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). PR #647 CI 2 marta qizil: ikki migratsiya testi (glossary,
+  grading independent) sxemani oldingi leaf'da qoldirib, yangi `ai_mode` ustunini qaytarmasdi — o'sha PR'da tuzatildi.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
@@ -16,16 +16,15 @@
   ready 48, blocked 20 (bog'liqlik). Effort: low 34% / medium 31% / high 35% (high — xavfsizlik, auth, migratsiya).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — merge bo'ldi (PR #541): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-13 run 1/2 (7 ball):** #632 tutor servisi (PR #634), #630 byudjet testlari (PR #636), #637 (PR #638),
-  #640 (PR #641), #556 `_student_context` → `sections.access` (PR #639).
-- **2026-12-14 run 2/2 (5 ball):** #635 view yordamchilari servisga, qoida `views_*`/`*_views` ga kengaydi (PR #642);
-  #569 onlayn holat API — `StudentPresence`, `POST /api/me/presence`, `GET /api/sections/{id}/presence`,
-  `GET /api/me/live-count`, WS `presence.changed` (PR #645); #570 ma'ruza progressi va `GET /api/me/progress`
-  (shu PR). Modul kartochkalari — #644 (egasining qarori).
+- **2026-12-14 run 2/2 (5 ball):** #635 (PR #642), #569 onlayn holat API (PR #645), #570 ma'ruza progressi (PR #646).
+- **2026-12-14 run 1/2 (4 ball):** #563 topshiriq darajasidagi AI rejimi — `Assignment.ai_mode`, `assignment.yaml`
+  dagi ixtiyoriy `ai_mode` (PR #647); #568 "Talaba kartasi" — `GET /api/sections/{id}/students/{sid}/card` va
+  `.../feed` (keyset lenta, odam o'qiydigan yorliqlar; ma'ruza `?step=N` endi yo'lda saqlanadi) (shu PR).
+  Karta UI — #600 (Gemini, endi bloklanmagan).
 
 ## Keyingi task
-- Claude: #568, #572, #573, #574, #563, #557, #558; #575 LAN pilot (`blocked` — PR #627); ops: #548–#551 (`needs:owner`).
-- Gemini: #579 mock-up, #598, #631, #593–#595, #583, #584–#598; #581/#582 (#569 dan keyin), #601/#602 (#570 dan keyin).
+- Claude: #572, #573, #574, #557, #558; #575 LAN pilot (`blocked` — PR #627); ops: #548–#551 (`needs:owner`).
+- Gemini: #579 mock-up, #598, #631, #593–#595, #583, #584–#598; #581/#582, #601/#602, #600 (#568 API tayyor).
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
