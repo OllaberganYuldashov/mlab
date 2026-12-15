@@ -59,6 +59,18 @@ Birinchi haqiqiy Celery vazifasi — `apps/grading/tasks.py` `grade_submission`.
   bilan holatni oladi. Xabar commit'dan keyin ketadi (`on_commit`): bekor qilingan tranzaksiya haqida xabar bo'lmaydi.
 - Kuzatuv: `grading.queued|done|retry|failed|requeued` log qatorlari (`queued`/`running` soni, davomiylik, urinish).
 
+## Amalda: chat suhbatlari va o'qilmaganlar (COM-08, #573)
+- **Suhbat kaliti foydalanuvchiga nisbatan:** `section`, `lab:<mavzu>`, `direct:<boshqa ishtirokchilar ID'lari>`.
+  Bitta shaxsiy xabar uch kishiga uch xil kalit bilan yetadi — shuning uchun `publish_direct` har `user-<id>`
+  kanaliga alohida hodisa (`thread`, `muted`) yuboradi; guruh va lab xabarlari — bitta `thread` bilan butun guruhga.
+- **Holat bazada, hodisa — faqat signal:** `ChatThreadState` (oxirgi o'qilgan ID, mute, pin) va
+  `ChatMessageHidden` ("faqat menda o'chirish"). Mijoz WS hodisasidan o'qilmaganlarni o'zi oshiradi;
+  qayta ulanishda haqiqat — `GET /api/me/chat/threads` (Redis yo'q bo'lsa ham to'g'ri).
+- **O'z qurilmalari sinxroni:** `chat.read` va `chat.hidden` faqat o'zining `user-<id>` kanaliga.
+- **Mute** bildirishnomani o'chiradi, xabarni emas: xabar baribir keladi, `muted: true` bilan.
+- **So'rovlar soni o'zgarmas:** guruh/lab — bitta `GROUP BY` (`Case` bilan har suhbatning o'z chegarasi),
+  shaxsiy — bitta so'rov va Python'da guruhlash, oxirgi xabarlar — `id IN (...)` (`apps/chat/threads.py`).
+
 ## Rasmiy hujjat va yaxshi manbalar
 - https://docs.celeryq.dev/ — "First steps with Celery", "Tasks" (retry, acks_late).
 - https://channels.readthedocs.io/ — Tutorial (chat ilovasi).
