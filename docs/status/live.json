@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 46,
-   "closed_issues": 29
+   "open_issues": 44,
+   "closed_issues": 31
   }
  ],
  "tasks": [
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3320,7 +3320,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
@@ -3350,7 +3350,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-18 03:23"
   },
   {
    "release": "R1",
@@ -3435,12 +3435,12 @@
    "title": "[chore] Repo gigiyenasi: Pyodide binarlarini git'dan chiqarish va gitleaks yolg'on topilmasi (ARX-10, S-11)",
    "req": "chore",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-16 23:23"
   },
   {
    "release": "R1",
@@ -3450,12 +3450,12 @@
    "title": "[docs] Eskirgan hujjatlar va o'lik kod (ARX-09, ARX-11, #538 F11)",
    "req": "docs",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3675,12 +3675,12 @@
    "title": "[COM-08] Chat holati: o'qilmaganlar, mute, pin, \"faqat menda o'chirish\" va suhbatlar ro'yxati (backend)",
    "req": "COM-08",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#653",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-16 03:23"
+   "closed": "2026-12-16",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -4170,7 +4170,7 @@
    "title": "[COM-07] Talaba uchun alohida \"Chat\" sahifasi (Telegram uslubi), drag-drop va C6 (D-16)",
    "req": "COM-07",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4365,12 +4365,12 @@
    "title": "[AGR-10] Ko'rib chiqish rejimi 2/2: o'qituvchi mavzu testini talaba kabi ishlaydi (backend)",
    "req": "AGR-10",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#654",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-17 23:23"
+   "closed": "2026-12-16",
+   "planned": ""
   }
  ]
 }
