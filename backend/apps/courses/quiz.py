@@ -6,6 +6,9 @@
   qilinadi (tarmoq kechikishi), keyin urinish 0 ball bilan yopiladi.
 - Urinishlar soni talaba qatori qulfi ostida sanaladi (parallel "Boshlash" bosishlar bitta urinish).
 - To'g'ri javob topshirilgandan keyingina qaytariladi.
+- AGR-10 (#650): `preview=True` — o'qituvchining ko'rib chiqish urinishi: urinishlar limiti
+  qo'llanmaydi, raqamlar o'zining preview urinishlari bo'yicha; xodimning oddiy (talaba davridagi)
+  urinishi bo'lsa — `preview_unavailable` (raqamlar aralashmasin).
 """
 
 from __future__ import annotations
@@ -58,7 +61,9 @@ def finalize_expired(now: datetime | None = None) -> int:
     return done
 
 
-def start_attempt(student: User, course: Course, topic: Topic) -> tuple[QuizAttempt, bool]:
+def start_attempt(
+    student: User, course: Course, topic: Topic, *, preview: bool = False
+) -> tuple[QuizAttempt, bool]:
     """(urinish, yangimi). Ochiq urinish bo'lsa — o'sha qaytadi (idempotent)."""
     now = timezone.now()
     with transaction.atomic():
@@ -68,12 +73,17 @@ def start_attempt(student: User, course: Course, topic: Topic) -> tuple[QuizAtte
             .filter(student=student, topic=topic)
             .order_by("number")
         )
+        if any(attempt.preview != preview for attempt in attempts):
+            raise QuizRefused(
+                "preview_unavailable",
+                "Bu hisobda shu mavzu testining talaba urinishi bor — ko'rib chiqish mumkin emas.",
+            )
         for attempt in attempts:
             if attempt.submitted_at is None:
                 if attempt.deadline + GRACE >= now:
                     return attempt, False
                 _finalize(attempt, now)
-        if len(attempts) >= course.quiz_attempts:
+        if not preview and len(attempts) >= course.quiz_attempts:
             raise QuizRefused("no_attempts", "Urinishlar tugagan.")
         bank = list(
             Question.objects.filter(topic=topic, is_active=True).only(
@@ -89,6 +99,7 @@ def start_attempt(student: User, course: Course, topic: Topic) -> tuple[QuizAtte
             number=len(attempts) + 1,
             deadline=now + timedelta(minutes=course.quiz_minutes),
             max_score=len(chosen),
+            preview=preview,
         )
         items = []
         for position, question in enumerate(chosen, start=1):
@@ -113,12 +124,16 @@ def start_attempt(student: User, course: Course, topic: Topic) -> tuple[QuizAtte
     return attempt, True
 
 
-def save_answers(attempt_id: int, student: User, answers: dict[int, int]) -> QuizAttempt:
+def save_answers(
+    attempt_id: int, student: User, answers: dict[int, int], *, preview: bool = False
+) -> QuizAttempt:
     """Belgilangan javoblarni muddat ichida saqlaydi (idempotent). Kech bo'lsa yopadi."""
     now = timezone.now()
     with transaction.atomic():
         attempt = (
-            QuizAttempt.objects.select_for_update().filter(pk=attempt_id, student=student).first()
+            QuizAttempt.objects.select_for_update()
+            .filter(pk=attempt_id, student=student, preview=preview)
+            .first()
         )
         if attempt is None:
             raise QuizAttempt.DoesNotExist
@@ -143,12 +158,16 @@ def save_answers(attempt_id: int, student: User, answers: dict[int, int]) -> Qui
     return attempt
 
 
-def submit_attempt(attempt_id: int, student: User, answers: dict[int, int]) -> QuizAttempt:
+def submit_attempt(
+    attempt_id: int, student: User, answers: dict[int, int], *, preview: bool = False
+) -> QuizAttempt:
     """Javoblarni yozib, ballni hisoblaydi. Takror topshirish — o'sha natija. Kech — `time_over`."""
     now = timezone.now()
     with transaction.atomic():
         attempt = (
-            QuizAttempt.objects.select_for_update().filter(pk=attempt_id, student=student).first()
+            QuizAttempt.objects.select_for_update()
+            .filter(pk=attempt_id, student=student, preview=preview)
+            .first()
         )
         if attempt is None:
             raise QuizAttempt.DoesNotExist

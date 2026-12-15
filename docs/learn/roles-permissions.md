@@ -39,6 +39,14 @@ O'qituvchi o'z guruhi lab'ini talaba kabi ochadi: `GET /api/sections/{id}/previe
   monitoring plitkalari va halollik paneli `preview=False` filtri bilan ham himoyalangan (ikki qavat).
 - **Kod qayta ishlatiladi:** shart, topshirish va natija talaba bilan umumiy funksiyalarda
   (`assignment_payload`, `submit`, `submission_detail`) — yashirin testlar ikkala yo'lda ham oshkor emas.
+- **Mavzu testi (#650)** — xuddi shu naqsh: `GET /api/sections/{id}/preview/topics/{mavzu}/quiz`,
+  `POST .../quiz/attempts`, `GET|PATCH|POST /api/sections/{id}/preview/quiz/attempts/{aid}` (`/answers`,
+  `/submit`) — `apps/courses/quiz_preview_views.py`. `QuizAttempt.preview` + trigger
+  `courses_quiz_preview_staff_only` (`courses/0015`). Tanlov: preview urinishlari **limitsiz** (o'qituvchi
+  testni xohlagancha qayta ishlaydi), raqamlari o'zining preview urinishlari bo'yicha; xodimning talaba
+  davridagi oddiy urinishi bo'lsa — 409 `preview_unavailable` (raqamlar aralashmasin). To'g'ri javoblar
+  talaba kabi faqat topshirilgandan keyin. Yakuniy ball, faollik, hisobotlar, talaba kartasi va progress
+  `preview=False` bilan.
 
 ## Rasmiy hujjat va yaxshi manbalar
 - DRF: "Permissions" bo'limi.

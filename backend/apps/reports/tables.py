@@ -179,7 +179,10 @@ def student_report(section: Section, student_id: int) -> list[Table] | None:
     )
     quizzes = (
         QuizAttempt.objects.filter(
-            student_id=student_id, topic__course=section.course, submitted_at__isnull=False
+            student_id=student_id,
+            topic__course=section.course,
+            submitted_at__isnull=False,
+            preview=False,  # AGR-10 (#650)
         )
         .values("topic__code", "topic__title")
         .annotate(best=Max("score"), total=Max("max_score"), attempts=Count("id"))

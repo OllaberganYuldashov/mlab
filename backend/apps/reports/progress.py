@@ -70,7 +70,7 @@ def topic_progress(student: User, section: Section) -> list[dict[str, Any]]:
     )
     quiz: dict[int, int] = {}
     for topic_id, score, max_score in QuizAttempt.objects.filter(
-        student=student, topic__course_id=course_id, submitted_at__isnull=False
+        student=student, topic__course_id=course_id, submitted_at__isnull=False, preview=False
     ).values_list("topic_id", "score", "max_score"):
         quiz[topic_id] = max(quiz.get(topic_id, 0), _percent(score, max_score))
     assignments = set(

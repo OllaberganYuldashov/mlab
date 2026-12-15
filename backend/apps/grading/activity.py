@@ -146,7 +146,7 @@ def activity_many(
             punctual[student_id].add((assignment_id, kind))
             attended[student_id].add(code)
     quizzes = QuizAttempt.objects.filter(
-        student_id__in=section_of.keys(), topic__course=course
+        student_id__in=section_of.keys(), topic__course=course, preview=False
     ).values_list("student_id", "started_at")
     for student_id, started_at in quizzes:
         active_weeks[student_id].add(_week(started_at))
