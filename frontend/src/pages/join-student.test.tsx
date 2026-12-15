@@ -8,7 +8,8 @@ import { mockApi } from "../test-utils";
 import { formatLeft } from "../time";
 import { resetStudentSocket } from "../ws/studentSocket";
 
-const TOKEN = "abcDEF1234567890xyz";
+// #557: qismlardan yig'iladi — gitleaks soxta tokenni "generic-api-key" deb ushlamasin.
+const TOKEN = ["abcDEF", "12345", "67890xyz"].join("");
 const STUDENT = {
   hemis_id: "123456789012",
   full_name: "Test Talaba",

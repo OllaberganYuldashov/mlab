@@ -70,67 +70,72 @@ def _refused(exc: QuizRefused) -> Response:
     return Response({"code": exc.code, "detail": exc.detail}, status=status.HTTP_409_CONFLICT)
 
 
+QuizSummaryOut = inline_serializer(
+    "QuizSummary",
+    {
+        "settings": inline_serializer(
+            "QuizSettings",
+            {
+                "questions": serializers.IntegerField(),
+                "minutes": serializers.IntegerField(),
+                "attempts": serializers.IntegerField(),
+            },
+        ),
+        "available_questions": serializers.IntegerField(),
+        "used_attempts": serializers.IntegerField(),
+        "active_attempt": serializers.IntegerField(allow_null=True),
+        "attempts": inline_serializer(
+            "QuizAttemptBrief",
+            {
+                "id": serializers.IntegerField(),
+                "number": serializers.IntegerField(),
+                "score": serializers.IntegerField(allow_null=True),
+                "max_score": serializers.IntegerField(),
+                "submitted_at": serializers.DateTimeField(allow_null=True),
+            },
+            many=True,
+        ),
+    },
+)
+
+
+def summary_payload(user: User, course: Course, topic: Topic, *, preview: bool) -> dict[str, Any]:
+    """Sozlamalar va foydalanuvchining shu turdagi (talaba yoki preview) urinishlari."""
+    attempts = list(
+        QuizAttempt.objects.filter(student=user, topic=topic, preview=preview).order_by("number")
+    )
+    active = next((a.pk for a in attempts if a.submitted_at is None), None)
+    return {
+        "settings": {
+            "questions": course.quiz_questions,
+            "minutes": course.quiz_minutes,
+            "attempts": course.quiz_attempts,
+        },
+        "available_questions": Question.objects.filter(topic=topic, is_active=True).count(),
+        "used_attempts": len(attempts),
+        "active_attempt": active,
+        "attempts": [
+            {
+                "id": a.pk,
+                "number": a.number,
+                "score": a.score,
+                "max_score": a.max_score,
+                "submitted_at": a.submitted_at,
+            }
+            for a in attempts
+        ],
+    }
+
+
 class QuizSummaryView(APIView):
     permission_classes = (IsStudent,)
 
     @extend_schema(
-        responses={
-            200: inline_serializer(
-                "QuizSummary",
-                {
-                    "settings": inline_serializer(
-                        "QuizSettings",
-                        {
-                            "questions": serializers.IntegerField(),
-                            "minutes": serializers.IntegerField(),
-                            "attempts": serializers.IntegerField(),
-                        },
-                    ),
-                    "available_questions": serializers.IntegerField(),
-                    "used_attempts": serializers.IntegerField(),
-                    "active_attempt": serializers.IntegerField(allow_null=True),
-                    "attempts": inline_serializer(
-                        "QuizAttemptBrief",
-                        {
-                            "id": serializers.IntegerField(),
-                            "number": serializers.IntegerField(),
-                            "score": serializers.IntegerField(allow_null=True),
-                            "max_score": serializers.IntegerField(),
-                            "submitted_at": serializers.DateTimeField(allow_null=True),
-                        },
-                        many=True,
-                    ),
-                },
-            )
-        },
-        summary="Mavzu testi: sozlamalar va mening urinishlarim",
+        responses={200: QuizSummaryOut}, summary="Mavzu testi: sozlamalar va mening urinishlarim"
     )
     def get(self, request: Request, code: str) -> Response:
         student, course, topic = _student_topic(request.user, code)
-        attempts = list(QuizAttempt.objects.filter(student=student, topic=topic).order_by("number"))
-        active = next((a.pk for a in attempts if a.submitted_at is None), None)
-        return Response(
-            {
-                "settings": {
-                    "questions": course.quiz_questions,
-                    "minutes": course.quiz_minutes,
-                    "attempts": course.quiz_attempts,
-                },
-                "available_questions": Question.objects.filter(topic=topic, is_active=True).count(),
-                "used_attempts": len(attempts),
-                "active_attempt": active,
-                "attempts": [
-                    {
-                        "id": a.pk,
-                        "number": a.number,
-                        "score": a.score,
-                        "max_score": a.max_score,
-                        "submitted_at": a.submitted_at,
-                    }
-                    for a in attempts
-                ],
-            }
-        )
+        return Response(summary_payload(student, course, topic, preview=False))
 
 
 class QuizStartThrottle(UserSettingThrottle):
@@ -173,7 +178,7 @@ def _own_attempt(user: Any, attempt_id: int, *, write: bool = False) -> QuizAtte
     if not isinstance(user, User):
         raise PermissionDenied
     attempt = (
-        QuizAttempt.objects.filter(pk=attempt_id, student=user)
+        QuizAttempt.objects.filter(pk=attempt_id, student=user, preview=False)
         .select_related("topic__course")
         .first()
     )

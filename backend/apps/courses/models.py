@@ -344,6 +344,10 @@ class QuizAttempt(models.Model):
     submitted_at = models.DateTimeField(_("topshirilgan"), null=True, blank=True)
     score = models.PositiveSmallIntegerField(_("ball"), null=True, blank=True)
     max_score = models.PositiveSmallIntegerField(_("maksimal ball"))
+    # AGR-10 (#650): o'qituvchi/admin testni talaba kabi ishlaydi — urinish o'zining nomida.
+    # DB trigger (`courses_quiz_preview_staff_only`) faqat xodim rolidagi foydalanuvchiga ruxsat
+    # beradi; rasmiy hisoblar (`final`, faollik, hisobotlar, karta, progress) preview'ni chiqaradi.
+    preview = models.BooleanField(_("ko'rib chiqish"), default=False, db_default=False)
 
     class Meta:
         verbose_name = _("test urinishi")

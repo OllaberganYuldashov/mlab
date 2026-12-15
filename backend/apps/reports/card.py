@@ -164,13 +164,14 @@ def build(section: Section, student: User) -> dict[str, Any]:
             Submission.objects.filter(
                 student_assignment__student_id=sid,
                 student_assignment__assignment__course_id=course_id,
+                student_assignment__preview=False,  # AGR-10: o'qituvchining ko'rib chiqishi
             )
             .select_related("student_assignment__assignment")
             .order_by("-created_at", "-id"),
             _submission,
         ),
         "quizzes": _listing(
-            QuizAttempt.objects.filter(student_id=sid, topic__course_id=course_id)
+            QuizAttempt.objects.filter(student_id=sid, topic__course_id=course_id, preview=False)
             .select_related("topic")
             .order_by("-started_at", "-id"),
             lambda q: {
@@ -300,6 +301,7 @@ def feed_page(
         _after(cursor, "submission", "created_at"),
         student_assignment__student_id=student_id,
         student_assignment__assignment__course_id=section.course_id,
+        student_assignment__preview=False,
     ).select_related("student_assignment__assignment")
     items = [
         *(_page_item(e) for e in pages.order_by("-at", "-id")[:take]),
