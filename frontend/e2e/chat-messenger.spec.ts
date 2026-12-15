@@ -182,6 +182,21 @@ test("COM-04 (#368): suhbatlar ro'yxati, shaxsiy xabar, rasm ko'rish oynasi va l
   await page.keyboard.press("Escape");
   await expect(lightbox).toBeHidden();
 
+  // 1b. #550 (CSP img-src blob:): tanlangan rasmning oldindan ko'rinishi prod CSP'da yuklanadi
+  await page
+    .locator('input[type="file"]')
+    .first()
+    .setInputFiles({ name: "rasm.png", mimeType: "image/png", buffer: ONE_PX_PNG });
+  const preview = page.getByRole("img", { name: messages["chat.imagePreviewAlt"] });
+  await expect(preview).toBeVisible();
+  await expect(preview).toHaveAttribute("src", /^blob:/);
+  // CSP bloklasa rasm yuklanmaydi (naturalWidth = 0).
+  await expect
+    .poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+    .toBe(1);
+  await page.getByRole("button", { name: messages["chat.removeImage"] }).first().click();
+  await expect(preview).toBeHidden();
+
   // 2. O'qituvchi shaxsiy suhbatiga o'tish va javob yozish
   const teacherThread = page.getByRole("button", { name: /Ustoz Demo/ });
   await expect(teacherThread).toContainText("1");

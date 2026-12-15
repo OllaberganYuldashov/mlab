@@ -125,6 +125,8 @@ services:
     restart: unless-stopped
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS kerak (domen yoki :80)}
+      # #550: /admin faqat shu tarmoqlardan (bo'sh joy bilan CIDR'lar); default — xususiy tarmoqlar.
+      ADMIN_ALLOWED_CIDRS: ${ADMIN_ALLOWED_CIDRS:-private_ranges}
     # Tashqariga faqat Caddy ochiq; db, redis va web ichki tarmoqda.
     ports:
       - "80:80"
