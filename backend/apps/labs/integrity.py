@@ -78,7 +78,9 @@ def integrity_rows(section: Section, topic: Topic) -> list[dict[str, Any]]:
     flags: dict[int, set[str]] = {}
     if assignment is not None:
         submissions = Submission.objects.filter(
-            student_assignment__assignment=assignment, student_assignment__student_id__in=members
+            student_assignment__assignment=assignment,
+            student_assignment__student_id__in=members,
+            student_assignment__preview=False,  # AGR-10
         )
         failed = dict(
             submissions.filter(understanding=Understanding.FAILED)

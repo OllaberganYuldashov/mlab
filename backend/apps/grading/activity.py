@@ -100,6 +100,7 @@ def activity_many(
         Submission.objects.filter(
             policy=SubmissionPolicy.ON_TIME,
             student_assignment__assignment__course=course,
+            student_assignment__preview=False,
             student_assignment__student__memberships__section_id__in=sections,
             student_assignment__student__memberships__status=MembershipStatus.APPROVED,
         )
@@ -127,6 +128,7 @@ def activity_many(
     submissions = Submission.objects.filter(
         student_assignment__student_id__in=section_of.keys(),
         student_assignment__assignment__course=course,
+        student_assignment__preview=False,  # AGR-10: ko'rib chiqish faollik emas
     ).values_list(
         "student_assignment__student_id",
         "student_assignment__assignment_id",

@@ -28,6 +28,18 @@ so'rovda "bu odam bu amalni qila oladimi?" deb tekshiradi — buni **ruxsat (per
 5. **Rol o'zgarishi — audit.** Rolni faqat super admin o'zgartiradi; har o'zgarish "kim, kimni, nimadan nimaga"
    ko'rinishida audit jurnaliga yoziladi.
 
+## O'qituvchining ko'rib chiqish rejimi (AGR-10, #649)
+O'qituvchi o'z guruhi lab'ini talaba kabi ochadi: `GET /api/sections/{id}/preview/labs/{mavzu}/assignment`,
+`GET|POST .../submissions`, `GET .../submissions/{sid}` (`apps/grading/views_preview.py`).
+- **Yozuv o'qituvchining o'zida** — `StudentAssignment.preview = true`. Talabaning yozuviga tegilmaydi.
+- **DB darajasidagi invariant.** CHECK cheklovi boshqa jadvalga (foydalanuvchi roliga) qaray olmaydi, shuning
+  uchun PostgreSQL **trigger** ishlatilgan (`grading_sa_preview_staff_only`, migratsiya `grading/0014`):
+  `preview = true` qator faqat instructor/admin/super_admin uchun yoziladi, aks holda `IntegrityError`.
+- **Rasmiy hisobdan tashqarida.** Urinishlar `practice` siyosati bilan; yakuniy ball, jurnal, faollik,
+  monitoring plitkalari va halollik paneli `preview=False` filtri bilan ham himoyalangan (ikki qavat).
+- **Kod qayta ishlatiladi:** shart, topshirish va natija talaba bilan umumiy funksiyalarda
+  (`assignment_payload`, `submit`, `submission_detail`) — yashirin testlar ikkala yo'lda ham oshkor emas.
+
 ## Rasmiy hujjat va yaxshi manbalar
 - DRF: "Permissions" bo'limi.
 - Django: "The Django admin site" — `has_*_permission` metodlari.

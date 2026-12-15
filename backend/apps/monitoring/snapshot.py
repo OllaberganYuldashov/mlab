@@ -55,6 +55,7 @@ def tiles(
             student_id__in=ids,
             assignment__course_id=section.course_id,
             assignment__topic_code=topic.code,
+            preview=False,  # AGR-10: o'qituvchining ko'rib chiqishi plitkada yo'q
         )
         .select_related("variant")
         .only("student_id", "level", "variant__number")

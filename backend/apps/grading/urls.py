@@ -4,6 +4,7 @@ from apps.grading import (
     views_gradebook,
     views_independent,
     views_instructor,
+    views_preview,
     views_score,
     views_student,
 )
@@ -53,6 +54,21 @@ urlpatterns: list[URLPattern] = [
         "sections/<int:section_id>/labs/<str:code>/students/<int:student_id>/level",
         views_instructor.StudentLevelView.as_view(),
         name="section-student-level",
+    ),
+    path(
+        "sections/<int:section_id>/preview/labs/<str:code>/assignment",
+        views_preview.PreviewAssignmentView.as_view(),
+        name="section-preview-assignment",
+    ),
+    path(
+        "sections/<int:section_id>/preview/labs/<str:code>/submissions",
+        views_preview.PreviewSubmissionsView.as_view(),
+        name="section-preview-submissions",
+    ),
+    path(
+        "sections/<int:section_id>/preview/labs/<str:code>/submissions/<int:submission_id>",
+        views_preview.PreviewSubmissionView.as_view(),
+        name="section-preview-submission",
     ),
     path("me/score", views_score.MyScoreView.as_view(), name="my-score"),
     path(

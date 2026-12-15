@@ -91,6 +91,7 @@
 - `backend/apps/grading/views_gradebook.py` — Baholash jurnali API (GRD-04; I5-05, #304). Hisob — `apps.grading.gradebook`.
 - `backend/apps/grading/views_independent.py` — Mustaqil topshiriq (AGR-07, ACC-10, #376): shart, topshirish, avtobaholash va tarix.
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
+- `backend/apps/grading/views_preview.py` — O'qituvchining ko'rib chiqish rejimi (AGR-10, #649): lab'ni talaba kabi ochish va topshirish.
 - `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
 - `backend/apps/grading/views_student.py` — Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
 
@@ -207,7 +208,7 @@
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 6 fayl
 - `backend/tests/courses/` — 17 fayl
-- `backend/tests/grading/` — 23 fayl
+- `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 13 fayl
 - `backend/tests/reports/` — 4 fayl

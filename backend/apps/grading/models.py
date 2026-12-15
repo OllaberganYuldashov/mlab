@@ -214,6 +214,12 @@ class StudentAssignment(models.Model):
         default=StudentAssignmentStatus.ASSIGNED,
     )
     created_at = models.DateTimeField(_("berilgan vaqt"), default=timezone.now)
+    # AGR-10 (#649): o'qituvchi/admin lab'ni talaba kabi ko'rib chiqadi — yozuv o'zining nomida.
+    # DB trigger (`grading_sa_preview_staff_only`) faqat xodim rolidagi foydalanuvchiga ruxsat
+    # beradi;
+    # urinishlar `practice` siyosati bilan, rasmiy hisoblar (`final`, jurnal, faollik, monitoring,
+    # halollik) preview yozuvini ham alohida chiqarib tashlaydi.
+    preview = models.BooleanField(_("ko'rib chiqish"), default=False, db_default=False)
 
     class Meta:
         verbose_name = _("talaba topshirig'i")

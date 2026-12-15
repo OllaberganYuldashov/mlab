@@ -123,6 +123,7 @@ def build(section: Section, *, topic: str | None = None, status: str | None = No
                 student_id__in=ids,
                 assignment__course_id=section.course_id,
                 assignment__code__in=codes,
+                preview=False,  # AGR-10: o'qituvchining ko'rib chiqishi jurnalga kirmaydi
             )
             .values("student_id", "assignment__code", "submissions__kind")
             .annotate(

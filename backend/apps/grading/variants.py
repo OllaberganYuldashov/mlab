@@ -66,14 +66,24 @@ def _pick(student_id: int, assignment: Assignment, level: str) -> Variant:
     return variants[pick_index(student_id, assignment.code, level, len(variants))]
 
 
-def assign(student: User, assignment: Assignment, level: str | None = None) -> StudentAssignment:
+class PreviewConflict(Exception):
+    """AGR-10: foydalanuvchida shu topshiriqning boshqa turdagi yozuvi bor (talaba bo'lgan)."""
+
+
+def assign(
+    student: User, assignment: Assignment, level: str | None = None, *, preview: bool = False
+) -> StudentAssignment:
     """Talabaga topshiriqni beradi yoki mavjudini qaytaradi (idempotent, race-safe).
 
     ADP-01: daraja birinchi ochilishda qoida bo'yicha (`levels.rule_level`) tanlanadi va qotiriladi;
     keyin test yoki boshqa ballar o'zgarsa ham o'zgarmaydi (faqat o'qituvchi — `set_level`).
+    AGR-10: `preview=True` — o'qituvchining ko'rib chiqish yozuvi; mavjud yozuv turi mos kelmasa
+    `PreviewConflict` (yozuv `(student, assignment)` bo'yicha yagona).
     """
     existing = StudentAssignment.objects.filter(student=student, assignment=assignment).first()
     if existing is not None:
+        if existing.preview != preview:
+            raise PreviewConflict
         return existing
     chosen_level = level or rule_level(student, assignment)
     chosen = _pick(student.pk, assignment, chosen_level)
@@ -86,8 +96,11 @@ def assign(student: User, assignment: Assignment, level: str | None = None) -> S
                 "variant": chosen,
                 "level": chosen_level,
                 "seed": dataset_seed(student.pk, assignment.code),
+                "preview": preview,
             },
         )
+    if record.preview != preview:
+        raise PreviewConflict
     return record
 
 

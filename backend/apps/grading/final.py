@@ -112,6 +112,7 @@ def _assignment_scores(
         Submission.objects.filter(
             student_assignment__student_id__in=ids,
             student_assignment__assignment__course=course,
+            student_assignment__preview=False,  # AGR-10: o'qituvchining ko'rib chiqishi
             status=SubmissionStatus.DONE,
         )
         .exclude(policy=SubmissionPolicy.PRACTICE)

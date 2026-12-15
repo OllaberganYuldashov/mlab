@@ -443,7 +443,9 @@ def grade(submission_id: int) -> str:
         # #547: o'qituvchi halollik panelida ko'radi (ballga ta'sir yo'q).
         done["code_flags"] = sorted({*submission.code_flags, REPEATED_TIMEOUT})
     pool = submission.student_assignment.variant.questions
-    if submission.kind == WorkKind.LAB and len(pool) >= QUESTIONS_PER_ATTEMPT:
+    # AGR-10: o'qituvchining ko'rib chiqishida tushunish savollari yo'q (javob — talaba endpoint'i).
+    preview = submission.student_assignment.preview
+    if submission.kind == WorkKind.LAB and len(pool) >= QUESTIONS_PER_ATTEMPT and not preview:
         # INT-02: har urinishga 2 ta savol (urinish raqamidan barqaror tanlov, javoblar serverda).
         rng = random.Random(submission.pk)  # noqa: S311 — xavfsizlik emas, xilma-xillik
         done["understanding"] = Understanding.PENDING
@@ -456,7 +458,7 @@ def grade(submission_id: int) -> str:
     if _finish(submission, **done):
         _notify_by_id(submission.pk)
         _log("grading.done", submission, started, score=score, runner_status=result["status"])
-        if submission.kind == WorkKind.LAB:
+        if submission.kind == WorkKind.LAB and not preview:  # AGR-10: monitoring — faqat talaba
             transaction.on_commit(lambda: _publish_monitor(submission.pk))
     return "done"
 
@@ -477,7 +479,7 @@ def _publish_monitor(submission_id: int) -> None:
 
     try:
         row = (
-            Submission.objects.filter(pk=submission_id)
+            Submission.objects.filter(pk=submission_id, student_assignment__preview=False)
             .values(
                 "student_assignment__student_id",
                 "student_assignment__assignment__course_id",

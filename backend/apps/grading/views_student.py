@@ -148,39 +148,38 @@ class MyAssignmentView(APIView):
         if assignment is None:
             return _no_assignment()
         record = variants.assign(student, assignment)
-        params = record.variant.params
-        steps = AssignmentStep.objects.filter(
-            assignment=assignment, kind=WorkKind.LAB
-        ).prefetch_related(
-            Prefetch(
-                "tests",
-                queryset=TestFile.objects.filter(kind=TestKind.VISIBLE),
-                to_attr="visible",
-            )
-        )
-        return Response(
+        return Response(assignment_payload(record, assignment))
+
+
+def assignment_payload(record: StudentAssignment, assignment: Assignment) -> dict[str, Any]:
+    """Shart (variant parametrlari bilan), qadamlar va faqat ko'rinadigan testlar (AGR-05).
+
+    Talaba va o'qituvchining ko'rib chiqish rejimi (AGR-10) uchun umumiy.
+    """
+    params = record.variant.params
+    visible = TestFile.objects.filter(kind=TestKind.VISIBLE)
+    steps = AssignmentStep.objects.filter(
+        assignment=assignment, kind=WorkKind.LAB
+    ).prefetch_related(Prefetch("tests", queryset=visible, to_attr="visible"))
+    return {
+        "code": assignment.code,
+        "title": assignment.title,
+        "level": record.level,
+        "statement": render_statement(assignment.statement, params),
+        "params": params,
+        "steps": [
             {
-                "code": assignment.code,
-                "title": assignment.title,
-                "level": record.level,
-                "statement": render_statement(assignment.statement, params),
-                "params": params,
-                "steps": [
-                    {
-                        "key": s.key,
-                        "title": s.title,
-                        "points": s.points,
-                        "visible_test": s.visible[0].source if s.visible else None,
-                    }
-                    for s in steps
-                ],
-                # ADP-03: challenge faqat to'liq ball (o'z vaqtida) olingandan keyin ochiladi.
-                "has_challenge": bool(assignment.challenge),
-                "challenge": assignment.challenge
-                if challenge_unlocked(record, assignment)
-                else None,
+                "key": s.key,
+                "title": s.title,
+                "points": s.points,
+                "visible_test": s.visible[0].source if s.visible else None,
             }
-        )
+            for s in steps
+        ],
+        # ADP-03: challenge faqat to'liq ball (o'z vaqtida) olingandan keyin ochiladi.
+        "has_challenge": bool(assignment.challenge),
+        "challenge": assignment.challenge if challenge_unlocked(record, assignment) else None,
+    }
 
 
 def challenge_unlocked(record: StudentAssignment, assignment: Assignment) -> bool:
@@ -362,19 +361,7 @@ class MySubmissionsView(APIView):
         if assignment is None:
             return _no_assignment()
         record = StudentAssignment.objects.filter(student=student, assignment=assignment).first()
-        rows = (
-            Submission.objects.filter(student_assignment=record, kind=WorkKind.LAB).order_by(
-                "-created_at"
-            )[:20]
-            if record
-            else []
-        )
-        return Response(
-            {
-                "best_final_score": _decimal(results.best_score(record)),
-                "submissions": [_out(s) for s in rows],
-            }
-        )
+        return Response(submissions_payload(record))
 
     @extend_schema(
         request=_SubmitIn,
@@ -392,21 +379,40 @@ class MySubmissionsView(APIView):
         if assignment is None:
             return _no_assignment()
         record = variants.assign(student, assignment)
-        try:
-            submission = service.enqueue(
-                record,
-                data.validated_data["code"],
-                policy=_POLICY[policy],
-                penalty_percent=effective_settings(section).late_penalty_percent,
-            )
-        except service.SubmissionPending:
-            return Response(
-                {"code": "submission_pending", "detail": "Oldingi urinish hali tekshirilmoqda."},
-                status=status.HTTP_409_CONFLICT,
-            )
-        except service.SubmissionCooldown as exc:
-            return cooldown_response(exc)
-        return Response(_out(submission), status=status.HTTP_202_ACCEPTED)
+        return submit(
+            record,
+            data.validated_data["code"],
+            policy=_POLICY[policy],
+            penalty_percent=effective_settings(section).late_penalty_percent,
+        )
+
+
+def submissions_payload(record: StudentAssignment | None) -> dict[str, Any]:
+    """Oxirgi 20 urinish va eng yuqori ball. AGR-10: preview'da hammasi mashq — eng yuqorisi
+    mashq urinishlari orasidan (rasmiy ballga baribir kirmaydi)."""
+    rows = (
+        Submission.objects.filter(student_assignment=record, kind=WorkKind.LAB).order_by(
+            "-created_at"
+        )[:20]
+        if record
+        else []
+    )
+    best = results.best_score(record, include_practice=bool(record and record.preview))
+    return {"best_final_score": _decimal(best), "submissions": [_out(s) for s in rows]}
+
+
+def submit(record: StudentAssignment, code: str, *, policy: str, penalty_percent: int) -> Response:
+    """Navbatga qo'yish (AGR-02): ochiq urinish — 409, ketma-ket vaqt tugashi — 429 (#547)."""
+    try:
+        submission = service.enqueue(record, code, policy=policy, penalty_percent=penalty_percent)
+    except service.SubmissionPending:
+        return Response(
+            {"code": "submission_pending", "detail": "Oldingi urinish hali tekshirilmoqda."},
+            status=status.HTTP_409_CONFLICT,
+        )
+    except service.SubmissionCooldown as exc:
+        return cooldown_response(exc)
+    return Response(_out(submission), status=status.HTTP_202_ACCEPTED)
 
 
 class MySubmissionView(APIView):
@@ -427,14 +433,17 @@ class MySubmissionView(APIView):
         )
         if submission is None:
             raise NotFound
-        steps = _steps(submission.student_assignment.assignment_id, submission.kind)
-        return Response(
-            {
-                **_out(submission),
-                "result": results.student_result(submission, steps),
-                "questions": _pending_questions(submission),
-            }
-        )
+        return Response(submission_detail(submission))
+
+
+def submission_detail(submission: Submission) -> dict[str, Any]:
+    """Urinish holati, talabaga ko'rinadigan natija (AGR-05) va kutilayotgan savollar (INT-02)."""
+    steps = _steps(submission.student_assignment.assignment_id, submission.kind)
+    return {
+        **_out(submission),
+        "result": results.student_result(submission, steps),
+        "questions": _pending_questions(submission),
+    }
 
 
 def _pending_questions(submission: Submission) -> list[dict[str, Any]] | None:
