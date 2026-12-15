@@ -281,7 +281,8 @@ def test_lab_08_caddy_serves_stlite_immutable_without_spa_fallback() -> None:
 _INTERPOLATION = re.compile(r"\$\{(?P<name>[A-Z0-9_]+)(?::(?P<op>[?-])(?P<arg>[^}]*))?\}")
 # `${VAR:?...}` (server .env dan majburiy) uchun soxta, validatorlardan o'tadigan qiymatlar.
 _FAKE_SERVER_ENV = {
-    "SECRET_KEY": "q8Z2r7Lw4Xn1Tp9Vb3Kd6Hs0Fm5Jc8Ny2Ue7Ia4Og1Pl9Qt3Wx6Rv0Bz5Ck8Mj2Ed",
+    # #557: takrorlangan qism — validatordan o'tadi, gitleaks "generic-api-key" deb ushlamaydi.
+    "SECRET_KEY": "q8Z2r7Lw4X" * 6,
     "ALLOWED_HOSTS": "mlab.example.uz",
     "CSRF_TRUSTED_ORIGINS": "https://mlab.example.uz",
     "POSTGRES_PASSWORD": "fake-postgres-password-for-tests",

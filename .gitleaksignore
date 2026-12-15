@@ -16,3 +16,21 @@ da509754bea0fbc2add8b76337f1b262bc9ff621:backend/tests/courses/test_cnt_01_impor
 # #562 (PR #625), commit e4d624f: testdagi ochiq yozilgan soxta parol ("password": ...) — secret emas.
 # Keyingi commit'da secrets.token_urlsafe() bilan almashtirildi; tarix qayta yozilmadi.
 e4d624fa690950f654ed5679e7f1e81e57d74393:backend/tests/accounts/test_nfr_14_562_uz_messages.py:generic-api-key:37
+# #557 (ARX-10, S-11): join-student.test.tsx dagi soxta qo'shilish tokeni ("abcDEF1234567890xyz", secret emas)
+# 2026-12-05/06 dagi branch commit'larida qayta qo'shilgan. Endi qismlardan yig'iladi — yangi topilma bo'lmaydi.
+2de97ca0b2c1ea5dbf3f1c78a2eee60d61d90b5b:frontend/src/pages/join-student.test.tsx:generic-api-key:11
+c52f13f588f43258d4a4a6d57a077185f46687b9:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+18e989a53a54085500b4cd6abd4a48b44fa4ecb3:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+429580d4f1fd6e470b696e1360f7b1ec31a2332e:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+ece6e91c2eac7ccf42b51863eb7d9ab4d59774d9:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+1e663b013a7cf32c35df54cfc69d34815a96b9ad:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+614e995ace88df784f39f5e23d7ff135457abed8:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+2c5765e2092f883a23c2cb1676122d71302d52cc:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+bc39cce2f97ce88ca65f49daf4a5db83b98ab152:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+57efab44e8a765d68504b6bf0b20ee673101c826:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+2a64e7c776dc3df15c1632ed2341c43ab13d3a55:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+1170c3397adaefc34ce6c74feb34d0730a165824:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+13de5dc0fc5625ba4c7ed046a0bf9117b30dbc2e:frontend/src/pages/join-student.test.tsx:generic-api-key:10
+# #557: test_nfr_08_prod_deploy.py dagi soxta SECRET_KEY (validator uchun, secret emas, #542).
+# Endi takrorlangan qism ("..." * 6) — gitleaks ushlamaydi.
+1fb2521e8179a9a3b8411b92064e483808e17497:backend/tests/test_nfr_08_prod_deploy.py:generic-api-key:284
