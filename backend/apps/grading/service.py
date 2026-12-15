@@ -579,7 +579,7 @@ def halve_score(score: Decimal) -> Decimal:
 
 
 def answer(submission_id: int, student_id: int, answers: list[int]) -> Submission:
-    """INT-02: tushunish savollariga javob (bir marta). Biri noto'g'ri — ball 50 bilan cheklanadi.
+    """INT-02: tushunish savollariga javob (bir marta). Biri noto'g'ri — ball yarmiga kamayadi.
 
     Javobsiz urinish rasmiy hisoblanmaydi (eng yuqori ball, challenge, daraja qoidasi) — `results`.
     `ValueError` — javoblar shakli noto'g'ri; `Submission.DoesNotExist` — begona yoki yo'q.

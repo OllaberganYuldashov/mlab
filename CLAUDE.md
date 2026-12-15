@@ -35,7 +35,7 @@ docs/               Hujjatlar (SRS, PRD, ARCHITECTURE, adr/, learn/ ...)
 ```
 
 Django ilovalari (`backend/apps/`): `accounts`, `sections`, `courses`, `labs`, `grading`, `monitoring`,
-`chat`, `tutor`, `integrity`, `certificates`, `reports`, `audit`. Yangi ilova faqat ADR bilan.
+`chat`, `tutor`, `certificates`, `reports`, `audit` (INT — `labs`, `grading`, `sections` ichida). Yangi ilova faqat ADR bilan.
 
 ## 4. Buyruqlar
 

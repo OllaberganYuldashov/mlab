@@ -169,7 +169,7 @@
 - `backend/apps/sections/urls.py`
 - `backend/apps/sections/views.py` — Guruh API (I1-02; SEC-01, SEC-08, SET-03).
 - `backend/apps/sections/window_views.py` — Kirish oynalari API (I1-08; ACC-02, ACC-03, ACC-09, ACC-11). Begona guruh — 404, talaba — 403.
-- `backend/apps/sections/windows.py` — Kirish oynalari holati (ACC-01..03). Sof funksiyalar: vaqt tashqaridan beriladi (test va soat).
+- `backend/apps/sections/windows.py` — Kirish oynalari holati (ACC-02, ACC-03). Sof funksiyalar: vaqt tashqaridan beriladi.
 
 ## backend/apps/tutor
 
@@ -204,7 +204,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 17 fayl
+- `backend/tests/` — 18 fayl
 - `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
@@ -215,7 +215,7 @@
 - `backend/tests/monitoring/` — 13 fayl
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
-- `backend/tests/sections/` — 17 fayl
+- `backend/tests/sections/` — 18 fayl
 - `backend/tests/tutor/` — 13 fayl
 
 ## frontend/src

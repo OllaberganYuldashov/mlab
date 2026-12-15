@@ -1,4 +1,7 @@
-"""Kirish oynalari holati (ACC-01..03). Sof funksiyalar: vaqt tashqaridan beriladi (test va soat).
+"""Kirish oynalari holati (ACC-02, ACC-03). Sof funksiyalar: vaqt tashqaridan beriladi.
+
+ACC-01 (ma'ruza, test va mustaqil ish oynasiz ochiq) — alohida funksiya emas: ularning endpoint'lari
+kirishni oyna bilan cheklamaydi (`courses.views`, `courses.quiz_views`, `independent_policy`).
 
 Chegaralar: `opens_at` lahzasida — ochiq, `closes_at` lahzasida — yopiq (yarim ochiq oraliq).
 """
@@ -7,21 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime
-from enum import StrEnum
 
 from apps.sections.models import AccessWindow, WindowMode
-
-
-class MaterialKind(StrEnum):
-    LECTURE = "lecture"
-    QUIZ = "quiz"
-    INDEPENDENT = "independent"
-    LAB = "lab"
-
-
-def material_always_open(kind: MaterialKind) -> bool:
-    """ACC-01: ma'ruza, mashq testi va mustaqil topshiriq a'zo talabaga doim ochiq."""
-    return kind is not MaterialKind.LAB
 
 
 @dataclass(frozen=True)

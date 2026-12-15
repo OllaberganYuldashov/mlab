@@ -7,7 +7,7 @@
 AGR-02..05: "Topshirish" bosilganda talaba kodi va **yashirin testlar** serverda bajariladi va rasmiy ball qaytadi.
 CLAUDE.md §5.5: talaba kodi hech qachon Django yoki Celery jarayonida bajarilmaydi — faqat izolyatsiyalangan konteynerda.
 AGR-03 cheklovlari: tarmoqsiz, faqat o'qiladigan FS, root'siz, 512 MB, 1 CPU, 60 s, jarayonlar soni cheklangan.
-AGR-04: bir vaqtda 2 ta konteyner, navbat holati real vaqtda. Server: 8 GB RAM (ARCHITECTURE: sandbox 2 × 512 MB).
+AGR-04: bir vaqtda 2 ta konteyner, navbat holati real vaqtda. Server: 4 GB RAM (SRS NFR-18; ARCHITECTURE: sandbox 2 × 512 MB). _2026-12-15 tuzatish (#558): avval "8 GB" yozilgan edi._
 Brauzerdagi Pyodide (ADR-0006) va server natijalari bir xil bo'lishi kerak (talaba "Tekshirish"da o'tib, "Topshirish"da
 yiqilmasin).
 

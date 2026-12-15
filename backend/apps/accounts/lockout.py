@@ -89,11 +89,6 @@ class Attempt:
     )
 
 
-def is_locked(hemis_id: str, ip: str) -> bool:
-    locked_until = cache.get(_key("lock", hemis_id, ip))
-    return isinstance(locked_until, datetime) and now() < locked_until
-
-
 def _lock(hemis_id: str, ip: str) -> None:
     cache.add(_key("lock", hemis_id, ip), now() + LOCK_DURATION, _CACHE_TTL)
 
