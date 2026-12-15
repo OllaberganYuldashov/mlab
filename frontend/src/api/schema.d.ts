@@ -1643,6 +1643,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sections/{section_id}/preview/labs/{code}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ko'rib chiqish: lab sharti (talaba kabi, AGR-10) */
+        get: operations["sections_preview_labs_assignment_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/preview/labs/{code}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ko'rib chiqish: urinishlar (oxirgi 20) */
+        get: operations["sections_preview_labs_submissions_list"];
+        put?: never;
+        /** Ko'rib chiqish: topshirish (mashq sifatida, sandbox'da) */
+        post: operations["sections_preview_labs_submissions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/preview/labs/{code}/submissions/{submission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ko'rib chiqish: urinish holati va natijasi
+         * @description Faqat o'zining preview urinishi; talabaniki yoki begona — 404.
+         */
+        get: operations["sections_preview_labs_submission_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/reports/group.pdf": {
         parameters: {
             query?: never;
@@ -6278,6 +6333,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SectionPresence"];
+                };
+            };
+        };
+    };
+    sections_preview_labs_assignment_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyAssignmentOut"];
+                };
+            };
+        };
+    };
+    sections_preview_labs_submissions_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionListOut"];
+                };
+            };
+        };
+    };
+    sections_preview_labs_submissions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["_SubmitInRequest"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionCooldownOut"];
+                };
+            };
+        };
+    };
+    sections_preview_labs_submission_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+                submission_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionDetailOut"];
                 };
             };
         };

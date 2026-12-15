@@ -88,16 +88,19 @@ def student_result(
     }
 
 
-def best_score(record: StudentAssignment | None, kind: str = WorkKind.LAB) -> Decimal | None:
-    """AGR-06: rasmiy eng yuqori ball - baholangan, mashq emas urinishlar orasida."""
+def best_score(
+    record: StudentAssignment | None, kind: str = WorkKind.LAB, *, include_practice: bool = False
+) -> Decimal | None:
+    """AGR-06: rasmiy eng yuqori ball - baholangan, mashq emas urinishlar orasida.
+
+    `include_practice` — faqat o'qituvchining ko'rib chiqish rejimi (AGR-10) uchun.
+    """
     if record is None:
         return None
-    best: Decimal | None = (
-        Submission.objects.filter(
-            student_assignment=record, kind=kind, status=SubmissionStatus.DONE
-        )
-        .exclude(policy=SubmissionPolicy.PRACTICE)
-        .exclude(understanding=Understanding.PENDING)  # INT-02: javobsiz — hali rasmiy emas
-        .aggregate(best=Max("final_score"))["best"]
-    )
+    rows = Submission.objects.filter(
+        student_assignment=record, kind=kind, status=SubmissionStatus.DONE
+    ).exclude(understanding=Understanding.PENDING)  # INT-02: javobsiz — hali rasmiy emas
+    if not include_practice:
+        rows = rows.exclude(policy=SubmissionPolicy.PRACTICE)
+    best: Decimal | None = rows.aggregate(best=Max("final_score"))["best"]
     return best
