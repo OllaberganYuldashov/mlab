@@ -3496,12 +3496,12 @@
    "title": "[NFR-08] Caddy: /admin ni IP bo'yicha cheklash va CSP'da blob: rasm (S-08, #540 F4)",
    "req": "NFR-08",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-16 23:23",
    "points": 1
   },
   {
@@ -3517,7 +3517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
