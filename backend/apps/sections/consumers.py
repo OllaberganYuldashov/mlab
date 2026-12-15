@@ -191,6 +191,14 @@ class StudentConsumer(AsyncJsonWebsocketConsumer):  # type: ignore[misc]
         """COM-01: guruh chatidagi yangi xabar (`section-<id>` va xodimlar guruhiga)."""
         await self.send_json(event)
 
+    async def chat_read(self, event: dict[str, Any]) -> None:
+        """COM-08: o'qildi belgisi (faqat `user-<id>`, boshqa tab/qurilmalar uchun)."""
+        await self.send_json(event)
+
+    async def chat_hidden(self, event: dict[str, Any]) -> None:
+        """COM-08: xabar faqat shu foydalanuvchida yashirildi."""
+        await self.send_json(event)
+
     async def chat_state(self, event: dict[str, Any]) -> None:
         """COM-02: chat yopildi yoki ochildi."""
         await self.send_json(event)

@@ -50,6 +50,7 @@ from apps.chat.models import (
     LabCommentChannel,
     MessageScope,
 )
+from apps.chat.threads import hidden_by
 from apps.courses.models import Topic
 from apps.sections.access import visible_section_id, visible_sections
 from apps.sections.models import Membership, Section
@@ -222,6 +223,7 @@ def _history(section: Section, request: Request, *, viewer: User) -> Response:
             scope__in=[MessageScope.SECTION, MessageScope.DIRECT],
         )
         .filter(Q(scope=MessageScope.SECTION) | Q(author=viewer) | Exists(is_recipient))
+        .exclude(Exists(hidden_by(viewer)))  # COM-08: "faqat menda o'chirish"
         .select_related("author", "author__profile_photo", "topic")
         .prefetch_related("recipient_links")
         .only(
@@ -395,7 +397,7 @@ def _post(
 
     body = message_out(message, recipients_override=recipients)
     if scope == MessageScope.DIRECT:
-        realtime.publish_direct([author.pk, *recipients], body)
+        realtime.publish_direct(section.pk, [author.pk, *recipients], body)
     else:
         realtime.publish(section.pk, body)
     return Response(body, status=status.HTTP_201_CREATED)
@@ -461,7 +463,7 @@ def _soft_delete(
                         "user_id", flat=True
                     )
                 )
-                realtime.publish_direct([message.author_id, *targets], body)
+                realtime.publish_direct(section_id, [message.author_id, *targets], body)
             else:
                 realtime.publish(section_id, body)
     return Response(status=status.HTTP_204_NO_CONTENT)
@@ -621,8 +623,11 @@ class ChatImageView(APIView):
 
 
 def _lab_history(section: Section, topic: Topic, request: Request) -> Response:
+    viewer = request.user
+    assert isinstance(viewer, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
     rows: QuerySet[ChatMessage] = _before_filter(
         ChatMessage.objects.filter(section=section, scope=MessageScope.LAB, topic=topic)
+        .exclude(Exists(hidden_by(viewer)))  # COM-08
         .select_related("author", "author__profile_photo", "topic")
         .only(
             "id",

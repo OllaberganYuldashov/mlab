@@ -209,3 +209,76 @@ class Announcement(models.Model):
         if self._state.adding:
             self.updated_at = self.created_at
         super().save(*args, **kwargs)
+
+
+# COM-08 (#573): suhbat kaliti — foydalanuvchiga nisbatan. `direct:` dan keyin boshqa ishtirokchilar
+# ID'lari o'sish tartibida (frontend `directThreadId` bilan bir xil); `lab:` dan keyin mavzu kodi.
+THREAD_KEY_MAX_LENGTH = 600  # 50 ishtirokchi x 11 belgi
+THREAD_KEY_REGEX = r"^(section|lab:[^/ ,]{1,8}|direct:[1-9][0-9]{0,9}(,[1-9][0-9]{0,9}){0,49})$"
+
+
+class ChatThreadState(models.Model):
+    """Foydalanuvchining suhbat holati (COM-08): oxirgi o'qilgan xabar, mute va pin.
+
+    Faqat egasiga tegishli — boshqa foydalanuvchilar va moderatsiyaga (COM-02) ta'sir qilmaydi.
+    Qator birinchi o'zgarishda yaratiladi; yo'q bo'lsa — hammasi default (`0`, `False`).
+    """
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    section = models.ForeignKey(
+        "sections.Section", on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    thread_key = models.CharField(_("suhbat kaliti"), max_length=THREAD_KEY_MAX_LENGTH)
+    last_read_id = models.BigIntegerField(_("oxirgi o'qilgan xabar"), default=0, db_default=0)
+    muted = models.BooleanField(_("ovozsiz"), default=False, db_default=False)
+    pinned = models.BooleanField(_("qadalgan"), default=False, db_default=False)
+    updated_at = models.DateTimeField(_("yangilangan"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("suhbat holati")
+        verbose_name_plural = _("suhbat holatlari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            # Prefiks (user) FK indeksini ham qoplaydi; ro'yxat — (user, section) bo'yicha.
+            models.UniqueConstraint(
+                fields=["user", "section", "thread_key"], name="chat_thread_state_uniq"
+            ),
+            models.CheckConstraint(
+                condition=Q(thread_key__regex=THREAD_KEY_REGEX), name="chat_thread_state_key"
+            ),
+            models.CheckConstraint(
+                condition=Q(last_read_id__gte=0), name="chat_thread_state_last_read"
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["section"], name="chat_thread_state_section"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id}/{self.section_id}/{self.thread_key}"
+
+
+class ChatMessageHidden(models.Model):
+    """Faqat menda o'chirish (COM-08): xabar shu foydalanuvchining tarixidan yashiriladi."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    message = models.ForeignKey(
+        ChatMessage, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    created_at = models.DateTimeField(_("yashirilgan"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("yashirilgan xabar")
+        verbose_name_plural = _("yashirilgan xabarlar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["user", "message"], name="chat_message_hidden_uniq"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["message"], name="chat_message_hidden_message"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.user_id} x {self.message_id}"
