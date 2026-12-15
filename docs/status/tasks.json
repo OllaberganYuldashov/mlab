@@ -3405,7 +3405,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 03:23",
+   "planned": "2026-12-16 03:23",
    "points": 2
   },
   {
@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-15 23:23",
+   "planned": "2026-12-16 23:23",
    "points": 2
   },
   {
@@ -3485,7 +3485,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23",
+   "planned": "2026-12-16 23:23",
    "points": 2
   },
   {
@@ -3501,7 +3501,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 03:23",
+   "planned": "2026-12-17 03:23",
    "points": 1
   },
   {
@@ -3517,7 +3517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23",
+   "planned": "2026-12-17 03:23",
    "points": 2
   },
   {
@@ -3613,7 +3613,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23",
+   "planned": "2026-12-17 03:23",
    "points": 1
   },
   {
@@ -3629,7 +3629,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
@@ -3704,12 +3704,12 @@
    "title": "[AI-01] Topshiriq darajasidagi default AI rejimi (#538 F7)",
    "req": "AI-01",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#647",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-15 03:23",
+   "closed": "2026-12-15",
+   "planned": "",
    "points": 2
   },
   {
@@ -3784,12 +3784,12 @@
    "title": "[RPT-06] O'qituvchi uchun \"Talaba kartasi\" API (faqat o'z guruhi)",
    "req": "RPT-06",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#648",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-15 23:23",
+   "closed": "2026-12-15",
+   "planned": "",
    "points": 2
   },
   {
@@ -3848,12 +3848,12 @@
    "title": "[AGR-10] O'qituvchi ko'rib chiqish rejimi: lab va testlarni talaba kabi sinash (backend)",
    "req": "AGR-10",
    "size": "M",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "",
    "points": 2
   },
   {
@@ -3864,12 +3864,12 @@
    "title": "[COM-08] Chat holati: o'qilmaganlar, mute, pin, \"faqat menda o'chirish\" va suhbatlar ro'yxati (backend)",
    "req": "COM-08",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-16 03:23",
    "points": 2
   },
   {
@@ -3880,12 +3880,12 @@
    "title": "[AUTH-10] Bitta faol sessiya — faqat nazorat rejimidagi oyna paytida (J4)",
    "req": "AUTH-10",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#651",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-17 23:23",
+   "closed": "2026-12-15",
+   "planned": "",
    "points": 2
   },
   {
@@ -4296,7 +4296,7 @@
    "title": "[RPT-06] O'qituvchi uchun \"Talaba kartasi\" sahifasi",
    "req": "RPT-06",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4574,6 +4574,38 @@
    "agent": "claude",
    "closed": "",
    "planned": "",
+   "points": 1
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#649",
+   "issue": "#649",
+   "title": "[AGR-10] Ko'rib chiqish rejimi 1/2: o'qituvchi lab'ni talaba kabi topshiradi (backend)",
+   "req": "AGR-10",
+   "size": "M",
+   "status": "done",
+   "outcome": "",
+   "pr": "#652",
+   "agent": "claude",
+   "closed": "2026-12-15",
+   "planned": "",
+   "points": 2
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#650",
+   "issue": "#650",
+   "title": "[AGR-10] Ko'rib chiqish rejimi 2/2: o'qituvchi mavzu testini talaba kabi ishlaydi (backend)",
+   "req": "AGR-10",
+   "size": "S",
+   "status": "ready",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-17 23:23",
    "points": 1
   },
   {
