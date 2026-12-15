@@ -134,7 +134,10 @@ def _knowledge(course: Course, ids: list[int]) -> dict[int, Fraction]:
     active_topics = Question.objects.filter(topic__course=course, is_active=True).values("topic_id")
     best: dict[tuple[int, int], Fraction] = {}
     rows = QuizAttempt.objects.filter(
-        student_id__in=ids, topic_id__in=active_topics, submitted_at__isnull=False
+        student_id__in=ids,
+        topic_id__in=active_topics,
+        submitted_at__isnull=False,
+        preview=False,  # AGR-10 (#650): o'qituvchining ko'rib chiqishi
     ).values_list("student_id", "topic_id", "score", "max_score")
     for student_id, topic_id, score, max_score in rows:
         if score is None or not max_score:  # submitted_at bor - score ham bor (DB cheklovi)

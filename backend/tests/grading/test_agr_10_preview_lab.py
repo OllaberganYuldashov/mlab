@@ -26,6 +26,7 @@ from apps.grading.models import Assignment, StudentAssignment, Submission, TestF
 from apps.grading.sandbox import fake
 from apps.labs.integrity import integrity_rows
 from apps.monitoring.snapshot import tiles
+from apps.reports import card
 from apps.reports.tables import group_report, student_report
 from apps.sections.models import AccessWindow, Membership
 from tests.accounts.factories import make_user
@@ -201,6 +202,9 @@ def _outputs(membership: Membership, ids: list[int], now: Any) -> dict[str, Any]
         "integrity": integrity_rows(section, topic),
         "group_report": group_report(section),
         "student_report": [student_report(section, i) for i in ids],
+        # RPT-06 (#650): talaba kartasi va faollik lentasi ham preview'siz.
+        "card": [card.build(section, m) for i in ids if (m := card.load_student(section, i))],
+        "feed": [card.feed_page(section, i, None, 50)[0] for i in ids],
     }
 
 

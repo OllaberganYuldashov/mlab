@@ -1800,6 +1800,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sections/{section_id}/preview/quiz/attempts/{attempt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ko'rib chiqish: urinish (javoblar faqat topshirilgandan keyin) */
+        get: operations["sections_preview_quiz_attempts_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/preview/quiz/attempts/{attempt_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Ko'rib chiqish: test javoblarini oraliq saqlash */
+        patch: operations["sections_preview_quiz_attempts_answers_partial_update"];
+        trace?: never;
+    };
+    "/api/sections/{section_id}/preview/quiz/attempts/{attempt_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ko'rib chiqish: testni topshirish */
+        post: operations["sections_preview_quiz_attempts_submit_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/preview/topics/{code}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ko'rib chiqish: mavzu testi sozlamalari va preview urinishlari (AGR-10) */
+        get: operations["sections_preview_topics_quiz_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/preview/topics/{code}/quiz/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ko'rib chiqish: testni boshlash (limitsiz, rasmiy hisobga tushmaydi) */
+        post: operations["sections_preview_topics_quiz_attempts_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/sections/{section_id}/reports/group.pdf": {
         parameters: {
             query?: never;
@@ -3157,6 +3242,11 @@ export interface components {
             late_hours?: number | null;
             chat_enabled?: boolean | null;
         };
+        PatchedPreviewQuizAnswersInRequest: {
+            answers?: {
+                [key: string]: number;
+            };
+        };
         /** @description O'z profili: barcha maydonlar ixtiyoriy; bo'sh satr — maydonni tozalash. */
         PatchedProfileRequest: {
             bio?: string;
@@ -3233,6 +3323,16 @@ export interface components {
             id: number;
             hemis_id: string;
             full_name: string;
+        };
+        PreviewQuizAnswersOut: {
+            saved: number;
+            /** Format: date-time */
+            server_time: string;
+        };
+        PreviewQuizSubmitInRequest: {
+            answers: {
+                [key: string]: number;
+            };
         };
         /** @description O'z profili: barcha maydonlar ixtiyoriy; bo'sh satr — maydonni tozalash. */
         Profile: {
@@ -6697,6 +6797,132 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SubmissionDetailOut"];
+                };
+            };
+        };
+    };
+    sections_preview_quiz_attempts_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptOut"];
+                };
+            };
+        };
+    };
+    sections_preview_quiz_attempts_answers_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPreviewQuizAnswersInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewQuizAnswersOut"];
+                };
+            };
+        };
+    };
+    sections_preview_quiz_attempts_submit_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                attempt_id: number;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewQuizSubmitInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptOut"];
+                };
+            };
+        };
+    };
+    sections_preview_topics_quiz_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizSummary"];
+                };
+            };
+        };
+    };
+    sections_preview_topics_quiz_attempts_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptOut"];
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizAttemptOut"];
                 };
             };
         };

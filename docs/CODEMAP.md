@@ -64,6 +64,7 @@
 - `backend/apps/courses/progress.py` — Ma'ruza progressi (CNT-12, #570): talaba qaysi qadamgacha yetgani — monoton, idempotent.
 - `backend/apps/courses/progress_views.py` — Ma'ruza progressi API (CNT-12, #570): `POST /api/course/topics/{code}/lecture/progress`.
 - `backend/apps/courses/quiz.py` — Mavzu testi (I2-07; CNT-06): urinish boshlash, topshirish, muddati o'tganini yakunlash.
+- `backend/apps/courses/quiz_preview_views.py` — O'qituvchining ko'rib chiqish rejimi (AGR-10, #650): mavzu testini talaba kabi ishlash.
 - `backend/apps/courses/quiz_views.py` — Mavzu testi API (I2-07; CNT-06). Faqat kursga a'zo talaba; boshqa talabaning urinishi — 404.
 - `backend/apps/courses/tasks.py` — Kurs Celery vazifalari (CNT-06; #421): muddati o'tgan test urinishlarini yopish.
 - `backend/apps/courses/urls.py`
@@ -209,7 +210,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 7 fayl
-- `backend/tests/courses/` — 17 fayl
+- `backend/tests/courses/` — 18 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 13 fayl

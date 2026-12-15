@@ -2852,6 +2852,153 @@ paths:
               schema:
                 $ref: '#/components/schemas/SubmissionDetailOut'
           description: ''
+  /api/sections/{section_id}/preview/quiz/attempts/{attempt_id}:
+    get:
+      operationId: sections_preview_quiz_attempts_retrieve
+      summary: 'Ko''rib chiqish: urinish (javoblar faqat topshirilgandan keyin)'
+      parameters:
+      - in: path
+        name: attempt_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAttemptOut'
+          description: ''
+  /api/sections/{section_id}/preview/quiz/attempts/{attempt_id}/answers:
+    patch:
+      operationId: sections_preview_quiz_attempts_answers_partial_update
+      summary: 'Ko''rib chiqish: test javoblarini oraliq saqlash'
+      parameters:
+      - in: path
+        name: attempt_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPreviewQuizAnswersInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PreviewQuizAnswersOut'
+          description: ''
+  /api/sections/{section_id}/preview/quiz/attempts/{attempt_id}/submit:
+    post:
+      operationId: sections_preview_quiz_attempts_submit_create
+      summary: 'Ko''rib chiqish: testni topshirish'
+      parameters:
+      - in: path
+        name: attempt_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PreviewQuizSubmitInRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAttemptOut'
+          description: ''
+  /api/sections/{section_id}/preview/topics/{code}/quiz:
+    get:
+      operationId: sections_preview_topics_quiz_retrieve
+      summary: 'Ko''rib chiqish: mavzu testi sozlamalari va preview urinishlari (AGR-10)'
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizSummary'
+          description: ''
+  /api/sections/{section_id}/preview/topics/{code}/quiz/attempts:
+    post:
+      operationId: sections_preview_topics_quiz_attempts_create
+      summary: 'Ko''rib chiqish: testni boshlash (limitsiz, rasmiy hisobga tushmaydi)'
+      parameters:
+      - in: path
+        name: code
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAttemptOut'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuizAttemptOut'
+          description: ''
   /api/sections/{section_id}/reports/group.pdf:
     get:
       operationId: sections_reports_group.pdf_retrieve
@@ -5918,6 +6065,13 @@ components:
         chat_enabled:
           type: boolean
           nullable: true
+    PatchedPreviewQuizAnswersInRequest:
+      type: object
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: integer
     PatchedProfileRequest:
       type: object
       description: 'O''z profili: barcha maydonlar ixtiyoriy; bo''sh satr — maydonni
@@ -6095,6 +6249,26 @@ components:
       - full_name
       - hemis_id
       - id
+    PreviewQuizAnswersOut:
+      type: object
+      properties:
+        saved:
+          type: integer
+        server_time:
+          type: string
+          format: date-time
+      required:
+      - saved
+      - server_time
+    PreviewQuizSubmitInRequest:
+      type: object
+      properties:
+        answers:
+          type: object
+          additionalProperties:
+            type: integer
+      required:
+      - answers
     Profile:
       type: object
       description: 'O''z profili: barcha maydonlar ixtiyoriy; bo''sh satr — maydonni
