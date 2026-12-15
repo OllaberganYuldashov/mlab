@@ -793,6 +793,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/chat/messages/{message_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xabarni faqat menda o'chirish */
+        post: operations["me_chat_messages_hide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/chat/recipients": {
         parameters: {
             query?: never;
@@ -806,6 +823,40 @@ export interface paths {
          */
         get: operations["me_chat_recipients_retrieve"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/chat/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suhbatlar ro'yxati (talaba) */
+        get: operations["me_chat_threads_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/me/chat/threads/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Suhbat holati: o'qildi, ovozsiz, qadalgan (talaba) */
+        put: operations["me_chat_threads_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1202,6 +1253,57 @@ export interface paths {
          * @description COM-02: xodim xabarni yumshoq o'chiradi. Takror o'chirish - 204, audit qayta yozilmaydi.
          */
         delete: operations["sections_chat_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/chat/messages/{message_id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xabarni faqat menda o'chirish (o'qituvchi) */
+        post: operations["sections_chat_messages_hide_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/chat/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suhbatlar ro'yxati (o'qituvchi) */
+        get: operations["sections_chat_threads_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/chat/threads/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Suhbat holati (o'qituvchi) */
+        put: operations["sections_chat_threads_update"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2231,6 +2333,29 @@ export interface components {
             recipient_ids?: number[];
             /** Format: binary */
             image?: string | null;
+        };
+        ChatThread: {
+            key: string;
+            kind: string;
+            peer_ids: number[];
+            topic: string | null;
+            last_read_id: number;
+            unread: number;
+            muted: boolean;
+            pinned: boolean;
+        };
+        ChatThreadList: {
+            threads: components["schemas"]["ChatThread"][];
+        };
+        ChatThreadState: {
+            key: string;
+            kind: string;
+            peer_ids: number[];
+            topic: string | null;
+            last_read_id: number;
+            unread: number;
+            muted: boolean;
+            pinned: boolean;
         };
         /**
          * @description * `ok` - ok
@@ -3646,6 +3771,12 @@ export interface components {
         };
         TemporaryPassword: {
             readonly temporary_password: string;
+        };
+        ThreadStateInRequest: {
+            /** Format: int64 */
+            last_read_id?: number;
+            muted?: boolean;
+            pinned?: boolean;
         };
         TopicBrief: {
             lab: components["schemas"]["LabState"] | null;
@@ -5081,6 +5212,26 @@ export interface operations {
             };
         };
     };
+    me_chat_messages_hide_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     me_chat_recipients_retrieve: {
         parameters: {
             query?: never;
@@ -5096,6 +5247,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    me_chat_threads_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatThreadList"];
+                };
+            };
+        };
+    };
+    me_chat_threads_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ThreadStateInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatThreadState"];
+                };
             };
         };
     };
@@ -5695,6 +5890,74 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    sections_chat_messages_hide_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: number;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sections_chat_threads_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatThreadList"];
+                };
+            };
+        };
+    };
+    sections_chat_threads_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ThreadStateInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatThreadState"];
+                };
             };
         };
     };

@@ -309,7 +309,13 @@ def test_com_04_realtime_websocket_isolation() -> None:
     ev1, ev2, no3, no_staff, lab_state = async_to_sync(scenario)()
     assert ev1["type"] == "chat.message"
     assert ev1["message"]["text"] == "Maxfiy"
-    assert ev2 == ev1
+    # COM-08 (#573): xabar bir xil, suhbat kaliti — har ishtirokchiga nisbatan (o'zidan boshqalar).
+    assert ev2["message"] == ev1["message"]
+    assert (ev1["thread"], ev2["thread"]) == (
+        f"direct:{m2.student_id}",
+        f"direct:{m1.student_id}",
+    )
+    assert ev1["muted"] is ev2["muted"] is False
     assert no3 is True
     assert no_staff is True
     assert lab_state == {"type": "chat.lab_state", "topic": "M01", "is_open": False}

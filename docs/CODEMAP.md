@@ -48,8 +48,10 @@
 - `backend/apps/chat/models.py` — Guruh chati (COM-01) va e'lonlar (COM-03): guruh a'zolari va o'qituvchining xabarlari.
 - `backend/apps/chat/realtime.py` — Chat xabarlari, chat holati va e'lonlarni real vaqtda yetkazish (COM-01..03).
 - `backend/apps/chat/routing.py`
+- `backend/apps/chat/threads.py` — Suhbatlar ro'yxati va shaxsiy holat (COM-07, COM-08; #573): o'qilmaganlar, mute, pin, yashirish.
 - `backend/apps/chat/urls.py`
 - `backend/apps/chat/views.py` — Guruh chati va e'lonlar API (COM-01..03, SET-05).
+- `backend/apps/chat/views_threads.py` — Suhbatlar ro'yxati va shaxsiy holat API (COM-07, COM-08; #573). Hisob — `apps.chat.threads`.
 
 ## backend/apps/courses
 
@@ -206,7 +208,7 @@
 - `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
-- `backend/tests/chat/` — 6 fayl
+- `backend/tests/chat/` — 7 fayl
 - `backend/tests/courses/` — 17 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl

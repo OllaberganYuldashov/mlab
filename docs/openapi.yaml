@@ -1219,6 +1219,23 @@ paths:
               schema:
                 $ref: '#/components/schemas/ChatMessage'
           description: ''
+  /api/me/chat/messages/{message_id}/hide:
+    post:
+      operationId: me_chat_messages_hide_create
+      summary: Xabarni faqat menda o'chirish
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/me/chat/recipients:
     get:
       operationId: me_chat_recipients_retrieve
@@ -1232,6 +1249,47 @@ paths:
       responses:
         '200':
           description: No response body
+  /api/me/chat/threads:
+    get:
+      operationId: me_chat_threads_retrieve
+      summary: Suhbatlar ro'yxati (talaba)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThreadList'
+          description: ''
+  /api/me/chat/threads/{key}:
+    put:
+      operationId: me_chat_threads_update
+      summary: 'Suhbat holati: o''qildi, ovozsiz, qadalgan (talaba)'
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadStateInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThreadState'
+          description: ''
   /api/me/data:
     get:
       operationId: me_data_retrieve
@@ -1811,6 +1869,80 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/sections/{section_id}/chat/messages/{message_id}/hide:
+    post:
+      operationId: sections_chat_messages_hide_create
+      summary: Xabarni faqat menda o'chirish (o'qituvchi)
+      parameters:
+      - in: path
+        name: message_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/sections/{section_id}/chat/threads:
+    get:
+      operationId: sections_chat_threads_retrieve
+      summary: Suhbatlar ro'yxati (o'qituvchi)
+      parameters:
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThreadList'
+          description: ''
+  /api/sections/{section_id}/chat/threads/{key}:
+    put:
+      operationId: sections_chat_threads_update
+      summary: Suhbat holati (o'qituvchi)
+      parameters:
+      - in: path
+        name: key
+        schema:
+          type: string
+        required: true
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadStateInRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatThreadState'
+          description: ''
   /api/sections/{section_id}/deadlines:
     get:
       operationId: sections_deadlines_retrieve
@@ -3708,6 +3840,77 @@ components:
           type: string
           format: binary
           nullable: true
+    ChatThread:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          type: string
+        peer_ids:
+          type: array
+          items:
+            type: integer
+        topic:
+          type: string
+          nullable: true
+        last_read_id:
+          type: integer
+        unread:
+          type: integer
+        muted:
+          type: boolean
+        pinned:
+          type: boolean
+      required:
+      - key
+      - kind
+      - last_read_id
+      - muted
+      - peer_ids
+      - pinned
+      - topic
+      - unread
+    ChatThreadList:
+      type: object
+      properties:
+        threads:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatThread'
+      required:
+      - threads
+    ChatThreadState:
+      type: object
+      properties:
+        key:
+          type: string
+        kind:
+          type: string
+        peer_ids:
+          type: array
+          items:
+            type: integer
+        topic:
+          type: string
+          nullable: true
+        last_read_id:
+          type: integer
+        unread:
+          type: integer
+        muted:
+          type: boolean
+        pinned:
+          type: boolean
+      required:
+      - key
+      - kind
+      - last_read_id
+      - muted
+      - peer_ids
+      - pinned
+      - topic
+      - unread
     CheckEnum:
       enum:
       - ok
@@ -7284,6 +7487,18 @@ components:
           readOnly: true
       required:
       - temporary_password
+    ThreadStateInRequest:
+      type: object
+      properties:
+        last_read_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        muted:
+          type: boolean
+        pinned:
+          type: boolean
     TopicBrief:
       type: object
       properties:

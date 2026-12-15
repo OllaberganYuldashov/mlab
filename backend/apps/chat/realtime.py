@@ -28,22 +28,58 @@ def _broadcast(section_id: int, event: dict[str, Any]) -> None:
 
 
 def publish(section_id: int, message: dict[str, Any]) -> None:
-    """Yangi yoki o'zgargan (o'chirilgan) xabar — mijoz ID bo'yicha almashtiradi."""
-    _broadcast(section_id, {"type": "chat.message", "message": message})
+    """Yangi yoki o'zgargan (o'chirilgan) xabar — mijoz ID bo'yicha almashtiradi.
+
+    COM-08: `thread` — suhbat kaliti (`section` yoki `lab:<mavzu>`), mijoz o'qilmaganlarni oshiradi.
+    """
+    thread = "section" if message.get("scope") != "lab" else f"lab:{message.get('topic')}"
+    _broadcast(section_id, {"type": "chat.message", "thread": thread, "message": message})
 
 
-def publish_direct(user_ids: Iterable[int], message: dict[str, Any]) -> None:
-    """Shaxsiy xabar (faqat yuboruvchi va qabul qiluvchilarning `user-<id>` kanaliga)."""
+def publish_direct(section_id: int, user_ids: Iterable[int], message: dict[str, Any]) -> None:
+    """Shaxsiy xabar (faqat yuboruvchi va qabul qiluvchilarning `user-<id>` kanaliga).
+
+    COM-08: har ishtirokchiga o'z kaliti (`direct:<boshqalar>`) va `muted` — mute bildirishnomani
+    o'chiradi, xabarni emas (xabar baribir yuboriladi).
+    """
+    from apps.chat.threads import direct_key, muted_direct  # threads -> models; aylanma importsiz
+
     targets = sorted(set(user_ids))
     if not targets:
         return
-    event = {"type": "chat.message", "message": message}
+    muted = muted_direct(section_id, targets)
+    events = []
+    for uid in targets:
+        key = direct_key(targets, uid)
+        events.append(
+            (
+                uid,
+                {
+                    "type": "chat.message",
+                    "thread": key,
+                    "muted": (uid, key) in muted,
+                    "message": message,
+                },
+            )
+        )
 
     def send() -> None:
-        for uid in targets:
+        for uid, event in events:
             _safe_send(user_group(uid), event)
 
     transaction.on_commit(send)
+
+
+def publish_read(user_id: int, thread: str, last_read_id: int) -> None:
+    """COM-08: o'qildi belgisi foydalanuvchining boshqa tab/qurilmalariga."""
+    event = {"type": "chat.read", "thread": thread, "last_read_id": last_read_id}
+    transaction.on_commit(lambda: _safe_send(user_group(user_id), event))
+
+
+def publish_hidden(user_id: int, message_id: int) -> None:
+    """COM-08: "faqat menda o'chirish" — foydalanuvchining boshqa tab/qurilmalaridan ham olinadi."""
+    event = {"type": "chat.hidden", "message_id": message_id}
+    transaction.on_commit(lambda: _safe_send(user_group(user_id), event))
 
 
 def publish_lab_state(section_id: int, topic_code: str, is_open: bool) -> None:
