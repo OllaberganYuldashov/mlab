@@ -37,6 +37,10 @@ dev = [
     "celery-types>=0.23",
     "types-reportlab>=4.4",
 ]
+# #318 (ADR-0012): yuklama sinovi — faqat `uv sync --group load` bilan; CI va prod'ga tushmaydi.
+load = [
+    "locust>=2.32,<3",
+]
 
 [tool.uv]
 package = false
@@ -67,6 +71,16 @@ module = ["environ", "environ.*", "channels.*", "channels_redis.*"]
 ignore_missing_imports = true
 
 # XlsxWriter tiplanmagan va stub paketi yo'q (ADR-0009); ReportLab — types-reportlab.
+[[tool.mypy.overrides]]
+module = ["locust", "locust.*"]
+ignore_missing_imports = true
+
+# CI'da locust o'rnatilmaydi (faqat `--group load`) — dekoratorlari va bazaviy klassi Any.
+[[tool.mypy.overrides]]
+module = ["loadtest.locustfile"]
+disallow_untyped_decorators = false
+disallow_subclassing_any = false
+
 [[tool.mypy.overrides]]
 module = ["xlsxwriter", "xlsxwriter.*"]
 ignore_missing_imports = true
