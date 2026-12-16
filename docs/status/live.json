@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 44,
-   "closed_issues": 31
+   "open_issues": 43,
+   "closed_issues": 32
   }
  ],
  "tasks": [
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-18 03:23"
   },
   {
    "release": "R1",
@@ -3315,12 +3315,12 @@
    "title": "[ADM-04] Zaxira nusxani shifrlash (age) va tiklashda deshifrlash (S-07)",
    "req": "ADM-04",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": "2026-12-17 03:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-16 23:23"
+   "planned": "2026-12-17 23:23"
   },
   {
    "release": "R1",
@@ -3345,7 +3345,7 @@
    "title": "[NFR-17] Ogohlantirish: 5xx, navbat, sandbox va disk bo'yicha email (ARX-03)",
    "req": "NFR-17",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -3435,12 +3435,12 @@
    "title": "[chore] Repo gigiyenasi: Pyodide binarlarini git'dan chiqarish va gitleaks yolg'on topilmasi (ARX-10, S-11)",
    "req": "chore",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#656",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-16 23:23"
+   "closed": "2026-12-16",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23"
+   "planned": "2026-12-18 03:23"
   },
   {
    "release": "R1",

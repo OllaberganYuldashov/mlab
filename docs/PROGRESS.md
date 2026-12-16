@@ -4,9 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-16, run 2/2): main CI yashil (`2d40eba`), lokal backend 2098 passed (96%), ochiq
-  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Lokal eslatma: parallel pytest uchun boshqa
-  `DATABASE_URL` (masalan `.../mlabdev`) — bir xil `test_mlab` bazasi ikki jarayonda to'qnashadi.
+- Holat: **Yashil** (2026-12-16, run 1/2): main CI yashil (`1045c6d`), lokal backend 2100 passed (96%), ochiq
+  `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Fonda test paytida branch almashtirilmaydi (worktree).
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
@@ -14,15 +13,14 @@
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — merge bo'ldi (PR #541): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-16 run 2/2 (4 ball):** #650 AGR-10 2/2 — o'qituvchi mavzu testini talaba kabi ishlaydi
-  (`QuizAttempt.preview` + trigger, limitsiz, rasmiy hisob/karta/progress'da yo'q; PR #654); #557 Pyodide/stlite
-  binarlari (290 fayl, ~80 MB) git'dan chiqarildi, gitleaks to'liq tarix toza (shu PR); #558 eski hujjat va o'lik
-  kod — PR #655 (`needs:owner`, CLAUDE.md); #550 `/admin` IP bo'yicha + CSP `blob:` — PR #657 (`needs:owner`, deploy/).
-- **2026-12-15 run 1/2 (4 ball):** #649 AGR-10 lab ko'rib chiqish (PR #652); #573 COM-08 chat suhbatlari
-  (PR #653). UI: #604 (preview), #606 (chat sahifasi) — Gemini.
+- **2026-12-16 run 1/2 (4 ball, ikkalasi `needs:owner`):** #549 zaxira `age` bilan shifrlanadi, yopiq kalit serverda
+  yo'q, tiklash `--identity` (ADR-0011; PR #658); #551 email ogohlantirish — 5xx, navbat, sandbox, disk; 30 daqiqada
+  bitta, `send_test_alert` (PR #659).
+- **2026-12-16 run 2/2 (4 ball):** #650 AGR-10 test preview (PR #654); #557 Pyodide/stlite binarlari git'dan
+  chiqarildi (PR #656); #558 eski hujjat (PR #655, `needs:owner`); #550 `/admin` IP + CSP (PR #657, `needs:owner`).
 
 ## Keyingi task
-- Claude: ops #548, #549, #551 (`deploy/` — `needs:owner` PR bo'ladi); #575 LAN pilot (`blocked` — PR #627).
+- Claude: #548 (`deploy/` — #658/#659/#627 merge bo'lgach: o'sha fayllar, konflikt bo'lmasin); #575 LAN pilot (`blocked` — PR #627).
 - Gemini: #604 (lab va test preview API tayyor), #606 (chat API tayyor), #600, #579 mock-up, #598, #631, #593–#595, #583–#589; #581/#582, #601/#602.
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
 
@@ -33,11 +31,13 @@
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
 - **PR #655 (#558, `needs:owner`)** — CLAUDE.md §3: mavjud bo'lmagan `integrity` ilovasi ro'yxatdan olinadi.
 - **PR #657 (#550, `needs:owner`)** — `/admin` faqat `ADMIN_ALLOWED_CIDRS` dan (default — xususiy tarmoqlar).
+- **PR #658 (#549), #659 (#551) — `needs:owner`:** `deploy/backup.sh` (age), `compose.prod.yaml` (EMAIL/ALERT env).
 - **PR #627 (#544, `needs:owner`)** — `deploy/compose.prod.yaml`: server `.env` ga **`REDIS_PASSWORD`** (`openssl rand -hex 32`)
   kerak. Keyingi `needs:owner`: #548, #549, #551, #575 (deploy/ yoki CLAUDE.md).
 - **#278:** PR'ni egasi ochadi; keyin `AUTO_MERGE_TOKEN`. Auto-merge: **o'chiq** — merge skript bilan.
 - Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
-  SMTP va `ALERT_EMAIL_TO` (#551), `BACKUP_AGE_RECIPIENT` (#549), `REDIS_PASSWORD` (#544, PR #627).
+  `ALERT_EMAIL_TO` + `EMAIL_HOST`/`EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` (#551), `BACKUP_AGE_RECIPIENT` + `apt install age`
+  (#549), `REDIS_PASSWORD` (#544, PR #627).
 - Server/LAN pilot sanasi — egasida (LAN profili #575).
 
 ## Tezlik va MVP prognozi
