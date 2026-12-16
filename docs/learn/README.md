@@ -31,6 +31,7 @@ Har run oxirida `JOURNAL.md`ga qisqa yozuv qo'shiladi.
 | `docker.md` ✅, `caddy.md` ✅, `server.md` (R0-16) | R0 | Universitet serverida ishga tushirish, zaxira |
 | `celery-channels.md` ✅ | R0–I1 | Fon vazifalari va real vaqt (WebSocket) |
 | `connection-pooling.md` ✅ | I6 | PostgreSQL ulanish puli: nega ASGI'da ulanishlar oqardi, byudjet (ADR-0010) |
+| `alerting.md` ✅ | I6 | Email ogohlantirish: 5xx hisoblagichi, beat tekshiruvi, SMTP (ilova paroli), `send_test_alert` (#551) |
 | `sections.md` ✅ | I1 | Guruhlar, a'zolik invariantlari, oynalar va vaqt, real vaqt |
 | `sandbox.md` ✅ | I3 | Talaba kodi serverda xavfsiz tekshirilishi (konteyner, navbat, launcher) |
 | `pyodide.md` ✅ | I2 | Python brauzerda qanday ishlaydi |

@@ -8,7 +8,9 @@ from config import env
 from config.settings.base import *  # noqa: F403
 from config.settings.base import (
     AI_PROVIDER,
+    ALERT_EMAIL_TO,
     ALLOWED_HOSTS,
+    EMAIL_HOST,
     SANDBOX_BACKEND,
     SANDBOX_LAUNCHER_TOKEN,
     SANDBOX_LAUNCHER_URL,
@@ -37,6 +39,11 @@ if not re.fullmatch(r"[!-~]{32,}", SANDBOX_LAUNCHER_TOKEN):
     )
 if AI_PROVIDER == "fake":  # talabaga soxta AI javobi ketmasin (AI-07)
     raise ImproperlyConfigured("AI_PROVIDER=fake prod'da taqiqlangan")
+# #551 (NFR-17): xato va osilgan navbat haqida egasi talabalardan emas, email'dan bilsin.
+if not ALERT_EMAIL_TO:
+    raise ImproperlyConfigured("ALERT_EMAIL_TO prod'da majburiy (docs/learn/alerting.md)")
+if not EMAIL_HOST:
+    raise ImproperlyConfigured("EMAIL_HOST prod'da majburiy: SMTP server (docs/learn/alerting.md)")
 
 DEBUG = False
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

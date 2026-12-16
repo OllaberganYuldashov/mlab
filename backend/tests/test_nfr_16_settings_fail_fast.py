@@ -105,6 +105,8 @@ def test_nfr_16_prod_starts_secure_with_valid_settings() -> None:
         "GEMINI_API_KEY": secrets.token_urlsafe(24),
         "SANDBOX_LAUNCHER_URL": "http://sandbox-launcher:8080",
         "SANDBOX_LAUNCHER_TOKEN": secrets.token_urlsafe(32),
+        "ALERT_EMAIL_TO": "owner@example.uz",
+        "EMAIL_HOST": "smtp.example.uz",
     }
     result = run_django("config.settings.prod", env)
     assert result.returncode == 0, result.stderr
@@ -126,6 +128,8 @@ PROD_ENV = {
     "TRUSTED_PROXY_COUNT": "1",
     "SANDBOX_LAUNCHER_URL": "http://sandbox-launcher:8080",
     "SANDBOX_LAUNCHER_TOKEN": secrets.token_urlsafe(32),
+    "ALERT_EMAIL_TO": "owner@example.uz",
+    "EMAIL_HOST": "smtp.example.uz",
 }
 
 
@@ -212,4 +216,29 @@ def test_nfr_16_valid_login_rates_accepted() -> None:
         "config.settings.dev",
         {**DEV_ENV, "AUTH_LOGIN_RATE": "10/second", "AUTH_LOGIN_GLOBAL_RATE": "1000/hour"},
     )
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    ("override", "name"),
+    [
+        ({"ALERT_EMAIL_TO": ""}, "ALERT_EMAIL_TO"),
+        ({"ALERT_EMAIL_TO": "not-an-email"}, "ALERT_EMAIL_TO"),
+        ({"ALERT_EMAIL_TO": "a@example.uz,b@"}, "ALERT_EMAIL_TO"),
+        ({"EMAIL_HOST": ""}, "EMAIL_HOST"),
+        ({"EMAIL_PORT": "smtp"}, "EMAIL_PORT"),
+        ({"EMAIL_USE_TLS": "maybe"}, "EMAIL_USE_TLS"),
+        ({"ALERT_5XX_THRESHOLD": "0"}, "ALERT_5XX_THRESHOLD"),
+    ],
+)
+def test_nfr_17_prod_requires_alert_email_and_smtp(override: dict[str, str], name: str) -> None:
+    # #551: ogohlantirish email'isiz prod ishga tushmaydi — muammo haqida egasi bilmay qolmasin.
+    env = {**PROD_ENV, "AI_PROVIDER": "gemini", "GEMINI_API_KEY": secrets.token_urlsafe(24)}
+    result = run_django("config.settings.prod", {**env, **override})
+    assert result.returncode != 0
+    assert name in result.stderr
+
+
+def test_nfr_17_dev_starts_without_email_settings() -> None:
+    result = run_django("config.settings.dev", DEV_ENV)
     assert result.returncode == 0, result.stderr

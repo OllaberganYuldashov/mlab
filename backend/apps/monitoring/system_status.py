@@ -59,7 +59,7 @@ def _log_failure(check: str, exc: Exception) -> None:
     )
 
 
-def _queue(now: datetime) -> dict[str, Any]:
+def queue_status(now: datetime) -> dict[str, Any]:
     try:
         oldest = Submission.objects.filter(status=SubmissionStatus.QUEUED).aggregate(
             oldest=Min("created_at")
@@ -71,7 +71,7 @@ def _queue(now: datetime) -> dict[str, Any]:
         return {"status": "fail", "queued": 0, "running": 0, "oldest_queued_seconds": None}
 
 
-def _sandbox() -> dict[str, Any]:
+def sandbox_status() -> dict[str, Any]:
     backend = str(settings.SANDBOX_BACKEND)
     try:
         healthy = get_sandbox().health()
@@ -132,7 +132,7 @@ def disk_card(total: int, free: int) -> dict[str, Any]:
     return {"status": status, "total_bytes": total, "free_bytes": free, "free_percent": percent}
 
 
-def _disk() -> dict[str, Any]:
+def disk_status() -> dict[str, Any]:
     try:
         usage = shutil.disk_usage(settings.BASE_DIR)
         return disk_card(usage.total, usage.free)
@@ -146,8 +146,8 @@ def collect(now: datetime | None = None) -> dict[str, Any]:
     return {
         "checked_at": api_datetime(at),
         "services": observability.readiness(),
-        "queue": _queue(at),
-        "sandbox": _sandbox(),
+        "queue": queue_status(at),
+        "sandbox": sandbox_status(),
         "ai": _ai(at),
-        "disk": _disk(),
+        "disk": disk_status(),
     }

@@ -89,6 +89,8 @@ AUTH_USER_MODEL = "accounts.User"
 MIDDLEWARE = [
     # Birinchi: keyingi har log qatorida request_id bo'ladi (R0-14).
     "config.observability.RequestIdMiddleware",
+    # NFR-17 (#551): 5xx javoblar hisoblagichi (Redis daqiqalik kalit) — email ogohlantirish uchun.
+    "apps.monitoring.alerts.ServerErrorCounterMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",
@@ -261,7 +263,43 @@ CELERY_BEAT_SCHEDULE = {
         "task": "apps.tutor.tasks.purge_old_tutor_requests",
         "schedule": 24 * 60 * 60.0,
     },
+    # NFR-17 (#551): 5xx, navbat, sandbox va disk — chegaradan oshsa egasiga email
+    "check-alerts": {
+        "task": "apps.monitoring.tasks.check_alerts",
+        "schedule": 60.0,
+    },
 }
+
+# Email va ogohlantirish (NFR-17, ADM-03; #551). Prod'da ALERT_EMAIL_TO va EMAIL_HOST majburiy
+# (prod.py); dev'da bo'sh — ogohlantirish o'chiq. SMTP paroli faqat env'dan (alerting.md).
+EMAIL_HOST = env.optional("EMAIL_HOST", "")
+EMAIL_PORT = env.optional_int("EMAIL_PORT", 587)
+EMAIL_HOST_USER = env.optional("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = env.optional("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = env.boolean("EMAIL_USE_TLS", default=True)
+EMAIL_TIMEOUT = 10  # s: SMTP osilsa beat vazifasi ham osilmasin
+DEFAULT_FROM_EMAIL = env.optional("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER or "mlab@localhost")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+ALERT_EMAIL_TO = env.optional_list("ALERT_EMAIL_TO")
+_EMAIL_RE = re.compile(r"[^@\s,]+@[^@\s,]+\.[^@\s,]+")
+if any(not _EMAIL_RE.fullmatch(address) for address in ALERT_EMAIL_TO):
+    raise ImproperlyConfigured("ALERT_EMAIL_TO: vergul bilan ajratilgan email manzillar")
+
+
+def _positive(name: str, default: int) -> int:
+    value = env.optional_int(name, default)
+    if value < 1:
+        raise ImproperlyConfigured(f"{name} musbat butun son bo'lishi kerak.")
+    return value
+
+
+# Chegaralar: 5 daqiqada 5xx soni; navbatdagi yozuvlar soni yoki eng eskisining kutishi (s);
+# disk bo'sh joyi (%); bir turdagi ogohlantirish qayta yuborilishi (daqiqa).
+ALERT_5XX_THRESHOLD = _positive("ALERT_5XX_THRESHOLD", 10)
+ALERT_QUEUE_DEPTH = _positive("ALERT_QUEUE_DEPTH", 30)
+ALERT_QUEUE_WAIT_SECONDS = _positive("ALERT_QUEUE_WAIT_SECONDS", 600)
+ALERT_DISK_FREE_PERCENT = _positive("ALERT_DISK_FREE_PERCENT", 10)
+ALERT_REPEAT_MINUTES = _positive("ALERT_REPEAT_MINUTES", 30)
 SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
     raise ImproperlyConfigured("SANDBOX_BACKEND: launcher yoki fake")

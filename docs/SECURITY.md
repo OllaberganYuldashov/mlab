@@ -58,6 +58,9 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
 | LOG_LEVEL | Log darajasi (default INFO), secret emas | .env.example | Server .env |
 | SECURE_SSL_REDIRECT | Prod: HTTP → HTTPS yo'naltirish (default true) | — | Server .env |
+| EMAIL_HOST_PASSWORD | SMTP paroli (masalan Gmail **ilova paroli**, asosiy parol emas) — email ogohlantirish (#551). Xato bo'lsa faqat xato turi loglanadi | bo'sh | Server .env |
+| ALERT_EMAIL_TO, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_USE_TLS, DEFAULT_FROM_EMAIL | Ogohlantirish manzili va SMTP (secret emas; prod'da `ALERT_EMAIL_TO` va `EMAIL_HOST` majburiy — fail fast; NFR-17, #551) | .env.example (bo'sh) | Server .env |
+| ALERT_5XX_THRESHOLD, ALERT_QUEUE_DEPTH, ALERT_QUEUE_WAIT_SECONDS, ALERT_DISK_FREE_PERCENT, ALERT_REPEAT_MINUTES | Ogohlantirish chegaralari (default 10 ta 5xx / 5 daqiqa, 30 ta navbat yoki 600 s kutish, disk < 10%, takror 30 daqiqa) | .env.example | Server .env |
 | GEMINI_API_KEY | AI tutor (prod compose'da majburiy, #542) | bo'sh (AI_PROVIDER=fake) | Server .env |
 | AI_PROVIDER, GEMINI_MODEL, AI_DAILY_LIMIT_PER_STUDENT, AI_DAILY_LIMIT_TOTAL, AI_TUTOR_RATE | AI sozlamalari (prod: `gemini`, `fake` taqiqlangan; `compose.prod.yaml` `x-backend-env` orqali web/worker/beat/migrate'ga uzatiladi, launcher'ga emas) | .env.example | Server .env |
 | SANDBOX_* | Sandbox cheklovlari | .env.example | Server .env |
