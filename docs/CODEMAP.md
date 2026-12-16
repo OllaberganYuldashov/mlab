@@ -154,6 +154,7 @@
 - `backend/apps/sections/deadline_views.py` — Mustaqil topshiriq muddatlari API (I1-10; ACC-10). Begona guruh — 404, talaba — 403.
 - `backend/apps/sections/join_views.py` — Havola orqali qo'shilish (I1-04; SEC-03, SEC-06, SEC-07) va talabaning a'zolik holati.
 - `backend/apps/sections/management/commands/seed_demo.py` — Lokal demo ma'lumot (#173): `docker compose up` dan keyin darhol kirib ko'rish uchun.
+- `backend/apps/sections/management/commands/seed_loadtest.py` — Yuklama sinovi uchun soxta guruh (#318, NFR-01..05): bitta o'qituvchi va N talaba.
 - `backend/apps/sections/member_views.py` — A'zolar ro'yxati va qaror (I1-05; SEC-04, SEC-06, SEC-08).
 - `backend/apps/sections/models.py` — Guruhlar va a'zolik (SEC, I1-01).
 - `backend/apps/sections/planning.py` — ACC-04: takroriy jadval yordamchisi — haftalik slotlar bo'yicha mavzularni joylashtirish.
@@ -205,7 +206,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 18 fayl
+- `backend/tests/` — 19 fayl
 - `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
@@ -216,7 +217,7 @@
 - `backend/tests/monitoring/` — 13 fayl
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
-- `backend/tests/sections/` — 17 fayl
+- `backend/tests/sections/` — 18 fayl
 - `backend/tests/tutor/` — 13 fayl
 
 ## frontend/src
