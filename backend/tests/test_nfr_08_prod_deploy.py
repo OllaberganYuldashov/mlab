@@ -6,6 +6,7 @@ Docker daemon bulut CI'da yo'q: image build o'rniga konfiguratsiya qoidalari tek
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -350,3 +351,17 @@ def test_nfr_08_prod_settings_load_with_compose_env() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr[-2000:]
+
+
+def test_nfr_06_661_uvicorn_keepalive_outlives_caddy_upstream_idle() -> None:
+    # #661: uvicorn bo'sh ulanishni Caddy'dan (upstream keep-alive default 2 daqiqa) oldin yopsa,
+    # Caddy yopilayotgan ulanishga so'rov yuboradi → tasodifiy 502 (yuklama sinovida 0,06% uzilish).
+    cmd_line = next(
+        ln
+        for ln in (ROOT / "backend" / "Dockerfile").read_text(encoding="utf-8").splitlines()
+        if ln.startswith("CMD ")
+    )
+    cmd = json.loads(cmd_line.removeprefix("CMD "))
+    assert cmd[0] == "uvicorn"
+    assert "--timeout-keep-alive" in cmd
+    assert int(cmd[cmd.index("--timeout-keep-alive") + 1]) > 120

@@ -4,23 +4,22 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-16, run 1/2): main CI yashil (`1045c6d`), lokal backend 2100 passed (96%), ochiq
+- Holat: **Yashil** (2026-12-17, run 2/2): main CI yashil (`003faf1`), lokal backend 2141 passed (96%), ochiq
   `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Fonda test paytida branch almashtirilmaydi (worktree).
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #318 (yuklama), #320 (yakun) — `blocked`.
+- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #320 (yakun) — `blocked`; #318 yuklama — PR #663.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - SRS v2.2 — merge bo'ldi (PR #541): ACC-13, AGR-10, CNT-12, MON-09–10, COM-07–09, AUTH-10, RPT-06, GAM-01–07.
-- **2026-12-16 run 1/2 (4 ball, ikkalasi `needs:owner`):** #549 zaxira `age` bilan shifrlanadi, yopiq kalit serverda
-  yo'q, tiklash `--identity` (ADR-0011; PR #658); #551 email ogohlantirish — 5xx, navbat, sandbox, disk; 30 daqiqada
-  bitta, `send_test_alert` (PR #659).
-- **2026-12-16 run 2/2 (4 ball):** #650 AGR-10 test preview (PR #654); #557 Pyodide/stlite binarlari git'dan
-  chiqarildi (PR #656); #558 eski hujjat (PR #655, `needs:owner`); #550 `/admin` IP + CSP (PR #657, `needs:owner`).
+- **2026-12-16 run 1/2 (4 ball, `needs:owner`):** #549 zaxira `age` (PR #658); #551 email ogohlantirish (PR #659).
+- **2026-12-17 run 2/2 (3 ball):** #318 yuklama sinovi — Locust (ADR-0012), 100 talaba lokal: p95 92–100 ms,
+  NFR-04 p95 0,06 s (`docs/loadtest/2026-12-17.md`, PR #663); topilma #661 uvicorn keep-alive 150 s (shu PR).
+  Server/monoblok/haqiqiy sandbox o'lchovi — #662 (`blocked`, server kerak). #571, #576 — `ready` qilindi (#570 yopilgan).
 
 ## Keyingi task
-- Claude: #548 (`deploy/` — #658/#659/#627 merge bo'lgach: o'sha fayllar, konflikt bo'lmasin); #575 LAN pilot (`blocked` — PR #627).
+- Claude: #571 ACC-13, #576 GAM-01 (`effort:high`); #548 (`deploy/` — #658/#659/#627 merge bo'lgach); #575 (`blocked` — PR #627).
 - Gemini: #604 (lab va test preview API tayyor), #606 (chat API tayyor), #600, #579 mock-up, #598, #631, #593–#595, #583–#589; #581/#582, #601/#602.
 - Dispetcher (2026-12-04): run Claude'ning tayyor issue'lari ichidagi **eng yuqori** effort'da; bog'liqlari `blocked`.
 
@@ -29,6 +28,7 @@
 - **#644 modul kartochkalari (CNT-12):** mavzular modullarga qanday bo'linadi — A `meta.yaml` da `module` (tavsiya),
   B `course.yaml` da `modules` ro'yxati, C avtomatik 4 tadan?
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
+- **#572 (AGR-10)** — ikkala subtask merge bo'lgan; yopish huquqi run'da rad etildi — egasi yopadi.
 - **PR #655 (#558, `needs:owner`)** — CLAUDE.md §3: mavjud bo'lmagan `integrity` ilovasi ro'yxatdan olinadi.
 - **PR #657 (#550, `needs:owner`)** — `/admin` faqat `ADMIN_ALLOWED_CIDRS` dan (default — xususiy tarmoqlar).
 - **PR #658 (#549), #659 (#551) — `needs:owner`:** `deploy/backup.sh` (age), `compose.prod.yaml` (EMAIL/ALERT env).
