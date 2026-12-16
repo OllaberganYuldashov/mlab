@@ -63,6 +63,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | SANDBOX_* | Sandbox cheklovlari | .env.example | Server .env |
 | PUBLIC_BASE_URL | Sertifikat QR havolasi | localhost | Server .env |
 | DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS | Deploy (faqat SSH usuli tanlansa; self-hosted runner usulida kerak emas) | — | GitHub Secrets |
+| BACKUP_AGE_RECIPIENT | Zaxira shifrlash uchun `age` **ochiq** kaliti (`age1...`, vergul bilan bir nechta; secret emas). Yo'q bo'lsa `backup.sh`/`deploy.sh` to'xtaydi. Yopiq kalit (`AGE-SECRET-KEY-...`) serverda saqlanmaydi — parol menejeri va USB'da, tiklashda `--identity` (ADR-0011, #549) | .env.example (soxta) | Server .env |
 | MLAB_ENV_FILE, MLAB_BACKUP_DIR, MLAB_BACKUP_KEEP_DAYS, MLAB_REPO_DIR | Deploy/zaxira skriptlari yo'llari (secret emas; default `/opt/mlab/...`, 14 kun) | — | Server muhiti / GitHub variables |
 
 ## Secret oqib ketsa
