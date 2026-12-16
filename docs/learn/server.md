@@ -67,6 +67,7 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
 2. **Smoke test:** deploy'dan keyin foydalanuvchi yo'li (Caddy → web → DB/Redis) ishlayotganini tekshiradi.
 3. **Faqat `good-*` teglar:** CI yashil bo'lgan commit'lar; "main" deploy qilinmaydi.
 4. **Volume'lar:** `down` buyrug'iga volume bayrog'i qo'shilsa baza yo'qoladi — hech qachon qo'shmang.
+5. **Keep-alive zanjiri (#661):** orqadagi server (uvicorn, `--timeout-keep-alive 150`) bo'sh ulanishni oldidagi proksidan (Caddy, 2 daqiqa) **keyin** yopishi kerak. Aks holda Caddy yopilayotgan ulanishga so'rov yuboradi — foydalanuvchi tasodifiy 502 ko'radi (yuklama sinovida 0,06%).
 
 ## Rasmiy hujjat va yaxshi manbalar
 - https://docs.docker.com/compose/ — `up`, `ps`, healthcheck

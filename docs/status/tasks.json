@@ -1976,12 +1976,12 @@
    "title": "[NFR-01] I5-19 Yuklama sinovi: 100 virtual talaba",
    "req": "NFR-01",
    "size": "M",
-   "status": "blocked",
+   "status": "in_progress",
    "outcome": "MVP qabul mezoni: 100 bir vaqtdagi talaba bilan NFR-01–04.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
@@ -3405,7 +3405,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-17 23:23",
    "points": 2
   },
   {
@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-19 03:23",
    "points": 2
   },
   {
@@ -3485,7 +3485,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 03:23",
+   "planned": "2026-12-18 03:23",
    "points": 2
   },
   {
@@ -3501,7 +3501,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-18 03:23",
    "points": 1
   },
   {
@@ -3517,7 +3517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23",
+   "planned": "2026-12-18 23:23",
    "points": 2
   },
   {
@@ -3629,7 +3629,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-18 23:23",
    "points": 2
   },
   {
@@ -3832,12 +3832,12 @@
    "title": "[ACC-13] Qat'iy ketma-ketlik: guruh sozlamasi va backend qulfi (har endpoint)",
    "req": "ACC-13",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-19 23:23",
    "points": 2
   },
   {
@@ -3912,12 +3912,12 @@
    "title": "[GAM-01] XP hisobi: ADR, XP hodisalari (ledger), server tasdiqlagan hodisalar va kunlik chegara",
    "req": "GAM-01",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-19 23:23",
    "points": 2
   },
   {
@@ -4605,6 +4605,38 @@
    "pr": "#654",
    "agent": "claude",
    "closed": "2026-12-16",
+   "planned": "",
+   "points": 1
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#661",
+   "issue": "#661",
+   "title": "[NFR-06] uvicorn keep-alive 5 s: proksi bilan poyga — tasodifiy uzilish/502",
+   "req": "NFR-06",
+   "size": "S",
+   "status": "in_progress",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
+   "planned": "2026-12-19 03:23",
+   "points": 1
+  },
+  {
+   "release": "R1",
+   "iteration": "I6",
+   "key": "#662",
+   "issue": "#662",
+   "title": "[NFR-01] Serverda yuklama sinovi: haqiqiy sandbox, monoblok va dars boshi login to'lqini",
+   "req": "NFR-01",
+   "size": "S",
+   "status": "blocked",
+   "outcome": "",
+   "pr": "",
+   "agent": "claude",
+   "closed": "",
    "planned": "",
    "points": 1
   },
