@@ -25,7 +25,8 @@ from apps.courses.quiz import (
     submit_attempt,
 )
 from apps.courses.views import _course_for
-from apps.sections.access import can_access_course
+from apps.sections.access import can_access_course, ensure_topic_unlocked
+from apps.sections.sequence import Stage
 from config.api import UserSettingThrottle
 
 _POSITION_RE = re.compile(r"[0-9]{1,3}")
@@ -63,6 +64,7 @@ def _student_topic(user: Any, code: str) -> tuple[User, Course, Topic]:
     topic = Topic.objects.filter(course=course, code=code).first()
     if topic is None:
         raise NotFound
+    ensure_topic_unlocked(user, topic, Stage.QUIZ)  # ACC-13
     return user, course, topic
 
 
@@ -186,6 +188,9 @@ def _own_attempt(user: Any, attempt_id: int, *, write: bool = False) -> QuizAtte
         raise NotFound
     if write and not can_access_course(user, attempt.topic.course):
         raise PermissionDenied("Siz endi bu kurs guruhida emassiz.")
+    if write:
+        # ACC-13: urinish ochiq paytda guruhda qat'iy ketma-ketlik yoqilgan bo'lishi mumkin.
+        ensure_topic_unlocked(user, attempt.topic, Stage.QUIZ)
     return attempt
 
 

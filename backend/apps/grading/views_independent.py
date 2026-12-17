@@ -53,6 +53,7 @@ from apps.grading.views_student import (
 from apps.sections.access import visible_section_id
 from apps.sections.models import IndependentDeadline, Membership, Section
 from apps.sections.policy import SubmissionStatus, independent_policy
+from apps.sections.sequence import Stage, ensure_unlocked
 from apps.sections.settings import effective_settings
 
 IndependentOut = inline_serializer(
@@ -129,15 +130,19 @@ def _student_assignment(user: Any, code: str) -> tuple[User, Section, Assignment
     section = membership.section
     topic = Topic.objects.filter(course=section.course, code=code).first()
     if topic is not None:
+        ensure_unlocked(user, section, topic, Stage.TOPIC)  # ACC-13: ACC-01 ga istisno
         return user, section, _topic_assignment(section, topic)
     assignment = Assignment.objects.filter(course=section.course, code=code).first()
     # #491 (egasining 2026-12-08 qarori A): ACC-01 — mustaqil topshiriq doim ochiq (oyna
     # tekshirilmaydi), lekin zaxira yo'l ham asosiy yo'l kabi mavzu kursda borligini talab qiladi.
-    if (
-        assignment is None
-        or not Topic.objects.filter(course=section.course, code=assignment.topic_code).exists()
-    ):
+    topic = (
+        Topic.objects.filter(course=section.course, code=assignment.topic_code).first()
+        if assignment is not None
+        else None
+    )
+    if assignment is None or topic is None:
         raise NotFound
+    ensure_unlocked(user, section, topic, Stage.TOPIC)
     return user, section, assignment
 
 

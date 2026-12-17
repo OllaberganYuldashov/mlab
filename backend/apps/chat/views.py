@@ -54,6 +54,7 @@ from apps.chat.threads import hidden_by
 from apps.courses.models import Topic
 from apps.sections.access import visible_section_id, visible_sections
 from apps.sections.models import Membership, Section
+from apps.sections.sequence import Stage, ensure_unlocked
 from apps.sections.settings import effective_settings
 from config.api import UserSettingThrottle, api_datetime
 from config.text import ensure_valid_text
@@ -419,6 +420,14 @@ def _topic_for_section(section: Section, code: str) -> Topic:
     return topic
 
 
+def _student_lab_topic(request: Request, section: Section, code: str) -> Topic:
+    """ACC-13 (#571): talabaga laboratoriya izohlari ham laboratoriya bilan birga ochiladi."""
+    topic = _topic_for_section(section, code)
+    assert isinstance(request.user, User)  # IsStudent kafolatlaydi  # noqa: S101
+    ensure_unlocked(request.user, section, topic, Stage.LAB)
+    return topic
+
+
 def _lab_channel_open(section: Section, topic: Topic) -> bool:
     channel = LabCommentChannel.objects.filter(section=section, topic=topic).only("is_open").first()
     return True if channel is None else channel.is_open
@@ -672,7 +681,7 @@ class MyLabCommentsView(APIView):
     )
     def get(self, request: Request, code: str) -> Response:
         section = _own_section(request.user)
-        return _lab_history(section, _topic_for_section(section, code), request)
+        return _lab_history(section, _student_lab_topic(request, section, code), request)
 
     @extend_schema(
         request=ChatMessageIn,
@@ -681,7 +690,8 @@ class MyLabCommentsView(APIView):
     )
     def post(self, request: Request, code: str) -> Response:
         section = _own_section(request.user)
-        return _post(section, request, student=True, topic=_topic_for_section(section, code))
+        topic = _student_lab_topic(request, section, code)
+        return _post(section, request, student=True, topic=topic)
 
 
 class SectionLabCommentsView(APIView):
