@@ -77,6 +77,7 @@
 - `backend/apps/gamification/management/commands/backfill_xp.py` — `manage.py backfill_xp` (GAM-01, #576; ADR-0013): mavjud ma'lumotdan XP — idempotent.
 - `backend/apps/gamification/models.py` — XP hisobi (GAM-01, #576; ADR-0013): append-only ledger — bitta hodisa uchun bitta qator.
 - `backend/apps/gamification/rules.py` — Darajalar, ML unvonlari va nishonlar (GAM-02, GAM-03, #577; ADR-0013): chegara va shartlar.
+- `backend/apps/gamification/schema.py` — OpenAPI sxemasi (GAM-01..03): XP, daraja va nishonlar bloki — `GET /api/me/xp` va talaba kartasi
 - `backend/apps/gamification/service.py` — XP berish (GAM-01, #576; ADR-0013): server tasdiqlagan hodisalardan, bir marta, kunlik chegara
 - `backend/apps/gamification/urls.py`
 - `backend/apps/gamification/views.py` — Mening XP'im (GAM-01, #576; GAM-02/03, #577): `GET /api/me/xp` — jami, bugungi, kunlik chegaradan

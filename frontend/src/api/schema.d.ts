@@ -1084,7 +1084,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mening XP'im, darajam va nishonlarim (GAM-01..3) */
+        /** Mening XP'im, darajam va nishonlarim (GAM-01..03) */
         get: operations["me_xp_retrieve"];
         put?: never;
         post?: never;
@@ -3630,6 +3630,7 @@ export interface components {
         };
         StudentCard: {
             score: components["schemas"]["FinalScore"];
+            xp: components["schemas"]["MyXp"];
             student: components["schemas"]["StudentCardProfile"];
             memberships: components["schemas"]["StudentCardMembership"][];
             topics: components["schemas"]["TopicProgress"][];

@@ -1509,7 +1509,7 @@ paths:
   /api/me/xp:
     get:
       operationId: me_xp_retrieve
-      summary: Mening XP'im, darajam va nishonlarim (GAM-01..3)
+      summary: Mening XP'im, darajam va nishonlarim (GAM-01..03)
       tags:
       - me
       security:
@@ -6956,6 +6956,8 @@ components:
       properties:
         score:
           $ref: '#/components/schemas/FinalScore'
+        xp:
+          $ref: '#/components/schemas/MyXp'
         student:
           $ref: '#/components/schemas/StudentCardProfile'
         memberships:
@@ -6983,6 +6985,7 @@ components:
       - submissions
       - topics
       - tutor
+      - xp
     StudentCardMembership:
       type: object
       properties:

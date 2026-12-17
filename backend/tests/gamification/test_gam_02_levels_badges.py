@@ -263,6 +263,18 @@ def test_gam_02_me_xp_still_student_only() -> None:
     assert _client(make_instructor()).get(ME).status_code == 403
 
 
+def test_gam_02_openapi_describes_xp_on_me_and_card() -> None:
+    from drf_spectacular.generators import SchemaGenerator
+
+    generator = SchemaGenerator()  # type: ignore[no-untyped-call]
+    schema = generator.get_schema(request=None, public=True)  # type: ignore[no-untyped-call]
+    schemas = schema["components"]["schemas"]
+    assert {"level", "title", "level_xp", "next_level_xp", "badges"} <= set(
+        schemas["MyXp"]["properties"]
+    )
+    assert schemas["StudentCard"]["properties"]["xp"]["$ref"].endswith("/MyXp")
+
+
 # --- Talaba kartasi (RPT-06) ----------------------------------------------------------------
 
 
