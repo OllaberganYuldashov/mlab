@@ -1,0 +1,19 @@
+"""Django Admin: XP hodisalari — faqat ko'rish (append-only ledger, ADR-0013)."""
+
+from __future__ import annotations
+
+from django.contrib import admin
+
+from apps.accounts.admin_access import RoleAccessAdmin
+from apps.accounts.models import Role
+from apps.gamification.models import XpEvent
+
+
+@admin.register(XpEvent)
+class XpEventAdmin(RoleAccessAdmin):
+    view_roles = (Role.SUPER_ADMIN, Role.ADMIN)
+    list_display = ("created_at", "student", "kind", "source_id", "points", "amount", "day")
+    list_filter = ("kind",)
+    ordering = ("-created_at",)
+    list_select_related = ("student",)
+    # add/change/delete rollari bo'sh: hech kimga ruxsat yo'q (append-only).

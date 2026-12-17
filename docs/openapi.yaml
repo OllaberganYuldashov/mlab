@@ -1506,6 +1506,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/FinalScore'
           description: ''
+  /api/me/xp:
+    get:
+      operationId: me_xp_retrieve
+      summary: Mening XP'im (GAM-01)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyXp'
+          description: ''
   /api/policy:
     get:
       operationId: policy_retrieve
@@ -5937,6 +5952,23 @@ components:
             $ref: '#/components/schemas/TopicProgress'
       required:
       - topics
+    MyXp:
+      type: object
+      properties:
+        total:
+          type: integer
+        today:
+          type: integer
+          description: Bugun (Asia/Tashkent) qo'shilgan XP
+        daily_cap:
+          type: integer
+        remaining_today:
+          type: integer
+      required:
+      - daily_cap
+      - remaining_today
+      - today
+      - total
     NullEnum:
       enum:
       - null

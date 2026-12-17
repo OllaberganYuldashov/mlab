@@ -9,6 +9,8 @@
 - AGR-10 (#650): `preview=True` — o'qituvchining ko'rib chiqish urinishi: urinishlar limiti
   qo'llanmaydi, raqamlar o'zining preview urinishlari bo'yicha; xodimning oddiy (talaba davridagi)
   urinishi bo'lsa — `preview_unavailable` (raqamlar aralashmasin).
+- GAM-01 (#576): yakunlangan urinish (topshirilgan yoki muddati o'tib yopilgan) — o'sha
+  tranzaksiyada XP hodisasi (preview — XP'siz; ADR-0013).
 """
 
 from __future__ import annotations
@@ -22,6 +24,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.courses.models import Course, Question, QuizAttempt, QuizItem, Topic
+from apps.gamification import service as xp
 
 GRACE = timedelta(seconds=30)
 _random = secrets.SystemRandom()
@@ -42,6 +45,7 @@ def _finalize(attempt: QuizAttempt, at: datetime) -> None:
     )
     attempt.submitted_at = at
     attempt.save(update_fields=["score", "submitted_at"])
+    xp.award_quiz(attempt, at)
 
 
 def finalize_expired(now: datetime | None = None) -> int:

@@ -70,6 +70,16 @@
 - `backend/apps/courses/urls.py`
 - `backend/apps/courses/views.py` — Ma'ruza API (I2-03; CNT-02, ACC-01, SEC-05).
 
+## backend/apps/gamification
+
+- `backend/apps/gamification/admin.py` — Django Admin: XP hodisalari — faqat ko'rish (append-only ledger, ADR-0013).
+- `backend/apps/gamification/apps.py`
+- `backend/apps/gamification/management/commands/backfill_xp.py` — `manage.py backfill_xp` (GAM-01, #576; ADR-0013): mavjud ma'lumotdan XP — idempotent.
+- `backend/apps/gamification/models.py` — XP hisobi (GAM-01, #576; ADR-0013): append-only ledger — bitta hodisa uchun bitta qator.
+- `backend/apps/gamification/service.py` — XP berish (GAM-01, #576; ADR-0013): server tasdiqlagan hodisalardan, bir marta, kunlik chegara
+- `backend/apps/gamification/urls.py`
+- `backend/apps/gamification/views.py` — Mening XP'im (GAM-01, #576): `GET /api/me/xp` — jami, bugungi va kunlik chegaradan qolgani.
+
 ## backend/apps/grading
 
 - `backend/apps/grading/activity.py` — Faollik balli (GRD-02; I5-03, #302): qatnashish, muddatida topshirish va muntazamlik.
@@ -212,6 +222,7 @@
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 7 fayl
 - `backend/tests/courses/` — 18 fayl
+- `backend/tests/gamification/` — 1 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 13 fayl

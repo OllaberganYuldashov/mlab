@@ -26,11 +26,12 @@ from decimal import ROUND_HALF_UP, Decimal
 from functools import partial
 from typing import Any, NamedTuple
 
-from django.db import IntegrityError, transaction
+from django.db import DatabaseError, IntegrityError, transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 
 from apps.courses.models import Topic
+from apps.gamification import service as xp
 from apps.grading.code_flags import REPEATED_TIMEOUT, code_flags
 from apps.grading.models import (
     AssignmentStep,
@@ -455,12 +456,32 @@ def grade(submission_id: int) -> str:
             {"text": pool[i]["text"], "options": pool[i]["options"], "answer": pool[i]["answer"]}
             for i in done["questions"]
         ]
-    if _finish(submission, **done):
+    # GAM-01 (#576): XP natija bilan bitta tranzaksiyada (rasmiy bo'lmasa — `award_submission`
+    # o'tkazib yuboradi).
+    with transaction.atomic():
+        finished = _finish(submission, **done)
+        if finished:
+            _award_xp(submission.pk)
+    if finished:
         _notify_by_id(submission.pk)
         _log("grading.done", submission, started, score=score, runner_status=result["status"])
         if submission.kind == WorkKind.LAB and not preview:  # AGR-10: monitoring — faqat talaba
             transaction.on_commit(lambda: _publish_monitor(submission.pk))
     return "done"
+
+
+def _award_xp(submission_id: int) -> None:
+    """XP — ikkinchi darajali (ADR-0013): uning DB xatosi bahoni bekor qilmasin (savepoint).
+
+    Yiqilsa — `xp.award_failed` log'i; `manage.py backfill_xp` keyin idempotent tiklaydi.
+    """
+    try:
+        with transaction.atomic():
+            xp.award_submission(submission_id, timezone.now())
+    except DatabaseError:
+        logger.exception(
+            "xp.award_failed", extra={"event": "xp.award_failed", "submission_id": submission_id}
+        )
 
 
 def _timeout_streak(submission: Submission) -> bool:
@@ -612,6 +633,7 @@ def answer(submission_id: int, student_id: int, answers: list[int]) -> Submissio
             submission.final_score = halve_score(submission.final_score)
             fields.append("final_score")
         submission.save(update_fields=fields)
+        xp.award_submission(submission.pk, submission.answered_at)  # GAM-01: endi rasmiy
     notify(submission, student_id)
     logger.info(
         "grading.understanding",

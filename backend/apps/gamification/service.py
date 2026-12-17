@@ -1,0 +1,189 @@
+"""XP berish (GAM-01, #576; ADR-0013): server tasdiqlagan hodisalardan, bir marta, kunlik chegara
+bilan.
+
+Chaqiruvchilar (asosiy yozuv bilan bitta tranzaksiyada): `courses.progress.record_lecture_step`,
+`courses.quiz._finalize`, `grading.service.grade` va `grading.service.answer`. Mijozdan XP
+so'rovi yo'q.
+
+Bitta talabaning XP yozuvlari `pg_advisory_xact_lock(576, student_id)` ostida: kunlik chegara va
+"ball
+oshishi" yig'indisi parallel tranzaksiyalarda ham oshib ketmaydi; unikal kalit — oxirgi himoya.
+Rasmiy bahoga ta'sir yo'q: `grading.final` bu modulni o'qimaydi.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from decimal import Decimal
+from zoneinfo import ZoneInfo
+
+from django.db import connection, transaction
+from django.db.models import Q, Sum
+from django.utils import timezone
+
+from apps.courses.models import QuizAttempt
+from apps.gamification.models import XpEvent, XpKind
+from apps.grading.models import (
+    AssignmentStep,
+    Submission,
+    SubmissionPolicy,
+    SubmissionStatus,
+    Understanding,
+    WorkKind,
+)
+
+TASHKENT = ZoneInfo("Asia/Tashkent")
+DAILY_CAP = 150
+LECTURE_XP = 10
+QUIZ_XP = 10
+LAB_XP = 20
+INDEPENDENT_XP = 15
+QUIZ_SCORE_MAX = 10  # har 10% uchun 1
+LAB_SCORE_MAX = 20  # har 5% uchun 1
+_LOCK_CLASS = 576  # pg_advisory_xact_lock(classid, objid): boshqa qulflar bilan to'qnashmasin
+
+
+def xp_day(at: datetime) -> date:
+    """Asia/Tashkent sanasi (server UTC'da ishlaydi; `TIME_ZONE` env bilan o'zgarsa ham)."""
+    return at.astimezone(TASHKENT).date()
+
+
+def _lock(student_id: int) -> None:
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_advisory_xact_lock(%s, %s)", [_LOCK_CLASS, student_id])
+
+
+def _record(student_id: int, kind: XpKind, source_id: int, points: int, at: datetime) -> None:
+    """Qulf ostida: hodisa birinchi marta bo'lsa — kunlik chegaraga qadar qo'shiladi.
+
+    Chegaradan keyin ham qator yoziladi (`amount` = 0 gacha): hodisa qayta hisoblanmaydi.
+    """
+    if points <= 0:
+        return
+    if XpEvent.objects.filter(student_id=student_id, kind=kind, source_id=source_id).exists():
+        return
+    day = xp_day(at)
+    used = (
+        XpEvent.objects.filter(student_id=student_id, day=day).aggregate(s=Sum("amount"))["s"] or 0
+    )
+    XpEvent.objects.create(
+        student_id=student_id,
+        kind=kind,
+        source_id=source_id,
+        points=points,
+        amount=max(0, min(points, DAILY_CAP - used)),
+        day=day,
+    )
+
+
+def _prior_points(student_id: int, kind: XpKind, source_ids: list[int]) -> int:
+    rows = XpEvent.objects.filter(student_id=student_id, kind=kind, source_id__in=source_ids)
+    return int(rows.aggregate(s=Sum("points"))["s"] or 0)
+
+
+def award_lecture(student_id: int, topic_id: int, at: datetime) -> None:
+    """Ma'ruzaning oxirgi qadami birinchi marta ko'rildi (`completed_at` qo'yildi)."""
+    with transaction.atomic():
+        _lock(student_id)
+        _record(student_id, XpKind.LECTURE_COMPLETED, topic_id, LECTURE_XP, at)
+
+
+def award_quiz(attempt: QuizAttempt, at: datetime) -> None:
+    """Yakunlangan test urinishi: mavzu bo'yicha birinchisi va natija oshishi. Preview — XP'siz."""
+    if attempt.preview or attempt.submitted_at is None:
+        return
+    with transaction.atomic():
+        _lock(attempt.student_id)
+        _record(attempt.student_id, XpKind.QUIZ_SUBMITTED, attempt.topic_id, QUIZ_XP, at)
+        earlier = list(
+            QuizAttempt.objects.filter(
+                student_id=attempt.student_id,
+                topic_id=attempt.topic_id,
+                preview=False,
+                submitted_at__isnull=False,
+                number__lte=attempt.number,
+            ).values_list("pk", "score", "max_score")
+        )
+        best = max(
+            ((score or 0) * 100 // max_score for _, score, max_score in earlier if max_score),
+            default=0,
+        )
+        target = min(QUIZ_SCORE_MAX, best // 10)
+        ids = [pk for pk, _, _ in earlier]
+        delta = target - _prior_points(attempt.student_id, XpKind.QUIZ_SCORE, ids)
+        _record(attempt.student_id, XpKind.QUIZ_SCORE, attempt.pk, delta, at)
+
+
+def _counted(submission: Submission) -> bool:
+    """Rasmiy baholangan urinish: tugagan, mashq emas, tushunish javobi kutilmaydi, preview emas."""
+    return (
+        submission.status == SubmissionStatus.DONE
+        and submission.policy != SubmissionPolicy.PRACTICE
+        and submission.understanding != Understanding.PENDING
+        and not submission.student_assignment.preview
+    )
+
+
+def _counted_rows(submission: Submission) -> list[tuple[int, Decimal | None]]:
+    return list(
+        Submission.objects.filter(
+            student_assignment_id=submission.student_assignment_id,
+            kind=submission.kind,
+            status=SubmissionStatus.DONE,
+            pk__lte=submission.pk,
+        )
+        .exclude(policy=SubmissionPolicy.PRACTICE)
+        .exclude(understanding=Understanding.PENDING)
+        .values_list("pk", "final_score")
+    )
+
+
+def award_submission(submission_id: int, at: datetime) -> None:
+    """Laboratoriya yoki mustaqil urinish rasmiy baholandi (yoki tushunish savoliga javob
+    berildi)."""
+    with transaction.atomic():
+        submission = (
+            Submission.objects.select_related("student_assignment").filter(pk=submission_id).first()
+        )
+        if submission is None or not _counted(submission):
+            return
+        record = submission.student_assignment
+        student_id, assignment_id = record.student_id, record.assignment_id
+        _lock(student_id)
+        if submission.kind == WorkKind.INDEPENDENT:
+            _record(student_id, XpKind.INDEPENDENT_SUBMITTED, assignment_id, INDEPENDENT_XP, at)
+            return
+        _record(student_id, XpKind.LAB_SUBMITTED, assignment_id, LAB_XP, at)
+        total = (
+            AssignmentStep.objects.filter(assignment_id=assignment_id, kind=WorkKind.LAB).aggregate(
+                s=Sum("points")
+            )["s"]
+            or 0
+        )
+        rows = _counted_rows(submission)
+        best = max((score for _, score in rows if score is not None), default=Decimal(0))
+        target = min(LAB_SCORE_MAX, int(best * 100 / total // 5)) if total else 0
+        delta = target - _prior_points(student_id, XpKind.LAB_SCORE, [pk for pk, _ in rows])
+        _record(student_id, XpKind.LAB_SCORE, submission.pk, delta, at)
+
+
+@dataclass(frozen=True)
+class XpSummary:
+    total: int
+    today: int
+    daily_cap: int
+
+    @property
+    def remaining_today(self) -> int:
+        return max(0, self.daily_cap - self.today)
+
+
+def summary(student_id: int, now: datetime | None = None) -> XpSummary:
+    """Jami va bugungi XP — bitta so'rov."""
+    today = xp_day(now or timezone.now())
+    rows = XpEvent.objects.filter(student_id=student_id)
+    agg = rows.aggregate(total=Sum("amount"), today=Sum("amount", filter=Q(day=today)))
+    return XpSummary(
+        total=int(agg["total"] or 0), today=int(agg["today"] or 0), daily_cap=DAILY_CAP
+    )
