@@ -32,6 +32,7 @@ from django.utils.translation import gettext_lazy
 from apps.accounts.models import User
 from apps.accounts.profiles import photo_url
 from apps.courses.models import QuizAttempt
+from apps.gamification import service as xp
 from apps.grading import final
 from apps.grading.models import Submission
 from apps.grading.score_schema import score_payload
@@ -159,6 +160,8 @@ def build(section: Section, student: User) -> dict[str, Any]:
             .order_by("-requested_at", "-id")
         ],
         "score": score_payload(final.compute(student, section.course)),
+        # GAM-02/03: XP, daraja va nishonlar — akkaunt bo'yicha (rasmiy bahoga ta'sirsiz).
+        "xp": xp.profile(sid).as_dict(),
         "topics": topic_progress(student, section),
         "submissions": _listing(
             Submission.objects.filter(

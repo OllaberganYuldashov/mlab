@@ -73,3 +73,38 @@ uchun hisob tekshiriladigan va qayta hisoblanadigan bo'lishi kerak. CLAUDE.md 3:
 - Ledger o'sadi (~talaba × mavzu × 4 qator — 30 talaba × 20 mavzu ≈ 2 400 qator/guruh) — muammo emas.
 - Qoida o'zgarishi o'tgan XP'ni o'zgartirmaydi (append-only); kerak bo'lsa — egasining qarori bilan alohida
   "tuzatish" hodisasi.
+
+## Darajalar va nishonlar (GAM-02, GAM-03 — #577, 2026-12-18)
+
+Chegaralar va shartlar **bitta joyda** — `backend/apps/gamification/rules.py` (testlar shu jadvalni tekshiradi);
+quyidagi jadval — uning qisqa nusxasi. O'zgarsa — avval kod, keyin shu bo'lim.
+
+**Daraja** — jami XP (`SUM(amount)`) dan sof funksiya, saqlanmaydi (qoida o'zgarsa qayta hisoblash shart emas).
+Kurs ~22 mavzu × ~70 XP + mustaqil ishlar ≈ 1 800 XP.
+
+| Daraja | XP dan | Unvon (SRS GAM-02) |
+| --- | --- | --- |
+| 1–3 | 0, 50, 120 | Data Explorer |
+| 4–6 | 200, 300, 420 | Junior ML Engineer (~3 mavzu) |
+| 7–9 | 560, 720, 900 | ML Engineer (~8 mavzu) |
+| 10–12 | 1100, 1350, 1600 | ML Researcher (~16 mavzu) |
+
+**Nishon** — `Badge(student, code, awarded_at)`, `UNIQUE (student, code)` + `CHECK code IN (...)`. XP hodisasidan
+keyin **o'sha qulf va tranzaksiya ichida** tekshiriladi (`service._grant_badges`) — parallel so'rovda ham ikki marta
+berilmaydi. Shartlar XP ledger'idan olinadi, shuning uchun preview, mashq va javob kutayotgan urinish nishon
+bermaydi (ular XP hodisasi yaratmaydi). `awarded_at` — shartni bajargan hodisa vaqti (backfill'da asl vaqt).
+
+| Kod | Shart |
+| --- | --- |
+| `first_lab` | Birinchi rasmiy baholangan laboratoriya (`lab_submitted` hodisasi) |
+| `perfect_lab` | Laboratoriyaning rasmiy urinishida 100% (eng yuqori ball = maksimum) |
+| `perfect_quiz` | Mavzu testida 100% |
+| `five_lectures` | 5 ta `lecture_completed` |
+| `first_independent` | Birinchi rasmiy baholangan mustaqil topshiriq |
+| `streak_3_weeks` | Ketma-ket 3 hafta (dushanba–yakshanba, Asia/Tashkent) kamida bitta XP hodisasi |
+
+- Nishon XP bermaydi va bahoga ta'sir qilmaydi; hozircha faqat qo'shiladi (olib tashlash yo'q).
+- **API:** `GET /api/me/xp` ga `level`, `title`, `level_xp`, `next_level_xp`, `badges` (barcha nishonlar belgilangan
+  tartibda, olinmaganida `awarded_at = null`; `name` va `condition` — backend tarjimasi). O'qituvchi shu blokni talaba
+  kartasida (`GET /api/sections/{id}/students/{sid}/card` → `xp`, RPT-06 ruxsatlari bilan) ko'radi.
+- Mavjud ma'lumot: `backfill_xp` XP bilan birga nishonlarni ham beradi (idempotent).

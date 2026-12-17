@@ -19,6 +19,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import User
 from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.gamification.views import XP_FIELDS
 from apps.grading.score_schema import ScoreOut
 from apps.reports import card
 from apps.reports.views_progress import MyProgressOut
@@ -70,6 +71,7 @@ CardOut = inline_serializer(
             many=True,
         ),
         "score": ScoreOut,
+        "xp": inline_serializer("StudentCardXp", XP_FIELDS),
         "topics": MyProgressOut.fields["topics"],
         "submissions": _listing(
             "StudentCardSubmissions",

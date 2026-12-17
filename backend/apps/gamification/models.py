@@ -2,6 +2,7 @@
 
 `UNIQUE (student, kind, source_id)` — idempotentlik; UPDATE/DELETE DB trigger bilan rad etiladi.
 `points` — qoida bo'yicha XP, `amount` — kunlik chegaradan keyin haqiqatda qo'shilgani.
+`Badge` (GAM-03, #577) — talaba nishoni, `UNIQUE (student, code)`: bir marta beriladi.
 """
 
 from __future__ import annotations
@@ -13,6 +14,8 @@ from django.db import models
 from django.db.models import F, Q
 from django.db.models.functions import Now
 from django.utils.translation import gettext_lazy as _
+
+from apps.gamification.rules import BadgeCode
 
 
 class XpKind(models.TextChoices):
@@ -62,3 +65,30 @@ class XpEvent(models.Model):
 
     def __str__(self) -> str:
         return f"{self.student_id}: {self.kind}/{self.source_id} +{self.amount}"
+
+
+class Badge(models.Model):
+    """Olingan nishon (GAM-03). Shartlar — `rules.py`; beriladi faqat `service` da, qulf ostida."""
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="badges",
+        db_index=False,  # (student, code) unikal indeksi prefiks sifatida qoplaydi
+    )
+    code = models.CharField(_("nishon"), max_length=32, choices=BadgeCode.choices)
+    # Shartni bajargan hodisa vaqti (backfill'da — asl vaqt), yozilgan vaqt emas.
+    awarded_at = models.DateTimeField(_("berilgan"))
+
+    class Meta:
+        verbose_name = _("nishon")
+        verbose_name_plural = _("nishonlar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(fields=["student", "code"], name="gamification_badge_once"),
+            models.CheckConstraint(
+                condition=Q(code__in=BadgeCode.values), name="gamification_badge_code"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id}: {self.code}"

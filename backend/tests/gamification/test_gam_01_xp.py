@@ -420,7 +420,13 @@ def test_gam_01_me_xp_api_and_access() -> None:
     service.award_lecture(other.pk, topic.pk, timezone.now())  # begona XP aralashmaydi
     response = _client(member.student).get(ME)
     assert response.status_code == 200
-    assert response.json() == {"total": 10, "today": 10, "daily_cap": 150, "remaining_today": 140}
+    body = response.json()  # GAM-02/03 (#577) daraja va nishon maydonlarini qo'shdi
+    assert {k: body[k] for k in ("total", "today", "daily_cap", "remaining_today")} == {
+        "total": 10,
+        "today": 10,
+        "daily_cap": 150,
+        "remaining_today": 140,
+    }
     assert _client(make_instructor()).get(ME).status_code == 403
     assert _client(member.section.instructor).post(ME).status_code in (403, 405)
     assert _client(member.student).post(ME, {"total": 999}).status_code == 405
