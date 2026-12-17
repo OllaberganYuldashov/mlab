@@ -3,6 +3,7 @@
 `UNIQUE (student, kind, source_id)` — idempotentlik; UPDATE/DELETE DB trigger bilan rad etiladi.
 `points` — qoida bo'yicha XP, `amount` — kunlik chegaradan keyin haqiqatda qo'shilgani.
 `Badge` (GAM-03, #577) — talaba nishoni, `UNIQUE (student, code)`: bir marta beriladi.
+`GamificationSettings` (GAM-07, #578) — talabaning reyting maxfiyligi (qator yo'q — standart).
 """
 
 from __future__ import annotations
@@ -92,3 +93,25 @@ class Badge(models.Model):
 
     def __str__(self) -> str:
         return f"{self.student_id}: {self.code}"
+
+
+class GamificationSettings(models.Model):
+    """Talabaning gamifikatsiya sozlamalari (GAM-07). Qator bo'lmasa — standart (ko'rinadi)."""
+
+    student = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="gamification_settings",
+    )
+    hide_from_leaderboard = models.BooleanField(
+        _("reytingdan yashirinish"), default=False, db_default=False
+    )
+    updated_at = models.DateTimeField(_("yangilangan"), auto_now=True)
+
+    class Meta:
+        verbose_name = _("gamifikatsiya sozlamasi")
+        verbose_name_plural = _("gamifikatsiya sozlamalari")
+
+    def __str__(self) -> str:
+        return f"{self.student_id}: hidden={self.hide_from_leaderboard}"

@@ -74,6 +74,7 @@
 
 - `backend/apps/gamification/admin.py` — Django Admin: XP hodisalari va nishonlar — faqat ko'rish (ADR-0013).
 - `backend/apps/gamification/apps.py`
+- `backend/apps/gamification/leaderboard.py` — Guruh reytingi (GAM-04..07, #578; ADR-0013 "Guruh reytingi").
 - `backend/apps/gamification/management/commands/backfill_xp.py` — `manage.py backfill_xp` (GAM-01, #576; ADR-0013): mavjud ma'lumotdan XP — idempotent.
 - `backend/apps/gamification/models.py` — XP hisobi (GAM-01, #576; ADR-0013): append-only ledger — bitta hodisa uchun bitta qator.
 - `backend/apps/gamification/rules.py` — Darajalar, ML unvonlari va nishonlar (GAM-02, GAM-03, #577; ADR-0013): chegara va shartlar.
@@ -225,7 +226,7 @@
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 7 fayl
 - `backend/tests/courses/` — 18 fayl
-- `backend/tests/gamification/` — 2 fayl
+- `backend/tests/gamification/` — 3 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 13 fayl

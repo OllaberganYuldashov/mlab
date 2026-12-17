@@ -68,7 +68,19 @@ Tuzoq (`drf-spectacular`): `inline_serializer(name, fields)` maydonlar lug'atini
 metaclass maydonlarni `pop` qiladi). Bitta lug'atdan ikkita serializer yasasangiz, ikkinchisi bo'sh — sxemada
 "No response body". Yechim: bitta serializer obyekti (`gamification/schema.py: XpOut`) ikki joyda.
 
-## 10. O'zingiz sinab ko'ring
+## 10. Reyting: teng o'rinlar, maxfiylik va N+1 (GAM-04..07, #578)
+
+- **Teng XP** — "musobaqa" tartibi: 30, 20, 20, 10 → o'rinlar 1, 2, 2, 4. Tartib barqaror bo'lishi uchun teng
+  o'rinlar ichida ism va ID bo'yicha saralanadi (har so'rovda bir xil ko'rinish).
+- **Ma'lumot minimalligi:** javobda faqat ism, XP va o'rin. "Yashirinish" — boshqalar ro'yxatidan olib tashlash
+  (o'rinlar ham qayta hisoblanadi), lekin talabaning o'ziga ko'rinadi. Test javob JSON'ida Hemis ID va ID
+  yo'qligini tekshiradi.
+- **So'rovlar soni:** `Membership` subquery + `SUM` + sozlama `LEFT JOIN` — bitta so'rov. Test kichik va katta
+  guruhda so'rovlar sonini solishtiradi (`CaptureQueriesContext`) — N+1 bo'lsa darhol qizil.
+- **Davr chegarasi:** XP kuni (`day`) Toshkent bo'yicha yozilgan, shuning uchun "hafta" filtri oddiy
+  `day BETWEEN dushanba AND yakshanba` — vaqt zonasi hisobi yozish paytida bir marta.
+
+## 11. O'zingiz sinab ko'ring
 
 ```bash
 cd backend
