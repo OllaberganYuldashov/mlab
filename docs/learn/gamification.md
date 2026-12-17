@@ -49,7 +49,26 @@ XP — o'yin elementi, baho — rasmiy hujjat. Ikkita qoida:
 - Celery'dagi baholashda XP savepoint ichida: XP jadvali bilan muammo bo'lsa ham baho saqlanadi, log'da
   `xp.award_failed` chiqadi, `manage.py backfill_xp` keyin tiklaydi (idempotent bo'lgani uchun xavfsiz).
 
-## 8. O'zingiz sinab ko'ring
+## 8. Daraja — saqlanmaydigan, hisoblanadigan qiymat (GAM-02, #577)
+
+Daraja jami XP dan **sof funksiya** (`rules.level_for`): bazada ustun yo'q. Shuning uchun chegaralar
+o'zgarsa migratsiya va qayta hisoblash shart emas — keyingi so'rovda yangi daraja. Qoida: hosila
+qiymatni saqlamang, agar uni arzon hisoblash mumkin bo'lsa (bu yerda — bitta `SUM`).
+
+## 9. Nishon — "bir marta" ikki qavat bilan (GAM-03, #577)
+
+1. **Qulf:** nishon XP hodisasi bilan bir xil `pg_advisory_xact_lock` ostida tekshiriladi — ikki parallel
+   so'rov bir vaqtda "hali yo'q" deb ko'rmaydi.
+2. **DB:** `UNIQUE (student, code)` — kodda xato bo'lsa ham ikkinchi qator yozilmaydi.
+
+Shartlar XP ledger'idan olinadi (masalan, `lab_submitted` hodisasi bor — `first_lab`). Foyda: preview,
+mashq va javob kutayotgan urinish XP bermagani uchun nishon ham bermaydi — qoida takrorlanmaydi.
+
+Tuzoq (`drf-spectacular`): `inline_serializer(name, fields)` maydonlar lug'atini **bo'shatadi** (DRF
+metaclass maydonlarni `pop` qiladi). Bitta lug'atdan ikkita serializer yasasangiz, ikkinchisi bo'sh — sxemada
+"No response body". Yechim: bitta serializer obyekti (`gamification/schema.py: XpOut`) ikki joyda.
+
+## 10. O'zingiz sinab ko'ring
 
 ```bash
 cd backend
