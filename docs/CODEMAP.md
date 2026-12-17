@@ -162,6 +162,7 @@
 - `backend/apps/sections/proctoring.py` — Nazorat oynasi paytida bitta faol sessiya (AUTH-10, ACC-09; #574).
 - `backend/apps/sections/realtime.py` — Real vaqt xabarlari (ACC-05). Xabar tranzaksiya tasdiqlangandan keyin ketadi (`on_commit`).
 - `backend/apps/sections/routing.py`
+- `backend/apps/sections/sequence.py` — Qat'iy ketma-ketlik (ACC-13, #571): ma'ruza → laboratoriya → test → keyingi mavzu.
 - `backend/apps/sections/serializers.py` — Guruh API serializer'lari (I1-02).
 - `backend/apps/sections/services.py` — Guruh a'zoligi bo'yicha servis funksiyalari (I1-04 dan). Yozuvlar faqat shu yerdan o'tadi.
 - `backend/apps/sections/settings.py` — Ikki darajali sozlamalar (SET-01..05, ARCHITECTURE): kurs default → guruh override.
@@ -217,7 +218,7 @@
 - `backend/tests/monitoring/` — 13 fayl
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
-- `backend/tests/sections/` — 18 fayl
+- `backend/tests/sections/` — 19 fayl
 - `backend/tests/tutor/` — 13 fayl
 
 ## frontend/src

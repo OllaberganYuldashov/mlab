@@ -46,6 +46,23 @@ to'qnashib deadlock bergan edi (testda ushlandi). Barcha a'zolik yozuvlari bitta
 - Qo'lda yopilgan oyna yopilish lahzasini saqlaydi — kechikish muddati va mashq rejimi shu lahzadan hisoblanadi.
 - Talaba sahifasi server vaqtini oladi va farqni hisobga oladi (kompyuter soati noto'g'ri bo'lsa ham to'g'ri sanaydi).
 
+### Qat'iy ketma-ketlik (ACC-13, #571)
+
+Guruh sozlamasi `strict_sequence` (default o'chiq, faqat guruhda): ma'ruza → laboratoriya → test → keyingi mavzu.
+Qulf oyna ustidan **qo'shimcha** shart: oyna ochiq bo'lsa ham ketma-ketlik yopishi mumkin, aksincha emas.
+
+- Hisob bitta sof funksiyada: `sequence.compute_locks(facts)` — DB'siz test qilinadi. Faktlar (`course_facts`) 6 ta
+  agregat so'rov bilan olinadi, mavzular soniga bog'liq emas; sozlama o'chiq bo'lsa — hech qanday so'rov.
+- Qulf tranzitiv: birinchi yakunlanmagan mavzudan keyingi hamma mavzu yopiq. Shart bo'lmagan bosqich (ma'ruzasiz,
+  laboratoriyasiz, savolsiz mavzu) bajarilgan hisoblanadi — aks holda talaba abadiy qulfda qolardi.
+- **Qulf UI'da emas, serverda.** Interfeys tugmani yashirsa ham, talaba API'ni to'g'ridan-to'g'ri chaqira oladi. Shuning
+  uchun tekshiruv talabaning mavzu kontekstini beradigan umumiy yordamchida (`access.approved_membership_topic`) —
+  `labs/{code}/*` dagi 12 ta endpoint bitta joydan himoyalanadi; ma'ruza va test — `ensure_topic_unlocked`. Test har
+  endpoint'ni parametrlab chaqiradi: yangi endpoint ro'yxatga qo'shilmasa — ko'rib chiqishda ko'rinadi.
+- Javob: 403 `{"code": "sequence_locked", "reason": "lecture" | "lab" | "previous_topic", "detail", "topic"?}`;
+  `GET /api/me/progress` har mavzu uchun `locked`, `lock_reason` va `locks` (topic/lab/quiz) qaytaradi.
+- O'qituvchining ko'rib chiqish rejimi (AGR-10) alohida endpoint'lar orqali — unga qulf qo'llanmaydi.
+
 ## 6. Real vaqt (WebSocket)
 
 O'qituvchi oynani ochadi → tranzaksiya tugagach (`transaction.on_commit`) Redis orqali `section-<id>` guruhiga xabar →

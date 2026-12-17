@@ -18,6 +18,19 @@ from apps.accounts.permissions import IsStudent
 from apps.reports import progress
 from apps.sections.access import NOT_MEMBER
 from apps.sections.models import Membership
+from apps.sections.sequence import Reason
+from config.api import inline_factory
+
+_Lock = inline_factory(
+    "TopicSequenceLock",
+    {
+        "reason": serializers.ChoiceField(choices=[r.value for r in Reason]),
+        "topic": serializers.CharField(
+            allow_null=True, help_text="`previous_topic` da — yakunlanmagan birinchi mavzu kodi"
+        ),
+        "detail": serializers.CharField(),
+    },
+)
 
 MyProgressOut = inline_serializer(
     "MyProgress",
@@ -57,6 +70,18 @@ MyProgressOut = inline_serializer(
                     "TopicIndependentProgress",
                     {"status": serializers.ChoiceField(choices=progress.INDEPENDENT_STATUSES)},
                     allow_null=True,
+                ),
+                "locked": serializers.BooleanField(
+                    help_text="ACC-13: mavzu butunlay yopiq (oldingi mavzu yakunlanmagan)"
+                ),
+                "lock_reason": serializers.CharField(allow_null=True),
+                "locks": inline_serializer(
+                    "TopicSequenceLocks",
+                    {
+                        "topic": _Lock(allow_null=True),
+                        "lab": _Lock(allow_null=True),
+                        "quiz": _Lock(allow_null=True),
+                    },
                 ),
             },
             many=True,

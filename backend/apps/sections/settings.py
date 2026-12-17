@@ -13,6 +13,8 @@ from apps.sections.models import Section
 
 OVERRIDABLE = ("ai_enabled", "ai_max_mode", "practice_after_close", "late_hours", "chat_enabled")
 COURSE_ONLY = ("late_penalty_percent",)
+# ACC-13 (#571): faqat guruh darajasida, NULL emas (kursda qiymati yo'q, default o'chiq).
+SECTION_ONLY = ("strict_sequence",)
 
 
 @dataclass(frozen=True)
@@ -23,6 +25,7 @@ class EffectiveSettings:
     late_hours: int
     late_penalty_percent: int
     chat_enabled: bool
+    strict_sequence: bool
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -41,7 +44,12 @@ def effective_settings(section: Section) -> EffectiveSettings:
     values = course_defaults(section)
     values.update({k: v for k, v in overrides(section).items() if v is not None})
     values["ai_max_mode"] = AiMode(values["ai_max_mode"])
+    values.update(section_only(section))
     return EffectiveSettings(**values)
+
+
+def section_only(section: Section) -> dict[str, Any]:
+    return {name: getattr(section, name) for name in SECTION_ONLY}
 
 
 def effective_ai_mode(section: Section, task_mode: AiMode | str) -> AiMode:

@@ -6065,6 +6065,9 @@ components:
         chat_enabled:
           type: boolean
           nullable: true
+        strict_sequence:
+          type: boolean
+          description: 'ACC-13: qat''iy ketma-ketlik (faqat guruhda, null emas)'
     PatchedPreviewQuizAnswersInRequest:
       type: object
       properties:
@@ -6440,6 +6443,16 @@ components:
       - available_questions
       - settings
       - used_attempts
+    ReasonEnum:
+      enum:
+      - previous_topic
+      - lecture
+      - lab
+      type: string
+      description: |-
+        * `previous_topic` - previous_topic
+        * `lecture` - lecture
+        * `lab` - lab
     Register:
       type: object
       properties:
@@ -7767,11 +7780,22 @@ components:
           allOf:
           - $ref: '#/components/schemas/TopicIndependentProgress'
           nullable: true
+        locked:
+          type: boolean
+          description: 'ACC-13: mavzu butunlay yopiq (oldingi mavzu yakunlanmagan)'
+        lock_reason:
+          type: string
+          nullable: true
+        locks:
+          $ref: '#/components/schemas/TopicSequenceLocks'
       required:
       - code
       - independent
       - lab
       - lecture
+      - lock_reason
+      - locked
+      - locks
       - order
       - quiz
       - title
@@ -7797,6 +7821,40 @@ components:
       required:
       - code
       - title
+    TopicSequenceLock:
+      type: object
+      properties:
+        reason:
+          $ref: '#/components/schemas/ReasonEnum'
+        topic:
+          type: string
+          nullable: true
+          description: '`previous_topic` da — yakunlanmagan birinchi mavzu kodi'
+        detail:
+          type: string
+      required:
+      - detail
+      - reason
+      - topic
+    TopicSequenceLocks:
+      type: object
+      properties:
+        topic:
+          allOf:
+          - $ref: '#/components/schemas/TopicSequenceLock'
+          nullable: true
+        lab:
+          allOf:
+          - $ref: '#/components/schemas/TopicSequenceLock'
+          nullable: true
+        quiz:
+          allOf:
+          - $ref: '#/components/schemas/TopicSequenceLock'
+          nullable: true
+      required:
+      - lab
+      - quiz
+      - topic
     TutorAnswerOut:
       type: object
       properties:

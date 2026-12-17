@@ -6,6 +6,8 @@ Har manba bitta agregat so'rov bilan olinadi — so'rovlar soni mavzular soniga 
 - Laboratoriya (mavzuda topshiriq bo'lsa): rasmiy topshirilgan (`done`, mashq emas, INT-02 javobi
   kutilmayotgan) — `submitted` va eng yuqori `final_score`; saqlangan ish bor — `in_progress`.
 - Mustaqil (mavzu topshirig'ida mustaqil qadam bo'lsa): rasmiy topshirilgan — `submitted`.
+- Qulflar (ACC-13, #571): guruhda qat'iy ketma-ketlik yoqilgan bo'lsa `apps.sections.sequence`
+  hisobi (+6 so'rov); o'chiq — hamma ochiq, qo'shimcha so'rovsiz.
 """
 
 from __future__ import annotations
@@ -28,6 +30,7 @@ from apps.grading.models import (
 )
 from apps.labs.models import LabWork
 from apps.sections.models import Section
+from apps.sections.sequence import OPEN, Lock, section_locks
 
 LAB_STATUSES = ("not_started", "in_progress", "submitted")
 INDEPENDENT_STATUSES = ("not_started", "submitted")
@@ -55,8 +58,15 @@ def _percent(score: int | None, max_score: int) -> int:
     return ((score or 0) * 100 + max_score // 2) // max_score if max_score else 0
 
 
+def _lock(lock: Lock | None) -> dict[str, Any] | None:
+    if lock is None:
+        return None
+    return {"reason": lock.reason.value, "topic": lock.blocking_code, "detail": lock.message}
+
+
 def topic_progress(student: User, section: Section) -> list[dict[str, Any]]:
-    """Kurs mavzulari tartibida har mavzu holati (6 ta so'rov, mavzular soniga bog'liq emas)."""
+    """Kurs mavzulari tartibida har mavzu holati (6 ta so'rov, mavzular soniga bog'liq emas;
+    qat'iy ketma-ketlik yoqilgan guruhda yana 6 ta)."""
     course_id = section.course_id
     topics = list(
         Topic.objects.filter(course_id=course_id)
@@ -101,8 +111,10 @@ def topic_progress(student: User, section: Section) -> list[dict[str, Any]]:
             return None
         return {"status": "submitted" if topic.code in independent_done else "not_started"}
 
+    locks = section_locks(student, section)
     rows = []
     for topic in topics:
+        lock = locks.get(topic.pk, OPEN)
         total = int(topic.step_total)
         step = min(lecture.get(topic.pk, 0), total)
         rows.append(
@@ -114,6 +126,13 @@ def topic_progress(student: User, section: Section) -> list[dict[str, Any]]:
                 "quiz": {"attempted": topic.pk in quiz, "best": quiz.get(topic.pk)},
                 "lab": lab(topic),
                 "independent": independent(topic),
+                "locked": lock.topic is not None,
+                "lock_reason": lock.topic.message if lock.topic is not None else None,
+                "locks": {
+                    "topic": _lock(lock.topic),
+                    "lab": _lock(lock.lab),
+                    "quiz": _lock(lock.quiz),
+                },
             }
         )
     return rows

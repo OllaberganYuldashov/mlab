@@ -1,4 +1,7 @@
-"""Guruh sozlamalari API (I1-07; SET-01..05). Begona guruh — 404, talaba — 403."""
+"""Guruh sozlamalari API (I1-07; SET-01..05). Begona guruh — 404, talaba — 403.
+
+ACC-13 (#571): `strict_sequence` — faqat guruh sozlamasi (`effective` da ko'rinadi, `null` qabul
+qilinmaydi); o'zgarishi boshqa sozlamalar kabi audit jurnaliga yoziladi (ADM-02)."""
 
 from __future__ import annotations
 
@@ -20,7 +23,14 @@ from apps.audit.models import Action
 from apps.courses.models import MAX_LATE_HOURS, AiMode
 from apps.sections.access import visible_sections
 from apps.sections.models import Section
-from apps.sections.settings import OVERRIDABLE, course_defaults, effective_settings, overrides
+from apps.sections.settings import (
+    OVERRIDABLE,
+    SECTION_ONLY,
+    course_defaults,
+    effective_settings,
+    overrides,
+    section_only,
+)
 from apps.sections.views import _locked_visible_section
 
 
@@ -32,6 +42,9 @@ class OverridesSerializer(serializers.Serializer[Any]):
         min_value=0, max_value=MAX_LATE_HOURS, allow_null=True, required=False
     )
     chat_enabled = serializers.BooleanField(allow_null=True, required=False)
+    strict_sequence = serializers.BooleanField(
+        required=False, help_text="ACC-13: qat'iy ketma-ketlik (faqat guruhda, null emas)"
+    )
 
 
 SettingsOut = inline_serializer(
@@ -53,7 +66,7 @@ def _payload(section: Section) -> dict[str, Any]:
 
 
 def _apply(actor: User, section: Section, changes: dict[str, Any]) -> None:
-    before = overrides(section)
+    before = {**overrides(section), **section_only(section)}
     chat_before = effective_settings(section).chat_enabled
     changed = {k: v for k, v in changes.items() if before[k] != v}
     if not changed:
@@ -100,7 +113,9 @@ class SectionSettingsView(APIView):
         data.is_valid(raise_exception=True)
         with transaction.atomic():
             section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
-            changes = {k: v for k, v in data.validated_data.items() if k in OVERRIDABLE}
+            changes = {
+                k: v for k, v in data.validated_data.items() if k in (*OVERRIDABLE, *SECTION_ONLY)
+            }
             _apply(request.user, section, changes)  # type: ignore[arg-type]
         return Response(_payload(section))
 

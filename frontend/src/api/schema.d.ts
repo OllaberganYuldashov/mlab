@@ -3241,6 +3241,8 @@ export interface components {
             practice_after_close?: boolean | null;
             late_hours?: number | null;
             chat_enabled?: boolean | null;
+            /** @description ACC-13: qat'iy ketma-ketlik (faqat guruhda, null emas) */
+            strict_sequence?: boolean;
         };
         PatchedPreviewQuizAnswersInRequest: {
             answers?: {
@@ -3403,6 +3405,13 @@ export interface components {
             active_attempt: number | null;
             attempts: components["schemas"]["QuizAttemptBrief"][];
         };
+        /**
+         * @description * `previous_topic` - previous_topic
+         *     * `lecture` - lecture
+         *     * `lab` - lab
+         * @enum {string}
+         */
+        ReasonEnum: "previous_topic" | "lecture" | "lab";
         Register: {
             hemis_id: string;
             full_name: string;
@@ -3919,6 +3928,10 @@ export interface components {
             quiz: components["schemas"]["TopicQuizProgress"];
             lab: components["schemas"]["TopicLabProgress"] | null;
             independent: components["schemas"]["TopicIndependentProgress"] | null;
+            /** @description ACC-13: mavzu butunlay yopiq (oldingi mavzu yakunlanmagan) */
+            locked: boolean;
+            lock_reason: string | null;
+            locks: components["schemas"]["TopicSequenceLocks"];
         };
         TopicQuizProgress: {
             attempted: boolean;
@@ -3928,6 +3941,17 @@ export interface components {
         TopicRef: {
             code: string;
             title: string;
+        };
+        TopicSequenceLock: {
+            reason: components["schemas"]["ReasonEnum"];
+            /** @description `previous_topic` da — yakunlanmagan birinchi mavzu kodi */
+            topic: string | null;
+            detail: string;
+        };
+        TopicSequenceLocks: {
+            topic: components["schemas"]["TopicSequenceLock"] | null;
+            lab: components["schemas"]["TopicSequenceLock"] | null;
+            quiz: components["schemas"]["TopicSequenceLock"] | null;
         };
         TutorAnswerOut: {
             answer: string;

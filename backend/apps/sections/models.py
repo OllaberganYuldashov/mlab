@@ -47,6 +47,10 @@ class Section(models.Model):
     practice_after_close = models.BooleanField(_("yopilgandan keyin mashq"), null=True, blank=True)
     late_hours = models.PositiveSmallIntegerField(_("kechikish (soat)"), null=True, blank=True)
     chat_enabled = models.BooleanField(_("guruh chati"), null=True, blank=True)
+    # ACC-13 (#571): qat'iy ketma-ketlik — faqat guruh darajasida (kurs default'i yo'q),
+    # default o'chiq.
+    # Qulflar `apps/sections/sequence.py` da, har talaba endpoint'ida tekshiriladi.
+    strict_sequence = models.BooleanField(_("qat'iy ketma-ketlik"), default=False, db_default=False)
     created_at = models.DateTimeField(_("yaratilgan"), db_default=Now())
     updated_at = models.DateTimeField(_("yangilangan"), auto_now=True)
 

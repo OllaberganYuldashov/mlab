@@ -21,6 +21,8 @@ from apps.accounts.permissions import IsStudent
 from apps.courses import progress
 from apps.courses.models import LectureStep, Topic
 from apps.courses.views import _course_for
+from apps.sections.access import ensure_topic_unlocked
+from apps.sections.sequence import Stage
 from config.api import UserSettingThrottle
 
 
@@ -71,6 +73,7 @@ class LectureProgressView(APIView):
         lecture = getattr(topic, "lecture", None) if topic else None
         if topic is None or lecture is None:
             raise NotFound
+        ensure_topic_unlocked(student, topic, Stage.TOPIC)  # ACC-13
         data = LectureProgressIn(data=request.data)
         data.is_valid(raise_exception=True)
         step: int = data.validated_data["step"]
