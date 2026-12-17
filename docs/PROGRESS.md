@@ -4,7 +4,7 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-17, run 1/2): main CI yashil (`e751294`), lokal backend 2142 passed (96%), ochiq
+- Holat: **Yashil** (2026-12-18, run 2/2): main CI yashil (`3424144`), lokal backend 2293 passed (96%), ochiq
   `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Fonda test paytida branch almashtirilmaydi (worktree).
 
 ## Hozirgi holat
@@ -12,15 +12,15 @@
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
-- **2026-12-17 run 2/2 (3 ball):** #318 yuklama — Locust, lokal p95 92–100 ms (PR #663), #661 keep-alive (#664);
-  server o'lchovi — #662 (`blocked`).
-- **2026-12-17 run 1/2 (4 ball):** #571 ACC-13 qat'iy ketma-ketlik — har talaba endpoint'ida qulf (PR #665);
-  #576 GAM-01 XP ledger — `gamification` ilovasi, ADR-0013, `GET /api/me/xp`, `backfill_xp` (PR #666).
+- **2026-12-18 run 2/2 (4 ball):** #577 GAM-02/03 darajalar va nishonlar (PR #667); #578 GAM-04..07 guruh
+  reytingi API va "reytingdan yashirinish" (PR #668). Gemini UI: #608, #609 endi `ready`.
+- **2026-12-17 run 1/2 (4 ball):** #571 ACC-13 qat'iy ketma-ketlik (PR #665); #576 GAM-01 XP ledger (PR #666).
 
 ## Keyingi task
-- Claude: #577 GAM-02 (darajalar, nishonlar — #576 dan keyin `ready`), keyin #578 reyting API (`effort:high`);
-  #548 (`deploy/` — #658/#659/#627 merge bo'lgach); #575 (`blocked` — PR #627).
-- Gemini: #603 ACC-13 UI (API — #665), #604, #606, #600, #579, #598, #631, #593–#595, #583–#589, #581/#582, #601/#602.
+- Claude: tayyor `agent:claude` issue — faqat #548 (`deploy/` — #658/#659/#627 merge bo'lgach); #575 (`blocked` — PR #627).
+  Haftalik review'da I6 qoldig'idan yangi Claude tasklari ajratilsin.
+- Gemini: #608 (XP chipi, nishonlar — API #667), #609 (reyting sahifasi — API #668), #603, #604, #606, #600, #579,
+  #598, #631, #593–#595, #583–#589, #581/#582, #601/#602.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **#579** — mock-up tayyor bo'lgach variant tanlash (lab va monitor).
