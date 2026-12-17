@@ -5092,11 +5092,6 @@ components:
     Leaderboard:
       type: object
       properties:
-        rows:
-          type: array
-          items:
-            $ref: '#/components/schemas/LeaderboardRow'
-          title: Top
         period:
           $ref: '#/components/schemas/PeriodEnum'
         starts_on:
@@ -5108,6 +5103,14 @@ components:
         count:
           type: integer
           description: Reytingdagi faol ishtirokchilar soni
+        top:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderboardTop'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderboardRow'
         me:
           allOf:
           - $ref: '#/components/schemas/LeaderboardMe'
@@ -5120,6 +5123,7 @@ components:
       - period
       - rows
       - starts_on
+      - top
     LeaderboardMe:
       type: object
       properties:
@@ -5155,6 +5159,24 @@ components:
       - code
       - title
     LeaderboardRow:
+      type: object
+      properties:
+        rank:
+          type: integer
+          description: Teng XP — bir xil o'rin (1, 2, 2, 4)
+        name:
+          type: string
+          description: Ko'rinadigan ism (FIO)
+        xp:
+          type: integer
+        is_me:
+          type: boolean
+      required:
+      - is_me
+      - name
+      - rank
+      - xp
+    LeaderboardTop:
       type: object
       properties:
         rank:

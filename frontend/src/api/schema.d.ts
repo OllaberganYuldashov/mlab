@@ -2869,8 +2869,6 @@ export interface components {
             proctored: boolean;
         };
         Leaderboard: {
-            /** Top */
-            rows: components["schemas"]["LeaderboardRow"][];
             period: components["schemas"]["PeriodEnum"];
             /** Format: date */
             starts_on: string;
@@ -2878,6 +2876,8 @@ export interface components {
             ends_on: string;
             /** @description Reytingdagi faol ishtirokchilar soni */
             count: number;
+            top: components["schemas"]["LeaderboardTop"][];
+            rows: components["schemas"]["LeaderboardRow"][];
             /** @description Faqat talaba uchun; o'qituvchi va admin — null */
             me: components["schemas"]["LeaderboardMe"] | null;
         };
@@ -2894,6 +2894,14 @@ export interface components {
             title: string;
         };
         LeaderboardRow: {
+            /** @description Teng XP — bir xil o'rin (1, 2, 2, 4) */
+            rank: number;
+            /** @description Ko'rinadigan ism (FIO) */
+            name: string;
+            xp: number;
+            is_me: boolean;
+        };
+        LeaderboardTop: {
             /** @description Teng XP — bir xil o'rin (1, 2, 2, 4) */
             rank: number;
             /** @description Ko'rinadigan ism (FIO) */

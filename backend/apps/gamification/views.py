@@ -44,16 +44,20 @@ class MyXpView(APIView):
 
 # --- Guruh reytingi (GAM-04..07, #578) -----------------------------------------------------------
 
-_ROW = inline_serializer(
-    "LeaderboardRow",
-    {
-        "rank": serializers.IntegerField(help_text="Teng XP — bir xil o'rin (1, 2, 2, 4)"),
-        "name": serializers.CharField(help_text="Ko'rinadigan ism (FIO)"),
-        "xp": serializers.IntegerField(),
-        "is_me": serializers.BooleanField(),
-    },
-    many=True,
-)
+
+def _rows(name: str) -> Any:
+    """Har joy uchun yangi serializer (NFR-08: bitta Field obyekti ikki joyda bo'lmasin)."""
+    return inline_serializer(
+        name,
+        {
+            "rank": serializers.IntegerField(help_text="Teng XP — bir xil o'rin (1, 2, 2, 4)"),
+            "name": serializers.CharField(help_text="Ko'rinadigan ism (FIO)"),
+            "xp": serializers.IntegerField(),
+            "is_me": serializers.BooleanField(),
+        },
+        many=True,
+    )
+
 
 LeaderboardOut = inline_serializer(
     "Leaderboard",
@@ -62,8 +66,8 @@ LeaderboardOut = inline_serializer(
         "starts_on": serializers.DateField(),
         "ends_on": serializers.DateField(),
         "count": serializers.IntegerField(help_text="Reytingdagi faol ishtirokchilar soni"),
-        "top": _ROW,
-        "rows": _ROW,
+        "top": _rows("LeaderboardTop"),
+        "rows": _rows("LeaderboardRow"),
         "me": inline_serializer(
             "LeaderboardMe",
             {
