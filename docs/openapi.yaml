@@ -1509,7 +1509,7 @@ paths:
   /api/me/xp:
     get:
       operationId: me_xp_retrieve
-      summary: Mening XP'im (GAM-01)
+      summary: Mening XP'im, darajam va nishonlarim (GAM-01..03)
       tags:
       - me
       security:
@@ -4081,16 +4081,6 @@ components:
       description: |-
         * `ok` - ok
         * `fail` - fail
-    CodeEnum:
-      enum:
-      - lockout
-      - hemis_id
-      - ip
-      type: string
-      description: |-
-        * `lockout` - lockout
-        * `hemis_id` - hemis_id
-        * `ip` - ip
     CodeFlagsEnum:
       enum:
       - trace
@@ -5149,10 +5139,20 @@ components:
         detail:
           type: string
         code:
-          $ref: '#/components/schemas/CodeEnum'
+          $ref: '#/components/schemas/LoginLockedCodeEnum'
       required:
       - code
       - detail
+    LoginLockedCodeEnum:
+      enum:
+      - lockout
+      - hemis_id
+      - ip
+      type: string
+      description: |-
+        * `lockout` - lockout
+        * `hemis_id` - hemis_id
+        * `ip` - ip
     LoginRequest:
       type: object
       properties:
@@ -5964,9 +5964,31 @@ components:
           type: integer
         remaining_today:
           type: integer
+        level:
+          type: integer
+          description: Daraja raqami, 1 dan (GAM-02)
+        title:
+          type: string
+          description: ML unvoni, masalan 'Junior ML Engineer'
+        level_xp:
+          type: integer
+          description: Joriy daraja boshlanadigan XP
+        next_level_xp:
+          type: integer
+          nullable: true
+          description: Keyingi daraja chegarasi; oxirgi darajada null
+        badges:
+          type: array
+          items:
+            $ref: '#/components/schemas/XpBadge'
       required:
+      - badges
       - daily_cap
+      - level
+      - level_xp
+      - next_level_xp
       - remaining_today
+      - title
       - today
       - total
     NullEnum:
@@ -6934,6 +6956,8 @@ components:
       properties:
         score:
           $ref: '#/components/schemas/FinalScore'
+        xp:
+          $ref: '#/components/schemas/MyXp'
         student:
           $ref: '#/components/schemas/StudentCardProfile'
         memberships:
@@ -6961,6 +6985,7 @@ components:
       - submissions
       - topics
       - tutor
+      - xp
     StudentCardMembership:
       type: object
       properties:
@@ -8051,6 +8076,40 @@ components:
       description: |-
         * `lab` - lab
         * `independent` - independent
+    XpBadge:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/XpBadgeCodeEnum'
+        name:
+          type: string
+        condition:
+          type: string
+        awarded_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - awarded_at
+      - code
+      - condition
+      - name
+    XpBadgeCodeEnum:
+      enum:
+      - first_lab
+      - perfect_lab
+      - perfect_quiz
+      - five_lectures
+      - first_independent
+      - streak_3_weeks
+      type: string
+      description: |-
+        * `first_lab` - Birinchi laboratoriya
+        * `perfect_lab` - 100 ball
+        * `perfect_quiz` - A'lo test
+        * `five_lectures` - Beshta ma'ruza
+        * `first_independent` - Mustaqil qadam
+        * `streak_3_weeks` - Uch hafta ketma-ket
     _AnswersInRequest:
       type: object
       properties:

@@ -1084,7 +1084,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Mening XP'im (GAM-01) */
+        /** Mening XP'im, darajam va nishonlarim (GAM-01..03) */
         get: operations["me_xp_retrieve"];
         put?: never;
         post?: never;
@@ -2466,13 +2466,6 @@ export interface components {
          */
         CheckEnum: "ok" | "fail";
         /**
-         * @description * `lockout` - lockout
-         *     * `hemis_id` - hemis_id
-         *     * `ip` - ip
-         * @enum {string}
-         */
-        CodeEnum: "lockout" | "hemis_id" | "ip";
-        /**
          * @description * `trace` - trace
          *     * `audit_hook` - audit_hook
          *     * `signal` - signal
@@ -2889,8 +2882,15 @@ export interface components {
         };
         LoginLocked: {
             detail: string;
-            code: components["schemas"]["CodeEnum"];
+            code: components["schemas"]["LoginLockedCodeEnum"];
         };
+        /**
+         * @description * `lockout` - lockout
+         *     * `hemis_id` - hemis_id
+         *     * `ip` - ip
+         * @enum {string}
+         */
+        LoginLockedCodeEnum: "lockout" | "hemis_id" | "ip";
         LoginRequest: {
             hemis_id: string;
             password: string;
@@ -3194,6 +3194,15 @@ export interface components {
             today: number;
             daily_cap: number;
             remaining_today: number;
+            /** @description Daraja raqami, 1 dan (GAM-02) */
+            level: number;
+            /** @description ML unvoni, masalan 'Junior ML Engineer' */
+            title: string;
+            /** @description Joriy daraja boshlanadigan XP */
+            level_xp: number;
+            /** @description Keyingi daraja chegarasi; oxirgi darajada null */
+            next_level_xp: number | null;
+            badges: components["schemas"]["XpBadge"][];
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -3621,6 +3630,7 @@ export interface components {
         };
         StudentCard: {
             score: components["schemas"]["FinalScore"];
+            xp: components["schemas"]["MyXp"];
             student: components["schemas"]["StudentCardProfile"];
             memberships: components["schemas"]["StudentCardMembership"][];
             topics: components["schemas"]["TopicProgress"][];
@@ -4049,6 +4059,23 @@ export interface components {
          * @enum {string}
          */
         WorkKindEnum: "lab" | "independent";
+        XpBadge: {
+            code: components["schemas"]["XpBadgeCodeEnum"];
+            name: string;
+            condition: string;
+            /** Format: date-time */
+            awarded_at: string | null;
+        };
+        /**
+         * @description * `first_lab` - Birinchi laboratoriya
+         *     * `perfect_lab` - 100 ball
+         *     * `perfect_quiz` - A'lo test
+         *     * `five_lectures` - Beshta ma'ruza
+         *     * `first_independent` - Mustaqil qadam
+         *     * `streak_3_weeks` - Uch hafta ketma-ket
+         * @enum {string}
+         */
+        XpBadgeCodeEnum: "first_lab" | "perfect_lab" | "perfect_quiz" | "five_lectures" | "first_independent" | "streak_3_weeks";
         _AnswersInRequest: {
             answers: number[];
         };

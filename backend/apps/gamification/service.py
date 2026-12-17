@@ -9,21 +9,28 @@ Bitta talabaning XP yozuvlari `pg_advisory_xact_lock(576, student_id)` ostida: k
 "ball
 oshishi" yig'indisi parallel tranzaksiyalarda ham oshib ketmaydi; unikal kalit — oxirgi himoya.
 Rasmiy bahoga ta'sir yo'q: `grading.final` bu modulni o'qimaydi.
+
+Nishonlar (GAM-03, #577) — XP hodisasidan keyin, o'sha qulf va tranzaksiya ichida (`_grant_badges`);
+shartlar — `rules.py`. Daraja (GAM-02) — `profile` da jami XP dan.
 """
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from django.db import connection, transaction
-from django.db.models import Q, Sum
+from django.db.models import Count, Q, Sum
 from django.utils import timezone
 
 from apps.courses.models import QuizAttempt
-from apps.gamification.models import XpEvent, XpKind
+from apps.gamification import rules
+from apps.gamification.models import Badge, XpEvent, XpKind
+from apps.gamification.rules import BadgeCode
 from apps.grading.models import (
     AssignmentStep,
     Submission,
@@ -32,6 +39,7 @@ from apps.grading.models import (
     Understanding,
     WorkKind,
 )
+from config.api import api_datetime
 
 TASHKENT = ZoneInfo("Asia/Tashkent")
 DAILY_CAP = 150
@@ -82,11 +90,54 @@ def _prior_points(student_id: int, kind: XpKind, source_ids: list[int]) -> int:
     return int(rows.aggregate(s=Sum("points"))["s"] or 0)
 
 
+def _streak(student_id: int, at: datetime) -> bool:
+    """`at` haftasi va undan oldingi `STREAK_WEEKS - 1` hafta (dushanba-yakshanba, Toshkent) — har
+    birida XP hodisasi bor."""
+    day = xp_day(at)
+    start = day - timedelta(days=day.weekday(), weeks=rules.STREAK_WEEKS - 1)
+    end = day + timedelta(days=6 - day.weekday())
+    days = (
+        XpEvent.objects.filter(student_id=student_id, day__gte=start, day__lte=end)
+        .values_list("day", flat=True)
+        .distinct()
+    )
+    return {(d - start).days // 7 for d in days} >= set(range(rules.STREAK_WEEKS))
+
+
+def _grant_badges(student_id: int, at: datetime, extra: Iterable[BadgeCode] = ()) -> None:
+    """Qulf ostida: shart bajarilgan va hali berilmagan nishonlar (`rules.py`). `extra` —
+    chaqiruvchi tekshirgan shartlar (100% natija)."""
+    owned = set(Badge.objects.filter(student_id=student_id).values_list("code", flat=True))
+    if owned >= set(BadgeCode.values):
+        return
+    counts = dict(
+        XpEvent.objects.filter(student_id=student_id)
+        .values("kind")
+        .annotate(n=Count("pk"))
+        .values_list("kind", "n")
+    )
+    earned = set(extra)
+    if counts.get(XpKind.LAB_SUBMITTED):
+        earned.add(BadgeCode.FIRST_LAB)
+    if counts.get(XpKind.INDEPENDENT_SUBMITTED):
+        earned.add(BadgeCode.FIRST_INDEPENDENT)
+    if counts.get(XpKind.LECTURE_COMPLETED, 0) >= rules.FIVE_LECTURES:
+        earned.add(BadgeCode.FIVE_LECTURES)
+    if BadgeCode.STREAK_3_WEEKS not in owned and _streak(student_id, at):
+        earned.add(BadgeCode.STREAK_3_WEEKS)
+    Badge.objects.bulk_create(
+        Badge(student_id=student_id, code=code, awarded_at=at)
+        for code in BadgeCode
+        if code in earned and code not in owned
+    )
+
+
 def award_lecture(student_id: int, topic_id: int, at: datetime) -> None:
     """Ma'ruzaning oxirgi qadami birinchi marta ko'rildi (`completed_at` qo'yildi)."""
     with transaction.atomic():
         _lock(student_id)
         _record(student_id, XpKind.LECTURE_COMPLETED, topic_id, LECTURE_XP, at)
+        _grant_badges(student_id, at)
 
 
 def award_quiz(attempt: QuizAttempt, at: datetime) -> None:
@@ -113,6 +164,8 @@ def award_quiz(attempt: QuizAttempt, at: datetime) -> None:
         ids = [pk for pk, _, _ in earlier]
         delta = target - _prior_points(attempt.student_id, XpKind.QUIZ_SCORE, ids)
         _record(attempt.student_id, XpKind.QUIZ_SCORE, attempt.pk, delta, at)
+        perfect = [BadgeCode.PERFECT_QUIZ] if best >= 100 else []
+        _grant_badges(attempt.student_id, at, perfect)
 
 
 def _counted(submission: Submission) -> bool:
@@ -153,6 +206,7 @@ def award_submission(submission_id: int, at: datetime) -> None:
         _lock(student_id)
         if submission.kind == WorkKind.INDEPENDENT:
             _record(student_id, XpKind.INDEPENDENT_SUBMITTED, assignment_id, INDEPENDENT_XP, at)
+            _grant_badges(student_id, at)
             return
         _record(student_id, XpKind.LAB_SUBMITTED, assignment_id, LAB_XP, at)
         total = (
@@ -166,6 +220,7 @@ def award_submission(submission_id: int, at: datetime) -> None:
         target = min(LAB_SCORE_MAX, int(best * 100 / total // 5)) if total else 0
         delta = target - _prior_points(student_id, XpKind.LAB_SCORE, [pk for pk, _ in rows])
         _record(student_id, XpKind.LAB_SCORE, submission.pk, delta, at)
+        _grant_badges(student_id, at, [BadgeCode.PERFECT_LAB] if total and best >= total else [])
 
 
 @dataclass(frozen=True)
@@ -187,3 +242,40 @@ def summary(student_id: int, now: datetime | None = None) -> XpSummary:
     return XpSummary(
         total=int(agg["total"] or 0), today=int(agg["today"] or 0), daily_cap=DAILY_CAP
     )
+
+
+@dataclass(frozen=True)
+class XpProfile:
+    """XP, daraja va nishonlar (GAM-02, GAM-03): `GET /api/me/xp` va talaba kartasi (RPT-06)."""
+
+    xp: XpSummary
+    level: rules.Level
+    badges: dict[str, datetime]  # olingan nishon kodi → berilgan vaqt
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "total": self.xp.total,
+            "today": self.xp.today,
+            "daily_cap": self.xp.daily_cap,
+            "remaining_today": self.xp.remaining_today,
+            "level": self.level.number,
+            "title": self.level.title,
+            "level_xp": self.level.min_xp,
+            "next_level_xp": self.level.next_xp,
+            "badges": [
+                {
+                    "code": code.value,
+                    "name": str(code.label),
+                    "condition": str(rules.BADGE_CONDITIONS[code.value]),
+                    "awarded_at": api_datetime(self.badges.get(code.value)),
+                }
+                for code in BadgeCode
+            ],
+        }
+
+
+def profile(student_id: int, now: datetime | None = None) -> XpProfile:
+    """Ikki so'rov: XP yig'indisi va nishonlar."""
+    xp = summary(student_id, now)
+    badges = dict(Badge.objects.filter(student_id=student_id).values_list("code", "awarded_at"))
+    return XpProfile(xp=xp, level=rules.level_for(xp.total), badges=badges)
