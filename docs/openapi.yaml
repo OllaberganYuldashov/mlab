@@ -1321,6 +1321,50 @@ paths:
               schema:
                 $ref: '#/components/schemas/MyDeadlines'
           description: ''
+  /api/me/gamification:
+    get:
+      operationId: me_gamification_retrieve
+      description: 'GAM-07: `GET/PATCH /api/me/gamification` — faqat talaba va faqat
+        o''zi (URL''da ID yo''q).'
+      summary: Reyting maxfiyligi (GAM-07)
+      tags:
+      - me
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyGamification'
+          description: ''
+    patch:
+      operationId: me_gamification_partial_update
+      description: 'GAM-07: `GET/PATCH /api/me/gamification` — faqat talaba va faqat
+        o''zi (URL''da ID yo''q).'
+      summary: Reytingdan yashirinish (GAM-07)
+      tags:
+      - me
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMyGamificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMyGamificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMyGamificationRequest'
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MyGamification'
+          description: ''
   /api/me/labs/progress:
     get:
       operationId: me_labs_progress_retrieve
@@ -2509,6 +2553,49 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SectionLabProgressResponse'
+          description: ''
+  /api/sections/{section_id}/leaderboard:
+    get:
+      operationId: sections_leaderboard_retrieve
+      summary: Guruh reytingi (GAM-04..07)
+      parameters:
+      - in: query
+        name: around
+        schema:
+          enum:
+          - me
+          type: string
+          minLength: 1
+        description: '* `me` - me'
+      - in: query
+        name: period
+        schema:
+          enum:
+          - week
+          - month
+          - semester
+          type: string
+          default: week
+          minLength: 1
+        description: |-
+          * `week` - week
+          * `month` - month
+          * `semester` - semester
+      - in: path
+        name: section_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - sections
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Leaderboard'
           description: ''
   /api/sections/{section_id}/members:
     get:
@@ -5002,6 +5089,111 @@ components:
       - proctored
       - saved_at
       - version
+    Leaderboard:
+      type: object
+      properties:
+        period:
+          $ref: '#/components/schemas/PeriodEnum'
+        starts_on:
+          type: string
+          format: date
+        ends_on:
+          type: string
+          format: date
+        count:
+          type: integer
+          description: Reytingdagi faol ishtirokchilar soni
+        top:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderboardTop'
+        rows:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaderboardRow'
+        me:
+          allOf:
+          - $ref: '#/components/schemas/LeaderboardMe'
+          nullable: true
+          description: Faqat talaba uchun; o'qituvchi va admin — null
+      required:
+      - count
+      - ends_on
+      - me
+      - period
+      - rows
+      - starts_on
+      - top
+    LeaderboardMe:
+      type: object
+      properties:
+        rank:
+          type: integer
+          nullable: true
+        xp:
+          type: integer
+        gap_to_next:
+          type: integer
+          nullable: true
+          description: Keyingi (yuqoriroq) o'ringacha XP
+        hidden:
+          type: boolean
+        next_lab:
+          allOf:
+          - $ref: '#/components/schemas/LeaderboardNextLab'
+          nullable: true
+      required:
+      - gap_to_next
+      - hidden
+      - next_lab
+      - rank
+      - xp
+    LeaderboardNextLab:
+      type: object
+      properties:
+        code:
+          type: string
+        title:
+          type: string
+      required:
+      - code
+      - title
+    LeaderboardRow:
+      type: object
+      properties:
+        rank:
+          type: integer
+          description: Teng XP — bir xil o'rin (1, 2, 2, 4)
+        name:
+          type: string
+          description: Ko'rinadigan ism (FIO)
+        xp:
+          type: integer
+        is_me:
+          type: boolean
+      required:
+      - is_me
+      - name
+      - rank
+      - xp
+    LeaderboardTop:
+      type: object
+      properties:
+        rank:
+          type: integer
+          description: Teng XP — bir xil o'rin (1, 2, 2, 4)
+        name:
+          type: string
+          description: Ko'rinadigan ism (FIO)
+        xp:
+          type: integer
+        is_me:
+          type: boolean
+      required:
+      - is_me
+      - name
+      - rank
+      - xp
     LectureOut:
       type: object
       properties:
@@ -5841,6 +6033,12 @@ components:
             $ref: '#/components/schemas/IndependentDeadline'
       required:
       - deadlines
+    MyGamification:
+      type: object
+      properties:
+        hide_from_leaderboard:
+          type: boolean
+          title: Reytingdan yashirinish
     MyIndependentOut:
       type: object
       properties:
@@ -6097,6 +6295,12 @@ components:
       properties:
         is_open:
           type: boolean
+    PatchedMyGamificationRequest:
+      type: object
+      properties:
+        hide_from_leaderboard:
+          type: boolean
+          title: Reytingdan yashirinish
     PatchedOverridesRequest:
       type: object
       properties:
@@ -6177,6 +6381,16 @@ components:
       required:
       - options
       - text
+    PeriodEnum:
+      enum:
+      - week
+      - month
+      - semester
+      type: string
+      description: |-
+        * `week` - week
+        * `month` - month
+        * `semester` - semester
     PlanRequest:
       type: object
       properties:

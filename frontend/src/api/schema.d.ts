@@ -901,6 +901,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/gamification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Reyting maxfiyligi (GAM-07)
+         * @description GAM-07: `GET/PATCH /api/me/gamification` — faqat talaba va faqat o'zi (URL'da ID yo'q).
+         */
+        get: operations["me_gamification_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Reytingdan yashirinish (GAM-07)
+         * @description GAM-07: `GET/PATCH /api/me/gamification` — faqat talaba va faqat o'zi (URL'da ID yo'q).
+         */
+        patch: operations["me_gamification_partial_update"];
+        trace?: never;
+    };
     "/api/me/labs/progress": {
         parameters: {
             query?: never;
@@ -1616,6 +1640,23 @@ export interface paths {
          * @description LAB-05 (#352): o'qituvchining guruh bo'yicha laboratoriya progressi.
          */
         get: operations["sections_labs_progress_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sections/{section_id}/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Guruh reytingi (GAM-04..07) */
+        get: operations["sections_leaderboard_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2827,6 +2868,47 @@ export interface components {
             paste_limit: number;
             proctored: boolean;
         };
+        Leaderboard: {
+            period: components["schemas"]["PeriodEnum"];
+            /** Format: date */
+            starts_on: string;
+            /** Format: date */
+            ends_on: string;
+            /** @description Reytingdagi faol ishtirokchilar soni */
+            count: number;
+            top: components["schemas"]["LeaderboardTop"][];
+            rows: components["schemas"]["LeaderboardRow"][];
+            /** @description Faqat talaba uchun; o'qituvchi va admin — null */
+            me: components["schemas"]["LeaderboardMe"] | null;
+        };
+        LeaderboardMe: {
+            rank: number | null;
+            xp: number;
+            /** @description Keyingi (yuqoriroq) o'ringacha XP */
+            gap_to_next: number | null;
+            hidden: boolean;
+            next_lab: components["schemas"]["LeaderboardNextLab"] | null;
+        };
+        LeaderboardNextLab: {
+            code: string;
+            title: string;
+        };
+        LeaderboardRow: {
+            /** @description Teng XP — bir xil o'rin (1, 2, 2, 4) */
+            rank: number;
+            /** @description Ko'rinadigan ism (FIO) */
+            name: string;
+            xp: number;
+            is_me: boolean;
+        };
+        LeaderboardTop: {
+            /** @description Teng XP — bir xil o'rin (1, 2, 2, 4) */
+            rank: number;
+            /** @description Ko'rinadigan ism (FIO) */
+            name: string;
+            xp: number;
+            is_me: boolean;
+        };
         LectureOut: {
             topic: components["schemas"]["TopicRef"];
             title: string;
@@ -3149,6 +3231,10 @@ export interface components {
         MyDeadlines: {
             deadlines: components["schemas"]["IndependentDeadline"][];
         };
+        MyGamification: {
+            /** Reytingdan yashirinish */
+            hide_from_leaderboard?: boolean;
+        };
         MyIndependentOut: {
             code: string;
             title: string;
@@ -3268,6 +3354,10 @@ export interface components {
         PatchedLabCommentsStateInRequest: {
             is_open?: boolean;
         };
+        PatchedMyGamificationRequest: {
+            /** Reytingdan yashirinish */
+            hide_from_leaderboard?: boolean;
+        };
         PatchedOverridesRequest: {
             ai_enabled?: boolean | null;
             ai_max_mode?: (components["schemas"]["AiMaxModeEnum"] | components["schemas"]["NullEnum"]) | null;
@@ -3305,6 +3395,13 @@ export interface components {
             text: string;
             options: string[];
         };
+        /**
+         * @description * `week` - week
+         *     * `month` - month
+         *     * `semester` - semester
+         * @enum {string}
+         */
+        PeriodEnum: "week" | "month" | "semester";
         PlanRequest: {
             slots: components["schemas"]["SlotRequest"][];
             /** Format: date */
@@ -5507,6 +5604,50 @@ export interface operations {
             };
         };
     };
+    me_gamification_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyGamification"];
+                };
+            };
+        };
+    };
+    me_gamification_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMyGamificationRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMyGamificationRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMyGamificationRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyGamification"];
+                };
+            };
+        };
+    };
     me_labs_progress_retrieve: {
         parameters: {
             query?: never;
@@ -6587,6 +6728,36 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SectionLabProgressResponse"];
+                };
+            };
+        };
+    };
+    sections_leaderboard_retrieve: {
+        parameters: {
+            query?: {
+                /** @description * `me` - me */
+                around?: "me";
+                /**
+                 * @description * `week` - week
+                 *     * `month` - month
+                 *     * `semester` - semester
+                 */
+                period?: "week" | "month" | "semester";
+            };
+            header?: never;
+            path: {
+                section_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Leaderboard"];
                 };
             };
         };

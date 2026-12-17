@@ -108,3 +108,28 @@ bermaydi (ular XP hodisasi yaratmaydi). `awarded_at` — shartni bajargan hodisa
   tartibda, olinmaganida `awarded_at = null`; `name` va `condition` — backend tarjimasi). O'qituvchi shu blokni talaba
   kartasida (`GET /api/sections/{id}/students/{sid}/card` → `xp`, RPT-06 ruxsatlari bilan) ko'radi.
 - Mavjud ma'lumot: `backfill_xp` XP bilan birga nishonlarni ham beradi (idempotent).
+
+## Guruh reytingi (GAM-04..07 — #578, 2026-12-18)
+
+Qoidalar bitta joyda — `backend/apps/gamification/leaderboard.py`.
+
+- **API:** `GET /api/sections/{id}/leaderboard?period=week|month|semester&around=me` — `top` (3), `rows`
+  (hammasi yoki `around=me` bilan o'z o'rningizdan ±5; reytingda bo'lmasangiz — oxirgi 5 ta), `count`, `me`
+  (faqat talaba: `rank`, `xp`, `gap_to_next`, `hidden`, `next_lab`). Sozlama: `GET/PATCH /api/me/gamification`
+  (`hide_from_leaderboard`), `GamificationSettings` jadvali — qator yo'q bo'lsa standart (ko'rinadi).
+- **Davrlar** (Asia/Tashkent kunlari, ledger'dagi `day`): `week` — joriy hafta dushanba–yakshanba (nishondagi
+  "hafta" bilan bir xil), `month` — joriy kalendar oy, `semester` — guruh yaratilgan kundan bugungacha (guruhda
+  semestr sanalari yo'q; bir guruh = bir semestr). Standart — `week`.
+- **Ishtirokchi:** guruhning tasdiqlangan a'zosi va davrda `SUM(amount) > 0` (GAM-06). Boshqa guruh yoki
+  kutayotgan/chiqarilgan a'zo — yo'q.
+- **Teng XP:** bir xil o'rin, keyingisi o'tkazib yuboriladi ("1, 2, 2, 4"); teng o'rinlar ichida ism, keyin ID
+  bo'yicha (barqaror). `gap_to_next` — o'zidan yuqori eng yaqin XP gacha farq; 1-o'rinda `null`.
+- **Maxfiylik (GAM-07):** qatorlarda faqat `rank`, `name` (FIO — guruh chatida ham ko'rinadi), `xp`, `is_me`;
+  Hemis ID, rasm, kontakt va foydalanuvchi ID yo'q. Yashiringan talaba boshqalarga — o'qituvchiga ham —
+  ko'rinmaydi va o'rin band qilmaydi; o'zi uchun ro'yxatga qo'shiladi (o'z o'rnini ko'radi). O'qituvchi talabaning
+  XP'sini talaba kartasida baribir ko'radi (RPT-06).
+- **Ruxsat:** talaba — faqat o'z tasdiqlangan guruhi, o'qituvchi — o'z guruhlari, admin — hammasi; aks holda 404.
+- **"Keyingi laboratoriya":** tartibdagi birinchi mavzu — laboratoriyasi bor, rasmiy topshirilmagan, qat'iy
+  ketma-ketlik (ACC-13) bilan yopiq emas va kirish oynasi hozir ochiq.
+- **Unumdorlik:** reyting — bitta agregat so'rov (`Membership` subquery + `SUM` + sozlama LEFT JOIN); so'rovlar
+  soni guruh hajmiga bog'liq emas (test). Ledger indeksi `(student, day)` davr filtrini qoplaydi.

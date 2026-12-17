@@ -3405,7 +3405,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-18 23:23",
    "points": 2
   },
   {
@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-19 23:23",
+   "planned": "2026-12-20 23:23",
    "points": 2
   },
   {
@@ -3485,7 +3485,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23",
+   "planned": "2026-12-18 23:23",
    "points": 2
   },
   {
@@ -3501,7 +3501,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 23:23",
+   "planned": "2026-12-19 03:23",
    "points": 1
   },
   {
@@ -3517,7 +3517,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 23:23",
+   "planned": "2026-12-19 03:23",
    "points": 2
   },
   {
@@ -3629,7 +3629,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-19 03:23",
+   "planned": "2026-12-19 23:23",
    "points": 2
   },
   {
@@ -3832,12 +3832,12 @@
    "title": "[ACC-13] Qat'iy ketma-ketlik: guruh sozlamasi va backend qulfi (har endpoint)",
    "req": "ACC-13",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#665",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-19 03:23",
+   "closed": "2026-12-18",
+   "planned": "",
    "points": 2
   },
   {
@@ -3912,12 +3912,12 @@
    "title": "[GAM-01] XP hisobi: ADR, XP hodisalari (ledger), server tasdiqlagan hodisalar va kunlik chegara",
    "req": "GAM-01",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#666",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-19 23:23",
+   "closed": "2026-12-18",
+   "planned": "",
    "points": 2
   },
   {
@@ -3928,11 +3928,11 @@
    "title": "[GAM-02] Darajalar, ML unvonlari va nishonlar (backend)",
    "req": "GAM-02",
    "size": "M",
-   "status": "blocked",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#667",
    "agent": "claude",
-   "closed": "",
+   "closed": "2026-12-18",
    "planned": "",
    "points": 2
   },
@@ -3944,12 +3944,12 @@
    "title": "[GAM-04] Guruh reytingi API: o'rningiz, top-3, davr filtri, ±5, nofaollar, maxfiylik (backend)",
    "req": "GAM-04",
    "size": "M",
-   "status": "blocked",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "",
+   "planned": "2026-12-19 23:23",
    "points": 2
   },
   {
@@ -4344,7 +4344,7 @@
    "title": "[ACC-13] Qat'iy ketma-ketlik: qulf belgisi, sabab va guruh sozlamasi (UI)",
    "req": "ACC-13",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
