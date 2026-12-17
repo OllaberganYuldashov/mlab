@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-17",
+ "as_of": "2026-12-18",
  "next_task": "#548 [ADM-04] Ekspluatatsiya: log aylantirish, restore'da worker/beat'ni to'xtatish, mem_limit muvozanati (ARX-04, ARX-05, ARX-13)",
  "milestones": [
   {
@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 43,
-   "closed_issues": 32
+   "open_issues": 40,
+   "closed_issues": 35
   }
  ],
  "tasks": [
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23"
+   "planned": "2026-12-18 23:23"
   },
   {
    "release": "R1",
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-19 23:23"
+   "planned": "2026-12-20 23:23"
   },
   {
    "release": "R1",
@@ -3320,7 +3320,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23"
+   "planned": "2026-12-18 23:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 23:23"
+   "planned": "2026-12-19 03:23"
   },
   {
    "release": "R1",
@@ -3350,7 +3350,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 23:23"
+   "planned": "2026-12-19 03:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-19 03:23"
+   "planned": "2026-12-19 23:23"
   },
   {
    "release": "R1",
@@ -3645,12 +3645,12 @@
    "title": "[ACC-13] Qat'iy ketma-ketlik: guruh sozlamasi va backend qulfi (har endpoint)",
    "req": "ACC-13",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#665",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-19 03:23"
+   "closed": "2026-12-18",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3720,12 +3720,12 @@
    "title": "[GAM-01] XP hisobi: ADR, XP hodisalari (ledger), server tasdiqlagan hodisalar va kunlik chegara",
    "req": "GAM-01",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#666",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-19 23:23"
+   "closed": "2026-12-18",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3735,11 +3735,11 @@
    "title": "[GAM-02] Darajalar, ML unvonlari va nishonlar (backend)",
    "req": "GAM-02",
    "size": "M",
-   "status": "blocked",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#667",
    "agent": "claude",
-   "closed": "",
+   "closed": "2026-12-18",
    "planned": ""
   },
   {
@@ -3750,12 +3750,12 @@
    "title": "[GAM-04] Guruh reytingi API: o'rningiz, top-3, davr filtri, ±5, nofaollar, maxfiylik (backend)",
    "req": "GAM-04",
    "size": "M",
-   "status": "blocked",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": ""
+   "planned": "2026-12-19 23:23"
   },
   {
    "release": "R1",
@@ -4125,7 +4125,7 @@
    "title": "[ACC-13] Qat'iy ketma-ketlik: qulf belgisi, sabab va guruh sozlamasi (UI)",
    "req": "ACC-13",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
