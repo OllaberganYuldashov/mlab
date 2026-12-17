@@ -1077,6 +1077,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/xp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mening XP'im (GAM-01) */
+        get: operations["me_xp_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/policy": {
         parameters: {
             query?: never;
@@ -3170,6 +3187,13 @@ export interface components {
         };
         MyProgress: {
             topics: components["schemas"]["TopicProgress"][];
+        };
+        MyXp: {
+            total: number;
+            /** @description Bugun (Asia/Tashkent) qo'shilgan XP */
+            today: number;
+            daily_cap: number;
+            remaining_today: number;
         };
         /** @enum {unknown} */
         NullEnum: null;
@@ -5671,6 +5695,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinalScore"];
+                };
+            };
+        };
+    };
+    me_xp_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyXp"];
                 };
             };
         };
