@@ -39,8 +39,8 @@
    "title": "I5 — Baholash va qabul",
    "iteration": "I5",
    "state": "open",
-   "open_issues": 2,
-   "closed_issues": 41
+   "open_issues": 1,
+   "closed_issues": 42
   },
   {
    "number": 6,
@@ -1905,12 +1905,12 @@
    "title": "[NFR-01] I5-19 Yuklama sinovi: 100 virtual talaba",
    "req": "NFR-01",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "MVP qabul mezoni: 100 bir vaqtdagi talaba bilan NFR-01–04.",
-   "pr": "",
+   "pr": "#663",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-17 23:23"
+   "closed": "2026-12-17",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3245,7 +3245,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-17 23:23"
+   "planned": "2026-12-18 03:23"
   },
   {
    "release": "R1",
@@ -3305,7 +3305,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-19 03:23"
+   "planned": "2026-12-19 23:23"
   },
   {
    "release": "R1",
@@ -3335,7 +3335,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 03:23"
+   "planned": "2026-12-18 23:23"
   },
   {
    "release": "R1",
@@ -3455,7 +3455,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-18 23:23"
+   "planned": "2026-12-19 03:23"
   },
   {
    "release": "R1",
@@ -3645,12 +3645,12 @@
    "title": "[ACC-13] Qat'iy ketma-ketlik: guruh sozlamasi va backend qulfi (har endpoint)",
    "req": "ACC-13",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-19 23:23"
+   "planned": "2026-12-19 03:23"
   },
   {
    "release": "R1",
@@ -3720,7 +3720,7 @@
    "title": "[GAM-01] XP hisobi: ADR, XP hodisalari (ledger), server tasdiqlagan hodisalar va kunlik chegara",
    "req": "GAM-01",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -4380,12 +4380,12 @@
    "title": "[NFR-06] uvicorn keep-alive 5 s: proksi bilan poyga — tasodifiy uzilish/502",
    "req": "NFR-06",
    "size": "S",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#664",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-19 03:23"
+   "closed": "2026-12-17",
+   "planned": ""
   },
   {
    "release": "R1",
