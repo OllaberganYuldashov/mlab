@@ -117,7 +117,8 @@ do_restore() {
   echo "Tiklashdan oldin joriy holatning zaxirasi olinadi..."
   do_backup
   echo "web va caddy to'xtatiladi (foydalanuvchilar uchun texnik tanaffus)..."
-  compose stop caddy web
+  # #548: worker va beat ham — tiklash paytida bazaga yozmasin.
+  compose stop caddy web worker beat
   # Deshifrlangan dump diskka yozilmaydi — to'g'ridan-to'g'ri pg_restore'ga quvur.
   local restore_cmd='pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
   if [ "$encrypted" = 1 ]; then
@@ -125,7 +126,7 @@ do_restore() {
   else
     compose exec -T db sh -c "$restore_cmd" <"$file"
   fi
-  compose up -d web caddy
+  compose up -d web worker beat caddy
   "$REPO_DIR/deploy/smoke.sh"
   echo "Tiklash tugadi: ${file}"
 }

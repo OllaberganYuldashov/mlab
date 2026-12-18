@@ -4,9 +4,9 @@
 # Secret'lar faqat serverdagi .env da (chmod 600); repoda yo'q. Majburiy qiymat yo'q bo'lsa compose to'xtaydi.
 # DIQQAT: `docker compose down` ga volume bayrog'ini QO'SHMANG — baza ma'lumoti yo'qoladi (docs/learn/server.md).
 #
-# RAM taqsimoti (4 GB, ARCHITECTURE): db 1 GB · web 1 GB · redis 256 MB · caddy 128 MB · worker 256 MB ·
-# beat 128 MB · sandbox-launcher 64 MB · sandbox konteynerlari 2 × 512 MB (launcher bir vaqtda 2 ta) = 3,8 GB
-# (yuqori chegaralar — hammasi birdan to'lsa ham OS ga ~190 MB; amalda db va web kamroq ishlatadi);
+# RAM taqsimoti (4 GB, ARCHITECTURE; #548, NFR-18): db 896 MB · web 768 MB · redis 256 MB · caddy 128 MB ·
+# worker 256 MB · beat 128 MB · sandbox-launcher 64 MB · sandbox konteynerlari 2 × 512 MB (launcher bir vaqtda 2 ta)
+# = 3,44 GB (yuqori chegaralar — hammasi birdan to'lsa ham OS ga ≥ 500 MB; hisob docs/learn/server.md da);
 # migrate vaqtincha (512 MB, boshqa servislar ishga tushishidan oldin tugaydi); qolgani OS ga.
 # Docker soketi faqat `sandbox-launcher` da (ADR-0007): .env da DOCKER_GID — `stat -c %g /var/run/docker.sock`.
 #
@@ -15,6 +15,13 @@
 # `sandbox` (internal) — worker/web ↔ launcher. Konteynerdan xost portlariga yo'l — DOCKER-USER (docs/learn/server.md).
 
 name: mlab-prod
+
+# #548 (ADM-04, ARX-04): konteyner loglari aylantiriladi — har servis ≤ 5 × 20 MB (aks holda semestrda ~10 GB).
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
 
 x-backend-env: &backend-env
   DJANGO_SETTINGS_MODULE: config.settings.prod
@@ -66,7 +73,8 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
     networks: [data]
-    mem_limit: 1g
+    mem_limit: 896m
+    logging: *default-logging
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 10s
@@ -93,6 +101,7 @@ services:
       - redis-data:/data
     networks: [data]
     mem_limit: 256m
+    logging: *default-logging
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -112,6 +121,7 @@ services:
       - static:/app/staticfiles
     networks: [data]
     mem_limit: 512m
+    logging: *default-logging
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -124,7 +134,8 @@ services:
     environment: *backend-env
     # #544: egress — Gemini (apps/tutor/providers.py); edge — caddy; sandbox — launcher `/healthz` (#490).
     networks: [data, edge, egress, sandbox]
-    mem_limit: 1g
+    mem_limit: 768m
+    logging: *default-logging
     depends_on:
       migrate: {condition: service_completed_successfully}
     read_only: true
@@ -168,6 +179,7 @@ services:
     # #544: `public` — portlar va ACME (Let's Encrypt); `edge` — faqat web'ga proksi. db/redis'ga yo'l yo'q.
     networks: [edge, public]
     mem_limit: 128m
+    logging: *default-logging
     depends_on:
       web: {condition: service_healthy}
     cap_drop: [ALL]
@@ -193,6 +205,7 @@ services:
       SANDBOX_LAUNCHER_TOKEN: ${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}
     networks: [data, sandbox]  # #544: internetga chiqish yo'q; #490: launcher faqat `sandbox` tarmog'ida
     mem_limit: 256m
+    logging: *default-logging
     depends_on:
       migrate: {condition: service_completed_successfully}
       sandbox-launcher: {condition: service_healthy}
@@ -215,6 +228,7 @@ services:
     environment: *backend-env
     networks: [data]
     mem_limit: 128m
+    logging: *default-logging
     depends_on:
       migrate: {condition: service_completed_successfully}
     read_only: true
@@ -246,6 +260,7 @@ services:
     entrypoint: ["python", "-c", "pass"]
     network_mode: none
     mem_limit: 64m
+    logging: *default-logging
     read_only: true
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -268,6 +283,7 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     networks: [sandbox]
     mem_limit: 64m
+    logging: *default-logging
     depends_on:
       sandbox-image: {condition: service_completed_successfully}
     read_only: true
