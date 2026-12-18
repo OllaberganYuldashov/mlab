@@ -126,6 +126,14 @@ def test_ai_05_disabled_section_does_not_consume_quota() -> None:
 # --- Poyga holati (real PostgreSQL, parallel ulanishlar) -------------------------------------
 
 
+def _acquire(student_id: int) -> quota.Ticket | None:
+    """Limit tugagan bo'lsa (qaysi biri farqsiz) — None (#558: ilovada ishlatilmagan `acquire`)."""
+    try:
+        return quota.check(student_id)
+    except quota.Exhausted:
+        return None
+
+
 def _race(n: int, student_ids: list[int]) -> list[bool]:
     results: list[bool] = []
     lock = threading.Lock()
@@ -134,7 +142,7 @@ def _race(n: int, student_ids: list[int]) -> list[bool]:
     def worker(student_id: int) -> None:
         try:
             barrier.wait()
-            ok = quota.acquire(student_id) is not None
+            ok = _acquire(student_id) is not None
             with lock:
                 results.append(ok)
         finally:
@@ -173,7 +181,7 @@ def test_ai_05_concurrent_requests_never_exceed_total_limit(settings: object) ->
 
 def test_ai_05_release_never_goes_below_zero() -> None:
     student = make_user()
-    ticket = quota.acquire(student.pk)
+    ticket = _acquire(student.pk)
     assert ticket is not None
     quota.release(ticket)
     quota.release(ticket)

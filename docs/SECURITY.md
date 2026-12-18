@@ -13,7 +13,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | --- | --- | --- | --- |
 | SECRET_KEY | Django kriptografiyasi (prod: ≥ 50 belgi, dev/test qiymati rad etiladi) | .env.example (soxta) | Server .env |
 | DATABASE_URL | PostgreSQL | .env.example (soxta) | Server .env |
-| REDIS_URL | Channels, Celery, kesh | .env.example | Server .env |
+| REDIS_URL | Channels, Celery, kesh. Prod'da compose o'zi yig'adi: `redis://:${REDIS_PASSWORD}@redis:6379/0` (#544) | .env.example | compose.prod.yaml |
 | ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS | Domen (prod'da `*` taqiqlangan) | localhost | Server .env |
 | DEBUG | Faqat dev (prod'da doim false) | .env.example | — |
 | TIME_ZONE | Vaqt zonasi (default Asia/Tashkent) | .env.example | Server .env |
@@ -26,7 +26,9 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | VARIANT_SECRET | Variant tanlash HMAC kaliti (AGR-08); bo'sh bo'lsa SECRET_KEY dan hosil qilinadi. Almashsa yangi talabalar varianti o'zgaradi, berilganlari saqlanadi | Parol menejeri | Server .env |
 | SANDBOX_BACKEND | Sandbox chaqiruvi: `launcher` (prod) yoki `fake` (faqat testlar; prod'da taqiq — ilova ishga tushmaydi) | .env.example | Server .env |
 | SANDBOX_LAUNCHER_URL | `sandbox-launcher` ichki manzili (faqat ichki tarmoq, tashqariga port yo'q; ADR-0007); prod'da majburiy `http(s)://host:port`, aks holda ilova ishga tushmaydi (#435) | .env.example | Server .env |
-| SANDBOX_LAUNCHER_TOKEN | Worker → `sandbox-launcher` `POST /run` umumiy secret'i (`Authorization: Bearer`, `hmac.compare_digest`; #490). Kamida 32 belgi; prod'da va launcher'da majburiy — yo'q bo'lsa ikkalasi ham ishga tushmaydi. `/healthz` tokensiz. Launcher qo'shimcha ravishda alohida `sandbox` tarmog'ida (faqat worker va web) | Parol menejeri | Server .env |
+| SANDBOX_LAUNCHER_TOKEN | Worker → `sandbox-launcher` `POST /run` umumiy secret'i (`Authorization: Bearer`, `hmac.compare_digest`; #490). Kamida 32 belgi. #544: compose'da faqat `worker` va `sandbox-launcher` muhitida (web, beat, migrate'da yo'q — test); worker (`MLAB_PROCESS=worker`) va launcher tokensiz ishga tushmaydi, boshqa jarayonda berilgan bo'lsa ham kuchliligi tekshiriladi. `/healthz` tokensiz. Launcher alohida `sandbox` tarmog'ida (faqat worker va web) | Parol menejeri | Server .env |
+| MLAB_PROCESS | Jarayon roli: `web` (default), `worker`, `beat`, `migrate` (#544). Secret emas; compose `worker` ga o'zi qo'yadi. Noma'lum qiymat — ilova ishga tushmaydi | — | compose.prod.yaml |
+| REDIS_PASSWORD | Redis `requirepass` (#544, S-05); `REDIS_URL` ga compose qo'shadi, healthcheck `REDISCLI_AUTH` orqali. Faqat hex (`openssl rand -hex 32`) — URL ichida | .env.example (bo'sh) | Server .env |
 | DOCKER_GID | Docker soketi guruhi — faqat `sandbox-launcher` ga beriladi (#203; ADR-0007). Secret emas, lekin soketga kirish = xostda root: boshqa servisga qo'shilmaydi (test) | .env.example | Server .env |
 | CELERY_BROKER_URL | Celery broker (bo'sh — REDIS_URL). Parol bo'lsa — secret | .env.example (bo'sh) | Server .env |
 | LAB_SUBMIT_RATE | "Topshirish", talaba bo'yicha (default 10/min; bir vaqtda bitta ochiq urinish — baza cheklovi) | .env.example | Server .env |
@@ -55,14 +57,19 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | DB_POOL_MIN_SIZE, DB_POOL_MAX_SIZE | Jarayon ichidagi PostgreSQL ulanish puli (default 1 va 10; ADR-0010) — secret emas | .env.example | Server .env |
 | POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB | Prod PostgreSQL (compose.prod.yaml; parol majburiy, kamida 24 belgi tasodifiy) | .env.example (soxta) | Server .env |
 | SITE_ADDRESS | Caddy domeni (masalan `mlab.example.uz`; sinov uchun `:80`) — secret emas | .env.example | Server .env |
+| ADMIN_ALLOWED_CIDRS | Caddy: Django `/admin` ga ruxsat etilgan tarmoqlar (bo'sh joy bilan CIDR'lar; default `private_ranges`), boshqalarga 403 (#550) — secret emas | .env.example | Server .env |
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
 | LOG_LEVEL | Log darajasi (default INFO), secret emas | .env.example | Server .env |
 | SECURE_SSL_REDIRECT | Prod: HTTP → HTTPS yo'naltirish (default true) | — | Server .env |
+| EMAIL_HOST_PASSWORD | SMTP paroli (masalan Gmail **ilova paroli**, asosiy parol emas) — email ogohlantirish (#551). Xato bo'lsa faqat xato turi loglanadi | bo'sh | Server .env |
+| ALERT_EMAIL_TO, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_USE_TLS, DEFAULT_FROM_EMAIL | Ogohlantirish manzili va SMTP (secret emas; prod'da `ALERT_EMAIL_TO` va `EMAIL_HOST` majburiy — fail fast; NFR-17, #551) | .env.example (bo'sh) | Server .env |
+| ALERT_5XX_THRESHOLD, ALERT_QUEUE_DEPTH, ALERT_QUEUE_WAIT_SECONDS, ALERT_DISK_FREE_PERCENT, ALERT_REPEAT_MINUTES | Ogohlantirish chegaralari (default 10 ta 5xx / 5 daqiqa, 30 ta navbat yoki 600 s kutish, disk < 10%, takror 30 daqiqa) | .env.example | Server .env |
 | GEMINI_API_KEY | AI tutor (prod compose'da majburiy, #542) | bo'sh (AI_PROVIDER=fake) | Server .env |
 | AI_PROVIDER, GEMINI_MODEL, AI_DAILY_LIMIT_PER_STUDENT, AI_DAILY_LIMIT_TOTAL, AI_TUTOR_RATE | AI sozlamalari (prod: `gemini`, `fake` taqiqlangan; `compose.prod.yaml` `x-backend-env` orqali web/worker/beat/migrate'ga uzatiladi, launcher'ga emas) | .env.example | Server .env |
 | SANDBOX_* | Sandbox cheklovlari | .env.example | Server .env |
 | PUBLIC_BASE_URL | Sertifikat QR havolasi | localhost | Server .env |
 | DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS | Deploy (faqat SSH usuli tanlansa; self-hosted runner usulida kerak emas) | — | GitHub Secrets |
+| BACKUP_AGE_RECIPIENT | Zaxira shifrlash uchun `age` **ochiq** kaliti (`age1...`, vergul bilan bir nechta; secret emas). Yo'q bo'lsa `backup.sh`/`deploy.sh` to'xtaydi. Yopiq kalit (`AGE-SECRET-KEY-...`) serverda saqlanmaydi — parol menejeri va USB'da, tiklashda `--identity` (ADR-0011, #549) | .env.example (soxta) | Server .env |
 | MLAB_ENV_FILE, MLAB_BACKUP_DIR, MLAB_BACKUP_KEEP_DAYS, MLAB_REPO_DIR | Deploy/zaxira skriptlari yo'llari (secret emas; default `/opt/mlab/...`, 14 kun) | — | Server muhiti / GitHub variables |
 
 ## Secret oqib ketsa

@@ -16,7 +16,7 @@ from apps.audit.models import Action, AuditLog
 from apps.courses.models import Topic
 from apps.labs.views import paste_rules
 from apps.sections.models import AccessWindow, Section, WindowMode
-from apps.sections.windows import MaterialKind, material_always_open, window_state
+from apps.sections.windows import window_state
 from tests.accounts.factories import make_user
 from tests.sections.factories import make_instructor, make_section
 
@@ -44,15 +44,8 @@ def _window(section: Section, topic: Topic, **fields: Any) -> AccessWindow:
 # --- ACC-01, ACC-02 ---
 
 
-@pytest.mark.parametrize(
-    "kind", [MaterialKind.LECTURE, MaterialKind.QUIZ, MaterialKind.INDEPENDENT]
-)
-def test_acc_01_lectures_quizzes_independent_always_open(kind: MaterialKind) -> None:
-    assert material_always_open(kind) is True
-
-
-def test_acc_01_lab_is_not_always_open() -> None:
-    assert material_always_open(MaterialKind.LAB) is False
+# ACC-01 (ma'ruza, test, mustaqil ish doim ochiq; lab — oyna bilan) — view darajasida:
+# `tests/sections/test_acc_01_always_open.py` (#558).
 
 
 def test_acc_02_no_window_means_closed() -> None:

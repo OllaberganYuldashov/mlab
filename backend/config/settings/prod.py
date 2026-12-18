@@ -8,7 +8,9 @@ from config import env
 from config.settings.base import *  # noqa: F403
 from config.settings.base import (
     AI_PROVIDER,
+    ALERT_EMAIL_TO,
     ALLOWED_HOSTS,
+    EMAIL_HOST,
     SANDBOX_BACKEND,
     SANDBOX_LAUNCHER_TOKEN,
     SANDBOX_LAUNCHER_URL,
@@ -28,15 +30,28 @@ if not re.fullmatch(r"https?://[^\s/]+(:[0-9]+)?/?", SANDBOX_LAUNCHER_URL.strip(
     raise ImproperlyConfigured(
         "SANDBOX_LAUNCHER_URL prod'da majburiy: http://<host>:<port> (masalan http://sandbox-launcher:8080)"
     )
-# #490: launcher tokensiz `/run`ni rad etadi — har baholash 401 bo'lmasin, start'da to'xtaymiz.
+# #490: launcher tokensiz `/run`ni rad etadi — har baholash 401 bo'lmasin, worker start'da
+# to'xtaydi. #544 (S-04): token faqat worker'ga beriladi (compose: `MLAB_PROCESS=worker`);
+# web, beat va migrate'da u yo'q (web launcher'ning faqat tokensiz `/healthz` ini so'raydi).
+# Berilgan token har jarayonda tekshiriladi.
 # Uzunlik va belgilar launcher'dagi `check_token` bilan bir xil (32+ ASCII, bo'shliqsiz).
-if not re.fullmatch(r"[!-~]{32,}", SANDBOX_LAUNCHER_TOKEN):
+MLAB_PROCESS = env.optional("MLAB_PROCESS", "web")
+if MLAB_PROCESS not in {"web", "worker", "beat", "migrate"}:
+    raise ImproperlyConfigured("MLAB_PROCESS: web, worker, beat yoki migrate bo'lishi kerak")
+if (MLAB_PROCESS == "worker" or SANDBOX_LAUNCHER_TOKEN) and not re.fullmatch(
+    r"[!-~]{32,}", SANDBOX_LAUNCHER_TOKEN
+):
     raise ImproperlyConfigured(
-        "SANDBOX_LAUNCHER_TOKEN prod'da majburiy: kamida 32 belgi "
+        "SANDBOX_LAUNCHER_TOKEN worker'da majburiy: kamida 32 belgi "
         "(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
     )
 if AI_PROVIDER == "fake":  # talabaga soxta AI javobi ketmasin (AI-07)
     raise ImproperlyConfigured("AI_PROVIDER=fake prod'da taqiqlangan")
+# #551 (NFR-17): xato va osilgan navbat haqida egasi talabalardan emas, email'dan bilsin.
+if not ALERT_EMAIL_TO:
+    raise ImproperlyConfigured("ALERT_EMAIL_TO prod'da majburiy (docs/learn/alerting.md)")
+if not EMAIL_HOST:
+    raise ImproperlyConfigured("EMAIL_HOST prod'da majburiy: SMTP server (docs/learn/alerting.md)")
 
 DEBUG = False
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

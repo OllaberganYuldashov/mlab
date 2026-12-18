@@ -126,9 +126,11 @@
 ## backend/apps/monitoring
 
 - `backend/apps/monitoring/activity.py` — RPT-03 (#312): faollik hodisalarini yig'ish — sessiya, qurilma, IP, onlayn vaqt, sahifa.
+- `backend/apps/monitoring/alerts.py` — Email ogohlantirish (NFR-17, ADM-03; #551, ARX-03): 5xx, navbat, sandbox va disk.
 - `backend/apps/monitoring/apps.py`
 - `backend/apps/monitoring/colors.py` — Plitka rangi (MON-01) — sof funksiya, vaqt tashqaridan beriladi (testlar soatsiz).
 - `backend/apps/monitoring/consumers.py` — O'qituvchining jonli monitoring ulanishi (MON-06): `ws/sections/<id>/monitoring`.
+- `backend/apps/monitoring/management/commands/send_test_alert.py` — NFR-17 (#551): SMTP sozlamasini sinash — `ALERT_EMAIL_TO` ga sinov email.
 - `backend/apps/monitoring/models.py` — Jonli monitoring (MON-01, MON-02): talaba x guruh x mavzu uchun joriy holat — bitta yozuv.
 - `backend/apps/monitoring/presence.py` — Onlayn holat va joriy faoliyat (MON-09, MON-10; #569).
 - `backend/apps/monitoring/realtime.py` — O'qituvchi paneliga jonli yangilanish (MON-06): `monitor-<section_id>` kanali.
@@ -185,7 +187,7 @@
 - `backend/apps/sections/urls.py`
 - `backend/apps/sections/views.py` — Guruh API (I1-02; SEC-01, SEC-08, SET-03).
 - `backend/apps/sections/window_views.py` — Kirish oynalari API (I1-08; ACC-02, ACC-03, ACC-09, ACC-11). Begona guruh — 404, talaba — 403.
-- `backend/apps/sections/windows.py` — Kirish oynalari holati (ACC-01..03). Sof funksiyalar: vaqt tashqaridan beriladi (test va soat).
+- `backend/apps/sections/windows.py` — Kirish oynalari holati (ACC-02, ACC-03). Sof funksiyalar: vaqt tashqaridan beriladi.
 
 ## backend/apps/tutor
 
@@ -220,7 +222,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 19 fayl
+- `backend/tests/` — 20 fayl
 - `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
@@ -229,10 +231,10 @@
 - `backend/tests/gamification/` — 3 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
-- `backend/tests/monitoring/` — 13 fayl
+- `backend/tests/monitoring/` — 14 fayl
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
-- `backend/tests/sections/` — 19 fayl
+- `backend/tests/sections/` — 20 fayl
 - `backend/tests/tutor/` — 13 fayl
 
 ## frontend/src

@@ -23,8 +23,21 @@
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		# ADR-0006: Pyodide (WebAssembly) uchun faqat 'wasm-unsafe-eval'; 'unsafe-eval' va CDN kerak emas.
 		# Shu satr frontend/vite.config.ts dagi preview CSP bilan bir xil (e2e shu siyosatda sinaydi; test tekshiradi).
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 		-Server
+	}
+
+	# --- Django Admin (S-08, #550): faqat ishonchli tarmoqlardan, qolganlarga 403 ---
+	# ADMIN_ALLOWED_CIDRS — bo'sh joy bilan ajratilgan CIDR'lar (masalan "10.20.0.0/16 192.168.1.0/24");
+	# berilmasa `private_ranges` (10/8, 172.16/12, 192.168/16, 127/8, fd00::/8) — LAN pilot uchun mos.
+	# remote_ip — TCP ulanish manzili (Caddy tashqi chegarada; X-Forwarded-For'ga ishonilmaydi).
+	@admin_blocked {
+		path /admin /admin/*
+		not remote_ip {$ADMIN_ALLOWED_CIDRS:private_ranges}
+	}
+	# `handle` (respond emas): Caddy `respond` ni `handle` dan keyin bajaradi — `@backend` dan oldin turishi shart.
+	handle @admin_blocked {
+		respond 403
 	}
 
 	# --- API, WebSocket (ACC-05), Django Admin va sog'liq tekshiruvlari: Django'ga (ichki tarmoq) ---
