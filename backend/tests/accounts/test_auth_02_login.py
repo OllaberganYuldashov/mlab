@@ -291,7 +291,8 @@ def test_auth_02_parallel_guesses_cannot_exceed_5_attempts() -> None:
     with ThreadPoolExecutor(max_workers=20) as pool:
         allowed = list(pool.map(attempt, range(20)))
     assert allowed.count(True) == 5
-    assert lockout.is_locked("123456789012", "10.0.0.1")
+    blocked = lockout.begin("123456789012", "10.0.0.1")
+    assert (blocked.allowed, blocked.reason) == (False, "lockout")
 
 
 def test_auth_02_success_does_not_consume_attempts() -> None:

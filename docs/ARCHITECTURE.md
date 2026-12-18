@@ -27,16 +27,15 @@
 | Komponent | Vazifasi | Talablar |
 | --- | --- | --- |
 | `accounts` | User (Hemis ID login), rollar, rozilik, lockout, parol tiklash | AUTH, 7-bo'lim |
-| `sections` | Guruh, a'zolik, qo'shilish tokeni va QR, guruh sozlamalari, kirish oynalari | SEC, SET, ACC |
+| `sections` | Guruh, a'zolik, qo'shilish tokeni va QR, guruh sozlamalari, kirish oynalari, nazorat rejimi | SEC, SET, ACC, INT |
 | `courses` | Course, Topic, Lecture, Step, Quiz, Dataset; kontent importi | CNT, DAT |
-| `labs` | Notebook holati, avtosaqlash, `mlab.load()` | LAB |
-| `grading` | Assignment, Variant, Submission, sandbox navbati, ball, daraja tanlash | AGR, ADP, GRD-01..04 |
-| `monitoring` | Talaba holati (plitka), yordam navbati, guruh grafigi | MON |
+| `labs` | Notebook holati, avtosaqlash, `mlab.load()`; paste qaydlari va halollik paneli (`labs/integrity.py`) | LAB, INT |
+| `grading` | Assignment, Variant, Submission, sandbox navbati, ball, daraja tanlash; tushunish savollari va kod belgilari (`grading/code_flags.py`) | AGR, ADP, GRD-01..04, INT |
+| `monitoring` | Talaba holati (plitka), yordam navbati, guruh grafigi; ActivityEvent va sessiyalar | MON, RPT |
 | `chat` | Guruh chati, moderatsiya, e'lonlar | COM |
 | `tutor` | AI provayder qatlami (fake, gemini), rejimlar, limitlar, log | AI |
-| `integrity` | Paste qaydlari, tushunish savollari, nazorat rejimi, belgilar | INT |
 | `certificates` | Sertifikat PDF, QR, tekshirish sahifasi, bekor qilish | GRD-05..07 |
-| `reports` | Excel/PDF hisobotlar, ActivityEvent, "Mening ma'lumotlarim" | RPT |
+| `reports` | Excel/PDF hisobotlar, talaba kartasi, "Mening ma'lumotlarim" | RPT |
 | `audit` | AuditLog, tizim holati | ADM |
 
 ### Qatlamlar qoidasi (ARX-08, #556)
@@ -84,8 +83,10 @@ Zaxira: kunlik `pg_dump` + media, oylik tiklash sinovi (ADM-04).
 
 ## Kuzatuv
 
-Strukturali JSON loglar (request id bilan), `/healthz` va `/readyz`, navbat uzunligi va sandbox xatolari metrikasi,
-tizim holati sahifasi (ADM-03).
+Strukturali JSON loglar (request id bilan), `/healthz` va `/readyz`, tizim holati sahifasi (ADM-03). Navbat uzunligi,
+sandbox xatolari, 5xx va disk bo'yicha ogohlantirish (email) — #551 (NFR-17); alohida metrika tizimi yo'q.
+
+> Alohida `integrity` ilovasi yo'q (#558, ARX-09): INT talablari `labs`, `grading` va `sections` ichida.
 
 ## RAM taqsimoti (taxminiy)
 

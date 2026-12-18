@@ -64,14 +64,6 @@ def _take(day: date, student_id: int | None, limit: int) -> int | None:
     return max(limit - used, 0)
 
 
-def acquire(student_id: int, now: datetime | None = None) -> Ticket | None:
-    """`check` ning soddasi: limit tugagan bo'lsa (qaysi biri farqsiz) — None."""
-    try:
-        return check(student_id, now)
-    except Exhausted:
-        return None
-
-
 def check(student_id: int, now: datetime | None = None) -> Ticket:
     """Talaba va umumiy hisoblagichni birga oshiradi; birortasi tugagan bo'lsa — `Exhausted`."""
     day = tashkent_day(now)
