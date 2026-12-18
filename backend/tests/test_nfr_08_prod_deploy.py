@@ -466,3 +466,36 @@ def test_agr_03_544_worker_without_launcher_token_fails_fast() -> None:
     result = _django_setup(env)
     assert result.returncode != 0
     assert "SANDBOX_LAUNCHER_TOKEN" in result.stderr
+
+
+# --- #550 (S-08, #540 F4): Django admin faqat ishonchli tarmoqdan; CSP'da blob: rasm ---
+
+
+def test_nfr_08_550_admin_limited_by_remote_ip() -> None:
+    import re
+
+    caddy = (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+    block = caddy[caddy.index("@admin_blocked {") :]
+    block = block[: block.index("\n\t}")]
+    assert re.search(r"^\s*path /admin /admin/\*\s*$", block, re.MULTILINE)
+    assert "not remote_ip {$ADMIN_ALLOWED_CIDRS:private_ranges}" in block
+    # Caddy `respond` direktivasini `handle` dan keyin bajaradi — shuning uchun `handle` bloki va u
+    # `@backend` dan oldin (bir xil direktivali nomli matcher'lar fayl tartibida tekshiriladi).
+    blocked = caddy[caddy.index("handle @admin_blocked {") :]
+    assert blocked[: blocked.index("}")].split("{", 1)[1].strip() == "respond 403"
+    assert caddy.index("handle @admin_blocked {") < caddy.index("handle @backend")
+    compose = (ROOT / "deploy" / "compose.prod.yaml").read_text(encoding="utf-8")
+    assert "ADMIN_ALLOWED_CIDRS: ${ADMIN_ALLOWED_CIDRS:-private_ranges}" in compose
+    example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    assert "ADMIN_ALLOWED_CIDRS=" in example
+
+
+def test_nfr_08_550_csp_allows_blob_images_in_prod_and_preview() -> None:
+    import re
+
+    caddy = (ROOT / "deploy" / "Caddyfile").read_text(encoding="utf-8")
+    vite = (ROOT / "frontend" / "vite.config.ts").read_text(encoding="utf-8")
+    for text in (caddy, vite):
+        csp = re.search(r'Content-Security-Policy"?:?\s*"([^"]+)"', text)
+        assert csp is not None
+        assert "img-src 'self' data: blob:;" in csp.group(1)

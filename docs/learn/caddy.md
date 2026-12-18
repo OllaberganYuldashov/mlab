@@ -23,6 +23,15 @@ uchun qulay, lekin bitta server uchun murakkabroq).
    oxirgi qiymatga ishonadi — aks holda hujumchi IP'ni soxtalashtirib cheklovlardan qochadi.
 4. **Statik fayllar.** React build va Pyodide paketlari Caddy'dan to'g'ridan-to'g'ri, siqilgan va keshlangan holda.
 5. **Xavfsizlik sarlavhalari.** HSTS (domen ma'lum bo'lgach `includeSubDomains` qarori), CSP — Caddyfile'da.
+6. **Direktivalar tartibi (#550).** Caddy blok ichidagi direktivalarni yozilish tartibida emas, o'zining qat'iy
+   tartibida bajaradi: `handle` — `respond` dan oldin. Shuning uchun `/admin` ni bloklash `respond @x 403` bilan
+   ishlamadi (so'rov baribir `handle @backend` ga ketdi) — `handle @admin_blocked { respond 403 }` kerak, va u
+   `@backend` dan oldin. Tekshirish: `caddy adapt` (JSON'ga aylantirish) va `caddy run` + `curl`.
+7. **`remote_ip` va `private_ranges`.** `remote_ip` — TCP ulanish manzili (sarlavhaga ishonilmaydi).
+   `{$ADMIN_ALLOWED_CIDRS:private_ranges}` — env bo'sh joy bilan bir nechta CIDR bo'lishi mumkin; berilmasa
+   xususiy tarmoqlar (10/8, 172.16/12, 192.168/16, 127/8).
+8. **CSP `img-src blob:`.** Chatda tanlangan rasmning oldindan ko'rinishi `URL.createObjectURL()` — `blob:` manzil.
+   CSP'da `blob:` bo'lmasa rasm jim yuklanmaydi (`naturalWidth = 0`) — e2e shuni tekshiradi.
 
 ## Rasmiy hujjat va yaxshi manbalar
 - https://caddyserver.com/docs/ — "Getting Started", `reverse_proxy` direktivasi.
