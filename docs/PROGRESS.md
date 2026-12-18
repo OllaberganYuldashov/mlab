@@ -15,7 +15,6 @@
 - **2026-12-19 run 2/2:** Claude uchun tayyor issue yo'q — #548 PR #671 da (`needs:owner`); yangi task olinmadi.
 - **2026-12-18 run 2/2 (4 ball):** #577 GAM-02/03 darajalar va nishonlar (PR #667); #578 GAM-04..07 guruh
   reytingi API va "reytingdan yashirinish" (PR #668). Gemini UI: #608, #609 endi `ready`.
-- **2026-12-17 run 1/2 (4 ball):** #571 ACC-13 qat'iy ketma-ketlik (PR #665); #576 GAM-01 XP ledger (PR #666).
 
 ## Keyingi task
 - Claude: tayyor `agent:claude` issue yo'q — #548 PR #671 (`needs:owner`, egasi merge qiladi); #575 (`blocked` — PR #627).
