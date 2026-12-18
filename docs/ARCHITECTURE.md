@@ -37,6 +37,7 @@
 | `certificates` | Sertifikat PDF, QR, tekshirish sahifasi, bekor qilish | GRD-05..07 |
 | `reports` | Excel/PDF hisobotlar, talaba kartasi, "Mening ma'lumotlarim" | RPT |
 | `audit` | AuditLog, tizim holati | ADM |
+| `gamification` | XP, darajalar, nishonlar, guruh reytingi | GAM |
 
 ### Qatlamlar qoidasi (ARX-08, #556)
 
