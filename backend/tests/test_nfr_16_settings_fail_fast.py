@@ -139,12 +139,41 @@ def test_nfr_16_prod_requires_sandbox_launcher_url(url: str) -> None:
 
 
 @pytest.mark.parametrize("token", ["", "   ", "x" * 31, "x" * 20 + " " + "x" * 20])
-def test_agr_03_490_prod_requires_strong_launcher_token(token: str) -> None:
-    # #490: launcher tokensiz `/run`ni rad etadi — prod start'da to'xtaydi (har baholash 401 emas).
+def test_agr_03_490_prod_worker_requires_strong_launcher_token(token: str) -> None:
+    # #490: launcher tokensiz `/run`ni rad etadi — worker start'da to'xtaydi (har baholash 401 emas)
+    env = {**PROD_ENV, "AI_PROVIDER": "gemini", "GEMINI_API_KEY": secrets.token_urlsafe(24)}
+    result = run_django(
+        "config.settings.prod", {**env, "MLAB_PROCESS": "worker", "SANDBOX_LAUNCHER_TOKEN": token}
+    )
+    assert result.returncode != 0
+    assert "SANDBOX_LAUNCHER_TOKEN" in result.stderr
+
+
+@pytest.mark.parametrize("token", ["x" * 31, "x" * 20 + " " + "x" * 20])
+def test_agr_03_544_prod_rejects_weak_launcher_token_in_any_process(token: str) -> None:
+    # Berilgan bo'lsa — har jarayonda kuchli bo'lsin (xato sozlama jim o'tib ketmasin).
     env = {**PROD_ENV, "AI_PROVIDER": "gemini", "GEMINI_API_KEY": secrets.token_urlsafe(24)}
     result = run_django("config.settings.prod", {**env, "SANDBOX_LAUNCHER_TOKEN": token})
     assert result.returncode != 0
     assert "SANDBOX_LAUNCHER_TOKEN" in result.stderr
+
+
+@pytest.mark.parametrize(
+    ("process", "token"), [("", ""), ("web", "   "), ("beat", ""), ("migrate", "")]
+)
+def test_agr_03_544_prod_web_starts_without_launcher_token(process: str, token: str) -> None:
+    # #544 (S-04): token faqat worker'da — web, beat, migrate uni olmaydi va tokensiz ishga tushadi.
+    env = {**PROD_ENV, "AI_PROVIDER": "gemini", "GEMINI_API_KEY": secrets.token_urlsafe(24)}
+    env = {**env, "SANDBOX_LAUNCHER_TOKEN": token, "MLAB_PROCESS": process}
+    result = run_django("config.settings.prod", env)
+    assert result.returncode == 0, result.stderr
+
+
+def test_agr_03_544_prod_rejects_unknown_process() -> None:
+    env = {**PROD_ENV, "AI_PROVIDER": "gemini", "GEMINI_API_KEY": secrets.token_urlsafe(24)}
+    result = run_django("config.settings.prod", {**env, "MLAB_PROCESS": "wroker"})
+    assert result.returncode != 0
+    assert "MLAB_PROCESS" in result.stderr
 
 
 def test_nfr_16_db_connections_are_health_checked() -> None:

@@ -9,6 +9,10 @@
 # (yuqori chegaralar — hammasi birdan to'lsa ham OS ga ~190 MB; amalda db va web kamroq ishlatadi);
 # migrate vaqtincha (512 MB, boshqa servislar ishga tushishidan oldin tugaydi); qolgani OS ga.
 # Docker soketi faqat `sandbox-launcher` da (ADR-0007): .env da DOCKER_GID — `stat -c %g /var/run/docker.sock`.
+#
+# Tarmoqlar (#544, S-05): `data` (internal) — db, redis va ilova servislari; `edge` (internal) — caddy ↔ web;
+# `egress` — tashqi chiqish faqat Gemini'ni chaqiradigan web uchun; `public` — faqat caddy (80/443 va ACME);
+# `sandbox` (internal) — worker/web ↔ launcher. Konteynerdan xost portlariga yo'l — DOCKER-USER (docs/learn/server.md).
 
 name: mlab-prod
 
@@ -19,15 +23,15 @@ x-backend-env: &backend-env
   ALLOWED_HOSTS: ${ALLOWED_HOSTS:?ALLOWED_HOSTS kerak}
   CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:?CSRF_TRUSTED_ORIGINS kerak}
   DATABASE_URL: postgres://${POSTGRES_USER:-mlab}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD kerak}@db:5432/${POSTGRES_DB:-mlab}
-  REDIS_URL: redis://redis:6379/0
+  # #544: Redis parol bilan (REDIS_PASSWORD — URL-xavfsiz belgilar: `openssl rand -hex 32`).
+  REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD kerak}@redis:6379/0
   TRUSTED_PROXY_COUNT: ${TRUSTED_PROXY_COUNT:-1}
   TIME_ZONE: Asia/Tashkent
   LOG_LEVEL: ${LOG_LEVEL:-INFO}
   SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-true}
   SANDBOX_BACKEND: launcher
   SANDBOX_LAUNCHER_URL: http://sandbox-launcher:8080
-  # #490: launcher `POST /run` uchun umumiy secret (worker va launcher'da bir xil; kamida 32 belgi).
-  SANDBOX_LAUNCHER_TOKEN: ${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}
+  # #490/#544: launcher `POST /run` tokeni faqat `worker` va `sandbox-launcher` muhitida (pastda).
   # #542 (ARX-01): prod.py `fake` ni taqiqlaydi, gemini kalitsiz ishga tushmaydi — ikkalasi majburiy.
   AI_PROVIDER: ${AI_PROVIDER:?AI_PROVIDER kerak (prod - gemini)}
   GEMINI_API_KEY: ${GEMINI_API_KEY:?GEMINI_API_KEY kerak}
@@ -47,7 +51,7 @@ services:
       TZ: Asia/Tashkent
     volumes:
       - db-data:/var/lib/postgresql/data
-    networks: [internal]
+    networks: [data]
     mem_limit: 1g
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
@@ -59,10 +63,21 @@ services:
   redis:
     image: redis:7.4-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "200mb", "--maxmemory-policy", "noeviction"]
+    # #544: parol argv'da emas (ps, docker inspect) — `sh` uni muhitdan oladi; entrypoint orqali —
+    # u `redis-server` ni root emas, `redis` foydalanuvchisi bilan ishga tushiradi.
+    command:
+      - sh
+      - -c
+      - >-
+        exec docker-entrypoint.sh redis-server --appendonly yes --maxmemory 200mb --maxmemory-policy noeviction
+        --requirepass "$$REDIS_PASSWORD"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD kerak}
+      # redis-cli parolni shu o'zgaruvchidan oladi — healthcheck argv'ida parol ko'rinmaydi.
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?REDIS_PASSWORD kerak}
     volumes:
       - redis-data:/data
-    networks: [internal]
+    networks: [data]
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -81,7 +96,7 @@ services:
     environment: *backend-env
     volumes:
       - static:/app/staticfiles
-    networks: [internal]
+    networks: [data]
     mem_limit: 512m
     depends_on:
       db: {condition: service_healthy}
@@ -93,7 +108,8 @@ services:
     image: mlab-backend:${MLAB_VERSION:-local}
     restart: unless-stopped
     environment: *backend-env
-    networks: [internal, sandbox]  # #490: launcher faqat `sandbox` tarmog'ida
+    # #544: egress — Gemini (apps/tutor/providers.py); edge — caddy; sandbox — launcher `/healthz` (#490).
+    networks: [data, edge, egress, sandbox]
     mem_limit: 1g
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -133,7 +149,8 @@ services:
       - static:/srv/static:ro
       - caddy-data:/data
       - caddy-config:/config
-    networks: [internal]
+    # #544: `public` — portlar va ACME (Let's Encrypt); `edge` — faqat web'ga proksi. db/redis'ga yo'l yo'q.
+    networks: [edge, public]
     mem_limit: 128m
     depends_on:
       web: {condition: service_healthy}
@@ -153,8 +170,12 @@ services:
     image: mlab-backend:${MLAB_VERSION:-local}
     restart: unless-stopped
     command: ["celery", "-A", "config.celery", "worker", "--concurrency=2", "--loglevel=INFO", "--without-mingle", "--without-gossip"]
-    environment: *backend-env
-    networks: [internal, sandbox]  # #490: launcher faqat `sandbox` tarmog'ida
+    environment:
+      <<: *backend-env
+      # #490/#544: `POST /run` tokeni faqat shu yerda; prod.py worker'da tokensiz ishga tushirmaydi.
+      MLAB_PROCESS: worker
+      SANDBOX_LAUNCHER_TOKEN: ${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}
+    networks: [data, sandbox]  # #544: internetga chiqish yo'q; #490: launcher faqat `sandbox` tarmog'ida
     mem_limit: 256m
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -176,7 +197,7 @@ services:
     restart: unless-stopped
     command: ["celery", "-A", "config.celery", "beat", "--loglevel=INFO", "--schedule", "/tmp/celerybeat-schedule"]
     environment: *backend-env
-    networks: [internal]
+    networks: [data]
     mem_limit: 128m
     depends_on:
       migrate: {condition: service_completed_successfully}
@@ -246,7 +267,14 @@ services:
       start_period: 5s
 
 networks:
-  internal: {}
+  # #544 (S-05): `internal: true` — tarmoqdan tashqariga (internet va xost tarmog'iga) chiqish yo'q.
+  data: {internal: true}
+  edge: {internal: true}
+  # Ko'prik nomlari barqaror — xostdagi iptables qoidalari (DOCKER-USER, INPUT) shu nomlarga tayanadi.
+  egress:
+    driver_opts: {com.docker.network.bridge.name: mlab-egress}
+  public:
+    driver_opts: {com.docker.network.bridge.name: mlab-public}
   # #490: tashqi chiqishsiz (launcher'ga internet kerak emas — Docker bilan soket orqali gaplashadi).
   sandbox: {internal: true}
 

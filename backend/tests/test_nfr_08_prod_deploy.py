@@ -80,21 +80,103 @@ def test_nfr_08_trusted_proxy_count_defaults_to_one() -> None:
     assert COMPOSE["x-backend-env"]["TRUSTED_PROXY_COUNT"] == "${TRUSTED_PROXY_COUNT:-1}"
 
 
+# --- #544 (S-05, S-04): tarmoqlar ajratilgan, tashqi chiqish faqat kerakli servislarda ---
+# data (internal): db, redis va ilova; edge (internal): caddy ↔ web;
+# egress: faqat Gemini'ni chaqiradigan web; public: faqat caddy (80/443 portlari va ACME);
+# sandbox (internal): worker/web ↔ launcher.
+EXPECTED_NETWORKS = {
+    "db": ["data"],
+    "redis": ["data"],
+    "migrate": ["data"],
+    "web": ["data", "edge", "egress", "sandbox"],
+    "worker": ["data", "sandbox"],
+    "beat": ["data"],
+    "caddy": ["edge", "public"],
+    "sandbox-launcher": ["sandbox"],
+}
+
+
+def _networks(name: str) -> list[str]:
+    return list(SERVICES[name].get("networks") or [])
+
+
+def test_nfr_08_544_internal_networks_have_no_egress() -> None:
+    networks = COMPOSE["networks"]
+    assert set(networks) == {"data", "edge", "egress", "public", "sandbox"}
+    for name in ("data", "edge", "sandbox"):
+        assert networks[name] == {"internal": True}, f"{name}: internal: true emas"
+    # Tashqi chiqishi bor tarmoqlar — faqat egress (web → Gemini) va public (caddy).
+    for name in ("egress", "public"):
+        assert not networks[name].get("internal")
+        # docs/learn/server.md dagi iptables qoidalari ko'prik nomiga tayanadi.
+        assert networks[name]["driver_opts"] == {"com.docker.network.bridge.name": f"mlab-{name}"}
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED_NETWORKS))
+def test_nfr_08_544_service_networks(name: str) -> None:
+    assert _networks(name) == EXPECTED_NETWORKS[name]
+
+
+def test_nfr_08_544_only_web_and_caddy_can_reach_internet() -> None:
+    internal = {n for n, cfg in COMPOSE["networks"].items() if (cfg or {}).get("internal")}
+    with_egress = {
+        name
+        for name, svc in SERVICES.items()
+        if svc.get("network_mode") != "none" and set(svc.get("networks") or []) - internal
+    }
+    assert with_egress == {"web", "caddy"}
+    on_egress = {n for n, s in SERVICES.items() if "egress" in (s.get("networks") or [])}
+    assert on_egress == {"web"}  # Gemini'ni faqat web chaqiradi (apps/tutor/providers.py)
+    on_public = {n for n, s in SERVICES.items() if "public" in (s.get("networks") or [])}
+    assert on_public == {"caddy"}
+
+
 def test_nfr_08_database_and_redis_are_internal_only() -> None:
-    assert COMPOSE["networks"] == {"internal": {}, "sandbox": {"internal": True}}
     for name in ("db", "redis"):
-        assert SERVICES[name]["networks"] == ["internal"]
-    assert SERVICES["web"]["networks"] == ["internal", "sandbox"]
+        assert _networks(name) == ["data"]
+    assert "data" not in _networks("caddy")  # eshik bazaga va Redis'ga yeta olmaydi
+
+
+def test_nfr_08_544_redis_requires_password() -> None:
+    redis = SERVICES["redis"]
+    # Parol argv'da emas: `sh -c` uni konteyner muhitidan oladi (`$$` — compose interpolatsiyasiz).
+    assert redis["command"][:2] == ["sh", "-c"]
+    assert '--requirepass "$$REDIS_PASSWORD"' in redis["command"][2]
+    assert "--appendonly yes" in redis["command"][2]
+    # Rasmiy image entrypoint'i orqali — aks holda redis root bo'lib ishlaydi.
+    assert redis["command"][2].startswith("exec docker-entrypoint.sh redis-server ")
+    assert redis["environment"]["REDIS_PASSWORD"].startswith("${REDIS_PASSWORD:?")
+    # redis-cli parolni REDISCLI_AUTH dan oladi — healthcheck parol bilan (argv'da ko'rinmaydi).
+    assert redis["environment"]["REDISCLI_AUTH"].startswith("${REDIS_PASSWORD:?")
+    assert "redis-cli" in " ".join(redis["healthcheck"]["test"])
+    assert "-a" not in redis["healthcheck"]["test"]
+    url = COMPOSE["x-backend-env"]["REDIS_URL"]
+    assert re.fullmatch(r"redis://:\$\{REDIS_PASSWORD:\?[^}]*\}@redis:6379/0", url), url
 
 
 def test_agr_03_490_only_worker_and_web_reach_launcher() -> None:
     # #490: launcher alohida tarmoqda (tashqi chiqishsiz); `/run` — worker, `/healthz` — web.
     on_sandbox = {n for n, s in SERVICES.items() if "sandbox" in (s.get("networks") or [])}
     assert on_sandbox == {"worker", "web", "sandbox-launcher"}
-    assert SERVICES["sandbox-launcher"]["networks"] == ["sandbox"]
+    assert _networks("sandbox-launcher") == ["sandbox"]
+
+
+def test_agr_03_544_launcher_token_only_in_worker_and_launcher() -> None:
+    # #544 (S-04): `POST /run` tokeni faqat uni ishlatadiganlarda — web, beat, migrate'da yo'q.
     token = "${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}"
-    assert COMPOSE["x-backend-env"]["SANDBOX_LAUNCHER_TOKEN"] == token
+    assert "SANDBOX_LAUNCHER_TOKEN" not in COMPOSE["x-backend-env"]
+    holders = {
+        name
+        for name, svc in SERVICES.items()
+        if "SANDBOX_LAUNCHER_TOKEN" in (svc.get("environment") or {})
+    }
+    assert holders == {"worker", "sandbox-launcher"}
+    assert SERVICES["worker"]["environment"]["SANDBOX_LAUNCHER_TOKEN"] == token
     assert SERVICES["sandbox-launcher"]["environment"]["SANDBOX_LAUNCHER_TOKEN"] == token
+    # Worker tokensiz ishga tushmasin (prod.py, fail fast); qolgan backend env — umumiy.
+    assert SERVICES["worker"]["environment"]["MLAB_PROCESS"] == "worker"
+    for key, value in COMPOSE["x-backend-env"].items():
+        assert SERVICES["worker"]["environment"][key] == value
 
 
 @pytest.mark.parametrize("dockerfile", ["backend/Dockerfile", "frontend/Dockerfile"])
@@ -288,13 +370,14 @@ _FAKE_SERVER_ENV = {
     "CSRF_TRUSTED_ORIGINS": "https://mlab.example.uz",
     "POSTGRES_PASSWORD": "fake-postgres-password-for-tests",
     "SANDBOX_LAUNCHER_TOKEN": "fake-launcher-token-0123456789abcdef",
+    "REDIS_PASSWORD": "fake-redis-password-0123456789abcdef",
     "AI_PROVIDER": "gemini",
     "GEMINI_API_KEY": "fake-gemini-key",
 }
 
 
-def _compose_backend_env() -> dict[str, str]:
-    """`x-backend-env` ni `docker compose` kabi interpolatsiya qiladi (soxta server .env bilan)."""
+def _compose_env(service: str | None = None) -> dict[str, str]:
+    """Servis (default — `x-backend-env`) muhitini `docker compose` kabi to'ldiradi (soxta .env)."""
 
     def substitute(match: re.Match[str]) -> str:
         name, op, arg = match.group("name"), match.group("op"), match.group("arg")
@@ -303,10 +386,8 @@ def _compose_backend_env() -> dict[str, str]:
         assert op != "?", f"{name}: majburiy, lekin testdagi soxta .env da yo'q"
         return arg or ""
 
-    return {
-        key: _INTERPOLATION.sub(substitute, str(value))
-        for key, value in COMPOSE["x-backend-env"].items()
-    }
+    source = COMPOSE["x-backend-env"] if service is None else SERVICES[service]["environment"]
+    return {key: _INTERPOLATION.sub(substitute, str(value)) for key, value in source.items()}
 
 
 def _env_names_required_by_code() -> set[str]:
@@ -326,8 +407,10 @@ def _env_names_required_by_code() -> set[str]:
 def test_nfr_08_compose_passes_all_required_env() -> None:
     required = _env_names_required_by_code()
     assert {"SECRET_KEY", "DATABASE_URL", "AI_PROVIDER", "GEMINI_API_KEY"} <= required
-    missing = required - set(COMPOSE["x-backend-env"])
+    # #544: launcher tokeni faqat worker'ga (prod.py uni faqat MLAB_PROCESS=worker da talab qiladi).
+    missing = required - set(COMPOSE["x-backend-env"]) - {"SANDBOX_LAUNCHER_TOKEN"}
     assert not missing, f"x-backend-env da yo'q: {sorted(missing)}"
+    assert required - set(SERVICES["worker"]["environment"]) == set()
 
 
 def test_nfr_08_ai_secrets_are_mandatory_in_compose() -> None:
@@ -336,20 +419,30 @@ def test_nfr_08_ai_secrets_are_mandatory_in_compose() -> None:
         assert str(backend_env[var]).startswith(f"${{{var}:?"), f"{var} majburiy emas"
 
 
-def test_nfr_08_prod_settings_load_with_compose_env() -> None:
-    """Birinchi deploy'da `migrate` yiqilmasin: compose env bilan prod sozlamalari yuklanadi."""
-    env = {key: os.environ[key] for key in ("PATH", "HOME") if key in os.environ}
-    env |= _compose_backend_env()
-    assert env["AI_PROVIDER"] == "gemini"
-    result = subprocess.run(
+def _django_setup(env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    base = {key: os.environ[key] for key in ("PATH", "HOME") if key in os.environ}
+    return subprocess.run(
         [sys.executable, "-c", "import django; django.setup()"],
         cwd=ROOT / "backend",
-        env=env,
+        env=base | env,
         capture_output=True,
         text=True,
         timeout=120,
         check=False,
     )
+
+
+@pytest.mark.parametrize("service", [None, "worker"])
+def test_nfr_08_prod_settings_load_with_compose_env(service: str | None) -> None:
+    """Birinchi deploy'da `migrate` yiqilmasin: compose env bilan prod sozlamalari yuklanadi.
+
+    `None` — web, beat, migrate (umumiy `x-backend-env`, #544 dan launcher tokenisiz);
+    `worker` — token bilan.
+    """
+    env = _compose_env(service)
+    assert env["AI_PROVIDER"] == "gemini"
+    assert ("SANDBOX_LAUNCHER_TOKEN" in env) is (service == "worker")
+    result = _django_setup(env)
     assert result.returncode == 0, result.stderr[-2000:]
 
 
@@ -365,3 +458,11 @@ def test_nfr_06_661_uvicorn_keepalive_outlives_caddy_upstream_idle() -> None:
     assert cmd[0] == "uvicorn"
     assert "--timeout-keep-alive" in cmd
     assert int(cmd[cmd.index("--timeout-keep-alive") + 1]) > 120
+
+
+def test_agr_03_544_worker_without_launcher_token_fails_fast() -> None:
+    env = _compose_env("worker")
+    del env["SANDBOX_LAUNCHER_TOKEN"]
+    result = _django_setup(env)
+    assert result.returncode != 0
+    assert "SANDBOX_LAUNCHER_TOKEN" in result.stderr

@@ -27,6 +27,7 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
    POSTGRES_PASSWORD=<kamida 24 belgi tasodifiy>
    TRUSTED_PROXY_COUNT=1
    SANDBOX_LAUNCHER_TOKEN=<python3 -c "import secrets;print(secrets.token_urlsafe(32))">
+   REDIS_PASSWORD=<openssl rand -hex 32>
    DOCKER_GID=<stat -c %g /var/run/docker.sock>
    AI_PROVIDER=gemini
    GEMINI_API_KEY=<Google AI Studio kaliti>
@@ -61,6 +62,45 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
 3. Butunlay yangi serverda: 1–5 qadamlar (Docker, repo, `.env`), keyin `deploy.sh`, so'ng 2-qadam.
 4. **Oyda bir marta tiklash sinovi** (ADM-04): zaxirani **alohida sinov muhitida** tiklab, `/readyz` va bir nechta jadvalni tekshiring.
    Sinovsiz zaxira — zaxira emas.
+
+## Tarmoqlar va xost himoyasi (#544, S-05)
+Compose beshta tarmoq yaratadi. `internal: true` tarmoqdan tashqariga (internet, universitet tarmog'i) chiqib bo'lmaydi:
+
+| Tarmoq | Kimlar | Tashqariga chiqish |
+| --- | --- | --- |
+| `data` (internal) | db, redis, web, worker, beat, migrate | yo'q |
+| `edge` (internal) | caddy ↔ web | yo'q |
+| `sandbox` (internal) | worker, web ↔ sandbox-launcher | yo'q |
+| `egress` (ko'prik `mlab-egress`) | faqat web — Gemini API | bor |
+| `public` (ko'prik `mlab-public`) | faqat caddy — 80/443 portlari va sertifikat (ACME) | bor |
+
+Natija: db va redis'ga faqat ilova yetadi (Redis bundan tashqari parol bilan — `REDIS_PASSWORD`); worker talaba kodini
+baholaydi, lekin internetga chiqa olmaydi; `SANDBOX_LAUNCHER_TOKEN` faqat worker va launcher'da.
+
+**Xostni qo'shimcha yopish (ixtiyoriy, lekin tavsiya; root bilan).** Docker `internal` bo'lmagan tarmoqdagi konteynerga
+xostning o'z portlariga (SSH, boshqa servislar) va universitet ichki tarmog'iga ham yo'l ochiq qoldiradi. Ikki zanjir kerak:
+`INPUT` — konteynerdan xostning o'ziga, `DOCKER-USER` — konteynerdan boshqa tarmoqlarga (Docker bu zanjirni o'chirmaydi).
+```bash
+# 1) Konteynerdan xostning o'z portlariga yangi ulanish yo'q (javob paketlari o'tadi):
+iptables -I INPUT -i mlab-egress -m conntrack --ctstate NEW -j DROP
+iptables -I INPUT -i mlab-public -m conntrack --ctstate NEW -j DROP
+# 2) Konteynerdan xususiy tarmoqlarga (universitet LAN, CGNAT, bulut metadata) yo'q, internet ochiq qoladi:
+for net in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16; do
+  iptables -I DOCKER-USER -i mlab-egress -d "$net" -j DROP
+  iptables -I DOCKER-USER -i mlab-public -d "$net" -j DROP
+done
+# 2a) Server DNS'i xususiy manzilda bo'lsa (resolvectl status; masalan 10.0.0.2) — unga ruxsat. `-I` qoidani
+#     zanjir TEPASIGA qo'yadi, shuning uchun bu DROP'lardan KEYIN yoziladi (aks holda DNS, Gemini va ACME ishlamaydi):
+# for br in mlab-egress mlab-public; do for proto in udp tcp; do
+#   iptables -I DOCKER-USER -i "$br" -d 10.0.0.2 -p "$proto" --dport 53 -j RETURN; done; done
+iptables -I DOCKER-USER -m conntrack --ctstate ESTABLISHED,RELATED -j RETURN   # oxirida — eng tepada turadi
+# Natijaviy tartib: iptables -L DOCKER-USER -n --line-numbers → 1) ESTABLISHED, 2) DNS RETURN (bo'lsa), 3) DROP'lar.
+# 3) Saqlash (qayta yuklanishdan keyin ham): apt install iptables-persistent && netfilter-persistent save
+```
+Tekshirish: `docker compose -f deploy/compose.prod.yaml --env-file /opt/mlab/.env exec web python -c "import urllib.request;urllib.request.urlopen('http://<xost-IP>:22', timeout=3)"`
+xato berishi, `https://<domen>/healthz` va Ustoz-AI esa ishlashi kerak. Muammo bo'lsa qoidani `iptables -D ...` bilan olib tashlang.
+Qoidalar faqat IPv4 uchun: Docker ko'priklarida IPv6 yoqilgan bo'lsa (`docker network inspect`), xuddi shunday `ip6tables`
+qoidalari kerak (`fc00::/7`, `fe80::/10`).
 
 ## Asosiy tushunchalar
 1. **Idempotent deploy:** bir xil tegni ikki marta deploy qilish zarar qilmaydi.

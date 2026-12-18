@@ -13,7 +13,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | --- | --- | --- | --- |
 | SECRET_KEY | Django kriptografiyasi (prod: ≥ 50 belgi, dev/test qiymati rad etiladi) | .env.example (soxta) | Server .env |
 | DATABASE_URL | PostgreSQL | .env.example (soxta) | Server .env |
-| REDIS_URL | Channels, Celery, kesh | .env.example | Server .env |
+| REDIS_URL | Channels, Celery, kesh. Prod'da compose o'zi yig'adi: `redis://:${REDIS_PASSWORD}@redis:6379/0` (#544) | .env.example | compose.prod.yaml |
 | ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS | Domen (prod'da `*` taqiqlangan) | localhost | Server .env |
 | DEBUG | Faqat dev (prod'da doim false) | .env.example | — |
 | TIME_ZONE | Vaqt zonasi (default Asia/Tashkent) | .env.example | Server .env |
@@ -26,7 +26,9 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | VARIANT_SECRET | Variant tanlash HMAC kaliti (AGR-08); bo'sh bo'lsa SECRET_KEY dan hosil qilinadi. Almashsa yangi talabalar varianti o'zgaradi, berilganlari saqlanadi | Parol menejeri | Server .env |
 | SANDBOX_BACKEND | Sandbox chaqiruvi: `launcher` (prod) yoki `fake` (faqat testlar; prod'da taqiq — ilova ishga tushmaydi) | .env.example | Server .env |
 | SANDBOX_LAUNCHER_URL | `sandbox-launcher` ichki manzili (faqat ichki tarmoq, tashqariga port yo'q; ADR-0007); prod'da majburiy `http(s)://host:port`, aks holda ilova ishga tushmaydi (#435) | .env.example | Server .env |
-| SANDBOX_LAUNCHER_TOKEN | Worker → `sandbox-launcher` `POST /run` umumiy secret'i (`Authorization: Bearer`, `hmac.compare_digest`; #490). Kamida 32 belgi; prod'da va launcher'da majburiy — yo'q bo'lsa ikkalasi ham ishga tushmaydi. `/healthz` tokensiz. Launcher qo'shimcha ravishda alohida `sandbox` tarmog'ida (faqat worker va web) | Parol menejeri | Server .env |
+| SANDBOX_LAUNCHER_TOKEN | Worker → `sandbox-launcher` `POST /run` umumiy secret'i (`Authorization: Bearer`, `hmac.compare_digest`; #490). Kamida 32 belgi. #544: compose'da faqat `worker` va `sandbox-launcher` muhitida (web, beat, migrate'da yo'q — test); worker (`MLAB_PROCESS=worker`) va launcher tokensiz ishga tushmaydi, boshqa jarayonda berilgan bo'lsa ham kuchliligi tekshiriladi. `/healthz` tokensiz. Launcher alohida `sandbox` tarmog'ida (faqat worker va web) | Parol menejeri | Server .env |
+| MLAB_PROCESS | Jarayon roli: `web` (default), `worker`, `beat`, `migrate` (#544). Secret emas; compose `worker` ga o'zi qo'yadi. Noma'lum qiymat — ilova ishga tushmaydi | — | compose.prod.yaml |
+| REDIS_PASSWORD | Redis `requirepass` (#544, S-05); `REDIS_URL` ga compose qo'shadi, healthcheck `REDISCLI_AUTH` orqali. Faqat hex (`openssl rand -hex 32`) — URL ichida | .env.example (bo'sh) | Server .env |
 | DOCKER_GID | Docker soketi guruhi — faqat `sandbox-launcher` ga beriladi (#203; ADR-0007). Secret emas, lekin soketga kirish = xostda root: boshqa servisga qo'shilmaydi (test) | .env.example | Server .env |
 | CELERY_BROKER_URL | Celery broker (bo'sh — REDIS_URL). Parol bo'lsa — secret | .env.example (bo'sh) | Server .env |
 | LAB_SUBMIT_RATE | "Topshirish", talaba bo'yicha (default 10/min; bir vaqtda bitta ochiq urinish — baza cheklovi) | .env.example | Server .env |
