@@ -126,9 +126,11 @@
 ## backend/apps/monitoring
 
 - `backend/apps/monitoring/activity.py` — RPT-03 (#312): faollik hodisalarini yig'ish — sessiya, qurilma, IP, onlayn vaqt, sahifa.
+- `backend/apps/monitoring/alerts.py` — Email ogohlantirish (NFR-17, ADM-03; #551, ARX-03): 5xx, navbat, sandbox va disk.
 - `backend/apps/monitoring/apps.py`
 - `backend/apps/monitoring/colors.py` — Plitka rangi (MON-01) — sof funksiya, vaqt tashqaridan beriladi (testlar soatsiz).
 - `backend/apps/monitoring/consumers.py` — O'qituvchining jonli monitoring ulanishi (MON-06): `ws/sections/<id>/monitoring`.
+- `backend/apps/monitoring/management/commands/send_test_alert.py` — NFR-17 (#551): SMTP sozlamasini sinash — `ALERT_EMAIL_TO` ga sinov email.
 - `backend/apps/monitoring/models.py` — Jonli monitoring (MON-01, MON-02): talaba x guruh x mavzu uchun joriy holat — bitta yozuv.
 - `backend/apps/monitoring/presence.py` — Onlayn holat va joriy faoliyat (MON-09, MON-10; #569).
 - `backend/apps/monitoring/realtime.py` — O'qituvchi paneliga jonli yangilanish (MON-06): `monitor-<section_id>` kanali.
@@ -229,7 +231,7 @@
 - `backend/tests/gamification/` — 3 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
-- `backend/tests/monitoring/` — 13 fayl
+- `backend/tests/monitoring/` — 14 fayl
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 19 fayl

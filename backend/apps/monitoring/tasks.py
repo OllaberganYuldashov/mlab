@@ -31,3 +31,11 @@ def _delete_in_batches(qs: QuerySet[Any]) -> int:
         qs.model.objects.filter(pk__in=ids).delete()
         total += len(ids)
     return total
+
+
+@shared_task
+def check_alerts() -> list[str]:
+    """NFR-17 (#551): beat har daqiqada — chegaradan oshsa egasiga email (`monitoring.alerts`)."""
+    from apps.monitoring import alerts
+
+    return alerts.check_and_notify()

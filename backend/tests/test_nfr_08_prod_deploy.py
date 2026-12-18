@@ -373,6 +373,8 @@ _FAKE_SERVER_ENV = {
     "REDIS_PASSWORD": "fake-redis-password-0123456789abcdef",
     "AI_PROVIDER": "gemini",
     "GEMINI_API_KEY": "fake-gemini-key",
+    "ALERT_EMAIL_TO": "owner@example.uz",
+    "EMAIL_HOST": "smtp.example.uz",
 }
 
 
@@ -411,6 +413,27 @@ def test_nfr_08_compose_passes_all_required_env() -> None:
     missing = required - set(COMPOSE["x-backend-env"]) - {"SANDBOX_LAUNCHER_TOKEN"}
     assert not missing, f"x-backend-env da yo'q: {sorted(missing)}"
     assert required - set(SERVICES["worker"]["environment"]) == set()
+
+
+def test_nfr_17_alert_email_settings_are_passed_and_mandatory() -> None:
+    # #551: web (5xx hisoblagichi) va beat/worker (email) bir xil sozlamalarni oladi.
+    backend_env = COMPOSE["x-backend-env"]
+    for var in ("ALERT_EMAIL_TO", "EMAIL_HOST"):
+        assert str(backend_env[var]).startswith(f"${{{var}:?"), f"{var} majburiy emas"
+    for var in (
+        "EMAIL_PORT",
+        "EMAIL_HOST_USER",
+        "EMAIL_HOST_PASSWORD",
+        "EMAIL_USE_TLS",
+        "DEFAULT_FROM_EMAIL",
+        "ALERT_5XX_THRESHOLD",
+        "ALERT_QUEUE_DEPTH",
+        "ALERT_QUEUE_WAIT_SECONDS",
+        "ALERT_DISK_FREE_PERCENT",
+        "ALERT_REPEAT_MINUTES",
+    ):
+        assert var in backend_env, var
+    assert "EMAIL" not in str(SERVICES["sandbox-launcher"].get("environment", {}))
 
 
 def test_nfr_08_ai_secrets_are_mandatory_in_compose() -> None:
