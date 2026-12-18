@@ -250,9 +250,11 @@ def test_adm_04_restore_decrypts_after_backing_up_current_state(sandbox: dict[st
     log = Path(sandbox["FAKE_LOG"]).read_text().splitlines()
     verify = next(i for i, ln in enumerate(log) if ln.startswith("age -d") and "/dev/null" in ln)
     pre_backup = next(i for i, ln in enumerate(log) if "pg_dump" in ln)
-    stop = next(i for i, ln in enumerate(log) if " stop caddy web" in ln)
+    # #548: worker va beat ham to'xtaydi (tiklash paytida bazaga yozmasin), oxirida hammasi qaytadi.
+    stop = next(i for i, ln in enumerate(log) if " stop caddy web worker beat" in ln)
     restore = next(i for i, ln in enumerate(log) if "pg_restore" in ln)
-    assert verify < pre_backup < stop < restore
+    start = next(i for i, ln in enumerate(log) if " up -d web worker beat caddy" in ln)
+    assert verify < pre_backup < stop < restore < start
     assert any(ln.startswith("curl") and "/readyz" in ln for ln in log)
 
 

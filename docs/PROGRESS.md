@@ -4,7 +4,7 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-18, run 2/2): main CI yashil (`3424144`), lokal backend 2293 passed (96%), ochiq
+- Holat: **Yashil** (2026-12-18, run 1/2): main CI yashil, lokal backend 2396 passed (96,3%), ochiq
   `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Fonda test paytida branch almashtirilmaydi (worktree).
 
 ## Hozirgi holat
@@ -12,13 +12,14 @@
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
+- **2026-12-18 run 1/2 (2 ball):** #548 ADM-04 log aylantirish, restore'da worker/beat to'xtatiladi, `mem_limit`
+  3,44 GB (PR — `needs:owner`, `deploy/`).
 - **2026-12-18 run 2/2 (4 ball):** #577 GAM-02/03 darajalar va nishonlar (PR #667); #578 GAM-04..07 guruh
   reytingi API va "reytingdan yashirinish" (PR #668). Gemini UI: #608, #609 endi `ready`.
 - **2026-12-17 run 1/2 (4 ball):** #571 ACC-13 qat'iy ketma-ketlik (PR #665); #576 GAM-01 XP ledger (PR #666).
 
 ## Keyingi task
-- Claude: tayyor `agent:claude` issue — faqat #548 (`deploy/` — #658/#659/#627 merge bo'lgach); #575 (`blocked` — PR #627).
-  Haftalik review'da I6 qoldig'idan yangi Claude tasklari ajratilsin.
+- Claude: tayyor `agent:claude` issue yo'q (#548 — PR'da); #575 (`blocked`). Haftalik review'da yangi Claude tasklari.
 - Gemini: #608 (XP chipi, nishonlar — API #667), #609 (reyting sahifasi — API #668), #603, #604, #606, #600, #579,
   #598, #631, #593–#595, #583–#589, #581/#582, #601/#602.
 
