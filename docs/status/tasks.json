@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-20 23:23",
+   "planned": "2026-12-19 23:23",
    "points": 2
   },
   {
@@ -3944,12 +3944,12 @@
    "title": "[GAM-04] Guruh reytingi API: o'rningiz, top-3, davr filtri, ±5, nofaollar, maxfiylik (backend)",
    "req": "GAM-04",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#668",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-19 23:23",
+   "closed": "2026-12-18",
+   "planned": "",
    "points": 2
   },
   {
@@ -4424,7 +4424,7 @@
    "title": "[GAM-02] Yuqori panelda XP va daraja (D2), profilda nishonlar",
    "req": "GAM-02",
    "size": "S",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4440,7 +4440,7 @@
    "title": "[GAM-04] Reyting sahifasi: \"Sizning o'rningiz\", top-3, filtrlar, ±5 va maxfiylik (R1–R3, R5–R7)",
    "req": "GAM-04",
    "size": "M",
-   "status": "blocked",
+   "status": "ready",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
