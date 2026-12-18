@@ -32,6 +32,7 @@ Har run oxirida `JOURNAL.md`ga qisqa yozuv qo'shiladi.
 | `celery-channels.md` ✅ | R0–I1 | Fon vazifalari va real vaqt (WebSocket) |
 | `connection-pooling.md` ✅ | I6 | PostgreSQL ulanish puli: nega ASGI'da ulanishlar oqardi, byudjet (ADR-0010) |
 | `locust.md` ✅ | I5 | Yuklama sinovi: virtual talabalar, p95, ramp-up, NFR-04 zondi (ADR-0012) |
+| `backup-encryption.md` ✅ | I6 | Zaxirani `age` bilan shifrlash: ochiq/yopiq kalit, tiklash, oylik sinov (ADR-0011) |
 | `sections.md` ✅ | I1 | Guruhlar, a'zolik invariantlari, oynalar va vaqt, real vaqt |
 | `sandbox.md` ✅ | I3 | Talaba kodi serverda xavfsiz tekshirilishi (konteyner, navbat, launcher) |
 | `pyodide.md` ✅ | I2 | Python brauzerda qanday ishlaydi |

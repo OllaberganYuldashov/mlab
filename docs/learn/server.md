@@ -17,6 +17,7 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
 
 ## Birinchi deploy (egasi uchun, taxminan 1–2 soat)
 1. **Serverga Docker o'rnating** (Docker Engine + Compose plagini) va foydalanuvchini `docker` guruhiga qo'shing.
+   Zaxira shifrlash uchun `age` ham: `sudo apt install age` (ADR-0011).
 2. **Repo nusxasi:** `sudo mkdir -p /opt/mlab && sudo chown $USER /opt/mlab && git clone <repo-url> /opt/mlab/app`.
 3. **Sozlamalar fayli** `/opt/mlab/.env` (secret'lar faqat shu yerda; repoga hech qachon):
    ```text
@@ -49,18 +50,23 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
 - Skript har deploy'dan oldin bazaning zaxirasini oladi; smoke test yiqilsa deploy "qizil" hisoblanadi va oldingi tegni ko'rsatadi.
 
 ## Zaxira (ADM-04; RPO ≤ 24 soat)
-- `deploy/backup.sh backup` — `/opt/mlab/backups/db-<sana>.dump`, 14 kundan eskilari o'chadi (`MLAB_BACKUP_KEEP_DAYS`).
+- `deploy/backup.sh backup` — `/opt/mlab/backups/db-<sana>.dump.age` (**age bilan shifrlangan**, ADR-0011), 14 kundan eskilari
+  o'chadi (`MLAB_BACKUP_KEEP_DAYS`). Oldindan: serverda `sudo apt install age` va `.env` da `BACKUP_AGE_RECIPIENT=age1...`
+  (faqat ochiq kalit; kalit yaratish va saqlash — `docs/learn/backup-encryption.md`). Yo'q bo'lsa zaxira ham, deploy ham to'xtaydi.
 - **Kunlik avtomatik:** serverda `crontab -e` ga: `30 2 * * * /opt/mlab/app/deploy/backup.sh backup >> /opt/mlab/backup.log 2>&1`
   (02:30, server vaqti Asia/Tashkent bo'lsin: `timedatectl set-timezone Asia/Tashkent`).
 - **Muhim:** zaxira shu serverning o'zida turadi — server disk'i buzilsa u ham yo'qoladi. Haftada bir zaxirani boshqa joyga
   (universitetning boshqa kompyuteri yoki tashqi disk) nusxalang: `scp` yoki `rsync`. Bu ochiq qaror: qayerga (SRS 12).
+  Fayllar shifrlangan — tashqi diskda ham xavfsiz; **yopiq kalit** esa serverda emas, parol menejeri va USB'da (kamida 2 joyda).
 
 ## Tiklash (RTO ≤ 4 soat)
 1. Zaxirani tanlang: `deploy/backup.sh list`.
-2. `deploy/backup.sh restore /opt/mlab/backups/db-<sana>.dump --yes` — joriy holatning zaxirasi olinadi, `web` va `caddy`
+2. `deploy/backup.sh restore /opt/mlab/backups/db-<sana>.dump.age --identity /media/usb/mlab-backup.key --yes` — avval
+   fayl yopiq kalit bilan tekshiriladi (noto'g'ri kalitda hech narsa o'zgarmaydi), joriy holatning zaxirasi olinadi, `web` va `caddy`
    to'xtatiladi, baza tiklanadi, servislar qayta ishga tushadi va smoke test o'tadi.
 3. Butunlay yangi serverda: 1–5 qadamlar (Docker, repo, `.env`), keyin `deploy.sh`, so'ng 2-qadam.
-4. **Oyda bir marta tiklash sinovi** (ADM-04): zaxirani **alohida sinov muhitida** tiklab, `/readyz` va bir nechta jadvalni tekshiring.
+4. **Oyda bir marta tiklash sinovi** (ADM-04): zaxirani **alohida sinov muhitida** yopiq kalit bilan tiklab, `/readyz` va
+   bir nechta jadvalni tekshiring (`docs/learn/backup-encryption.md`, "Oylik tiklash sinovi") — bu kalitni ham sinaydi.
    Sinovsiz zaxira — zaxira emas.
 
 ## Tarmoqlar va xost himoyasi (#544, S-05)
