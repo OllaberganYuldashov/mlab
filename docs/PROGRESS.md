@@ -4,7 +4,7 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-19, run 2/2): main CI yashil (`fac5e78`), lokal backend 2293 passed (96%), ochiq
+- Holat: **Yashil** (2026-12-20, haftalik review): main CI yashil (`ad8b917`, teg `good-2026-12-19-2340`), lokal backend 2293 passed (96%), ochiq
   `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Fonda test paytida branch almashtirilmaydi (worktree).
 
 ## Hozirgi holat
@@ -12,15 +12,13 @@
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
-- **2026-12-19 run 2/2:** Claude uchun tayyor issue yo'q — #548 PR #671 da (`needs:owner`); yangi task olinmadi.
-- **2026-12-18 run 2/2 (4 ball):** #577 GAM-02/03 darajalar va nishonlar (PR #667); #578 GAM-04..07 guruh
-  reytingi API va "reytingdan yashirinish" (PR #668). Gemini UI: #608, #609 endi `ready`.
+- **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
+  Gemini 12-13 dan beri faol emas. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
 
 ## Keyingi task
-- Claude: tayyor `agent:claude` issue yo'q — #548 PR #671 (`needs:owner`, egasi merge qiladi); #575 (`blocked` — PR #627).
-  Haftalik review'da I6 qoldig'idan yangi Claude tasklari ajratilsin.
-- Gemini: #608 (XP chipi, nishonlar — API #667), #609 (reyting sahifasi — API #668), #603, #604, #606, #600, #579,
-  #598, #631, #593–#595, #583–#589, #581/#582, #601/#602.
+- Claude: #608/#609 (reyting UI), #600 (talaba kartasi), #606 (chat sahifasi), #593–#595, #582, #673, #674, #675.
+  #548 → PR #671 (`needs:owner`). #575 bog'liqligi (#627) yopilgan — `blocked` dan chiqarish egasida.
+- Gemini: #583–#589, #591, #596–#598, #601–#603, #607, #631, #676, #579 mock-up.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **#579** — mock-up tayyor bo'lgach variant tanlash (lab va monitor).
@@ -28,12 +26,7 @@
   B `course.yaml` da `modules` ro'yxati, C avtomatik 4 tadan?
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
 - **#572 (AGR-10)** — ikkala subtask merge bo'lgan; yopish huquqi run'da rad etildi — egasi yopadi.
-- **PR #655 (#558, `needs:owner`)** — CLAUDE.md §3: mavjud bo'lmagan `integrity` ilovasi ro'yxatdan olinadi.
-  Yangi `gamification` ilovasi (ADR-0013, #576) ham shu ro'yxatga qo'shilishi kerak — CLAUDE.md himoyalangan.
-- **PR #657 (#550, `needs:owner`)** — `/admin` faqat `ADMIN_ALLOWED_CIDRS` dan (default — xususiy tarmoqlar).
-- **PR #658 (#549), #659 (#551) — `needs:owner`:** `deploy/backup.sh` (age), `compose.prod.yaml` (EMAIL/ALERT env).
-- **PR #627 (#544, `needs:owner`)** — `deploy/compose.prod.yaml`: server `.env` ga **`REDIS_PASSWORD`** (`openssl rand -hex 32`)
-  kerak. Keyingi `needs:owner`: #548, #549, #551, #575 (deploy/ yoki CLAUDE.md).
+- **PR #671 (#548, `needs:owner`)** — log aylantirish, restore'da worker/beat to'xtatiladi, mem_limit.
 - **#278:** PR'ni egasi ochadi; keyin `AUTO_MERGE_TOKEN`. Auto-merge: **o'chiq** — merge skript bilan.
 - Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
   `ALERT_EMAIL_TO` + `EMAIL_HOST`/`EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` (#551), `BACKUP_AGE_RECIPIENT` + `apt install age`
@@ -48,3 +41,4 @@
 | 2026-11-29 | 129 (77 issue; 23–24-noyabr 95, 25–29-noyabr ~23) | ~31 (tungi 13 + kunduzgi/custom 18) | ~110 (R0 server ~6, I3 qoldig'i ~5, I4 ~45, I5 ~45, kontent ~10) — qayta baholandi | 2026-12-14 … 2026-12-27 (oxirgi 5 kun tezligi ~30–60 ball/hafta) |
 | 2026-12-06 | 125 (85 issue: Gemini 73, Claude 23, label'siz ~29; 17 bug — audit) | ~19 (tungi 13 + Gemini kunduzgi 6) | ~89 (ochiq R1 83 + R0 server ~6); Claude navbati ~50 ball | Kod: 2026-12-16 … 2026-12-27 (Claude ~25–35 ball/hafta — cheklovchi); pilot — server/domen'ga bog'liq |
 | 2026-12-13 | 116 (79 issue: Claude 65 / 47, Gemini 51 / 32; 12-09 — 0, 12-10 — I6 rejalashtirish) | ~23 (Claude tungi 10 + qo'shimcha 7 + rejalashtirish 1, Gemini kunduzgi 5; 12-09 — run yo'q) | ~90 (I6 86 ball — 49 issue, shundan blocked 19; I5 4); Claude 43 / Gemini 47 | Kod: 2026-12-20 … 2027-01-03 (o'rtacha ~120 ball/hafta, lekin 21 issue egasi/bog'liqlikni kutadi); pilot — server/domen'ga bog'liq |
+| 2026-12-20 | 44 (26 issue: Claude 44, Gemini 0) | 12 Claude + 1 review; Gemini 0 (12-13 dan beri) | ~70 (I6 57 + #673–#676 6 + R0 server ~6) | Kod: 2026-12-27 … 2027-01-10 (2 haftalik o'rtacha ~80; Claude yolg'iz ~40–45/hafta); pilot — server/domen'ga bog'liq |
