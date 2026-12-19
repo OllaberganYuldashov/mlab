@@ -65,6 +65,25 @@
 - **Limit sarfi va runlar soni:** ~23 run (Claude tungi 10 + qo'shimcha A–G 7 + rejalashtirish 1, Gemini kunduzgi
   5); 12-09 da run yo'q (sababi #4 da qayd etilmagan — limit bo'lishi mumkin).
 
+### Hafta: 2026-12-13 … 2026-12-20
+- **Yaxshi ishladi:** 26 issue yopildi (44 ball, hammasi Claude): AUTH-10 bitta sessiya, ACC-13 qat'iy ketma-ketlik,
+  GAM-01..07 (XP, darajalar, nishonlar, reyting API), RPT-06 talaba kartasi, COM-08 suhbat holati, AGR-10 preview,
+  MON-09/10 onlayn holat, CNT-12 progress API. Egasi 12-18 da 5 ta `needs:owner` PR'ni bitta to'plamda (#670) merge
+  qildi. main CI butun hafta yashil (yiqilgan run 0), qizil/sariq holat 0, `good-*` teg 12-19. Auto-merge PR'lar toza:
+  skip/xfail 0, coverage chegarasi o'zgarmagan, o'chgan 9 test qatori — qayta nomlangan/kengaytirilgan.
+- **Muammo bo'ldi:** (1) Gemini 12-13 dan beri faol emas — PR 0, kunduzgi hisobot 0, haftalik ko'rik yo'q; I6 ning
+  49 ochiq bali Gemini navbatida turib qoldi. (2) Claude'ning `ready` navbati 12-19 da bo'sh qoldi (run 2/2 bo'sh).
+  (3) Tezlik 116 → 44 ball. (4) Review topilmasi: `chat/threads.py` shaxsiy xabarlarni chegarasiz Python'ga yuklaydi (#673).
+  (5) Testlarda `noqa: F811` bir haftada +24 (fixture'lar import bilan ulashiladi, #676).
+- **Sabab:** (1) Gemini egasining kompyuterida ishlaydi — egasi band bo'lsa, navbat yuradigan mexanizm yo'q.
+  (2) Claude backend'ni tugatdi, qolgan UI qoida bo'yicha Gemini'ga yozilgan edi. (4) COM-08 review'da IDOR
+  tekshirilgan, so'rov hajmi (o'sish) emas.
+- **Yangi qoida (prompt darajasida, CLAUDE.md'ga emas):** Gemini 3 kun hisobot yozmasa, keyingi Claude run'i
+  API'si tayyor `agent:gemini` UI issue'larini izoh bilan `agent:claude` ga o'tkazadi (bu hafta: #582, #593–#595,
+  #600, #606, #608, #609). Ro'yxat endpoint'i yozilganda review savoli: "1000 qatorda so'rov qancha qaytaradi?".
+- **Limit sarfi va runlar soni:** 12 Claude run (12-13 … 12-19, kuniga 2) + 1 review; Gemini 0. Limit tufayli
+  to'xtagan run qayd etilmagan.
+
 ### Post-mortem: 2026-11-26/27 — GitHub Actions daqiqalari tugadi (qizil chiroq, #193)
 - **Nima bo'ldi:** 2026-11-26 18:53 UTC dan har Actions job'i 3–4 soniyada qadamsiz `failure` bo'ldi. Ikki
   urinishdan keyin holat Qizil. Merge'lar ~8 soat to'xtadi. Kod sabab emas edi.

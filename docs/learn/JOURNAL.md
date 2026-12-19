@@ -2,6 +2,23 @@
 
 > Har run oxirida Claude qo'shadi. Eng yangisi yuqorida.
 
+### 2026-12-20 — haftalik review
+- **Nimalar qurildi (hafta):** nazorat oynasida bitta sessiya (AUTH-10), mavzular qat'iy ketma-ketligi (ACC-13),
+  gamifikatsiya backend'i — XP daftari (ledger), darajalar va ML unvonlari, nishonlar, guruh reytingi va undan
+  yashirinish (GAM-01..07, ADR-0013); o'qituvchi uchun talaba kartasi va faollik lentasi (RPT-06), chat suhbatlari
+  (o'qilmagan, mute, pin), lab/test preview (AGR-10), onlayn holat (MON-09/10). Ops: prod tarmoqlari, `/admin` IP
+  cheklovi, zaxira shifrlash (age), email ogohlantirish, Locust yuklama sinovi, uvicorn keep-alive tuzatildi.
+- **Review natijasi:** auto-merge PR'lar toza. Topilma: chat suhbatlar ro'yxati shaxsiy xabarlarni chegarasiz
+  o'qiydi (#673). Tech-debt: `chat/views.py` 922 qator (#674), `grading/service.py` 722 qator (#675),
+  testlardagi `noqa: F811` (#676).
+- **O'rganish uchun:** (1) "ledger" naqshi — XP o'zgarmas hodisalar yig'indisi, kunlik chegara qulf bilan
+  (`gamification/service.py`); (2) `session_epoch` bilan boshqa sessiyalarni bekor qilish (AUTH-10); (3) `age`
+  bilan shifrlash va kalitni ikki joyda saqlash (`docs/learn/` dagi backup darsi).
+- **Keyingi hafta rejasi:** Claude — I6 UI'larini oldi (#608/#609 reyting, #600 talaba kartasi, #606 chat sahifasi,
+  #593–#595, #582), keyin #673–#675. Gemini — #583–#589, #591, #596–#598, #601–#603, #607, #631, #676, #579 mock-up.
+- **Savollar / bloklar:** Gemini qachon qaytadi? PR #671 (`needs:owner`), #644 modullar, #592 apostrof, #579
+  mock-up varianti, server/LAN pilot sanasi.
+
 ### 2026-12-13 — haftalik review
 - **Nimalar qurildi (hafta):** I5 — 100 ballik baho, faollik, sertifikat (QR, tekshirish sahifasi, bekor qilish,
   `certificate_warning`), jurnal va Excel hisobotlari, "Mening ma'lumotlarim" (5 bo'lim); AI tutor himoyasi (kvota,
