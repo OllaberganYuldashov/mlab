@@ -289,6 +289,7 @@
 - `frontend/src/lab/runtime.ts` — Sahifa tomonidagi Python muhiti (I2-13). Bitta worker — bitta Python (NFR-02: bir tab, bir interpretator).
 - `frontend/src/lab/stlite.ts` — LAB-08, ADR-0008: brauzerdagi Streamlit (stlite). Ilova kodi — notebook'dagi birinchi qatori `# app.py` bo'lgan katak.
 - `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
+- `frontend/src/lab/windowWatch.ts` — #594 (ACC-06, LAB-05): laboratoriya oynasi holatini kuzatish. `/ws/student` dagi `window.changed`
 - `frontend/src/main.tsx`
 - `frontend/src/markdown.tsx` — Ma'ruza matni uchun kichik Markdown renderer (CNT-02). Natija — React elementlari, `innerHTML` yo'q:
 - `frontend/src/monitor/HelpQueue.tsx` — MON-04: yordam navbati — so'ralgan vaqt bo'yicha (birinchi so'ragan — birinchi). Manba — plitkalardagi
@@ -357,6 +358,7 @@
 
 - `frontend/e2e/activity.spec.ts` — MON-02, MON-06 (I4-02): laboratoriya ochilganda heartbeat va joriy qadam serverga ketadi; katak xatosi —
 - `frontend/e2e/auth.spec.ts` — AUTH-01/02: ro'yxatdan o'tish → chiqish → kirish. Backend'ning o'zi `backend/tests` da real PostgreSQL bilan
+- `frontend/e2e/autosave-reopen.spec.ts` — #594 (ACC-06, LAB-05): oyna yopilib qayta ochilsa — sahifani yangilamasdan avtosaqlash davom etadi.
 - `frontend/e2e/autosave.spec.ts` — LAB-05: ishga tushirishda saqlanadi; tarmoq uzilsa — "oflayn", qaytganda yuboriladi; sahifa yangilansa ish joyida.
 - `frontend/e2e/certificates.spec.ts` — GRD-06 (#308): mehmon QR havolasi orqali haqiqiy va bekor qilingan sertifikatni yorug' va qorong'i rejimda tekshiradi.
 - `frontend/e2e/chat-messenger.spec.ts` — COM-04 (#368): messenjer chat (suhbatlar, shaxsiy xabar, rasm/lightbox) va laboratoriya izohlari (yorug' va qorong'i).
