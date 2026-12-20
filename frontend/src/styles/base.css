@@ -1655,3 +1655,29 @@ main section {
 .cert-mono {
   font-family: var(--font-mono);
 }
+
+/* #582 (MON-10): ulanish indikatori — belgi + matn (faqat rang emas). */
+.conn-indicator {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.conn-live .conn-icon {
+  color: var(--ok);
+}
+
+.conn-reconnecting .conn-icon {
+  color: var(--warn);
+}
+
+.conn-offline .conn-icon {
+  color: var(--bad);
+}
+
+.live-chip {
+  background: transparent;
+  cursor: pointer;
+}

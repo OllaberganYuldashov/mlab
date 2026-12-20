@@ -24,6 +24,8 @@ import {
   newCellId,
 } from "../lab/notebook";
 import { Link } from "../Link";
+import { StudentConnection } from "../live/ConnectionIndicator";
+import { usePresence } from "../live/presence";
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
@@ -69,6 +71,7 @@ export default function LabPage({ code }: { code: string }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  usePresence({ kind: "lab", topic: code }); // #582 (MON-10)
 
   useEffect(() => {
     let active = true;
@@ -357,6 +360,7 @@ export default function LabPage({ code }: { code: string }) {
                     «
                   </button>
                 </div>
+                <StudentConnection />
                 {policy !== "on_time" && (
                   <p className="badge">{t(`lab.policy.${policy}`)}</p>
                 )}

@@ -1,11 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
-import { buildGlossaryMap, fetchGlossary, type GlossaryTerm } from "../glossary";
+import {
+  buildGlossaryMap,
+  fetchGlossary,
+  type GlossaryTerm,
+} from "../glossary";
 import { GlossaryPopover } from "../GlossaryPopover";
 import { t } from "../i18n";
 import RunnableCode from "../lab/RunnableCode";
 import { Link } from "../Link";
+import { usePresence } from "../live/presence";
 import VisualBlock from "../visual/VisualBlock";
 import type { CodeBlockInfo } from "../markdown";
 import { Markdown } from "../Markdown.view";
@@ -46,7 +51,13 @@ function TryBlock({ info, blockId }: { info: CodeBlockInfo; blockId: string }) {
 }
 
 /** CNT-02 tezkor savol: baholanmaydi, javob darhol tekshiriladi. */
-function QuickQuestionBox({ question, name }: { question: QuickQuestion; name: string }) {
+function QuickQuestionBox({
+  question,
+  name,
+}: {
+  question: QuickQuestion;
+  name: string;
+}) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const correct = chosen === question.answer;
@@ -78,11 +89,15 @@ function QuickQuestionBox({ question, name }: { question: QuickQuestion; name: s
       {checked && (
         <p
           role="status"
-          className={correct ? "alert alert-success ok" : "alert alert-error error"}
+          className={
+            correct ? "alert alert-success ok" : "alert alert-error error"
+          }
         >
           {correct
             ? t("lecture.correct")
-            : t("lecture.wrong", { answer: `${LETTERS[question.answer]}) ${question.options[question.answer]}` })}
+            : t("lecture.wrong", {
+                answer: `${LETTERS[question.answer]}) ${question.options[question.answer]}`,
+              })}
           {question.explain && ` ${question.explain}`}
         </p>
       )}
@@ -102,6 +117,12 @@ export default function LecturePage({
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
   const [index, setIndex] = useState(0);
+  // #582 (MON-10): talabaning joriy qadami o'qituvchi paneliga.
+  usePresence(
+    isStudent
+      ? { kind: "lecture", topic: code, step: String(index + 1) }
+      : null,
+  );
   const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -122,7 +143,9 @@ export default function LecturePage({
   useEffect(() => {
     let active = true;
     void (async () => {
-      const result = await api<Lecture>(`/api/course/topics/${encodeURIComponent(code)}/lecture`);
+      const result = await api<Lecture>(
+        `/api/course/topics/${encodeURIComponent(code)}/lecture`,
+      );
       if (!active) return;
       setIndex(0);
       if (result.ok) {
@@ -221,7 +244,11 @@ export default function LecturePage({
             )}
             renderGlossaryTerm={(label, target, key) => {
               const entry = glossaryMap.get(target.toLowerCase());
-              return entry ? <GlossaryPopover key={key} label={label} entry={entry} /> : label;
+              return entry ? (
+                <GlossaryPopover key={key} label={label} entry={entry} />
+              ) : (
+                label
+              );
             }}
           />
           {step.question && (

@@ -843,5 +843,15 @@
   "cert.verify.course": "Kurs",
   "cert.verify.instructor": "O'qituvchi",
   "cert.verify.number": "Sertifikat raqami",
-  "cert.verify.issued": "Berilgan sana"
+  "cert.verify.issued": "Berilgan sana",
+  "conn.live": "Jonli ulanish",
+  "conn.reconnecting": "Qayta ulanmoqda",
+  "conn.offline": "Ulanish uzilgan",
+  "live.chip": "Jonli ({n})",
+  "live.title": "Hozir onlayn talabalar",
+  "live.empty": "Hozir onlayn talaba yo'q.",
+  "live.kind.lecture": "ma'ruza",
+  "live.kind.lab": "laboratoriya",
+  "live.kind.quiz": "test",
+  "live.kind.other": "boshqa sahifa"
 }
