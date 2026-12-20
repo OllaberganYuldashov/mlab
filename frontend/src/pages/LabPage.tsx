@@ -17,8 +17,14 @@ import { getRuntime } from "../lab/runtime";
 import { findAppSource } from "../lab/stlite";
 import StreamlitPanel from "../lab/StreamlitPanel";
 import TutorPanel from "../lab/TutorPanel";
-import { type Notebook as NotebookState, emptyNotebook, newCellId } from "../lab/notebook";
+import {
+  type Notebook as NotebookState,
+  emptyNotebook,
+  newCellId,
+} from "../lab/notebook";
 import { Link } from "../Link";
+import { StudentConnection } from "../live/ConnectionIndicator";
+import { usePresence } from "../live/presence";
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
@@ -64,6 +70,7 @@ export default function LabPage({ code }: { code: string }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+  usePresence({ kind: "lab", topic: code }); // #582 (MON-10)
 
   useEffect(() => {
     let active = true;
@@ -105,8 +112,12 @@ export default function LabPage({ code }: { code: string }) {
   const [notebookKey, setNotebookKey] = useState(0);
   const [shown, setShown] = useState<NotebookState | null>(null);
   const [taskWidth, setTaskWidth] = useState(290);
-  const [taskCollapsed, setTaskCollapsed] = useState(() => readFlag(TASK_COLLAPSED_KEY));
-  const [tutorCollapsed, setTutorCollapsed] = useState(() => readFlag(TUTOR_COLLAPSED_KEY));
+  const [taskCollapsed, setTaskCollapsed] = useState(() =>
+    readFlag(TASK_COLLAPSED_KEY),
+  );
+  const [tutorCollapsed, setTutorCollapsed] = useState(() =>
+    readFlag(TUTOR_COLLAPSED_KEY),
+  );
   const saver = useRef<Autosave | null>(null);
   // AGR-01: "Tekshirish" notebook'ning eng so'nggi holatini oladi (saqlanmagan o'zgarishlar ham).
   const latest = useRef<NotebookState | null>(null);
@@ -214,7 +225,10 @@ export default function LabPage({ code }: { code: string }) {
       const base = latest.current ?? loaded.notebook;
       const next: NotebookState = {
         ...base,
-        cells: [...base.cells, { id: newCellId(), type: "code", source: snippet }],
+        cells: [
+          ...base.cells,
+          { id: newCellId(), type: "code", source: snippet },
+        ],
       };
       latest.current = next;
       saver.current?.change(next);
@@ -322,6 +336,7 @@ export default function LabPage({ code }: { code: string }) {
                     «
                   </button>
                 </div>
+                <StudentConnection />
                 {policy !== "on_time" && (
                   <p className="badge">{t(`lab.policy.${policy}`)}</p>
                 )}
@@ -359,8 +374,10 @@ export default function LabPage({ code }: { code: string }) {
                 tabIndex={0}
                 onPointerDown={startResize}
                 onKeyDown={(e) => {
-                  if (e.key === "ArrowRight") setTaskWidth((w) => Math.min(520, w + 24));
-                  if (e.key === "ArrowLeft") setTaskWidth((w) => Math.max(220, w - 24));
+                  if (e.key === "ArrowRight")
+                    setTaskWidth((w) => Math.min(520, w + 24));
+                  if (e.key === "ArrowLeft")
+                    setTaskWidth((w) => Math.max(220, w - 24));
                 }}
               />
             </>
@@ -399,7 +416,9 @@ export default function LabPage({ code }: { code: string }) {
             <NotebookView
               key={notebookKey}
               initial={shown ?? loaded.notebook}
-              saveIndicator={<SaveIndicator status={status} onResolve={resolve} />}
+              saveIndicator={
+                <SaveIndicator status={status} onResolve={resolve} />
+              }
               onChange={(nb) => {
                 latest.current = nb;
                 saver.current?.change(nb);

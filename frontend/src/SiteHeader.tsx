@@ -8,12 +8,16 @@ import XpChip from "./gamification/XpChip";
 import { useMyXp } from "./gamification/xp";
 import { type MessageKey, t } from "./i18n";
 import { Link } from "./Link";
+import LiveChip from "./live/LiveChip";
 import LogoMark from "./LogoMark";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme";
 
 type MenuId = "bell" | "theme" | "user" | null;
 
-const MODES: readonly { id: ThemeMode; key: "theme.system" | "theme.light" | "theme.dark" }[] = [
+const MODES: readonly {
+  id: ThemeMode;
+  key: "theme.system" | "theme.light" | "theme.dark";
+}[] = [
   { id: "system", key: "theme.system" },
   { id: "light", key: "theme.light" },
   { id: "dark", key: "theme.dark" },
@@ -21,7 +25,15 @@ const MODES: readonly { id: ThemeMode; key: "theme.system" | "theme.light" | "th
 
 function BellIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
       <path d="M13.73 21a2 2 0 0 1-3.46 0" />
     </svg>
@@ -31,7 +43,15 @@ function BellIcon() {
 function ThemeIcon({ mode }: { mode: ThemeMode }) {
   if (mode === "light") {
     return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
         <circle cx="12" cy="12" r="4" />
         <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
       </svg>
@@ -39,13 +59,29 @@ function ThemeIcon({ mode }: { mode: ThemeMode }) {
   }
   if (mode === "dark") {
     return (
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        aria-hidden="true"
+      >
         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
       </svg>
     );
   }
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="12" r="9" />
       <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
     </svg>
@@ -109,7 +145,9 @@ export default function SiteHeader({
     let active = true;
     void (async () => {
       try {
-        const res = await api<ApiSchema<"Announcements">>("/api/me/announcements");
+        const res = await api<ApiSchema<"Announcements">>(
+          "/api/me/announcements",
+        );
         if (active && res.ok && Array.isArray(res.data?.announcements)) {
           setAnnouncements(res.data.announcements);
         }
@@ -134,7 +172,10 @@ export default function SiteHeader({
       }
     };
     const onPointerDown = (event: MouseEvent) => {
-      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+      if (
+        headerRef.current &&
+        !headerRef.current.contains(event.target as Node)
+      ) {
         setOpenMenu(null);
       }
     };
@@ -150,8 +191,12 @@ export default function SiteHeader({
     if (openMenu !== "theme" && openMenu !== "user") return;
     const menu = menuRef.current;
     if (!menu) return;
-    const items = Array.from(menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'));
-    const active = items.find((el) => el.getAttribute("aria-checked") === "true") ?? items[0];
+    const items = Array.from(
+      menu.querySelectorAll<HTMLElement>('[role^="menuitem"]'),
+    );
+    const active =
+      items.find((el) => el.getAttribute("aria-checked") === "true") ??
+      items[0];
     active?.focus();
   }, [openMenu]);
 
@@ -185,14 +230,19 @@ export default function SiteHeader({
   };
 
   const unread =
-    me?.role === "student" ? announcements.filter((item) => item.id > seenId).length : 0;
+    me?.role === "student"
+      ? announcements.filter((item) => item.id > seenId).length
+      : 0;
 
   const toggleBell = () => {
     if (openMenu === "bell") {
       setOpenMenu(null);
       return;
     }
-    const maxId = announcements.reduce((acc, item) => Math.max(acc, item.id), seenId);
+    const maxId = announcements.reduce(
+      (acc, item) => Math.max(acc, item.id),
+      seenId,
+    );
     if (maxId > seenId) {
       setSeenId(maxId);
       saveSeenId(maxId);
@@ -218,29 +268,59 @@ export default function SiteHeader({
           </Link>
           {me && (
             <nav className="site-nav" aria-label={t("nav.main")}>
-              <Link to="/topics" aria-current={isTopics ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+              <Link
+                to="/topics"
+                aria-current={isTopics ? "page" : undefined}
+                onClick={() => setOpenMenu(null)}
+              >
                 {t("nav.lectures")}
               </Link>
-              <Link to="/topics#labs" aria-current={isLabs ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+              <Link
+                to="/topics#labs"
+                aria-current={isLabs ? "page" : undefined}
+                onClick={() => setOpenMenu(null)}
+              >
                 {t("nav.labs")}
               </Link>
-              <Link to="/datasets" aria-current={isDatasets ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+              <Link
+                to="/datasets"
+                aria-current={isDatasets ? "page" : undefined}
+                onClick={() => setOpenMenu(null)}
+              >
                 {t("datasets.title")}
               </Link>
-              <Link to="/glossary" aria-current={isGlossary ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+              <Link
+                to="/glossary"
+                aria-current={isGlossary ? "page" : undefined}
+                onClick={() => setOpenMenu(null)}
+              >
                 {t("nav.glossary")}
               </Link>
               {me.role === "student" && (
-                <Link to="/my-scores" aria-current={isMyScores ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                <Link
+                  to="/my-scores"
+                  aria-current={isMyScores ? "page" : undefined}
+                  onClick={() => setOpenMenu(null)}
+                >
                   {t("score.title")}
                 </Link>
               )}
-              {(me.role === "instructor" || me.role === "admin" || me.role === "super_admin") && (
+              {(me.role === "instructor" ||
+                me.role === "admin" ||
+                me.role === "super_admin") && (
                 <>
-                  <Link to="/sections" aria-current={isSections ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                  <Link
+                    to="/sections"
+                    aria-current={isSections ? "page" : undefined}
+                    onClick={() => setOpenMenu(null)}
+                  >
                     {t("nav.sections")}
                   </Link>
-                  <Link to="/reports" aria-current={isReports ? "page" : undefined} onClick={() => setOpenMenu(null)}>
+                  <Link
+                    to="/reports"
+                    aria-current={isReports ? "page" : undefined}
+                    onClick={() => setOpenMenu(null)}
+                  >
                     {t("nav.reports")}
                   </Link>
                 </>
@@ -251,6 +331,13 @@ export default function SiteHeader({
 
         <div className="header-actions">
           {xp && <XpChip xp={xp} onNavigate={() => setOpenMenu(null)} />}
+          <LiveChip
+            enabled={
+              me?.role === "instructor" ||
+              me?.role === "admin" ||
+              me?.role === "super_admin"
+            }
+          />
           {me?.role === "student" && (
             <div className="header-menu-wrap">
               <button
@@ -274,16 +361,23 @@ export default function SiteHeader({
                 )}
               </button>
               {openMenu === "bell" && (
-                <div className="header-popover header-popover-wide" role="region" aria-label={t("header.announcements")}>
+                <div
+                  className="header-popover header-popover-wide"
+                  role="region"
+                  aria-label={t("header.announcements")}
+                >
                   <p className="popover-title">{t("announcements.title")}</p>
                   {announcements.length === 0 ? (
-                    <p className="muted popover-empty">{t("announcements.empty")}</p>
+                    <p className="muted popover-empty">
+                      {t("announcements.empty")}
+                    </p>
                   ) : (
                     <ul className="popover-list">
                       {announcements.slice(0, 8).map((a) => (
                         <li key={a.id}>
                           <p className="popover-meta">
-                            <strong>{a.author}</strong> · {showTime(a.created_at)}
+                            <strong>{a.author}</strong> ·{" "}
+                            {showTime(a.created_at)}
                           </p>
                           <p className="popover-text">{a.text}</p>
                         </li>
@@ -342,7 +436,11 @@ export default function SiteHeader({
                 aria-haspopup="menu"
                 onClick={() => setOpenMenu(openMenu === "user" ? null : "user")}
               >
-                <Avatar fullName={me.full_name} photoUrl={me.photo_url} decorative />
+                <Avatar
+                  fullName={me.full_name}
+                  photoUrl={me.photo_url}
+                  decorative
+                />
               </button>
               {openMenu === "user" && (
                 <div
@@ -354,7 +452,9 @@ export default function SiteHeader({
                 >
                   <div className="user-menu-head">
                     <strong>{me.full_name}</strong>
-                    <span className="badge badge-info">{t(ROLE_KEY[me.role])}</span>
+                    <span className="badge badge-info">
+                      {t(ROLE_KEY[me.role])}
+                    </span>
                   </div>
                   <Link
                     to="/profile"

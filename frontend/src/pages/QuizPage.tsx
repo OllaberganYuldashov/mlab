@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
+import { usePresence } from "../live/presence";
 import { formatLeft } from "../time";
 
 type Attempt = ApiSchema<"QuizAttemptOut">;
@@ -21,7 +22,11 @@ function readQueue(attemptId: number): Record<number, number> {
     const out: Record<number, number> = {};
     for (const [k, v] of Object.entries(parsed)) {
       const pos = Number(k);
-      if (Number.isInteger(pos) && typeof v === "number" && Number.isInteger(v)) {
+      if (
+        Number.isInteger(pos) &&
+        typeof v === "number" &&
+        Number.isInteger(v)
+      ) {
         out[pos] = v;
       }
     }
@@ -33,8 +38,10 @@ function readQueue(attemptId: number): Record<number, number> {
 
 function writeQueue(attemptId: number, queue: Record<number, number>): void {
   try {
-    if (Object.keys(queue).length === 0) window.localStorage.removeItem(queueKey(attemptId));
-    else window.localStorage.setItem(queueKey(attemptId), JSON.stringify(queue));
+    if (Object.keys(queue).length === 0)
+      window.localStorage.removeItem(queueKey(attemptId));
+    else
+      window.localStorage.setItem(queueKey(attemptId), JSON.stringify(queue));
   } catch {
     // yopiq brauzer rejimida e'tiborsiz
   }
@@ -52,8 +59,11 @@ function refusal(data: unknown): string {
 export default function QuizPage({ code }: { code: string }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
+  usePresence({ kind: "quiz", topic: code }); // #582 (MON-10)
   const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [saveState, setSaveState] = useState<"idle" | "saved" | "offline">("idle");
+  const [saveState, setSaveState] = useState<"idle" | "saved" | "offline">(
+    "idle",
+  );
   const [error, setError] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
@@ -96,7 +106,8 @@ export default function QuizPage({ code }: { code: string }) {
       setAttempt(data);
       setOffset(new Date(data.server_time).getTime() - Date.now());
       const chosen: Record<number, number> = {};
-      for (const q of data.questions) if (q.chosen != null) chosen[q.position] = q.chosen;
+      for (const q of data.questions)
+        if (q.chosen != null) chosen[q.position] = q.chosen;
       if (data.submitted_at === null) {
         const queued = readQueue(data.id);
         Object.assign(chosen, queued);
@@ -114,7 +125,11 @@ export default function QuizPage({ code }: { code: string }) {
   const loadSummary = useCallback(async () => {
     const result = await api<Summary>(`/api/course/topics/${code}/quiz`);
     if (!result.ok) {
-      setError(result.status === 403 ? t("topics.noAccess") : t("common.unexpectedError"));
+      setError(
+        result.status === 403
+          ? t("topics.noAccess")
+          : t("common.unexpectedError"),
+      );
       return null;
     }
     setSummary(result.data);
@@ -126,7 +141,9 @@ export default function QuizPage({ code }: { code: string }) {
     void (async () => {
       const data = await loadSummary();
       if (!active || !data?.active_attempt) return;
-      const openAttempt = await api<Attempt>(`/api/course/quiz/attempts/${data.active_attempt}`);
+      const openAttempt = await api<Attempt>(
+        `/api/course/quiz/attempts/${data.active_attempt}`,
+      );
       if (active && openAttempt.ok) showAttempt(openAttempt.data);
     })();
     return () => {
@@ -156,9 +173,15 @@ export default function QuizPage({ code }: { code: string }) {
   async function start() {
     setError(null);
     setSaveState("idle");
-    const result = await api<Attempt>(`/api/course/topics/${code}/quiz/attempts`, { method: "POST" });
+    const result = await api<Attempt>(
+      `/api/course/topics/${code}/quiz/attempts`,
+      { method: "POST" },
+    );
     if (result.ok) showAttempt(result.data);
-    else setError(result.networkError ? t("common.networkError") : refusal(result.data));
+    else
+      setError(
+        result.networkError ? t("common.networkError") : refusal(result.data),
+      );
   }
 
   const submit = useCallback(async () => {
@@ -167,18 +190,24 @@ export default function QuizPage({ code }: { code: string }) {
     setError(null);
     let succeeded = false;
     try {
-      const result = await api<Attempt>(`/api/course/quiz/attempts/${attempt.id}/submit`, {
-        method: "POST",
-        body: { answers },
-      });
+      const result = await api<Attempt>(
+        `/api/course/quiz/attempts/${attempt.id}/submit`,
+        {
+          method: "POST",
+          body: { answers },
+        },
+      );
       if (result.ok) {
         succeeded = true;
         showAttempt(result.data);
         await loadSummary();
         return;
       }
-      setError(result.networkError ? t("common.networkError") : refusal(result.data));
-      const transient = result.networkError || result.status >= 500 || result.status === 429;
+      setError(
+        result.networkError ? t("common.networkError") : refusal(result.data),
+      );
+      const transient =
+        result.networkError || result.status >= 500 || result.status === 429;
       if (!transient) {
         setAttempt(null);
         await loadSummary();
@@ -205,7 +234,8 @@ export default function QuizPage({ code }: { code: string }) {
       const current = Date.now();
       setNow(current);
       const deadline = deadlineRef.current;
-      if (deadline !== null && current + offsetRef.current >= deadline) void submitRef.current();
+      if (deadline !== null && current + offsetRef.current >= deadline)
+        void submitRef.current();
     }, 1000);
     return () => clearInterval(id);
   }, [open]);
@@ -280,7 +310,10 @@ export default function QuizPage({ code }: { code: string }) {
             </fieldset>
           ))}
           <p className="muted">
-            {t("quiz.answered", { n: Object.keys(answers).length, total: attempt.questions.length })}
+            {t("quiz.answered", {
+              n: Object.keys(answers).length,
+              total: attempt.questions.length,
+            })}
           </p>
           <button type="submit" className="btn-primary">
             {t("quiz.submit")}
@@ -291,13 +324,18 @@ export default function QuizPage({ code }: { code: string }) {
       {attempt && attempt.submitted_at !== null && (
         <section className="card quiz-card" aria-labelledby="quiz-result">
           <h2 id="quiz-result" role="status">
-            {t("quiz.result", { score: attempt.score ?? 0, max: attempt.max_score })}
+            {t("quiz.result", {
+              score: attempt.score ?? 0,
+              max: attempt.max_score,
+            })}
           </h2>
           <ol className="quiz-results">
             {attempt.questions.map((q) => (
               <li key={q.position} className={q.correct ? "ok" : "error"}>
                 {q.text} — {q.correct ? t("quiz.right") : t("quiz.wrong")}{" "}
-                {!q.correct && q.answer !== undefined && t("quiz.rightAnswer", { answer: q.options[q.answer] ?? "" })}
+                {!q.correct &&
+                  q.answer !== undefined &&
+                  t("quiz.rightAnswer", { answer: q.options[q.answer] ?? "" })}
               </li>
             ))}
           </ol>
@@ -309,29 +347,46 @@ export default function QuizPage({ code }: { code: string }) {
           <h2 id="quiz-info">{t("quiz.info")}</h2>
           <p>
             {t("quiz.settings", {
-              questions: Math.min(summary.settings.questions, summary.available_questions),
+              questions: Math.min(
+                summary.settings.questions,
+                summary.available_questions,
+              ),
               minutes: summary.settings.minutes,
             })}
           </p>
-          <p>{t("quiz.attempts", { used: summary.used_attempts, total: summary.settings.attempts })}</p>
+          <p>
+            {t("quiz.attempts", {
+              used: summary.used_attempts,
+              total: summary.settings.attempts,
+            })}
+          </p>
           {summary.attempts.some((a) => a.score !== null) && (
             <ul className="compact-list">
               {summary.attempts
                 .filter((a) => a.score !== null)
                 .map((a) => (
-                  <li key={a.id}>{t("quiz.past", { n: a.number, score: a.score ?? 0, max: a.max_score })}</li>
+                  <li key={a.id}>
+                    {t("quiz.past", {
+                      n: a.number,
+                      score: a.score ?? 0,
+                      max: a.max_score,
+                    })}
+                  </li>
                 ))}
             </ul>
           )}
-          {summary.used_attempts < summary.settings.attempts && summary.available_questions > 0 && (
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => void start()}
-            >
-              {summary.used_attempts === 0 ? t("quiz.start") : t("quiz.retry")}
-            </button>
-          )}
+          {summary.used_attempts < summary.settings.attempts &&
+            summary.available_questions > 0 && (
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => void start()}
+              >
+                {summary.used_attempts === 0
+                  ? t("quiz.start")
+                  : t("quiz.retry")}
+              </button>
+            )}
         </section>
       )}
     </main>
