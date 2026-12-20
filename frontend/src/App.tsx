@@ -1,12 +1,12 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { api, type Me } from "./api";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import { api, SESSION_EXPIRED, type Me } from "./api";
 import { t } from "./i18n";
 import type { SectionTab } from "./pages/SectionPage";
-import { nextParam } from "./nav";
+import { isPublicPath, loginUrl, nextParam } from "./nav";
 import { Link } from "./Link";
 import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
-import { clearLabDrafts } from "./lab/autosave";
+import { clearLabDrafts, clearLabDraftsUnlessOwner, keepDraftsFor } from "./lab/autosave";
 import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
 import "./styles/tokens.css";
@@ -95,6 +95,11 @@ export default function App() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const meRef = useRef<Me | null>(null);
+  useEffect(() => {
+    meRef.current = me;
+  }, [me]);
 
   usePageView(path, Boolean(me));
 
@@ -136,12 +141,24 @@ export default function App() {
     }
   }, [ready, me, path]);
 
+  // #595: mehmon himoyalangan yo'lda — login'ga `?next=` bilan (ro'yxat teskari: `isPublicPath`).
   useEffect(() => {
-    if (ready && !me && path === "/change-password") navigate("/login", true);
-    if (ready && !me && path === "/my-data") navigate("/login?next=/my-data", true);
-    if (ready && !me && path === "/profile") navigate("/login?next=%2Fprofile", true);
-    if (ready && !me && path === "/my-scores") navigate("/login?next=/my-scores", true);
+    if (ready && !me && !isPublicPath(path)) navigate(loginUrl(path), true);
   }, [ready, me, path]);
+
+  // #595: kirgan foydalanuvchining so'rovi `not_authenticated` oldi — sessiya tugagan.
+  useEffect(() => {
+    function onExpired() {
+      const current = meRef.current;
+      if (!current) return; // mehmon — bu oddiy holat
+      keepDraftsFor(current.hemis_id); // lab qoralamasi lokal qoladi, o'sha odam qayta kirsa tiklanadi
+      setMe(null);
+      setSessionExpired(true);
+      navigate(loginUrl(window.location.pathname), true);
+    }
+    window.addEventListener(SESSION_EXPIRED, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED, onExpired);
+  }, []);
 
   async function logout() {
     try {
@@ -155,6 +172,7 @@ export default function App() {
       return;
     }
     setLogoutFailed(false);
+    setSessionExpired(false);
     clearLabDrafts();
     setMe(null);
     navigate("/login");
@@ -174,6 +192,7 @@ export default function App() {
     if (verifyMatch?.[1]) {
       return <VerifyCertificatePage key={verifyMatch[1]} token={verifyMatch[1]} />;
     }
+    if (!me && !isPublicPath(path)) return null; // effekt login'ga yo'naltiradi (#595)
     const forcedPath = me?.must_change_password ? "/change-password" : path;
     const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
     if (joinMatch?.[1]) return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
@@ -215,6 +234,11 @@ export default function App() {
       case "/login":
         return (
           <>
+            {sessionExpired && (
+              <p role="alert" className="app alert alert-error">
+                {t("auth.sessionExpired")}
+              </p>
+            )}
             {new URLSearchParams(window.location.search).has("registered") && (
               <p role="status" className="app alert alert-success">
                 {t("register.success")}
@@ -222,7 +246,8 @@ export default function App() {
             )}
             <LoginPage
               onLogin={(user) => {
-                clearLabDrafts();
+                clearLabDraftsUnlessOwner(user.hemis_id);
+                setSessionExpired(false);
                 setMe(user);
                 navigate(user.must_change_password ? "/change-password" : (nextParam() ?? "/"));
               }}

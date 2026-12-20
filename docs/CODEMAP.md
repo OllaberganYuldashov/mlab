@@ -95,13 +95,17 @@
 - `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
 - `backend/apps/grading/management/commands/regrade_submissions.py` — #489 (AGR-02, ADM-02): infratuzilma xatosidan keyin topshiriqlarni qayta baholash.
 - `backend/apps/grading/models.py` — Amaliy topshiriqlar (AGR-07; I3-02). Manba — `content/labs/<A##>-<slug>/`.
+- `backend/apps/grading/queue.py` — Baholash navbati: chegaralar, holat va talabaga xabarlar (AGR-04; ADR-0007, #675).
+- `backend/apps/grading/recovery.py` — Navbatni tiklash: osilgan yozuvlar sweeper'i va infratuzilma xatosidan keyin qayta baholash.
 - `backend/apps/grading/results.py` — Talabaga ko'rsatiladigan natija (I3-08; AGR-05, AGR-06).
 - `backend/apps/grading/sandbox.py` — Sandbox chaqiruvi interfeysi (ADR-0007; AGR-03, I3-06).
 - `backend/apps/grading/score_schema.py` — Yakuniy natija javobining shakli (GRD-01): serializer va `FinalScore` → JSON (#635).
-- `backend/apps/grading/service.py` — Baholash navbati (I3-06; AGR-02, AGR-04, AGR-06; ADR-0007).
+- `backend/apps/grading/service.py` — Baholash navbati — ommaviy kirish (I3-06; AGR-02, AGR-04, AGR-06; ADR-0007).
 - `backend/apps/grading/solutions.py` — Kontent yechimlari tekshiruvi (I3-15; AGR-07): har variantda yechim barcha testlardan o'tadimi.
+- `backend/apps/grading/submit.py` — Topshirish: yangi urinish, ochiq urinish cheklovi va cooldown (AGR-02, AGR-06; #547, #675).
 - `backend/apps/grading/tasks.py` — Celery vazifalari (I3-06; AGR-04).
 - `backend/apps/grading/throttles.py` — Jurnal va hisobot eksporti tezlik cheklovi (RPT-01, #635).
+- `backend/apps/grading/understanding.py` — Tushunish savollariga javob (INT-02; #675): bir marta, noto'g'ri bo'lsa ball yarmiga kamayadi.
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
 - `backend/apps/grading/views_gradebook.py` — Baholash jurnali API (GRD-04; I5-05, #304). Hisob — `apps.grading.gradebook`.
@@ -110,6 +114,7 @@
 - `backend/apps/grading/views_preview.py` — O'qituvchining ko'rib chiqish rejimi (AGR-10, #649): lab'ni talaba kabi ochish va topshirish.
 - `backend/apps/grading/views_score.py` — 100 ballik yakuniy natija API (GRD-01, GRD-03; I5-02, I5-04). Hisob - `apps.grading.final`.
 - `backend/apps/grading/views_student.py` — Talaba endpoint'lari: topshiriq, urinishlar, tushunish savollari (I3-04; AGR-01, AGR-05).
+- `backend/apps/grading/worker.py` — Baholash (worker'da): egallash, sandbox, natijani tekshirish va yozish (AGR-02..06; #675).
 
 ## backend/apps/labs
 
@@ -229,7 +234,7 @@
 - `backend/tests/chat/` — 8 fayl
 - `backend/tests/courses/` — 18 fayl
 - `backend/tests/gamification/` — 3 fayl
-- `backend/tests/grading/` — 24 fayl
+- `backend/tests/grading/` — 25 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 14 fayl
 - `backend/tests/reports/` — 4 fayl
@@ -293,7 +298,7 @@
 - `frontend/src/monitor/live.ts` — Jonli monitoring (I4-04; MON-01, MON-06): snapshot `GET /api/sections/{id}/monitoring?topic=` va
 - `frontend/src/monitor/queue.ts` — MON-04: yordam navbati tartibi — so'raganlar, birinchi so'ragan birinchi (plitkalardan, so'rovsiz).
 - `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
-- `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili: faqat ichki yo'l (open redirect'ga qarshi).
+- `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili va himoyalangan yo'llar (#595, AUTH-02).
 - `frontend/src/pages/ChangePasswordPage.tsx`
 - `frontend/src/pages/DatasetLabPage.tsx` — LAB-04 (#354): dataset bo'yicha erkin laboratoriya — topshiriqsiz, avtosaqlanuvchi notebook.
 - `frontend/src/pages/DatasetsPage.tsx` — DAT-02, LAB-04 (#353, #354): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali va erkin laboratoriya.
@@ -383,6 +388,7 @@
 - `frontend/e2e/quiz.spec.ts` — CNT-06 (#349): talaba mavzu testini boshlaydi, javoblar saqlanadi, sahifa yangilansa davom etadi.
 - `frontend/e2e/reports.spec.ts` — RPT-01, RPT-02 (I5-12, #311): o'qituvchi hisobotlar sahifasidan guruh va talaba Excel/PDF yuklab oladi.
 - `frontend/e2e/sections.spec.ts` — SEC-01, SEC-02, SEC-04: o'qituvchi guruh yaratadi → havola va QR → so'rovni tasdiqlaydi.
+- `frontend/e2e/session.spec.ts` — #595 (AUTH-02, #540 F3): mehmon chuqur havolasi va sessiya tugashi — login'ga `?next=` bilan.
 - `frontend/e2e/smoke.spec.ts`
 - `frontend/e2e/stlite.spec.ts` — LAB-08 (ADR-0008): A15 — `# app.py` katagi brauzerdagi Streamlit'da (stlite) prod CSP bilan ishga tushadi.
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —
