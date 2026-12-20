@@ -59,6 +59,30 @@ export function clearLabDrafts(): void {
   }
 }
 
+// #595: sessiya tugaganda kim chiqib ketgani (shu tab uchun). O'sha foydalanuvchi qayta kirsa,
+// lab qoralamalari o'chirilmaydi; boshqasi kirsa — `clearLabDrafts()` (umumiy kompyuter).
+const DRAFT_OWNER = "mlab:draft-owner";
+
+export function keepDraftsFor(owner: string): void {
+  try {
+    window.sessionStorage.setItem(DRAFT_OWNER, owner);
+  } catch {
+    // sessionStorage yo'q — qayta kirishda qoralamalar odatdagidek tozalanadi.
+  }
+}
+
+/** Kirishda: sessiyasi tugagan o'sha foydalanuvchi bo'lmasa — qoralamalarni tozalaydi. */
+export function clearLabDraftsUnlessOwner(owner: string): void {
+  let kept: string | null;
+  try {
+    kept = window.sessionStorage.getItem(DRAFT_OWNER);
+    window.sessionStorage.removeItem(DRAFT_OWNER);
+  } catch {
+    kept = null;
+  }
+  if (kept !== owner) clearLabDrafts();
+}
+
 export function readLocal(code: string): LocalCopy | null {
   try {
     const raw = window.localStorage.getItem(key(code));

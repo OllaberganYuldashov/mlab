@@ -43,6 +43,7 @@
   "field.newPassword": "Yangi parol",
   "login.title": "Kirish",
   "login.submit": "Kirish",
+  "auth.sessionExpired": "Sessiya tugadi — qayta kiring. Laboratoriyadagi o'zgarishlar shu brauzerda saqlangan.",
   "login.failed": "Hemis ID yoki parol noto'g'ri.",
   "login.locked": "Juda ko'p muvaffaqiyatsiz urinish. 15 daqiqadan keyin qayta urinib ko'ring.",
   "login.lockedHemisId": "Bu Hemis ID uchun muvaffaqiyatsiz urinishlar juda ko'p. 1 soatdan keyin qayta urinib ko'ring.",
