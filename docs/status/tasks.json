@@ -3469,7 +3469,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-20 23:23",
+   "planned": "2026-12-21 03:23",
    "points": 2
   },
   {
@@ -4013,7 +4013,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-20 23:23",
+   "planned": "2026-12-21 23:23",
    "points": 1
   },
   {
@@ -4189,7 +4189,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-21 03:23",
+   "planned": "2026-12-21 23:23",
    "points": 2
   },
   {
@@ -4205,7 +4205,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-21 03:23",
+   "planned": "2026-12-21 23:23",
    "points": 1
   },
   {
@@ -4216,7 +4216,7 @@
    "title": "[AUTH-02] Sessiya tugashi va mehmon chuqur havolasi: login'ga ?next= bilan (#540 F3)",
    "req": "AUTH-02",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
@@ -4301,7 +4301,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-21 23:23",
+   "planned": "2026-12-22 03:23",
    "points": 2
   },
   {
@@ -4397,7 +4397,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-21 23:23",
+   "planned": "2026-12-22 03:23",
    "points": 2
   },
   {
@@ -4424,12 +4424,12 @@
    "title": "[GAM-02] Yuqori panelda XP va daraja (D2), profilda nishonlar",
    "req": "GAM-02",
    "size": "S",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-22 03:23",
+   "planned": "2026-12-21 03:23",
    "points": 1
   },
   {
@@ -4445,7 +4445,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-22 03:23",
+   "planned": "2026-12-22 23:23",
    "points": 2
   },
   {
@@ -4648,12 +4648,12 @@
    "title": "[COM-08] Suhbatlar ro'yxati: shaxsiy xabarlar Python'da emas, SQL'da guruhlansin (perf)",
    "req": "COM-08",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#679",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-22 03:23",
+   "closed": "2026-12-21",
+   "planned": "",
    "points": 1
   },
   {
@@ -4680,12 +4680,12 @@
    "title": "[ARX] grading/service.py (722 qator): topshirish, natija va preview'ni ajratish",
    "req": "ARX",
    "size": "M",
-   "status": "ready",
+   "status": "done",
    "outcome": "",
-   "pr": "",
+   "pr": "#678",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-22 23:23",
+   "closed": "2026-12-21",
+   "planned": "",
    "points": 2
   },
   {

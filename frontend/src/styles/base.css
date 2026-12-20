@@ -170,6 +170,81 @@ pre {
   border-radius: var(--radius-pill);
 }
 
+/* GAM-02 (#608): daraja va XP chipi — profilga havola, pastida keyingi darajagacha progress. */
+.xp-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--nav-text) 45%, transparent);
+  color: var(--nav-text);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.xp-chip:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.xp-chip-level {
+  font-weight: 700;
+}
+
+.xp-chip-bar {
+  flex-basis: 100%;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--nav-text) 25%, transparent);
+  overflow: hidden;
+}
+
+.xp-chip-fill {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+@media (max-width: 480px) {
+  .xp-chip-total {
+    display: none;
+  }
+}
+
+/* GAM-03 (#608): profildagi nishonlar. */
+.badge-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.badge-item-icon {
+  font-size: var(--text-xl);
+}
+
+.badge-item-text {
+  display: grid;
+  flex: 1;
+  font-size: var(--text-sm);
+}
+
+.badge-item-locked .badge-item-icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
 .avatar-circle {
   display: inline-flex;
   align-items: center;

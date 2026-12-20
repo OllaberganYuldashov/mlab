@@ -4,6 +4,8 @@ import { api, type ApiSchema, type Me } from "./api";
 import Avatar from "./Avatar";
 import type { Announcement } from "./chat/chat";
 import { showTime } from "./datetime";
+import XpChip from "./gamification/XpChip";
+import { useMyXp } from "./gamification/xp";
 import { type MessageKey, t } from "./i18n";
 import { Link } from "./Link";
 import LogoMark from "./LogoMark";
@@ -90,6 +92,7 @@ export default function SiteHeader({
   const [openMenu, setOpenMenu] = useState<MenuId>(null);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [seenId, setSeenId] = useState<number>(() => readSeenId());
+  const xp = useMyXp(me?.role === "student", me?.hemis_id); // GAM-02 (#608)
 
   const headerRef = useRef<HTMLElement>(null);
   const bellBtnRef = useRef<HTMLButtonElement>(null);
@@ -247,6 +250,7 @@ export default function SiteHeader({
         </div>
 
         <div className="header-actions">
+          {xp && <XpChip xp={xp} onNavigate={() => setOpenMenu(null)} />}
           {me?.role === "student" && (
             <div className="header-menu-wrap">
               <button

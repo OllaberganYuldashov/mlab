@@ -4,7 +4,7 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-20, haftalik review): main CI yashil (`ad8b917`, teg `good-2026-12-19-2340`), lokal backend 2293 passed (96%), ochiq
+- Holat: **Yashil** (2026-12-20, run 1/2): main CI yashil (`0b27fa8`, teg `good-2026-12-20-0355`), lokal backend 2386 passed (96,3%), ochiq
   `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Fonda test paytida branch almashtirilmaydi (worktree).
 
 ## Hozirgi holat
@@ -14,9 +14,11 @@
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
   Gemini 12-13 dan beri faol emas. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
+- **2026-12-20 run 1/2:** #675 (grading/service.py → 5 modul, PR #678), #673 (chat suhbatlari SQL'da, migratsiya
+  `chat.0006/0007`, PR #679), #595 (mehmon va sessiya tugashi → `?next=` bilan login, PR #680), #608 (XP chipi va nishonlar).
 
 ## Keyingi task
-- Claude: #608/#609 (reyting UI), #600 (talaba kartasi), #606 (chat sahifasi), #593–#595, #582, #673, #674, #675.
+- Claude: #609 (reyting UI), #600 (talaba kartasi), #606 (chat sahifasi), #593, #594 (avtosaqlash davomi), #582, #674.
   #548 → PR #671 (`needs:owner`). #575 bog'liqligi (#627) yopilgan — `blocked` dan chiqarish egasida.
 - Gemini: #583–#589, #591, #596–#598, #601–#603, #607, #631, #676, #579 mock-up.
 
