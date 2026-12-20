@@ -7,12 +7,12 @@ test("ACC-06: yopish → yozish → ochish → 10 s ichida PUT 200", async ({ pa
   let server = { version: 0, notebook: null as unknown };
   let closed = false;
   const saved: number[] = [];
-  let ws: WebSocketRoute | null = null;
+  const sockets: WebSocketRoute[] = [];
   await context.addCookies([{ name: "csrftoken", value: "e2e", url: "http://localhost:4173" }]);
   await page.routeWebSocket("**/ws/**", (route) => route.close());
   // Keyin qo'shilgan marshrut ustun: /ws/student — soxta server (hodisani test yuboradi).
   await page.routeWebSocket("**/ws/student", (route) => {
-    ws = route;
+    sockets.push(route);
   });
   await page.route("**/api/**", async (route) => {
     const req = route.request();
@@ -53,9 +53,9 @@ test("ACC-06: yopish → yozish → ochish → 10 s ichida PUT 200", async ({ pa
 
   closed = false;
   const reopened = Date.now();
-  await expect.poll(() => ws !== null).toBe(true);
-  ws!.send(JSON.stringify({ type: "window.changed", topic: "M01", mode: "open" }));
+  await expect.poll(() => sockets.length).toBeGreaterThan(0);
+  sockets[0].send(JSON.stringify({ type: "window.changed", topic: "M01", mode: "open" }));
   await expect.poll(() => JSON.stringify(server.notebook), { timeout: 10_000 }).toContain("yopiq paytda");
-  expect(saved.at(-1)! - reopened).toBeLessThan(10_000);
+  expect((saved.at(-1) ?? Infinity) - reopened).toBeLessThan(10_000);
   await expect(page.getByText(/Saqlandi:/)).toBeVisible();
 });
