@@ -58,6 +58,7 @@ test("LAB-04 (#354): dataset erkin laboratoriyasi yorug' va qorong'i rejimda", a
       ]);
     if (path === "/api/me/announcements")
       return json(200, { announcements: [] });
+    if (path === "/api/me/xp") return json(200, { total: 0, today: 0, daily_cap: 200, remaining_today: 200, level: 1, title: "Data Intern", level_xp: 0, next_level_xp: 100, badges: [] }); // GAM-02 (#608): yuqori panel chipi
     if (path === "/api/me/activity")
       return route.fulfill({ status: 204 });
     if (path === "/api/auth/csrf")
