@@ -3,6 +3,8 @@ import { type ChangeEvent, type FormEvent, useCallback, useEffect, useRef, useSt
 import { api, fieldErrors, type Direction, type Me, type Profile } from "../api";
 import Avatar from "../Avatar";
 import Breadcrumbs from "../Breadcrumbs";
+import BadgeList from "../gamification/BadgeList";
+import { useMyXp } from "../gamification/xp";
 import { type MessageKey, t } from "../i18n";
 
 const BIO_MAX_LENGTH = 300;
@@ -44,6 +46,7 @@ export default function ProfilePage({
   const [photoStatus, setPhotoStatus] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const xp = useMyXp(me.role === "student", me.hemis_id); // GAM-03 (#608): nishonlar
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -278,6 +281,8 @@ export default function ProfilePage({
               </dl>
             </div>
           </section>
+
+          {xp && <BadgeList xp={xp} />}
 
           <section className="card section-panel" aria-labelledby="profile-photo-title">
             <h2 id="profile-photo-title">{t("profile.photoTitle")}</h2>
