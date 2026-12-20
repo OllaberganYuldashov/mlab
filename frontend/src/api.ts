@@ -13,6 +13,22 @@ export type ApiResult<T> =
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
+/**
+ * #595 (AUTH-02): server sessiyani tanimadi (401/403 `not_authenticated`, backend AUTH-10 #574).
+ * `window` hodisasi — App kirgan foydalanuvchini login'ga `?next=` bilan yuboradi. Mehmonning
+ * o'z so'rovlari (masalan, `/api/auth/me`) ham shu kodni oladi — App ularni e'tiborsiz qoldiradi.
+ */
+export const SESSION_EXPIRED = "mlab:session-expired";
+
+function isNotAuthenticated(status: number, data: unknown): boolean {
+  return (
+    (status === 401 || status === 403) &&
+    typeof data === "object" &&
+    data !== null &&
+    (data as { code?: unknown }).code === "not_authenticated"
+  );
+}
+
 function readCookie(name: string): string | null {
   for (const part of document.cookie.split("; ")) {
     const [key, ...rest] = part.split("=");
@@ -64,6 +80,7 @@ export async function api<T = unknown>(
       }
     }
     if (response.ok) return { ok: true, status: response.status, data: data as T };
+    if (isNotAuthenticated(response.status, data)) window.dispatchEvent(new Event(SESSION_EXPIRED));
     return { ok: false, status: response.status, data };
   } catch {
     return { ok: false, status: 0, data: null, networkError: true };

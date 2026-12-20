@@ -1,4 +1,4 @@
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
@@ -120,11 +120,13 @@ describe("ma'ruzalar (CNT-02)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["lecture.notFound"]);
   });
 
-  it("kirmagan foydalanuvchiga mavzular sahifasi yo'q", async () => {
+  it("kirmagan foydalanuvchi mavzular sahifasidan login'ga ?next= bilan (#595)", async () => {
     mockApi({ "GET /api/auth/me": () => ({ status: 403, body: {} }) });
     visit("/topics");
     render(<App />);
-    expect(await screen.findByRole("heading", { name: messages["notFound.title"] })).toBeInTheDocument();
+    await waitFor(() => expect(window.location.pathname).toBe("/login"));
+    expect(window.location.search).toBe("?next=/topics");
+    expect(screen.queryByRole("heading", { name: messages["notFound.title"] })).not.toBeInTheDocument();
   });
 
   it("bosh sahifada ma'ruzalar havolasi", async () => {

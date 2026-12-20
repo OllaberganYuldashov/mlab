@@ -316,11 +316,17 @@ describe("chiqish va noma'lum sahifa", () => {
     expect(window.location.pathname).toBe("/");
   });
 
-  it("noma'lum manzil — 'topilmadi' sahifasi", async () => {
-    mockApi(NO_SESSION);
+  it("noma'lum manzil: kirgan foydalanuvchiga 'topilmadi', mehmon — login'ga (#595)", async () => {
+    mockApi({ "GET /api/auth/me": () => ({ status: 200, body: ME }) });
     visit("/yoq-sahifa");
     render(<App />);
     expect(await screen.findByRole("heading", { name: messages["notFound.title"] })).toBeInTheDocument();
+    cleanup();
+    mockApi(NO_SESSION);
+    visit("/yoq-sahifa");
+    render(<App />);
+    await waitFor(() => expect(window.location.pathname).toBe("/login"));
+    expect(screen.queryByRole("heading", { name: messages["notFound.title"] })).not.toBeInTheDocument();
   });
 
   it("CSRF cookie yo'q bo'lsa avval /api/auth/csrf chaqiriladi", async () => {
