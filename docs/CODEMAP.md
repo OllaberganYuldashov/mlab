@@ -48,9 +48,14 @@
 - `backend/apps/chat/models.py` — Guruh chati (COM-01) va e'lonlar (COM-03): guruh a'zolari va o'qituvchining xabarlari.
 - `backend/apps/chat/realtime.py` — Chat xabarlari, chat holati va e'lonlarni real vaqtda yetkazish (COM-01..03).
 - `backend/apps/chat/routing.py`
+- `backend/apps/chat/serializers.py` — Chat API shakllari: xabar, tarix, lab izohlari, qabul qiluvchilar (OpenAPI; #674).
+- `backend/apps/chat/service.py` — Chat yordamchilari: xabar chiqishi, keyset tarix, yuborish, yumshoq o'chirish (#674).
 - `backend/apps/chat/threads.py` — Suhbatlar ro'yxati va shaxsiy holat (COM-07, COM-08; #573): o'qilmaganlar, mute, pin, yashirish.
+- `backend/apps/chat/throttles.py` — Chat va e'lonlar flood limitlari (COM-01..03; #674 da `views.py` dan ajratildi).
 - `backend/apps/chat/urls.py`
-- `backend/apps/chat/views.py` — Guruh chati va e'lonlar API (COM-01..03, SET-05).
+- `backend/apps/chat/views.py` — Guruh chati API (COM-01, COM-02, SET-05); e'lonlar va lab izohlari — alohida modullarda (#674).
+- `backend/apps/chat/views_announcements.py` — E'lonlar API (COM-03; #674 da `views.py` dan ajratildi).
+- `backend/apps/chat/views_lab_comments.py` — Laboratoriya izohlari kanali API (COM-05; #674 da `views.py` dan ajratildi).
 - `backend/apps/chat/views_threads.py` — Suhbatlar ro'yxati va shaxsiy holat API (COM-07, COM-08; #573). Hisob — `apps.chat.threads`.
 
 ## backend/apps/courses

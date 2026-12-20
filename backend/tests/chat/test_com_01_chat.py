@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
 from apps.chat.models import TEXT_MAX_LENGTH, ChatMessage
-from apps.chat.views import PAGE_SIZE
+from apps.chat.service import PAGE_SIZE
 from apps.sections.models import Membership, MembershipStatus, Section
 from tests.accounts.factories import make_user
 from tests.sections.factories import (
