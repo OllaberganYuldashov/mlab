@@ -257,6 +257,9 @@
 - `frontend/src/chat/LabCommentsPanel.tsx` — COM-04 (#368): laboratoriya izohlari paneli. Talaba sahifasida kanal ochiq bo'lsa ko'rinadi
 - `frontend/src/chat/chat.ts` — Guruh chati (COM-01, COM-04): xabar turlari, suhbatlar ro'yxati, o'qilmaganlar soni, rasm tekshiruvi.
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da kk.oo.yyyy SS:DD (24 soat) ko'rsatiladi (SRS, UI-11 #355).
+- `frontend/src/gamification/BadgeList.tsx` — GAM-03 (#608): profildagi nishonlar — belgi, nom va shart; olinmaganlari xira.
+- `frontend/src/gamification/XpChip.tsx` — GAM-02 (#608): yuqori paneldagi daraja va XP chipi; keyingi darajagacha — tooltip va progress.
+- `frontend/src/gamification/xp.ts` — XP, daraja va nishonlar (GAM-02, GAM-03; #608): `GET /api/me/xp` — faqat talaba uchun.
 - `frontend/src/glossary.ts` — CNT-02 (#357): kurs glossariysi ma'lumotlari va tezkor qidiruv xaritasi.
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
@@ -392,6 +395,7 @@
 - `frontend/e2e/visual-widgets-2.spec.ts` — CNT-03 (#359): k-means, PCA, daraxt chuqurligi va neyron vidjetlari (yorug' va qorong'i rejim).
 - `frontend/e2e/visual-widgets.spec.ts` — CNT-03 (#358): gradient tushish, polinom darajasi va qaror chegarasi vidjetlari (yorug' va qorong'i rejim).
 - `frontend/e2e/windows.spec.ts` — ACC-03/04: haftalik slot bilan rejalashtirish va bitta mavzuni "Hozir ochish". Holatli soxta API.
+- `frontend/e2e/xp.spec.ts` — GAM-02, GAM-03 (#608): yuqori panelda daraja va XP chipi → profilda nishonlar.
 
 ## sandbox
 
