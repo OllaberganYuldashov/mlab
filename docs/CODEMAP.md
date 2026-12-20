@@ -226,7 +226,7 @@
 - `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
-- `backend/tests/chat/` — 7 fayl
+- `backend/tests/chat/` — 8 fayl
 - `backend/tests/courses/` — 18 fayl
 - `backend/tests/gamification/` — 3 fayl
 - `backend/tests/grading/` — 24 fayl

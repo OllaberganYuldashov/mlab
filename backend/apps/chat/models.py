@@ -7,6 +7,7 @@ Matn oddiy matn sifatida saqlanadi va ko'rsatiladi (HTML talqin qilinmaydi).
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from typing import Any, ClassVar
 
 from django.conf import settings
@@ -30,6 +31,15 @@ class ChatImageType(models.TextChoices):
     PNG = "image/png", "PNG"
     JPEG = "image/jpeg", "JPEG"
     WEBP = "image/webp", "WebP"
+
+
+# 1 muallif + 50 qabul qiluvchi (`THREAD_KEY_REGEX`), har ID ≤ 10 raqam, vergul bilan.
+PARTICIPANTS_MAX_LENGTH = 51 * 11
+
+
+def participants_key(user_ids: Iterable[int]) -> str:
+    """Shaxsiy xabar ishtirokchilari, takrorsiz va o'sish tartibida: `"3,7,12"` (#673)."""
+    return ",".join(str(i) for i in sorted(set(user_ids)))
 
 
 class ChatMessage(models.Model):
@@ -58,6 +68,16 @@ class ChatMessage(models.Model):
         _("matn"), max_length=TEXT_MAX_LENGTH, blank=True, default="", db_default=""
     )
     has_image = models.BooleanField(_("rasm bor"), default=False, db_default=False)
+    # #673: shaxsiy xabar ishtirokchilari (muallif + qabul qiluvchilar) — `participants_key()`;
+    # boshqa qamrovlarda bo'sh. Suhbatlar ro'yxati shu ustun bo'yicha SQL'da guruhlanadi.
+    participants = models.CharField(
+        _("ishtirokchilar"),
+        max_length=PARTICIPANTS_MAX_LENGTH,
+        blank=True,
+        default="",
+        db_default="",
+        editable=False,
+    )
     created_at = models.DateTimeField(_("yuborilgan"), auto_now_add=True)
     deleted_at = models.DateTimeField(_("o'chirilgan"), null=True, blank=True)
 
@@ -76,6 +96,11 @@ class ChatMessage(models.Model):
                 | (~Q(scope=MessageScope.LAB) & Q(topic__isnull=True)),
                 name="chat_message_lab_topic",
             ),
+            models.CheckConstraint(
+                condition=(Q(scope=MessageScope.DIRECT) & ~Q(participants=""))
+                | (~Q(scope=MessageScope.DIRECT) & Q(participants="")),
+                name="chat_message_direct_participants",
+            ),
         ]
         indexes: ClassVar[list[models.Index]] = [
             # Tarix: guruh bo'yicha keyset (id < before ORDER BY id DESC);
@@ -87,6 +112,12 @@ class ChatMessage(models.Model):
             ),
             models.Index(fields=["author"], name="chat_message_author"),
             models.Index(fields=["topic"], name="chat_message_topic"),
+            # #673: shaxsiy suhbatlar GROUP BY va bitta suhbatdagi o'qilmaganlar (COUNT).
+            models.Index(
+                fields=["section", "participants", "id"],
+                name="chat_message_direct_thread",
+                condition=Q(scope=MessageScope.DIRECT),
+            ),
         ]
 
     def __str__(self) -> str:

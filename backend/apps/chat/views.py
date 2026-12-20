@@ -49,6 +49,7 @@ from apps.chat.models import (
     ChatMessageRecipient,
     LabCommentChannel,
     MessageScope,
+    participants_key,
 )
 from apps.chat.threads import hidden_by
 from apps.courses.models import Topic
@@ -380,6 +381,9 @@ def _post(
             topic=topic,
             text=text,
             has_image=processed is not None,
+            participants=(
+                participants_key([author.pk, *recipients]) if scope == MessageScope.DIRECT else ""
+            ),
         )
         if processed is not None:
             ChatImage.objects.create(
