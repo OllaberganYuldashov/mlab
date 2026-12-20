@@ -14,7 +14,7 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Role, User
 from apps.audit.models import Action, AuditLog
 from apps.chat.models import ANNOUNCEMENT_MAX_LENGTH, Announcement, ChatMessage
-from apps.chat.views import ANNOUNCEMENTS_LIMIT
+from apps.chat.service import ANNOUNCEMENTS_LIMIT
 from apps.sections.models import Membership, Section
 from tests.accounts.factories import make_user
 from tests.sections.factories import (
