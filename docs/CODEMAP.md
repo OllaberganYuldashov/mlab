@@ -48,9 +48,14 @@
 - `backend/apps/chat/models.py` — Guruh chati (COM-01) va e'lonlar (COM-03): guruh a'zolari va o'qituvchining xabarlari.
 - `backend/apps/chat/realtime.py` — Chat xabarlari, chat holati va e'lonlarni real vaqtda yetkazish (COM-01..03).
 - `backend/apps/chat/routing.py`
+- `backend/apps/chat/serializers.py` — Chat API shakllari: xabar, tarix, lab izohlari, qabul qiluvchilar (OpenAPI; #674).
+- `backend/apps/chat/service.py` — Chat yordamchilari: xabar chiqishi, keyset tarix, yuborish, yumshoq o'chirish (#674).
 - `backend/apps/chat/threads.py` — Suhbatlar ro'yxati va shaxsiy holat (COM-07, COM-08; #573): o'qilmaganlar, mute, pin, yashirish.
+- `backend/apps/chat/throttles.py` — Chat va e'lonlar flood limitlari (COM-01..03; #674 da `views.py` dan ajratildi).
 - `backend/apps/chat/urls.py`
-- `backend/apps/chat/views.py` — Guruh chati va e'lonlar API (COM-01..03, SET-05).
+- `backend/apps/chat/views.py` — Guruh chati API (COM-01, COM-02, SET-05); e'lonlar va lab izohlari — alohida modullarda (#674).
+- `backend/apps/chat/views_announcements.py` — E'lonlar API (COM-03; #674 da `views.py` dan ajratildi).
+- `backend/apps/chat/views_lab_comments.py` — Laboratoriya izohlari kanali API (COM-05; #674 da `views.py` dan ajratildi).
 - `backend/apps/chat/views_threads.py` — Suhbatlar ro'yxati va shaxsiy holat API (COM-07, COM-08; #573). Hisob — `apps.chat.threads`.
 
 ## backend/apps/courses
@@ -289,6 +294,7 @@
 - `frontend/src/lab/runtime.ts` — Sahifa tomonidagi Python muhiti (I2-13). Bitta worker — bitta Python (NFR-02: bir tab, bir interpretator).
 - `frontend/src/lab/stlite.ts` — LAB-08, ADR-0008: brauzerdagi Streamlit (stlite). Ilova kodi — notebook'dagi birinchi qatori `# app.py` bo'lgan katak.
 - `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
+- `frontend/src/lab/windowWatch.ts` — #594 (ACC-06, LAB-05): laboratoriya oynasi holatini kuzatish. `/ws/student` dagi `window.changed`
 - `frontend/src/live/ConnectionIndicator.tsx` — #582 (MON-10, J1): ulanish indikatori — yashil (jonli), sariq (qayta ulanmoqda / polling), qizil (uzilgan).
 - `frontend/src/live/LiveChip.tsx` — #582 (MON-10, J2): o'qituvchi yuqori panelida "Jonli (N)" — `GET /api/me/live-count` (har 30 s).
 - `frontend/src/live/connection.ts` — #582 (MON-10, J1): ulanish holati — WS ochiqmi va brauzer tarmoqdami.
@@ -361,6 +367,7 @@
 
 - `frontend/e2e/activity.spec.ts` — MON-02, MON-06 (I4-02): laboratoriya ochilganda heartbeat va joriy qadam serverga ketadi; katak xatosi —
 - `frontend/e2e/auth.spec.ts` — AUTH-01/02: ro'yxatdan o'tish → chiqish → kirish. Backend'ning o'zi `backend/tests` da real PostgreSQL bilan
+- `frontend/e2e/autosave-reopen.spec.ts` — #594 (ACC-06, LAB-05): oyna yopilib qayta ochilsa — sahifani yangilamasdan avtosaqlash davom etadi.
 - `frontend/e2e/autosave.spec.ts` — LAB-05: ishga tushirishda saqlanadi; tarmoq uzilsa — "oflayn", qaytganda yuboriladi; sahifa yangilansa ish joyida.
 - `frontend/e2e/certificates.spec.ts` — GRD-06 (#308): mehmon QR havolasi orqali haqiqiy va bekor qilingan sertifikatni yorug' va qorong'i rejimda tekshiradi.
 - `frontend/e2e/chat-messenger.spec.ts` — COM-04 (#368): messenjer chat (suhbatlar, shaxsiy xabar, rasm/lightbox) va laboratoriya izohlari (yorug' va qorong'i).

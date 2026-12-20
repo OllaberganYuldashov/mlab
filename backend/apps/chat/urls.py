@@ -1,6 +1,6 @@
 from django.urls import URLPattern, path
 
-from apps.chat import views, views_threads
+from apps.chat import views, views_announcements, views_lab_comments, views_threads
 
 urlpatterns: list[URLPattern] = [
     path("me/chat", views.MyChatView.as_view(), name="my-chat"),
@@ -34,31 +34,39 @@ urlpatterns: list[URLPattern] = [
         views.SectionChatMessageView.as_view(),
         name="section-chat-message",
     ),
-    path("labs/<str:code>/comments", views.MyLabCommentsView.as_view(), name="my-lab-comments"),
+    path(
+        "labs/<str:code>/comments",
+        views_lab_comments.MyLabCommentsView.as_view(),
+        name="my-lab-comments",
+    ),
     path(
         "sections/<int:section_id>/labs/<str:code>/comments",
-        views.SectionLabCommentsView.as_view(),
+        views_lab_comments.SectionLabCommentsView.as_view(),
         name="section-lab-comments",
     ),
     path(
         "sections/<int:section_id>/labs/<str:code>/comments/state",
-        views.SectionLabCommentsStateView.as_view(),
+        views_lab_comments.SectionLabCommentsStateView.as_view(),
         name="section-lab-comments-state",
     ),
     path(
         "sections/<int:section_id>/labs/<str:code>/comments/<int:message_id>",
-        views.SectionLabCommentMessageView.as_view(),
+        views_lab_comments.SectionLabCommentMessageView.as_view(),
         name="section-lab-comment-message",
     ),
-    path("me/announcements", views.MyAnnouncementsView.as_view(), name="my-announcements"),
+    path(
+        "me/announcements",
+        views_announcements.MyAnnouncementsView.as_view(),
+        name="my-announcements",
+    ),
     path(
         "sections/<int:section_id>/announcements",
-        views.SectionAnnouncementsView.as_view(),
+        views_announcements.SectionAnnouncementsView.as_view(),
         name="section-announcements",
     ),
     path(
         "sections/<int:section_id>/announcements/<int:announcement_id>",
-        views.SectionAnnouncementView.as_view(),
+        views_announcements.SectionAnnouncementView.as_view(),
         name="section-announcement",
     ),
 ]

@@ -5,6 +5,7 @@ import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Activity, HEARTBEAT_MS } from "../lab/activity";
 import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
+import { type LabPolicy, watchLabWindow } from "../lab/windowWatch";
 import { SaveIndicator } from "../lab/SaveIndicator";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
@@ -150,6 +151,28 @@ export default function LabPage({ code }: { code: string }) {
     };
   }, [code, loaded, canSave]);
 
+  // #594 (ACC-06): oyna o'zgarsa — avval oxirgi o'zgarishlar yuboriladi; qayta ochilsa saqlash davom etadi
+  // (sahifa yopiq holatda ochilgan bo'lsa — qayta yuklanadi, lokal nusxa `Autosave.initial` da tiklanadi).
+  const [opened, setOpened] = useState<{
+    for: Loaded;
+    policy: LabPolicy;
+  } | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    return watchLabWindow(code, {
+      isClosed: () => !canSave || saver.current?.closed === true,
+      onClosing: () => void saver.current?.flush(),
+      onOpened: (next) => {
+        if (!canSave) {
+          setReload((r) => r + 1);
+          return;
+        }
+        setOpened({ for: loaded, policy: next });
+        saver.current?.resume();
+      },
+    });
+  }, [code, loaded, canSave]);
+
   // MON-06: o'qituvchi paneli uchun faollik — heartbeat, qadam, xato (xatosi laboratoriyani buzmaydi).
   const activity = useRef<Activity | null>(null);
   useEffect(() => {
@@ -277,7 +300,8 @@ export default function LabPage({ code }: { code: string }) {
   }
 
   const title = loaded?.topic ? `${code}. ${loaded.topic.title}` : code;
-  const policy = loaded?.work.policy;
+  const policy =
+    opened && opened.for === loaded ? opened.policy : loaded?.work.policy;
   const lab = loaded?.topic?.lab;
   return (
     <main className="app lab">
