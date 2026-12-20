@@ -17,7 +17,7 @@ from django.core.management import CommandError, call_command
 from django.utils import timezone
 
 from apps.audit.models import Action, AuditLog
-from apps.grading import service
+from apps.grading import queue
 from apps.grading.models import (
     Assignment,
     Level,
@@ -60,7 +60,7 @@ def _error(record: StudentAssignment, error: str, minutes_ago: int, **extra: Any
 @pytest.fixture
 def dispatched(monkeypatch: pytest.MonkeyPatch) -> list[int]:
     calls: list[int] = []
-    monkeypatch.setattr(service, "_dispatch", calls.append)
+    monkeypatch.setattr(queue, "_dispatch", calls.append)
     return calls
 
 
