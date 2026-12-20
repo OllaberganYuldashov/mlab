@@ -14,7 +14,7 @@ from django.test import override_settings
 from django.utils import timezone
 
 from apps.courses.models import Topic
-from apps.grading import service
+from apps.grading import queue, service
 from apps.grading.content import import_labs
 from apps.grading.models import Assignment, Submission
 from apps.grading.sandbox import fake
@@ -40,7 +40,7 @@ def _clean() -> Iterator[None]:
 @pytest.fixture
 def events(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, dict[str, Any]]]:
     sent: list[tuple[int, dict[str, Any]]] = []
-    monkeypatch.setattr(service, "user_event", lambda uid, msg: sent.append((uid, msg)))
+    monkeypatch.setattr(queue, "user_event", lambda uid, msg: sent.append((uid, msg)))
     return sent
 
 
@@ -252,7 +252,7 @@ def test_agr_04_realtime_send_failure_does_not_break_submit(
         raise ConnectionError("redis yo'q")
 
     monkeypatch.setattr(realtime, "_send", boom)
-    monkeypatch.setattr(service, "_dispatch", lambda _pk: None)
+    monkeypatch.setattr(queue, "_dispatch", lambda _pk: None)
     with django_capture_on_commit_callbacks(execute=True):
         response = _post(membership)
     assert response.status_code == 202
