@@ -5,6 +5,7 @@ import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Activity, HEARTBEAT_MS } from "../lab/activity";
 import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
+import { type LabPolicy, watchLabWindow } from "../lab/windowWatch";
 import { SaveIndicator } from "../lab/SaveIndicator";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
@@ -17,7 +18,11 @@ import { getRuntime } from "../lab/runtime";
 import { findAppSource } from "../lab/stlite";
 import StreamlitPanel from "../lab/StreamlitPanel";
 import TutorPanel from "../lab/TutorPanel";
-import { type Notebook as NotebookState, emptyNotebook, newCellId } from "../lab/notebook";
+import {
+  type Notebook as NotebookState,
+  emptyNotebook,
+  newCellId,
+} from "../lab/notebook";
 import { Link } from "../Link";
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
@@ -105,8 +110,12 @@ export default function LabPage({ code }: { code: string }) {
   const [notebookKey, setNotebookKey] = useState(0);
   const [shown, setShown] = useState<NotebookState | null>(null);
   const [taskWidth, setTaskWidth] = useState(290);
-  const [taskCollapsed, setTaskCollapsed] = useState(() => readFlag(TASK_COLLAPSED_KEY));
-  const [tutorCollapsed, setTutorCollapsed] = useState(() => readFlag(TUTOR_COLLAPSED_KEY));
+  const [taskCollapsed, setTaskCollapsed] = useState(() =>
+    readFlag(TASK_COLLAPSED_KEY),
+  );
+  const [tutorCollapsed, setTutorCollapsed] = useState(() =>
+    readFlag(TUTOR_COLLAPSED_KEY),
+  );
   const saver = useRef<Autosave | null>(null);
   // AGR-01: "Tekshirish" notebook'ning eng so'nggi holatini oladi (saqlanmagan o'zgarishlar ham).
   const latest = useRef<NotebookState | null>(null);
@@ -137,6 +146,28 @@ export default function LabPage({ code }: { code: string }) {
       autosave.stop();
       saver.current = null;
     };
+  }, [code, loaded, canSave]);
+
+  // #594 (ACC-06): oyna o'zgarsa — avval oxirgi o'zgarishlar yuboriladi; qayta ochilsa saqlash davom etadi
+  // (sahifa yopiq holatda ochilgan bo'lsa — qayta yuklanadi, lokal nusxa `Autosave.initial` da tiklanadi).
+  const [opened, setOpened] = useState<{
+    for: Loaded;
+    policy: LabPolicy;
+  } | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    return watchLabWindow(code, {
+      isClosed: () => !canSave || saver.current?.closed === true,
+      onClosing: () => void saver.current?.flush(),
+      onOpened: (next) => {
+        if (!canSave) {
+          setReload((r) => r + 1);
+          return;
+        }
+        setOpened({ for: loaded, policy: next });
+        saver.current?.resume();
+      },
+    });
   }, [code, loaded, canSave]);
 
   // MON-06: o'qituvchi paneli uchun faollik — heartbeat, qadam, xato (xatosi laboratoriyani buzmaydi).
@@ -214,7 +245,10 @@ export default function LabPage({ code }: { code: string }) {
       const base = latest.current ?? loaded.notebook;
       const next: NotebookState = {
         ...base,
-        cells: [...base.cells, { id: newCellId(), type: "code", source: snippet }],
+        cells: [
+          ...base.cells,
+          { id: newCellId(), type: "code", source: snippet },
+        ],
       };
       latest.current = next;
       saver.current?.change(next);
@@ -263,7 +297,8 @@ export default function LabPage({ code }: { code: string }) {
   }
 
   const title = loaded?.topic ? `${code}. ${loaded.topic.title}` : code;
-  const policy = loaded?.work.policy;
+  const policy =
+    opened && opened.for === loaded ? opened.policy : loaded?.work.policy;
   const lab = loaded?.topic?.lab;
   return (
     <main className="app lab">
@@ -359,8 +394,10 @@ export default function LabPage({ code }: { code: string }) {
                 tabIndex={0}
                 onPointerDown={startResize}
                 onKeyDown={(e) => {
-                  if (e.key === "ArrowRight") setTaskWidth((w) => Math.min(520, w + 24));
-                  if (e.key === "ArrowLeft") setTaskWidth((w) => Math.max(220, w - 24));
+                  if (e.key === "ArrowRight")
+                    setTaskWidth((w) => Math.min(520, w + 24));
+                  if (e.key === "ArrowLeft")
+                    setTaskWidth((w) => Math.max(220, w - 24));
                 }}
               />
             </>
@@ -399,7 +436,9 @@ export default function LabPage({ code }: { code: string }) {
             <NotebookView
               key={notebookKey}
               initial={shown ?? loaded.notebook}
-              saveIndicator={<SaveIndicator status={status} onResolve={resolve} />}
+              saveIndicator={
+                <SaveIndicator status={status} onResolve={resolve} />
+              }
               onChange={(nb) => {
                 latest.current = nb;
                 saver.current?.change(nb);
