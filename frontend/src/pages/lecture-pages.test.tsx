@@ -82,8 +82,11 @@ describe("ma'ruzalar (CNT-02)", () => {
     });
     const user = userEvent.setup();
     visit("/topics/M01");
-    render(<App />);
+    const { container } = render(<App />);
     expect(await screen.findByRole("heading", { name: "Kirish" })).toBeInTheDocument();
+    const lectureBody = container.querySelector(".card.lecture-step .lecture-body");
+    expect(lectureBody).not.toBeNull();
+    expect(lectureBody).toHaveTextContent("ML — ma'lumotdan o'rganish.");
     expect(screen.getByText("Qadam 1 / 3")).toBeInTheDocument();
     expect(screen.getByText("ML").tagName).toBe("STRONG");
     expect(screen.getByRole("img", { name: "Chiziq" })).toHaveAttribute("src", "/api/course/images/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");

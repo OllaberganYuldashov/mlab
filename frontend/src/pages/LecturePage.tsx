@@ -232,25 +232,27 @@ export default function LecturePage({
           <h2 id="step-title" tabIndex={-1} ref={heading}>
             {step.title}
           </h2>
-          <Markdown
-            key={`${code}-${step.order}`}
-            text={step.body}
-            renderCode={(info, blockIndex) => (
-              <TryBlock
-                key={`${code}-${step.order}-${blockIndex}`}
-                blockId={`${code}-s${step.order}-b${blockIndex}`}
-                info={info}
-              />
-            )}
-            renderGlossaryTerm={(label, target, key) => {
-              const entry = glossaryMap.get(target.toLowerCase());
-              return entry ? (
-                <GlossaryPopover key={key} label={label} entry={entry} />
-              ) : (
-                label
-              );
-            }}
-          />
+          <div className="lecture-body">
+            <Markdown
+              key={`${code}-${step.order}`}
+              text={step.body}
+              renderCode={(info, blockIndex) => (
+                <TryBlock
+                  key={`${code}-${step.order}-${blockIndex}`}
+                  blockId={`${code}-s${step.order}-b${blockIndex}`}
+                  info={info}
+                />
+              )}
+              renderGlossaryTerm={(label, target, key) => {
+                const entry = glossaryMap.get(target.toLowerCase());
+                return entry ? (
+                  <GlossaryPopover key={key} label={label} entry={entry} />
+                ) : (
+                  label
+                );
+              }}
+            />
+          </div>
           {step.question && (
             <QuickQuestionBox
               key={`q-${code}-${step.order}`}
