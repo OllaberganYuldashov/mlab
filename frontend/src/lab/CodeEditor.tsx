@@ -25,14 +25,15 @@ export default function CodeEditor({
   readOnly = false,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const latest = useRef({ onChange, onRun, onPaste, onReady });
+  const editorRef = useRef<{ setLabel(label: string): void; destroy(): void } | null>(null);
+  const latest = useRef({ label, onChange, onRun, onPaste, onReady });
   useEffect(() => {
-    latest.current = { onChange, onRun, onPaste, onReady };
-  }, [onChange, onRun, onPaste, onReady]);
+    latest.current = { label, onChange, onRun, onPaste, onReady };
+  }, [label, onChange, onRun, onPaste, onReady]);
   const guarded = onPaste !== undefined;
 
   useEffect(() => {
-    let editor: { destroy(): void } | null = null;
+    let editor: { setLabel(label: string): void; destroy(): void } | null = null;
     let cancelled = false;
     void import("./codemirror").then(({ createEditor }) => {
       if (cancelled || !host.current) return;
@@ -40,7 +41,7 @@ export default function CodeEditor({
         parent: host.current,
         value,
         language,
-        label,
+        label: latest.current.label,
         onChange: (v) => latest.current.onChange(v),
         onRun: (action) => latest.current.onRun(action),
         readOnly,
@@ -50,15 +51,21 @@ export default function CodeEditor({
             }
           : {}),
       });
+      editorRef.current = editor;
       latest.current.onReady?.();
     });
     return () => {
       cancelled = true;
       editor?.destroy();
+      editorRef.current = null;
     };
     // Muharrir faqat bir marta yaratiladi; keyingi qiymatlar uning o'zida.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
+
+  useEffect(() => {
+    editorRef.current?.setLabel(label);
+  }, [label]);
 
   return <div ref={host} className="code-editor" />;
 }

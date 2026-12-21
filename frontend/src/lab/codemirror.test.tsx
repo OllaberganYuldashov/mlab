@@ -49,7 +49,9 @@ describe("NFR-14: codemirror.ts va CodeEditor (#446)", () => {
     expect(onRun).toHaveBeenNthCalledWith(2, "next");
     expect(onRun).toHaveBeenNthCalledWith(3, "insert");
 
-    // Tema o'zgarganda CodeMirror qayta sozlanadi
+    // Tema va aria-label dinamik yangilanadi (#586)
+    editor.setLabel("Kod katagi 3");
+    expect(content?.getAttribute("aria-label")).toBe("Kod katagi 3");
     applyTheme("dark");
     expect(parent.querySelector(".cm-editor")).not.toBeNull();
     applyTheme("light");
@@ -130,7 +132,7 @@ describe("NFR-14: codemirror.ts va CodeEditor (#446)", () => {
     const onPaste = vi.fn(() => false);
     const onReady = vi.fn();
 
-    const { container, unmount } = render(
+    const { container, rerender, unmount } = render(
       <CodeEditor
         value="print(1)"
         language="python"
@@ -150,6 +152,18 @@ describe("NFR-14: codemirror.ts va CodeEditor (#446)", () => {
     expect(onReady).toHaveBeenCalledTimes(1);
 
     expect(content.getAttribute("aria-label")).toBe("Muharrir 1");
+    rerender(
+      <CodeEditor
+        value="print(1)"
+        language="python"
+        label="Muharrir 2"
+        onChange={onChange}
+        onRun={onRun}
+        onPaste={onPaste}
+        onReady={onReady}
+      />,
+    );
+    expect(content.getAttribute("aria-label")).toBe("Muharrir 2");
     fireEvent.keyDown(content, { key: "Enter", shiftKey: true });
     expect(onRun).toHaveBeenCalledWith("next");
 
