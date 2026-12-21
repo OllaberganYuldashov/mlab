@@ -249,70 +249,69 @@
 
 ## frontend/src
 
-- `frontend/src/activity/usePageView.ts` — RPT-03 (#508): sahifa ko'rish va onlayn vaqt hodisalarini `/api/me/activity` ga yuborish.
-- `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
 - `frontend/src/App.tsx`
 - `frontend/src/Avatar.tsx` — AUTH-09 (#366): foydalanuvchi avatari — rasm bo'lsa `<img>`, bo'lmasa yoki xato bo'lsa bosh harflar.
 - `frontend/src/Breadcrumbs.tsx` — UI-07 (#347; NFR-12): sahifa yo'li (breadcrumbs) — har ichki sahifadan bosh sahifaga aniq qaytish.
+- `frontend/src/ErrorBoundary.tsx` — NFR-12 (#444): ilova darajasidagi ErrorBoundary — kutilmagan render xatolarini tutib, o'zbekcha xabar ko'rsatadi.
+- `frontend/src/GlossaryPopover.tsx` — CNT-02 (#357): ma'ruza ichidagi glossariy atamasi va qalqib chiquvchi ta'rif oynasi (popover).
+- `frontend/src/Link.tsx`
+- `frontend/src/LogoMark.tsx` — MLab logotipi belgisi (#515): "M" — neyron tarmoq grafi, o'rtadagi urg'u tugun "o'rganish" nuqtasi.
+- `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
+- `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
+- `frontend/src/activity/usePageView.ts` — RPT-03 (#508): sahifa ko'rish va onlayn vaqt hodisalarini `/api/me/activity` ga yuborish.
+- `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
 - `frontend/src/chat/AnnouncementsPanel.tsx` — COM-03: guruh e'lonlari. Talaba — `/api/me/announcements` (bosh sahifa va laboratoriya, faqat
-- `frontend/src/chat/chat.ts` — Guruh chati (COM-01, COM-04): xabar turlari, suhbatlar ro'yxati, o'qilmaganlar soni, rasm tekshiruvi.
 - `frontend/src/chat/ChatComposer.tsx` — COM-04 (#368): matn va rasm (fayl yoki Ctrl+V screenshot) yuborish formasi.
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, COM-02, COM-04, SET-05 (#368): messenjer uslubidagi chat — chapda suhbatlar (Guruh,
 - `frontend/src/chat/ImageLightbox.tsx` — COM-04 (#368): chatdagi rasmni kattalashtirib ko'rish oynasi (Escape va WCAG AA).
 - `frontend/src/chat/LabCommentsPanel.tsx` — COM-04 (#368): laboratoriya izohlari paneli. Talaba sahifasida kanal ochiq bo'lsa ko'rinadi
+- `frontend/src/chat/chat.ts` — Guruh chati (COM-01, COM-04): xabar turlari, suhbatlar ro'yxati, o'qilmaganlar soni, rasm tekshiruvi.
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da kk.oo.yyyy SS:DD (24 soat) ko'rsatiladi (SRS, UI-11 #355).
-- `frontend/src/ErrorBoundary.tsx` — NFR-12 (#444): ilova darajasidagi ErrorBoundary — kutilmagan render xatolarini tutib, o'zbekcha xabar ko'rsatadi.
 - `frontend/src/gamification/BadgeList.tsx` — GAM-03 (#608): profildagi nishonlar — belgi, nom va shart; olinmaganlari xira.
-- `frontend/src/gamification/xp.ts` — XP, daraja va nishonlar (GAM-02, GAM-03; #608): `GET /api/me/xp` — faqat talaba uchun.
 - `frontend/src/gamification/XpChip.tsx` — GAM-02 (#608): yuqori paneldagi daraja va XP chipi; keyingi darajagacha — tooltip va progress.
+- `frontend/src/gamification/xp.ts` — XP, daraja va nishonlar (GAM-02, GAM-03; #608): `GET /api/me/xp` — faqat talaba uchun.
 - `frontend/src/glossary.ts` — CNT-02 (#357): kurs glossariysi ma'lumotlari va tezkor qidiruv xaritasi.
-- `frontend/src/GlossaryPopover.tsx` — CNT-02 (#357): ma'ruza ichidagi glossariy atamasi va qalqib chiquvchi ta'rif oynasi (popover).
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
-- `frontend/src/lab/activity.ts` — Laboratoriyadagi faollik (I4-02; MON-02, MON-06). Server: `POST /api/labs/{code}/activity` (204).
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
-- `frontend/src/lab/autosave.ts` — Laboratoriya avtosaqlashi (I2-17; LAB-05). Server: `PUT /api/labs/{code}/work` (optimistik `version`).
-- `frontend/src/lab/checker.ts` — "Tekshirish" (I3-04; AGR-01, LAB-07): ko'rinadigan testlar brauzerdagi Python'da (Pyodide worker).
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
-- `frontend/src/lab/codemirror.ts` — CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262, UI-05 #248). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi.
 - `frontend/src/lab/HelpButton.tsx` — MON-04: "✋ Yordam so'rash" — talaba qo'l ko'taradi yoki bekor qiladi. Server: `/api/labs/{code}/help`.
-- `frontend/src/lab/mlab.ts` — LAB-04: `mlab` yordamchi moduli (Python manbasi) — laboratoriya worker'i va stlite ilovasi (ADR-0008) uchun bitta manba.
-- `frontend/src/lab/notebook.ts` — Notebook holati (LAB-01) — server `apps/labs/notebook.py` bilan bir xil shakl: faqat kataklar manbasi.
 - `frontend/src/lab/NotebookView.tsx` — Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti).
-- `frontend/src/lab/paste.ts` — INT-01, ACC-09: laboratoriyadagi paste qoidalari (server `GET /api/labs/{code}/work` beradi).
-- `frontend/src/lab/protocol.ts` — Sahifa ↔ Pyodide worker xabarlari (I2-13; LAB-02). Kod faqat worker'da bajariladi (AGR-03 — serverda emas).
-- `frontend/src/lab/pyodide.worker.ts` — Pyodide Web Worker (I2-13; LAB-02, LAB-03, ADR-0006). Python shu oqimda ishlaydi — sahifa qotmaydi.
 - `frontend/src/lab/RunnableCode.tsx` — CNT-02 "O'zing sinab ko'r": kod brauzerdagi Pyodide'da bajariladi (LAB-02, AGR-03).
-- `frontend/src/lab/runtime.ts` — Sahifa tomonidagi Python muhiti (I2-13). Bitta worker — bitta Python (NFR-02: bir tab, bir interpretator).
 - `frontend/src/lab/SaveIndicator.tsx` — Avtosaqlash holati indikatori (LAB-04, LAB-05).
-- `frontend/src/lab/stlite.ts` — LAB-08, ADR-0008: brauzerdagi Streamlit (stlite). Ilova kodi — notebook'dagi birinchi qatori `# app.py` bo'lgan katak.
 - `frontend/src/lab/StreamlitPanel.tsx` — LAB-08 (ADR-0008): "Veb ilova" — notebook'dagi `# app.py` katagini brauzerdagi Streamlit'da (stlite) ishga tushiradi.
-- `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
 - `frontend/src/lab/SubmitPanel.tsx` — "Topshirish" paneli (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): kod serverga, navbatdagi o'rin va holat real vaqtda,
 - `frontend/src/lab/TeacherMessages.tsx` — MON-05: o'qituvchidan kelgan shaxsiy xabarlar (laboratoriya sahifasida). Manba — `GET /api/labs/{code}/messages`
 - `frontend/src/lab/TutorPanel.tsx` — AI-01, AI-03, LAB-07 (I4-15, #231): laboratoriyadagi Ustoz-AI paneli.
+- `frontend/src/lab/activity.ts` — Laboratoriyadagi faollik (I4-02; MON-02, MON-06). Server: `POST /api/labs/{code}/activity` (204).
+- `frontend/src/lab/autosave.ts` — Laboratoriya avtosaqlashi (I2-17; LAB-05). Server: `PUT /api/labs/{code}/work` (optimistik `version`).
+- `frontend/src/lab/checker.ts` — "Tekshirish" (I3-04; AGR-01, LAB-07): ko'rinadigan testlar brauzerdagi Python'da (Pyodide worker).
+- `frontend/src/lab/codemirror.ts` — CodeMirror 6 sozlamasi (ADR-0006, UI-02b #262, UI-05 #248). Faqat laboratoriya sahifasida dinamik `import()` bilan yuklanadi.
+- `frontend/src/lab/mlab.ts` — LAB-04: `mlab` yordamchi moduli (Python manbasi) — laboratoriya worker'i va stlite ilovasi (ADR-0008) uchun bitta manba.
+- `frontend/src/lab/notebook.ts` — Notebook holati (LAB-01) — server `apps/labs/notebook.py` bilan bir xil shakl: faqat kataklar manbasi.
+- `frontend/src/lab/paste.ts` — INT-01, ACC-09: laboratoriyadagi paste qoidalari (server `GET /api/labs/{code}/work` beradi).
+- `frontend/src/lab/protocol.ts` — Sahifa ↔ Pyodide worker xabarlari (I2-13; LAB-02). Kod faqat worker'da bajariladi (AGR-03 — serverda emas).
+- `frontend/src/lab/pyodide.worker.ts` — Pyodide Web Worker (I2-13; LAB-02, LAB-03, ADR-0006). Python shu oqimda ishlaydi — sahifa qotmaydi.
+- `frontend/src/lab/runtime.ts` — Sahifa tomonidagi Python muhiti (I2-13). Bitta worker — bitta Python (NFR-02: bir tab, bir interpretator).
+- `frontend/src/lab/stlite.ts` — LAB-08, ADR-0008: brauzerdagi Streamlit (stlite). Ilova kodi — notebook'dagi birinchi qatori `# app.py` bo'lgan katak.
+- `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
 - `frontend/src/lab/windowWatch.ts` — #594 (ACC-06, LAB-05): laboratoriya oynasi holatini kuzatish. `/ws/student` dagi `window.changed`
-- `frontend/src/Link.tsx`
-- `frontend/src/live/connection.ts` — #582 (MON-10, J1): ulanish holati — WS ochiqmi va brauzer tarmoqdami.
 - `frontend/src/live/ConnectionIndicator.tsx` — #582 (MON-10, J1): ulanish indikatori — yashil (jonli), sariq (qayta ulanmoqda / polling), qizil (uzilgan).
 - `frontend/src/live/LiveChip.tsx` — #582 (MON-10, J2): o'qituvchi yuqori panelida "Jonli (N)" — `GET /api/me/live-count` (har 30 s).
+- `frontend/src/live/connection.ts` — #582 (MON-10, J1): ulanish holati — WS ochiqmi va brauzer tarmoqdami.
 - `frontend/src/live/presence.ts` — #582 (MON-09, MON-10): talaba sahifasi faoliyat kontekstini `POST /api/me/presence` ga yuboradi —
-- `frontend/src/LogoMark.tsx` — MLab logotipi belgisi (#515): "M" — neyron tarmoq grafi, o'rtadagi urg'u tugun "o'rganish" nuqtasi.
 - `frontend/src/main.tsx`
 - `frontend/src/markdown.tsx` — Ma'ruza matni uchun kichik Markdown renderer (CNT-02). Natija — React elementlari, `innerHTML` yo'q:
-- `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
 - `frontend/src/monitor/HelpQueue.tsx` — MON-04: yordam navbati — so'ralgan vaqt bo'yicha (birinchi so'ragan — birinchi). Manba — plitkalardagi
-- `frontend/src/monitor/live.ts` — Jonli monitoring (I4-04; MON-01, MON-06): snapshot `GET /api/sections/{id}/monitoring?topic=` va
 - `frontend/src/monitor/MessageForm.tsx` — MON-05: o'qituvchi talabaga shaxsiy xabar yoki maslahat yuboradi (talaba kodi paneli ostida).
-- `frontend/src/monitor/queue.ts` — MON-04: yordam navbati tartibi — so'raganlar, birinchi so'ragan birinchi (plitkalardan, so'rovsiz).
 - `frontend/src/monitor/StepChart.tsx` — MON-07: qadamlar bo'yicha taqsimot — jadval (ekran o'quvchi uchun) va unda CSS ustun (yangi kutubxonasiz).
-- `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
 - `frontend/src/monitor/StudentCode.tsx` — MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish. Manba — avtosaqlangan `LabWork`
+- `frontend/src/monitor/live.ts` — Jonli monitoring (I4-04; MON-01, MON-06): snapshot `GET /api/sections/{id}/monitoring?topic=` va
+- `frontend/src/monitor/queue.ts` — MON-04: yordam navbati tartibi — so'raganlar, birinchi so'ragan birinchi (plitkalardan, so'rovsiz).
+- `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili va himoyalangan yo'llar (#595, AUTH-02).
 - `frontend/src/pages/ChangePasswordPage.tsx`
 - `frontend/src/pages/DatasetLabPage.tsx` — LAB-04 (#354): dataset bo'yicha erkin laboratoriya — topshiriqsiz, avtosaqlanuvchi notebook.
-- `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/DatasetsPage.tsx` — DAT-02, LAB-04 (#353, #354): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali va erkin laboratoriya.
-- `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
 - `frontend/src/pages/GlossaryPage.tsx` — CNT-02 (#357): glossariy sahifasi — alifbo bo'yicha guruhlangan atamalar va qidiruv.
 - `frontend/src/pages/JoinPage.tsx` — SEC-03: havola yoki QR orqali qo'shilish. Token URL'da; javobda faqat guruh nomi va o'qituvchi.
 - `frontend/src/pages/LabPage.tsx` — LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa.
@@ -334,37 +333,38 @@
 - `frontend/src/pages/SectionRequests.tsx` — SectionPage qismi: a'zolik so'rovlarini tasdiqlash yoki rad etish (SEC-04).
 - `frontend/src/pages/SectionSchedule.tsx` — Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10) — SectionWindowsPanel qismlari.
 - `frontend/src/pages/SectionSettingsPanel.tsx` — OpenAPI `SectionSettings` ichki lug'atlarini `PatchedOverridesRequest` kalitlariga toraytiradi.
-- `frontend/src/pages/SectionsPage.tsx`
 - `frontend/src/pages/SectionWindowsPanel.tsx` — `AccessWindowRow.topic` va `state` OpenAPI'da umumiy `Record<string, unknown>` — shu yerda toraytiriladi.
+- `frontend/src/pages/SectionsPage.tsx`
 - `frontend/src/pages/StudentHome.tsx` — `MyMembership.status` OpenAPI'da `string` — `StatusEnum` ga toraytiriladi (`t("membership.*")`).
 - `frontend/src/pages/SystemStatusPage.tsx` — ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`).
 - `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
 - `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi.
 - `frontend/src/pages/VerifyCertificatePage.tsx` — GRD-06 (I5-09, #308): ochiq sertifikat tekshirish sahifasi — QR havolasi `/verify/<token>`.
+- `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
+- `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
-- `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
 - `frontend/src/test-setup.ts`
 - `frontend/src/test-utils.ts` — Testlar uchun soxta backend: `fetch` ni almashtiradi va so'rovlarni yozib boradi.
 - `frontend/src/theme.ts` — Mavzu boshqaruvi (UI-02b, #262; NFR-13, NFR-15): Tizim / Yorug' (A) / Qorong'i (C) rejimi.
 - `frontend/src/time.ts` — Qolgan vaqt matni (uz.json formatlari). Manfiy — 0.
 - `frontend/src/ui/EmptyState.tsx` — NFR-12 (#588): umumiy bo'sh / topilmadi holati — belgi, sarlavha, izoh va bitta asosiy harakat.
 - `frontend/src/ui/ErrorState.tsx` — NFR-12 (#588): umumiy xato holati — role="alert", belgi, sarlavha, izoh va bitta asosiy harakat.
-- `frontend/src/ui/index.ts`
 - `frontend/src/ui/Skeleton.tsx` — NFR-12 (#588): maket sakramasligi uchun yuklanish skeleti.
+- `frontend/src/ui/index.ts`
 - `frontend/src/visual/DecisionBoundary.tsx` — CNT-03 `decision-boundary` (#358): logistik regressiya — C va chegara (threshold) slayderlari.
 - `frontend/src/visual/GradientDescent.tsx` — CNT-03 `gradient-descent` (#358): o'rganish tezligi va qadamlar — yo'qotish egri chizig'ida nuqta harakati.
 - `frontend/src/visual/KMeansSteps.tsx` — CNT-03 `kmeans-steps` (#359): k-means klasterlash — k slayderi va "Keyingi qadam" bilan markazlar siljishi.
 - `frontend/src/visual/Knn.tsx` — CNT-03 `knn`: k slayderi — qaror hududlari qanday o'zgaradi (kichik k — shovqinga sezgir, katta k — silliq).
 - `frontend/src/visual/LineFit.tsx` — CNT-03 `line-fit`: qiyalik (w) va siljish (b) slayderlari, chiziq va o'rtacha kvadrat xato (MSE).
-- `frontend/src/visual/math.ts` — Vizual qadamlar uchun sof hisoblar (CNT-03). Pyodide kerak emas — hammasi TS'da, darhol.
-- `frontend/src/visual/mathWidgets.ts` — CNT-03 (#358): gradient tushish, polinom regressiya va logistik chegara uchun sof hisoblar.
-- `frontend/src/visual/mathWidgets2.ts` — CNT-03 (#359): k-means, PCA, qarorlar daraxti va neyron uchun sof hisoblar.
 - `frontend/src/visual/Neuron.tsx` — CNT-03 `neuron` (#359): og'irlik (w), siljish (b) va aktivatsiya funksiyasi — chiqish grafigi.
 - `frontend/src/visual/PcaProject.tsx` — CNT-03 `pca-project` (#359): 2D nuqtalar, bosh komponent o'qi va proyeksiya dispersiyasi.
 - `frontend/src/visual/PolyFit.tsx` — CNT-03 `poly-fit` (#358): polinom darajasi slayderi — underfitting/overfitting, o'qitish va test MSE.
 - `frontend/src/visual/TreeDepth.tsx` — CNT-03 `tree-depth` (#359): qarorlar daraxti chuqurligi slayderi va qaror hududlari.
 - `frontend/src/visual/VisualBlock.tsx` — CNT-03: ```visual bloki (backend importda tekshirib JSON qilgan) → mos vidjet.
+- `frontend/src/visual/math.ts` — Vizual qadamlar uchun sof hisoblar (CNT-03). Pyodide kerak emas — hammasi TS'da, darhol.
+- `frontend/src/visual/mathWidgets.ts` — CNT-03 (#358): gradient tushish, polinom regressiya va logistik chegara uchun sof hisoblar.
+- `frontend/src/visual/mathWidgets2.ts` — CNT-03 (#359): k-means, PCA, qarorlar daraxti va neyron uchun sof hisoblar.
 - `frontend/src/ws/studentSocket.ts` — NFR-01, NFR-12 (#449): talaba uchun yagona umumiy `/ws/student` WebSocket menejeri (ref-counted).
 
 ## frontend/e2e
