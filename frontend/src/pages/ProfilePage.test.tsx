@@ -336,4 +336,54 @@ describe("AUTH-09 (#366): Profil sahifasi va avatar", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/login"));
     expect(new URLSearchParams(window.location.search).get("next")).toBe("/profile");
   });
+
+  it("o'zbekcha fayl tanlash tugmasi (label.btn) yashirin input bilan bog'langan va fayl nomini ko'rsatadi (#587 D-13)", async () => {
+    vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:http://localhost/preview-uz");
+    vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+    mockApi({
+      "GET /api/me/profile": () => ({ status: 200, body: PROFILE }),
+      "GET /api/directions": () => ({ status: 200, body: DIRECTIONS }),
+    });
+
+    const { container } = render(<ProfilePage me={STUDENT} onProfileUpdated={vi.fn()} />);
+    expect(await screen.findByDisplayValue(PROFILE.bio ?? "")).toBeInTheDocument();
+
+    const photoSection = screen.getByRole("region", { name: messages["profile.photoTitle"] });
+    const input = within(photoSection).getByLabelText(
+      messages["profile.photoLabel"],
+    ) as HTMLInputElement;
+    expect(input.type).toBe("file");
+    expect(input).toHaveClass("sr-only");
+
+    const label = container.querySelector(
+      `label[for="${input.id}"]`,
+    ) as HTMLLabelElement | null;
+    expect(label).not.toBeNull();
+    if (!label) throw new Error("Fayl tanlash label topilmadi");
+    expect(label).toHaveClass("btn");
+    expect(label.textContent).toBe(messages["profile.photoLabel"]);
+    expect(label.control).toBe(input);
+
+    // Fayl tanlanmagan holatda o'zbekcha matn ko'rinadi
+    expect(within(photoSection).getByText(messages["file.noneSelected"])).toBeInTheDocument();
+
+    // Label bosilganda bog'langan input'ga click hodisasi boradi
+    const onInputClick = vi.fn();
+    input.addEventListener("click", onInputClick);
+    const user = userEvent.setup();
+    await user.click(label);
+    expect(onInputClick).toHaveBeenCalledTimes(1);
+
+    // Fayl tanlanganda uning nomi ko'rinadi, bekor qilinganda dastlabki matnga qaytadi
+    const png = new File([new Uint8Array([137, 80, 78, 71])], "talaba-rasm.png", {
+      type: "image/png",
+    });
+    await user.upload(input, png);
+    expect(within(photoSection).getByText("talaba-rasm.png")).toBeInTheDocument();
+    expect(within(photoSection).queryByText(messages["file.noneSelected"])).toBeNull();
+
+    await user.click(within(photoSection).getByRole("button", { name: messages["profile.photoCancel"] }));
+    expect(within(photoSection).queryByText("talaba-rasm.png")).toBeNull();
+    expect(within(photoSection).getByText(messages["file.noneSelected"])).toBeInTheDocument();
+  });
 });
