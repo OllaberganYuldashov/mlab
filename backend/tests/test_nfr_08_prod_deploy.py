@@ -28,17 +28,34 @@ def test_nfr_08_only_caddy_publishes_ports() -> None:
     assert sorted(SERVICES["caddy"]["ports"]) == ["443:443", "80:80"]
 
 
+def test_adm_04_548_memory_limits_leave_500mb_for_os() -> None:
+    # NFR-18: uzoq ishlaydigan servislar + 2 ta sandbox konteyneri (2 x 512 MB) <= 3,5 GB.
+    # migrate va sandbox-image darhol tugaydi, hisobga kirmaydi.
+    transient = {"migrate", "sandbox-image"}
+    total = sum(mb(svc["mem_limit"]) for n, svc in SERVICES.items() if n not in transient)
+    assert total + 2 * 512 <= 3584, total
+
+
+@pytest.mark.parametrize("name", sorted(SERVICES))
+def test_adm_04_548_every_service_rotates_logs(name: str) -> None:
+    logging = SERVICES[name].get("logging")
+    assert logging, f"{name}: logging yo'q"
+    assert logging["driver"] == "json-file"
+    assert logging["options"] == {"max-size": "20m", "max-file": "5"}
+
+
 @pytest.mark.parametrize("name", sorted(SERVICES))
 def test_nfr_08_every_service_has_memory_limit(name: str) -> None:
     assert SERVICES[name].get("mem_limit"), f"{name}: mem_limit yo'q"
 
 
-def test_nfr_08_memory_budget_fits_4gb() -> None:
-    def mb(value: str) -> int:
-        match = re.fullmatch(r"(\d+)([mg])", value)
-        assert match, value
-        return int(match.group(1)) * (1024 if match.group(2) == "g" else 1)
+def mb(value: str) -> int:
+    match = re.fullmatch(r"(\d+)([mg])", value)
+    assert match, value
+    return int(match.group(1)) * (1024 if match.group(2) == "g" else 1)
 
+
+def test_nfr_08_memory_budget_fits_4gb() -> None:
     always_on = ("db", "redis", "web", "caddy")
     assert sum(mb(SERVICES[n]["mem_limit"]) for n in always_on) <= 2560  # 1.5 GB zaxira I3 uchun
 
