@@ -22,9 +22,26 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
   line-height: var(--line-height-tight);
   color: var(--text);
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-size: var(--h1);
+  font-weight: 700;
+}
+
+h2 {
+  font-family: var(--font-sans);
+  font-size: var(--h2);
+  font-weight: 700;
+}
+
+h3 {
+  font-family: var(--font-sans);
+  font-size: var(--h3);
+  font-weight: 600;
 }
 
 a {
@@ -781,9 +798,15 @@ textarea:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+.card h2,
+.card h3,
+.card-title {
+  font-family: var(--font-sans);
+}
+
 .card h2 {
   margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
+  font-size: var(--h3);
 }
 
 /* Jadvallar */
@@ -877,7 +900,7 @@ main section {
 
 .teacher-section-card h3 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--h3);
 }
 
 .teacher-section-stats {
@@ -1166,6 +1189,17 @@ main section {
 .breadcrumbs [aria-current="page"] {
   color: var(--muted);
   font-weight: 600;
+}
+
+/* CNT-02, NFR-13 (#589, D-15): ma'ruza matni o'qish kengligi (60–80 belgi/qator). */
+.lecture-body {
+  max-width: 72ch;
+}
+
+.lecture-body pre,
+.lecture-body table {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 .lecture-finish {

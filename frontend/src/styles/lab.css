@@ -92,7 +92,8 @@
 .lab-task h2,
 .lab-tutor h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-family: var(--font-sans);
+  font-size: var(--h3);
 }
 
 .lab-main-bar {

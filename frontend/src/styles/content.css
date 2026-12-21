@@ -64,6 +64,7 @@
 
 .lecture-step h2 {
   margin-top: 0;
+  font-size: var(--h2);
 }
 
 .lecture-img {

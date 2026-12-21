@@ -213,4 +213,45 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     expect(tokensIdx).toBeGreaterThan(-1);
     expect(baseIdx).toBeGreaterThan(tokensIdx);
   });
+
+  it("tipografika shkalasi (--h1/--h2/--h3), tizim shriftlari, serif chegarasi va .lecture-body 72ch (#589, NFR-13, CNT-02)", () => {
+    const tokensCss = readRelative("./tokens.css").replace(/\r\n/g, "\n");
+    const baseCss = readRelative("./base.css").replace(/\r\n/g, "\n");
+    const light = parseTokens(extractBlock(tokensCss, ":root {"));
+
+    // Sarlavha shkalasi tokenlari mavjud
+    expect(light["--h1"]).toBeTruthy();
+    expect(light["--h2"]).toBeTruthy();
+    expect(light["--h3"]).toBeTruthy();
+    expect(light["--font-serif"]).toBeTruthy();
+    expect(light["--font-sans"]).toBeTruthy();
+    expect(light["--font-mono"]).toBeTruthy();
+
+    // Yuklanmaydigan shriftlar ro'yxatdan olib tashlangan
+    expect(tokensCss).not.toContain("Source Sans 3");
+    expect(tokensCss).not.toContain("Cascadia Mono");
+
+    // base.css sarlavhalari tokenlar orqali; serif faqat h1 da, h2/h3 va karta sarlavhalari sans
+    const sharedHeadingBlock = extractBlock(baseCss, "\n\nh1,\nh2,\nh3 {");
+    expect(sharedHeadingBlock).not.toContain("font-family:");
+
+    const h1Block = extractBlock(baseCss, "\n\nh1 {");
+    expect(h1Block).toContain("font-size: var(--h1)");
+    expect(h1Block).toContain("font-family: var(--font-serif)");
+
+    const h2Block = extractBlock(baseCss, "\n\nh2 {");
+    expect(h2Block).toContain("font-size: var(--h2)");
+    expect(h2Block).toContain("font-family: var(--font-sans)");
+
+    const h3Block = extractBlock(baseCss, "\n\nh3 {");
+    expect(h3Block).toContain("font-size: var(--h3)");
+    expect(h3Block).toContain("font-family: var(--font-sans)");
+
+    const cardHeadingBlock = extractBlock(baseCss, "\n\n.card h2,\n.card h3,\n.card-title {");
+    expect(cardHeadingBlock).toContain("font-family: var(--font-sans)");
+
+    // Ma'ruza matni kengligi 72ch bilan chegaralangan
+    const lectureBodyBlock = extractBlock(baseCss, "\n.lecture-body {");
+    expect(lectureBodyBlock).toContain("max-width: 72ch");
+  });
 });
