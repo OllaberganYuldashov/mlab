@@ -20,6 +20,40 @@ const COMPONENT_LABEL: Record<ScoreComponentKey, MessageKey> = {
 
 const CERTIFICATE_THRESHOLD = 90;
 
+type TopicProgress = ApiSchema<"TopicProgress">;
+
+/** #593 (ACC-10): "Mustaqil" kartasidan har mavzuning mustaqil topshiriq sahifasiga havola. */
+function IndependentLinks() {
+  const [topics, setTopics] = useState<TopicProgress[]>([]);
+  useEffect(() => {
+    let active = true;
+    void api<ApiSchema<"MyProgress">>("/api/me/progress").then((res) => {
+      if (active && res.ok)
+        setTopics(res.data.topics.filter((x) => x.independent !== null && !x.locked));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (topics.length === 0) return null;
+  return (
+    <nav className="score-independent-links" aria-label={t("independent.listTitle")}>
+      <ul>
+        {topics.map((topic) => (
+          <li key={topic.code}>
+            <Link to={`/labs/${topic.code}/independent`}>
+              {topic.code}. {topic.title}
+            </Link>{" "}
+            <span className="muted">
+              {t(`independent.status.${topic.independent?.status ?? "not_started"}`)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 type LoadState =
   | { kind: "loading" }
   | { kind: "ready"; data: FinalScoreData }
@@ -240,6 +274,7 @@ export default function MyScoresPage() {
                         style={{ width: `${toWidthPercent(percentValue, 100)}%` }}
                       />
                     </div>
+                    {comp.key === "independent" && <IndependentLinks />}
                   </article>
                 );
               })}

@@ -25,6 +25,7 @@ const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const LabPage = lazy(() => import("./pages/LabPage"));
+const IndependentPage = lazy(() => import("./pages/IndependentPage"));
 const LecturePage = lazy(() => import("./pages/LecturePage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
@@ -205,6 +206,10 @@ export default function App() {
     const labMatch = /^\/labs\/([A-Z][0-9]{2})$/.exec(forcedPath);
     if (labMatch?.[1] && me?.role === "student") {
       return <LabPage key={labMatch[1]} code={labMatch[1]} />;
+    }
+    const independentMatch = /^\/labs\/([A-Z][0-9]{2})\/independent$/.exec(forcedPath);
+    if (independentMatch?.[1] && me?.role === "student") {
+      return <IndependentPage key={independentMatch[1]} code={independentMatch[1]} />;
     }
     const quizMatch = /^\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(forcedPath);
     if (quizMatch?.[1] && me?.role === "student") {

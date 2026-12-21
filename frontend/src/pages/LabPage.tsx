@@ -314,6 +314,9 @@ export default function LabPage({ code }: { code: string }) {
         ]}
       />
       <h1>{t("lab.title.page", { code: title })}</h1>
+      <p className="links lab-independent-link">
+        <Link to={`/labs/${code}/independent`}>{t("independent.link")}</Link>
+      </p>
       {error && (
         <div role="alert" className="alert alert-error error">
           <p>{error}</p>

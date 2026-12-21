@@ -12,6 +12,7 @@ import {
   isOpen,
   listSubmissions,
   type Submission,
+  type SubmitTarget,
   submitCode,
   watchSubmission,
 } from "./submissions";
@@ -163,11 +164,20 @@ export default function SubmitPanel({
   code,
   getCode,
   onGraded,
+  target = "lab",
+  disabled = false,
+  onClosed,
 }: {
   code: string;
   getCode: () => string;
   /** Urinish baholandi (masalan, challenge ochilgan bo'lishi mumkin — ADP-03). */
   onGraded?: () => void;
+  /** #593: mustaqil topshiriq urinishlari alohida endpoint'da (AGR-07). */
+  target?: SubmitTarget;
+  /** Topshirish yopiq (masalan, mustaqil topshiriq muddati o'tgan) — tarix baribir ko'rinadi. */
+  disabled?: boolean;
+  /** Server `independent_closed` qaytardi — sahifa holatni yangilashi uchun. */
+  onClosed?: () => void;
 }) {
   const [history, setHistory] = useState<Submission[]>([]);
   const [best, setBest] = useState<string | null>(null);
@@ -181,11 +191,11 @@ export default function SubmitPanel({
   }, [onGraded]);
 
   const reload = useCallback(async () => {
-    const res = await listSubmissions(code);
+    const res = await listSubmissions(code, target);
     if (!res.ok) return;
     setHistory(res.data.submissions);
     setBest(res.data.best_final_score);
-  }, [code]);
+  }, [code, target]);
 
   const watch = useCallback(
     (id: number) => {
@@ -202,7 +212,7 @@ export default function SubmitPanel({
   // Sahifa ochilganda (yoki qayta ulanishda): tarix va ochiq urinish bo'lsa — kuzatish (AGR-04).
   useEffect(() => {
     let active = true;
-    void listSubmissions(code).then((res) => {
+    void listSubmissions(code, target).then((res) => {
       if (!active || !res.ok) return;
       setHistory(res.data.submissions);
       setBest(res.data.best_final_score);
@@ -225,7 +235,7 @@ export default function SubmitPanel({
       active = false;
       stopWatch.current?.();
     };
-  }, [code, watch]);
+  }, [code, target, watch]);
 
   async function submit() {
     const source = getCode();
@@ -236,7 +246,7 @@ export default function SubmitPanel({
     setSending(true);
     setMessage(null);
     try {
-      const res = await submitCode(code, source);
+      const res = await submitCode(code, source, target);
       if (res.ok) {
         setCurrent(res.data);
         setHistory((h) => [res.data, ...h]);
@@ -244,6 +254,7 @@ export default function SubmitPanel({
         return;
       }
       const reason = (res.data as { code?: string } | null)?.code;
+      if (reason === "independent_closed") onClosed?.();
       setMessage(
         res.networkError
           ? t("common.networkError")
@@ -251,18 +262,20 @@ export default function SubmitPanel({
             ? t("lab.submit.pending")
             : reason === "lab_closed"
               ? t("save.closed")
-              : reason === "submission_cooldown"
-                ? errorText(res.data)
-                : res.status === 429
-                  ? t("lab.submit.tooMany")
-                  : t("common.unexpectedError"),
+              : reason === "independent_closed"
+                ? t("independent.closed")
+                : reason === "submission_cooldown"
+                  ? errorText(res.data)
+                  : res.status === 429
+                    ? t("lab.submit.tooMany")
+                    : t("common.unexpectedError"),
       );
     } finally {
       setSending(false);
     }
   }
 
-  const busy = sending || (current !== null && isOpen(current));
+  const busy = disabled || sending || (current !== null && isOpen(current));
   return (
     <section className="submit-panel" aria-label={t("lab.submit.title")}>
       <button

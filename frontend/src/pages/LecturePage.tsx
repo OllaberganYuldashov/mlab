@@ -293,6 +293,9 @@ export default function LecturePage({
           <Link className="btn btn-secondary" to={`/topics/${code}/quiz`}>
             {t("topics.quiz")}
           </Link>
+          <Link className="btn btn-secondary" to={`/labs/${code}/independent`}>
+            {t("independent.link")}
+          </Link>
         </div>
       )}
     </main>
