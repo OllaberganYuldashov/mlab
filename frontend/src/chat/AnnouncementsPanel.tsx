@@ -4,8 +4,9 @@
  * Real vaqt: `announcements.changed` kelganda ro'yxat qayta olinadi (kanalda matn yo'q); ulanish
  * bo'lmasa har POLL_MS da. Matn React matni — HTML talqin qilinmaydi.
  */
-import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
+import ConfirmDialog from "../ConfirmDialog";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import {
@@ -44,6 +45,10 @@ export default function AnnouncementsPanel({
   const [text, setText] = useState("");
   const [editing, setEditing] = useState<number | null>(null);
   const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [pendingDelete, setPendingDelete] = useState<Announcement | null>(null);
+  const deleteTriggerRef = useRef<HTMLElement | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -122,24 +127,48 @@ export default function AnnouncementsPanel({
 
   async function publish(event: FormEvent) {
     event.preventDefault();
-    if (!text.trim()) return;
-    const res = await api(url, { method: "POST", body: { text } });
-    if (await done(res.ok)) setText("");
+    if (busyRef.current || !text.trim()) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const res = await api(url, { method: "POST", body: { text } });
+      if (await done(res.ok)) setText("");
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
   async function save(event: FormEvent, id: number) {
     event.preventDefault();
-    if (!draft.trim()) return;
-    const res = await api(`${url}/${id}`, {
-      method: "PATCH",
-      body: { text: draft },
-    });
-    if (await done(res.ok)) setEditing(null);
+    if (busyRef.current || !draft.trim()) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const res = await api(`${url}/${id}`, {
+        method: "PATCH",
+        body: { text: draft },
+      });
+      if (await done(res.ok)) setEditing(null);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
-  async function remove(id: number) {
-    const res = await api(`${url}/${id}`, { method: "DELETE" });
-    await done(res.ok);
+  async function confirmRemove() {
+    if (!pendingDelete || busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    const id = pendingDelete.id;
+    try {
+      const res = await api(`${url}/${id}`, { method: "DELETE" });
+      await done(res.ok);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+      setPendingDelete(null);
+    }
   }
 
   if (!staff && items.length === 0) return null;
@@ -174,13 +203,14 @@ export default function AnnouncementsPanel({
                   <button
                     type="submit"
                     className="btn-primary btn-sm"
-                    disabled={!draft.trim()}
+                    disabled={busy || !draft.trim()}
                   >
                     {t("announcements.save")}
                   </button>
                   <button
                     type="button"
                     className="btn-secondary btn-sm"
+                    disabled={busy}
                     onClick={() => setEditing(null)}
                   >
                     {t("announcements.cancel")}
@@ -194,6 +224,7 @@ export default function AnnouncementsPanel({
                   <button
                     type="button"
                     className="btn-secondary btn-sm"
+                    disabled={busy}
                     onClick={() => {
                       setEditing(a.id);
                       setDraft(a.text);
@@ -203,8 +234,12 @@ export default function AnnouncementsPanel({
                   </button>
                   <button
                     type="button"
-                    className="btn-danger btn-sm"
-                    onClick={() => void remove(a.id)}
+                    className="btn-danger-outline btn-sm"
+                    disabled={busy}
+                    onClick={(e) => {
+                      deleteTriggerRef.current = e.currentTarget;
+                      setPendingDelete(a);
+                    }}
                   >
                     {t("announcements.delete")}
                   </button>
@@ -228,12 +263,22 @@ export default function AnnouncementsPanel({
           <button
             type="submit"
             className="btn-primary"
-            disabled={!text.trim()}
+            disabled={busy || !text.trim()}
           >
             {t("announcements.publish")}
           </button>
         </form>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title={t("announcements.deleteConfirmTitle")}
+        body={t("announcements.deleteConfirmBody")}
+        confirmLabel={t("announcements.deleteConfirmOk")}
+        busy={busy}
+        triggerRef={deleteTriggerRef}
+        onConfirm={confirmRemove}
+        onCancel={() => setPendingDelete(null)}
+      />
       {error && (
         <p role="alert" className="alert alert-error">
           {error}

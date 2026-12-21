@@ -74,9 +74,11 @@ describe("guruh sozlamalari (SET-01..05)", () => {
     });
     render(<App />);
     const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: messages["settings.aiDisable"] }));
+    const sw = await screen.findByRole("switch", { name: messages["settings.ai_enabled"] });
+    expect(sw).toHaveAttribute("aria-checked", "true");
+    await user.click(sw);
     expect(await screen.findByText("AI tutor hozir: O'chirilgan")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: messages["settings.aiEnable"] })).toBeInTheDocument();
+    expect(sw).toHaveAttribute("aria-checked", "false");
     expect(calls.find((c) => c.path.endsWith("/ai/disable"))?.csrf).toBe("tok");
   });
 
@@ -146,6 +148,7 @@ describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
     await user.click(within(m01).getByRole("button", { name: messages["windows.openNow"] }));
     const m02 = screen.getByText("M02 Regressiya").closest("tr") as HTMLElement;
     await user.click(within(m02).getByRole("button", { name: messages["windows.close"] }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: messages["windows.closeConfirmOk"] }));
     await user.type(screen.getByLabelText(`${messages["windows.opensAt"]}: M01`), "01.12.2026 10:00");
     await user.type(screen.getByLabelText(`${messages["windows.closesAt"]}: M01`), "01.12.2026 11:20");
     await user.click(within(m01).getByLabelText(messages["windows.proctored"]));

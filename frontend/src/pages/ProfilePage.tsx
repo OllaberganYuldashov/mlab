@@ -325,7 +325,7 @@ export default function ProfilePage({
               {photoUrl && (
                 <button
                   type="button"
-                  className="btn-danger"
+                  className="btn-danger-outline"
                   disabled={photoBusy}
                   onClick={() => void deletePhoto()}
                 >

@@ -352,7 +352,7 @@ describe("UI-04 (#247): qolgan sahifalar dizayn tizimida", () => {
       within(membersRegion).getByRole("button", {
         name: messages["section.members.remove"],
       }),
-    ).toHaveClass("btn-danger");
+    ).toHaveClass("btn-danger-outline");
 
     // Kirish oynalari tabiga o'tilganda mavzu jadvali ko'rinadi.
     await user.click(screen.getByRole("tab", { name: messages["section.tab.windows"] }));

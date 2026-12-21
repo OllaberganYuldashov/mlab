@@ -144,7 +144,10 @@ describe("/sections/:id (SEC-02, SEC-04, SEC-07)", () => {
     visit("/sections/5");
     render(<App />);
     expect(await screen.findByText(messages["section.link.hidden"])).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: messages["section.link.disable"] }));
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: messages["section.link.disable"] }));
+    const dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("button", { name: messages["section.link.disableConfirmOk"] }));
     await waitFor(() => expect(calls.some((c) => c.method === "DELETE")).toBe(true));
   });
 
@@ -344,7 +347,8 @@ describe("xato yo'llari", () => {
     await user.click(screen.getByRole("button", { name: messages["section.link.rotate"] }));
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["common.unexpectedError"]);
     await user.click(screen.getByRole("button", { name: messages["section.link.disable"] }));
-    expect(screen.getByRole("alert")).toHaveTextContent(messages["common.unexpectedError"]);
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: messages["section.link.disableConfirmOk"] }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["common.unexpectedError"]);
   });
 
   it("nusxa olish rad etilsa sahifa buzilmaydi", async () => {
