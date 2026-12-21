@@ -22,9 +22,26 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-heading);
   line-height: var(--line-height-tight);
   color: var(--text);
+}
+
+h1 {
+  font-family: var(--font-serif);
+  font-size: var(--h1);
+  font-weight: 700;
+}
+
+h2 {
+  font-family: var(--font-sans);
+  font-size: var(--h2);
+  font-weight: 700;
+}
+
+h3 {
+  font-family: var(--font-sans);
+  font-size: var(--h3);
+  font-weight: 600;
 }
 
 a {
@@ -47,11 +64,40 @@ pre {
   outline-offset: 2px;
 }
 
+/* Skip-link: faqat fokusda ko'rinadi (WCAG 2.4.1, NFR-13; #584) */
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  color: var(--primary);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+  left: var(--space-4);
+}
+
+main:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* Sahifa konteyneri */
 .app {
-  max-width: var(--container-max);
+  max-width: var(--container-default);
   margin: 0 auto;
   padding: var(--space-8) var(--space-4);
+}
+
+.app-wide {
+  max-width: var(--container-wide);
+  padding-block: var(--space-5);
 }
 
 .tagline {
@@ -79,6 +125,10 @@ pre {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
+}
+
+.site-header-inner-wide {
+  max-width: var(--container-wide);
 }
 
 .site-brand {
@@ -474,6 +524,73 @@ button[type="submit"]:hover:not(:disabled) {
   border-color: var(--bad-hover);
 }
 
+.btn-danger-outline {
+  background: var(--surface);
+  color: var(--bad);
+  border-color: var(--bad);
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background: var(--bad-bg);
+  color: var(--bad);
+  border-color: var(--bad-hover);
+}
+
+.switch-row {
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.switch-label {
+  font-weight: 600;
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 2.75rem;
+  height: 1.5rem;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--idle-bg);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.switch:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  border-color: var(--primary);
+}
+
+.switch-on {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.switch-on:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+
+.switch-thumb {
+  display: block;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transform: translateX(0);
+  transition: transform 0.15s ease;
+}
+
+.switch-on .switch-thumb {
+  background: var(--on-primary);
+  border-color: var(--on-primary);
+  transform: translateX(1.25rem);
+}
+
 .btn-sm {
   padding: var(--space-1) var(--space-3);
   font-size: var(--text-sm);
@@ -508,7 +625,7 @@ label {
   font-weight: 600;
 }
 
-input:not([type="checkbox"]):not([type="radio"]),
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {
   font: inherit;
@@ -570,7 +687,6 @@ textarea:disabled {
 }
 
 .consent {
-  max-width: 40rem;
   margin: var(--space-4) 0;
   padding: var(--space-4);
   background: var(--surface-subtle);
@@ -578,14 +694,21 @@ textarea:disabled {
   border-radius: var(--radius);
 }
 
-.consent legend {
+.consent-intro {
+  margin: 0 0 var(--space-2);
   font-weight: 600;
-  padding: 0 var(--space-1);
 }
 
 .consent ul {
   margin: var(--space-2) 0;
   padding-left: var(--space-5);
+}
+
+.consent-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
 }
 
 .checkbox-row {
@@ -597,12 +720,12 @@ textarea:disabled {
 }
 
 .auth-card {
-  max-width: 28rem;
+  max-width: 34rem;
   margin: var(--space-4) auto;
 }
 
-.auth-card-wide {
-  max-width: 42rem;
+.auth-card .field {
+  max-width: none;
 }
 
 .auth-card h1 {
@@ -678,6 +801,37 @@ textarea:disabled {
   gap: var(--space-3);
 }
 
+/* NFR-15 (#583, D-02): ixcham guruh sarlavhasi — nom, son va Jonli panel bir qatorda, tablar ostida */
+.section-header-compact {
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.section-header-compact .section-header-row {
+  gap: var(--space-2) var(--space-3);
+}
+
+.section-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.section-header-compact h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.section-header-count {
+  white-space: nowrap;
+}
+
+.section-header-compact .section-tabs {
+  margin-top: var(--space-2);
+  border-bottom: 0;
+}
+
 .section-panel {
   margin-block: var(--space-4);
 }
@@ -710,8 +864,7 @@ textarea:disabled {
 }
 
 .compact-table-wrap {
-  max-height: 28rem;
-  overflow: auto;
+  overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -719,6 +872,38 @@ textarea:disabled {
 .compact-table-wrap .table {
   margin: 0;
   border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.compact-table-wrap .table tbody tr:last-child th,
+.compact-table-wrap .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compact-table-wrap .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-subtle);
+}
+
+.compact-table-wrap .table th:first-child,
+.compact-table-wrap .table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.compact-table-wrap .table tbody th:first-child,
+.compact-table-wrap .table thead th:first-child {
+  background: var(--surface-subtle);
+}
+
+.compact-table-wrap .table thead th:first-child {
+  z-index: 3;
 }
 
 .compact-list {
@@ -781,9 +966,15 @@ textarea:disabled {
   box-shadow: var(--shadow-sm);
 }
 
+.card h2,
+.card h3,
+.card-title {
+  font-family: var(--font-sans);
+}
+
 .card h2 {
   margin: 0 0 var(--space-2);
-  font-size: var(--text-lg);
+  font-size: var(--h3);
 }
 
 /* Jadvallar */
@@ -877,7 +1068,7 @@ main section {
 
 .teacher-section-card h3 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-size: var(--h3);
 }
 
 .teacher-section-stats {
@@ -1168,6 +1359,17 @@ main section {
   font-weight: 600;
 }
 
+/* CNT-02, NFR-13 (#589, D-15): ma'ruza matni o'qish kengligi (60–80 belgi/qator). */
+.lecture-body {
+  max-width: 72ch;
+}
+
+.lecture-body pre,
+.lecture-body table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .lecture-finish {
   display: flex;
   flex-wrap: wrap;
@@ -1318,6 +1520,32 @@ main section {
   border: 0;
 }
 
+/* NFR-14 (#587 D-13): o'zbekcha fayl tanlash maydoni — yashirin input[type=file] + tugma ko'rinishidagi label. */
+.file-picker {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.file-picker-input:focus-visible + .file-picker-btn {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.file-picker-input:disabled + .file-picker-btn {
+  cursor: not-allowed;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.file-picker-name {
+  font-size: var(--text-sm);
+  color: var(--muted);
+  word-break: break-word;
+}
+
 /* Baholash jurnali (GRD-04, GRD-03; #305) */
 .gradebook-header {
   display: flex;
@@ -1352,6 +1580,15 @@ main section {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.gradebook-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.gradebook-table th,
+.gradebook-table td {
+  white-space: nowrap;
 }
 
 .gradebook-student-cell {
@@ -1732,4 +1969,128 @@ main section {
 .student-card-list blockquote {
   margin: var(--space-1) 0 var(--space-2);
   white-space: pre-wrap;
+}
+
+
+/* NFR-12 (#588): umumiy EmptyState, ErrorState va Skeleton komponentlari */
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  margin: var(--space-4) auto;
+  max-width: 36rem;
+}
+
+.state-error {
+  border-color: var(--bad);
+  border-left-width: 4px;
+}
+
+.state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--muted);
+}
+
+.state-icon-error {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.state-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  color: var(--text);
+}
+
+.state-description {
+  margin: 0;
+  color: var(--muted);
+  max-width: 30rem;
+}
+
+.state-actions {
+  margin-top: var(--space-2);
+  display: flex;
+  justify-content: center;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.skeleton-card {
+  padding: var(--space-5);
+}
+
+.skeleton-bar {
+  display: block;
+  height: 0.95rem;
+  border-radius: var(--radius);
+  background-color: var(--surface-subtle);
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-subtle) 25%,
+    var(--line) 50%,
+    var(--surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-title {
+  margin-bottom: var(--space-1);
+}
+
+.skeleton-table {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-3);
+  gap: var(--space-2);
+}
+
+.skeleton-table-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.skeleton-table-row:last-child {
+  border-bottom: 0;
+}
+
+.skeleton-table-head {
+  padding-bottom: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bar {
+    animation: none;
+    background-image: none;
+    background-color: var(--surface-subtle);
+  }
 }

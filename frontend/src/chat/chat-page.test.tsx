@@ -188,7 +188,7 @@ describe("COM-08 (#606): server holati — o'qilmaganlar, pin, mute", () => {
     );
 
     expect(await screen.findByText("Guruh xabari")).toBeInTheDocument();
-    const list = screen.getByRole("complementary", { name: messages["chat.threads"] });
+    const list = screen.getByRole("navigation", { name: messages["chat.threads"] });
     // pin tepada (Bobur), keyin Guruh; Ustoz — serverdagi 3 ta o'qilmagan
     await waitFor(() => {
       const titles = within(list)
@@ -280,7 +280,7 @@ describe("COM-08 (#606): server holati — o'qilmaganlar, pin, mute", () => {
         threadState
       />,
     );
-    const list = await screen.findByRole("complementary", { name: messages["chat.threads"] });
+    const list = await screen.findByRole("navigation", { name: messages["chat.threads"] });
     const teacher = await within(list).findByRole("button", { name: /^Ustoz Olim/ });
     await waitFor(() => expect(teacher).toHaveTextContent("1"));
     act(() => {

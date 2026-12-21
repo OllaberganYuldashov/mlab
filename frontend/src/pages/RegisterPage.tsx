@@ -88,15 +88,23 @@ export default function RegisterPage() {
       </p>
     ) : null;
 
+  const consentDescribedBy = [
+    "consent-intro",
+    errors.consent ? "consent-error" : null,
+    errors.policy_version ? "policy_version-error" : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
           { label: t("nav.register") },
         ]}
       />
-      <div className="card auth-card auth-card-wide">
+      <div className="card auth-card">
         <h1>{t("register.title")}</h1>
         <form onSubmit={submit} noValidate>
           <div className="field">
@@ -160,8 +168,10 @@ export default function RegisterPage() {
             />
             {fieldError("password")}
           </div>
-          <fieldset className="consent">
-            <legend>{t("register.consentIntro")}</legend>
+          <div className="consent" role="group" aria-describedby="consent-intro">
+            <p id="consent-intro" className="consent-intro">
+              {t("register.consentIntro")}
+            </p>
             <ul>
               <li>{t("register.consent1")}</li>
               <li>{t("register.consent2")}</li>
@@ -170,19 +180,20 @@ export default function RegisterPage() {
             <p>
               <Link to="/policy">{t("register.policyLink")}</Link>
             </p>
-            <label>
+            <label className="consent-check">
               <input
                 type="checkbox"
                 name="consent"
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                {...field("consent")}
-              />{" "}
-              {t("register.consentCheckbox")}
+                aria-invalid={errors.consent ? true : undefined}
+                aria-describedby={consentDescribedBy}
+              />
+              <span>{t("register.consentCheckbox")}</span>
             </label>
             {fieldError("consent")}
             {fieldError("policy_version")}
-          </fieldset>
+          </div>
           {formError && (
             <p role="alert" className="alert alert-error">
               {formError}

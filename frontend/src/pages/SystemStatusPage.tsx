@@ -4,6 +4,7 @@ import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
+import { Skeleton } from "../ui";
 
 export type CardLevel = ApiSchema<"HealthEnum">;
 export type SystemStatusData = ApiSchema<"SystemStatus">;
@@ -99,7 +100,7 @@ export default function SystemStatusPage() {
     data && data.services.db === "ok" && data.services.redis === "ok" ? "ok" : "fail";
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -133,7 +134,7 @@ export default function SystemStatusPage() {
         </p>
       )}
 
-      {loading && !data && !error && <p role="status">{t("common.loading")}</p>}
+      {loading && !data && !error && <Skeleton variant="card" lines={4} />}
 
       {data && (
         <div className="status-grid">

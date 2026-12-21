@@ -6,6 +6,7 @@ import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import { MyRankLoader } from "../gamification/MyRankCard";
 import { formatLeft } from "../time";
+import { Skeleton } from "../ui";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
@@ -105,7 +106,7 @@ export default function StudentHome() {
   }, [opensAt, offset]);
 
   if (membership === undefined)
-    return <p role="status">{t("common.loading")}</p>;
+    return <Skeleton variant="card" lines={3} />;
   return (
     <div className="student-home">
       <section className="card student-group" aria-labelledby="my-group">

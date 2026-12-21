@@ -234,6 +234,39 @@ describe("/register (AUTH-01)", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["register.policyUnavailable"]);
     expect(screen.getByRole("button", { name: messages["register.submit"] })).toBeDisabled();
   });
+
+  it("rozilik matni <p> + aria-describedby bilan bog'langan va login/register kartalari bir xil kenglikda (#587 D-12)", async () => {
+    mockApi(registerApi);
+    visit("/register");
+    const reg = render(<App />);
+    await screen.findByRole("heading", { name: messages["register.title"] });
+
+    // Fieldset legend o'rniga <p> ishlatiladi — chegara ustiga minmaydi
+    const consentBox = reg.container.querySelector(".consent");
+    expect(consentBox).not.toBeNull();
+    expect(consentBox?.querySelector("legend")).toBeNull();
+    const intro = consentBox?.querySelector("p#consent-intro");
+    expect(intro).not.toBeNull();
+    expect(intro).toHaveTextContent(messages["register.consentIntro"]);
+
+    const checkbox = screen.getByLabelText(messages["register.consentCheckbox"]);
+    expect(checkbox).toHaveAttribute("aria-describedby", expect.stringContaining("consent-intro"));
+    expect(checkbox).toHaveAccessibleDescription(messages["register.consentIntro"]);
+
+    // Kirish va ro'yxatdan o'tish kartalari bir xil .auth-card klassida (auth-card-wide yo'q)
+    const regCard = reg.container.querySelector(".card.auth-card");
+    expect(regCard).not.toBeNull();
+    expect(regCard?.classList.contains("auth-card-wide")).toBe(false);
+
+    cleanup();
+    mockApi(NO_SESSION);
+    visit("/login");
+    const login = render(<App />);
+    await screen.findByRole("heading", { name: messages["login.title"] });
+    const loginCard = login.container.querySelector(".card.auth-card");
+    expect(loginCard).not.toBeNull();
+    expect(loginCard?.className).toBe(regCard?.className);
+  });
 });
 
 describe("/change-password (AUTH-04)", () => {

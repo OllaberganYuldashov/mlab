@@ -5,6 +5,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import { Link } from "../Link";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
+import { Skeleton } from "../ui";
 
 export type MyData = ApiSchema<"MyData">;
 
@@ -144,7 +145,7 @@ export default function MyDataPage() {
   }, []);
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -166,7 +167,7 @@ export default function MyDataPage() {
         </div>
       )}
 
-      {loading && !data && !loadError && <p role="status">{t("common.loading")}</p>}
+      {loading && !data && !loadError && <Skeleton variant="card" lines={5} />}
 
       {data && (
         <>

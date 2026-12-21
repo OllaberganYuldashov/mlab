@@ -1,10 +1,12 @@
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema, fieldErrors } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
+import ConfirmDialog from "../ConfirmDialog";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
 import { qrDataUrl } from "../qr";
 import { navigate } from "../router";
+import { Skeleton } from "../ui";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import SectionGradebookPanel from "./SectionGradebookPanel";
@@ -35,32 +37,53 @@ function JoinLink({
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
+  const [confirmDisable, setConfirmDisable] = useState(false);
+  const disableBtnRef = useRef<HTMLElement | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function rotate() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     setError(null);
-    const result = await api<ApiSchema<"JoinToken">>(
-      `/api/sections/${section.id}/join-token`,
-      {
-        method: "POST",
-      },
-    );
-    if (result.ok) {
-      setUrl(window.location.origin + result.data.join_path);
-      setCopied(false);
-      onChange();
-    } else setError(t("common.unexpectedError"));
+    try {
+      const result = await api<ApiSchema<"JoinToken">>(
+        `/api/sections/${section.id}/join-token`,
+        {
+          method: "POST",
+        },
+      );
+      if (result.ok) {
+        setUrl(window.location.origin + result.data.join_path);
+        setCopied(false);
+        onChange();
+      } else setError(t("common.unexpectedError"));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
   async function disable() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     setError(null);
-    const result = await api(`/api/sections/${section.id}/join-token`, {
-      method: "DELETE",
-    });
-    if (result.ok) {
-      setUrl(null);
-      onChange();
-    } else setError(t("common.unexpectedError"));
+    try {
+      const result = await api(`/api/sections/${section.id}/join-token`, {
+        method: "DELETE",
+      });
+      if (result.ok) {
+        setUrl(null);
+        onChange();
+      } else setError(t("common.unexpectedError"));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+      setConfirmDisable(false);
+    }
   }
 
   async function copy() {
@@ -100,15 +123,38 @@ function JoinLink({
         </p>
       )}
       <p className="links">
-        <button type="button" className="btn-secondary" onClick={rotate}>
+        <button
+          type="button"
+          className="btn-secondary"
+          disabled={busy}
+          onClick={() => void rotate()}
+        >
           {t("section.link.rotate")}
         </button>
         {(section.has_join_token || url) && (
-          <button type="button" className="btn-danger" onClick={disable}>
+          <button
+            type="button"
+            className="btn-danger-outline"
+            disabled={busy}
+            onClick={(e) => {
+              disableBtnRef.current = e.currentTarget;
+              setConfirmDisable(true);
+            }}
+          >
             {t("section.link.disable")}
           </button>
         )}
       </p>
+      <ConfirmDialog
+        open={confirmDisable}
+        title={t("section.link.disableConfirmTitle")}
+        body={t("section.link.disableConfirmBody")}
+        confirmLabel={t("section.link.disableConfirmOk")}
+        busy={busy}
+        triggerRef={disableBtnRef}
+        onConfirm={disable}
+        onCancel={() => setConfirmDisable(false)}
+      />
       {error && (
         <p role="alert" className="alert alert-error">
           {error}
@@ -127,34 +173,44 @@ function Settings({
 }) {
   const [capacity, setCapacity] = useState(String(section.capacity ?? 0));
   const [joinEnabled, setJoinEnabled] = useState(section.join_enabled ?? true);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   async function save(event: FormEvent) {
     event.preventDefault();
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     setMessage(null);
     setErrors({});
-    const result = await api<Section>(`/api/sections/${section.id}`, {
-      method: "PATCH",
-      body: { capacity: Number(capacity), join_enabled: joinEnabled },
-    });
-    if (result.ok) {
-      onSaved(result.data);
-      setMessage(t("section.saved"));
-    } else {
-      const found = fieldErrors(result.data);
-      setErrors(
-        Object.keys(found).length
-          ? found
-          : { form: t("common.unexpectedError") },
-      );
+    try {
+      const result = await api<Section>(`/api/sections/${section.id}`, {
+        method: "PATCH",
+        body: { capacity: Number(capacity), join_enabled: joinEnabled },
+      });
+      if (result.ok) {
+        onSaved(result.data);
+        setMessage(t("section.saved"));
+      } else {
+        const found = fieldErrors(result.data);
+        setErrors(
+          Object.keys(found).length
+            ? found
+            : { form: t("common.unexpectedError") },
+        );
+      }
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
   }
 
   return (
     <form
       className="card section-panel"
-      onSubmit={save}
+      onSubmit={(e) => void save(e)}
       aria-labelledby="settings-title"
       noValidate
     >
@@ -187,7 +243,7 @@ function Settings({
         </p>
       )}
       <p className="links">
-        <button type="submit" className="btn-primary">
+        <button type="submit" className="btn-primary" disabled={busy}>
           {t("section.save")}
         </button>
         {message && (
@@ -254,7 +310,7 @@ export default function SectionPage({
 
   if (missing) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app app-wide">
         <h1>{t("section.notFound")}</h1>
         <Link to="/sections">{t("section.back")}</Link>
       </main>
@@ -262,13 +318,13 @@ export default function SectionPage({
   }
   if (!section) {
     return (
-      <main className="app">
-        <p role="status">{t("common.loading")}</p>
+      <main id="main" tabIndex={-1} className="app app-wide">
+        <Skeleton variant="card" lines={4} />
       </main>
     );
   }
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app app-wide">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -276,19 +332,19 @@ export default function SectionPage({
           { label: section.name },
         ]}
       />
-      <header className="card section-header">
+      <header className="card section-header section-header-compact">
         <div className="section-header-row">
-          <div>
+          <div className="section-header-meta">
             <h1>{section.name}</h1>
-            <p className="status">
+            <span className="badge badge-idle section-header-count">
               {t("sections.members", {
                 approved: section.approved_count,
                 capacity: section.capacity ?? 0,
               })}
-            </p>
+            </span>
           </div>
           <Link
-            className="btn btn-primary"
+            className="btn btn-primary btn-sm"
             to={`/sections/${section.id}/monitor`}
           >
             {t("monitor.open")}

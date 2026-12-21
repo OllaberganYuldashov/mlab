@@ -4,6 +4,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { usePresence } from "../live/presence";
 import { formatLeft } from "../time";
+import { Skeleton } from "../ui";
 
 type Attempt = ApiSchema<"QuizAttemptOut">;
 type Summary = ApiSchema<"QuizSummary">;
@@ -241,7 +242,7 @@ export default function QuizPage({ code }: { code: string }) {
   }, [open]);
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -268,7 +269,7 @@ export default function QuizPage({ code }: { code: string }) {
           )}
         </div>
       )}
-      {!summary && !error && <p role="status">{t("common.loading")}</p>}
+      {!summary && !error && <Skeleton variant="card" lines={4} />}
 
       {open && (
         <form

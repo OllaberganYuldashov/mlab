@@ -63,15 +63,15 @@ export default function PolyFit({
         role="img"
         aria-label={t("visual.poly.alt", { degree })}
       >
-        <line x1={PAD} y1={sy(0)} x2={W - PAD} y2={sy(0)} stroke="#8a94a3" strokeDasharray="3 3" />
-        <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="#8a94a3" />
-        <polyline fill="none" stroke="#8a94a3" strokeDasharray="4 3" strokeWidth={1.5} points={trueCurve} />
-        <polyline fill="none" stroke="#1d6b35" strokeWidth={2.2} points={fitCurve} />
+        <line x1={PAD} y1={sy(0)} x2={W - PAD} y2={sy(0)} stroke="var(--border)" strokeDasharray="3 3" />
+        <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="var(--border)" />
+        <polyline fill="none" stroke="var(--border)" strokeDasharray="4 3" strokeWidth={1.5} points={trueCurve} />
+        <polyline fill="none" stroke="var(--chart-3)" strokeWidth={2.2} points={fitCurve} />
         {train.map(([x, y], i) => (
-          <circle key={`tr-${i}`} cx={sx(x)} cy={sy(y)} r={3.8} fill="#3a6ea5" stroke="#fff" />
+          <circle key={`tr-${i}`} cx={sx(x)} cy={sy(y)} r={3.8} fill="var(--chart-1)" stroke="var(--surface)" />
         ))}
         {test.map(([x, y], i) => (
-          <circle key={`te-${i}`} cx={sx(x)} cy={sy(y)} r={3.8} fill="#d9822b" stroke="#fff" />
+          <circle key={`te-${i}`} cx={sx(x)} cy={sy(y)} r={3.8} fill="var(--chart-2)" stroke="var(--surface)" />
         ))}
       </svg>
       <label className="slider">

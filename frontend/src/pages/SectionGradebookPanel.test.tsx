@@ -537,4 +537,61 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
       messages["gradebook.badge.certificateBelowTitle"],
     );
   });
+
+  it("NFR-13 (#586): ball tasdiqlash modali fokusni ichkariga oladi, Tab ni ushlaydi va yopilganda tugmaga qaytaradi", async () => {
+    mockApi({
+      "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
+      "GET /api/sections/5/gradebook?page=1": () => ({
+        status: 200,
+        body: GRADEBOOK,
+      }),
+      "GET /api/sections/5/students/11/score": () => ({
+        status: 200,
+        body: SCORE_DETAIL,
+      }),
+    });
+
+    const user = userEvent.setup();
+    render(<SectionGradebookPanel sectionId={5} />);
+    await screen.findByText("Aziza Karimova");
+
+    const row = screen.getByText("Aziza Karimova").closest("tr");
+    if (!row) throw new Error("row topilmadi");
+    const triggerBtn = within(row).getByRole("button", { name: /Tasdiqlash/i });
+    await user.click(triggerBtn);
+
+    const dialog = await screen.findByRole("dialog");
+    const scoreInput = within(dialog).getByLabelText(/Yakuniy ball/i);
+    const reasonInput = within(dialog).getByLabelText(/Sabab/i);
+    const saveBtn = within(dialog).getByRole("button", { name: /Saqlash/i });
+    const cancelBtn = within(dialog).getByRole("button", { name: /Bekor qilish/i });
+
+    // Ochilganda fokus modal ichidagi birinchi maydonga o'tadi
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(scoreInput);
+
+    // Tab va Shift+Tab modal ichida sikl bilan aylanadi
+    await user.tab();
+    expect(document.activeElement).toBe(reasonInput);
+    await user.tab();
+    expect(document.activeElement).toBe(saveBtn);
+    await user.tab();
+    expect(document.activeElement).toBe(cancelBtn);
+    await user.tab();
+    expect(document.activeElement).toBe(scoreInput);
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(cancelBtn);
+
+    // Escape bilan yopilganda fokus ochgan tugmaga qaytadi
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(triggerBtn);
+
+    // Bekor qilish tugmasi bilan yopilganda ham fokus ochgan tugmaga qaytadi
+    await user.click(triggerBtn);
+    const reopened = await screen.findByRole("dialog");
+    await user.click(within(reopened).getByRole("button", { name: /Bekor qilish/i }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(triggerBtn);
+  });
 });

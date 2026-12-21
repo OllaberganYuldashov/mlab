@@ -135,12 +135,15 @@ export default function NotebookView({
   const counter = useRef(0);
   const current = useRef(notebook);
   const cellNodes = useRef(new Map<string, HTMLElement>());
+  const pendingFocus = useRef<string | null>(null);
 
-  function focusCell(cellId: string) {
+  function focusCell(cellId: string): boolean {
     const host = cellNodes.current.get(cellId);
-    if (!host) return;
+    if (!host) return false;
     const target = host.querySelector<HTMLElement>(".cm-content, textarea");
-    target?.focus();
+    if (!target) return false;
+    target.focus();
+    return true;
   }
 
   const update = useCallback(
@@ -154,12 +157,24 @@ export default function NotebookView({
 
   useEffect(() => {
     current.current = notebook;
+    const targetId = pendingFocus.current;
+    if (!targetId) return;
+    if (!notebook.cells.some((c) => c.id === targetId)) {
+      pendingFocus.current = null;
+      return;
+    }
+    if (focusCell(targetId)) {
+      pendingFocus.current = null;
+    }
   }, [notebook]);
 
-  function add(index: number, type: CellType) {
-    const next = addCell(current.current, index, type);
+  function add(index: number, type: CellType, focus = false) {
+    const prev = current.current;
+    const next = addCell(prev, index, type);
+    if (next === prev) return;
     const added = next.cells[index + 1];
     if (added && type === "markdown") setEditing((e) => ({ ...e, [added.id]: true }));
+    if (focus && added) pendingFocus.current = added.id;
     update(next);
   }
 
@@ -169,10 +184,11 @@ export default function NotebookView({
     if (!cell) return null;
     if (cell.type === "markdown") {
       setEditing((e) => ({ ...e, [id]: false }));
-      if (action === "insert") add(startIdx, "code");
+      if (action === "insert") add(startIdx, "code", true);
       else if (action === "next") {
         const nextCell = current.current.cells[startIdx + 1];
         if (nextCell) focusCell(nextCell.id);
+        else add(startIdx, "code", true);
       }
       return null;
     }
@@ -209,10 +225,11 @@ export default function NotebookView({
     const nowIdx = current.current.cells.findIndex((c) => c.id === id);
     if (nowIdx !== -1) {
       if (action === "insert") {
-        add(nowIdx, "code");
+        add(nowIdx, "code", true);
       } else if (action === "next") {
         const nextCell = current.current.cells[nowIdx + 1];
         if (nextCell) focusCell(nextCell.id);
+        else add(nowIdx, "code", true);
       }
     }
     return result;
@@ -341,6 +358,11 @@ export default function NotebookView({
                 label={label}
                 onChange={(source) => update(setSource(current.current, cell.id, source))}
                 onRun={(action) => void runCell(cell.id, action)}
+                onReady={() => {
+                  if (pendingFocus.current === cell.id && focusCell(cell.id)) {
+                    pendingFocus.current = null;
+                  }
+                }}
                 {...(onPaste ? { onPaste: (size: number) => onPaste(cell.id, size) } : {})}
               />
             )}

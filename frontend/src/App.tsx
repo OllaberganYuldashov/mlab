@@ -20,6 +20,8 @@ import {
 } from "./lab/autosave";
 import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
+import { usePageTitle } from "./usePageTitle";
+import { EmptyState, Skeleton } from "./ui";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/content.css";
@@ -62,7 +64,7 @@ function isStaffRole(role: Me["role"] | undefined): boolean {
 
 function Home({ me }: { me: Me | null }) {
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <div className="card home-hero">
         <h1>{t("app.title")}</h1>
         <p className="tagline">{t("app.tagline")}</p>
@@ -121,6 +123,7 @@ export default function App() {
   }, [me]);
 
   usePageView(path, Boolean(me));
+  usePageTitle(me?.must_change_password ? "/change-password" : path);
 
   const refresh = useCallback(async () => {
     try {
@@ -200,8 +203,8 @@ export default function App() {
   function renderPage() {
     if (!ready) {
       return (
-        <main className="app">
-          <p role="status">{t("common.loading")}</p>
+        <main id="main" tabIndex={-1} className="app">
+          <Skeleton variant="card" lines={4} />
         </main>
       );
     }
@@ -392,8 +395,8 @@ export default function App() {
       <ErrorBoundary resetKey={path}>
         <Suspense
           fallback={
-            <main className="app">
-              <p role="status">{t("common.loading")}</p>
+            <main id="main" tabIndex={-1} className="app">
+              <Skeleton variant="card" lines={4} />
             </main>
           }
         >
@@ -406,16 +409,14 @@ export default function App() {
 
 function NotFound() {
   return (
-    <main className="app">
-      <div className="card not-found-card">
-        <h1>{t("notFound.title")}</h1>
-        <p className="status">{t("notFound.hint")}</p>
-        <p className="links">
-          <Link className="btn btn-primary" to="/">
-            {t("notFound.back")}
-          </Link>
-        </p>
-      </div>
+    <main id="main" tabIndex={-1} className="app">
+      <EmptyState
+        headingLevel={1}
+        className="not-found-card"
+        title={t("notFound.title")}
+        description={t("notFound.hint")}
+        action={{ label: t("notFound.backToTopics"), to: "/topics" }}
+      />
     </main>
   );
 }

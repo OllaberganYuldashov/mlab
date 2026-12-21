@@ -26,7 +26,7 @@ export default function PolicyPage() {
   }, []);
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },

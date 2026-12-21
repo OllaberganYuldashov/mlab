@@ -4,6 +4,7 @@ import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { useLocation } from "../router";
+import { Skeleton } from "../ui";
 
 type Section = ApiSchema<"Section">;
 type Member = ApiSchema<"Member">;
@@ -143,7 +144,7 @@ export default function ReportsPage() {
     busyKey === null;
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app app-wide">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -153,7 +154,7 @@ export default function ReportsPage() {
       <h1>{t("reports.title")}</h1>
       <p className="status">{t("reports.subtitle")}</p>
 
-      {sectionsLoading && !sections && <p role="status">{t("common.loading")}</p>}
+      {sectionsLoading && !sections && <Skeleton variant="card" lines={3} />}
 
       {sectionsError && (
         <div role="alert" className="alert alert-error reports-error-row">
@@ -247,7 +248,7 @@ export default function ReportsPage() {
               <h2 id="student-report-title">{t("reports.student.title")}</h2>
               <p className="status">{t("reports.student.description")}</p>
 
-              {membersLoading && <p role="status">{t("common.loading")}</p>}
+              {membersLoading && <Skeleton variant="lines" lines={2} />}
 
               {membersError && (
                 <div role="alert" className="alert alert-error reports-error-row">

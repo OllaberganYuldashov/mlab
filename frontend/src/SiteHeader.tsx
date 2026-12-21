@@ -259,10 +259,14 @@ export default function SiteHeader({
   const isRating = path === "/rating";
   const isSections = path === "/sections" || path.startsWith("/sections/");
   const isReports = path === "/reports";
+  const isWide = /^\/sections\/\d+/.test(path) || path === "/reports";
 
   return (
     <header className="site-header" ref={headerRef}>
-      <div className="site-header-inner">
+      <a className="skip-link" href="#main">
+        {t("nav.skipToMain")}
+      </a>
+      <div className={isWide ? "site-header-inner site-header-inner-wide" : "site-header-inner"}>
         <div className="header-left">
           <Link to="/" className="site-brand" onClick={() => setOpenMenu(null)}>
             <LogoMark className="site-brand-mark" />

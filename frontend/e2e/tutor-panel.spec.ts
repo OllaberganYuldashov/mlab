@@ -77,7 +77,7 @@ for (const theme of ["light", "dark"] as const) {
 
     await page.goto("/labs/M01");
 
-    const tutorAside = page.getByRole("complementary", { name: messages["lab.tutor.title"] });
+    const tutorAside = page.getByRole("region", { name: messages["lab.tutor.title"] });
     await expect(tutorAside).toBeVisible();
     await expect(tutorAside.getByText(messages["ai.guide"])).toBeVisible();
     await expect(tutorAside.getByText(/12 \/ 30/)).toBeVisible();

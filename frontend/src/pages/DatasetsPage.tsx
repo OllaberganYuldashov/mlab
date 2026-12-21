@@ -3,6 +3,7 @@ import { api, type DatasetOut } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { Link } from "../Link";
+import { Skeleton } from "../ui";
 import { DATASETS_META } from "./datasetsMeta";
 
 /** DAT-02, LAB-04 (#353, #354): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali va erkin laboratoriya. */
@@ -35,7 +36,7 @@ export default function DatasetsPage({ isStudent = false }: { isStudent?: boolea
   }, [reload]);
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -61,7 +62,7 @@ export default function DatasetsPage({ isStudent = false }: { isStudent?: boolea
           </button>
         </div>
       )}
-      {!items && !error && <p role="status">{t("common.loading")}</p>}
+      {!items && !error && <Skeleton variant="card" lines={4} />}
       {items?.length === 0 && <p className="status">{t("datasets.empty")}</p>}
       {items && items.length > 0 && (
         <div className="dataset-list">

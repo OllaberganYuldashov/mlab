@@ -4,6 +4,7 @@ import { showTime } from "../datetime";
 import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
+import { Skeleton } from "../ui";
 
 export type LabState = ApiSchema<"LabState">;
 type CourseTopics = ApiSchema<"CourseTopics">;
@@ -64,7 +65,7 @@ export default function TopicsPage() {
   );
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -90,7 +91,7 @@ export default function TopicsPage() {
           </button>
         </div>
       )}
-      {!data && !error && <p role="status">{t("common.loading")}</p>}
+      {!data && !error && <Skeleton variant="lines" lines={6} />}
       {progress && progress.total > 0 && (
         <section className="card progress-card" aria-label={t("progress.title")}>
           <div className="progress-head">

@@ -79,7 +79,7 @@ describe("Breadcrumbs va sahifa navigatsiyasi (UI-07, #347)", () => {
     );
   });
 
-  it("404 sahifasi bosh sahifaga aniq havola beradi", async () => {
+  it("404 sahifasi EmptyState orqali Ma'ruzalarga qaytish havolasini beradi (NFR-12, #588)", async () => {
     mockApi({
       "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
     });
@@ -87,9 +87,11 @@ describe("Breadcrumbs va sahifa navigatsiyasi (UI-07, #347)", () => {
     render(<App />);
 
     expect(await screen.findByRole("heading", { name: messages["notFound.title"] })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: messages["notFound.back"] })).toHaveAttribute(
+    expect(screen.getByText(messages["notFound.hint"])).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: messages["notFound.backToTopics"] })).toHaveAttribute(
       "href",
-      "/",
+      "/topics",
     );
+    expect(screen.queryByRole("button", { name: messages["common.retry"] })).toBeNull();
   });
 });
