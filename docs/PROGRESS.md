@@ -22,7 +22,7 @@
   #600 (talaba kartasi `/sections/:id/students/:sid`, PR shu run'da). `frontend/node_modules` symlink'i (#582 da tasodifan) o'chirildi.
 
 ## Keyingi task
-- Claude: #609 (reyting UI), #606 (chat sahifasi) — run I da.
+- Claude: #609 (reyting UI) — run I da (#606 → PR #691 merge bo'lgan).
   #548 → PR #671 (`needs:owner`). #575 bog'liqligi (#627) yopilgan — `blocked` dan chiqarish egasida.
 - Gemini: #583–#589, #591, #596–#598, #601–#603, #607, #631, #676, #579 mock-up.
 
