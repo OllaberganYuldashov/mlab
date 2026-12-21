@@ -4,13 +4,12 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-21, run 1/2): main CI yashil (`16f2729` → `8bd855b`), lokal backend 2433 (96,4%),
-  frontend 508–510 (93,5%), e2e 117; ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
-  `e2e/gradebook.spec.ts` "flaky" emas edi — haqiqiy race (#702, PR #703 bilan tuzatildi).
+- Holat: **Yashil** (2026-12-22, run 2/2): main CI yashil (`63fbbdc`), lokal backend 2408 (96,4%), frontend 508 (93,5%),
+  e2e 117; ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta). Tuzatish urinishlari: 0.
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #320 (yakun) — `blocked`.
+- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #320 (yakun) — `ready` (12-22), `effort:high`.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
@@ -20,16 +19,14 @@
   #609 (`/rating`: "Sizning o'rningiz", top-3, davr, ±5, maxfiylik, PR #698); `frontend/node_modules` symlink'i olindi.
 - **2026-12-21 run 1/2:** #575 LAN pilot profili → PR #701 (`needs:owner`); #702 jurnal modali race (PR #703, merge).
   Gemini PR'lari (#686–#697) kunduzi bundle sifatida merge bo'lgan (#699, #700).
+- **2026-12-22 run 2/2:** kod yo'q (`medium` darajada Claude uchun ready issue yo'q edi). Bog'liqligi yopilgan 4 issue
+  `blocked` → `ready`: #320 (Claude), #590, #604, #605 (Gemini).
 
 ## Keyingi task
-- Claude: I6 dagi qolgan `agent:claude` ready issue'lar (egasi navbatni belgilaydi).
-  Hozir Claude uchun boshqa `status:ready` issue yo'q — egasi navbatni belgilaydi (Gemini navbati: 12 issue).
-- Gemini: #580, #581, #591, #596–#598, #601–#603, #607, #631, #676.
+- Claude: **#320** (I5 yakuni: security-reviewer, MVP qabul e2e) — run **`Effort: high`** bilan ochilsin.
+- Gemini (15 issue): #580, #581 (mock-up: ikkalasi ham Variant B), #590, #591, #596–#598, #601–#605, #607, #631, #676.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
-- **#579** — mock-up tayyor bo'lgach variant tanlash (lab va monitor).
-- **#644 modul kartochkalari (CNT-12):** mavzular modullarga qanday bo'linadi — A `meta.yaml` da `module` (tavsiya),
-  B `course.yaml` da `modules` ro'yxati, C avtomatik 4 tadan?
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
 - **#572 (AGR-10)** — ikkala subtask merge bo'lgan; yopish huquqi run'da rad etildi — egasi yopadi.
 - **PR #701 (#575, `needs:owner`)** — LAN pilot: `deploy/compose.lan.yaml`, `lib.sh`, `smoke.sh`, `lan.env.example`.
