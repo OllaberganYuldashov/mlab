@@ -252,6 +252,7 @@
 - `frontend/src/App.tsx`
 - `frontend/src/Avatar.tsx` — AUTH-09 (#366): foydalanuvchi avatari — rasm bo'lsa `<img>`, bo'lmasa yoki xato bo'lsa bosh harflar.
 - `frontend/src/Breadcrumbs.tsx` — UI-07 (#347; NFR-12): sahifa yo'li (breadcrumbs) — har ichki sahifadan bosh sahifaga aniq qaytish.
+- `frontend/src/ConfirmDialog.tsx` — NFR-12 / NFR-15: xavfli amallar uchun umumiy tasdiq oynasi (focus trap, Escape, fokusni qaytarish).
 - `frontend/src/ErrorBoundary.tsx` — NFR-12 (#444): ilova darajasidagi ErrorBoundary — kutilmagan render xatolarini tutib, o'zbekcha xabar ko'rsatadi.
 - `frontend/src/GlossaryPopover.tsx` — CNT-02 (#357): ma'ruza ichidagi glossariy atamasi va qalqib chiquvchi ta'rif oynasi (popover).
 - `frontend/src/Link.tsx`
@@ -330,10 +331,10 @@
 - `frontend/src/pages/ReportsPage.tsx` — O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; I5-12, #311): guruh va talaba Excel/PDF eksporti.
 - `frontend/src/pages/SectionGradebookPanel.tsx` — Baholash jurnali (GRD-04, GRD-03; I5-06, #305): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash.
 - `frontend/src/pages/SectionIntegrityPanel.tsx` — AGR-05 (#211): koddagi "hook" naqshlari — backend `apps/grading/code_flags.py`.
-- `frontend/src/pages/SectionMembers.tsx` — SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355).
+- `frontend/src/pages/SectionMembers.tsx` — SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355, NFR-12 #585).
 - `frontend/src/pages/SectionPage.tsx`
-- `frontend/src/pages/SectionRequests.tsx` — SectionPage qismi: a'zolik so'rovlarini tasdiqlash yoki rad etish (SEC-04).
-- `frontend/src/pages/SectionSchedule.tsx` — Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10) — SectionWindowsPanel qismlari.
+- `frontend/src/pages/SectionRequests.tsx` — SectionPage qismi: a'zolik so'rovlarini tasdiqlash yoki rad etish (SEC-04, NFR-12 #585).
+- `frontend/src/pages/SectionSchedule.tsx` — Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10, NFR-12 #585) — SectionWindowsPanel qismlari.
 - `frontend/src/pages/SectionSettingsPanel.tsx` — OpenAPI `SectionSettings` ichki lug'atlarini `PatchedOverridesRequest` kalitlariga toraytiradi.
 - `frontend/src/pages/SectionWindowsPanel.tsx` — `AccessWindowRow.topic` va `state` OpenAPI'da umumiy `Record<string, unknown>` — shu yerda toraytiriladi.
 - `frontend/src/pages/SectionsPage.tsx`
@@ -379,6 +380,7 @@
 - `frontend/e2e/chat.spec.ts` — COM-01, SET-05 (I4-09): talaba bosh sahifasidagi va o'qituvchi guruh sahifasidagi chat bitta tarixni
 - `frontend/e2e/check.spec.ts` — AGR-01, LAB-07 (I3-04): "Tekshirish" — ko'rinadigan testlar haqiqiy Pyodide'da. Talaba kodi numpy import
 - `frontend/e2e/content-code.spec.ts` — CNT-04: `content/topics/*` dagi har bir "O'zing sinab ko'r" (```python try) bloki haqiqiy Pyodide'da xatosiz
+- `frontend/e2e/danger-actions.spec.ts` — NFR-12, COM-02, COM-03, ACC-03, SEC-02 (#585):
 - `frontend/e2e/dataset-lab.spec.ts` — LAB-04 (#354): datasetdan erkin laboratoriyaga o'tish, boshlang'ich kod, saqlash va tema.
 - `frontend/e2e/datasets.spec.ts` — DAT (#353): datasetlar sahifasida rasmlar (<= 500 KB, naturalWidth > 0), head(5) jadvali, yorug' va qorong'i rejim.
 - `frontend/e2e/flow.spec.ts` — I1 uchidan-uchiga oqimi (SEC-01..04, ACC-01/05/07): o'qituvchi guruh yaratadi → talaba havola orqali

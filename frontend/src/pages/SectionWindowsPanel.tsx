@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
+import ConfirmDialog from "../ConfirmDialog";
 import { localToIso, showTime } from "../datetime";
 import { t } from "../i18n";
 import { errorText } from "./errorText";
@@ -25,11 +26,15 @@ function stateText(row: Row): string {
 function WindowRow({
   sectionId,
   row,
+  closingBusy,
+  onRequestClose,
   onChanged,
   onError,
 }: {
   sectionId: number;
   row: Row;
+  closingBusy: boolean;
+  onRequestClose: (row: Row, trigger: HTMLElement) => void;
   onChanged: () => void;
   onError: (m: string) => void;
 }) {
@@ -37,14 +42,26 @@ function WindowRow({
   const [opens, setOpens] = useState("");
   const [closes, setCloses] = useState("");
   const [proctored, setProctored] = useState(row.proctored);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const base = `/api/sections/${sectionId}/windows/${row.topic.code}`;
   const code = row.topic.code;
 
   async function call(path: string, method: string, body?: unknown) {
-    const result = await api(base + path, { method, body });
-    if (result.ok) onChanged();
-    else onError(errorText(result.data));
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const result = await api(base + path, { method, body });
+      if (result.ok) onChanged();
+      else onError(errorText(result.data));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
+
+  const disabled = busy || closingBusy;
 
   const badgeClass =
     row.state.status === "open"
@@ -74,6 +91,7 @@ function WindowRow({
           <button
             type="button"
             className="btn-primary btn-sm"
+            disabled={disabled}
             onClick={() =>
               void call(
                 "/open-now",
@@ -86,8 +104,9 @@ function WindowRow({
           </button>
           <button
             type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => void call("/close", "POST")}
+            className="btn-danger-outline btn-sm"
+            disabled={disabled}
+            onClick={(e) => onRequestClose(row, e.currentTarget)}
           >
             {t("windows.close")}
           </button>
@@ -122,6 +141,7 @@ function WindowRow({
           <button
             type="button"
             className="btn-secondary btn-sm"
+            disabled={disabled}
             onClick={() =>
               void call("", "PUT", {
                 mode: "scheduled",
@@ -139,7 +159,7 @@ function WindowRow({
   );
 }
 
-/** ACC-03, ACC-04, ACC-09, ACC-10: mavzular bo'yicha oynalar, haftalik jadval va mustaqil muddatlar. */
+/** ACC-03, ACC-04, ACC-09, ACC-10, NFR-12 (#585): mavzular bo'yicha oynalar, haftalik jadval va mustaqil muddatlar. */
 export default function SectionWindowsPanel({
   sectionId,
 }: {
@@ -148,6 +168,10 @@ export default function SectionWindowsPanel({
   const [rows, setRows] = useState<Row[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
+  const [pendingClose, setPendingClose] = useState<Row | null>(null);
+  const [closingBusy, setClosingBusy] = useState(false);
+  const closingRef = useRef(false);
+  const closeTriggerRef = useRef<HTMLElement | null>(null);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
@@ -164,6 +188,29 @@ export default function SectionWindowsPanel({
       active = false;
     };
   }, [sectionId, version]);
+
+  async function confirmClose() {
+    if (!pendingClose || closingRef.current) return;
+    closingRef.current = true;
+    setClosingBusy(true);
+    const target = pendingClose;
+    try {
+      const result = await api(
+        `/api/sections/${sectionId}/windows/${target.topic.code}/close`,
+        { method: "POST" },
+      );
+      if (result.ok) {
+        setError(null);
+        reload();
+      } else {
+        setError(errorText(result.data));
+      }
+    } finally {
+      closingRef.current = false;
+      setClosingBusy(false);
+      setPendingClose(null);
+    }
+  }
 
   return (
     <section className="card section-panel" aria-labelledby="windows-title">
@@ -187,6 +234,11 @@ export default function SectionWindowsPanel({
                   key={row.topic.code}
                   sectionId={sectionId}
                   row={row}
+                  closingBusy={closingBusy}
+                  onRequestClose={(target, trigger) => {
+                    closeTriggerRef.current = trigger;
+                    setPendingClose(target);
+                  }}
                   onChanged={() => {
                     setError(null);
                     reload();
@@ -198,6 +250,19 @@ export default function SectionWindowsPanel({
           </table>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(pendingClose)}
+        title={t("windows.closeConfirmTitle")}
+        body={t("windows.closeConfirmBody", {
+          code: pendingClose?.topic.code ?? "",
+          title: pendingClose?.topic.title ?? "",
+        })}
+        confirmLabel={t("windows.closeConfirmOk")}
+        busy={closingBusy}
+        triggerRef={closeTriggerRef}
+        onConfirm={confirmClose}
+        onCancel={() => setPendingClose(null)}
+      />
       {error && (
         <p role="alert" className="error">
           {error}

@@ -190,6 +190,11 @@ describe("COM-03: e'lonlar", () => {
         },
       ),
     );
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: messages["announcements.deleteConfirmOk"],
+      }),
+    );
     await vi.waitFor(() =>
       expect(within(region).queryByText("Ertaga test")).toBeNull(),
     );

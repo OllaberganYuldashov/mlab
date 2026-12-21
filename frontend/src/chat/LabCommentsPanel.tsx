@@ -304,7 +304,7 @@ export default function LabCommentsPanel({
               {staff && !m.deleted && (
                 <button
                   type="button"
-                  className="btn-danger btn-sm"
+                  className="btn-danger-outline btn-sm"
                   aria-label={t("chat.delete", { name: m.author.full_name })}
                   onClick={() => void remove(m.id)}
                 >

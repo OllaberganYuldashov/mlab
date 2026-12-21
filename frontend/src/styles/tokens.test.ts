@@ -201,6 +201,8 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
       ".btn-primary",
       ".btn-secondary",
       ".btn-danger",
+      ".btn-danger-outline",
+      ".switch",
       "button:disabled",
       ".field",
       ".card",

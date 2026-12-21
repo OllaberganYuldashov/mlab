@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import Avatar from "../Avatar";
+import ConfirmDialog from "../ConfirmDialog";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Link } from "../Link";
@@ -103,6 +104,10 @@ export default function ChatPanel({
     readSeenMap(storageKey),
   );
   const [busy, setBusy] = useState(false);
+  const [moderating, setModerating] = useState(false);
+  const moderatingRef = useRef(false);
+  const [pendingDelete, setPendingDelete] = useState<ChatMessage | null>(null);
+  const deleteTriggerRef = useRef<HTMLElement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
     null,
@@ -465,32 +470,49 @@ export default function ChatPanel({
     }
   }
 
-  async function remove(id: number) {
+  async function confirmRemove() {
+    if (!pendingDelete || moderatingRef.current) return;
+    moderatingRef.current = true;
+    setModerating(true);
     setError(null);
-    const res = await api(`${url}/${id}`, { method: "DELETE" });
-    if (!res.ok) {
-      setError(t("chat.moderationFailed"));
-      return;
+    const id = pendingDelete.id;
+    try {
+      const res = await api(`${url}/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        setError(t("chat.moderationFailed"));
+        return;
+      }
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === id ? { ...m, deleted: true, text: "", image_url: null } : m,
+        ),
+      );
+    } finally {
+      moderatingRef.current = false;
+      setModerating(false);
+      setPendingDelete(null);
     }
-    setMessages((prev) =>
-      prev.map((m) =>
-        m.id === id ? { ...m, deleted: true, text: "", image_url: null } : m,
-      ),
-    );
   }
 
   async function toggle() {
-    if (!settingsUrl) return;
+    if (!settingsUrl || moderatingRef.current) return;
+    moderatingRef.current = true;
+    setModerating(true);
     setError(null);
-    const res = await api<{ effective: { chat_enabled: boolean } }>(
-      settingsUrl,
-      { method: "PATCH", body: { chat_enabled: !enabled } },
-    );
-    if (!res.ok) {
-      setError(t("chat.moderationFailed"));
-      return;
+    try {
+      const res = await api<{ effective: { chat_enabled: boolean } }>(
+        settingsUrl,
+        { method: "PATCH", body: { chat_enabled: !enabled } },
+      );
+      if (!res.ok) {
+        setError(t("chat.moderationFailed"));
+        return;
+      }
+      setEnabled(res.data.effective.chat_enabled);
+    } finally {
+      moderatingRef.current = false;
+      setModerating(false);
     }
-    setEnabled(res.data.effective.chat_enabled);
   }
 
   const showSidebar = Boolean(recipientsUrl) || threads.length > 1;
@@ -522,6 +544,7 @@ export default function ChatPanel({
           <button
             type="button"
             className="btn-secondary btn-sm"
+            disabled={moderating}
             onClick={() => void toggle()}
           >
             {enabled ? t("chat.close") : t("chat.open")}
@@ -782,11 +805,15 @@ export default function ChatPanel({
                   {staff && !m.deleted && (
                     <button
                       type="button"
-                      className="btn-danger btn-sm"
+                      className="btn-danger-outline btn-sm"
+                      disabled={moderating}
                       aria-label={t("chat.delete", {
                         name: m.author.full_name,
                       })}
-                      onClick={() => void remove(m.id)}
+                      onClick={(e) => {
+                        deleteTriggerRef.current = e.currentTarget;
+                        setPendingDelete(m);
+                      }}
                     >
                       {t("chat.deleteShort")}
                     </button>
@@ -813,6 +840,19 @@ export default function ChatPanel({
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title={t("chat.deleteConfirmTitle")}
+        body={t("chat.deleteConfirmBody", {
+          name: pendingDelete?.author.full_name ?? "",
+        })}
+        confirmLabel={t("chat.deleteConfirmOk")}
+        busy={moderating}
+        triggerRef={deleteTriggerRef}
+        onConfirm={confirmRemove}
+        onCancel={() => setPendingDelete(null)}
+      />
 
       {lightbox && (
         <ImageLightbox
