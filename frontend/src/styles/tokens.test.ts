@@ -213,4 +213,36 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     expect(tokensIdx).toBeGreaterThan(-1);
     expect(baseIdx).toBeGreaterThan(tokensIdx);
   });
+
+  it("NFR-15 (#583): keng konteyner tokenlari, ichki scrollsiz jadval va sticky ustunlar belgilangan", () => {
+    const tokensCss = readRelative("./tokens.css");
+    const light = parseTokens(extractBlock(tokensCss, ":root {"));
+    expect(light["--container-default"]).toBe("60rem");
+    expect(light["--container-wide"]).toBe("90rem");
+
+    const baseCss = readRelative("./base.css");
+    const appBlock = extractBlock(baseCss, ".app {");
+    const wideBlock = extractBlock(baseCss, ".app-wide {");
+    expect(appBlock).toContain("var(--container-default)");
+    expect(wideBlock).toContain("var(--container-wide)");
+
+    const tableWrapBlock = extractBlock(baseCss, ".compact-table-wrap {");
+    expect(tableWrapBlock).not.toMatch(/max-height\s*:/i);
+
+    const stickyHeadBlock = extractBlock(baseCss, ".compact-table-wrap .table thead th {");
+    expect(stickyHeadBlock).toMatch(/position\s*:\s*sticky/i);
+    expect(stickyHeadBlock).toMatch(/top\s*:\s*0/i);
+    expect(stickyHeadBlock).toContain("var(--surface-subtle)");
+
+    const stickyColBlock = extractBlock(
+      baseCss,
+      ".compact-table-wrap .table th:first-child,\n.compact-table-wrap .table td:first-child {",
+    );
+    expect(stickyColBlock).toMatch(/position\s*:\s*sticky/i);
+    expect(stickyColBlock).toMatch(/left\s*:\s*0/i);
+    expect(stickyColBlock).toContain("var(--surface)");
+
+    expect(baseCss).toContain(".section-header-compact");
+    expect(baseCss).toContain(".section-header-meta");
+  });
 });

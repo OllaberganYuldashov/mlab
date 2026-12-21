@@ -49,9 +49,14 @@ pre {
 
 /* Sahifa konteyneri */
 .app {
-  max-width: var(--container-max);
+  max-width: var(--container-default);
   margin: 0 auto;
   padding: var(--space-8) var(--space-4);
+}
+
+.app-wide {
+  max-width: var(--container-wide);
+  padding-block: var(--space-5);
 }
 
 .tagline {
@@ -79,6 +84,10 @@ pre {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-3);
+}
+
+.site-header-inner-wide {
+  max-width: var(--container-wide);
 }
 
 .site-brand {
@@ -678,6 +687,37 @@ textarea:disabled {
   gap: var(--space-3);
 }
 
+/* NFR-15 (#583, D-02): ixcham guruh sarlavhasi — nom, son va Jonli panel bir qatorda, tablar ostida */
+.section-header-compact {
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.section-header-compact .section-header-row {
+  gap: var(--space-2) var(--space-3);
+}
+
+.section-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.section-header-compact h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.section-header-count {
+  white-space: nowrap;
+}
+
+.section-header-compact .section-tabs {
+  margin-top: var(--space-2);
+  border-bottom: 0;
+}
+
 .section-panel {
   margin-block: var(--space-4);
 }
@@ -710,8 +750,7 @@ textarea:disabled {
 }
 
 .compact-table-wrap {
-  max-height: 28rem;
-  overflow: auto;
+  overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -719,6 +758,38 @@ textarea:disabled {
 .compact-table-wrap .table {
   margin: 0;
   border: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.compact-table-wrap .table tbody tr:last-child th,
+.compact-table-wrap .table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.compact-table-wrap .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-subtle);
+}
+
+.compact-table-wrap .table th:first-child,
+.compact-table-wrap .table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+}
+
+.compact-table-wrap .table tbody th:first-child,
+.compact-table-wrap .table thead th:first-child {
+  background: var(--surface-subtle);
+}
+
+.compact-table-wrap .table thead th:first-child {
+  z-index: 3;
 }
 
 .compact-list {
@@ -1352,6 +1423,15 @@ main section {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.gradebook-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.gradebook-table th,
+.gradebook-table td {
+  white-space: nowrap;
 }
 
 .gradebook-student-cell {

@@ -143,7 +143,7 @@ export default function ReportsPage() {
     busyKey === null;
 
   return (
-    <main className="app">
+    <main className="app app-wide">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
