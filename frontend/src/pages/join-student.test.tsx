@@ -104,7 +104,9 @@ describe("/join/<token> (SEC-03)", () => {
     });
     visit(`/join/${TOKEN}`);
     render(<App />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(messages["join.invalid"]);
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent(messages["join.invalid"]);
+    expect(screen.getByRole("link", { name: messages["notFound.back"] })).toHaveAttribute("href", "/");
   });
 
   it("talaba so'rov yuboradi (CSRF bilan)", async () => {
@@ -159,17 +161,25 @@ describe("/join/<token> (SEC-03)", () => {
     expect(await screen.findByText(messages["join.onlyStudents"])).toBeInTheDocument();
   });
 
-  it("tarmoq xatosi", async () => {
+  it("tarmoq xatosi va qayta urinish", async () => {
+    let fail = true;
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: string) => {
         if (input === "/api/auth/me") return new Response(null, { status: 403 });
-        throw new TypeError("network");
+        if (fail) throw new TypeError("network");
+        return new Response(JSON.stringify(PREVIEW), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
       }),
     );
     visit(`/join/${TOKEN}`);
     render(<App />);
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["common.networkError"]);
+    fail = false;
+    await userEvent.setup().click(screen.getByRole("button", { name: messages["common.retry"] }));
+    expect(await screen.findByText("Guruh: ML-21")).toBeInTheDocument();
   });
 
   it("kirgandan keyin havola sahifasiga qaytadi", async () => {

@@ -26,6 +26,7 @@ import {
 import { Link } from "../Link";
 import { StudentConnection } from "../live/ConnectionIndicator";
 import { usePresence } from "../live/presence";
+import { ErrorState, Skeleton } from "../ui";
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
@@ -63,13 +64,18 @@ interface Loaded {
   dirty: boolean;
 }
 
+type LabLoadError =
+  | { kind: "not_found"; message: string }
+  | { kind: "forbidden"; message: string }
+  | { kind: "retryable"; message: string };
+
 /**
  * LAB-07: laboratoriya sahifasi — chapda topshiriq sharti va qadamlar, o'rtada notebook, o'ngda AI tutor joyi (I4).
  * Oyna yopiq bo'lsa (ACC-02/05) — notebook emas, keyingi ochilish vaqti. Topshiriq formati (assignment.yaml) — I3.
  */
 export default function LabPage({ code }: { code: string }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LabLoadError | null>(null);
   const [reload, setReload] = useState(0);
   usePresence({ kind: "lab", topic: code }); // #582 (MON-10)
 
@@ -84,12 +90,12 @@ export default function LabPage({ code }: { code: string }) {
       if (!work.ok) {
         setError(
           work.networkError
-            ? t("common.networkError")
+            ? { kind: "retryable", message: t("common.networkError") }
             : work.status === 404
-              ? t("lecture.notFound")
+              ? { kind: "not_found", message: t("lecture.notFound") }
               : work.status === 403
-                ? t("topics.noAccess")
-                : t("common.unexpectedError"),
+                ? { kind: "forbidden", message: t("topics.noAccess") }
+                : { kind: "retryable", message: t("common.unexpectedError") },
         );
         return;
       }
@@ -314,22 +320,34 @@ export default function LabPage({ code }: { code: string }) {
         ]}
       />
       <h1>{t("lab.title.page", { code: title })}</h1>
-      {error && (
-        <div role="alert" className="alert alert-error error">
-          <p>{error}</p>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => {
+      {error && error.kind === "not_found" && (
+        <ErrorState
+          title={t("lab.notFoundTitle")}
+          description={error.message}
+          action={{ label: t("notFound.backToTopics"), to: "/topics" }}
+        />
+      )}
+      {error && error.kind === "forbidden" && (
+        <ErrorState
+          title={t("lab.noAccessTitle")}
+          description={error.message}
+          action={{ label: t("notFound.back"), to: "/" }}
+        />
+      )}
+      {error && error.kind === "retryable" && (
+        <ErrorState
+          title={t("lab.loadErrorTitle")}
+          description={error.message}
+          action={{
+            label: t("common.retry"),
+            onClick: () => {
               setError(null);
               setReload((n) => n + 1);
-            }}
-          >
-            {t("common.retry")}
-          </button>
-        </div>
+            },
+          }}
+        />
       )}
-      {!loaded && !error && <p role="status">{t("common.loading")}</p>}
+      {!loaded && !error && <Skeleton variant="card" lines={5} />}
       {loaded && policy === "closed" && (
         <p role="status" className="lab-closed">
           {lab?.status === "upcoming" && lab.opens_at

@@ -5,6 +5,7 @@ import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
 import { qrDataUrl } from "../qr";
 import { navigate } from "../router";
+import { Skeleton } from "../ui";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
 import SectionGradebookPanel from "./SectionGradebookPanel";
@@ -263,7 +264,7 @@ export default function SectionPage({
   if (!section) {
     return (
       <main className="app">
-        <p role="status">{t("common.loading")}</p>
+        <Skeleton variant="card" lines={4} />
       </main>
     );
   }

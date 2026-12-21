@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { api, type ApiSchema, fieldErrors } from "../api";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
+import { Skeleton } from "../ui";
 
 type GradebookOut = ApiSchema<"GradebookOut">;
 type GradebookColumn = ApiSchema<"ColumnOut">;
@@ -194,7 +195,7 @@ function ConfirmScoreModal({
           </strong>
         </p>
 
-        {loading && <p role="status">{t("common.loading")}</p>}
+        {loading && <Skeleton variant="lines" lines={3} />}
         {loadError && (
           <p role="alert" className="alert alert-error">
             {loadError}
@@ -501,7 +502,7 @@ export default function SectionGradebookPanel({
         </div>
       )}
 
-      {loading && !data && <p role="status">{t("common.loading")}</p>}
+      {loading && !data && <Skeleton variant="table" lines={5} />}
 
       {data && data.results.length === 0 && (
         <p className="status">{t("gradebook.empty")}</p>

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
 import { Link } from "../Link";
+import { Skeleton } from "../ui";
 import type { Section } from "./SectionsPage";
 
 export default function TeacherHome({ canCreate = true }: { canCreate?: boolean }) {
@@ -39,11 +40,7 @@ export default function TeacherHome({ canCreate = true }: { canCreate?: boolean 
           {t("sections.loadError")}
         </p>
       )}
-      {sections === null && !failed && (
-        <p role="status" className="status">
-          {t("common.loading")}
-        </p>
-      )}
+      {sections === null && !failed && <Skeleton variant="card" lines={3} />}
       {sections && sections.length === 0 && (
         <div className="card">
           <p className="status">{t("teacherHome.empty")}</p>

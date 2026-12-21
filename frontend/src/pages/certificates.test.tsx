@@ -1,4 +1,5 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import messages from "../i18n/uz.json";
@@ -80,20 +81,34 @@ describe("GRD-06 (#308): ochiq sertifikat tekshirish sahifasi", () => {
     expect(status).toHaveClass("alert-error");
   });
 
-  it("topilmadi (404), 429 va server xatosi alohida xabar bilan", async () => {
+  it("topilmadi (404), 429 va server xatosi alohida xabar va ErrorState harakati bilan", async () => {
     mockApi({});
     render(<VerifyCertificatePage token={TOKEN} />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(messages["cert.verify.notFound"]);
+    const notFoundAlert = await screen.findByRole("alert");
+    expect(notFoundAlert).toHaveTextContent(messages["cert.verify.notFound"]);
+    expect(within(notFoundAlert).getByRole("link", { name: messages["notFound.back"] })).toHaveAttribute(
+      "href",
+      "/",
+    );
     cleanup();
 
     mockApi({ [`GET /api/certificates/verify/${TOKEN}`]: () => ({ status: 429, body: {} }) });
     render(<VerifyCertificatePage token={TOKEN} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["cert.verify.tooMany"]);
+    expect(screen.getByRole("button", { name: messages["common.retry"] })).toBeInTheDocument();
     cleanup();
 
-    mockApi({ [`GET /api/certificates/verify/${TOKEN}`]: () => ({ status: 500, body: {} }) });
+    let attempt = 0;
+    mockApi({
+      [`GET /api/certificates/verify/${TOKEN}`]: () => {
+        attempt += 1;
+        return attempt === 1 ? { status: 500, body: {} } : { status: 200, body: VALID };
+      },
+    });
     render(<VerifyCertificatePage token={TOKEN} />);
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["cert.verify.error"]);
+    await userEvent.setup().click(screen.getByRole("button", { name: messages["common.retry"] }));
+    expect(await screen.findByText(messages["cert.verify.valid"])).toBeInTheDocument();
   });
 
   it("noto'g'ri shakldagi kalit serverga yuborilmaydi", async () => {

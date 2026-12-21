@@ -6,6 +6,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import BadgeList from "../gamification/BadgeList";
 import { useMyXp } from "../gamification/xp";
 import { type MessageKey, t } from "../i18n";
+import { Skeleton } from "../ui";
 
 const BIO_MAX_LENGTH = 300;
 const PHOTO_MAX_BYTES = 1024 * 1024;
@@ -231,7 +232,7 @@ export default function ProfilePage({
       />
       <h1>{t("profile.title")}</h1>
 
-      {loading && <p role="status">{t("common.loading")}</p>}
+      {loading && <Skeleton variant="card" lines={4} />}
 
       {!loading && loadError && (
         <div role="alert" className="alert alert-error profile-error-row">
