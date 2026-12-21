@@ -31,7 +31,13 @@ export interface ChatThread {
   isInstructor?: boolean;
   lastId: number;
   unread: number;
+  /** COM-08 (#606): server holati (`threadState` yoqilganda). */
+  pinned?: boolean;
+  muted?: boolean;
 }
+
+/** COM-08 (#573, #606): suhbatning shaxsiy holati (`GET /api/me/chat/threads`). */
+export type ChatThreadState = ApiSchema<"ChatThreadState">;
 
 export const TEXT_MAX = 1000;
 /** WebSocket bo'lmasa (Redis, proksi) — shu oraliqda oxirgi sahifa qayta olinadi. */
@@ -221,6 +227,30 @@ export function buildThreads(options: {
   });
 
   return [...threads, ...directThreads];
+}
+
+/**
+ * COM-07, COM-08 (#606): mahalliy suhbatlar ro'yxatiga server holatini qo'shadi.
+ * O'qilmaganlar — server soni va yuklangan xabarlardan hisoblangani orasidagi kattasi (WebSocket'dan
+ * kelgan yangi xabar server ro'yxati yangilanguncha ham ko'rinadi); faol suhbatda — 0.
+ * Qadalganlar (pin) tepada, qolgan tartib o'zgarmaydi.
+ */
+export function applyThreadState(
+  threads: readonly ChatThread[],
+  states: Readonly<Record<string, ChatThreadState>>,
+  activeThreadId: string,
+): ChatThread[] {
+  const out = threads.map((th) => {
+    const st = states[th.id];
+    if (!st) return th;
+    return {
+      ...th,
+      pinned: st.pinned,
+      muted: st.muted,
+      unread: th.id === activeThreadId ? 0 : Math.max(th.unread, st.unread),
+    };
+  });
+  return [...out.filter((th) => th.pinned), ...out.filter((th) => !th.pinned)];
 }
 
 /** COM-03: guruh e'loni (server `announcement_out`). */

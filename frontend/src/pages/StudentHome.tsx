@@ -207,6 +207,7 @@ export default function StudentHome() {
             url="/api/me/chat"
             socketPath="/ws/student"
             recipientsUrl="/api/me/chat/recipients"
+            fullChatLink="/chat"
           />
         </>
       )}
