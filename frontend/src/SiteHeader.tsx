@@ -255,6 +255,7 @@ export default function SiteHeader({
   const isDatasets = path === "/datasets";
   const isGlossary = path === "/glossary";
   const isMyScores = path === "/my-scores";
+  const isChat = path === "/chat";
   const isSections = path === "/sections" || path.startsWith("/sections/");
   const isReports = path === "/reports";
 
@@ -303,6 +304,15 @@ export default function SiteHeader({
                   onClick={() => setOpenMenu(null)}
                 >
                   {t("score.title")}
+                </Link>
+              )}
+              {me.role === "student" && (
+                <Link
+                  to="/chat"
+                  aria-current={isChat ? "page" : undefined}
+                  onClick={() => setOpenMenu(null)}
+                >
+                  {t("nav.chat")}
                 </Link>
               )}
               {(me.role === "instructor" ||

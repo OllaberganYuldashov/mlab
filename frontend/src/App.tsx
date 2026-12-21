@@ -36,6 +36,7 @@ const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const LabPage = lazy(() => import("./pages/LabPage"));
+const IndependentPage = lazy(() => import("./pages/IndependentPage"));
 const LecturePage = lazy(() => import("./pages/LecturePage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
@@ -44,6 +45,7 @@ const StudentCardPage = lazy(() => import("./pages/StudentCardPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
 const MyDataPage = lazy(() => import("./pages/MyDataPage"));
 const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
+const ChatPage = lazy(() => import("./pages/ChatPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
@@ -227,6 +229,10 @@ export default function App() {
     if (labMatch?.[1] && me?.role === "student") {
       return <LabPage key={labMatch[1]} code={labMatch[1]} />;
     }
+    const independentMatch = /^\/labs\/([A-Z][0-9]{2})\/independent$/.exec(forcedPath);
+    if (independentMatch?.[1] && me?.role === "student") {
+      return <IndependentPage key={independentMatch[1]} code={independentMatch[1]} />;
+    }
     const quizMatch = /^\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(forcedPath);
     if (quizMatch?.[1] && me?.role === "student") {
       return <QuizPage key={quizMatch[1]} code={quizMatch[1]} />;
@@ -342,6 +348,10 @@ export default function App() {
       case "/my-scores":
         if (!me) return null;
         if (me.role === "student") return <MyScoresPage />;
+        return <NotFound />;
+      case "/chat":
+        if (!me) return null;
+        if (me.role === "student") return <ChatPage />;
         return <NotFound />;
       case "/sections":
         if (isStaffRole(me?.role))

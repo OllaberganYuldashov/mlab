@@ -209,14 +209,50 @@ pre {
   margin-top: var(--space-3);
 }
 
-.chat-form label {
-  flex: 1 1 18rem;
+/* COM-07 (#606): ixcham composer — textarea + 📎 + Yuborish bir blokda, sudrab tashlash zonasi */
+.chat-form {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px dashed transparent;
+  border-radius: var(--radius);
 }
 
-.chat-form textarea {
-  display: block;
-  width: 100%;
-  margin-top: var(--space-1);
+.chat-form.chat-drop-active {
+  border-color: var(--primary);
+  background: var(--surface-subtle);
+}
+
+.chat-drop-hint {
+  margin: 0;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.chat-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.chat-composer-row textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.5rem;
+  max-height: 10rem;
+  resize: vertical;
+}
+
+.chat-attach-btn {
+  flex: none;
+  padding-inline: var(--space-3);
+}
+
+.chat-form .chat-paste-hint {
+  margin: 0;
 }
 
 /* COM-04 (#368): messenjer maketi, suhbatlar, rasm va lightbox */
@@ -353,6 +389,102 @@ pre {
 
 .chat-paste-hint {
   font-size: var(--text-xs);
+}
+
+/* COM-07, COM-08 (#606): suhbat va xabar menyulari, /chat sahifasi */
+.chat-thread-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.chat-thread-row .chat-thread-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chat-thread-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.chat-menu-wrap {
+  position: relative;
+  flex: none;
+}
+
+.chat-menu-btn {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.chat-menu-btn:hover:not(:disabled),
+.chat-menu-btn[aria-expanded="true"] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.chat-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.chat-menu [role="menuitem"] {
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-weight: 400;
+}
+
+.chat-menu [role="menuitem"]:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.chat-log li {
+  position: relative;
+}
+
+.chat-message-menu {
+  position: absolute;
+  top: var(--space-1);
+  right: 0;
+}
+
+.app.chat-app {
+  max-width: 80rem;
+}
+
+.chat-page .chat-messenger {
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+}
+
+.chat-page .chat-log {
+  max-height: min(60vh, 40rem);
+}
+
+@media (max-width: 720px) {
+  .chat-page .chat-messenger {
+    grid-template-columns: 1fr;
+  }
 }
 
 .chat-preview {
