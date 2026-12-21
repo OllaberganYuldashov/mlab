@@ -1970,3 +1970,127 @@ main section {
   margin: var(--space-1) 0 var(--space-2);
   white-space: pre-wrap;
 }
+
+
+/* NFR-12 (#588): umumiy EmptyState, ErrorState va Skeleton komponentlari */
+.state-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+  margin: var(--space-4) auto;
+  max-width: 36rem;
+}
+
+.state-error {
+  border-color: var(--bad);
+  border-left-width: 4px;
+}
+
+.state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--muted);
+}
+
+.state-icon-error {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.state-title {
+  margin: 0;
+  font-size: var(--text-xl);
+  color: var(--text);
+}
+
+.state-description {
+  margin: 0;
+  color: var(--muted);
+  max-width: 30rem;
+}
+
+.state-actions {
+  margin-top: var(--space-2);
+  display: flex;
+  justify-content: center;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.skeleton-card {
+  padding: var(--space-5);
+}
+
+.skeleton-bar {
+  display: block;
+  height: 0.95rem;
+  border-radius: var(--radius);
+  background-color: var(--surface-subtle);
+  background-image: linear-gradient(
+    90deg,
+    var(--surface-subtle) 25%,
+    var(--line) 50%,
+    var(--surface-subtle) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.skeleton-title {
+  margin-bottom: var(--space-1);
+}
+
+.skeleton-table {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-3);
+  gap: var(--space-2);
+}
+
+.skeleton-table-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.skeleton-table-row:last-child {
+  border-bottom: 0;
+}
+
+.skeleton-table-head {
+  padding-bottom: var(--space-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-bar {
+    animation: none;
+    background-image: none;
+    background-color: var(--surface-subtle);
+  }
+}

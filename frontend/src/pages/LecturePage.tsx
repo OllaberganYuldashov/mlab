@@ -10,6 +10,7 @@ import { GlossaryPopover } from "../GlossaryPopover";
 import { t } from "../i18n";
 import RunnableCode from "../lab/RunnableCode";
 import { Link } from "../Link";
+import { Skeleton } from "../ui";
 import { usePresence } from "../live/presence";
 import VisualBlock from "../visual/VisualBlock";
 import type { CodeBlockInfo } from "../markdown";
@@ -238,7 +239,7 @@ export default function LecturePage({
       <main id="main" tabIndex={-1} className="app">
         <Breadcrumbs items={crumbs} />
         <h1>{t("lecture.pageTitle", { code })}</h1>
-        <p role="status">{t("common.loading")}</p>
+        <Skeleton variant="card" lines={5} />
       </main>
     );
   }

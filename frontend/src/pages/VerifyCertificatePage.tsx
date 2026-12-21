@@ -8,6 +8,7 @@ import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Link } from "../Link";
+import { ErrorState, Skeleton } from "../ui";
 
 export type CertificateVerifyOut = ApiSchema<"CertificateVerifyOut">;
 
@@ -35,6 +36,7 @@ async function load(token: string): Promise<State> {
 
 export default function VerifyCertificatePage({ token }: { token: string }) {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -44,34 +46,49 @@ export default function VerifyCertificatePage({ token }: { token: string }) {
     return () => {
       active = false;
     };
-  }, [token]);
+  }, [token, reload]);
+
+  function retry() {
+    setState({ kind: "loading" });
+    setReload((n) => n + 1);
+  }
 
   return (
     <main id="main" tabIndex={-1} className="app">
-      <div className="card cert-verify-card">
+      <div className="cert-verify-card">
         <h1>{t("cert.verify.title")}</h1>
-        {state.kind === "loading" && <p role="status">{t("common.loading")}</p>}
-        {state.kind === "found" && <Result data={state.data} />}
+        {state.kind === "loading" && <Skeleton variant="card" lines={4} />}
+        {state.kind === "found" && (
+          <div className="card">
+            <Result data={state.data} />
+            <p className="links">
+              <Link className="btn btn-secondary" to="/">
+                {t("notFound.back")}
+              </Link>
+            </p>
+          </div>
+        )}
         {state.kind === "not_found" && (
-          <p role="alert" className="alert alert-error">
-            {t("cert.verify.notFound")}
-          </p>
+          <ErrorState
+            title={t("cert.verify.notFoundTitle")}
+            description={t("cert.verify.notFound")}
+            action={{ label: t("notFound.back"), to: "/" }}
+          />
         )}
         {state.kind === "too_many" && (
-          <p role="alert" className="alert alert-error">
-            {t("cert.verify.tooMany")}
-          </p>
+          <ErrorState
+            title={t("cert.verify.errorTitle")}
+            description={t("cert.verify.tooMany")}
+            action={{ label: t("common.retry"), onClick: retry }}
+          />
         )}
         {state.kind === "error" && (
-          <p role="alert" className="alert alert-error">
-            {t("cert.verify.error")}
-          </p>
+          <ErrorState
+            title={t("cert.verify.errorTitle")}
+            description={t("cert.verify.error")}
+            action={{ label: t("common.retry"), onClick: retry }}
+          />
         )}
-        <p className="links">
-          <Link className="btn btn-secondary" to="/">
-            {t("notFound.back")}
-          </Link>
-        </p>
       </div>
     </main>
   );

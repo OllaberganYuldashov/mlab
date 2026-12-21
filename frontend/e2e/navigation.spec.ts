@@ -161,11 +161,11 @@ for (const theme of ["light", "dark"] as const) {
       await expect(page).toHaveURL(/\/$/);
     }
 
-    // 4. 404 sahifasi -> 1 bosishda Bosh sahifa
+    // 4. 404 sahifasi -> 1 bosishda Ma'ruzalar (#588)
     await page.goto("/yoq-sahifa");
     await expect(page.getByRole("heading", { name: messages["notFound.title"] })).toBeVisible();
-    await page.getByRole("link", { name: messages["notFound.back"] }).click();
-    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole("link", { name: messages["notFound.backToTopics"] }).click();
+    await expect(page).toHaveURL(/\/topics$/);
 
     // 5. O'qituvchi sahifalari (/sections, /sections/5, /sections/5/monitor)
     await page.unroute("**/api/**");

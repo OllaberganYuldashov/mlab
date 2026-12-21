@@ -5,6 +5,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
+import { Skeleton } from "../ui";
 import MyCertificates from "./MyCertificates";
 
 export type FinalScoreData = ApiSchema<"FinalScore">;
@@ -125,7 +126,7 @@ export default function MyScoresPage() {
         <h1>{t("score.title")}</h1>
       </div>
 
-      {state.kind === "loading" && <p role="status">{t("common.loading")}</p>}
+      {state.kind === "loading" && <Skeleton variant="card" lines={4} />}
 
       {state.kind === "no_membership" && (
         <section className="card score-empty" aria-label={t("score.title")}>

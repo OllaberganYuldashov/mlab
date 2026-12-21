@@ -52,7 +52,7 @@ for (const scheme of ["light", "dark"] as const) {
     ).toBeVisible();
 
     await page.goto("/verify/notatoken");
-    await expect(page.getByRole("alert")).toHaveText(messages["cert.verify.notFound"]);
+    await expect(page.getByRole("alert")).toContainText(messages["cert.verify.notFound"]);
   });
 }
 

@@ -946,5 +946,13 @@
   "live.kind.lecture": "ma'ruza",
   "live.kind.lab": "laboratoriya",
   "live.kind.quiz": "test",
-  "live.kind.other": "boshqa sahifa"
+  "live.kind.other": "boshqa sahifa",
+  "notFound.backToTopics": "Ma'ruzalarga qaytish",
+  "cert.verify.notFoundTitle": "Sertifikat topilmadi",
+  "cert.verify.errorTitle": "Sertifikatni tekshirib bo'lmadi",
+  "join.invalidTitle": "Havola yaroqsiz",
+  "join.errorTitle": "Guruh ma'lumotlari yuklanmadi",
+  "lab.notFoundTitle": "Laboratoriya topilmadi",
+  "lab.noAccessTitle": "Laboratoriyaga kirish yopiq",
+  "lab.loadErrorTitle": "Laboratoriya yuklanmadi"
 }

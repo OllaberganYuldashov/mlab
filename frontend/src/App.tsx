@@ -21,6 +21,7 @@ import {
 import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
 import { usePageTitle } from "./usePageTitle";
+import { EmptyState, Skeleton } from "./ui";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/content.css";
@@ -202,7 +203,7 @@ export default function App() {
     if (!ready) {
       return (
         <main id="main" tabIndex={-1} className="app">
-          <p role="status">{t("common.loading")}</p>
+          <Skeleton variant="card" lines={4} />
         </main>
       );
     }
@@ -389,7 +390,7 @@ export default function App() {
         <Suspense
           fallback={
             <main id="main" tabIndex={-1} className="app">
-              <p role="status">{t("common.loading")}</p>
+              <Skeleton variant="card" lines={4} />
             </main>
           }
         >
@@ -403,15 +404,13 @@ export default function App() {
 function NotFound() {
   return (
     <main id="main" tabIndex={-1} className="app">
-      <div className="card not-found-card">
-        <h1>{t("notFound.title")}</h1>
-        <p className="status">{t("notFound.hint")}</p>
-        <p className="links">
-          <Link className="btn btn-primary" to="/">
-            {t("notFound.back")}
-          </Link>
-        </p>
-      </div>
+      <EmptyState
+        headingLevel={1}
+        className="not-found-card"
+        title={t("notFound.title")}
+        description={t("notFound.hint")}
+        action={{ label: t("notFound.backToTopics"), to: "/topics" }}
+      />
     </main>
   );
 }
