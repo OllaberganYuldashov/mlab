@@ -132,11 +132,14 @@ function ConfirmScoreModal({
 
   const recommended = detail?.recommended ?? row.recommended;
   const normalized = normalizeScore(scoreText);
+  // #702: tafsilot kelguncha maydonlar faqat o'qish uchun (fokuslanadi, #586) va saqlash e'tiborsiz —
+  // aks holda kech javob kiritilgan ballni tavsiya bilan jim almashtiradi.
   const isOverride =
     normalized !== null && normalized !== Number(recommended).toFixed(2);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (loading) return;
     setFormError(null);
     const validScore = normalizeScore(scoreText);
     if (validScore === null) {
@@ -250,7 +253,7 @@ function ConfirmScoreModal({
           </>
         )}
 
-        <form onSubmit={(e) => void handleSubmit(e)} noValidate>
+        <form onSubmit={(e) => void handleSubmit(e)} noValidate aria-busy={loading}>
           <div className="field">
             <label htmlFor="gb-score">{t("gradebook.modal.scoreLabel")}</label>
             <input
@@ -261,6 +264,7 @@ function ConfirmScoreModal({
               step="0.01"
               value={scoreText}
               disabled={busy}
+              readOnly={loading}
               onChange={(e) => {
                 setScoreText(e.target.value);
                 setFormError(null);
@@ -280,6 +284,7 @@ function ConfirmScoreModal({
               required={isOverride}
               value={reason}
               disabled={busy}
+              readOnly={loading}
               onChange={(e) => {
                 setReason(e.target.value);
                 setFormError(null);

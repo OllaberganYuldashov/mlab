@@ -330,6 +330,49 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     );
   });
 
+  it("#702: ball ma'lumoti yuklanguncha maydonlar yopiq — kech javob kiritilgan ballni o'chirmaydi", async () => {
+    let putBody: unknown = null;
+    mockApi({
+      "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
+      "GET /api/sections/5/gradebook?page=1": () => ({ status: 200, body: GRADEBOOK }),
+      "GET /api/sections/5/students/11/score": () => ({ status: 200, body: SCORE_DETAIL }),
+      "PUT /api/sections/5/students/11/score": (call) => {
+        putBody = call.body;
+        return { status: 200, body: SCORE_DETAIL };
+      },
+    });
+    // Ball tafsiloti kech keladi: test o'zi `release()` ni chaqirguncha javob kutadi.
+    const fastFetch = globalThis.fetch;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
+      if ((init.method ?? "GET") === "GET" && input.endsWith("/students/11/score")) await gate;
+      return fastFetch(input, init);
+    });
+
+    const user = userEvent.setup();
+    render(<SectionGradebookPanel sectionId={5} />);
+    const row = (await screen.findByText("Aziza Karimova")).closest("tr");
+    if (!row) throw new Error("row topilmadi");
+    await user.click(within(row).getByRole("button", { name: /Tasdiqlash/i }));
+    const dialog = await screen.findByRole("dialog");
+    const score = within(dialog).getByLabelText(messages["gradebook.modal.scoreLabel"]);
+    expect(score).toHaveAttribute("readonly");
+    expect(within(dialog).getByLabelText(/Sabab/)).toHaveAttribute("readonly");
+    await user.click(within(dialog).getByRole("button", { name: /Saqlash/i }));
+    expect(putBody).toBeNull(); // yuklanish paytida saqlanmaydi
+
+    release();
+    await waitFor(() => expect(score).not.toHaveAttribute("readonly"));
+    await user.clear(score);
+    await user.type(score, "91");
+    await user.type(within(dialog).getByLabelText(/Sabab/), "Himoya");
+    await user.click(within(dialog).getByRole("button", { name: /Saqlash/i }));
+    await waitFor(() => expect(putBody).toEqual({ score: "91.00", reason: "Himoya" }));
+  });
+
   it("Excel eksportni joriy filtrlar bilan yuklaydi va 429 xatosini ko'rsatadi", async () => {
     let exportStatus = 200;
     const exportUrls: string[] = [];
