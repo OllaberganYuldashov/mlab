@@ -14,7 +14,7 @@ const PUBLIC_ROUTES: RegExp[] = [
 
 /** App.tsx marshrutlari bilan bir xil (faqat kirgandan keyin ochiladiganlari). */
 const NEXT_ROUTES: RegExp[] = [
-  /^\/(topics|datasets|glossary|sections|reports|system-status|my-data|profile|my-scores|chat)$/,
+  /^\/(topics|datasets|glossary|sections|reports|system-status|my-data|profile|my-scores|chat|rating)$/,
   /^\/topics\/[A-Z][0-9]{2}(\/quiz)?$/,
   /^\/labs\/[A-Z][0-9]{2}$/,
   /^\/datasets\/[a-z0-9_]{1,64}\/lab$/,

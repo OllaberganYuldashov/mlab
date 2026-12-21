@@ -771,3 +771,109 @@ pre {
 .muted-line {
   color: var(--muted);
 }
+
+/* GAM-04..07 (#609): reyting sahifasi va "Sizning o'rningiz" kartochkasi */
+.rating-my-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+
+.rating-my-stats p {
+  margin: 0;
+}
+
+.rating-my-rank {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.rating-my-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.rating-my-xp {
+  font-weight: 600;
+}
+
+.rating-my .links {
+  margin-top: var(--space-3);
+}
+
+.rating-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-4);
+}
+
+.rating-filters .field {
+  margin: 0;
+}
+
+.rating-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.rating-podium {
+  list-style: none;
+  margin: var(--space-4) 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.rating-podium-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.rating-medal {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.rating-table-wrap {
+  overflow-x: auto;
+}
+
+.rating-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rating-table th,
+.rating-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.rating-table td .badge {
+  margin-left: var(--space-2);
+}
+
+.rating-table tr.rating-me td,
+.rating-podium-item.rating-me {
+  background: var(--surface-subtle);
+  font-weight: 600;
+}
+
+.rating-podium-item.rating-me {
+  border-color: var(--primary);
+}
