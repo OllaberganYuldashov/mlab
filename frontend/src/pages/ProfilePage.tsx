@@ -4,6 +4,7 @@ import { api, fieldErrors, type Direction, type Me, type Profile } from "../api"
 import Avatar from "../Avatar";
 import Breadcrumbs from "../Breadcrumbs";
 import BadgeList from "../gamification/BadgeList";
+import LeaderboardPrivacy from "../gamification/LeaderboardPrivacy";
 import { useMyXp } from "../gamification/xp";
 import { type MessageKey, t } from "../i18n";
 
@@ -283,6 +284,7 @@ export default function ProfilePage({
           </section>
 
           {xp && <BadgeList xp={xp} />}
+          {me.role === "student" && <LeaderboardPrivacy />}
 
           <section className="card section-panel" aria-labelledby="profile-photo-title">
             <h2 id="profile-photo-title">{t("profile.photoTitle")}</h2>

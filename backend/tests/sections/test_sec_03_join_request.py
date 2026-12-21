@@ -247,6 +247,8 @@ def test_sec_04_student_sees_own_latest_membership() -> None:
     assert body["status"] == "pending"
     assert body["section"] == membership.section.name
     assert body["instructor"] == membership.section.instructor.full_name
+    # GAM-04 (#609): reyting sahifasi guruh reytingini `section_id` bo'yicha so'raydi
+    assert body["section_id"] == membership.section_id
 
 
 def test_sec_04_membership_endpoint_only_for_students() -> None:

@@ -256,6 +256,7 @@ export default function SiteHeader({
   const isGlossary = path === "/glossary";
   const isMyScores = path === "/my-scores";
   const isChat = path === "/chat";
+  const isRating = path === "/rating";
   const isSections = path === "/sections" || path.startsWith("/sections/");
   const isReports = path === "/reports";
 
@@ -315,6 +316,13 @@ export default function SiteHeader({
                   {t("nav.chat")}
                 </Link>
               )}
+              <Link
+                to="/rating"
+                aria-current={isRating ? "page" : undefined}
+                onClick={() => setOpenMenu(null)}
+              >
+                {t("nav.rating")}
+              </Link>
               {(me.role === "instructor" ||
                 me.role === "admin" ||
                 me.role === "super_admin") && (
