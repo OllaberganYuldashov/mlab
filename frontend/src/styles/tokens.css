@@ -91,8 +91,9 @@
   --shadow-md: 0 4px 12px rgba(31, 41, 51, 0.08);
 
   /* Kengliklar */
-  --container-max: 60rem;
-  --container-wide: 80rem;
+  --container-default: 60rem;
+  --container-wide: 90rem;
+  --container-max: var(--container-default);
   --container-narrow: 24rem;
 
   /* Eski nomlar bilan moslik */

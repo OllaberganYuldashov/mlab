@@ -254,7 +254,7 @@ export default function SectionPage({
 
   if (missing) {
     return (
-      <main id="main" tabIndex={-1} className="app">
+      <main id="main" tabIndex={-1} className="app app-wide">
         <h1>{t("section.notFound")}</h1>
         <Link to="/sections">{t("section.back")}</Link>
       </main>
@@ -262,13 +262,13 @@ export default function SectionPage({
   }
   if (!section) {
     return (
-      <main id="main" tabIndex={-1} className="app">
+      <main id="main" tabIndex={-1} className="app app-wide">
         <p role="status">{t("common.loading")}</p>
       </main>
     );
   }
   return (
-    <main id="main" tabIndex={-1} className="app">
+    <main id="main" tabIndex={-1} className="app app-wide">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -276,19 +276,19 @@ export default function SectionPage({
           { label: section.name },
         ]}
       />
-      <header className="card section-header">
+      <header className="card section-header section-header-compact">
         <div className="section-header-row">
-          <div>
+          <div className="section-header-meta">
             <h1>{section.name}</h1>
-            <p className="status">
+            <span className="badge badge-idle section-header-count">
               {t("sections.members", {
                 approved: section.approved_count,
                 capacity: section.capacity ?? 0,
               })}
-            </p>
+            </span>
           </div>
           <Link
-            className="btn btn-primary"
+            className="btn btn-primary btn-sm"
             to={`/sections/${section.id}/monitor`}
           >
             {t("monitor.open")}

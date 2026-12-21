@@ -413,6 +413,7 @@
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —
 - `frontend/e2e/system-status.spec.ts` — ADM-03 (I5-17, #316): super admin tizim holati kartochkalari (yorug' va qorong'i rejim) va yangilash.
 - `frontend/e2e/teacher-home.spec.ts` — UI-12 (#356; MON-01, SEC, NFR-12): o'qituvchi bosh sahifasi — guruhlar xulosasi (yorug' va qorong'i rejim).
+- `frontend/e2e/teacher-wide-layout.spec.ts` — NFR-15, GRD-04, ACC-02 (#583, D-02):
 - `frontend/e2e/theme.spec.ts` — NFR-13, NFR-15 (#262, #346): dark rejim (C palitrasi) almashtirgich menyusi ishlaydi va qayta yuklashda saqlanadi.
 - `frontend/e2e/tutor-panel.spec.ts` — AI-01, AI-03, LAB-07 (#231): laboratoriyadagi AI paneli — rejim, limit, paste/copy cheklovi (yorug'/qorong'i).
 - `frontend/e2e/ui-lab-monitor.spec.ts` — UI-03 (#246; LAB-07, MON-01, MON-02, NFR-12, NFR-13): laboratoriya va jonli panel maketi (1280 va 1920 px).
