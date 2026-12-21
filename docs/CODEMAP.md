@@ -314,6 +314,7 @@
 - `frontend/src/pages/DatasetLabPage.tsx` — LAB-04 (#354): dataset bo'yicha erkin laboratoriya — topshiriqsiz, avtosaqlanuvchi notebook.
 - `frontend/src/pages/DatasetsPage.tsx` — DAT-02, LAB-04 (#353, #354): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali va erkin laboratoriya.
 - `frontend/src/pages/GlossaryPage.tsx` — CNT-02 (#357): glossariy sahifasi — alifbo bo'yicha guruhlangan atamalar va qidiruv.
+- `frontend/src/pages/IndependentPage.tsx` — ACC-10, AGR-07, GRD-01 (#593): talabaning mustaqil topshiriq sahifasi — shart, muddat (Asia/Tashkent),
 - `frontend/src/pages/JoinPage.tsx` — SEC-03: havola yoki QR orqali qo'shilish. Token URL'da; javobda faqat guruh nomi va o'qituvchi.
 - `frontend/src/pages/LabPage.tsx` — LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa.
 - `frontend/src/pages/LecturePage.tsx` — `LectureStepOut.question` OpenAPI'da JSONField (`unknown`) — tezkor savol tuzilmasi shu yerda beriladi.
@@ -384,6 +385,7 @@
 - `frontend/e2e/header.spec.ts` — UI-06 (#346; NFR-12, NFR-13, COM-03): yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi (Esc/Tab).
 - `frontend/e2e/help.spec.ts` — MON-04 (I4-06): talaba laboratoriyada "✋ Yordam so'rash" ni bosadi → o'qituvchi panelida plitka qizil va
 - `frontend/e2e/i2-flow.spec.ts` — I2 uchidan-uchiga (CNT-02, CNT-06, LAB-01, LAB-04, LAB-05): talaba mavzular ro'yxatidan ma'ruzani ochadi, "O'zing
+- `frontend/e2e/independent.spec.ts` — ACC-10, AGR-07 (#593): talaba lab sahifasidan mustaqil topshiriqqa o'tadi, kod yozadi va topshiradi
 - `frontend/e2e/integrity.spec.ts` — INT-04, INT-05 (I3-14), AGR-05 (#211): o'qituvchi mavzu bo'yicha shubhali holatlarni (koddagi hook
 - `frontend/e2e/join.spec.ts` — SEC-03/04: havola → kirish → shu havolaga qaytish → so'rov → bosh sahifada "kutilmoqda". Soxta API.
 - `frontend/e2e/lab-switch.spec.ts` — LAB-03 / LAB-05 (#417): bir laboratoriyadan ikkinchisiga o'tganda kod aralashmaydi; logout'da mlab:* qoralamalar tozalanadi.

@@ -23,17 +23,27 @@ export type SubmissionList = ApiSchema<"SubmissionListOut">;
 export const isOpen = (s: Pick<Submission, "status">): boolean =>
   s.status === "queued" || s.status === "running";
 
+/** `lab` — laboratoriya (AGR-02), `independent` — mustaqil topshiriq (AGR-07, ACC-10, #593). */
+export type SubmitTarget = "lab" | "independent";
+
+const submissionsPath = (code: string, target: SubmitTarget): string =>
+  target === "independent"
+    ? `/api/labs/${code}/independent/submissions`
+    : `/api/labs/${code}/submissions`;
+
 export function listSubmissions(
   code: string,
+  target: SubmitTarget = "lab",
 ): Promise<ApiResult<SubmissionList>> {
-  return api<SubmissionList>(`/api/labs/${code}/submissions`);
+  return api<SubmissionList>(submissionsPath(code, target));
 }
 
 export function submitCode(
   code: string,
   source: string,
+  target: SubmitTarget = "lab",
 ): Promise<ApiResult<Submission>> {
-  return api<Submission>(`/api/labs/${code}/submissions`, {
+  return api<Submission>(submissionsPath(code, target), {
     method: "POST",
     body: { code: source },
   });
