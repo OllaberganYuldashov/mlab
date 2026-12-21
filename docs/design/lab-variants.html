@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLab — Laboratoriya maketlari (Variant A va B)</title>
+<!--
+  Issue #579 (SRS: LAB-01, LAB-07, NFR-12; #537 D-01, D-10, D-19):
+  Laboratoriya sahifasi uchun 2 ta interaktiv statik mock-up varianti.
+  Tashqi CDN va resurslar yo'q. Rang tokenlari: frontend/src/styles/tokens.css (yorug' A va qorong'i C "IDE").
+  Barcha ma'lumotlar va ismlar soxta.
+-->
+<style>
+  /* === 1. Dizayn tokenlari (frontend/src/styles/tokens.css bilan bir xil) === */
+  :root {
+    color-scheme: light;
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-subtle: #f1eee7;
+    --text: #1f2933;
+    --muted: #52606d;
+
+    --primary: #1d4e89;
+    --primary-hover: #163d6b;
+    --on-primary: #ffffff;
+    --accent: #8a5a00;
+    --nav-bg: #1d4e89;
+    --nav-text: #ffffff;
+    --logo-accent: #f2a900;
+
+    --line: #d9d4c7;
+    --border: #767166;
+    --focus: #1d4e89;
+
+    --code-bg: #fbfaf7;
+    --code-text: #1f2933;
+    --plot-bg: #ffffff;
+
+    --ok: #1e6b3a;
+    --ok-bg: #e6f4ea;
+    --warn: #8a5a00;
+    --warn-bg: #fef4dd;
+    --bad: #a61b1b;
+    --bad-hover: #861515;
+    --bad-bg: #fdecec;
+    --on-bad: #ffffff;
+    --idle: #52606d;
+    --idle-bg: #eceef1;
+    --info: #1d4e89;
+    --info-bg: #e7f0fa;
+
+    --font-sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --font-heading: Georgia, "Times New Roman", serif;
+    --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+    --radius-sm: 2px;
+    --radius: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-pill: 999px;
+
+    --shadow-sm: 0 1px 2px rgba(31, 41, 51, 0.06);
+    --shadow-md: 0 4px 12px rgba(31, 41, 51, 0.08);
+
+    /* Tashqi boshqaruv qobig'i */
+    --shell-bg: #e6e2d8;
+    --shell-bar: #ffffff;
+    --shell-border: #cbc4b5;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-subtle: #162032;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+
+    --primary: #38bdf8;
+    --primary-hover: #7dd3fc;
+    --on-primary: #0f172a;
+    --accent: #fbbf24;
+    --nav-bg: #020617;
+    --nav-text: #e2e8f0;
+    --logo-accent: #f2a900;
+
+    --line: #334155;
+    --border: #64748b;
+    --focus: #38bdf8;
+
+    --code-bg: #020617;
+    --code-text: #e2e8f0;
+    --plot-bg: #ffffff;
+
+    --ok: #4ade80;
+    --ok-bg: #0c2e1c;
+    --warn: #fbbf24;
+    --warn-bg: #332208;
+    --bad: #f87171;
+    --bad-hover: #fca5a5;
+    --bad-bg: #3b1219;
+    --on-bad: #0f172a;
+    --idle: #94a3b8;
+    --idle-bg: #1e293b;
+    --info: #38bdf8;
+    --info-bg: #0c253d;
+
+    --radius: 6px;
+    --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+    --shadow-md: 0 4px 12px rgba(2, 6, 23, 0.45);
+
+    --shell-bg: #070b14;
+    --shell-bar: #111827;
+    --shell-border: #273449;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--shell-bg);
+    color: var(--text);
+    font: 14px/1.5 var(--font-sans);
+    min-height: 100vh;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* === 2. Yuqori maket almashtirgich paneli (Mockup Shell) === */
+  .mockup-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--shell-bar);
+    border-bottom: 1px solid var(--shell-border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .toolbar-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .toolbar-title strong {
+    font-family: var(--font-heading);
+    font-size: 16px;
+  }
+  .toolbar-tag {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--info-bg);
+    color: var(--info);
+    font-weight: 600;
+  }
+  .toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .seg-group {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-label {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 8px 0 6px;
+    font-weight: 600;
+  }
+  .seg-btn {
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    padding: 5px 11px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .seg-btn:hover { background: var(--surface); }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+  }
+
+  /* Variant tavsifi qatori */
+  .variant-banner {
+    max-width: 1480px;
+    margin: 14px auto 10px;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .variant-banner h2 {
+    margin: 0 0 2px;
+    font-size: 16px;
+    font-family: var(--font-heading);
+  }
+  .variant-banner p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    max-width: 82ch;
+  }
+  .variant-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .v-pill {
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    color: var(--text);
+  }
+
+  /* === 3. Ekran ramkasi (1280x768 va 1920x1080 masshtabli ko'rish) === */
+  .stage-wrap {
+    padding: 4px 18px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stage-meta {
+    width: 100%;
+    max-width: 1480px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .viewport-outer {
+    width: 100%;
+    max-width: 1480px;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-md);
+    background: var(--bg);
+  }
+  .viewport-frame {
+    transform-origin: 0 0;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* === 4. MLab ilovasi ichki komponentlari === */
+  .app-nav {
+    height: 46px;
+    flex-shrink: 0;
+    background: var(--nav-bg);
+    color: var(--nav-text);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: 0.2px;
+  }
+  .app-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 13.5px;
+  }
+  .app-nav-links a {
+    color: var(--nav-text);
+    text-decoration: none;
+    opacity: 0.88;
+    padding: 4px 0;
+  }
+  .app-nav-links a.active {
+    opacity: 1;
+    font-weight: 600;
+    border-bottom: 2px solid var(--logo-accent);
+  }
+  .app-nav-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .nav-user {
+    opacity: 0.92;
+    font-weight: 500;
+  }
+  .nav-xp {
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.25);
+  }
+
+  /* Ixcham bir qatorli sarlavha (breadcrumb + h1 bir qatorda) */
+  .lab-header {
+    height: 44px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .lab-header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .crumb {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .crumb a {
+    color: var(--primary);
+    text-decoration: none;
+  }
+  .lab-header h1 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 17px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lab-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Holat chiplari va tugmalar */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .pill-info { background: var(--info-bg); color: var(--info); border-color: var(--info); }
+  .pill-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+  .pill-bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+  .pill-idle { background: var(--idle-bg); color: var(--idle); border-color: var(--line); }
+
+  .py-status-btn {
+    border: 1px solid var(--ok);
+    background: var(--ok-bg);
+    color: var(--ok);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .py-status-btn[data-state="loading"],
+  .py-status-btn[data-state="running"] {
+    border-color: var(--warn);
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-subtle); }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .btn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn-ok {
+    background: var(--ok-bg);
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .btn-warn {
+    background: var(--warn-bg);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .btn-bad {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+  /* === 5. Ish maydoni (Workspace) — Variant A va Variant B === */
+  .lab-workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    overflow: hidden;
+  }
+  .lab-workspace[data-layout="A"] {
+    grid-template-columns: 340px 1fr;
+  }
+  .lab-workspace[data-layout="B"] {
+    grid-template-columns: 295px 1fr 290px;
+  }
+  .lab-workspace[data-layout="B"].tutor-collapsed {
+    grid-template-columns: 295px 1fr 42px;
+  }
+
+  /* Chap ustun (Topshiriq + tablar) */
+  .left-pane {
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .pane-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-subtle);
+    padding: 0 8px;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .pane-tab {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pane-tab:hover { color: var(--text); }
+  .pane-tab[aria-selected="true"] {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    background: var(--surface);
+  }
+  .tab-count {
+    font-size: 11px;
+    padding: 0 6px;
+    border-radius: var(--radius-pill);
+    background: var(--info-bg);
+    color: var(--info);
+  }
+  .pane-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 16px;
+  }
+
+  .task-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .task-desc {
+    margin: 0 0 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+  .params-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+  }
+  .params-box strong { display: block; margin-bottom: 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .params-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .progress-mini {
+    margin-bottom: 12px;
+  }
+  .progress-mini-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .progress-track {
+    height: 7px;
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 35%;
+    background: var(--ok);
+  }
+
+  /* Qadamlar ro'yxati (Checklist) */
+  .checklist-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin: 0 0 8px;
+    font-weight: 700;
+  }
+  .steps-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .step-item {
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--idle);
+    border-radius: var(--radius);
+    padding: 9px 10px;
+    background: var(--surface);
+  }
+  .step-item.done { border-left-color: var(--ok); background: var(--ok-bg); }
+  .step-item.active { border-left-color: var(--warn); background: var(--warn-bg); }
+  .step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  .step-pts {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    white-space: nowrap;
+  }
+  .step-item.done .step-pts { color: var(--ok); }
+  .step-item.active .step-pts { color: var(--warn); }
+  .step-item.pending .step-pts { color: var(--muted); }
+  .step-hint {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .step-item.done .step-hint, .step-item.active .step-hint { color: var(--text); opacity: 0.88; }
+
+  /* Izohlar tabi */
+  .comment-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    background: var(--surface-subtle);
+  }
+  .comment-card.teacher {
+    border-left: 4px solid var(--primary);
+    background: var(--info-bg);
+  }
+  .comment-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+  .comment-card p { margin: 0; font-size: 13px; }
+  .comment-form {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .comment-form textarea {
+    width: 100%;
+    min-height: 64px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    resize: vertical;
+  }
+
+  /* Urinishlar tabi */
+  .attempt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  /* === 6. Notebook maydoni va STICKY AMALLAR PANELI (D-01) === */
+  .notebook-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .notebook-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    position: relative;
+  }
+  .sticky-actions {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: var(--shadow-sm);
+  }
+  .actions-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+  }
+  .saved-badge {
+    font-size: 12.5px;
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0 4px;
+  }
+  .saved-badge strong { color: var(--ok); font-weight: 600; }
+
+  .cells-container {
+    padding: 14px 18px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cell-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .cell-card.has-error { border-color: var(--bad); }
+  .cell-card.active-cell { border-color: var(--primary); }
+
+  /* Variant B: IDE uslubidagi katak ko'rinishi */
+  .lab-workspace[data-layout="B"] .cell-card {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+  }
+  .cell-gutter {
+    display: none;
+  }
+  .lab-workspace[data-layout="B"] .cell-gutter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px;
+    gap: 8px;
+    background: var(--surface-subtle);
+    border-right: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cell-main { min-width: 0; }
+  .cell-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cell-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .cell-bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cell-mini-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .cell-mini-btn:hover {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--text);
+  }
+  .cell-mini-btn.run { color: var(--primary); }
+
+  pre.code-block {
+    margin: 0;
+    padding: 11px 14px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    font: 13px/1.55 var(--font-mono);
+    overflow-x: auto;
+    tab-size: 4;
+  }
+  .ln {
+    display: inline-block;
+    width: 22px;
+    color: var(--muted);
+    opacity: 0.65;
+    user-select: none;
+  }
+  .kw { color: var(--primary); font-weight: 600; }
+  .str { color: var(--ok); }
+  .cm { color: var(--muted); font-style: italic; }
+  .err-line {
+    display: block;
+    background: var(--bad-bg);
+    margin: 0 -14px;
+    padding: 0 14px;
+    border-left: 3px solid var(--bad);
+  }
+
+  .cell-output {
+    border-top: 1px solid var(--line);
+    padding: 10px 14px;
+    background: var(--surface);
+    font: 12.5px/1.5 var(--font-mono);
+  }
+  .out-ok-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .plot-card {
+    background: var(--plot-bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 6px;
+  }
+
+  /* D-10: Tozalangan traceback qutisi */
+  .clean-error {
+    border-top: 1px solid var(--bad);
+    background: var(--bad-bg);
+    padding: 12px 14px;
+    font-family: var(--font-sans);
+  }
+  .clean-error-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .clean-error-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--bad);
+    font-weight: 700;
+    font-size: 13.5px;
+  }
+  .clean-error-loc {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface);
+    padding: 2px 7px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+  }
+  .clean-error-msg {
+    margin: 0 0 6px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .clean-error-tip {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--text);
+    opacity: 0.92;
+  }
+  .raw-tb-details {
+    margin-top: 6px;
+  }
+  .raw-tb-details summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    user-select: none;
+  }
+  .raw-tb-pre {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font: 12px/1.45 var(--font-mono);
+    overflow-x: auto;
+  }
+
+  .add-cell-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .kbd-hint {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* === 7. O'ng AI Tutor paneli (Variant B) va AI tab ichki ko'rinishi (Variant A) === */
+  .right-pane {
+    background: var(--surface);
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .lab-workspace[data-layout="A"] .right-pane { display: none; }
+  .right-pane-head {
+    padding: 9px 12px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .right-pane-head strong { font-size: 13.5px; }
+  .lab-workspace[data-layout="B"].tutor-collapsed .right-pane-body,
+  .lab-workspace[data-layout="B"].tutor-collapsed .right-pane-head strong,
+  .lab-workspace[data-layout="B"].tutor-collapsed .right-pane-head .pill { display: none; }
+  .lab-workspace[data-layout="B"].tutor-collapsed .right-pane-head {
+    flex-direction: column;
+    padding: 10px 4px;
+    height: 100%;
+    justify-content: flex-start;
+    border-bottom: 0;
+  }
+  .tutor-vertical-label {
+    display: none;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .lab-workspace[data-layout="B"].tutor-collapsed .tutor-vertical-label { display: block; }
+
+  .tutor-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tutor-msg {
+    padding: 9px 11px;
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .tutor-msg.student {
+    background: var(--info-bg);
+    border: 1px solid var(--line);
+    align-self: flex-end;
+    max-width: 92%;
+  }
+  .tutor-msg.ai {
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--primary);
+  }
+  .tutor-msg .who {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .tutor-footer {
+    border-top: 1px solid var(--line);
+    padding: 10px 12px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tutor-privacy {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.35;
+  }
+  .tutor-input-row {
+    display: flex;
+    gap: 6px;
+  }
+  .tutor-input-row input {
+    flex: 1;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+  }
+
+  /* Help toast banner */
+  .help-banner {
+    display: none;
+    background: var(--warn-bg);
+    border-bottom: 1px solid var(--warn);
+    color: var(--warn);
+    padding: 6px 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .help-banner.show { display: flex; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- === Yuqori maket almashtirgich paneli === -->
+<header class="mockup-toolbar" aria-label="Maket sozlamalari">
+  <div class="toolbar-title">
+    <strong>MLab — Laboratoriya maketi</strong>
+    <span class="toolbar-tag">#579 · D-01 · D-10 · D-19</span>
+  </div>
+  <div class="toolbar-controls">
+    <div class="seg-group" role="group" aria-label="Maket varianti">
+      <span class="seg-label">Variant:</span>
+      <button type="button" class="seg-btn" data-variant="A" aria-pressed="true">Variant A · 2 ustun</button>
+      <button type="button" class="seg-btn" data-variant="B" aria-pressed="false">Variant B · 3 panelli IDE</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="Rang mavzusi">
+      <span class="seg-label">Mavzu:</span>
+      <button type="button" class="seg-btn" data-theme-btn="light" aria-pressed="true">☀ Yorug'</button>
+      <button type="button" class="seg-btn" data-theme-btn="dark" aria-pressed="false">☾ Qorong'i</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="Ekran o'lchami">
+      <span class="seg-label">Ekran:</span>
+      <button type="button" class="seg-btn" data-vp="1280x768" aria-pressed="true">1280×768</button>
+      <button type="button" class="seg-btn" data-vp="1920x1080" aria-pressed="false">1920×1080</button>
+    </div>
+  </div>
+</header>
+
+<!-- === Tanlangan variant tavsifi === -->
+<section class="variant-banner" aria-live="polite">
+  <div>
+    <h2 id="v-title">Variant A — Fokuslangan 2 ustunli ish maydoni (tabli chap panel)</h2>
+    <p id="v-desc">
+      Chap ustunda faqat topshiriq va qadamlar ro'yxati; izohlar va AI tutor alohida tablarda. Notebook maksimal kenglikka ega
+      (1280×768 sinf monobloklarida kod va grafiklar qisilmaydi). Yuqorida bir qatorli ixcham sarlavha va sticky amallar paneli.
+    </p>
+  </div>
+  <div class="variant-pills" id="v-pills">
+    <span class="v-pill">Keng notebook (940 px @ 1280)</span>
+    <span class="v-pill">Tabli izohlar va AI tutor</span>
+    <span class="v-pill">Sticky amallar paneli</span>
+  </div>
+</section>
+
+<!-- === Masshtabli ekran ko'rinishi === -->
+<main class="stage-wrap">
+  <div class="stage-meta">
+    <span id="stage-info">Ko'rinish: 1280×768 px (sinf monobloki) · interaktiv — tablar, "Yordam", "Python tayyor" va traceback tafsilotlarini bosib sinang.</span>
+    <span id="scale-info">Masshtab: 100%</span>
+  </div>
+
+  <div class="viewport-outer" id="vp-outer">
+    <div class="viewport-frame" id="vp-frame" style="width:1280px;height:768px">
+
+      <!-- 1. MLab yuqori navigatsiyasi -->
+      <div class="app-nav">
+        <div class="app-brand">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="24" height="24" rx="5" fill="rgba(255,255,255,0.14)"/>
+            <path d="M5 18V7l7 6 7-6v11" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="2.4" fill="var(--logo-accent)"/>
+          </svg>
+          <span>MLab</span>
+        </div>
+        <nav class="app-nav-links" aria-label="Asosiy bo'limlar">
+          <a href="#home" onclick="return false">Bosh sahifa</a>
+          <a href="#lectures" onclick="return false">Ma'ruzalar</a>
+          <a href="#labs" class="active" onclick="return false">Laboratoriyalar</a>
+          <a href="#chat" onclick="return false">Chat</a>
+          <a href="#glossary" onclick="return false">Glossariy</a>
+        </nav>
+        <div class="app-nav-right">
+          <span class="nav-xp">⚡ 420 XP · Junior ML</span>
+          <span class="nav-user">Karimova Dilnoza</span>
+        </div>
+      </div>
+
+      <!-- 2. Ixcham bir qatorli laboratoriya sarlavhasi (Breadcrumb + h1 bir qatorda) -->
+      <div class="lab-header">
+        <div class="lab-header-left">
+          <span class="crumb"><a href="#labs" onclick="return false">Laboratoriyalar</a> › <span>M04</span> ›</span>
+          <h1>Chiziqli regressiya — uylar narxini bashorat qilish</h1>
+        </div>
+        <div class="lab-header-right">
+          <span class="pill pill-info">Variant 3 · O'rta</span>
+          <span class="pill pill-idle" title="Kirish oynasi yopilishigacha qolgan vaqt">⏱ 01:12:40</span>
+          <button type="button" class="py-status-btn" id="py-status" data-state="ready" title="Holat namunasini almashtirish uchun bosing (D-19)">
+            <span class="dot"></span>
+            <span id="py-status-text">Python tayyor</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Yordam navbati banneri (Yordam bosilganda chiqadi) -->
+      <div class="help-banner" id="help-banner">
+        <span>✋ Yordam navbatidasiz (so'ralgan: 14:26). O'qituvchi jonli panelda ko'rdi va tez orada keladi.</span>
+        <button type="button" class="btn btn-sm" id="help-cancel-btn">Bekor qilish</button>
+      </div>
+
+      <!-- 3. Asosiy ish maydoni -->
+      <div class="lab-workspace" id="lab-workspace" data-layout="A">
+
+        <!-- CHAP USTUN: faqat topshiriq va qadamlar; izohlar va boshqa bo'limlar tabda -->
+        <aside class="left-pane" aria-label="Topshiriq va izohlar">
+          <div class="pane-tabs" role="tablist">
+            <button type="button" class="pane-tab" role="tab" data-tab="task" aria-selected="true">Topshiriq</button>
+            <button type="button" class="pane-tab" role="tab" data-tab="comments" aria-selected="false">
+              Izohlar <span class="tab-count">2</span>
+            </button>
+            <button type="button" class="pane-tab" role="tab" data-tab="attempts" aria-selected="false">
+              Urinishlar <span class="tab-count">3</span>
+            </button>
+            <button type="button" class="pane-tab" role="tab" data-tab="tutor" id="left-tutor-tab" aria-selected="false">
+              AI tutor
+            </button>
+          </div>
+
+          <!-- Tab 1: Topshiriq va qadamlar checklist (FAQAT SHU!) -->
+          <div class="pane-scroll" id="tab-task" role="tabpanel">
+            <div class="task-meta-row">
+              <span class="pill pill-ok">Ko'rinadigan: 1/3</span>
+              <span class="pill pill-idle">Eng yuqori ball: 30/100</span>
+            </div>
+            <p class="task-desc">
+              <code>uylar.csv</code> ma'lumotlari asosida ko'p omilli chiziqli regressiya modelini quring.
+              Ma'lumotlarni o'quv va test qismlariga ajrating, modelni o'qiting va test to'plamidagi R² ko'rsatkichini hisoblang.
+            </p>
+
+            <div class="params-box">
+              <strong>Variant 3 parametrlari</strong>
+              <div class="params-grid">
+                <span>test_size = 0.2</span>
+                <span>random_state = 42</span>
+                <span>target = "narx"</span>
+                <span>min_r2 = 0.78</span>
+              </div>
+            </div>
+
+            <div class="progress-mini">
+              <div class="progress-mini-head">
+                <span>Qadamlar bajarilishi</span>
+                <span>1 / 3 (30 ball)</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill"></div></div>
+            </div>
+
+            <h3 class="checklist-title">Qadamlar (checklist)</h3>
+            <ol class="steps-list">
+              <li class="step-item done">
+                <div class="step-head">
+                  <span>✓ 1. Ma'lumotlarni yuklash va X, y ni ajratish</span>
+                  <span class="step-pts">30/30</span>
+                </div>
+                <p class="step-hint">Belgilar: <code>maydon</code>, <code>xonalar</code>; maqsad: <code>narx</code>.</p>
+              </li>
+              <li class="step-item active">
+                <div class="step-head">
+                  <span>● 2. Train/test bo'lish va modelni o'qitish</span>
+                  <span class="step-pts">0/30</span>
+                </div>
+                <p class="step-hint"><code>train_test_split</code> bilan <code>X_train, X_test, y_train, y_test</code> yarating va <code>LinearRegression</code> ni o'qiting.</p>
+              </li>
+              <li class="step-item pending">
+                <div class="step-head">
+                  <span>○ 3. Test to'plamida R² ni baholash</span>
+                  <span class="step-pts">0/40</span>
+                </div>
+                <p class="step-hint">Natijani <code>r2</code> o'zgaruvchisiga saqlang (talab: <code>r2 &gt;= 0.78</code>).</p>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Tab 2: Izohlar (alohida tabda, topshiriq ustunini to'ldirmaydi) -->
+          <div class="pane-scroll hidden" id="tab-comments" role="tabpanel">
+            <div class="comment-card teacher">
+              <div class="comment-head">
+                <strong>Ustoz Abdullayev (o'qituvchi)</strong>
+                <span style="color:var(--muted)">14:18</span>
+              </div>
+              <p>2-qadamda <code>train_test_split</code> funksiyasini <code>sklearn.model_selection</code> dan import qilishni unutmang.</p>
+            </div>
+            <div class="comment-card">
+              <div class="comment-head">
+                <strong>Shaxsiy eslatmam</strong>
+                <span style="color:var(--muted)">14:12</span>
+              </div>
+              <p>Variant 3 uchun <code>random_state=42</code> va <code>test_size=0.2</code> berilgan.</p>
+            </div>
+            <div class="comment-form">
+              <label for="note-input" style="font-size:12px;font-weight:600">Yangi eslatma qo'shish</label>
+              <textarea id="note-input" placeholder="O'zingiz uchun qisqa izoh yozing…"></textarea>
+              <button type="button" class="btn btn-primary btn-sm" style="align-self:flex-start" id="add-note-btn">Saqlash</button>
+            </div>
+          </div>
+
+          <!-- Tab 3: Urinishlar tarixi -->
+          <div class="pane-scroll hidden" id="tab-attempts" role="tabpanel">
+            <div class="attempt-row">
+              <div><strong>3-urinish</strong> · <span style="color:var(--muted)">14:21</span></div>
+              <span class="pill pill-warn">30 / 100 ball</span>
+            </div>
+            <div class="attempt-row">
+              <div><strong>2-urinish</strong> · <span style="color:var(--muted)">14:14</span></div>
+              <span class="pill pill-warn">30 / 100 ball</span>
+            </div>
+            <div class="attempt-row">
+              <div><strong>1-urinish</strong> · <span style="color:var(--muted)">14:06</span></div>
+              <span class="pill pill-idle">0 / 100 ball</span>
+            </div>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px">
+              Rasmiy baho sifatida eng yuqori urinish bali hisoblanadi. Yashirin testlar faqat "Topshirish" bosilganda ishlaydi.
+            </p>
+          </div>
+
+          <!-- Tab 4: AI tutor (Variant A da chap tabda joylashadi) -->
+          <div class="pane-scroll hidden" id="tab-tutor" role="tabpanel">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong style="font-size:13px">Ustoz-AI · Yo'naltiruvchi</strong>
+              <span class="pill pill-idle">27 / 30 qoldi</span>
+            </div>
+            <div class="tutor-msg student" style="margin-bottom:8px">
+              <div class="who">Siz · 14:23</div>
+              2-katakda <code>X_train is not defined</code> chiqyapti, lekin 1-katakda <code>X</code> va <code>y</code> ni yaratganman.
+            </div>
+            <div class="tutor-msg ai" style="margin-bottom:10px">
+              <div class="who">AI tutor · 14:23</div>
+              1-katakda to'liq <code>X</code> va <code>y</code> bor, lekin ular hali o'quv va test qismlariga bo'linmagan.
+              Qaysi <code>sklearn</code> funksiyasi ma'lumotni <code>X_train, X_test, y_train, y_test</code> ga ajratadi?
+            </div>
+            <div class="tutor-input-row">
+              <input type="text" placeholder="Savolingizni yozing…">
+              <button type="button" class="btn btn-primary btn-sm">So'rash</button>
+            </div>
+            <p class="tutor-privacy" style="margin-top:6px">Shaxsiy ma'lumot yozmang. Savollar o'qituvchiga ko'rinadi.</p>
+          </div>
+        </aside>
+
+        <!-- MARKAZIY / O'NG USTUN: NOTEBOOK + STICKY AMALLAR PANELI -->
+        <section class="notebook-pane" aria-label="Python notebook">
+          <div class="notebook-scroll">
+
+            <!-- STICKY AMALLAR PANELI (D-01: birinchi ekranda doim ko'rinadi) -->
+            <div class="sticky-actions" role="toolbar" aria-label="Laboratoriya amallari">
+              <div class="actions-group">
+                <button type="button" class="btn" id="btn-run-all">▶ Hammasini ishga tushirish</button>
+                <button type="button" class="btn btn-ok" id="btn-check">✓ Tekshirish</button>
+                <button type="button" class="btn btn-primary" id="btn-submit">📤 Topshirish</button>
+              </div>
+              <div class="actions-group">
+                <button type="button" class="btn btn-warn" id="btn-help" aria-pressed="false">✋ Yordam</button>
+                <span class="saved-badge" id="saved-badge" aria-live="polite">
+                  <strong>✓</strong> Saqlandi 14:25
+                </span>
+              </div>
+            </div>
+
+            <!-- KATAKLAR -->
+            <div class="cells-container">
+
+              <!-- 1-katak: muvaffaqiyatli bajarilgan -->
+              <article class="cell-card">
+                <div class="cell-gutter">
+                  <span>[1]</span>
+                  <span style="color:var(--ok)">✓</span>
+                </div>
+                <div class="cell-main">
+                  <div class="cell-bar">
+                    <div class="cell-bar-left">
+                      <span>Kod katagi 1</span>
+                      <span class="pill pill-ok" style="padding:1px 7px;font-size:11px">0.14 s</span>
+                    </div>
+                    <div class="cell-bar-actions">
+                      <button type="button" class="cell-mini-btn run">▶ Ishga tushirish</button>
+                      <button type="button" class="cell-mini-btn" title="Yuqoriga">↑</button>
+                      <button type="button" class="cell-mini-btn" title="Pastga">↓</button>
+                      <button type="button" class="cell-mini-btn" title="O'chirish">✕</button>
+                    </div>
+                  </div>
+                  <pre class="code-block"><span class="ln">1</span><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="ln">2</span><span class="kw">from</span> sklearn.linear_model <span class="kw">import</span> LinearRegression
+<span class="ln">3</span>
+<span class="ln">4</span>df = pd.read_csv(<span class="str">"uylar.csv"</span>)
+<span class="ln">5</span>X, y = df[[<span class="str">"maydon"</span>, <span class="str">"xonalar"</span>]], df[<span class="str">"narx"</span>]
+<span class="ln">6</span>print(<span class="str">"O'lcham:"</span>, X.shape, y.shape)</pre>
+                  <div class="cell-output">
+                    <div class="out-ok-row">
+                      <div>O'lcham: (500, 2) (500,)<br><span style="color:var(--ok)">✓ 1-qadam ko'rinadigan testi o'tdi</span></div>
+                      <div class="plot-card" title="uylar.csv taqsimoti">
+                        <svg width="160" height="58" viewBox="0 0 160 58" role="img" aria-label="Maydon va narx grafigi">
+                          <line x1="12" y1="50" x2="152" y2="50" stroke="#767166" stroke-width="1"/>
+                          <line x1="12" y1="6" x2="12" y2="50" stroke="#767166" stroke-width="1"/>
+                          <circle cx="26" cy="44" r="2.5" fill="#1d4e89"/><circle cx="44" cy="39" r="2.5" fill="#1d4e89"/>
+                          <circle cx="62" cy="35" r="2.5" fill="#1d4e89"/><circle cx="84" cy="28" r="2.5" fill="#1d4e89"/>
+                          <circle cx="105" cy="23" r="2.5" fill="#1d4e89"/><circle cx="126" cy="17" r="2.5" fill="#1d4e89"/>
+                          <circle cx="142" cy="12" r="2.5" fill="#1d4e89"/>
+                          <line x1="20" y1="46" x2="148" y2="10" stroke="#8a5a00" stroke-width="1.8"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 2-katak: D-10 tozalangan traceback namunasi -->
+              <article class="cell-card has-error">
+                <div class="cell-gutter">
+                  <span>[2]</span>
+                  <span style="color:var(--bad)">✕</span>
+                </div>
+                <div class="cell-main">
+                  <div class="cell-bar">
+                    <div class="cell-bar-left">
+                      <span>Kod katagi 2</span>
+                      <span class="pill pill-bad" style="padding:1px 7px;font-size:11px">Xato</span>
+                    </div>
+                    <div class="cell-bar-actions">
+                      <button type="button" class="cell-mini-btn run">▶ Ishga tushirish</button>
+                      <button type="button" class="cell-mini-btn">↑</button>
+                      <button type="button" class="cell-mini-btn">↓</button>
+                      <button type="button" class="cell-mini-btn">✕</button>
+                    </div>
+                  </div>
+                  <pre class="code-block"><span class="ln">1</span><span class="cm"># 2-qadam: modelni o'qitish</span>
+<span class="err-line"><span class="ln">2</span>model = LinearRegression().fit(X_train, y_train)</span>
+<span class="ln">3</span>print(<span class="str">"Koeffitsiyentlar:"</span>, model.coef_)</pre>
+
+                  <!-- D-10: Talabaga tushunarli tozalangan xato bloki -->
+                  <div class="clean-error" role="alert">
+                    <div class="clean-error-head">
+                      <span class="clean-error-title">✕ NameError — o'zgaruvchi topilmadi</span>
+                      <span class="clean-error-loc">2-katak, 2-qator</span>
+                    </div>
+                    <p class="clean-error-msg"><code>X_train</code> o'zgaruvchisi hali aniqlanmagan.</p>
+                    <p class="clean-error-tip">
+                      <strong>Maslahat:</strong> Avval <code>sklearn.model_selection.train_test_split</code> orqali
+                      <code>X_train, X_test, y_train, y_test</code> ni yarating yoki yuqoridagi katakni qayta ishga tushiring.
+                    </p>
+                    <details class="raw-tb-details">
+                      <summary>Texnik tafsilotlarni ko'rish (to'liq Python traceback)</summary>
+                      <pre class="raw-tb-pre">Traceback (most recent call last):
+  File "&lt;katak-2&gt;", line 2, in &lt;module&gt;
+    model = LinearRegression().fit(X_train, y_train)
+                                   ^^^^^^^
+NameError: name 'X_train' is not defined
+(Pyodide ichki 7 ta tizim qatori yashirildi)</pre>
+                    </details>
+                  </div>
+                </div>
+              </article>
+
+              <!-- 3-katak: keyingi qadam uchun tayyor katak -->
+              <article class="cell-card active-cell">
+                <div class="cell-gutter">
+                  <span>[ ]</span>
+                </div>
+                <div class="cell-main">
+                  <div class="cell-bar">
+                    <div class="cell-bar-left">
+                      <span>Kod katagi 3</span>
+                      <span style="font-weight:400">Ishga tushirilmagan</span>
+                    </div>
+                    <div class="cell-bar-actions">
+                      <button type="button" class="cell-mini-btn run">▶ Ishga tushirish</button>
+                      <button type="button" class="cell-mini-btn">↑</button>
+                      <button type="button" class="cell-mini-btn">↓</button>
+                      <button type="button" class="cell-mini-btn">✕</button>
+                    </div>
+                  </div>
+                  <pre class="code-block"><span class="ln">1</span><span class="cm"># 3-qadam: R² metrikasini hisoblang</span>
+<span class="ln">2</span><span class="kw">from</span> sklearn.metrics <span class="kw">import</span> r2_score
+<span class="ln">3</span>
+<span class="ln">4</span>y_pred = model.predict(X_test)
+<span class="ln">5</span>r2 = r2_score(y_test, y_pred)</pre>
+                </div>
+              </article>
+
+              <div class="add-cell-row">
+                <button type="button" class="btn btn-sm">+ Kod katagi</button>
+                <button type="button" class="btn btn-sm">+ Matn katagi</button>
+                <span class="kbd-hint">Ctrl+Enter — bajarish · Shift+Enter — keyingisiga</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- O'NG USTUN: AI TUTOR (Faqat Variant B da doimiy yig'iladigan panel) -->
+        <aside class="right-pane" id="right-tutor-pane" aria-label="AI tutor paneli">
+          <div class="right-pane-head">
+            <strong>🤖 AI tutor</strong>
+            <span class="pill pill-idle" style="font-size:11px;padding:1px 7px">27/30</span>
+            <button type="button" class="btn btn-sm" id="toggle-tutor-btn" title="AI tutorni yig'ish / ochish">»</button>
+            <span class="tutor-vertical-label">🤖 AI tutor</span>
+          </div>
+          <div class="right-pane-body" style="display:flex;flex-direction:column;flex:1;min-height:0">
+            <div class="tutor-body">
+              <div class="tutor-msg ai">
+                <div class="who">Ustoz-AI · Yo'naltiruvchi rejim</div>
+                Salom! Tayyor yechim bermayman, lekin xatolarni tushunishga yordam beraman.
+              </div>
+              <div class="tutor-msg student">
+                <div class="who">Siz · 14:23</div>
+                2-katakda <code>X_train</code> topilmadi deyapti, nega?
+              </div>
+              <div class="tutor-msg ai">
+                <div class="who">Ustoz-AI · 14:23</div>
+                1-katakda <code>X</code> va <code>y</code> yaratilgan, ammo ular hali o'quv/test qismiga bo'linmagan.
+                <code>train_test_split</code> funksiyasini <code>test_size=0.2</code> bilan chaqirib ko'ring.
+              </div>
+            </div>
+            <div class="tutor-footer">
+              <label style="font-size:11.5px;display:flex;align-items:center;gap:6px;color:var(--muted)">
+                <input type="checkbox" checked> Joriy notebook kodimni yuborish
+              </label>
+              <div class="tutor-input-row">
+                <input type="text" placeholder="Nimada qiynalyapsiz?">
+                <button type="button" class="btn btn-primary btn-sm">So'rash</button>
+              </div>
+              <span class="tutor-privacy">Shaxsiy ma'lumot yozmang. Savollar o'qituvchingizga ko'rinadi.</span>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const VARIANT_META = {
+    A: {
+      title: "Variant A — Fokuslangan 2 ustunli ish maydoni (tabli chap panel)",
+      desc: "Chap ustunda faqat topshiriq va qadamlar ro'yxati; izohlar, urinishlar va AI tutor alohida tablarda. Notebook maksimal kenglikka ega (1280×768 sinf monobloklarida kod va grafiklar qisilmaydi). Yuqorida bir qatorli ixcham sarlavha va sticky amallar paneli.",
+      pills: ["Keng notebook (940 px @ 1280)", "Izohlar va AI tutor tabda", "Sticky amallar paneli"]
+    },
+    B: {
+      title: "Variant B — 3 panelli IDE (Topshiriq · Notebook · Yig'iladigan AI tutor)",
+      desc: "VS Code / Colab uslubida 3 ustun: chapda topshiriq (izohlar va urinishlar tabda), markazda raqamli gutter'li notebook va sticky amallar paneli, o'ngda doimiy (lekin bir bosishda yig'iladigan) AI tutor. 1920×1080 ekranlarda tab almashtirmasdan ishlashga qulay.",
+      pills: ["3 panelli IDE maketi", "Yig'iladigan AI tutor paneli", "Raqamli katak gutter [1] [2]"]
+    }
+  };
+
+  let currentVariant = "A";
+  let currentVp = { w: 1280, h: 768 };
+  const pyStates = [
+    { state: "ready", text: "Python tayyor" },
+    { state: "loading", text: "Python yuklanmoqda…" },
+    { state: "running", text: "Bajarilmoqda…" }
+  ];
+  let pyIdx = 0;
+
+  const vpOuter = document.getElementById("vp-outer");
+  const vpFrame = document.getElementById("vp-frame");
+  const workspace = document.getElementById("lab-workspace");
+  const leftTutorTab = document.getElementById("left-tutor-tab");
+
+  function fitViewport() {
+    const availW = vpOuter.clientWidth;
+    const scale = Math.min(1, availW / currentVp.w);
+    vpFrame.style.width = currentVp.w + "px";
+    vpFrame.style.height = currentVp.h + "px";
+    vpFrame.style.transform = `scale(${scale})`;
+    vpOuter.style.height = Math.round(currentVp.h * scale) + "px";
+    document.getElementById("scale-info").textContent = `Masshtab: ${Math.round(scale * 100)}% (${currentVp.w}×${currentVp.h})`;
+    document.getElementById("stage-info").textContent =
+      `Ko'rinish: ${currentVp.w}×${currentVp.h} px (${currentVp.w === 1280 ? "sinf monobloki" : "Full HD monitor"}) · interaktiv — tablar, "Yordam", "Python tayyor" va traceback tafsilotlarini bosib sinang.`;
+  }
+
+  function setVariant(v) {
+    currentVariant = v;
+    workspace.dataset.layout = v;
+    workspace.classList.remove("tutor-collapsed");
+    document.getElementById("toggle-tutor-btn").textContent = "»";
+    leftTutorTab.classList.toggle("hidden", v === "B");
+    if (v === "B" && leftTutorTab.getAttribute("aria-selected") === "true") {
+      activateTab("task");
+    }
+    const m = VARIANT_META[v];
+    document.getElementById("v-title").textContent = m.title;
+    document.getElementById("v-desc").textContent = m.desc;
+    document.getElementById("v-pills").innerHTML = m.pills.map(p => `<span class="v-pill">${p}</span>`).join("");
+    document.querySelectorAll("[data-variant]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.variant === v)));
+  }
+
+  function activateTab(name) {
+    document.querySelectorAll(".pane-tab").forEach(t => {
+      t.setAttribute("aria-selected", String(t.dataset.tab === name));
+    });
+    ["task", "comments", "attempts", "tutor"].forEach(id => {
+      const el = document.getElementById("tab-" + id);
+      if (el) el.classList.toggle("hidden", id !== name);
+    });
+  }
+
+  document.querySelectorAll("[data-variant]").forEach(btn => {
+    btn.addEventListener("click", () => setVariant(btn.dataset.variant));
+  });
+
+  document.querySelectorAll("[data-theme-btn]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const th = btn.dataset.themeBtn;
+      document.documentElement.setAttribute("data-theme", th);
+      document.querySelectorAll("[data-theme-btn]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+    });
+  });
+
+  document.querySelectorAll("[data-vp]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [w, h] = btn.dataset.vp.split("x").map(Number);
+      currentVp = { w, h };
+      document.querySelectorAll("[data-vp]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      fitViewport();
+    });
+  });
+
+  document.querySelectorAll(".pane-tab").forEach(tab => {
+    tab.addEventListener("click", () => activateTab(tab.dataset.tab));
+  });
+
+  // D-19 Python holati namunasi
+  document.getElementById("py-status").addEventListener("click", (e) => {
+    pyIdx = (pyIdx + 1) % pyStates.length;
+    const s = pyStates[pyIdx];
+    e.currentTarget.dataset.state = s.state;
+    document.getElementById("py-status-text").textContent = s.text;
+  });
+
+  // Yordam so'rash tugmasi
+  const helpBtn = document.getElementById("btn-help");
+  const helpBanner = document.getElementById("help-banner");
+  function setHelp(active) {
+    helpBtn.setAttribute("aria-pressed", String(active));
+    helpBtn.textContent = active ? "✋ Navbatdasiz" : "✋ Yordam";
+    helpBanner.classList.toggle("show", active);
+  }
+  helpBtn.addEventListener("click", () => setHelp(helpBtn.getAttribute("aria-pressed") !== "true"));
+  document.getElementById("help-cancel-btn").addEventListener("click", () => setHelp(false));
+
+  // Sticky amallar feedback
+  const savedBadge = document.getElementById("saved-badge");
+  document.getElementById("btn-run-all").addEventListener("click", () => {
+    savedBadge.innerHTML = "<strong>●</strong> Barcha kataklar bajarildi · 14:26";
+  });
+  document.getElementById("btn-check").addEventListener("click", () => {
+    savedBadge.innerHTML = "<strong>✓</strong> Tekshirildi: 1/3 test o'tdi · 14:26";
+  });
+  document.getElementById("btn-submit").addEventListener("click", () => {
+    savedBadge.innerHTML = "<strong>📤</strong> Topshirildi (navbatda) · 14:26";
+  });
+
+  // Izoh qo'shish (demo)
+  document.getElementById("add-note-btn").addEventListener("click", () => {
+    const inp = document.getElementById("note-input");
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const card = document.createElement("div");
+    card.className = "comment-card";
+    const head = document.createElement("div");
+    head.className = "comment-head";
+    head.innerHTML = "<strong>Shaxsiy eslatmam</strong><span style=\"color:var(--muted)\">Hozir</span>";
+    const p = document.createElement("p");
+    p.textContent = txt;
+    card.appendChild(head);
+    card.appendChild(p);
+    inp.parentElement.before(card);
+    inp.value = "";
+  });
+
+  // Variant B AI tutor yig'ish / ochish
+  document.getElementById("toggle-tutor-btn").addEventListener("click", (e) => {
+    const collapsed = workspace.classList.toggle("tutor-collapsed");
+    e.currentTarget.textContent = collapsed ? "«" : "»";
+  });
+
+  window.addEventListener("resize", fitViewport);
+  setVariant("A");
+  fitViewport();
+})();
+</script>
+</body>
+</html>
