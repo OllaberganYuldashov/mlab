@@ -133,6 +133,48 @@ describe("GRD-01, GRD-03: Mening ballarim sahifasi (#317)", () => {
     );
   });
 
+  it("#593: Mustaqil kartasida mavzularning mustaqil topshiriq sahifasiga havolalar", async () => {
+    const topic = (code: string, independent: { status: "not_started" | "submitted" } | null, locked = false) => ({
+      code,
+      title: `Mavzu ${code}`,
+      order: 1,
+      lecture: { status: "done" },
+      quiz: { status: "not_started" },
+      lab: null,
+      independent,
+      locked,
+      lock_reason: null,
+      locks: {},
+    });
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/me/announcements": () => ({ status: 200, body: { announcements: [] } }),
+      "GET /api/me/score": () => ({ status: 200, body: RECOMMENDED_SCORE }),
+      "GET /api/me/progress": () => ({
+        status: 200,
+        body: {
+          topics: [
+            topic("M01", { status: "submitted" }),
+            topic("M02", { status: "not_started" }),
+            topic("M03", null),
+            topic("M04", { status: "not_started" }, true),
+          ],
+        },
+      }),
+    });
+    render(<App />);
+    const card = await screen.findByRole("article", { name: messages["score.component.independent"] });
+    const links = await within(card).findByRole("navigation", { name: messages["independent.listTitle"] });
+    expect(within(links).getByRole("link", { name: "M01. Mavzu M01" })).toHaveAttribute(
+      "href",
+      "/labs/M01/independent",
+    );
+    expect(within(links).getByText(messages["independent.status.submitted"])).toBeInTheDocument();
+    expect(within(links).getByRole("link", { name: "M02. Mavzu M02" })).toBeInTheDocument();
+    expect(within(links).queryByText(/M03/)).toBeNull();
+    expect(within(links).queryByText(/M04/)).toBeNull();
+  });
+
   it("tasdiqlangan va o'zgartirilgan ball: tasdiqlash ma'lumoti, tavsiya ball va sabab ko'rinadi", async () => {
     mockApi({
       "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
