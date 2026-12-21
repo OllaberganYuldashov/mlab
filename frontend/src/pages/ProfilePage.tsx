@@ -287,15 +287,26 @@ export default function ProfilePage({
           <section className="card section-panel" aria-labelledby="profile-photo-title">
             <h2 id="profile-photo-title">{t("profile.photoTitle")}</h2>
             <div className="field">
-              <label htmlFor="profile-photo-input">{t("profile.photoLabel")}</label>
-              <input
-                ref={fileInputRef}
-                id="profile-photo-input"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                disabled={photoBusy}
-                onChange={handleFileChange}
-              />
+              <div className="file-picker">
+                <input
+                  ref={fileInputRef}
+                  id="profile-photo-input"
+                  type="file"
+                  className="sr-only file-picker-input"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={photoBusy}
+                  onChange={handleFileChange}
+                />
+                <label
+                  htmlFor="profile-photo-input"
+                  className="btn btn-secondary file-picker-btn"
+                >
+                  {t("profile.photoLabel")}
+                </label>
+                <span className="file-picker-name">
+                  {selectedFile ? selectedFile.name : t("file.noneSelected")}
+                </span>
+              </div>
               <small className="field-hint">{t("profile.photoHint")}</small>
             </div>
             {previewUrl && (

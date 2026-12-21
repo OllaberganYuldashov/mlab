@@ -30,6 +30,7 @@
   "common.networkError": "Server bilan aloqa yo'q. Birozdan keyin qayta urinib ko'ring.",
   "common.retry": "Qayta urinish",
   "common.unexpectedError": "Kutilmagan xato. Qayta urinib ko'ring.",
+  "file.noneSelected": "Fayl tanlanmagan",
   "errorBoundary.title": "Sahifada kutilmagan xato yuz berdi",
   "errorBoundary.body": "Sahifani yangilab yoki bosh sahifaga qaytib qayta urinib ko'ring.",
   "errorBoundary.reload": "Sahifani yangilash",

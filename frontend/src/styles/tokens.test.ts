@@ -191,9 +191,14 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
       ".alert-error",
       ".alert-success",
       ".badge",
+      ".consent-intro",
+      ".file-picker",
+      ".file-picker-input:focus-visible + .file-picker-btn",
     ]) {
       expect(baseCss, `base.css must define ${selector}`).toContain(selector);
     }
+    expect(baseCss).not.toContain(".auth-card-wide");
+    expect(baseCss).not.toContain(".consent legend");
   });
 
   it("komponent uslub fayllarida qotirilgan hex rang yo'q va matplotlib rasmlari --plot-bg bilan", () => {

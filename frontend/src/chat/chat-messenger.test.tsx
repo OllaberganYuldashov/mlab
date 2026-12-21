@@ -314,4 +314,50 @@ describe("COM-04 (#368): messenjer suhbatlari, shaxsiy xabarlar va rasmlar", () 
     });
     expect(await screen.findByRole("alert")).toHaveTextContent(/2 MB/i);
   });
+
+  it("ChatComposer o'zbekcha fayl tanlash label.btn va tanlangan fayl nomini ko'rsatadi (#587 D-13)", async () => {
+    mockApi({
+      "GET /api/me/chat": () => ({
+        status: 200,
+        body: { messages: [], next_before: null, chat_enabled: true },
+      }),
+    });
+    const { container } = render(
+      <ChatPanel url="/api/me/chat" socketPath="/ws/student" socket={() => fakeSocket()} />,
+    );
+    await screen.findByText(messages["chat.empty"]);
+
+    const fileInput = screen.getByLabelText(messages["chat.attachImage"]) as HTMLInputElement;
+    expect(fileInput.type).toBe("file");
+    expect(fileInput).toHaveClass("sr-only");
+    expect(fileInput.id).not.toBe("");
+
+    const label = container.querySelector(
+      `label[for="${fileInput.id}"]`,
+    ) as HTMLLabelElement | null;
+    expect(label).not.toBeNull();
+    if (!label) throw new Error("Fayl tanlash label topilmadi");
+    expect(label).toHaveClass("btn");
+    expect(label.textContent).toBe(messages["chat.attachImage"]);
+    expect(label.control).toBe(fileInput);
+
+    expect(screen.getByText(messages["file.noneSelected"])).toBeInTheDocument();
+
+    // Label bosilganda bog'langan input'ga click hodisasi boradi
+    const onInputClick = vi.fn();
+    fileInput.addEventListener("click", onInputClick);
+    const user = userEvent.setup();
+    await user.click(label);
+    expect(onInputClick).toHaveBeenCalledTimes(1);
+
+    // Fayl tanlanganda nomi ko'rinadi; olib tashlanganda boshlang'ich matnga qaytadi
+    const img = new File(["pngbytes"], "grafik.png", { type: "image/png" });
+    await user.upload(fileInput, img);
+    expect(screen.getByText("grafik.png")).toBeInTheDocument();
+    expect(screen.queryByText(messages["file.noneSelected"])).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: messages["chat.removeImage"] }));
+    expect(screen.queryByText("grafik.png")).toBeNull();
+    expect(screen.getByText(messages["file.noneSelected"])).toBeInTheDocument();
+  });
 });

@@ -22,6 +22,7 @@ export default function ChatComposer({
   const [fileError, setFileError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const inputId = useId();
+  const fileInputId = useId();
 
   const previewUrl = useMemo(() => (image ? URL.createObjectURL(image) : null), [image]);
 
@@ -79,22 +80,26 @@ export default function ChatComposer({
           />
         </label>
         <div className="chat-composer-bar">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            aria-label={t("chat.attachImage")}
-            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-          />
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            disabled={busy}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            {t("chat.attachImage")}
-          </button>
+          <div className="file-picker">
+            <input
+              ref={fileInputRef}
+              id={fileInputId}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only file-picker-input"
+              disabled={busy}
+              onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+            />
+            <label
+              htmlFor={fileInputId}
+              className="btn btn-secondary btn-sm file-picker-btn"
+            >
+              {t("chat.attachImage")}
+            </label>
+            <span className="file-picker-name">
+              {image ? image.name || t("chat.imagePreviewAlt") : t("file.noneSelected")}
+            </span>
+          </div>
           <span className="muted chat-paste-hint">{t("chat.pasteHint")}</span>
         </div>
         {previewUrl && (
