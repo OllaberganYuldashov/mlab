@@ -4,8 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-20, run 2/2): main CI yashil (`be38725`: ci, secret-scan, main-guard, known-good), lokal backend
-  2398 passed (96,4%), frontend 421 (93,7%); ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
+- Holat: **Yashil** (2026-12-21, qo'shimcha run H): main CI yashil (`edf0fe6`), lokal frontend 436–438 test (93,6%),
+  e2e 109 + 2 yangi; ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
 
 ## Hozirgi holat
@@ -18,11 +18,11 @@
 - **2026-12-20 run 1/2:** #675 (PR #678), #673 (PR #679), #595 (PR #680), #608 (XP chipi, PR #681).
 - **2026-12-20 run 2/2:** #594 (oyna qayta ochilsa avtosaqlash davomi, PR #682), #674 (chat/views.py → 6 modul, PR #683),
   #582 (ulanish indikatori, "Jonli (N)" chipi, presence konteksti, PR #684).
-- **2026-12-21 qo'shimcha run I:** #606 (`/chat` sahifasi, mute/pin, Enter, drag-drop, PR #691; o'z-o'ziga symlink
-  `frontend/node_modules` kuzatuvdan olindi), #609 (`/rating`, "Sizning o'rningiz", top-3, davr, ±5, maxfiylik switch'i).
+- **2026-12-21 run H:** #593 (PR #692), #600 (PR #696). **Run I:** #606 (`/chat`: mute/pin, Enter, drag-drop, PR #691),
+  #609 (`/rating`: "Sizning o'rningiz", top-3, davr, ±5, maxfiylik, PR #698); `frontend/node_modules` symlink'i olindi.
 
 ## Keyingi task
-- Claude: #600 (talaba kartasi), #593 (mustaqil topshiriq sahifasi) — parallel run H.
+- Claude: I6 dagi qolgan `agent:claude` ready issue'lar (egasi navbatni belgilaydi).
   #548 → PR #671 (`needs:owner`). #575 bog'liqligi (#627) yopilgan — `blocked` dan chiqarish egasida.
 - Gemini: #583–#589, #591, #596–#598, #601–#603, #607, #631, #676, #579 mock-up.
 

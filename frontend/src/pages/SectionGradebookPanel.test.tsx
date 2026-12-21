@@ -166,6 +166,11 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
 
     expect(await screen.findByText("Aziza Karimova")).toBeInTheDocument();
     expect(screen.getByText("Bobur Alimov")).toBeInTheDocument();
+    // RPT-06 (#600): ism — talaba kartasiga havola.
+    expect(screen.getByRole("link", { name: "Bobur Alimov" })).toHaveAttribute(
+      "href",
+      "/sections/5/students/12",
+    );
     expect(screen.getByText("92.00")).toBeInTheDocument();
     expect(screen.getByText("80.00")).toBeInTheDocument();
     expect(screen.getByText("91.00")).toBeInTheDocument();
