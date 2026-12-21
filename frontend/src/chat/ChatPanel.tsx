@@ -3,12 +3,15 @@
  * O'qituvchi, shaxsiy, o'qilmaganlar soni, qabul qiluvchilarni tanlash), o'ngda xabarlar, rasm
  * yuborish (Ctrl+V ham) va ko'rish oynasi (lightbox). Real vaqt — WebSocket (`chat.message`,
  * `chat.state`), zaxira — polling (`POLL_MS`).
+ * COM-07, COM-08 (#606): `threadState` — server holati (o'qilmaganlar, mute, pin, o'qildi, "faqat menda
+ * o'chirish"; `chat.read`/`chat.hidden` hodisalari), `page` — `/chat` sahifasining keng maketi.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api";
 import Avatar from "../Avatar";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
+import { Link } from "../Link";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 import ChatComposer from "./ChatComposer";
 import ImageLightbox from "./ImageLightbox";
@@ -16,7 +19,9 @@ import {
   type ChatHistory,
   type ChatMessage,
   type ChatRecipient,
+  type ChatThreadState,
   POLL_MS,
+  applyThreadState,
   buildThreads,
   directThreadId,
   isSafeChatImageUrl,
@@ -68,6 +73,9 @@ export default function ChatPanel({
   settingsUrl,
   recipientsUrl,
   socket = openSocket,
+  threadState = false,
+  page = false,
+  fullChatLink,
 }: {
   url: string;
   socketPath: string;
@@ -75,6 +83,12 @@ export default function ChatPanel({
   settingsUrl?: string;
   recipientsUrl?: string;
   socket?: (path: string) => SocketLike | null;
+  /** COM-08: suhbat holati serverda (`{url}/threads`, `{url}/messages/{id}/hide`). */
+  threadState?: boolean;
+  /** COM-07: `/chat` sahifasi — keng ikki ustunli maket. */
+  page?: boolean;
+  /** Bosh sahifadagi panel — to'liq chat sahifasiga havola. */
+  fullChatLink?: string;
 }) {
   const storageKey = `mlab.chat.seen.${url}`;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -93,6 +107,19 @@ export default function ChatPanel({
   const [lightbox, setLightbox] = useState<{ src: string; alt: string } | null>(
     null,
   );
+  const [states, setStates] = useState<Record<string, ChatThreadState>>({});
+  const [menu, setMenu] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const readSent = useRef(new Map<string, number>());
+
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenu(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menu]);
 
   useEffect(() => {
     if (!recipientsUrl) return;
@@ -109,9 +136,33 @@ export default function ChatPanel({
   useEffect(() => {
     let active = true;
     let first = true;
+    const loadStates = async () => {
+      if (!threadState) return;
+      const res = await api<{ threads: ChatThreadState[] }>(`${url}/threads`);
+      if (!active || !res.ok) return;
+      const next: Record<string, ChatThreadState> = {};
+      const direct: number[][] = [];
+      for (const st of res.data.threads) {
+        if (st.kind === "lab") continue;
+        next[st.key] = st;
+        if (st.kind === "direct" && st.peer_ids.length > 0) direct.push(st.peer_ids);
+      }
+      setStates(next);
+      setExtraDirect((prev) => {
+        const known = new Set(prev.map((ids) => directThreadId(ids)));
+        const added = direct.filter((ids) => !known.has(directThreadId(ids)));
+        return added.length > 0 ? [...prev, ...added] : prev;
+      });
+    };
     const refresh = async () => {
       const res = await api<ChatHistory>(url);
-      if (!active || !res.ok) return;
+      if (!active) return;
+      if (!res.ok) {
+        if (first && (res.status === 403 || res.status === 404)) setUnavailable(true);
+        return;
+      }
+      setUnavailable(false);
+      void loadStates();
       setMessages((prev) =>
         mergeMessages(first ? [] : prev, res.data.messages),
       );
@@ -123,7 +174,28 @@ export default function ChatPanel({
       type?: string;
       message?: ChatMessage;
       chat_enabled?: boolean;
+      message_id?: number;
+      thread?: string;
+      last_read_id?: number;
     }) => {
+      if (data.type === "chat.hidden" && typeof data.message_id === "number") {
+        const hiddenId = data.message_id;
+        setMessages((prev) => prev.filter((m) => m.id !== hiddenId));
+        return;
+      }
+      if (
+        data.type === "chat.read" &&
+        typeof data.thread === "string" &&
+        typeof data.last_read_id === "number"
+      ) {
+        const { thread, last_read_id: readId } = data;
+        setStates((prev) => {
+          const st = prev[thread];
+          if (!st || st.last_read_id >= readId) return prev;
+          return { ...prev, [thread]: { ...st, last_read_id: readId, unread: 0 } };
+        });
+        return;
+      }
       if (
         data.type === "chat.state" &&
         typeof data.chat_enabled === "boolean"
@@ -197,33 +269,97 @@ export default function ChatPanel({
         ws.close();
       }
     };
-  }, [url, socketPath, socket]);
+  }, [url, socketPath, socket, threadState]);
 
   const recipientIdsSet = useMemo(
     () => new Set(recipients.map((r) => r.id)),
     [recipients],
   );
 
-  const threads = useMemo(
+  const effectiveSeen = useMemo(() => {
+    if (!threadState) return seenMap;
+    const out = { ...seenMap };
+    for (const st of Object.values(states)) {
+      out[st.key] = Math.max(out[st.key] ?? 0, st.last_read_id);
+    }
+    return out;
+  }, [threadState, seenMap, states]);
+
+  const baseThreads = useMemo(
     () =>
       buildThreads({
         messages,
         recipients,
         extraDirectThreads: extraDirect,
         activeThreadId,
-        seenMap,
+        seenMap: effectiveSeen,
         groupTitle: t("chat.thread.group"),
         instructorLabel: t("chat.thread.instructor"),
         directLabel: t("chat.thread.direct"),
         staff,
       }),
-    [messages, recipients, extraDirect, activeThreadId, seenMap, staff],
+    [messages, recipients, extraDirect, activeThreadId, effectiveSeen, staff],
+  );
+
+  const threads = useMemo(
+    () =>
+      threadState
+        ? applyThreadState(baseThreads, states, activeThreadId)
+        : baseThreads,
+    [threadState, baseThreads, states, activeThreadId],
   );
 
   const activeThread = useMemo(
     () => threads.find((th) => th.id === activeThreadId) ?? threads[0],
     [threads, activeThreadId],
   );
+
+  const activeId = activeThread?.id;
+  const activeLastId = activeThread?.lastId ?? 0;
+  useEffect(() => {
+    if (!threadState || !activeId || activeLastId <= 0) return;
+    const serverRead = states[activeId]?.last_read_id ?? 0;
+    if (activeLastId <= serverRead || activeLastId <= (readSent.current.get(activeId) ?? 0)) return;
+    readSent.current.set(activeId, activeLastId);
+    void (async () => {
+      const res = await api<ChatThreadState>(
+        `${url}/threads/${encodeURIComponent(activeId)}`,
+        { method: "PUT", body: { last_read_id: activeLastId } },
+      );
+      if (res.ok) {
+        const st = res.data;
+        setStates((prev) => ({ ...prev, [st.key]: { ...st, unread: 0 } }));
+      } else {
+        readSent.current.delete(activeId);
+      }
+    })();
+  }, [threadState, activeId, activeLastId, states, url]);
+
+  async function updateThread(key: string, body: { muted?: boolean; pinned?: boolean }) {
+    setMenu(null);
+    setError(null);
+    const res = await api<ChatThreadState>(
+      `${url}/threads/${encodeURIComponent(key)}`,
+      { method: "PUT", body },
+    );
+    if (!res.ok) {
+      setError(t("chat.moderationFailed"));
+      return;
+    }
+    const st = res.data;
+    setStates((prev) => ({ ...prev, [st.key]: st }));
+  }
+
+  async function hideForMe(id: number) {
+    setMenu(null);
+    setError(null);
+    const res = await api(`${url}/messages/${id}/hide`, { method: "POST" });
+    if (!res.ok) {
+      setError(t("chat.moderationFailed"));
+      return;
+    }
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+  }
 
   const visibleMessages = useMemo(
     () =>
@@ -358,12 +494,30 @@ export default function ChatPanel({
   }
 
   const showSidebar = Boolean(recipientsUrl) || threads.length > 1;
+
+  if (unavailable) {
+    return (
+      <section className="chat card section-panel" aria-labelledby="chat-title">
+        <h2 id="chat-title">{t("chat.title")}</h2>
+        <p className="muted">{t("chat.unavailable")}</p>
+      </section>
+    );
+  }
+
   const canWrite = staff || enabled;
 
   return (
-    <section className="chat card section-panel" aria-labelledby="chat-title">
+    <section
+      className={`chat card section-panel${page ? " chat-page" : ""}`}
+      aria-labelledby="chat-title"
+    >
       <div className="chat-header-row">
         <h2 id="chat-title">{t("chat.title")}</h2>
+        {fullChatLink && (
+          <Link to={fullChatLink} className="btn-secondary btn-sm">
+            {t("chat.openPage")}
+          </Link>
+        )}
         {staff && settingsUrl && (
           <button
             type="button"
@@ -381,31 +535,83 @@ export default function ChatPanel({
             <div className="chat-thread-list">
               {threads.map((th) => {
                 const isActive = th.id === activeThread?.id;
+                const menuId = `thread:${th.id}`;
                 return (
-                  <button
-                    key={th.id}
-                    type="button"
-                    aria-current={isActive ? "true" : undefined}
-                    className={`chat-thread-btn${isActive ? " chat-thread-active" : ""}`}
-                    onClick={() => selectThread(th.id)}
-                  >
-                    <span className="chat-thread-meta">
-                      <span className="chat-thread-title">{th.title}</span>
-                      {th.subtitle && (
-                        <span className="muted chat-thread-sub">
-                          {th.subtitle}
-                        </span>
-                      )}
-                    </span>
-                    {th.unread > 0 && (
-                      <span
-                        className="badge badge-info"
-                        aria-label={t("chat.unread", { count: th.unread })}
-                      >
-                        {th.unread}
+                  <div key={th.id} className="chat-thread-row">
+                    <button
+                      type="button"
+                      aria-current={isActive ? "true" : undefined}
+                      className={`chat-thread-btn${isActive ? " chat-thread-active" : ""}`}
+                      onClick={() => selectThread(th.id)}
+                    >
+                      <span className="chat-thread-meta">
+                        <span className="chat-thread-title">{th.title}</span>
+                        {th.subtitle && (
+                          <span className="muted chat-thread-sub">
+                            {th.subtitle}
+                          </span>
+                        )}
                       </span>
+                      <span className="chat-thread-icons">
+                        {th.pinned && (
+                          <span role="img" aria-label={t("chat.pinnedIcon")}>
+                            📌
+                          </span>
+                        )}
+                        {th.muted && (
+                          <span role="img" aria-label={t("chat.mutedIcon")}>
+                            🔕
+                          </span>
+                        )}
+                        {th.unread > 0 && (
+                          <span
+                            className={`badge ${th.muted ? "badge-idle" : "badge-info"}`}
+                            aria-label={t("chat.unread", { count: th.unread })}
+                          >
+                            {th.unread}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                    {threadState && (
+                      <div className="chat-menu-wrap">
+                        <button
+                          type="button"
+                          className="chat-menu-btn"
+                          aria-haspopup="menu"
+                          aria-expanded={menu === menuId}
+                          aria-label={t("chat.threadMenu", { name: th.title })}
+                          onClick={() =>
+                            setMenu((cur) => (cur === menuId ? null : menuId))
+                          }
+                        >
+                          <span aria-hidden="true">⋯</span>
+                        </button>
+                        {menu === menuId && (
+                          <div role="menu" className="chat-menu">
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() =>
+                                void updateThread(th.id, { pinned: !th.pinned })
+                              }
+                            >
+                              {th.pinned ? t("chat.unpin") : t("chat.pin")}
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() =>
+                                void updateThread(th.id, { muted: !th.muted })
+                              }
+                            >
+                              {th.muted ? t("chat.unmute") : t("chat.mute")}
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     )}
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -541,6 +747,37 @@ export default function ChatPanel({
                         </button>
                       )}
                     </>
+                  )}
+                  {threadState && !m.deleted && (
+                    <div className="chat-menu-wrap chat-message-menu">
+                      <button
+                        type="button"
+                        className="chat-menu-btn"
+                        aria-haspopup="menu"
+                        aria-expanded={menu === `msg:${m.id}`}
+                        aria-label={t("chat.messageMenu", {
+                          name: m.author.full_name,
+                        })}
+                        onClick={() =>
+                          setMenu((cur) =>
+                            cur === `msg:${m.id}` ? null : `msg:${m.id}`,
+                          )
+                        }
+                      >
+                        <span aria-hidden="true">⋯</span>
+                      </button>
+                      {menu === `msg:${m.id}` && (
+                        <div role="menu" className="chat-menu">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => void hideForMe(m.id)}
+                          >
+                            {t("chat.hideForMe")}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   )}
                   {staff && !m.deleted && (
                     <button

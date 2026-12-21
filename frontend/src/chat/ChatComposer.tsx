@@ -1,5 +1,18 @@
-/** COM-04 (#368): matn va rasm (fayl yoki Ctrl+V screenshot) yuborish formasi. */
-import { type ClipboardEvent, type FormEvent, useEffect, useId, useMemo, useRef, useState } from "react";
+/**
+ * COM-04 (#368), COM-07 (#606): matn va rasm (fayl, Ctrl+V screenshot yoki sudrab tashlash) yuborish
+ * formasi. Ixcham blok: textarea + 📎 + Yuborish; Enter — yuborish, Shift+Enter — yangi qator.
+ */
+import {
+  type ClipboardEvent,
+  type DragEvent,
+  type FormEvent,
+  type KeyboardEvent,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { t } from "../i18n";
 import {
   ALLOWED_IMAGE_TYPES,
@@ -20,6 +33,7 @@ export default function ChatComposer({
   const [text, setText] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const inputId = useId();
 
@@ -52,8 +66,43 @@ export default function ChatComposer({
     }
   }
 
+  function hasFiles(event: DragEvent<HTMLFormElement>): boolean {
+    return Array.from(event.dataTransfer?.types ?? []).includes("Files");
+  }
+
+  function handleDragOver(event: DragEvent<HTMLFormElement>) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    setDragging(true);
+  }
+
+  function handleDragLeave(event: DragEvent<HTMLFormElement>) {
+    const next = event.relatedTarget;
+    if (next instanceof Node && event.currentTarget.contains(next)) return;
+    setDragging(false);
+  }
+
+  function handleDrop(event: DragEvent<HTMLFormElement>) {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    setDragging(false);
+    if (busy) return;
+    pickFile(event.dataTransfer.files?.[0] ?? null);
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    // IME (masalan, kirill klaviatura tanlovi) tarkibida Enter — tanlovni tasdiqlash, yuborish emas.
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    void submit();
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    await submit();
+  }
+
+  async function submit() {
     if (busy || (!text.trim() && !image)) return;
     setFileError(null);
     const ok = await onSend({ text, image });
@@ -65,67 +114,85 @@ export default function ChatComposer({
   }
 
   return (
-    <form className="chat-form" onSubmit={(e) => void handleSubmit(e)}>
-      <div className="chat-composer-input">
-        <label htmlFor={inputId}>
-          {label}
-          <textarea
-            id={inputId}
-            value={text}
-            maxLength={TEXT_MAX}
-            rows={2}
-            onChange={(e) => setText(e.target.value)}
-            onPaste={handlePaste}
-          />
-        </label>
-        <div className="chat-composer-bar">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            aria-label={t("chat.attachImage")}
-            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-          />
+    <form
+      className={`chat-form${dragging ? " chat-drop-active" : ""}`}
+      onSubmit={(e) => void handleSubmit(e)}
+      onDragEnter={handleDragOver}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      <label htmlFor={inputId} className="sr-only">
+        {label}
+      </label>
+      {dragging && (
+        <p className="chat-drop-hint" aria-hidden="true">
+          {t("chat.dropHint")}
+        </p>
+      )}
+      {previewUrl && (
+        <div className="chat-preview">
+          <img src={previewUrl} alt={t("chat.imagePreviewAlt")} className="chat-preview-img" />
           <button
             type="button"
             className="btn-secondary btn-sm"
             disabled={busy}
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => {
+              setImage(null);
+              if (fileInputRef.current) fileInputRef.current.value = "";
+            }}
           >
-            {t("chat.attachImage")}
+            {t("chat.removeImage")}
           </button>
-          <span className="muted chat-paste-hint">{t("chat.pasteHint")}</span>
         </div>
-        {previewUrl && (
-          <div className="chat-preview">
-            <img src={previewUrl} alt={t("chat.imagePreviewAlt")} className="chat-preview-img" />
-            <button
-              type="button"
-              className="btn-secondary btn-sm"
-              disabled={busy}
-              onClick={() => {
-                setImage(null);
-                if (fileInputRef.current) fileInputRef.current.value = "";
-              }}
-            >
-              {t("chat.removeImage")}
-            </button>
-          </div>
-        )}
-        {fileError && (
-          <p role="alert" className="field-error">
-            {fileError}
-          </p>
-        )}
+      )}
+      <div className="chat-composer-row">
+        <textarea
+          id={inputId}
+          value={text}
+          maxLength={TEXT_MAX}
+          rows={1}
+          placeholder={t("chat.placeholder")}
+          aria-describedby={`${inputId}-hint`}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+        />
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label={t("chat.attachImage")}
+          onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+        />
+        <button
+          type="button"
+          className="btn-secondary chat-attach-btn"
+          aria-label={t("chat.attachButton")}
+          title={t("chat.attachButton")}
+          disabled={busy}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <span aria-hidden="true">📎</span>
+        </button>
+        <button
+          type="submit"
+          className="btn-primary"
+          disabled={busy || (!text.trim() && !image)}
+        >
+          {t("chat.send")}
+        </button>
       </div>
-      <button
-        type="submit"
-        className="btn-primary"
-        disabled={busy || (!text.trim() && !image)}
-      >
-        {t("chat.send")}
-      </button>
+      <p id={`${inputId}-hint`} className="muted chat-paste-hint">
+        {t("chat.pasteHint")}
+      </p>
+      {fileError && (
+        <p role="alert" className="field-error">
+          {fileError}
+        </p>
+      )}
     </form>
   );
 }
