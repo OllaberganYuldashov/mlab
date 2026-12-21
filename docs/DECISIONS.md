@@ -4,6 +4,9 @@
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
 ## 2026-12-21 (sessiyada)
+- **Dizayn mock-up tanlovi (#579):** laboratoriya — **Variant B, 3 panelli IDE** (chapda topshiriq/izohlar/urinishlar,
+  markazda notebook, o'ngda yig'iladigan AI tutor) → #580; jonli panel — **Variant B, guruhlangan ro'yxat + doimiy drawer**
+  (Diqqat talab · Faol · Qolganlar, o'ngda kod paneli) → #581. Mock-up'lar: `docs/design/lab-variants.html`, `monitor-variants.html`.
 - **Modul kartochkalari kerak emas (#644, CNT-12):** ma'ruzalar sahifasida faqat har mavzuning ma'ruza, test va
   laboratoriya holati belgilari qoladi (#601). SRS CNT-12 dagi "modul kartochkalari" iborasini egasi olib tashlaydi.
 
