@@ -112,6 +112,7 @@ for (const viewport of VIEWPORTS) {
 
     const task = page.getByRole("region", {
       name: messages["lab.task.title"],
+      exact: true,
     });
     const main = page.getByRole("region", { name: messages["lab.notebook"] });
     const tutor = page.getByRole("region", {

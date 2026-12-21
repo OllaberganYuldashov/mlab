@@ -20,7 +20,7 @@ test("LAB-01: notebook", async ({ page }) => {
   await page.goto("/labs/M01");
   await expect(page.getByRole("heading", { name: "M01. ML asoslari — laboratoriya" })).toBeVisible();
   // LAB-07: uch ustun — topshiriq chapda, AI tutor o'ngda, notebook o'rtada.
-  const task = await page.getByRole("region", { name: messages["lab.task.title"] }).boundingBox();
+  const task = await page.getByRole("region", { name: messages["lab.task.title"], exact: true }).boundingBox();
   const tutor = await page.getByRole("region", { name: messages["lab.tutor.title"] }).boundingBox();
   const main = await page.getByRole("region", { name: messages["lab.notebook"] }).boundingBox();
   expect(task && main && tutor && task.x < main.x && main.x < tutor.x).toBe(true);
