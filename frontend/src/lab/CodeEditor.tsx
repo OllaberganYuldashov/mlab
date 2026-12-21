@@ -9,6 +9,7 @@ interface Props {
   onChange: (value: string) => void;
   onRun: (action?: RunAction) => void;
   onPaste?: (size: number) => boolean;
+  onReady?: () => void;
   readOnly?: boolean;
 }
 
@@ -20,13 +21,14 @@ export default function CodeEditor({
   onChange,
   onRun,
   onPaste,
+  onReady,
   readOnly = false,
 }: Props) {
   const host = useRef<HTMLDivElement>(null);
-  const latest = useRef({ onChange, onRun, onPaste });
+  const latest = useRef({ onChange, onRun, onPaste, onReady });
   useEffect(() => {
-    latest.current = { onChange, onRun, onPaste };
-  }, [onChange, onRun, onPaste]);
+    latest.current = { onChange, onRun, onPaste, onReady };
+  }, [onChange, onRun, onPaste, onReady]);
   const guarded = onPaste !== undefined;
 
   useEffect(() => {
@@ -48,6 +50,7 @@ export default function CodeEditor({
             }
           : {}),
       });
+      latest.current.onReady?.();
     });
     return () => {
       cancelled = true;

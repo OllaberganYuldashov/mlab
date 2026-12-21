@@ -128,6 +128,7 @@ describe("NFR-14: codemirror.ts va CodeEditor (#446)", () => {
     const onChange = vi.fn();
     const onRun = vi.fn();
     const onPaste = vi.fn(() => false);
+    const onReady = vi.fn();
 
     const { container, unmount } = render(
       <CodeEditor
@@ -137,6 +138,7 @@ describe("NFR-14: codemirror.ts va CodeEditor (#446)", () => {
         onChange={onChange}
         onRun={onRun}
         onPaste={onPaste}
+        onReady={onReady}
       />,
     );
 
@@ -145,6 +147,7 @@ describe("NFR-14: codemirror.ts va CodeEditor (#446)", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
+    expect(onReady).toHaveBeenCalledTimes(1);
 
     expect(content.getAttribute("aria-label")).toBe("Muharrir 1");
     fireEvent.keyDown(content, { key: "Enter", shiftKey: true });

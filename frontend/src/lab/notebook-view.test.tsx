@@ -291,4 +291,68 @@ describe("Notebook (LAB-01)", () => {
     await user.click(screen.getByRole("button", { name: messages["lab.restart"] }));
     expect(screen.queryByTestId("cell-output")).toBeNull();
   });
+
+  it("NFR-13 / LAB-01 (#586): Alt+Enter va oxirgi katakda Shift+Enter yangi katak qo'shib fokusni unga o'tkazadi", async () => {
+    fake.run = async (code) => ({ ok: true, result: code, error: null });
+    render(
+      <NotebookView
+        initial={{
+          format: 1,
+          cells: [
+            { id: "c1", type: "code", source: "a = 1" },
+            { id: "c2", type: "code", source: "b = 2" },
+          ],
+        }}
+      />,
+    );
+
+    // 1. Alt+Enter 1-katakdan keyin yangi katak (2-o'ringa) qo'shadi va fokusni unga o'tkazadi
+    const first = screen.getByRole("textbox", { name: "Kod katagi 1" });
+    first.focus();
+    fireEvent.keyDown(first, { key: "Enter", altKey: true });
+    await waitFor(() => {
+      const inserted = screen.getByRole("textbox", { name: "Kod katagi 2" });
+      expect(inserted).toHaveValue("");
+      expect(inserted).toHaveFocus();
+    });
+    expect(screen.getAllByRole("region")).toHaveLength(3);
+
+    // 2. Oxirgi katakda (3-katak) Shift+Enter yangi 4-katak qo'shadi va fokusni unga o'tkazadi
+    const last = screen.getByRole("textbox", { name: "Kod katagi 3" });
+    last.focus();
+    fireEvent.keyDown(last, { key: "Enter", shiftKey: true });
+    await waitFor(() => {
+      const appended = screen.getByRole("textbox", { name: "Kod katagi 4" });
+      expect(appended).toHaveValue("");
+      expect(appended).toHaveFocus();
+    });
+    expect(screen.getAllByRole("region")).toHaveLength(4);
+  });
+
+  it("NFR-13 / LAB-01 (#586): oxirgi matn katagida Alt+Enter va Shift+Enter yangi kod katagiga fokus beradi", async () => {
+    const user = userEvent.setup();
+    render(<NotebookView initial={INITIAL} />);
+    await user.click(
+      screen.getByRole("button", { name: messages["lab.cell.addMarkdown"] }),
+    );
+
+    const md = screen.getByRole("textbox", { name: "Matn katagi 2" });
+    fireEvent.change(md, { target: { value: "# Sarlavha" } });
+    fireEvent.keyDown(md, { key: "Enter", shiftKey: true });
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Kod katagi 3" })).toHaveFocus();
+    });
+
+    // Matn katagini qayta tahrirga ochib Alt+Enter — darhol keyingi yangi katakka fokus o'tadi
+    const mdRegion = screen.getByRole("region", { name: "Matn katagi 2" });
+    await user.click(
+      within(mdRegion).getByRole("button", { name: messages["lab.cell.edit"] }),
+    );
+    const mdAgain = within(mdRegion).getByRole("textbox");
+    fireEvent.keyDown(mdAgain, { key: "Enter", altKey: true });
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Kod katagi 3" })).toHaveFocus();
+    });
+    expect(screen.getAllByRole("region")).toHaveLength(4);
+  });
 });
