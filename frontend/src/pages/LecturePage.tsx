@@ -33,6 +33,22 @@ type Lecture = Omit<ApiSchema<"LectureOut">, "steps"> & {
 
 const LETTERS = "ABCDEF";
 
+/** `?step=N` (1-dan boshlanadi) ni 0-indeksga o'giradi; noto'g'ri qiymat -> 0, chegaradan katta -> oxirgi qadam. */
+function parseStepIndex(search: string, total?: number): number {
+  const raw = new URLSearchParams(search).get("step");
+  if (!raw || !/^\d+$/.test(raw.trim())) return 0;
+  const num = Number(raw);
+  if (!Number.isSafeInteger(num) || num < 1) return 0;
+  if (total !== undefined && total > 0) return Math.min(num, total) - 1;
+  return num - 1;
+}
+
+function buildStepUrl(stepNumber: number): string {
+  const url = new URL(window.location.href);
+  url.searchParams.set("step", String(stepNumber));
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 function TryBlock({ info, blockId }: { info: CodeBlockInfo; blockId: string }) {
   if (info.language === "visual") return <VisualBlock source={info.code} />;
   if (!info.tryable) {
@@ -116,7 +132,7 @@ export default function LecturePage({
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => parseStepIndex(window.location.search));
   // #582 (MON-10): talabaning joriy qadami o'qituvchi paneliga.
   usePresence(
     isStudent
@@ -147,11 +163,12 @@ export default function LecturePage({
         `/api/course/topics/${encodeURIComponent(code)}/lecture`,
       );
       if (!active) return;
-      setIndex(0);
       if (result.ok) {
+        setIndex(parseStepIndex(window.location.search, result.data.steps.length));
         setLecture(result.data);
         setError(null);
       } else {
+        setIndex(0);
         setLecture(null);
         setError(
           result.networkError
@@ -168,6 +185,18 @@ export default function LecturePage({
       active = false;
     };
   }, [code, reload]);
+
+  // Brauzer Orqaga/Oldinga (`popstate`) — `?step=N` dan qadamni tiklaydi (CNT-02, #586).
+  useEffect(() => {
+    if (!lecture) return;
+    const totalSteps = lecture.steps.length;
+    function onPopState() {
+      moved.current = true;
+      setIndex(parseStepIndex(window.location.search, totalSteps));
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [lecture]);
 
   // Qadam almashganda fokus sarlavhaga — ekran o'quvchi yangi qadamni o'qiydi (NFR-13).
   useEffect(() => {
@@ -216,8 +245,10 @@ export default function LecturePage({
   const step = lecture.steps[index];
   const total = lecture.steps.length;
   const go = (next: number) => {
+    if (next < 0 || next >= total || next === index) return;
     moved.current = true;
     setIndex(next);
+    window.history.pushState(null, "", buildStepUrl(next + 1));
   };
 
   return (

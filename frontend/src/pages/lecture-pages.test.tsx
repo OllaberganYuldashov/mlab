@@ -187,4 +187,70 @@ describe("ma'ruzalar (CNT-02)", () => {
     render(<App />);
     expect(await screen.findByText("3 / 15 bajarildi (20%)")).toBeInTheDocument();
   });
+
+  it("CNT-02 / NFR-13 (#586): ?step=N URL bilan sinxronlanadi, pushState va popstate qadamni tiklaydi", async () => {
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/course/topics/M01/lecture": () => ({ status: 200, body: LECTURE }),
+    });
+    const user = userEvent.setup();
+
+    // 1. To'g'ridan-to'g'ri ?step=2 bilan ochish (F5 holati)
+    visit("/topics/M01?step=2");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Sinab ko'r" })).toBeInTheDocument();
+    expect(screen.getByText("Qadam 2 / 3")).toBeInTheDocument();
+
+    // 2. Keyingi qadam URL ni ?step=3 ga pushState qiladi
+    const pushSpy = vi.spyOn(window.history, "pushState");
+    await user.click(screen.getByRole("button", { name: messages["lecture.next"] }));
+    expect(screen.getByRole("heading", { name: "Savol" })).toHaveFocus();
+    expect(window.location.search).toBe("?step=3");
+    expect(pushSpy).toHaveBeenCalledWith(null, "", "/topics/M01?step=3");
+
+    // 3. Oldingi qadam URL ni ?step=2 ga yangilaydi
+    await user.click(screen.getByRole("button", { name: messages["lecture.prev"] }));
+    expect(screen.getByRole("heading", { name: "Sinab ko'r" })).toHaveFocus();
+    expect(window.location.search).toBe("?step=2");
+
+    // 4. Brauzer Orqaga (popstate) — ?step=1 / parametrsiz holatga qaytadi va sarlavhaga fokus beradi
+    window.history.replaceState(null, "", "/topics/M01");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(await screen.findByRole("heading", { name: "Kirish" })).toHaveFocus();
+    expect(screen.getByText("Qadam 1 / 3")).toBeInTheDocument();
+
+    // 5. Brauzer Oldinga (popstate) — ?step=3 ni tiklaydi
+    window.history.replaceState(null, "", "/topics/M01?step=3");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(await screen.findByRole("heading", { name: "Savol" })).toHaveFocus();
+    expect(screen.getByText("Qadam 3 / 3")).toBeInTheDocument();
+    pushSpy.mockRestore();
+  });
+
+  it("CNT-02 (#586): noto'g'ri yoki chegaradan tashqari ?step= xavfsiz qayta ishlanadi", async () => {
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/course/topics/M01/lecture": () => ({ status: 200, body: LECTURE }),
+    });
+
+    // Chegaradan katta (?step=99) -> oxirgi qadam (3)
+    visit("/topics/M01?step=99");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Savol" })).toBeInTheDocument();
+    expect(screen.getByText("Qadam 3 / 3")).toBeInTheDocument();
+
+    // Noto'g'ri (?step=abc) -> 1-qadam
+    cleanup();
+    visit("/topics/M01?step=abc");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Kirish" })).toBeInTheDocument();
+    expect(screen.getByText("Qadam 1 / 3")).toBeInTheDocument();
+
+    // Nol (?step=0) -> 1-qadam
+    cleanup();
+    visit("/topics/M01?step=0");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Kirish" })).toBeInTheDocument();
+    expect(screen.getByText("Qadam 1 / 3")).toBeInTheDocument();
+  });
 });

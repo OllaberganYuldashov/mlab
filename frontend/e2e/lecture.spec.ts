@@ -148,3 +148,53 @@ test("LAB-05 (#352): laboratoriyalar progressi va holat belgilari", async ({ pag
   await page.goto("/");
   await expect(page.getByText("3 / 15 bajarildi (20%)")).toBeVisible();
 });
+
+/** CNT-02 / NFR-13 (#586): ma'ruza qadami ?step=N da saqlanadi — F5 (reload) va brauzer Orqaga tugmasi tiklaydi. */
+test("CNT-02 (#586): ma'ruza qadami ?step=N reload va goBack da tiklanadi", async ({ page }) => {
+  await page.route("**/ws/**", (route) => route.abort());
+  await page.route("**/api/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    const json = (status: number, body: unknown) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (path === "/api/auth/me")
+      return json(200, { hemis_id: "123456789012", full_name: "Sinov Talaba", role: "student", direction: 1, must_change_password: false });
+    if (path === "/api/course/topics/M01/lecture")
+      return json(200, {
+        topic: { code: "M01", title: "ML asoslari" },
+        title: "ML asoslari",
+        prev: null,
+        next: null,
+        steps: [
+          { order: 1, title: "Birinchi qadam", body: "Kirish matni.", question: null },
+          { order: 2, title: "Ikkinchi qadam", body: "Asosiy tushuncha.", question: null },
+          { order: 3, title: "Uchinchi qadam", body: "Xulosa.", question: null },
+        ],
+      });
+    return json(404, {});
+  });
+
+  await page.goto("/topics/M01");
+  await expect(page.getByRole("heading", { name: "Birinchi qadam" })).toBeVisible();
+
+  await page.getByRole("button", { name: messages["lecture.next"] }).click();
+  await expect(page).toHaveURL(/\/topics\/M01\?step=2$/);
+  await expect(page.getByRole("heading", { name: "Ikkinchi qadam" })).toBeVisible();
+
+  await page.getByRole("button", { name: messages["lecture.next"] }).click();
+  await expect(page).toHaveURL(/\/topics\/M01\?step=3$/);
+  await expect(page.getByRole("heading", { name: "Uchinchi qadam" })).toBeVisible();
+
+  // Brauzer Orqaga tugmasi 2-qadamga qaytaradi (popstate)
+  await page.goBack();
+  await expect(page).toHaveURL(/\/topics\/M01\?step=2$/);
+  await expect(page.getByRole("heading", { name: "Ikkinchi qadam" })).toBeVisible();
+
+  // F5 (reload) 2-qadamni saqlab qoladi
+  await page.reload();
+  await expect(page).toHaveURL(/\/topics\/M01\?step=2$/);
+  await expect(page.getByRole("heading", { name: "Ikkinchi qadam" })).toBeVisible();
+
+  // Yana Orqaga — 1-qadamga qaytadi
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Birinchi qadam" })).toBeVisible();
+});

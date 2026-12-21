@@ -272,6 +272,7 @@
 - `frontend/src/gamification/XpChip.tsx` — GAM-02 (#608): yuqori paneldagi daraja va XP chipi; keyingi darajagacha — tooltip va progress.
 - `frontend/src/gamification/xp.ts` — XP, daraja va nishonlar (GAM-02, GAM-03; #608): `GET /api/me/xp` — faqat talaba uchun.
 - `frontend/src/glossary.ts` — CNT-02 (#357): kurs glossariysi ma'lumotlari va tezkor qidiruv xaritasi.
+- `frontend/src/hooks/useDialogFocus.ts` — NFR-13 (#586): modal dialog uchun umumiy focus trap va yopilganda fokusni qaytarish hook'i.
 - `frontend/src/i18n/index.ts` — Interfeys matnlari (NFR-14). Hamma ko'rinadigan matn faqat shu yerdan olinadi.
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.

@@ -1,7 +1,8 @@
 /** Baholash jurnali (GRD-04, GRD-03; I5-06, #305): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash. */
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema, fieldErrors } from "../api";
 import { showTime } from "../datetime";
+import { useDialogFocus } from "../hooks/useDialogFocus";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
 
@@ -75,11 +76,13 @@ function CellView({ cell }: { cell: GradebookCell | undefined }) {
 function ConfirmScoreModal({
   sectionId,
   row,
+  returnFocusTo,
   onClose,
   onSaved,
 }: {
   sectionId: number;
   row: GradebookRow;
+  returnFocusTo: RefObject<HTMLElement | null>;
   onClose: () => void;
   onSaved: (score: string, certificateWarning: boolean) => void;
 }) {
@@ -90,6 +93,13 @@ function ConfirmScoreModal({
   const [reason, setReason] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  useDialogFocus(dialogRef, {
+    open: true,
+    onClose: busy ? undefined : onClose,
+    returnFocusTo,
+  });
 
   useEffect(() => {
     let active = true;
@@ -118,14 +128,6 @@ function ConfirmScoreModal({
       active = false;
     };
   }, [sectionId, row.student.id]);
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !busy) onClose();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [busy, onClose]);
 
   const recommended = detail?.recommended ?? row.recommended;
   const normalized = normalizeScore(scoreText);
@@ -180,6 +182,7 @@ function ConfirmScoreModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="gradebook-confirm-title"
@@ -342,6 +345,7 @@ export default function SectionGradebookPanel({
   const [exportError, setExportError] = useState<string | null>(null);
   const [activeRow, setActiveRow] = useState<GradebookRow | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -578,7 +582,8 @@ export default function SectionGradebookPanel({
                       <button
                         type="button"
                         className="btn-secondary btn-sm"
-                        onClick={() => {
+                        onClick={(e) => {
+                          triggerRef.current = e.currentTarget;
                           setNotice(null);
                           setActiveRow(row);
                         }}
@@ -627,6 +632,7 @@ export default function SectionGradebookPanel({
         <ConfirmScoreModal
           sectionId={sectionId}
           row={activeRow}
+          returnFocusTo={triggerRef}
           onClose={() => setActiveRow(null)}
           onSaved={(savedScore, certificateWarning) => {
             const name = activeRow.student.full_name;

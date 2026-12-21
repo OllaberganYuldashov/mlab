@@ -91,8 +91,14 @@ function pasteGuard(onPaste: ((size: number) => boolean) | undefined) {
   ];
 }
 
-export function createEditor(options: EditorOptions): { destroy(): void } {
+export interface EditorHandle {
+  setLabel(label: string): void;
+  destroy(): void;
+}
+
+export function createEditor(options: EditorOptions): EditorHandle {
   const themeCompartment = new Compartment();
+  const labelCompartment = new Compartment();
   const view = new EditorView({
     parent: options.parent,
     state: EditorState.create({
@@ -135,7 +141,9 @@ export function createEditor(options: EditorOptions): { destroy(): void } {
         syntaxHighlighting(codeHighlight),
         themeCompartment.of(editorTheme(isDarkActive())),
         options.language === "python" ? python() : markdown(),
-        EditorView.contentAttributes.of({ "aria-label": options.label }),
+        labelCompartment.of(
+          EditorView.contentAttributes.of({ "aria-label": options.label }),
+        ),
         ...pasteGuard(options.onPaste),
         ...(options.readOnly
           ? [EditorState.readOnly.of(true), EditorView.editable.of(false)]
@@ -150,6 +158,13 @@ export function createEditor(options: EditorOptions): { destroy(): void } {
     view.dispatch({ effects: themeCompartment.reconfigure(editorTheme(dark)) });
   });
   return {
+    setLabel(nextLabel: string) {
+      view.dispatch({
+        effects: labelCompartment.reconfigure(
+          EditorView.contentAttributes.of({ "aria-label": nextLabel }),
+        ),
+      });
+    },
     destroy() {
       unsubscribe();
       view.destroy();
