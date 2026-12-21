@@ -124,7 +124,7 @@ test("COM-07 (#606): chat sahifasi — suhbatlar ro'yxati, o'qilmaganlar, pin va
   await expect(nav.getByRole("link", { name: messages["nav.chat"] })).toHaveAttribute("aria-current", "page");
 
   // Keng ekranda ikki ustun: suhbatlar ro'yxati yozishmaning chap tomonida
-  const list = page.getByRole("complementary", { name: messages["chat.threads"] });
+  const list = page.getByRole("navigation", { name: messages["chat.threads"] });
   const log = page.getByRole("list", { name: messages["chat.log"] });
   await expect(log.getByText("Guruhga xush kelibsiz")).toBeVisible();
   const listBox = await box(list);

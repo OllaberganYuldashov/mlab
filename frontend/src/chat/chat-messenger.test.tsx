@@ -315,49 +315,35 @@ describe("COM-04 (#368): messenjer suhbatlari, shaxsiy xabarlar va rasmlar", () 
     expect(await screen.findByRole("alert")).toHaveTextContent(/2 MB/i);
   });
 
-  it("ChatComposer o'zbekcha fayl tanlash label.btn va tanlangan fayl nomini ko'rsatadi (#587 D-13)", async () => {
+  it("ChatComposer: brauzerning inglizcha fayl maydoni yashirin, o'zbekcha tugma faylni tanlaydi (#587 D-13)", async () => {
     mockApi({
       "GET /api/me/chat": () => ({
         status: 200,
         body: { messages: [], next_before: null, chat_enabled: true },
       }),
     });
-    const { container } = render(
-      <ChatPanel url="/api/me/chat" socketPath="/ws/student" socket={() => fakeSocket()} />,
-    );
+    render(<ChatPanel url="/api/me/chat" socketPath="/ws/student" socket={() => fakeSocket()} />);
     await screen.findByText(messages["chat.empty"]);
 
+    // Asl <input type="file"> ("Choose File / No file chosen") ko'rinmaydi va Tab bilan o'tilmaydi
     const fileInput = screen.getByLabelText(messages["chat.attachImage"]) as HTMLInputElement;
     expect(fileInput.type).toBe("file");
     expect(fileInput).toHaveClass("sr-only");
-    expect(fileInput.id).not.toBe("");
+    expect(fileInput.tabIndex).toBe(-1);
 
-    const label = container.querySelector(
-      `label[for="${fileInput.id}"]`,
-    ) as HTMLLabelElement | null;
-    expect(label).not.toBeNull();
-    if (!label) throw new Error("Fayl tanlash label topilmadi");
-    expect(label).toHaveClass("btn");
-    expect(label.textContent).toBe(messages["chat.attachImage"]);
-    expect(label.control).toBe(fileInput);
-
-    expect(screen.getByText(messages["file.noneSelected"])).toBeInTheDocument();
-
-    // Label bosilganda bog'langan input'ga click hodisasi boradi
+    // O'rniga o'zbekcha nomli tugma — bosilganda yashirin input'ni ochadi
+    const attach = screen.getByRole("button", { name: messages["chat.attachButton"] });
     const onInputClick = vi.fn();
     fileInput.addEventListener("click", onInputClick);
     const user = userEvent.setup();
-    await user.click(label);
+    await user.click(attach);
     expect(onInputClick).toHaveBeenCalledTimes(1);
 
-    // Fayl tanlanganda nomi ko'rinadi; olib tashlanganda boshlang'ich matnga qaytadi
+    // Fayl tanlanganda oldindan ko'rish chiqadi; olib tashlanganda yo'qoladi
     const img = new File(["pngbytes"], "grafik.png", { type: "image/png" });
     await user.upload(fileInput, img);
-    expect(screen.getByText("grafik.png")).toBeInTheDocument();
-    expect(screen.queryByText(messages["file.noneSelected"])).toBeNull();
-
+    expect(screen.getByAltText(messages["chat.imagePreviewAlt"])).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: messages["chat.removeImage"] }));
-    expect(screen.queryByText("grafik.png")).toBeNull();
-    expect(screen.getByText(messages["file.noneSelected"])).toBeInTheDocument();
+    expect(screen.queryByAltText(messages["chat.imagePreviewAlt"])).toBeNull();
   });
 });
