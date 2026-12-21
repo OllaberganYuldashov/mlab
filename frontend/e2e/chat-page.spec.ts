@@ -53,14 +53,20 @@ test("COM-07 (#606): chat sahifasi — suhbatlar ro'yxati, o'qilmaganlar, pin va
     "direct:9": { last_read_id: 0, muted: false, pinned: false },
   };
   const puts: Array<{ key: string; body: unknown }> = [];
+  const stateOf = (key: string) => states[key] ?? { last_read_id: 0, muted: false, pinned: false };
   const out = (key: string) => ({
     key,
     kind: key.split(":")[0],
     peer_ids: key.startsWith("direct:") ? [9] : [],
     topic: null,
-    unread: key === "direct:9" && states[key]!.last_read_id < 2 ? 1 : 0,
-    ...states[key]!,
+    unread: key === "direct:9" && stateOf(key).last_read_id < 2 ? 1 : 0,
+    ...stateOf(key),
   });
+  const box = async (loc: import("@playwright/test").Locator) => {
+    const b = await loc.boundingBox();
+    if (!b) throw new Error("element ko'rinmaydi");
+    return b;
+  };
 
   await page.route("**/api/**", async (route) => {
     const req = route.request();
@@ -87,7 +93,7 @@ test("COM-07 (#606): chat sahifasi — suhbatlar ro'yxati, o'qilmaganlar, pin va
       const key = path.slice("/api/me/chat/threads/".length);
       const body = req.postDataJSON() as Record<string, unknown>;
       puts.push({ key, body });
-      states[key] = { ...states[key]!, ...(body as object) };
+      states[key] = { ...stateOf(key), ...(body as object) };
       return json(200, out(key));
     }
     if (path === "/api/me/chat" && req.method() === "GET")
@@ -121,9 +127,9 @@ test("COM-07 (#606): chat sahifasi — suhbatlar ro'yxati, o'qilmaganlar, pin va
   const list = page.getByRole("complementary", { name: messages["chat.threads"] });
   const log = page.getByRole("list", { name: messages["chat.log"] });
   await expect(log.getByText("Guruhga xush kelibsiz")).toBeVisible();
-  const listBox = await list.boundingBox();
-  const logBox = await log.boundingBox();
-  expect(listBox!.x + listBox!.width).toBeLessThanOrEqual(logBox!.x);
+  const listBox = await box(list);
+  const logBox = await box(log);
+  expect(listBox.x + listBox.width).toBeLessThanOrEqual(logBox.x);
 
   // O'qituvchi suhbatida 1 ta o'qilmagan; tanlansa — o'qildi so'rovi
   const teacher = list.getByRole("button", { name: /^Ustoz Demo/ });
@@ -134,13 +140,13 @@ test("COM-07 (#606): chat sahifasi — suhbatlar ro'yxati, o'qilmaganlar, pin va
   await expect(teacher).not.toContainText("1");
 
   // Enter bilan yuborish (Shift+Enter — yangi qator)
-  const box = page.getByRole("textbox", { name: messages["chat.label"] });
-  await box.fill("Ha, bor");
-  await box.press("Shift+Enter");
-  await box.pressSequentially("2-savol");
-  await box.press("Enter");
+  const input = page.getByRole("textbox", { name: messages["chat.label"] });
+  await input.fill("Ha, bor");
+  await input.press("Shift+Enter");
+  await input.pressSequentially("2-savol");
+  await input.press("Enter");
   await expect(log.getByText(/Ha, bor\s+2-savol/)).toBeVisible();
-  await expect(box).toHaveValue("");
+  await expect(input).toHaveValue("");
 
   // Suhbatni tepaga qadash
   await list.getByRole("button", { name: messages["chat.threadMenu"].replace("{name}", "Ustoz Demo") }).click();
@@ -151,7 +157,7 @@ test("COM-07 (#606): chat sahifasi — suhbatlar ro'yxati, o'qilmaganlar, pin va
 
   // Tor ekranda bitta ustun
   await page.setViewportSize({ width: 390, height: 800 });
-  const narrowList = await list.boundingBox();
-  const narrowLog = await log.boundingBox();
-  expect(narrowList!.y + narrowList!.height).toBeLessThanOrEqual(narrowLog!.y);
+  const narrowList = await box(list);
+  const narrowLog = await box(log);
+  expect(narrowList.y + narrowList.height).toBeLessThanOrEqual(narrowLog.y);
 });
