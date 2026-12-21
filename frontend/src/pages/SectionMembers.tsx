@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
+import { Link } from "../Link";
 import type { Section } from "./SectionsPage";
 
 type Member = ApiSchema<"Member">;
@@ -58,11 +59,17 @@ export function Members({
       const first = items[0];
       const last = items[items.length - 1];
       if (event.shiftKey) {
-        if (document.activeElement === first || !dialog?.contains(document.activeElement)) {
+        if (
+          document.activeElement === first ||
+          !dialog?.contains(document.activeElement)
+        ) {
           event.preventDefault();
           last?.focus();
         }
-      } else if (document.activeElement === last || !dialog?.contains(document.activeElement)) {
+      } else if (
+        document.activeElement === last ||
+        !dialog?.contains(document.activeElement)
+      ) {
         event.preventDefault();
         first?.focus();
       }
@@ -76,14 +83,19 @@ export function Members({
 
   async function act(member: Member, path: string, body?: unknown) {
     setError(null);
-    const result = await api(`/api/sections/${section.id}/members/${member.id}/${path}`, {
-      method: "POST",
-      body,
-    });
+    const result = await api(
+      `/api/sections/${section.id}/members/${member.id}/${path}`,
+      {
+        method: "POST",
+        body,
+      },
+    );
     if (result.ok) onChanged();
     else {
       const detail = (result.data as { detail?: unknown } | null)?.detail;
-      setError(typeof detail === "string" ? detail : t("common.unexpectedError"));
+      setError(
+        typeof detail === "string" ? detail : t("common.unexpectedError"),
+      );
     }
   }
 
@@ -114,7 +126,13 @@ export function Members({
             <tbody>
               {rows.map((m) => (
                 <tr key={m.id}>
-                  <td>{m.student.full_name}</td>
+                  <td>
+                    <Link
+                      to={`/sections/${section.id}/students/${m.student.id}`}
+                    >
+                      {m.student.full_name}
+                    </Link>
+                  </td>
                   <td>{m.student.hemis_id}</td>
                   <td>
                     <select
@@ -127,7 +145,9 @@ export function Members({
                           });
                       }}
                     >
-                      <option value="">{t("section.members.moveChoose")}</option>
+                      <option value="">
+                        {t("section.members.moveChoose")}
+                      </option>
                       {others.map((o) => (
                         <option key={o.id} value={o.id}>
                           {o.name}
@@ -162,7 +182,9 @@ export function Members({
             aria-modal="true"
             aria-labelledby="confirm-remove-title"
           >
-            <h3 id="confirm-remove-title">{t("section.members.removeConfirmTitle")}</h3>
+            <h3 id="confirm-remove-title">
+              {t("section.members.removeConfirmTitle")}
+            </h3>
             <p>
               {t("section.members.removeConfirmBody", {
                 name: pendingRemove.student.full_name,
