@@ -58,6 +58,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB | Prod PostgreSQL (compose.prod.yaml; parol majburiy, kamida 24 belgi tasodifiy) | .env.example (soxta) | Server .env |
 | SITE_ADDRESS | Caddy domeni (masalan `mlab.example.uz`; sinov uchun `:80`) — secret emas | .env.example | Server .env |
 | ADMIN_ALLOWED_CIDRS | Caddy: Django `/admin` ga ruxsat etilgan tarmoqlar (bo'sh joy bilan CIDR'lar; default `private_ranges`), boshqalarga 403 (#550) — secret emas | .env.example | Server .env |
+| MLAB_PROFILE | Deploy skriptlari profili: bo'sh/`prod` yoki `lan` (`compose.lan.yaml` qo'shiladi, HTTP; #575) — secret emas | deploy/lan.env.example | Server .env |
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
 | LOG_LEVEL | Log darajasi (default INFO), secret emas | .env.example | Server .env |
 | SECURE_SSL_REDIRECT | Prod: HTTP → HTTPS yo'naltirish (default true) | — | Server .env |

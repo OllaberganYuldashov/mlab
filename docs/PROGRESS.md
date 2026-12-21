@@ -4,8 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-21, qo'shimcha run H): main CI yashil (`edf0fe6`), lokal frontend 436–438 test (93,6%),
-  e2e 109 + 2 yangi; ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
+- Holat: **Yashil** (2026-12-21, run 1/2): main CI yashil (`16f2729`: ci, secret-scan, main-guard, known-good),
+  lokal backend 2433 (96,4%), frontend 510 (93,5%), e2e 117; ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
 
 ## Hozirgi holat
@@ -15,16 +15,15 @@
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
   Gemini 12-13 dan beri faol emas. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
-- **2026-12-20 run 1/2:** #675 (PR #678), #673 (PR #679), #595 (PR #680), #608 (XP chipi, PR #681).
-- **2026-12-20 run 2/2:** #594 (oyna qayta ochilsa avtosaqlash davomi, PR #682), #674 (chat/views.py → 6 modul, PR #683),
-  #582 (ulanish indikatori, "Jonli (N)" chipi, presence konteksti, PR #684).
 - **2026-12-21 run H:** #593 (PR #692), #600 (PR #696). **Run I:** #606 (`/chat`: mute/pin, Enter, drag-drop, PR #691),
   #609 (`/rating`: "Sizning o'rningiz", top-3, davr, ±5, maxfiylik, PR #698); `frontend/node_modules` symlink'i olindi.
+- **2026-12-21 run 1/2:** #575 LAN pilot profili (`compose.lan.yaml`, `config.settings.lan`, soat kartochkasi,
+  `docs/learn/lan-pilot.md`) — `needs:owner` (deploy/). Gemini PR'lari (#686–#697) kunduzi bundle sifatida merge bo'lgan.
 
 ## Keyingi task
 - Claude: I6 dagi qolgan `agent:claude` ready issue'lar (egasi navbatni belgilaydi).
-  #548 → PR #671 (`needs:owner`). #575 bog'liqligi (#627) yopilgan — `blocked` dan chiqarish egasida.
-- Gemini: #583–#589, #591, #596–#598, #601–#603, #607, #631, #676, #579 mock-up.
+  Hozir Claude uchun boshqa `status:ready` issue yo'q — egasi navbatni belgilaydi (Gemini navbati: 12 issue).
+- Gemini: #580, #581, #591, #596–#598, #601–#603, #607, #631, #676.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **#579** — mock-up tayyor bo'lgach variant tanlash (lab va monitor).
@@ -32,7 +31,7 @@
   B `course.yaml` da `modules` ro'yxati, C avtomatik 4 tadan?
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
 - **#572 (AGR-10)** — ikkala subtask merge bo'lgan; yopish huquqi run'da rad etildi — egasi yopadi.
-- **PR #671 (#548, `needs:owner`)** — log aylantirish, restore'da worker/beat to'xtatiladi, mem_limit.
+- **#575 PR (`needs:owner`)** — `deploy/compose.lan.yaml`, `deploy/lib.sh`, `deploy/smoke.sh`, `deploy/lan.env.example`.
 - **#278:** PR'ni egasi ochadi; keyin `AUTO_MERGE_TOKEN`. Auto-merge: **o'chiq** — merge skript bilan.
 - Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
   `ALERT_EMAIL_TO` + `EMAIL_HOST`/`EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` (#551), `BACKUP_AGE_RECIPIENT` + `apt install age`

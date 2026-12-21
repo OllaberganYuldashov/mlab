@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# deploy/smoke.sh (R0-16, #203) — deploy'dan keyingi smoke test: /healthz (jarayon tirik), /readyz (DB va Redis),
+# deploy/smoke.sh (R0-16, #203) — deploy'dan keyingi smoke test: /healthz (jarayon tirik), /readyz (DB va Redis), /login,
 # Celery worker (`inspect ping`) va sandbox-launcher `/healthz`.
 # Caddy orqali tekshiradi, ya'ni foydalanuvchi ko'radigan yo'l: Caddy → web → DB/Redis.
 # Chiqish kodi: 0 — hammasi yaxshi; 1 — muvaffaqiyatsiz (deploy qizil hisoblanadi).
@@ -8,6 +8,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 require_env_file
+compose_files  # #575: MLAB_PROFILE noto'g'ri bo'lsa darhol to'xtaymiz
 SITE="$(env_value SITE_ADDRESS)"
 ATTEMPTS="${SMOKE_ATTEMPTS:-24}"   # 24 x 5 s = 2 daqiqagacha kutadi (web healthcheck + sertifikat olish)
 PAUSE="${SMOKE_PAUSE:-5}"
@@ -51,6 +52,8 @@ check_service() {
 
 check /healthz
 check /readyz
+# #575: login sahifasi (SPA, Caddy → frontend) ham ochiladi — foydalanuvchi ko'radigan birinchi sahifa.
+check /login
 # Baholash (#203): Celery worker javob beradimi va sandbox-launcher tirikmi (ichki tarmoq, port yo'q).
 check_service worker worker sh -c 'celery -A config.celery inspect ping -d "celery@$HOSTNAME" --timeout 10'
 check_service "sandbox-launcher /healthz" sandbox-launcher \
