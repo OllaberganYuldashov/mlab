@@ -99,7 +99,7 @@ export default function SystemStatusPage() {
     data && data.services.db === "ok" && data.services.redis === "ok" ? "ok" : "fail";
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },

@@ -304,7 +304,7 @@ export default function LabPage({ code }: { code: string }) {
     opened && opened.for === loaded ? opened.policy : loaded?.work.policy;
   const lab = loaded?.topic?.lab;
   return (
-    <main className="app lab">
+    <main id="main" tabIndex={-1} className="app lab">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -346,7 +346,7 @@ export default function LabPage({ code }: { code: string }) {
         >
           {!taskCollapsed && (
             <>
-              <aside className="lab-task" aria-labelledby="lab-task-title">
+              <section className="lab-task" aria-labelledby="lab-task-title">
                 <div className="lab-panel-head">
                   <h2 id="lab-task-title">{t("lab.task.title")}</h2>
                   <button
@@ -386,7 +386,7 @@ export default function LabPage({ code }: { code: string }) {
                 <p>
                   <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
                 </p>
-              </aside>
+              </section>
               <div
                 className="lab-resizer"
                 role="separator"
@@ -465,7 +465,7 @@ export default function LabPage({ code }: { code: string }) {
             )}
           </section>
           {!tutorCollapsed && (
-            <aside className="lab-tutor" aria-labelledby="lab-tutor-title">
+            <section className="lab-tutor" aria-labelledby="lab-tutor-title">
               <div className="lab-panel-head">
                 <h2 id="lab-tutor-title">{t("lab.tutor.title")}</h2>
                 <button
@@ -489,7 +489,7 @@ export default function LabPage({ code }: { code: string }) {
                     .join("\n\n")
                 }
               />
-            </aside>
+            </section>
           )}
         </div>
       )}

@@ -43,7 +43,7 @@ export default function PcaProject({
         role="img"
         aria-label={t("visual.pca.alt", { angle, variance: Math.round(ratio * 100) })}
       >
-        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#1d6b35" strokeWidth={2.2} />
+        <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--chart-3)" strokeWidth={2.2} />
         {points.map((p, i) => {
           const proj = projectPoint(p, pca.mean, angle);
           return (
@@ -53,11 +53,11 @@ export default function PcaProject({
                 y1={SIZE - p[1] * SIZE}
                 x2={proj[0] * SIZE}
                 y2={SIZE - proj[1] * SIZE}
-                stroke="#8a94a3"
+                stroke="var(--border)"
                 strokeDasharray="2 2"
               />
-              <circle cx={p[0] * SIZE} cy={SIZE - p[1] * SIZE} r={3.5} fill="#3a6ea5" stroke="#fff" />
-              <circle cx={proj[0] * SIZE} cy={SIZE - proj[1] * SIZE} r={2.8} fill="#d9822b" />
+              <circle cx={p[0] * SIZE} cy={SIZE - p[1] * SIZE} r={3.5} fill="var(--chart-1)" stroke="var(--surface)" />
+              <circle cx={proj[0] * SIZE} cy={SIZE - proj[1] * SIZE} r={2.8} fill="var(--chart-2)" />
             </g>
           );
         })}

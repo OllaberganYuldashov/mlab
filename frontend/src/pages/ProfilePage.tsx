@@ -222,7 +222,7 @@ export default function ProfilePage({
   const displayedPhoto = previewUrl ?? photoUrl;
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },

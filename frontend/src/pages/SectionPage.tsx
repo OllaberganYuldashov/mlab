@@ -254,7 +254,7 @@ export default function SectionPage({
 
   if (missing) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <h1>{t("section.notFound")}</h1>
         <Link to="/sections">{t("section.back")}</Link>
       </main>
@@ -262,13 +262,13 @@ export default function SectionPage({
   }
   if (!section) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <p role="status">{t("common.loading")}</p>
       </main>
     );
   }
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },

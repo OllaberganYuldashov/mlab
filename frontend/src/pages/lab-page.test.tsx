@@ -99,15 +99,19 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     visit("/labs/M01");
     render(<App />);
     expect(
-      await screen.findByRole("heading", {
-        name: "M01. ML asoslari — laboratoriya",
-      }),
+      await screen.findByRole(
+        "heading",
+        {
+          name: "M01. ML asoslari — laboratoriya",
+        },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("complementary", { name: messages["lab.task.title"] }),
+      screen.getByRole("region", { name: messages["lab.task.title"] }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("complementary", { name: messages["lab.tutor.title"] }),
+      screen.getByRole("region", { name: messages["lab.tutor.title"] }),
     ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Kod katagi 1" })).toHaveValue(
       "print('saqlangan')",

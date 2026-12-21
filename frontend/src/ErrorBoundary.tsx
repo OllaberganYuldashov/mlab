@@ -38,7 +38,7 @@ export default class ErrorBoundary extends Component<Props, State> {
   render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <main className="app">
+        <main id="main" tabIndex={-1} className="app">
           <div className="card" role="alert">
             <h1>{t("errorBoundary.title")}</h1>
             <p className="status">{t("errorBoundary.body")}</p>

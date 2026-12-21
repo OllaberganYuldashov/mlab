@@ -80,7 +80,7 @@ export default function MyScoresPage() {
   const recommendedDisplay = confirmed?.overridden ? confirmed.recommended : (data?.recommended ?? "");
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },

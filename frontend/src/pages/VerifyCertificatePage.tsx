@@ -47,7 +47,7 @@ export default function VerifyCertificatePage({ token }: { token: string }) {
   }, [token]);
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <div className="card cert-verify-card">
         <h1>{t("cert.verify.title")}</h1>
         {state.kind === "loading" && <p role="status">{t("common.loading")}</p>}

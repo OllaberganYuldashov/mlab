@@ -127,6 +127,18 @@ function assertPaletteContrast(label: string, tokens: Record<string, string>) {
     ["--border", "--bg"],
     ["--focus", "--surface"],
     ["--focus", "--bg"],
+    ["--chart-1", "--surface"],
+    ["--chart-2", "--surface"],
+    ["--chart-3", "--surface"],
+    ["--chart-4", "--surface"],
+    ["--chart-5", "--surface"],
+    ["--chart-6", "--surface"],
+    ["--chart-1", "--bg"],
+    ["--chart-2", "--bg"],
+    ["--chart-3", "--bg"],
+    ["--chart-4", "--bg"],
+    ["--chart-5", "--bg"],
+    ["--chart-6", "--bg"],
   ] as const) {
     const ratio = contrastRatio(color(fg), color(bg));
     expect(ratio, `[${label}] ${fg} on ${bg} = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(3.0);
@@ -165,6 +177,11 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     const mediaTokens = parseTokens(media);
     expect(mediaTokens["--bg"]).toBe("#0f172a");
     expect(mediaTokens["--primary"]).toBe("#38bdf8");
+    for (let i = 1; i <= 6; i++) {
+      expect(light[`--chart-${i}`]).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(dark[`--chart-${i}`]).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(mediaTokens[`--chart-${i}`]).toBe(dark[`--chart-${i}`]);
+    }
   });
 
   it("yorug' (A) va qorong'i (C) rejimlarda barcha juftliklar WCAG 2.1 AA kontrast chegarasidan o'tadi", () => {
@@ -177,6 +194,7 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     const baseCss = readRelative("./base.css");
     for (const selector of [
       ":focus-visible",
+      ".skip-link",
       ".site-header",
       ".site-nav",
       ".theme-switcher",
@@ -204,6 +222,7 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     }
     const labCss = readRelative("./lab.css");
     expect(labCss).toContain("var(--plot-bg)");
+    expect(labCss).not.toContain("opacity: 0.35");
   });
 
   it("App.tsx tokens.css ni base.css dan oldin yuklaydi", () => {

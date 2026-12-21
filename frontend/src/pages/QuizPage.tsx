@@ -241,7 +241,7 @@ export default function QuizPage({ code }: { code: string }) {
   }, [open]);
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },

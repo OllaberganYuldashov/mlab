@@ -37,11 +37,11 @@ export default function LineFit({ points = DEFAULT_POINTS, title }: { points?: P
         <line x1={PAD} y1={PAD} x2={PAD} y2={H - PAD} stroke="var(--border)" />
         {points.map(([x, y], i) => (
           <g key={i}>
-            <line x1={sx(x)} y1={sy(y)} x2={sx(x)} y2={sy(w * x + b)} stroke="var(--accent)" strokeDasharray="3 2" />
-            <circle cx={sx(x)} cy={sy(y)} r={4} fill="var(--primary)" />
+            <line x1={sx(x)} y1={sy(y)} x2={sx(x)} y2={sy(w * x + b)} stroke="var(--chart-2)" strokeDasharray="3 2" />
+            <circle cx={sx(x)} cy={sy(y)} r={4} fill="var(--chart-1)" />
           </g>
         ))}
-        <line x1={sx(x0)} y1={sy(w * x0 + b)} x2={sx(x1)} y2={sy(w * x1 + b)} stroke="var(--ok)" strokeWidth={2} />
+        <line x1={sx(x0)} y1={sy(w * x0 + b)} x2={sx(x1)} y2={sy(w * x1 + b)} stroke="var(--chart-3)" strokeWidth={2} />
       </svg>
       <label className="slider">
         {t("visual.lineFit.w", { value: w.toFixed(1) })}

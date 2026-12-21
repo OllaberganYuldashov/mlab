@@ -65,7 +65,7 @@ export default function GlossaryPage() {
   ];
 
   return (
-    <main className="app glossary-page">
+    <main id="main" tabIndex={-1} className="app glossary-page">
       <Breadcrumbs items={crumbs} />
       <h1>{t("glossary.title")}</h1>
       <p className="muted-line">{t("glossary.subtitle")}</p>

@@ -53,7 +53,7 @@ export default function JoinPage({ token, me }: { token: string; me: Me | null }
 
   const back = encodeURIComponent(`/join/${token}`);
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
