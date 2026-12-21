@@ -31,6 +31,14 @@
   --code-text: #1f2933;
   --plot-bg: #ffffff;
 
+  /* Vizual vidjetlar palitrasi (WCAG 1.4.11 ≥ 3:1; NFR-13, #584) */
+  --chart-1: #1d4e89;
+  --chart-2: #b45309;
+  --chart-3: #1e6b3a;
+  --chart-4: #7c3aed;
+  --chart-5: #a61b1b;
+  --chart-6: #0f766e;
+
   /* Holat ranglari (jonli panel, xabarlar, badge) */
   --ok: #1e6b3a;
   --ok-bg: #e6f4ea;
@@ -118,6 +126,13 @@
   --code-text: #e2e8f0;
   --plot-bg: #ffffff;
 
+  --chart-1: #38bdf8;
+  --chart-2: #fbbf24;
+  --chart-3: #4ade80;
+  --chart-4: #c084fc;
+  --chart-5: #f87171;
+  --chart-6: #2dd4bf;
+
   --ok: #4ade80;
   --ok-bg: #0c2e1c;
   --warn: #fbbf24;
@@ -161,6 +176,13 @@
     --code-bg: #020617;
     --code-text: #e2e8f0;
     --plot-bg: #ffffff;
+
+    --chart-1: #38bdf8;
+    --chart-2: #fbbf24;
+    --chart-3: #4ade80;
+    --chart-4: #c084fc;
+    --chart-5: #f87171;
+    --chart-6: #2dd4bf;
 
     --ok: #4ade80;
     --ok-bg: #0c2e1c;

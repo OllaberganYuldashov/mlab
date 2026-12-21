@@ -531,7 +531,7 @@ export default function ChatPanel({
 
       <div className={showSidebar ? "chat-messenger" : "chat-single"}>
         {showSidebar && (
-          <aside className="chat-sidebar" aria-label={t("chat.threads")}>
+          <nav className="chat-sidebar" aria-label={t("chat.threads")}>
             <div className="chat-thread-list">
               {threads.map((th) => {
                 const isActive = th.id === activeThread?.id;
@@ -672,7 +672,7 @@ export default function ChatPanel({
                 )}
               </div>
             )}
-          </aside>
+          </nav>
         )}
 
         <div className="chat-main">

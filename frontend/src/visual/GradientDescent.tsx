@@ -50,9 +50,9 @@ export default function GradientDescent({
         role="img"
         aria-label={t("visual.gd.alt", { lr: lr.toFixed(2), steps, x: current.x.toFixed(2) })}
       >
-        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="#8a94a3" />
-        <line x1={sx(0)} y1={PAD} x2={sx(0)} y2={H - PAD} stroke="#8a94a3" strokeDasharray="3 3" />
-        <polyline fill="none" stroke="#3a6ea5" strokeWidth={2} points={curve} />
+        <line x1={PAD} y1={H - PAD} x2={W - PAD} y2={H - PAD} stroke="var(--border)" />
+        <line x1={sx(0)} y1={PAD} x2={sx(0)} y2={H - PAD} stroke="var(--border)" strokeDasharray="3 3" />
+        <polyline fill="none" stroke="var(--chart-1)" strokeWidth={2} points={curve} />
         {path.slice(1).map((pt, i) => {
           const prev = path[i];
           if (!prev) return null;
@@ -63,7 +63,7 @@ export default function GradientDescent({
               y1={sy(prev.loss)}
               x2={sx(pt.x)}
               y2={sy(pt.loss)}
-              stroke="#d9822b"
+              stroke="var(--chart-2)"
               strokeWidth={1.8}
             />
           );
@@ -74,8 +74,8 @@ export default function GradientDescent({
             cx={sx(pt.x)}
             cy={sy(pt.loss)}
             r={i === path.length - 1 ? 5.5 : 3}
-            fill={i === path.length - 1 ? (diverged ? "#a61b1b" : "#1d6b35") : "#d9822b"}
-            stroke="#fff"
+            fill={i === path.length - 1 ? (diverged ? "var(--chart-5)" : "var(--chart-3)") : "var(--chart-2)"}
+            stroke="var(--surface)"
           />
         ))}
       </svg>

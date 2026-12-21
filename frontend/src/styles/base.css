@@ -64,6 +64,30 @@ pre {
   outline-offset: 2px;
 }
 
+/* Skip-link: faqat fokusda ko'rinadi (WCAG 2.4.1, NFR-13; #584) */
+.skip-link {
+  position: fixed;
+  left: -9999px;
+  top: var(--space-2);
+  z-index: 1000;
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface);
+  color: var(--primary);
+  border: 2px solid var(--focus);
+  border-radius: var(--radius);
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus {
+  left: var(--space-4);
+}
+
+main:focus:not(:focus-visible) {
+  outline: none;
+}
+
 /* Sahifa konteyneri */
 .app {
   max-width: var(--container-max);

@@ -182,8 +182,9 @@ export default function LecturePage({
 
   if (error) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <Breadcrumbs items={crumbs} />
+        <h1>{t("lecture.pageTitle", { code })}</h1>
         <div role="alert" className="alert alert-error error">
           <p>{error}</p>
           <button
@@ -205,8 +206,9 @@ export default function LecturePage({
   }
   if (!lecture) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <Breadcrumbs items={crumbs} />
+        <h1>{t("lecture.pageTitle", { code })}</h1>
         <p role="status">{t("common.loading")}</p>
       </main>
     );
@@ -219,7 +221,7 @@ export default function LecturePage({
   };
 
   return (
-    <main className="app lecture">
+    <main id="main" tabIndex={-1} className="app lecture">
       <Breadcrumbs items={crumbs} />
       <h1>
         {lecture.topic.code}. {lecture.title}

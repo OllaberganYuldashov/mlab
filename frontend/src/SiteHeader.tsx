@@ -261,6 +261,9 @@ export default function SiteHeader({
 
   return (
     <header className="site-header" ref={headerRef}>
+      <a className="skip-link" href="#main">
+        {t("nav.skipToMain")}
+      </a>
       <div className="site-header-inner">
         <div className="header-left">
           <Link to="/" className="site-brand" onClick={() => setOpenMenu(null)}>

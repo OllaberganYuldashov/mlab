@@ -81,7 +81,9 @@ export function Requests({ sectionId, onDecided }: { sectionId: number; onDecide
             <table className="table table-compact">
               <thead>
                 <tr>
-                  <th scope="col" aria-label={t("section.requests.selectAll")} />
+                  <th scope="col">
+                    <span className="sr-only">{t("section.col.actions")}</span>
+                  </th>
                   <th scope="col">{t("section.col.student")}</th>
                   <th scope="col">{t("section.col.hemis")}</th>
                 </tr>

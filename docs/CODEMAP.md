@@ -351,6 +351,7 @@
 - `frontend/src/test-utils.ts` — Testlar uchun soxta backend: `fetch` ni almashtiradi va so'rovlarni yozib boradi.
 - `frontend/src/theme.ts` — Mavzu boshqaruvi (UI-02b, #262; NFR-13, NFR-15): Tizim / Yorug' (A) / Qorong'i (C) rejimi.
 - `frontend/src/time.ts` — Qolgan vaqt matni (uz.json formatlari). Manfiy — 0.
+- `frontend/src/usePageTitle.ts` — NFR-13 (WCAG 2.4.2; #584): marshrutga qarab sahifa sarlavhasi (`{sahifa} — MLab`).
 - `frontend/src/visual/DecisionBoundary.tsx` — CNT-03 `decision-boundary` (#358): logistik regressiya — C va chegara (threshold) slayderlari.
 - `frontend/src/visual/GradientDescent.tsx` — CNT-03 `gradient-descent` (#358): o'rganish tezligi va qadamlar — yo'qotish egri chizig'ida nuqta harakati.
 - `frontend/src/visual/KMeansSteps.tsx` — CNT-03 `kmeans-steps` (#359): k-means klasterlash — k slayderi va "Keyingi qadam" bilan markazlar siljishi.

@@ -123,7 +123,7 @@ export default function DatasetLabPage({ name }: { name: string }) {
 
   const title = loaded ? loaded.dataset.title : name;
   return (
-    <main className="app lab">
+    <main id="main" tabIndex={-1} className="app lab">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },

@@ -49,7 +49,7 @@ export default function ChangePasswordPage({
   }
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       {!forced && (
         <Breadcrumbs
           items={[

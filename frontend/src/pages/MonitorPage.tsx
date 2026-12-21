@@ -127,7 +127,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
 
   if (missing) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <Breadcrumbs
           items={[
             { label: t("nav.home"), to: "/" },
@@ -141,7 +141,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
     );
   }
   return (
-    <main className="monitor">
+    <main id="main" tabIndex={-1} className="monitor">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
