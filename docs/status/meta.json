@@ -1,12 +1,12 @@
 {
  "rows": [
   {
-   "as_of": "2026-12-18",
+   "as_of": "2026-12-21",
    "velocity_per_day": 9,
    "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
    "current_release": "R1",
    "current_iteration": "I6",
-   "next_task": "#548 [ADM-04] Ekspluatatsiya: log aylantirish, restore'da worker/beat'ni to'xtatish, mem_limit muvozanati (ARX-04, ARX-05, ARX-13)"
+   "next_task": "#591 [NFR-15] 375 px: gorizontal toshish va ixcham header menyusi (D-17, #540 F7)"
   }
  ]
 }

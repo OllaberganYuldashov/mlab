@@ -47,10 +47,10 @@ export default function Neuron({ title }: { title?: string }) {
           b: b.toFixed(1),
         })}
       >
-        <line x1={PAD} y1={sy(0, yMin, yMax)} x2={W - PAD} y2={sy(0, yMin, yMax)} stroke="#8a94a3" />
-        <line x1={sx(0)} y1={PAD} x2={sx(0)} y2={H - PAD} stroke="#8a94a3" />
-        <polyline fill="none" stroke="#1d6b35" strokeWidth={2.2} points={curve} />
-        <circle cx={sx(1)} cy={sy(outSample, yMin, yMax)} r={5} fill="#d9822b" stroke="#fff" />
+        <line x1={PAD} y1={sy(0, yMin, yMax)} x2={W - PAD} y2={sy(0, yMin, yMax)} stroke="var(--border)" />
+        <line x1={sx(0)} y1={PAD} x2={sx(0)} y2={H - PAD} stroke="var(--border)" />
+        <polyline fill="none" stroke="var(--chart-3)" strokeWidth={2.2} points={curve} />
+        <circle cx={sx(1)} cy={sy(outSample, yMin, yMax)} r={5} fill="var(--chart-2)" stroke="var(--surface)" />
       </svg>
       <label className="slider">
         {t("visual.neuron.activation")}

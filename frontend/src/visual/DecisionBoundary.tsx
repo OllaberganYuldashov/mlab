@@ -6,8 +6,8 @@ import { classificationMetrics, logisticProb, trainLogistic } from "./mathWidget
 
 const SIZE = 260;
 const GRID = 24;
-const COLORS = ["#3a6ea5", "#d9822b"] as const;
-const AREAS = ["#dbe6f2", "#f7e3cf"] as const;
+const COLORS = ["var(--chart-1)", "var(--chart-2)"] as const;
+const AREAS = ["var(--info-bg)", "var(--warn-bg)"] as const;
 const C_VALUES = [0.1, 0.25, 0.5, 1, 2, 5, 10] as const;
 
 export default function DecisionBoundary({
@@ -68,7 +68,7 @@ export default function DecisionBoundary({
             cy={SIZE - p.y * SIZE}
             r={4}
             fill={COLORS[p.label]}
-            stroke="#fff"
+            stroke="var(--surface)"
           />
         ))}
       </svg>

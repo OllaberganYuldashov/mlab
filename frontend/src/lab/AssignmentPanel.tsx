@@ -5,6 +5,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import { t } from "../i18n";
+import { Skeleton } from "../ui";
 import type { CodeBlockInfo } from "../markdown";
 import { Markdown } from "../Markdown.view";
 import {
@@ -155,7 +156,7 @@ export default function AssignmentPanel({
   }, [code, version, onStep]);
 
   if (state.kind === "loading")
-    return <p role="status">{t("common.loading")}</p>;
+    return <Skeleton variant="lines" lines={4} />;
   if (state.kind === "none")
     return (
       <>

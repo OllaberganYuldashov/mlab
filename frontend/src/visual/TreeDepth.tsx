@@ -6,8 +6,8 @@ import { fitTree, predictTree, treeAccuracy } from "./mathWidgets2";
 
 const SIZE = 260;
 const GRID = 24;
-const COLORS = ["#3a6ea5", "#d9822b"] as const;
-const AREAS = ["#dbe6f2", "#f7e3cf"] as const;
+const COLORS = ["var(--chart-1)", "var(--chart-2)"] as const;
+const AREAS = ["var(--info-bg)", "var(--warn-bg)"] as const;
 
 export default function TreeDepth({
   seed = 42,
@@ -61,7 +61,7 @@ export default function TreeDepth({
             cy={SIZE - p.y * SIZE}
             r={4}
             fill={COLORS[p.label]}
-            stroke="#fff"
+            stroke="var(--surface)"
           />
         ))}
       </svg>

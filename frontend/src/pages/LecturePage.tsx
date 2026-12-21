@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
-import { buildGlossaryMap, fetchGlossary, type GlossaryTerm } from "../glossary";
+import {
+  buildGlossaryMap,
+  fetchGlossary,
+  type GlossaryTerm,
+} from "../glossary";
 import { GlossaryPopover } from "../GlossaryPopover";
 import { t } from "../i18n";
 import RunnableCode from "../lab/RunnableCode";
 import { Link } from "../Link";
+import { Skeleton } from "../ui";
+import { usePresence } from "../live/presence";
 import VisualBlock from "../visual/VisualBlock";
 import type { CodeBlockInfo } from "../markdown";
 import { Markdown } from "../Markdown.view";
@@ -28,6 +34,22 @@ type Lecture = Omit<ApiSchema<"LectureOut">, "steps"> & {
 
 const LETTERS = "ABCDEF";
 
+/** `?step=N` (1-dan boshlanadi) ni 0-indeksga o'giradi; noto'g'ri qiymat -> 0, chegaradan katta -> oxirgi qadam. */
+function parseStepIndex(search: string, total?: number): number {
+  const raw = new URLSearchParams(search).get("step");
+  if (!raw || !/^\d+$/.test(raw.trim())) return 0;
+  const num = Number(raw);
+  if (!Number.isSafeInteger(num) || num < 1) return 0;
+  if (total !== undefined && total > 0) return Math.min(num, total) - 1;
+  return num - 1;
+}
+
+function buildStepUrl(stepNumber: number): string {
+  const url = new URL(window.location.href);
+  url.searchParams.set("step", String(stepNumber));
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 function TryBlock({ info, blockId }: { info: CodeBlockInfo; blockId: string }) {
   if (info.language === "visual") return <VisualBlock source={info.code} />;
   if (!info.tryable) {
@@ -46,7 +68,13 @@ function TryBlock({ info, blockId }: { info: CodeBlockInfo; blockId: string }) {
 }
 
 /** CNT-02 tezkor savol: baholanmaydi, javob darhol tekshiriladi. */
-function QuickQuestionBox({ question, name }: { question: QuickQuestion; name: string }) {
+function QuickQuestionBox({
+  question,
+  name,
+}: {
+  question: QuickQuestion;
+  name: string;
+}) {
   const [chosen, setChosen] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const correct = chosen === question.answer;
@@ -78,11 +106,15 @@ function QuickQuestionBox({ question, name }: { question: QuickQuestion; name: s
       {checked && (
         <p
           role="status"
-          className={correct ? "alert alert-success ok" : "alert alert-error error"}
+          className={
+            correct ? "alert alert-success ok" : "alert alert-error error"
+          }
         >
           {correct
             ? t("lecture.correct")
-            : t("lecture.wrong", { answer: `${LETTERS[question.answer]}) ${question.options[question.answer]}` })}
+            : t("lecture.wrong", {
+                answer: `${LETTERS[question.answer]}) ${question.options[question.answer]}`,
+              })}
           {question.explain && ` ${question.explain}`}
         </p>
       )}
@@ -101,7 +133,13 @@ export default function LecturePage({
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => parseStepIndex(window.location.search));
+  // #582 (MON-10): talabaning joriy qadami o'qituvchi paneliga.
+  usePresence(
+    isStudent
+      ? { kind: "lecture", topic: code, step: String(index + 1) }
+      : null,
+  );
   const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
@@ -122,13 +160,16 @@ export default function LecturePage({
   useEffect(() => {
     let active = true;
     void (async () => {
-      const result = await api<Lecture>(`/api/course/topics/${encodeURIComponent(code)}/lecture`);
+      const result = await api<Lecture>(
+        `/api/course/topics/${encodeURIComponent(code)}/lecture`,
+      );
       if (!active) return;
-      setIndex(0);
       if (result.ok) {
+        setIndex(parseStepIndex(window.location.search, result.data.steps.length));
         setLecture(result.data);
         setError(null);
       } else {
+        setIndex(0);
         setLecture(null);
         setError(
           result.networkError
@@ -146,6 +187,18 @@ export default function LecturePage({
     };
   }, [code, reload]);
 
+  // Brauzer Orqaga/Oldinga (`popstate`) — `?step=N` dan qadamni tiklaydi (CNT-02, #586).
+  useEffect(() => {
+    if (!lecture) return;
+    const totalSteps = lecture.steps.length;
+    function onPopState() {
+      moved.current = true;
+      setIndex(parseStepIndex(window.location.search, totalSteps));
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [lecture]);
+
   // Qadam almashganda fokus sarlavhaga — ekran o'quvchi yangi qadamni o'qiydi (NFR-13).
   useEffect(() => {
     if (moved.current) heading.current?.focus();
@@ -159,8 +212,9 @@ export default function LecturePage({
 
   if (error) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <Breadcrumbs items={crumbs} />
+        <h1>{t("lecture.pageTitle", { code })}</h1>
         <div role="alert" className="alert alert-error error">
           <p>{error}</p>
           <button
@@ -182,21 +236,24 @@ export default function LecturePage({
   }
   if (!lecture) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <Breadcrumbs items={crumbs} />
-        <p role="status">{t("common.loading")}</p>
+        <h1>{t("lecture.pageTitle", { code })}</h1>
+        <Skeleton variant="card" lines={5} />
       </main>
     );
   }
   const step = lecture.steps[index];
   const total = lecture.steps.length;
   const go = (next: number) => {
+    if (next < 0 || next >= total || next === index) return;
     moved.current = true;
     setIndex(next);
+    window.history.pushState(null, "", buildStepUrl(next + 1));
   };
 
   return (
-    <main className="app lecture">
+    <main id="main" tabIndex={-1} className="app lecture">
       <Breadcrumbs items={crumbs} />
       <h1>
         {lecture.topic.code}. {lecture.title}
@@ -209,21 +266,27 @@ export default function LecturePage({
           <h2 id="step-title" tabIndex={-1} ref={heading}>
             {step.title}
           </h2>
-          <Markdown
-            key={`${code}-${step.order}`}
-            text={step.body}
-            renderCode={(info, blockIndex) => (
-              <TryBlock
-                key={`${code}-${step.order}-${blockIndex}`}
-                blockId={`${code}-s${step.order}-b${blockIndex}`}
-                info={info}
-              />
-            )}
-            renderGlossaryTerm={(label, target, key) => {
-              const entry = glossaryMap.get(target.toLowerCase());
-              return entry ? <GlossaryPopover key={key} label={label} entry={entry} /> : label;
-            }}
-          />
+          <div className="lecture-body">
+            <Markdown
+              key={`${code}-${step.order}`}
+              text={step.body}
+              renderCode={(info, blockIndex) => (
+                <TryBlock
+                  key={`${code}-${step.order}-${blockIndex}`}
+                  blockId={`${code}-s${step.order}-b${blockIndex}`}
+                  info={info}
+                />
+              )}
+              renderGlossaryTerm={(label, target, key) => {
+                const entry = glossaryMap.get(target.toLowerCase());
+                return entry ? (
+                  <GlossaryPopover key={key} label={label} entry={entry} />
+                ) : (
+                  label
+                );
+              }}
+            />
+          </div>
           {step.question && (
             <QuickQuestionBox
               key={`q-${code}-${step.order}`}
@@ -265,6 +328,9 @@ export default function LecturePage({
           </Link>
           <Link className="btn btn-secondary" to={`/topics/${code}/quiz`}>
             {t("topics.quiz")}
+          </Link>
+          <Link className="btn btn-secondary" to={`/labs/${code}/independent`}>
+            {t("independent.link")}
           </Link>
         </div>
       )}

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
+import { Skeleton } from "../ui";
 import {
   Autosave,
   SAVE_INTERVAL_MS,
@@ -123,7 +124,7 @@ export default function DatasetLabPage({ name }: { name: string }) {
 
   const title = loaded ? loaded.dataset.title : name;
   return (
-    <main className="app lab">
+    <main id="main" tabIndex={-1} className="app lab">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -147,7 +148,7 @@ export default function DatasetLabPage({ name }: { name: string }) {
           </button>
         </div>
       )}
-      {!loaded && !error && <p role="status">{t("common.loading")}</p>}
+      {!loaded && !error && <Skeleton variant="card" lines={5} />}
       {loaded && (
         <section className="lab-main" aria-label={t("lab.notebook")}>
           <div className="lab-main-bar">

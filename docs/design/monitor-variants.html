@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MLab — Jonli panel maketlari (Variant A va B)</title>
+<!--
+  Issue #579 (SRS: MON-01..05, MON-09..10, NFR-12; #537 D-04, J1, J2):
+  O'qituvchining jonli paneli uchun 2 ta interaktiv statik mock-up varianti.
+  Tashqi CDN va resurslar yo'q. Rang tokenlari: frontend/src/styles/tokens.css (yorug' A va qorong'i C "IDE").
+  30 ta talaba — to'liq soxta (Faker uslubida, haqiqiy talaba ma'lumoti yo'q).
+-->
+<style>
+  /* === 1. Dizayn tokenlari (frontend/src/styles/tokens.css bilan bir xil) === */
+  :root {
+    color-scheme: light;
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface-subtle: #f1eee7;
+    --text: #1f2933;
+    --muted: #52606d;
+
+    --primary: #1d4e89;
+    --primary-hover: #163d6b;
+    --on-primary: #ffffff;
+    --accent: #8a5a00;
+    --nav-bg: #1d4e89;
+    --nav-text: #ffffff;
+    --logo-accent: #f2a900;
+
+    --line: #d9d4c7;
+    --border: #767166;
+    --focus: #1d4e89;
+
+    --code-bg: #fbfaf7;
+    --code-text: #1f2933;
+
+    --ok: #1e6b3a;
+    --ok-bg: #e6f4ea;
+    --warn: #8a5a00;
+    --warn-bg: #fef4dd;
+    --bad: #a61b1b;
+    --bad-hover: #861515;
+    --bad-bg: #fdecec;
+    --on-bad: #ffffff;
+    --idle: #52606d;
+    --idle-bg: #eceef1;
+    --info: #1d4e89;
+    --info-bg: #e7f0fa;
+
+    --font-sans: "Source Sans 3", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    --font-heading: Georgia, "Times New Roman", serif;
+    --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+
+    --radius-sm: 2px;
+    --radius: 4px;
+    --radius-md: 6px;
+    --radius-lg: 8px;
+    --radius-pill: 999px;
+
+    --shadow-sm: 0 1px 2px rgba(31, 41, 51, 0.06);
+    --shadow-md: 0 4px 12px rgba(31, 41, 51, 0.08);
+
+    --shell-bg: #e6e2d8;
+    --shell-bar: #ffffff;
+    --shell-border: #cbc4b5;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-subtle: #162032;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+
+    --primary: #38bdf8;
+    --primary-hover: #7dd3fc;
+    --on-primary: #0f172a;
+    --accent: #fbbf24;
+    --nav-bg: #020617;
+    --nav-text: #e2e8f0;
+    --logo-accent: #f2a900;
+
+    --line: #334155;
+    --border: #64748b;
+    --focus: #38bdf8;
+
+    --code-bg: #020617;
+    --code-text: #e2e8f0;
+
+    --ok: #4ade80;
+    --ok-bg: #0c2e1c;
+    --warn: #fbbf24;
+    --warn-bg: #332208;
+    --bad: #f87171;
+    --bad-hover: #fca5a5;
+    --bad-bg: #3b1219;
+    --on-bad: #0f172a;
+    --idle: #94a3b8;
+    --idle-bg: #1e293b;
+    --info: #38bdf8;
+    --info-bg: #0c253d;
+
+    --radius: 6px;
+    --shadow-sm: 0 1px 2px rgba(2, 6, 23, 0.35);
+    --shadow-md: 0 4px 12px rgba(2, 6, 23, 0.45);
+
+    --shell-bg: #070b14;
+    --shell-bar: #111827;
+    --shell-border: #273449;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--shell-bg);
+    color: var(--text);
+    font: 14px/1.45 var(--font-sans);
+    min-height: 100vh;
+  }
+  button, select, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  /* === 2. Yuqori maket almashtirgich paneli === */
+  .mockup-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--shell-bar);
+    border-bottom: 1px solid var(--shell-border);
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .toolbar-title { display: flex; align-items: center; gap: 10px; }
+  .toolbar-title strong { font-family: var(--font-heading); font-size: 16px; }
+  .toolbar-tag {
+    font-size: 12px; padding: 2px 8px; border-radius: var(--radius-pill);
+    background: var(--info-bg); color: var(--info); font-weight: 600;
+  }
+  .toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .seg-group {
+    display: inline-flex; align-items: center;
+    background: var(--surface-subtle); border: 1px solid var(--line);
+    border-radius: var(--radius-md); padding: 2px; gap: 2px;
+  }
+  .seg-label { font-size: 12px; color: var(--muted); padding: 0 7px 0 6px; font-weight: 600; }
+  .seg-btn {
+    border: 0; background: transparent; color: var(--text);
+    padding: 5px 10px; border-radius: var(--radius); font-size: 13px; font-weight: 500;
+  }
+  .seg-btn:hover { background: var(--surface); }
+  .seg-btn[aria-pressed="true"] {
+    background: var(--primary); color: var(--on-primary); font-weight: 600;
+  }
+
+  .variant-banner {
+    max-width: 1480px;
+    margin: 14px auto 10px;
+    padding: 12px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .variant-banner h2 { margin: 0 0 2px; font-size: 16px; font-family: var(--font-heading); }
+  .variant-banner p { margin: 0; font-size: 13px; color: var(--muted); max-width: 84ch; }
+  .variant-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .v-pill {
+    font-size: 12px; padding: 3px 9px; border-radius: var(--radius-pill);
+    background: var(--surface-subtle); border: 1px solid var(--line); color: var(--text);
+  }
+
+  /* === 3. Ekran ramkasi (1280x768 va 1920x1080) === */
+  .stage-wrap { padding: 4px 18px 36px; display: flex; flex-direction: column; align-items: center; }
+  .stage-meta {
+    width: 100%; max-width: 1480px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted); margin-bottom: 8px;
+  }
+  .viewport-outer {
+    width: 100%; max-width: 1480px; overflow: hidden;
+    border-radius: var(--radius-lg); border: 2px solid var(--border);
+    box-shadow: var(--shadow-md); background: var(--bg);
+  }
+  .viewport-frame {
+    transform-origin: 0 0; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+
+  /* === 4. MLab yuqori navigatsiya + "Jonli (N)" chipi (J2) === */
+  .app-nav {
+    height: 46px; flex-shrink: 0;
+    background: var(--nav-bg); color: var(--nav-text);
+    padding: 0 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .app-brand {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-heading); font-weight: 700; font-size: 17px;
+  }
+  .app-nav-links { display: flex; align-items: center; gap: 18px; font-size: 13.5px; }
+  .app-nav-links a { color: var(--nav-text); text-decoration: none; opacity: 0.88; padding: 4px 0; }
+  .app-nav-links a.active { opacity: 1; font-weight: 600; border-bottom: 2px solid var(--logo-accent); }
+  .app-nav-right { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+
+  /* J2: Yuqori panelda "Jonli (N)" chipi */
+  .live-nav-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: var(--radius-pill);
+    background: var(--ok-bg); color: var(--ok);
+    border: 1px solid var(--ok);
+    font-size: 12.5px; font-weight: 700;
+  }
+  .pulse-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor; display: inline-block;
+  }
+
+  /* === 5. Monitor sarlavhasi, ochiq oyna tanlovi va J1 ulanish indikatori === */
+  .mon-header {
+    flex-shrink: 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .mon-header-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .crumb { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .crumb a { color: var(--primary); text-decoration: none; }
+  .mon-header h1 {
+    margin: 0; font-family: var(--font-heading); font-size: 17px; white-space: nowrap;
+  }
+  .topic-wrap {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface-subtle); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 3px 8px;
+  }
+  .topic-wrap label { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .topic-wrap select {
+    border: 0; background: transparent; color: var(--text);
+    font-size: 13px; font-weight: 600; padding: 2px 4px;
+  }
+  .topic-wrap select option { background: var(--surface); color: var(--text); }
+  .open-window-pill {
+    font-size: 11.5px; font-weight: 700; padding: 2px 8px;
+    border-radius: var(--radius-pill); background: var(--ok-bg);
+    color: var(--ok); border: 1px solid var(--ok); white-space: nowrap;
+  }
+  .open-window-pill.closed {
+    background: var(--idle-bg); color: var(--idle); border-color: var(--line);
+  }
+
+  .mon-header-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  /* J1: Ulanish indikatori (yashil / sariq / qizil) */
+  .conn-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: var(--radius-pill);
+    font-size: 12px; font-weight: 700; border: 1px solid currentColor;
+  }
+  .conn-btn[data-conn="green"] { background: var(--ok-bg); color: var(--ok); }
+  .conn-btn[data-conn="yellow"] { background: var(--warn-bg); color: var(--warn); }
+  .conn-btn[data-conn="red"] { background: var(--bad-bg); color: var(--bad); }
+
+  /* === 6. Filtr va legend chiplari qatori === */
+  .filter-bar {
+    flex-shrink: 0;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line);
+    padding: 7px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .legend-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .chip-filter {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: var(--radius-pill);
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); font-size: 12.5px; font-weight: 600;
+  }
+  .chip-filter:hover { border-color: var(--border); }
+  .chip-filter .cnt {
+    font-family: var(--font-mono); font-size: 11.5px;
+    padding: 0 5px; border-radius: var(--radius-pill);
+    background: var(--surface-subtle);
+  }
+  .chip-filter[data-st="yordam"] { color: var(--bad); border-color: var(--bad); background: var(--bad-bg); }
+  .chip-filter[data-st="qiynalmoqda"] { color: var(--warn); border-color: var(--warn); background: var(--warn-bg); }
+  .chip-filter[data-st="ishlayapti"] { color: var(--info); border-color: var(--info); background: var(--info-bg); }
+  .chip-filter[data-st="faol_emas"] { color: var(--idle); border-color: var(--border); background: var(--idle-bg); }
+  .chip-filter[data-st="topshirdi"] { color: var(--ok); border-color: var(--ok); background: var(--ok-bg); }
+  .chip-filter[aria-pressed="true"] {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    box-shadow: var(--shadow-sm);
+  }
+  .chip-filter[data-st="all"][aria-pressed="true"] {
+    background: var(--primary); color: var(--on-primary); border-color: var(--primary);
+  }
+  .chip-filter[data-st="all"][aria-pressed="true"] .cnt {
+    background: rgba(255,255,255,0.2); color: var(--on-primary);
+  }
+
+  .filter-right { display: flex; align-items: center; gap: 8px; }
+  .online-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: var(--radius-pill);
+    border: 1px solid var(--line); background: var(--surface);
+    font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none;
+  }
+  .online-toggle.active {
+    background: var(--ok-bg); border-color: var(--ok); color: var(--ok);
+  }
+  .search-input {
+    padding: 4px 9px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 12.5px; width: 175px;
+  }
+
+  /* Tezkor yordam navbati qatori (Variant A) */
+  .help-strip {
+    flex-shrink: 0;
+    background: var(--bad-bg);
+    border-bottom: 1px solid var(--bad);
+    padding: 5px 18px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    font-size: 12.5px;
+  }
+  .help-strip strong { color: var(--bad); }
+  .help-quick-btn {
+    border: 1px solid var(--bad); background: var(--surface); color: var(--bad);
+    padding: 2px 8px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600;
+  }
+  .help-quick-btn:hover { background: var(--bad); color: var(--on-bad); }
+
+  /* === 7. Asosiy Monitor maydoni + O'ng kod drawer === */
+  .mon-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+  .mon-main {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 16px 20px;
+  }
+
+  /* Variant A: Yuqori zichlikdagi plitkalar to'ri (Grid) */
+  .tiles-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .viewport-frame[data-wide="true"] .tiles-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .mon-body.drawer-open[data-layout="A"] .tiles-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .viewport-frame[data-wide="true"] .mon-body.drawer-open[data-layout="A"] .tiles-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* Variant B: Guruhlangan ro'yxat (uzun ismlar uchun keng kartochkalar) */
+  .group-block { margin-bottom: 14px; }
+  .group-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    color: var(--muted); padding-bottom: 5px; margin-bottom: 7px;
+    border-bottom: 1px solid var(--line);
+  }
+  .rows-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .viewport-frame[data-wide="true"] .rows-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .mon-body:not(.drawer-open)[data-layout="B"] .rows-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .viewport-frame[data-wide="true"] .mon-body:not(.drawer-open)[data-layout="B"] .rows-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Butun plitka bosiladi (button) */
+  .st-tile {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--st-color);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+  .st-tile:hover {
+    border-color: var(--primary);
+    border-left-color: var(--st-color);
+    background: var(--surface-subtle);
+  }
+  .st-tile.selected {
+    outline: 2px solid var(--primary);
+    outline-offset: -1px;
+    background: var(--info-bg);
+  }
+  .st-tile[data-st="yordam"] { --st-color: var(--bad); --st-bg: var(--bad-bg); }
+  .st-tile[data-st="qiynalmoqda"] { --st-color: var(--warn); --st-bg: var(--warn-bg); }
+  .st-tile[data-st="ishlayapti"] { --st-color: var(--info); --st-bg: var(--info-bg); }
+  .st-tile[data-st="faol_emas"] { --st-color: var(--idle); --st-bg: var(--idle-bg); }
+  .st-tile[data-st="topshirdi"] { --st-color: var(--ok); --st-bg: var(--ok-bg); }
+
+  .tile-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tile-name {
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1.25;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .mon-body[data-layout="B"] .tile-name {
+    -webkit-line-clamp: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    display: block;
+  }
+  .online-badge {
+    flex-shrink: 0;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700;
+    padding: 1px 6px; border-radius: var(--radius-pill);
+  }
+  .online-badge.on { background: var(--ok-bg); color: var(--ok); }
+  .online-badge.off { background: var(--idle-bg); color: var(--idle); }
+
+  .tile-mid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .st-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11.5px; font-weight: 700;
+    color: var(--st-color);
+    background: var(--st-bg);
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+  }
+  .tile-activity {
+    font-size: 11.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  .tile-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 4px;
+    margin-top: 1px;
+    font-family: var(--font-mono);
+  }
+
+  /* === 8. O'ng kod drawer (Read-only talaba kodi + tezkor xabar) === */
+  .code-drawer {
+    width: 430px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-left: 2px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    box-shadow: var(--shadow-md);
+  }
+  .viewport-frame[data-wide="true"] .code-drawer { width: 520px; }
+  .mon-body:not(.drawer-open) .code-drawer { display: none; }
+
+  .drawer-head {
+    padding: 11px 14px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .drawer-head h2 {
+    margin: 0 0 3px;
+    font-size: 15px;
+    font-family: var(--font-heading);
+    line-height: 1.25;
+  }
+  .drawer-sub {
+    font-size: 12px; color: var(--muted);
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .drawer-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .drawer-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .metric-box {
+    background: var(--surface-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .metric-box span { display: block; font-size: 11px; color: var(--muted); }
+  .metric-box strong { font-size: 13.5px; font-family: var(--font-mono); }
+
+  .drawer-readonly-note {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--muted);
+    background: var(--surface-subtle); padding: 5px 9px;
+    border-radius: var(--radius); border: 1px solid var(--line);
+  }
+  .drawer-code-card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .drawer-code-title {
+    padding: 4px 10px;
+    background: var(--surface-subtle);
+    border-bottom: 1px solid var(--line);
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+  }
+  .drawer-code-pre {
+    margin: 0;
+    padding: 9px 11px;
+    background: var(--code-bg);
+    color: var(--code-text);
+    font: 12px/1.5 var(--font-mono);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .drawer-err-box {
+    padding: 7px 10px;
+    background: var(--bad-bg);
+    border-top: 1px solid var(--bad);
+    color: var(--bad);
+    font: 12px/1.4 var(--font-mono);
+  }
+
+  .drawer-footer {
+    border-top: 1px solid var(--line);
+    padding: 10px 14px;
+    background: var(--surface-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .drawer-help-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--bad-bg); border: 1px solid var(--bad);
+    border-radius: var(--radius); padding: 6px 9px;
+    font-size: 12.5px; color: var(--bad); font-weight: 600;
+  }
+  .msg-row { display: flex; gap: 6px; }
+  .msg-row input {
+    flex: 1; padding: 6px 9px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface); font-size: 13px;
+  }
+  .msg-feedback { font-size: 12px; color: var(--ok); font-weight: 600; }
+
+  /* Tugmalar */
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px; border-radius: var(--radius);
+    border: 1px solid var(--line); background: var(--surface);
+    color: var(--text); font-size: 12.5px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-subtle); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+
+  /* Bo'sh holat kartochkasi */
+  .empty-state {
+    max-width: 520px;
+    margin: 56px auto;
+    padding: 28px 24px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .empty-state h3 { margin: 8px 0 6px; font-family: var(--font-heading); font-size: 18px; }
+  .empty-state p { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- === Yuqori maket almashtirgich paneli === -->
+<header class="mockup-toolbar" aria-label="Maket sozlamalari">
+  <div class="toolbar-title">
+    <strong>MLab — Jonli panel maketi</strong>
+    <span class="toolbar-tag">#579 · D-04 · MON-09/10 · J1 · J2</span>
+  </div>
+  <div class="toolbar-controls">
+    <div class="seg-group" role="group" aria-label="Maket varianti">
+      <span class="seg-label">Variant:</span>
+      <button type="button" class="seg-btn" data-variant="A" aria-pressed="true">Variant A · Plitkalar to'ri</button>
+      <button type="button" class="seg-btn" data-variant="B" aria-pressed="false">Variant B · Guruhli ro'yxat + drawer</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="Rang mavzusi">
+      <span class="seg-label">Mavzu:</span>
+      <button type="button" class="seg-btn" data-theme-btn="light" aria-pressed="true">☀ Yorug'</button>
+      <button type="button" class="seg-btn" data-theme-btn="dark" aria-pressed="false">☾ Qorong'i</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="Ekran o'lchami">
+      <span class="seg-label">Ekran:</span>
+      <button type="button" class="seg-btn" data-vp="1280x768" aria-pressed="true">1280×768</button>
+      <button type="button" class="seg-btn" data-vp="1920x1080" aria-pressed="false">1920×1080</button>
+    </div>
+    <div class="seg-group" role="group" aria-label="Holat namunasi">
+      <button type="button" class="seg-btn" id="empty-preview-btn" aria-pressed="false">Bo'sh holat</button>
+    </div>
+  </div>
+</header>
+
+<!-- === Tanlangan variant tavsifi === -->
+<section class="variant-banner" aria-live="polite">
+  <div>
+    <h2 id="v-title">Variant A — Yuqori zichlikdagi plitkalar to'ri (Grid) + ochiluvchi o'ng kod paneli</h2>
+    <p id="v-desc">
+      30 ta talaba ustuvorlik tartibida (yordam → qiynalmoqda → ishlayapti → faol emas → topshirdi) bitta ekranda ko'rinadi.
+      Yuqorida ixcham yordam navbati qatori va bosiladigan filtr chiplari bor. Istalgan plitkani bossangiz, o'ngda talabaning kodi drawer'da ochiladi.
+    </p>
+  </div>
+  <div class="variant-pills" id="v-pills">
+    <span class="v-pill">30 talaba bir qarashda</span>
+    <span class="v-pill">Tezkor yordam qatori</span>
+    <span class="v-pill">Bosilganda o'ng kod drawer</span>
+  </div>
+</section>
+
+<!-- === Masshtabli ekran ko'rinishi === -->
+<main class="stage-wrap">
+  <div class="stage-meta">
+    <span id="stage-info">Ko'rinish: 1280×768 px · interaktiv — legend chiplarini, "Faqat onlayn" filtrini, J1 ulanish holatini va istalgan talaba plitkasini bosing.</span>
+    <span id="scale-info">Masshtab: 100%</span>
+  </div>
+
+  <div class="viewport-outer" id="vp-outer">
+    <div class="viewport-frame" id="vp-frame" style="width:1280px;height:768px">
+
+      <!-- 1. MLab o'qituvchi navigatsiyasi + J2 "Jonli (N)" chipi -->
+      <div class="app-nav">
+        <div class="app-brand">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="24" height="24" rx="5" fill="rgba(255,255,255,0.14)"/>
+            <path d="M5 18V7l7 6 7-6v11" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="13" r="2.4" fill="var(--logo-accent)"/>
+          </svg>
+          <span>MLab</span>
+        </div>
+        <nav class="app-nav-links" aria-label="O'qituvchi bo'limlari">
+          <a href="#home" onclick="return false">Bosh sahifa</a>
+          <a href="#sections" class="active" onclick="return false">Guruhlarim</a>
+          <a href="#lectures" onclick="return false">Ma'ruzalar</a>
+          <a href="#reports" onclick="return false">Hisobotlar</a>
+        </nav>
+        <div class="app-nav-right">
+          <!-- J2: Yuqori panelda "Jonli (N)" chipi -->
+          <span class="live-nav-chip" id="nav-live-chip" title="Guruhlarda hozir onlayn talabalar soni (J2)">
+            <span class="pulse-dot"></span>
+            <span id="nav-live-text">Jonli (23)</span>
+          </span>
+          <span>Ustoz Abdullayev R.</span>
+        </div>
+      </div>
+
+      <!-- 2. Monitor sarlavhasi: ochiq oyna avtomatik + J1 ulanish indikatori -->
+      <div class="mon-header">
+        <div class="mon-header-left">
+          <span class="crumb"><a href="#sections" onclick="return false">Guruhlarim</a> › <a href="#ml21" onclick="return false">ML-21</a> ›</span>
+          <h1>Jonli panel</h1>
+          <div class="topic-wrap">
+            <label for="topic-select">Mavzu:</label>
+            <select id="topic-select">
+              <option value="M04" selected>M04 · Chiziqli regressiya (ochiq oyna)</option>
+              <option value="M05">M05 · Polinom regressiya (oyna yopiq — bo'sh holat)</option>
+            </select>
+            <span class="open-window-pill" id="window-badge">● Ochiq · 01:12 qoldi</span>
+          </div>
+        </div>
+        <div class="mon-header-right">
+          <span style="font-size:12px;color:var(--muted)" id="visible-summary">Ko'rsatilmoqda: 30 / 30</span>
+          <!-- J1: Ulanish indikatori (yashil / sariq / qizil — bosib almashtiring) -->
+          <button type="button" class="conn-btn" id="conn-btn" data-conn="green" title="J1 holatlarini (yashil/sariq/qizil) ko'rish uchun bosing">
+            <span class="pulse-dot"></span>
+            <span id="conn-text">Jonli ulanish</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Legend chiplari (filtrlar) + "Faqat onlayn" filtri -->
+      <div class="filter-bar" role="region" aria-label="Holat filtrlari">
+        <div class="legend-chips" id="legend-chips" role="group" aria-label="Holat bo'yicha filtrlash"></div>
+        <div class="filter-right">
+          <button type="button" class="online-toggle" id="online-only-btn" aria-pressed="false">
+            <span class="pulse-dot" style="color:var(--ok)"></span>
+            <span id="online-only-label">Faqat onlayn (23)</span>
+          </button>
+          <input type="search" class="search-input" id="search-input" placeholder="F.I.O. qidirish…" aria-label="Talaba ismini qidirish">
+        </div>
+      </div>
+
+      <!-- 4. Yordam navbati qatori (Variant A da tezkor murojaat) -->
+      <div class="help-strip" id="help-strip"></div>
+
+      <!-- 5. Asosiy kontent + o'ng kod drawer -->
+      <div class="mon-body" id="mon-body" data-layout="A">
+        <div class="mon-main" id="mon-main"></div>
+
+        <!-- O'ng kod drawer -->
+        <aside class="code-drawer" id="code-drawer" aria-label="Talaba kodi paneli">
+          <div class="drawer-head">
+            <div>
+              <h2 id="dr-name">—</h2>
+              <div class="drawer-sub" id="dr-sub"></div>
+            </div>
+            <button type="button" class="btn" id="dr-close" title="Kod panelini yopish">✕ Yopish</button>
+          </div>
+          <div class="drawer-body" id="dr-body"></div>
+          <div class="drawer-footer" id="dr-footer"></div>
+        </aside>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  /* === Holat ustuvorligi: yordam -> qiynalmoqda -> ishlayapti -> faol_emas -> topshirdi === */
+  const STATUS_ORDER = ["yordam", "qiynalmoqda", "ishlayapti", "faol_emas", "topshirdi"];
+  const STATUS_META = {
+    yordam:      { label: "Yordam kerak", icon: "✋", priority: 0 },
+    qiynalmoqda: { label: "Qiynalmoqda",  icon: "▲",  priority: 1 },
+    ishlayapti:  { label: "Ishlayapti",   icon: "●",  priority: 2 },
+    faol_emas:   { label: "Faol emas",    icon: "○",  priority: 3 },
+    topshirdi:   { label: "Topshirdi",    icon: "✓",  priority: 4 }
+  };
+
+  /* === 30 ta soxta talaba (Faker uslubida, uzun o'zbek F.I.O. bilan, haqiqiy ma'lumot yo'q) === */
+  const STUDENTS = [
+    // 3 ta — Yordam kerak (barchasi onlayn)
+    { id: 1, hemis: "302241100101", name: "Abdurahmonov Muhammadali Abdullayevich", status: "yordam", online: true, activity: "Lab M04 · 2-qadam", step: "2/3", attempts: 4, ai: 3, score: 30, variant: 3, savedAt: "14:24", helpWait: "4 daq oldin",
+      code: "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\ndf = pd.read_csv('uylar.csv')\nX, y = df[['maydon', 'xonalar']], df['narx']\nmodel = LinearRegression().fit(X_train, y_train)",
+      err: "NameError: name 'X_train' is not defined (2-katak, 6-qator)" },
+    { id: 2, hemis: "302241100102", name: "Toshpo'latova Mohinurxon Baxtiyorovna", status: "yordam", online: true, activity: "Lab M04 · 3-qadam", step: "3/3", attempts: 5, ai: 4, score: 60, variant: 1, savedAt: "14:25", helpWait: "2 daq oldin",
+      code: "from sklearn.metrics import r2_score\ny_pred = model.predict(X_test)\nr2 = r2_score(y_pred, y_test)  # argumentlar almashib qolgan\nprint(r2)",
+      err: "AssertionError: r2 qiymati kutilganidan farq qiladi (0.71 < 0.78)" },
+    { id: 3, hemis: "302241100103", name: "Xolmuhammedov Sardorbek Shavkatovich", status: "yordam", online: true, activity: "Lab M04 · 1-qadam", step: "1/3", attempts: 3, ai: 2, score: 0, variant: 2, savedAt: "14:22", helpWait: "1 daq oldin",
+      code: "import pandas as pd\ndf = pd.read_csv('uy_narx.csv')\nX = df[['maydon']]",
+      err: "FileNotFoundError: 'uy_narx.csv' fayli topilmadi (to'g'risi: 'uylar.csv')" },
+
+    // 5 ta — Qiynalmoqda
+    { id: 4, hemis: "302241100104", name: "O'rinboyeva Dilafruzxon Alisherovna", status: "qiynalmoqda", online: true, activity: "Lab M04 · 2-qadam", step: "2/3", attempts: 6, ai: 5, score: 30, variant: 4, savedAt: "14:23",
+      code: "from sklearn.model_selection import train_test_split\nX_train, y_train, X_test, y_test = train_test_split(X, y, test_size=0.2)",
+      err: "ValueError: Found input variables with inconsistent numbers of samples: [400, 100]" },
+    { id: 5, hemis: "302241100105", name: "Mirzakarimov Jahongirbek Rustamovich", status: "qiynalmoqda", online: true, activity: "Ma'ruza M04 · 3-qadam", step: "2/3", attempts: 4, ai: 3, score: 30, variant: 2, savedAt: "14:21",
+      code: "model = LinearRegression()\nmodel.fit(X_train, y_train)\nprint(model.score(X_train, y_train))",
+      err: "Eslatma: test to'plami o'rniga train to'plamida baholanmoqda" },
+    { id: 6, hemis: "302241100106", name: "Qo'chqorova Gulbahorxon Shermatovna", status: "qiynalmoqda", online: true, activity: "Lab M04 · 2-qadam", step: "2/3", attempts: 5, ai: 4, score: 30, variant: 3, savedAt: "14:24",
+      code: "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=20)",
+      err: "InvalidParameterError: test_size=20 (0.2 bo'lishi kerak)" },
+    { id: 7, hemis: "302241100107", name: "Baxtiyorov Dostonbek Ulug'bekovich", status: "qiynalmoqda", online: true, activity: "Lab M04 · 1-qadam", step: "1/3", attempts: 4, ai: 2, score: 0, variant: 1, savedAt: "14:20",
+      code: "df = pd.read_csv('uylar.csv')\nX = df['maydon', 'xonalar']",
+      err: "KeyError: ('maydon', 'xonalar') — qo'sh qavs [[...]] kerak" },
+    { id: 8, hemis: "302241100108", name: "Saidakbarova Madinabonu Ravshanovna", status: "qiynalmoqda", online: false, lastSeen: "6 daq oldin", activity: "Oflayn · 6 daq oldin", step: "2/3", attempts: 3, ai: 3, score: 30, variant: 2, savedAt: "14:18",
+      code: "from sklearn.linear_model import LinearRegression\nreg = LinearRegression().fit(X_train, y_train)",
+      err: "Oxirgi tekshirishda 2-qadam o'tmagan (random_state=42 kiritilmagan)" },
+
+    // 11 ta — Ishlayapti
+    { id: 9,  hemis: "302241100109", name: "Karimova Dilnoza Farhodovna", status: "ishlayapti", online: true, activity: "Lab M04 · 3-qadam", step: "3/3", attempts: 2, ai: 1, score: 60, variant: 3, savedAt: "14:25",
+      code: "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nmodel = LinearRegression().fit(X_train, y_train)\ny_pred = model.predict(X_test)" },
+    { id: 10, hemis: "302241100110", name: "Rahimov Bekzodjon Anvarovich", status: "ishlayapti", online: true, activity: "Lab M04 · 2-qadam", step: "2/3", attempts: 1, ai: 1, score: 30, variant: 1, savedAt: "14:24",
+      code: "df = pd.read_csv('uylar.csv')\nX, y = df[['maydon', 'xonalar']], df['narx']\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)" },
+    { id: 11, hemis: "302241100111", name: "Ergasheva Malika Odiljonovna", status: "ishlayapti", online: true, activity: "Ma'ruza M04 · 5-qadam", step: "2/3", attempts: 1, ai: 0, score: 30, variant: 4, savedAt: "14:23",
+      code: "df = pd.read_csv('uylar.csv')\nprint(df.head())" },
+    { id: 12, hemis: "302241100112", name: "Qodirov Azizbek Dilshodovich", status: "ishlayapti", online: true, activity: "Test M04", step: "2/3", attempts: 2, ai: 1, score: 60, variant: 2, savedAt: "14:22",
+      code: "model = LinearRegression().fit(X_train, y_train)\nprint('Intercept:', model.intercept_)" },
+    { id: 13, hemis: "302241100113", name: "Nazarova Laylo Sobirjonovna", status: "ishlayapti", online: true, activity: "Lab M04 · 2-qadam", step: "2/3", attempts: 2, ai: 2, score: 30, variant: 3, savedAt: "14:25",
+      code: "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nmodel = LinearRegression().fit(X_train, y_train)" },
+    { id: 14, hemis: "302241100114", name: "Yusupov Jasurbek Komiljonovich", status: "ishlayapti", online: true, activity: "Lab M04 · 3-qadam", step: "3/3", attempts: 2, ai: 0, score: 60, variant: 1, savedAt: "14:24",
+      code: "y_pred = model.predict(X_test)\nr2 = r2_score(y_test, y_pred)\nprint(round(r2, 4))" },
+    { id: 15, hemis: "302241100115", name: "Sobirova Nilufar Otabekovna", status: "ishlayapti", online: true, activity: "Lab M04 · 1-qadam", step: "1/3", attempts: 1, ai: 0, score: 30, variant: 4, savedAt: "14:25",
+      code: "import pandas as pd\ndf = pd.read_csv('uylar.csv')\nX, y = df[['maydon', 'xonalar']], df['narx']" },
+    { id: 16, hemis: "302241100116", name: "Ismoilov Otabek Shuhratovich", status: "ishlayapti", online: true, activity: "Ma'ruza M04 · 3-qadam", step: "1/3", attempts: 0, ai: 1, score: 0, variant: 2, savedAt: "14:21",
+      code: "import pandas as pd\ndf = pd.read_csv('uylar.csv')\ndf.describe()" },
+    { id: 17, hemis: "302241100117", name: "Hasanova Zarnigor Ilhomovna", status: "ishlayapti", online: true, activity: "Lab M04 · 2-qadam", step: "2/3", attempts: 1, ai: 1, score: 30, variant: 3, savedAt: "14:24",
+      code: "from sklearn.model_selection import train_test_split\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)" },
+    { id: 18, hemis: "302241100118", name: "Mirzayev Ulug'bek Nodirbekovich", status: "ishlayapti", online: true, activity: "Lab M04 · 3-qadam", step: "3/3", attempts: 3, ai: 1, score: 60, variant: 1, savedAt: "14:25",
+      code: "r2 = r2_score(y_test, model.predict(X_test))\nprint('R2 =', r2)" },
+    { id: 19, hemis: "302241100119", name: "Abdullayeva Gulnoza Bahodirovna", status: "ishlayapti", online: true, activity: "Lab M04 · 2-qadam", step: "2/3", attempts: 1, ai: 0, score: 30, variant: 2, savedAt: "14:23",
+      code: "model = LinearRegression()\nmodel.fit(X_train, y_train)" },
+
+    // 4 ta — Faol emas (oflayn yoki boshlamagan)
+    { id: 20, hemis: "302241100120", name: "Tursunov Shohruhbek G'ayratovich", status: "faol_emas", online: false, lastSeen: "19 daq oldin", activity: "Oflayn · 19 daq oldin", step: "1/3", attempts: 0, ai: 0, score: 0, variant: 3, savedAt: "14:06",
+      code: "import pandas as pd\n# Hali boshlanmagan" },
+    { id: 21, hemis: "302241100121", name: "Mamatqulova Sevinchoy Alijonovna", status: "faol_emas", online: false, lastSeen: "27 daq oldin", activity: "Oflayn · 27 daq oldin", step: "0/3", attempts: 0, ai: 0, score: 0, variant: 4, savedAt: "—",
+      code: "" },
+    { id: 22, hemis: "302241100122", name: "Normurodov Farruxbek Xurshidovich", status: "faol_emas", online: false, lastSeen: "Bugun kirmagan", activity: "Oflayn", step: "0/3", attempts: 0, ai: 0, score: 0, variant: 1, savedAt: "—",
+      code: "" },
+    { id: 23, hemis: "302241100123", name: "Raxmatullayeva Shahzoda Mansurovna", status: "faol_emas", online: true, activity: "Bosh sahifa", step: "0/3", attempts: 0, ai: 0, score: 0, variant: 2, savedAt: "—",
+      code: "" },
+
+    // 7 ta — Topshirdi
+    { id: 24, hemis: "302241100124", name: "Sultonov Boburjon Sherzodovich", status: "topshirdi", online: true, activity: "Test M04", step: "3/3", attempts: 2, ai: 0, score: 100, variant: 1, savedAt: "14:15",
+      code: "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nmodel = LinearRegression().fit(X_train, y_train)\nr2 = r2_score(y_test, model.predict(X_test))\n# Natija: 0.842 (100/100)" },
+    { id: 25, hemis: "302241100125", name: "Jumayeva Kamola Timurxonovna", status: "topshirdi", online: true, activity: "Ma'ruza M05 · 1-qadam", step: "3/3", attempts: 1, ai: 1, score: 100, variant: 2, savedAt: "14:11",
+      code: "model = LinearRegression().fit(X_train, y_train)\nr2 = r2_score(y_test, model.predict(X_test))\nprint(f'R2={r2:.3f}')  # 100/100" },
+    { id: 26, hemis: "302241100126", name: "Alimardonov Temurbek Zafarovich", status: "topshirdi", online: true, activity: "Lab M04 · Challenge", step: "3/3", attempts: 2, ai: 0, score: 100, variant: 3, savedAt: "14:17",
+      code: "model = LinearRegression().fit(X_train, y_train)\nr2 = r2_score(y_test, model.predict(X_test))\n# Challenge bosqichida ishlamoqda" },
+    { id: 27, hemis: "302241100127", name: "Xasanboyeva Munisa Olimjonovna", status: "topshirdi", online: false, lastSeen: "4 daq oldin", activity: "Oflayn · topshirdi", step: "3/3", attempts: 3, ai: 2, score: 90, variant: 4, savedAt: "14:19",
+      code: "model = LinearRegression().fit(X_train, y_train)\nr2 = r2_score(y_test, model.predict(X_test))\n# Rasmiy ball: 90/100" },
+    { id: 28, hemis: "302241100128", name: "Yo'ldoshev Javohirbek Baxromovich", status: "topshirdi", online: true, activity: "Test M04", step: "3/3", attempts: 1, ai: 0, score: 100, variant: 1, savedAt: "14:13",
+      code: "model = LinearRegression().fit(X_train, y_train)\nr2 = r2_score(y_test, model.predict(X_test))\n# 1-urinishda 100/100" },
+    { id: 29, hemis: "302241100129", name: "Olimova Farangizxon Umidjonovna", status: "topshirdi", online: false, lastSeen: "8 daq oldin", activity: "Oflayn · topshirdi", step: "3/3", attempts: 2, ai: 1, score: 100, variant: 2, savedAt: "14:16",
+      code: "model = LinearRegression().fit(X_train, y_train)\nr2 = r2_score(y_test, model.predict(X_test))\n# Rasmiy ball: 100/100" },
+    { id: 30, hemis: "302241100130", name: "Shamsiddinov Akbarali Qahramonovich", status: "topshirdi", online: false, lastSeen: "11 daq oldin", activity: "Oflayn · topshirdi", step: "3/3", attempts: 2, ai: 0, score: 85, variant: 3, savedAt: "14:12",
+      code: "model = LinearRegression().fit(X_train, y_train)\nr2 = r2_score(y_test, model.predict(X_test))\n# Rasmiy ball: 85/100" }
+  ];
+
+  const VARIANT_META = {
+    A: {
+      title: "Variant A — Yuqori zichlikdagi plitkalar to'ri (Grid) + ochiluvchi o'ng kod paneli",
+      desc: "30 ta talaba ustuvorlik tartibida (yordam → qiynalmoqda → ishlayapti → faol emas → topshirdi) bitta ekranda ko'rinadi. Yuqorida ixcham yordam navbati qatori va bosiladigan filtr chiplari bor. Istalgan plitkani bossangiz, o'ngda talabaning kodi drawer'da ochiladi.",
+      pills: ["30 talaba bir qarashda (5–6 ustun)", "Tezkor yordam qatori", "Bosilganda o'ng kod drawer"]
+    },
+    B: {
+      title: "Variant B — Guruhlangan ustunli ro'yxat + doimiy o'ng kod paneli (Master-Detail)",
+      desc: "Talabalar 3 ta ustuvor guruhga ajratiladi (Diqqat talab · Faol ishlayotganlar · Faol emas va topshirganlar). Kengroq kartochkalarda uzun o'zbek F.I.O. to'liqroq o'qiladi; o'ngdagi kod drawer'i standart ochiq turadi — bir bosishda navbatdagi talaba kodiga o'tiladi.",
+      pills: ["Uzun ismlar uchun keng qatorlar", "Doimiy o'ng kod drawer", "Ustuvor guruhlash (Triage)"]
+    }
+  };
+
+  const CONN_STATES = [
+    { key: "green",  text: "Jonli ulanish" },
+    { key: "yellow", text: "Har 5 s yangilanmoqda" },
+    { key: "red",    text: "Aloqa uzildi · Qayta ulanish" }
+  ];
+
+  let variant = "A";
+  let vp = { w: 1280, h: 768 };
+  let activeStatus = "all";
+  let onlineOnly = false;
+  let searchQuery = "";
+  let emptyMode = false;
+  let selectedId = null;
+  let connIdx = 0;
+  const seenHelpIds = new Set();
+  const sentMessages = {};
+
+  const vpOuter = document.getElementById("vp-outer");
+  const vpFrame = document.getElementById("vp-frame");
+  const monBody = document.getElementById("mon-body");
+  const monMain = document.getElementById("mon-main");
+  const legendEl = document.getElementById("legend-chips");
+  const helpStrip = document.getElementById("help-strip");
+
+  function fitViewport() {
+    const availW = vpOuter.clientWidth;
+    const scale = Math.min(1, availW / vp.w);
+    vpFrame.style.width = vp.w + "px";
+    vpFrame.style.height = vp.h + "px";
+    vpFrame.dataset.wide = String(vp.w >= 1920);
+    vpFrame.style.transform = `scale(${scale})`;
+    vpOuter.style.height = Math.round(vp.h * scale) + "px";
+    document.getElementById("scale-info").textContent = `Masshtab: ${Math.round(scale * 100)}% (${vp.w}×${vp.h})`;
+    document.getElementById("stage-info").textContent =
+      `Ko'rinish: ${vp.w}×${vp.h} px (${vp.w === 1280 ? "sinf monobloki" : "Full HD monitor"}) · interaktiv — legend chiplarini, "Faqat onlayn" filtrini, J1 ulanish holatini va istalgan talaba plitkasini bosing.`;
+  }
+
+  function getSortedStudents() {
+    return [...STUDENTS].sort((a, b) => {
+      const pa = STATUS_META[a.status].priority;
+      const pb = STATUS_META[b.status].priority;
+      if (pa !== pb) return pa - pb;
+      if (a.online !== b.online) return a.online ? -1 : 1;
+      return a.name.localeCompare(b.name, "uz");
+    });
+  }
+
+  function getFilteredStudents() {
+    if (emptyMode) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return getSortedStudents().filter(s => {
+      if (onlineOnly && !s.online) return false;
+      if (activeStatus !== "all" && s.status !== activeStatus) return false;
+      if (q && !s.name.toLowerCase().includes(q) && !s.activity.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function renderLegend() {
+    const baseList = emptyMode ? [] : STUDENTS.filter(s => !onlineOnly || s.online);
+    const counts = { all: baseList.length };
+    for (const k of STATUS_ORDER) counts[k] = 0;
+    for (const s of baseList) counts[s.status]++;
+
+    const totalOnline = emptyMode ? 0 : STUDENTS.filter(s => s.online).length;
+    document.getElementById("nav-live-text").textContent = `Jonli (${totalOnline})`;
+    document.getElementById("online-only-label").textContent = `Faqat onlayn (${totalOnline})`;
+
+    const chips = [
+      `<button type="button" class="chip-filter" data-st="all" aria-pressed="${activeStatus === "all"}">Barchasi <span class="cnt">${counts.all}</span></button>`
+    ];
+    for (const st of STATUS_ORDER) {
+      const m = STATUS_META[st];
+      chips.push(
+        `<button type="button" class="chip-filter" data-st="${st}" aria-pressed="${activeStatus === st}">${m.icon} ${m.label} <span class="cnt">${counts[st]}</span></button>`
+      );
+    }
+    legendEl.innerHTML = chips.join("");
+    legendEl.querySelectorAll(".chip-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const st = btn.dataset.st;
+        activeStatus = (activeStatus === st && st !== "all") ? "all" : st;
+        renderAll();
+      });
+    });
+  }
+
+  function renderHelpStrip() {
+    const helpStudents = emptyMode ? [] : STUDENTS.filter(s => s.status === "yordam" && !seenHelpIds.has(s.id));
+    if (variant !== "A" || helpStudents.length === 0) {
+      helpStrip.classList.add("hidden");
+      return;
+    }
+    helpStrip.classList.remove("hidden");
+    helpStrip.innerHTML = `<strong>✋ Yordam navbati (${helpStudents.length}):</strong>` +
+      helpStudents.map(s => {
+        const shortName = s.name.split(" ").slice(0, 2).join(" ");
+        return `<button type="button" class="help-quick-btn" data-open-id="${s.id}">${escapeHtml(shortName)} · ${escapeHtml(s.helpWait)}</button>`;
+      }).join("");
+    helpStrip.querySelectorAll("[data-open-id]").forEach(btn => {
+      btn.addEventListener("click", () => openStudent(Number(btn.dataset.openId)));
+    });
+  }
+
+  function tileHtml(s) {
+    const m = STATUS_META[s.status];
+    const sel = s.id === selectedId ? " selected" : "";
+    const onlineTag = s.online
+      ? `<span class="online-badge on">● Onlayn</span>`
+      : `<span class="online-badge off">○ Oflayn</span>`;
+    const footRight = s.status === "topshirdi"
+      ? `${s.score} ball`
+      : `${s.attempts} ur. · AI ${s.ai}`;
+    return `<button type="button" class="st-tile${sel}" data-st="${s.status}" data-sid="${s.id}" title="${escapeHtml(s.name)} — kodini ko'rish uchun bosing">
+      <div class="tile-top">
+        <span class="tile-name">${escapeHtml(s.name)}</span>
+        ${onlineTag}
+      </div>
+      <div class="tile-mid">
+        <span class="st-pill">${m.icon} ${m.label}</span>
+        <span class="tile-activity">${escapeHtml(s.activity)}</span>
+      </div>
+      <div class="tile-foot">
+        <span>Qadam ${s.step} · V${s.variant}</span>
+        <span>${footRight}</span>
+      </div>
+    </button>`;
+  }
+
+  function renderMain() {
+    const list = getFilteredStudents();
+    const total = emptyMode ? 0 : STUDENTS.length;
+    document.getElementById("visible-summary").textContent = `Ko'rsatilmoqda: ${list.length} / ${total}`;
+
+    if (emptyMode) {
+      monMain.innerHTML = `<div class="empty-state">
+        <div style="font-size:28px" aria-hidden="true">📋</div>
+        <h3>M05 · Polinom regressiya — faol talaba yo'q</h3>
+        <p>Bu mavzu uchun kirish oynasi hali ochilmagan va hech bir talaba ishni boshlamagan. Kirish oynasi ochilishi bilan talabalar holati, joriy faoliyati va kodi shu yerda jonli ko'rinadi.</p>
+        <button type="button" class="btn btn-primary" id="back-to-open-topic">Ochiq oynaga qaytish (M04)</button>
+      </div>`;
+      document.getElementById("back-to-open-topic").addEventListener("click", () => setEmptyMode(false));
+      return;
+    }
+
+    if (list.length === 0) {
+      monMain.innerHTML = `<div class="empty-state">
+        <h3>Filtr bo'yicha talaba topilmadi</h3>
+        <p>Tanlangan holat yoki qidiruv so'roviga mos talaba yo'q. Barcha talabalarni ko'rish uchun filtrlarni tozalang.</p>
+        <button type="button" class="btn btn-primary" id="reset-filters-btn">Filtrlarni tozalash</button>
+      </div>`;
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        activeStatus = "all";
+        onlineOnly = false;
+        searchQuery = "";
+        document.getElementById("search-input").value = "";
+        syncOnlineToggle();
+        renderAll();
+      });
+      return;
+    }
+
+    if (variant === "A") {
+      monMain.innerHTML = `<div class="tiles-grid">${list.map(tileHtml).join("")}</div>`;
+    } else {
+      const groups = [
+        { title: "Diqqat talab (Yordam kerak va qiynalmoqda)", items: list.filter(s => s.status === "yordam" || s.status === "qiynalmoqda") },
+        { title: "Faol ishlayotganlar", items: list.filter(s => s.status === "ishlayapti") },
+        { title: "Faol emas va topshirganlar", items: list.filter(s => s.status === "faol_emas" || s.status === "topshirdi") }
+      ].filter(g => g.items.length > 0);
+
+      monMain.innerHTML = groups.map(g => `
+        <section class="group-block">
+          <div class="group-head">
+            <span>${g.title}</span>
+            <span>${g.items.length} talaba</span>
+          </div>
+          <div class="rows-grid">${g.items.map(tileHtml).join("")}</div>
+        </section>`).join("");
+    }
+
+    monMain.querySelectorAll(".st-tile").forEach(tile => {
+      tile.addEventListener("click", () => openStudent(Number(tile.dataset.sid)));
+    });
+  }
+
+  function renderDrawer() {
+    const s = emptyMode ? null : STUDENTS.find(x => x.id === selectedId);
+    const isOpen = Boolean(s);
+    monBody.classList.toggle("drawer-open", isOpen);
+    if (!s) return;
+
+    const m = STATUS_META[s.status];
+    document.getElementById("dr-name").textContent = s.name;
+    document.getElementById("dr-sub").innerHTML = `
+      <span>Hemis: <code>${s.hemis}</code></span>
+      <span>·</span>
+      <span class="online-badge ${s.online ? "on" : "off"}">${s.online ? "● Onlayn" : "○ Oflayn"}</span>
+      <span>·</span>
+      <span>${escapeHtml(s.activity)}</span>
+    `;
+
+    const codeSection = s.code
+      ? `<div class="drawer-code-card">
+           <div class="drawer-code-title">Notebook kodi · M04 · Variant ${s.variant}</div>
+           <pre class="drawer-code-pre">${escapeHtml(s.code)}</pre>
+           ${s.err ? `<div class="drawer-err-box">${escapeHtml(s.err)}</div>` : ""}
+         </div>`
+      : `<div class="drawer-code-card">
+           <div class="drawer-code-title">Notebook kodi · M04</div>
+           <div style="padding:14px;color:var(--muted);font-size:13px">Talaba bu mavzuda hali kod yozmagan.</div>
+         </div>`;
+
+    document.getElementById("dr-body").innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span class="st-pill" style="color:var(--${s.status === "yordam" ? "bad" : s.status === "qiynalmoqda" ? "warn" : s.status === "ishlayapti" ? "info" : s.status === "topshirdi" ? "ok" : "idle"});background:var(--${s.status === "yordam" ? "bad" : s.status === "qiynalmoqda" ? "warn" : s.status === "ishlayapti" ? "info" : s.status === "topshirdi" ? "ok" : "idle"}-bg)">
+          ${m.icon} ${m.label}
+        </span>
+        <span style="font-size:12px;color:var(--muted)">Oxirgi saqlash: <strong>${s.savedAt}</strong></span>
+      </div>
+      <div class="drawer-metrics">
+        <div class="metric-box"><span>Qadam</span><strong>${s.step}</strong></div>
+        <div class="metric-box"><span>Ball</span><strong>${s.score}/100</strong></div>
+        <div class="metric-box"><span>Urinish</span><strong>${s.attempts}</strong></div>
+        <div class="metric-box"><span>AI tutor</span><strong>${s.ai}</strong></div>
+      </div>
+      <div class="drawer-readonly-note">
+        <span>👁 Faqat ko'rish: tahrirlab bo'lmaydi</span>
+        <span>Variant ${s.variant}</span>
+      </div>
+      ${codeSection}
+    `;
+
+    const helpBlock = s.status === "yordam"
+      ? (seenHelpIds.has(s.id)
+          ? `<div style="font-size:12.5px;color:var(--ok);font-weight:600">✓ Yordam so'rovi ko'rildi deb belgilandi.</div>`
+          : `<div class="drawer-help-row">
+               <span>✋ Yordam so'ragan (${escapeHtml(s.helpWait)})</span>
+               <button type="button" class="btn btn-ok" id="mark-seen-btn">✓ Ko'rildi</button>
+             </div>`)
+      : "";
+
+    const lastMsg = sentMessages[s.id]
+      ? `<div class="msg-feedback">✓ Yuborildi: "${escapeHtml(sentMessages[s.id])}"</div>`
+      : "";
+
+    document.getElementById("dr-footer").innerHTML = `
+      ${helpBlock}
+      <label for="teacher-msg-inp" style="font-size:12px;font-weight:600">${escapeHtml(s.name.split(" ")[0])}ga shaxsiy xabar yoki maslahat:</label>
+      <div class="msg-row">
+        <input type="text" id="teacher-msg-inp" placeholder="Masalan: train_test_split ni import qiling…">
+        <button type="button" class="btn btn-primary" id="teacher-msg-send">Yuborish</button>
+      </div>
+      ${lastMsg}
+    `;
+
+    const seenBtn = document.getElementById("mark-seen-btn");
+    if (seenBtn) {
+      seenBtn.addEventListener("click", () => {
+        seenHelpIds.add(s.id);
+        renderAll();
+      });
+    }
+    document.getElementById("teacher-msg-send").addEventListener("click", () => {
+      const inp = document.getElementById("teacher-msg-inp");
+      const val = inp.value.trim();
+      if (!val) return;
+      sentMessages[s.id] = val;
+      renderDrawer();
+    });
+  }
+
+  function openStudent(id) {
+    selectedId = id;
+    renderAll();
+  }
+
+  function renderAll() {
+    renderLegend();
+    renderHelpStrip();
+    renderMain();
+    renderDrawer();
+  }
+
+  function setVariant(v) {
+    variant = v;
+    monBody.dataset.layout = v;
+    // Variant B da doimiy drawer ko'rinishini ko'rsatish uchun 1-ustuvor talabani ochamiz
+    if (v === "B" && !emptyMode && selectedId === null) {
+      selectedId = STUDENTS[0].id;
+    } else if (v === "A") {
+      selectedId = null;
+    }
+    const m = VARIANT_META[v];
+    document.getElementById("v-title").textContent = m.title;
+    document.getElementById("v-desc").textContent = m.desc;
+    document.getElementById("v-pills").innerHTML = m.pills.map(p => `<span class="v-pill">${p}</span>`).join("");
+    document.querySelectorAll("[data-variant]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.variant === v)));
+    renderAll();
+  }
+
+  function setEmptyMode(flag) {
+    emptyMode = flag;
+    document.getElementById("empty-preview-btn").setAttribute("aria-pressed", String(flag));
+    document.getElementById("topic-select").value = flag ? "M05" : "M04";
+    const wb = document.getElementById("window-badge");
+    wb.textContent = flag ? "○ Oyna yopiq" : "● Ochiq · 01:12 qoldi";
+    wb.classList.toggle("closed", flag);
+    if (!flag && variant === "B" && selectedId === null) selectedId = STUDENTS[0].id;
+    renderAll();
+  }
+
+  function syncOnlineToggle() {
+    const btn = document.getElementById("online-only-btn");
+    btn.setAttribute("aria-pressed", String(onlineOnly));
+    btn.classList.toggle("active", onlineOnly);
+  }
+
+  // Event listeners
+  document.querySelectorAll("[data-variant]").forEach(b => b.addEventListener("click", () => setVariant(b.dataset.variant)));
+  document.querySelectorAll("[data-theme-btn]").forEach(b => b.addEventListener("click", () => {
+    document.documentElement.setAttribute("data-theme", b.dataset.themeBtn);
+    document.querySelectorAll("[data-theme-btn]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  }));
+  document.querySelectorAll("[data-vp]").forEach(b => b.addEventListener("click", () => {
+    const [w, h] = b.dataset.vp.split("x").map(Number);
+    vp = { w, h };
+    document.querySelectorAll("[data-vp]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    fitViewport();
+  }));
+
+  document.getElementById("empty-preview-btn").addEventListener("click", () => setEmptyMode(!emptyMode));
+  document.getElementById("topic-select").addEventListener("change", (e) => setEmptyMode(e.target.value === "M05"));
+
+  document.getElementById("online-only-btn").addEventListener("click", () => {
+    onlineOnly = !onlineOnly;
+    syncOnlineToggle();
+    renderAll();
+  });
+
+  document.getElementById("search-input").addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderMain();
+  });
+
+  document.getElementById("conn-btn").addEventListener("click", (e) => {
+    connIdx = (connIdx + 1) % CONN_STATES.length;
+    const c = CONN_STATES[connIdx];
+    e.currentTarget.dataset.conn = c.key;
+    document.getElementById("conn-text").textContent = c.text;
+  });
+
+  document.getElementById("dr-close").addEventListener("click", () => {
+    selectedId = null;
+    renderAll();
+  });
+
+  window.addEventListener("resize", fitViewport);
+  setVariant("A");
+  fitViewport();
+})();
+</script>
+</body>
+</html>

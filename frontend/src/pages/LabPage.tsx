@@ -5,6 +5,7 @@ import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Activity, HEARTBEAT_MS } from "../lab/activity";
 import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
+import { type LabPolicy, watchLabWindow } from "../lab/windowWatch";
 import { SaveIndicator } from "../lab/SaveIndicator";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import HelpButton from "../lab/HelpButton";
@@ -17,8 +18,15 @@ import { getRuntime } from "../lab/runtime";
 import { findAppSource } from "../lab/stlite";
 import StreamlitPanel from "../lab/StreamlitPanel";
 import TutorPanel from "../lab/TutorPanel";
-import { type Notebook as NotebookState, emptyNotebook, newCellId } from "../lab/notebook";
+import {
+  type Notebook as NotebookState,
+  emptyNotebook,
+  newCellId,
+} from "../lab/notebook";
 import { Link } from "../Link";
+import { StudentConnection } from "../live/ConnectionIndicator";
+import { usePresence } from "../live/presence";
+import { ErrorState, Skeleton } from "../ui";
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
@@ -56,14 +64,20 @@ interface Loaded {
   dirty: boolean;
 }
 
+type LabLoadError =
+  | { kind: "not_found"; message: string }
+  | { kind: "forbidden"; message: string }
+  | { kind: "retryable"; message: string };
+
 /**
  * LAB-07: laboratoriya sahifasi — chapda topshiriq sharti va qadamlar, o'rtada notebook, o'ngda AI tutor joyi (I4).
  * Oyna yopiq bo'lsa (ACC-02/05) — notebook emas, keyingi ochilish vaqti. Topshiriq formati (assignment.yaml) — I3.
  */
 export default function LabPage({ code }: { code: string }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<LabLoadError | null>(null);
   const [reload, setReload] = useState(0);
+  usePresence({ kind: "lab", topic: code }); // #582 (MON-10)
 
   useEffect(() => {
     let active = true;
@@ -76,12 +90,12 @@ export default function LabPage({ code }: { code: string }) {
       if (!work.ok) {
         setError(
           work.networkError
-            ? t("common.networkError")
+            ? { kind: "retryable", message: t("common.networkError") }
             : work.status === 404
-              ? t("lecture.notFound")
+              ? { kind: "not_found", message: t("lecture.notFound") }
               : work.status === 403
-                ? t("topics.noAccess")
-                : t("common.unexpectedError"),
+                ? { kind: "forbidden", message: t("topics.noAccess") }
+                : { kind: "retryable", message: t("common.unexpectedError") },
         );
         return;
       }
@@ -105,8 +119,12 @@ export default function LabPage({ code }: { code: string }) {
   const [notebookKey, setNotebookKey] = useState(0);
   const [shown, setShown] = useState<NotebookState | null>(null);
   const [taskWidth, setTaskWidth] = useState(290);
-  const [taskCollapsed, setTaskCollapsed] = useState(() => readFlag(TASK_COLLAPSED_KEY));
-  const [tutorCollapsed, setTutorCollapsed] = useState(() => readFlag(TUTOR_COLLAPSED_KEY));
+  const [taskCollapsed, setTaskCollapsed] = useState(() =>
+    readFlag(TASK_COLLAPSED_KEY),
+  );
+  const [tutorCollapsed, setTutorCollapsed] = useState(() =>
+    readFlag(TUTOR_COLLAPSED_KEY),
+  );
   const saver = useRef<Autosave | null>(null);
   // AGR-01: "Tekshirish" notebook'ning eng so'nggi holatini oladi (saqlanmagan o'zgarishlar ham).
   const latest = useRef<NotebookState | null>(null);
@@ -137,6 +155,28 @@ export default function LabPage({ code }: { code: string }) {
       autosave.stop();
       saver.current = null;
     };
+  }, [code, loaded, canSave]);
+
+  // #594 (ACC-06): oyna o'zgarsa — avval oxirgi o'zgarishlar yuboriladi; qayta ochilsa saqlash davom etadi
+  // (sahifa yopiq holatda ochilgan bo'lsa — qayta yuklanadi, lokal nusxa `Autosave.initial` da tiklanadi).
+  const [opened, setOpened] = useState<{
+    for: Loaded;
+    policy: LabPolicy;
+  } | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    return watchLabWindow(code, {
+      isClosed: () => !canSave || saver.current?.closed === true,
+      onClosing: () => void saver.current?.flush(),
+      onOpened: (next) => {
+        if (!canSave) {
+          setReload((r) => r + 1);
+          return;
+        }
+        setOpened({ for: loaded, policy: next });
+        saver.current?.resume();
+      },
+    });
   }, [code, loaded, canSave]);
 
   // MON-06: o'qituvchi paneli uchun faollik — heartbeat, qadam, xato (xatosi laboratoriyani buzmaydi).
@@ -214,7 +254,10 @@ export default function LabPage({ code }: { code: string }) {
       const base = latest.current ?? loaded.notebook;
       const next: NotebookState = {
         ...base,
-        cells: [...base.cells, { id: newCellId(), type: "code", source: snippet }],
+        cells: [
+          ...base.cells,
+          { id: newCellId(), type: "code", source: snippet },
+        ],
       };
       latest.current = next;
       saver.current?.change(next);
@@ -263,10 +306,11 @@ export default function LabPage({ code }: { code: string }) {
   }
 
   const title = loaded?.topic ? `${code}. ${loaded.topic.title}` : code;
-  const policy = loaded?.work.policy;
+  const policy =
+    opened && opened.for === loaded ? opened.policy : loaded?.work.policy;
   const lab = loaded?.topic?.lab;
   return (
-    <main className="app lab">
+    <main id="main" tabIndex={-1} className="app lab">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -276,22 +320,37 @@ export default function LabPage({ code }: { code: string }) {
         ]}
       />
       <h1>{t("lab.title.page", { code: title })}</h1>
-      {error && (
-        <div role="alert" className="alert alert-error error">
-          <p>{error}</p>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => {
+      <p className="links lab-independent-link">
+        <Link to={`/labs/${code}/independent`}>{t("independent.link")}</Link>
+      </p>
+      {error && error.kind === "not_found" && (
+        <ErrorState
+          title={t("lab.notFoundTitle")}
+          description={error.message}
+          action={{ label: t("notFound.backToTopics"), to: "/topics" }}
+        />
+      )}
+      {error && error.kind === "forbidden" && (
+        <ErrorState
+          title={t("lab.noAccessTitle")}
+          description={error.message}
+          action={{ label: t("notFound.back"), to: "/" }}
+        />
+      )}
+      {error && error.kind === "retryable" && (
+        <ErrorState
+          title={t("lab.loadErrorTitle")}
+          description={error.message}
+          action={{
+            label: t("common.retry"),
+            onClick: () => {
               setError(null);
               setReload((n) => n + 1);
-            }}
-          >
-            {t("common.retry")}
-          </button>
-        </div>
+            },
+          }}
+        />
       )}
-      {!loaded && !error && <p role="status">{t("common.loading")}</p>}
+      {!loaded && !error && <Skeleton variant="card" lines={5} />}
       {loaded && policy === "closed" && (
         <p role="status" className="lab-closed">
           {lab?.status === "upcoming" && lab.opens_at
@@ -308,7 +367,7 @@ export default function LabPage({ code }: { code: string }) {
         >
           {!taskCollapsed && (
             <>
-              <aside className="lab-task" aria-labelledby="lab-task-title">
+              <section className="lab-task" aria-labelledby="lab-task-title">
                 <div className="lab-panel-head">
                   <h2 id="lab-task-title">{t("lab.task.title")}</h2>
                   <button
@@ -322,6 +381,7 @@ export default function LabPage({ code }: { code: string }) {
                     «
                   </button>
                 </div>
+                <StudentConnection />
                 {policy !== "on_time" && (
                   <p className="badge">{t(`lab.policy.${policy}`)}</p>
                 )}
@@ -347,7 +407,7 @@ export default function LabPage({ code }: { code: string }) {
                 <p>
                   <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
                 </p>
-              </aside>
+              </section>
               <div
                 className="lab-resizer"
                 role="separator"
@@ -359,8 +419,10 @@ export default function LabPage({ code }: { code: string }) {
                 tabIndex={0}
                 onPointerDown={startResize}
                 onKeyDown={(e) => {
-                  if (e.key === "ArrowRight") setTaskWidth((w) => Math.min(520, w + 24));
-                  if (e.key === "ArrowLeft") setTaskWidth((w) => Math.max(220, w - 24));
+                  if (e.key === "ArrowRight")
+                    setTaskWidth((w) => Math.min(520, w + 24));
+                  if (e.key === "ArrowLeft")
+                    setTaskWidth((w) => Math.max(220, w - 24));
                 }}
               />
             </>
@@ -399,7 +461,9 @@ export default function LabPage({ code }: { code: string }) {
             <NotebookView
               key={notebookKey}
               initial={shown ?? loaded.notebook}
-              saveIndicator={<SaveIndicator status={status} onResolve={resolve} />}
+              saveIndicator={
+                <SaveIndicator status={status} onResolve={resolve} />
+              }
               onChange={(nb) => {
                 latest.current = nb;
                 saver.current?.change(nb);
@@ -422,7 +486,7 @@ export default function LabPage({ code }: { code: string }) {
             )}
           </section>
           {!tutorCollapsed && (
-            <aside className="lab-tutor" aria-labelledby="lab-tutor-title">
+            <section className="lab-tutor" aria-labelledby="lab-tutor-title">
               <div className="lab-panel-head">
                 <h2 id="lab-tutor-title">{t("lab.tutor.title")}</h2>
                 <button
@@ -446,7 +510,7 @@ export default function LabPage({ code }: { code: string }) {
                     .join("\n\n")
                 }
               />
-            </aside>
+            </section>
           )}
         </div>
       )}

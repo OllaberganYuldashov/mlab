@@ -1,6 +1,6 @@
 """Celery vazifalari (I3-06; AGR-04).
 
-Mantiq `service.py` da — bu yerda faqat qayta urinish siyosati.
+Mantiq `service.py` orqali (`worker`, `recovery`) — bu yerda faqat qayta urinish siyosati.
 """
 
 from __future__ import annotations

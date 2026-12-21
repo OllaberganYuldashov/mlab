@@ -1,14 +1,27 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { api, type Me } from "./api";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { api, SESSION_EXPIRED, type Me } from "./api";
 import { t } from "./i18n";
 import type { SectionTab } from "./pages/SectionPage";
-import { nextParam } from "./nav";
+import { isPublicPath, loginUrl, nextParam } from "./nav";
 import { Link } from "./Link";
 import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
-import { clearLabDrafts } from "./lab/autosave";
+import {
+  clearLabDrafts,
+  clearLabDraftsUnlessOwner,
+  keepDraftsFor,
+} from "./lab/autosave";
 import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
+import { usePageTitle } from "./usePageTitle";
+import { EmptyState, Skeleton } from "./ui";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/content.css";
@@ -25,19 +38,25 @@ const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const LabPage = lazy(() => import("./pages/LabPage"));
+const IndependentPage = lazy(() => import("./pages/IndependentPage"));
 const LecturePage = lazy(() => import("./pages/LecturePage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
 const SectionPage = lazy(() => import("./pages/SectionPage"));
+const StudentCardPage = lazy(() => import("./pages/StudentCardPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
 const MyDataPage = lazy(() => import("./pages/MyDataPage"));
 const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
+const ChatPage = lazy(() => import("./pages/ChatPage"));
+const RatingPage = lazy(() => import("./pages/RatingPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
 const SectionsPage = lazy(() => import("./pages/SectionsPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
-const VerifyCertificatePage = lazy(() => import("./pages/VerifyCertificatePage"));
+const VerifyCertificatePage = lazy(
+  () => import("./pages/VerifyCertificatePage"),
+);
 
 function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
@@ -45,7 +64,7 @@ function isStaffRole(role: Me["role"] | undefined): boolean {
 
 function Home({ me }: { me: Me | null }) {
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <div className="card home-hero">
         <h1>{t("app.title")}</h1>
         <p className="tagline">{t("app.tagline")}</p>
@@ -85,7 +104,9 @@ function Home({ me }: { me: Me | null }) {
         )}
       </div>
       {me?.role === "student" && <StudentHome />}
-      {isStaffRole(me?.role) && <TeacherHome canCreate={me?.role === "instructor"} />}
+      {isStaffRole(me?.role) && (
+        <TeacherHome canCreate={me?.role === "instructor"} />
+      )}
     </main>
   );
 }
@@ -95,8 +116,14 @@ export default function App() {
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const meRef = useRef<Me | null>(null);
+  useEffect(() => {
+    meRef.current = me;
+  }, [me]);
 
   usePageView(path, Boolean(me));
+  usePageTitle(me?.must_change_password ? "/change-password" : path);
 
   const refresh = useCallback(async () => {
     try {
@@ -136,12 +163,24 @@ export default function App() {
     }
   }, [ready, me, path]);
 
+  // #595: mehmon himoyalangan yo'lda — login'ga `?next=` bilan (ro'yxat teskari: `isPublicPath`).
   useEffect(() => {
-    if (ready && !me && path === "/change-password") navigate("/login", true);
-    if (ready && !me && path === "/my-data") navigate("/login?next=/my-data", true);
-    if (ready && !me && path === "/profile") navigate("/login?next=%2Fprofile", true);
-    if (ready && !me && path === "/my-scores") navigate("/login?next=/my-scores", true);
+    if (ready && !me && !isPublicPath(path)) navigate(loginUrl(path), true);
   }, [ready, me, path]);
+
+  // #595: kirgan foydalanuvchining so'rovi `not_authenticated` oldi — sessiya tugagan.
+  useEffect(() => {
+    function onExpired() {
+      const current = meRef.current;
+      if (!current) return; // mehmon — bu oddiy holat
+      keepDraftsFor(current.hemis_id); // lab qoralamasi lokal qoladi, o'sha odam qayta kirsa tiklanadi
+      setMe(null);
+      setSessionExpired(true);
+      navigate(loginUrl(window.location.pathname), true);
+    }
+    window.addEventListener(SESSION_EXPIRED, onExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED, onExpired);
+  }, []);
 
   async function logout() {
     try {
@@ -155,6 +194,7 @@ export default function App() {
       return;
     }
     setLogoutFailed(false);
+    setSessionExpired(false);
     clearLabDrafts();
     setMe(null);
     navigate("/login");
@@ -163,8 +203,8 @@ export default function App() {
   function renderPage() {
     if (!ready) {
       return (
-        <main className="app">
-          <p role="status">{t("common.loading")}</p>
+        <main id="main" tabIndex={-1} className="app">
+          <Skeleton variant="card" lines={4} />
         </main>
       );
     }
@@ -172,18 +212,30 @@ export default function App() {
     // GRD-06 (#308): QR havolasi — ochiq sahifa, kirish yoki parol almashtirish talab qilinmaydi.
     const verifyMatch = /^\/verify\/([^/]{1,128})$/.exec(path);
     if (verifyMatch?.[1]) {
-      return <VerifyCertificatePage key={verifyMatch[1]} token={verifyMatch[1]} />;
+      return (
+        <VerifyCertificatePage key={verifyMatch[1]} token={verifyMatch[1]} />
+      );
     }
+    if (!me && !isPublicPath(path)) return null; // effekt login'ga yo'naltiradi (#595)
     const forcedPath = me?.must_change_password ? "/change-password" : path;
     const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
-    if (joinMatch?.[1]) return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
-    const datasetLabMatch = /^\/datasets\/([a-z0-9_]{1,64})\/lab$/.exec(forcedPath);
+    if (joinMatch?.[1])
+      return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
+    const datasetLabMatch = /^\/datasets\/([a-z0-9_]{1,64})\/lab$/.exec(
+      forcedPath,
+    );
     if (datasetLabMatch?.[1] && me?.role === "student") {
-      return <DatasetLabPage key={datasetLabMatch[1]} name={datasetLabMatch[1]} />;
+      return (
+        <DatasetLabPage key={datasetLabMatch[1]} name={datasetLabMatch[1]} />
+      );
     }
     const labMatch = /^\/labs\/([A-Z][0-9]{2})$/.exec(forcedPath);
     if (labMatch?.[1] && me?.role === "student") {
       return <LabPage key={labMatch[1]} code={labMatch[1]} />;
+    }
+    const independentMatch = /^\/labs\/([A-Z][0-9]{2})\/independent$/.exec(forcedPath);
+    if (independentMatch?.[1] && me?.role === "student") {
+      return <IndependentPage key={independentMatch[1]} code={independentMatch[1]} />;
     }
     const quizMatch = /^\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(forcedPath);
     if (quizMatch?.[1] && me?.role === "student") {
@@ -191,15 +243,37 @@ export default function App() {
     }
     const topicMatch = /^\/topics\/([A-Z][0-9]{2})$/.exec(forcedPath);
     if (topicMatch?.[1] && me) {
-      return <LecturePage key={topicMatch[1]} code={topicMatch[1]} isStudent={me.role === "student"} />;
+      return (
+        <LecturePage
+          key={topicMatch[1]}
+          code={topicMatch[1]}
+          isStudent={me.role === "student"}
+        />
+      );
     }
     const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
     if (monitorMatch && isStaffRole(me?.role)) {
-      return <MonitorPage key={monitorMatch[1]} sectionId={Number(monitorMatch[1])} />;
+      return (
+        <MonitorPage
+          key={monitorMatch[1]}
+          sectionId={Number(monitorMatch[1])}
+        />
+      );
     }
-    const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|gradebook|integrity))?$/.exec(
-      forcedPath,
-    );
+    const cardMatch = /^\/sections\/(\d+)\/students\/(\d+)$/.exec(forcedPath);
+    if (cardMatch && isStaffRole(me?.role)) {
+      return (
+        <StudentCardPage
+          key={`${cardMatch[1]}-${cardMatch[2]}`}
+          sectionId={Number(cardMatch[1])}
+          studentId={Number(cardMatch[2])}
+        />
+      );
+    }
+    const sectionMatch =
+      /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|gradebook|integrity))?$/.exec(
+        forcedPath,
+      );
     if (sectionMatch && isStaffRole(me?.role)) {
       return (
         <SectionPage
@@ -215,6 +289,11 @@ export default function App() {
       case "/login":
         return (
           <>
+            {sessionExpired && (
+              <p role="alert" className="app alert alert-error">
+                {t("auth.sessionExpired")}
+              </p>
+            )}
             {new URLSearchParams(window.location.search).has("registered") && (
               <p role="status" className="app alert alert-success">
                 {t("register.success")}
@@ -222,9 +301,14 @@ export default function App() {
             )}
             <LoginPage
               onLogin={(user) => {
-                clearLabDrafts();
+                clearLabDraftsUnlessOwner(user.hemis_id);
+                setSessionExpired(false);
                 setMe(user);
-                navigate(user.must_change_password ? "/change-password" : (nextParam() ?? "/"));
+                navigate(
+                  user.must_change_password
+                    ? "/change-password"
+                    : (nextParam() ?? "/"),
+                );
               }}
             />
           </>
@@ -269,8 +353,18 @@ export default function App() {
         if (!me) return null;
         if (me.role === "student") return <MyScoresPage />;
         return <NotFound />;
+      case "/rating":
+        if (!me) return null;
+        if (me.role === "student") return <RatingPage staff={false} />;
+        if (isStaffRole(me.role)) return <RatingPage staff />;
+        return <NotFound />;
+      case "/chat":
+        if (!me) return null;
+        if (me.role === "student") return <ChatPage />;
+        return <NotFound />;
       case "/sections":
-        if (isStaffRole(me?.role)) return <SectionsPage canCreate={me?.role === "instructor"} />;
+        if (isStaffRole(me?.role))
+          return <SectionsPage canCreate={me?.role === "instructor"} />;
         return <NotFound />;
       case "/reports":
         if (isStaffRole(me?.role)) return <ReportsPage />;
@@ -285,7 +379,12 @@ export default function App() {
 
   return (
     <>
-      <SiteHeader key={me?.hemis_id ?? "anon"} me={me} path={path} onLogout={logout} />
+      <SiteHeader
+        key={me?.hemis_id ?? "anon"}
+        me={me}
+        path={path}
+        onLogout={logout}
+      />
       {logoutFailed && (
         <div className="app">
           <p role="alert" className="alert alert-error">
@@ -296,8 +395,8 @@ export default function App() {
       <ErrorBoundary resetKey={path}>
         <Suspense
           fallback={
-            <main className="app">
-              <p role="status">{t("common.loading")}</p>
+            <main id="main" tabIndex={-1} className="app">
+              <Skeleton variant="card" lines={4} />
             </main>
           }
         >
@@ -310,16 +409,14 @@ export default function App() {
 
 function NotFound() {
   return (
-    <main className="app">
-      <div className="card not-found-card">
-        <h1>{t("notFound.title")}</h1>
-        <p className="status">{t("notFound.hint")}</p>
-        <p className="links">
-          <Link className="btn btn-primary" to="/">
-            {t("notFound.back")}
-          </Link>
-        </p>
-      </div>
+    <main id="main" tabIndex={-1} className="app">
+      <EmptyState
+        headingLevel={1}
+        className="not-found-card"
+        title={t("notFound.title")}
+        description={t("notFound.hint")}
+        action={{ label: t("notFound.backToTopics"), to: "/topics" }}
+      />
     </main>
   );
 }

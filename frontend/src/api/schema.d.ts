@@ -3256,6 +3256,7 @@ export interface components {
             id: number;
             status: string;
             section: string;
+            section_id: number;
             instructor: string;
             /** Format: date-time */
             requested_at: string;

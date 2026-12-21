@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema, fieldErrors } from "../api";
 import { type MessageKey, t } from "../i18n";
 
@@ -18,7 +18,7 @@ function shown(key: Key, value: Values[Key]): string {
   return String(value);
 }
 
-/** SET-01..05: kurs qiymati ko'rinadi; "Kurs qiymati" tanlansa override olib tashlanadi (null). */
+/** SET-01..05, NFR-12 (#585): kurs qiymati ko'rinadi; "Kurs qiymati" tanlansa override olib tashlanadi (null). */
 export default function SectionSettingsPanel({
   sectionId,
 }: {
@@ -26,6 +26,8 @@ export default function SectionSettingsPanel({
 }) {
   const [data, setData] = useState<SettingsPayload | null>(null);
   const [draft, setDraft] = useState<Values | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,20 +49,28 @@ export default function SectionSettingsPanel({
   }, [sectionId]);
 
   async function send(path: string, method: string, body?: unknown) {
+    if (busyRef.current) return false;
+    busyRef.current = true;
+    setBusy(true);
     setMessage(null);
     setError(null);
-    const result = await api<SettingsPayload>(
-      `/api/sections/${sectionId}/${path}`,
-      { method, body },
-    );
-    if (result.ok) {
-      setData(result.data);
-      setDraft(result.data.overrides);
-      return true;
+    try {
+      const result = await api<SettingsPayload>(
+        `/api/sections/${sectionId}/${path}`,
+        { method, body },
+      );
+      if (result.ok) {
+        setData(result.data);
+        setDraft(result.data.overrides);
+        return true;
+      }
+      const found = fieldErrors(result.data);
+      setError(Object.values(found)[0] ?? t("common.unexpectedError"));
+      return false;
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
-    const found = fieldErrors(result.data);
-    setError(Object.values(found)[0] ?? t("common.unexpectedError"));
-    return false;
   }
 
   async function save(event: FormEvent) {
@@ -99,21 +109,28 @@ export default function SectionSettingsPanel({
       aria-labelledby="settings-panel-title"
     >
       <h2 id="settings-panel-title">{t("settings.title")}</h2>
-      <div className="links">
+      <div className="links switch-row">
+        <span id="ai-switch-label" className="switch-label">
+          {t("settings.ai_enabled")}
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={aiOn}
+          aria-labelledby="ai-switch-label"
+          className={`switch${aiOn ? " switch-on" : ""}`}
+          disabled={busy}
+          onClick={() => void send(aiOn ? "ai/disable" : "ai/enable", "POST")}
+        >
+          <span className="switch-thumb" aria-hidden="true" />
+        </button>
         <p role="status" className={aiOn ? "badge badge-ok" : "badge badge-idle"}>
           {t("settings.aiNow", {
             state: aiOn ? t("settings.on") : t("settings.off"),
           })}
         </p>
-        <button
-          type="button"
-          className={aiOn ? "btn-danger btn-sm" : "btn-primary btn-sm"}
-          onClick={() => void send(aiOn ? "ai/disable" : "ai/enable", "POST")}
-        >
-          {aiOn ? t("settings.aiDisable") : t("settings.aiEnable")}
-        </button>
       </div>
-      <form onSubmit={save} noValidate>
+      <form onSubmit={(e) => void save(e)} noValidate>
         <div className="field">
           <label htmlFor="set-ai_max_mode">{t("settings.ai_max_mode")}</label>
           <select
@@ -169,7 +186,7 @@ export default function SectionSettingsPanel({
             })}
           </small>
         </div>
-        <button type="submit" className="btn-primary">
+        <button type="submit" className="btn-primary" disabled={busy}>
           {t("settings.save")}
         </button>
       </form>

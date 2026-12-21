@@ -99,15 +99,19 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     visit("/labs/M01");
     render(<App />);
     expect(
-      await screen.findByRole("heading", {
-        name: "M01. ML asoslari — laboratoriya",
-      }),
+      await screen.findByRole(
+        "heading",
+        {
+          name: "M01. ML asoslari — laboratoriya",
+        },
+        { timeout: 3000 },
+      ),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("complementary", { name: messages["lab.task.title"] }),
+      screen.getByRole("region", { name: messages["lab.task.title"] }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("complementary", { name: messages["lab.tutor.title"] }),
+      screen.getByRole("region", { name: messages["lab.tutor.title"] }),
     ).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Kod katagi 1" })).toHaveValue(
       "print('saqlangan')",
@@ -454,16 +458,64 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     fireEvent(window, new Event("online"));
     expect(await screen.findByText(messages["save.closed"])).toBeInTheDocument();
 
-    // 404 mavzu xatosi
+    // 404 mavzu xatosi (/labs/A01 va /labs/M99): ErrorState + "Ma'ruzalarga qaytish"
     cleanup();
     mockApi({
       "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
-      "GET /api/labs/M99/work": () => ({ status: 404, body: {} }),
+      "GET /api/labs/A01/work": () => ({ status: 404, body: {} }),
       "GET /api/course/topics": () => ({ status: 200, body: { course: { slug: "ml", title: "ML" }, topics: [] } }),
     });
-    visit("/labs/M99");
+    visit("/labs/A01");
     render(<App />);
-    expect(await screen.findByRole("alert")).toHaveTextContent(messages["lecture.notFound"]);
+    const missingAlert = await screen.findByRole("alert");
+    expect(missingAlert).toHaveTextContent(messages["lecture.notFound"]);
+    expect(screen.getByRole("link", { name: messages["notFound.backToTopics"] })).toHaveAttribute(
+      "href",
+      "/topics",
+    );
+    expect(screen.queryByRole("button", { name: messages["common.retry"] })).toBeNull();
+
+    // 403 ruxsat yo'q holati: ErrorState + bosh sahifaga qaytish
+    cleanup();
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/labs/M01/work": () => ({ status: 403, body: {} }),
+      "GET /api/course/topics": () => ({ status: 403, body: {} }),
+    });
+    visit("/labs/M01");
+    render(<App />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["topics.noAccess"]);
+    expect(screen.getByRole("link", { name: messages["notFound.back"] })).toHaveAttribute("href", "/");
+
+    // 500 server xatosi: ErrorState + qayta urinish
+    cleanup();
+    let failedOnce = true;
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/labs/M01/work": () => {
+        if (failedOnce) {
+          failedOnce = false;
+          return { status: 500, body: {} };
+        }
+        return {
+          status: 200,
+          body: {
+            version: 1,
+            notebook: null,
+            saved_at: null,
+            policy: "closed",
+            paste_limit: 200,
+            proctored: false,
+          },
+        };
+      },
+      "GET /api/course/topics": () => ({ status: 200, body: { course: { slug: "ml", title: "ML" }, topics: [] } }),
+    });
+    visit("/labs/M01");
+    render(<App />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["common.unexpectedError"]);
+    await user.click(screen.getByRole("button", { name: messages["common.retry"] }));
+    expect(await screen.findByText(messages["lab.closed.now"])).toBeInTheDocument();
     expect(cell).toBeDefined();
   });
 });

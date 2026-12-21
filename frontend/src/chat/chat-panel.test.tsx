@@ -320,6 +320,11 @@ describe("COM-02: chat moderatsiyasi", () => {
         name: messages["chat.delete"].replace("{name}", "Aliyev Vali"),
       }),
     );
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: messages["chat.deleteConfirmOk"],
+      }),
+    );
     expect(
       await within(log).findByText(messages["chat.deleted"]),
     ).toBeInTheDocument();
@@ -379,6 +384,11 @@ describe("COM-02: chat moderatsiyasi", () => {
       screen.queryByRole("button", { name: messages["chat.close"] }),
     ).toBeNull();
     await user.click(screen.getByText(messages["chat.deleteShort"]));
+    await user.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: messages["chat.deleteConfirmOk"],
+      }),
+    );
     expect(await screen.findByRole("alert")).toHaveTextContent(
       messages["chat.moderationFailed"],
     );

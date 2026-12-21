@@ -64,6 +64,7 @@
 
 .lecture-step h2 {
   margin-top: 0;
+  font-size: var(--h2);
 }
 
 .lecture-img {
@@ -209,14 +210,50 @@ pre {
   margin-top: var(--space-3);
 }
 
-.chat-form label {
-  flex: 1 1 18rem;
+/* COM-07 (#606): ixcham composer — textarea + 📎 + Yuborish bir blokda, sudrab tashlash zonasi */
+.chat-form {
+  position: relative;
+  flex-direction: column;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px dashed transparent;
+  border-radius: var(--radius);
 }
 
-.chat-form textarea {
-  display: block;
-  width: 100%;
-  margin-top: var(--space-1);
+.chat-form.chat-drop-active {
+  border-color: var(--primary);
+  background: var(--surface-subtle);
+}
+
+.chat-drop-hint {
+  margin: 0;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.chat-composer-row {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.chat-composer-row textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 2.5rem;
+  max-height: 10rem;
+  resize: vertical;
+}
+
+.chat-attach-btn {
+  flex: none;
+  padding-inline: var(--space-3);
+}
+
+.chat-form .chat-paste-hint {
+  margin: 0;
 }
 
 /* COM-04 (#368): messenjer maketi, suhbatlar, rasm va lightbox */
@@ -353,6 +390,102 @@ pre {
 
 .chat-paste-hint {
   font-size: var(--text-xs);
+}
+
+/* COM-07, COM-08 (#606): suhbat va xabar menyulari, /chat sahifasi */
+.chat-thread-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+
+.chat-thread-row .chat-thread-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.chat-thread-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: none;
+}
+
+.chat-menu-wrap {
+  position: relative;
+  flex: none;
+}
+
+.chat-menu-btn {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+}
+
+.chat-menu-btn:hover:not(:disabled),
+.chat-menu-btn[aria-expanded="true"] {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.chat-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 12rem;
+  padding: var(--space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-md);
+}
+
+.chat-menu [role="menuitem"] {
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-weight: 400;
+}
+
+.chat-menu [role="menuitem"]:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.chat-log li {
+  position: relative;
+}
+
+.chat-message-menu {
+  position: absolute;
+  top: var(--space-1);
+  right: 0;
+}
+
+.app.chat-app {
+  max-width: 80rem;
+}
+
+.chat-page .chat-messenger {
+  grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+}
+
+.chat-page .chat-log {
+  max-height: min(60vh, 40rem);
+}
+
+@media (max-width: 720px) {
+  .chat-page .chat-messenger {
+    grid-template-columns: 1fr;
+  }
 }
 
 .chat-preview {
@@ -637,4 +770,110 @@ pre {
 .muted-label,
 .muted-line {
   color: var(--muted);
+}
+
+/* GAM-04..07 (#609): reyting sahifasi va "Sizning o'rningiz" kartochkasi */
+.rating-my-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-6);
+}
+
+.rating-my-stats p {
+  margin: 0;
+}
+
+.rating-my-rank {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+}
+
+.rating-my-number {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.rating-my-xp {
+  font-weight: 600;
+}
+
+.rating-my .links {
+  margin-top: var(--space-3);
+}
+
+.rating-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-6);
+  margin-bottom: var(--space-4);
+}
+
+.rating-filters .field {
+  margin: 0;
+}
+
+.rating-periods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.rating-podium {
+  list-style: none;
+  margin: var(--space-4) 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.rating-podium-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.rating-medal {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.rating-table-wrap {
+  overflow-x: auto;
+}
+
+.rating-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rating-table th,
+.rating-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.rating-table td .badge {
+  margin-left: var(--space-2);
+}
+
+.rating-table tr.rating-me td,
+.rating-podium-item.rating-me {
+  background: var(--surface-subtle);
+  font-weight: 600;
+}
+
+.rating-podium-item.rating-me {
+  border-color: var(--primary);
 }

@@ -3,6 +3,8 @@
  * Rang faqat qo'shimcha: har plitkada holat matni va belgisi bor (accessibility). Kirish huquqi serverda
  * (begona guruh — 404); ma'lumot `monitor/live.ts` dan (WebSocket + REST polling zaxirasi).
  */
+import ConnectionIndicator from "../live/ConnectionIndicator";
+import { connectionState, useBrowserOnline } from "../live/connection";
 import { useEffect, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
@@ -49,11 +51,7 @@ function Tile({ tile, onOpen }: { tile: MonitorTile; onOpen: () => void }) {
   return (
     <li className={`tile tile-${tile.color}`}>
       <p className="tile-name">
-        <button
-          type="button"
-          title={tile.student.full_name}
-          onClick={onOpen}
-        >
+        <button type="button" title={tile.student.full_name} onClick={onOpen}>
           {tile.student.full_name}
         </button>
       </p>
@@ -89,6 +87,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
   const [steps, setSteps] = useState<MonitorStep[]>([]);
   const [viewed, setViewed] = useState<MonitorTile["student"] | null>(null);
   const [live, setLive] = useState(false);
+  const online = useBrowserOnline(); // #582 (MON-10, J1)
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -128,7 +127,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
 
   if (missing) {
     return (
-      <main className="app">
+      <main id="main" tabIndex={-1} className="app">
         <Breadcrumbs
           items={[
             { label: t("nav.home"), to: "/" },
@@ -142,7 +141,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
     );
   }
   return (
-    <main className="monitor">
+    <main id="main" tabIndex={-1} className="monitor">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -174,9 +173,10 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
           </select>
         </label>
         {code && (
-          <span className="muted" role="status">
-            {live ? t("monitor.live") : t("monitor.polling")}
-          </span>
+          <ConnectionIndicator
+            state={connectionState(live, online)}
+            detail={live ? t("monitor.live") : t("monitor.polling")}
+          />
         )}
         <ul className="monitor-legend" aria-label={t("monitor.legend")}>
           {COLORS.map((color) => (

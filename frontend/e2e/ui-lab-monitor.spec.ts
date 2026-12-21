@@ -110,11 +110,12 @@ for (const viewport of VIEWPORTS) {
 
     await page.goto("/labs/M01");
 
-    const task = page.getByRole("complementary", {
+    const task = page.getByRole("region", {
       name: messages["lab.task.title"],
+      exact: true,
     });
     const main = page.getByRole("region", { name: messages["lab.notebook"] });
-    const tutor = page.getByRole("complementary", {
+    const tutor = page.getByRole("region", {
       name: messages["lab.tutor.title"],
     });
     await expect(task).toBeVisible();

@@ -3,7 +3,11 @@ import { type ChangeEvent, type FormEvent, useCallback, useEffect, useRef, useSt
 import { api, fieldErrors, type Direction, type Me, type Profile } from "../api";
 import Avatar from "../Avatar";
 import Breadcrumbs from "../Breadcrumbs";
+import BadgeList from "../gamification/BadgeList";
+import LeaderboardPrivacy from "../gamification/LeaderboardPrivacy";
+import { useMyXp } from "../gamification/xp";
 import { type MessageKey, t } from "../i18n";
+import { Skeleton } from "../ui";
 
 const BIO_MAX_LENGTH = 300;
 const PHOTO_MAX_BYTES = 1024 * 1024;
@@ -44,6 +48,7 @@ export default function ProfilePage({
   const [photoStatus, setPhotoStatus] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const xp = useMyXp(me.role === "student", me.hemis_id); // GAM-03 (#608): nishonlar
 
   const loadProfile = useCallback(async () => {
     setLoading(true);
@@ -219,7 +224,7 @@ export default function ProfilePage({
   const displayedPhoto = previewUrl ?? photoUrl;
 
   return (
-    <main className="app">
+    <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
         items={[
           { label: t("nav.home"), to: "/" },
@@ -228,7 +233,7 @@ export default function ProfilePage({
       />
       <h1>{t("profile.title")}</h1>
 
-      {loading && <p role="status">{t("common.loading")}</p>}
+      {loading && <Skeleton variant="card" lines={4} />}
 
       {!loading && loadError && (
         <div role="alert" className="alert alert-error profile-error-row">
@@ -279,18 +284,32 @@ export default function ProfilePage({
             </div>
           </section>
 
+          {xp && <BadgeList xp={xp} />}
+          {me.role === "student" && <LeaderboardPrivacy />}
+
           <section className="card section-panel" aria-labelledby="profile-photo-title">
             <h2 id="profile-photo-title">{t("profile.photoTitle")}</h2>
             <div className="field">
-              <label htmlFor="profile-photo-input">{t("profile.photoLabel")}</label>
-              <input
-                ref={fileInputRef}
-                id="profile-photo-input"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                disabled={photoBusy}
-                onChange={handleFileChange}
-              />
+              <div className="file-picker">
+                <input
+                  ref={fileInputRef}
+                  id="profile-photo-input"
+                  type="file"
+                  className="sr-only file-picker-input"
+                  accept="image/png,image/jpeg,image/webp"
+                  disabled={photoBusy}
+                  onChange={handleFileChange}
+                />
+                <label
+                  htmlFor="profile-photo-input"
+                  className="btn btn-secondary file-picker-btn"
+                >
+                  {t("profile.photoLabel")}
+                </label>
+                <span className="file-picker-name">
+                  {selectedFile ? selectedFile.name : t("file.noneSelected")}
+                </span>
+              </div>
               <small className="field-hint">{t("profile.photoHint")}</small>
             </div>
             {previewUrl && (
@@ -320,7 +339,7 @@ export default function ProfilePage({
               {photoUrl && (
                 <button
                   type="button"
-                  className="btn-danger"
+                  className="btn-danger-outline"
                   disabled={photoBusy}
                   onClick={() => void deletePhoto()}
                 >

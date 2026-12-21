@@ -23,11 +23,8 @@ from apps.accounts.models import User
 from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.chat import realtime, threads
 from apps.chat.models import ChatThreadState
-from apps.chat.views import (
-    _MESSAGE_FIELDS,
-    _own_section,
-    message_out,
-)
+from apps.chat.serializers import _MESSAGE_FIELDS
+from apps.chat.service import _own_section, message_out
 from apps.sections.access import visible_section
 from apps.sections.models import Section
 

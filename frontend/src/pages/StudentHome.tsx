@@ -4,7 +4,9 @@ import { t } from "../i18n";
 import { Link } from "../Link";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
+import { MyRankLoader } from "../gamification/MyRankCard";
 import { formatLeft } from "../time";
+import { Skeleton } from "../ui";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
@@ -104,7 +106,7 @@ export default function StudentHome() {
   }, [opensAt, offset]);
 
   if (membership === undefined)
-    return <p role="status">{t("common.loading")}</p>;
+    return <Skeleton variant="card" lines={3} />;
   return (
     <div className="student-home">
       <section className="card student-group" aria-labelledby="my-group">
@@ -199,6 +201,9 @@ export default function StudentHome() {
       </section>
       {membership?.status === "approved" && (
         <>
+          {typeof membership.section_id === "number" && (
+            <MyRankLoader sectionId={membership.section_id} />
+          )}
           <AnnouncementsPanel
             url="/api/me/announcements"
             socketPath="/ws/student"
@@ -207,6 +212,7 @@ export default function StudentHome() {
             url="/api/me/chat"
             socketPath="/ws/student"
             recipientsUrl="/api/me/chat/recipients"
+            fullChatLink="/chat"
           />
         </>
       )}

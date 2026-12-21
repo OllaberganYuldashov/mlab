@@ -4,7 +4,7 @@ import { knnPredict, trainingAccuracy, twoClasses } from "./math";
 
 const SIZE = 260;
 const GRID = 24;
-const COLORS = ["var(--primary)", "var(--accent)"] as const;
+const COLORS = ["var(--chart-1)", "var(--chart-2)"] as const;
 const AREAS = ["var(--info-bg)", "var(--warn-bg)"] as const;
 
 /** CNT-03 `knn`: k slayderi — qaror hududlari qanday o'zgaradi (kichik k — shovqinga sezgir, katta k — silliq). */

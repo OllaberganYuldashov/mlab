@@ -59,6 +59,7 @@ const AUDIT_PAGES: readonly AuditPage[] = [
   { id: "lab", path: "/labs/M01", role: "student", readyText: "Pandas bilan ma'lumotlarni tozalash", screenshot: true },
   { id: "sections", path: "/sections", role: "instructor", readyText: "ML-21", screenshot: true },
   { id: "section-detail", path: "/sections/5", role: "instructor", readyText: messages["section.link.title"] },
+  { id: "section-chat", path: "/sections/5/chat", role: "instructor", readyText: messages["chat.title"] },
   {
     id: "monitor",
     path: "/sections/5/monitor",
@@ -398,14 +399,46 @@ async function runWcagAudit(page: Page, viewportWidth: number): Promise<string[]
       return `${tag}${cls}${txt ? `("${txt}")` : ""}`;
     };
 
-    // 1. Hujjat va landmark'lar (WCAG 3.1.1, 2.4.2, 1.3.1)
+    // 1. Hujjat va landmark'lar (WCAG 3.1.1, 2.4.1, 2.4.2, 1.3.1; #584)
     if (document.documentElement.lang !== "uz") {
       violations.push(`html[lang] must be "uz", got "${document.documentElement.lang}"`);
     }
-    if (!document.title.trim()) violations.push("document.title is empty");
+    if (!document.title.trim()) {
+      violations.push("document.title is empty");
+    } else if (!document.title.endsWith(" — MLab")) {
+      violations.push(`document.title must be route-specific ("{page} — MLab"), got "${document.title}"`);
+    }
     const mains = document.querySelectorAll("main");
     if (mains.length !== 1) violations.push(`expected 1 <main>, found ${mains.length}`);
+    const mainTarget = document.getElementById("main");
+    if (!mainTarget || mainTarget.tagName !== "MAIN") {
+      violations.push('missing <main id="main"> target for skip-link');
+    }
     if (document.querySelectorAll("header").length < 1) violations.push("missing <header> landmark");
+    const skipLink = document.querySelector<HTMLAnchorElement>('header a.skip-link[href="#main"]');
+    if (!skipLink || !(skipLink.textContent ?? "").trim()) {
+      violations.push('missing skip-link <a class="skip-link" href="#main"> in header');
+    }
+
+    // 1b. Ichma-ich aside landmark yo'qligi (axe: landmark-complementary-is-top-level)
+    for (const aside of document.querySelectorAll("aside, [role='complementary']")) {
+      if (!isVisible(aside)) continue;
+      const parentLandmark = aside.parentElement?.closest(
+        'main, aside, header, footer, nav, section[aria-label], section[aria-labelledby], [role="main"], [role="complementary"], [role="region"]',
+      );
+      if (parentLandmark) {
+        violations.push(`nested complementary landmark inside ${describe(parentLandmark)}: ${describe(aside)}`);
+      }
+    }
+
+    // 1c. Bo'sh <th> yo'qligi (axe: empty-table-header)
+    for (const th of document.querySelectorAll("th")) {
+      if (!isVisible(th)) continue;
+      if (th.getAttribute("aria-hidden") === "true") continue;
+      if (!(th.textContent ?? "").trim()) {
+        violations.push(`empty <th> without accessible text: ${describe(th)}`);
+      }
+    }
 
     // 2. Sarlavha iyerarxiyasi (WCAG 1.3.1)
     const headings = Array.from(document.querySelectorAll("h1,h2,h3,h4,h5,h6")).filter(isVisible);
@@ -558,5 +591,18 @@ for (const theme of ["light", "dark"] as const satisfies readonly Theme[]) {
         }
       }
     }
+
+    // #584: pending talaba /topics/M01 sahifasida h1, skip-link va route-specific title bor
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+    await installMocks(page, "student");
+    await page.route("**/api/course/topics/M01/lecture", (route) =>
+      route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ detail: "pending" }) }),
+    );
+    await page.setViewportSize({ width: 1280, height: 768 });
+    await page.goto("/topics/M01");
+    await expect(page.getByRole("alert")).toContainText(messages["topics.noAccess"]);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const pendingViolations = await runWcagAudit(page, 1280);
+    expect(pendingViolations, `[${theme}][pending-lecture] WCAG violations`).toEqual([]);
   });
 }

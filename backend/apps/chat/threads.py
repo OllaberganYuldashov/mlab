@@ -7,9 +7,9 @@ Suhbat kaliti foydalanuvchiga nisbatan (frontend `chat.ts` bilan bir xil):
 - `lab:<mavzu>` — laboratoriya izohlari.
 
 O'qilmagan — boshqa odamning o'chirilmagan, menda yashirilmagan, `last_read_id` dan keyingi xabari.
-Ro'yxat so'rovlari soni suhbatlar soniga bog'liq emas (guruh/lab — bitta GROUP BY, shaxsiy —
-bitta so'rov va Python'da guruhlash, oxirgi xabarlar — bitta so'rov). Shaxsiy xabarlar bir guruh
-ichida (o'nlab talaba), shuning uchun ularni to'liq o'qish arzon.
+Ro'yxat so'rovlari soni suhbatlar soniga bog'liq emas: guruh, lab va shaxsiy — bitta GROUP BY
+(shaxsiy suhbat `ChatMessage.participants` bo'yicha, #673), oxirgi xabarlar — bitta so'rov.
+O'qilgan qatorlar ham xabarlar soniga emas, suhbatlar soniga bog'liq.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
-from django.contrib.postgres.aggregates import ArrayAgg
 from django.db import transaction
 from django.db.models import (
     BigIntegerField,
@@ -44,6 +43,7 @@ from apps.chat.models import (
     ChatMessageRecipient,
     ChatThreadState,
     MessageScope,
+    participants_key,
 )
 from apps.courses.models import Topic
 from apps.sections.models import Membership, Section
@@ -63,6 +63,11 @@ class UnknownTopic(LookupError):
 def direct_key(participant_ids: Iterable[int], viewer_id: int) -> str:
     peers = sorted(set(participant_ids) - {viewer_id})
     return "direct:" + ",".join(str(i) for i in peers)
+
+
+def stored_participants(key: str, viewer_id: int) -> str:
+    """`direct:<ID,...>` kaliti → `ChatMessage.participants` qiymati (viewer qo'shiladi, #673)."""
+    return participants_key([*(int(x) for x in key[7:].split(",")), viewer_id])
 
 
 def message_key(
@@ -119,31 +124,30 @@ def list_threads(
             for key, state in states.items()
             if key.startswith("lab:")
         ],
+        *[
+            When(
+                scope=MessageScope.DIRECT,
+                participants=stored_participants(key, viewer.pk),
+                then=Value(state.last_read_id),
+            )
+            for key, state in states.items()
+            if key.startswith("direct:")
+        ],
         default=Value(0),
         output_field=BigIntegerField(),
     )
     unread = Q(id__gt=threshold, deleted_at__isnull=True) & ~Q(author=viewer)
+    # Guruh va lab'da `participants` bo'sh; shaxsiyda u viewer'ni ham o'z ichiga oladi (ko'rinadigan
+    # shaxsiy xabarda viewer muallif yoki qabul qiluvchi), shuning uchun kalitga bir qiymatli mos.
     grouped = (
-        base.filter(scope__in=[MessageScope.SECTION, MessageScope.LAB])
-        .values("scope", "topic__code")
+        base.values("scope", "topic__code", "participants")
         .order_by()
         .annotate(last=Max("id"), unread=Count("id", filter=unread))
     )
     for row in grouped:
-        key = message_key(row["scope"], row["topic__code"], (), viewer.pk)
+        ids = [int(x) for x in row["participants"].split(",")] if row["participants"] else []
+        key = message_key(row["scope"], row["topic__code"], ids, viewer.pk)
         threads[key] = Thread(key, row["last"], row["unread"])
-
-    direct = (
-        base.filter(scope=MessageScope.DIRECT)
-        .annotate(rcpts=ArrayAgg("recipient_links__user_id", default=Value([])))
-        .values_list("id", "author_id", "rcpts", "deleted_at")
-    )
-    for mid, author_id, rcpts, deleted_at in direct:
-        key = direct_key([author_id, *rcpts], viewer.pk)
-        thread = threads.setdefault(key, Thread(key))
-        thread.last_id = max(thread.last_id or 0, mid)
-        if mid > read(key) and author_id != viewer.pk and deleted_at is None:
-            thread.unread += 1
 
     last_ids = [t.last_id for t in threads.values() if t.last_id]
     last = {
@@ -245,11 +249,6 @@ def unread_count(section: Section, viewer: User, key: str, last_read_id: int) ->
         return rows.filter(scope=MessageScope.SECTION).count()
     if key.startswith("lab:"):
         return rows.filter(scope=MessageScope.LAB, topic__code=key[4:]).count()
-    direct = rows.filter(scope=MessageScope.DIRECT).annotate(
-        rcpts=ArrayAgg("recipient_links__user_id", default=Value([]))
-    )
-    return sum(
-        1
-        for author_id, rcpts in direct.values_list("author_id", "rcpts")
-        if direct_key([author_id, *rcpts], viewer.pk) == key
-    )
+    return rows.filter(
+        scope=MessageScope.DIRECT, participants=stored_participants(key, viewer.pk)
+    ).count()

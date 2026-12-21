@@ -6098,6 +6098,8 @@ components:
           type: string
         section:
           type: string
+        section_id:
+          type: integer
         instructor:
           type: string
         requested_at:
@@ -6113,6 +6115,7 @@ components:
       - instructor
       - requested_at
       - section
+      - section_id
       - status
     MyMembershipEnvelope:
       type: object

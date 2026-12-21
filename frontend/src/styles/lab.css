@@ -92,7 +92,8 @@
 .lab-task h2,
 .lab-tutor h2 {
   margin: 0;
-  font-size: var(--text-lg);
+  font-family: var(--font-sans);
+  font-size: var(--h3);
 }
 
 .lab-main-bar {
@@ -175,13 +176,6 @@
   justify-content: flex-end;
   gap: var(--space-1);
   margin-bottom: var(--space-1);
-  opacity: 0.35;
-  transition: opacity 0.15s ease;
-}
-
-.notebook .cell:hover .cell-actions,
-.notebook .cell:focus-within .cell-actions {
-  opacity: 1;
 }
 
 .cell-row {
@@ -245,19 +239,31 @@
   margin-top: var(--space-2);
   padding-top: var(--space-2);
   border-top: 1px dashed var(--line);
-  opacity: 0.35;
-  transition: opacity 0.15s ease;
-}
-
-.notebook .cell:hover .cell-add,
-.notebook .cell:focus-within .cell-add {
-  opacity: 1;
 }
 
 .cell-actions button,
 .cell-add button {
   padding: var(--space-1) var(--space-2);
   font-size: var(--text-xs);
+  color: var(--muted);
+  border-color: var(--line);
+  background: transparent;
+}
+
+.notebook .cell:hover .cell-actions button:not(:disabled),
+.notebook .cell:focus-within .cell-actions button:not(:disabled),
+.notebook .cell:hover .cell-add button:not(:disabled),
+.notebook .cell:focus-within .cell-add button:not(:disabled) {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--surface);
+}
+
+.notebook .cell .cell-actions button:hover:not(:disabled),
+.notebook .cell .cell-add button:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .cell-count {

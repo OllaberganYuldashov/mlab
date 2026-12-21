@@ -5,7 +5,14 @@ import type { Point } from "./math";
 import { assignClusters, initCentroids, kmeansPoints, updateCentroids } from "./mathWidgets2";
 
 const SIZE = 260;
-const PALETTE = ["#3a6ea5", "#d9822b", "#1d6b35", "#8a3ab9", "#a61b1b", "#0f766e"] as const;
+const PALETTE = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+] as const;
 
 export default function KMeansSteps({
   seed = 5,
@@ -54,7 +61,7 @@ export default function KMeansSteps({
       >
         {points.map(([x, y], i) => {
           const cluster = labels[i] ?? 0;
-          const color = PALETTE[cluster % PALETTE.length] ?? "#3a6ea5";
+          const color = PALETTE[cluster % PALETTE.length] ?? "var(--chart-1)";
           return (
             <circle
               key={i}
@@ -62,12 +69,12 @@ export default function KMeansSteps({
               cy={SIZE - y * SIZE}
               r={4}
               fill={color}
-              stroke="#fff"
+              stroke="var(--surface)"
             />
           );
         })}
         {centroids.map(([cx, cy], i) => {
-          const color = PALETTE[i % PALETTE.length] ?? "#3a6ea5";
+          const color = PALETTE[i % PALETTE.length] ?? "var(--chart-1)";
           return (
             <g key={`c-${i}`}>
               <circle
@@ -75,7 +82,7 @@ export default function KMeansSteps({
                 cy={SIZE - cy * SIZE}
                 r={7}
                 fill={color}
-                stroke="#111"
+                stroke="var(--text)"
                 strokeWidth={2}
               />
             </g>

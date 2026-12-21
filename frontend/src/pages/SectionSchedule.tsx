@@ -1,5 +1,5 @@
-/** Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10) — SectionWindowsPanel qismlari. */
-import { type FormEvent, useEffect, useState } from "react";
+/** Haftalik jadval va mustaqil muddatlar (ACC-04, ACC-10, NFR-12 #585) — SectionWindowsPanel qismlari. */
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import { localToIso, showTime, uzDateToIso } from "../datetime";
 import { type MessageKey, t } from "../i18n";
@@ -20,30 +20,41 @@ export function WeeklyPlan({
   const [start, setStart] = useState("");
   const [overwrite, setOverwrite] = useState(false);
   const [plan, setPlan] = useState<PlanItem[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function submit(preview: boolean) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     setMessage(null);
     setError(null);
-    const result = await api<ApiSchema<"WindowPlan">>(
-      `/api/sections/${sectionId}/windows/plan`,
-      {
-      method: "POST",
-      body: {
-        slots: [{ weekday: Number(weekday), time, minutes: Number(minutes) }],
-        start_date: uzDateToIso(start),
-        preview,
-        overwrite,
-      },
-    });
-    if (result.ok) {
-      setPlan(result.data.plan);
-      if (!preview) {
-        setMessage(t("plan.saved"));
-        onSaved();
-      }
-    } else setError(errorText(result.data));
+    try {
+      const result = await api<ApiSchema<"WindowPlan">>(
+        `/api/sections/${sectionId}/windows/plan`,
+        {
+          method: "POST",
+          body: {
+            slots: [{ weekday: Number(weekday), time, minutes: Number(minutes) }],
+            start_date: uzDateToIso(start),
+            preview,
+            overwrite,
+          },
+        },
+      );
+      if (result.ok) {
+        setPlan(result.data.plan);
+        if (!preview) {
+          setMessage(t("plan.saved"));
+          onSaved();
+        }
+      } else setError(errorText(result.data));
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
   const onSubmit = (e: FormEvent) => {
@@ -113,13 +124,13 @@ export function WeeklyPlan({
         {t("plan.overwrite")}
       </label>
       <p className="links">
-        <button type="submit" className="btn-secondary">
+        <button type="submit" className="btn-secondary" disabled={busy}>
           {t("plan.preview")}
         </button>
         <button
           type="button"
           className="btn-primary"
-          disabled={!plan}
+          disabled={busy || !plan}
           onClick={() => void submit(false)}
         >
           {t("plan.apply")}
@@ -152,6 +163,8 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
   const [rows, setRows] = useState<Deadline[]>([]);
   const [code, setCode] = useState("");
   const [due, setDue] = useState("");
+  const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState(0);
 
@@ -169,18 +182,26 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
   }, [sectionId, version]);
 
   async function call(target: string, method: string, body?: unknown) {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
     setError(null);
-    const result = await api(
-      `/api/sections/${sectionId}/deadlines/${encodeURIComponent(target)}`,
-      { method, body },
-    );
-    if (result.ok) setVersion((v) => v + 1);
-    else
-      setError(
-        result.status === 404
-          ? t("common.unexpectedError")
-          : errorText(result.data),
+    try {
+      const result = await api(
+        `/api/sections/${sectionId}/deadlines/${encodeURIComponent(target)}`,
+        { method, body },
       );
+      if (result.ok) setVersion((v) => v + 1);
+      else
+        setError(
+          result.status === 404
+            ? t("common.unexpectedError")
+            : errorText(result.data),
+        );
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
+    }
   }
 
   return (
@@ -195,7 +216,8 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
               {d.assignment}: {showTime(d.due_at)}{" "}
               <button
                 type="button"
-                className="btn-danger btn-sm"
+                className="btn-danger-outline btn-sm"
+                disabled={busy}
                 onClick={() => void call(d.assignment, "DELETE")}
               >
                 {t("deadlines.remove")}
@@ -227,7 +249,7 @@ export function Deadlines({ sectionId }: { sectionId: number }) {
         <button
           type="button"
           className="btn-primary btn-sm"
-          disabled={!code || !due}
+          disabled={busy || !code || !due}
           onClick={() => void call(code, "PUT", { due_at: localToIso(due) })}
         >
           {t("deadlines.save")}

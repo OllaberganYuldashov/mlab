@@ -42,7 +42,7 @@ media/
 *.sqlite3
 
 # ---- Node / frontend ----
-node_modules/
+node_modules
 .next/
 .nuxt/
 .output/

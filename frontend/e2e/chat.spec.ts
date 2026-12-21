@@ -225,6 +225,10 @@ test("COM-02, COM-03: o'qituvchi xabarni o'chiradi, chatni yopadi va e'lon berad
       name: messages["chat.delete"].replace("{name}", "Sinov Talaba"),
     })
     .click();
+  await teacher
+    .getByRole("dialog")
+    .getByRole("button", { name: messages["chat.deleteConfirmOk"] })
+    .click();
   await expect(teacherChat).toContainText(messages["chat.deleted"]);
   await teacherChat
     .getByRole("button", { name: messages["chat.close"] })

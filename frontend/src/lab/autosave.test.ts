@@ -221,4 +221,47 @@ describe("putWork (server javoblari)", () => {
     expect((await putWork("M01", 3, nb("x"))).kind).toBe("offline");
     vi.unstubAllGlobals();
   });
+
+  it("#594: oyna yopilib qayta ochilsa resume() saqlashni davom ettiradi (ACC-06)", async () => {
+    const h = harness([
+      { kind: "closed" },
+      { kind: "saved", version: 2, savedAt: "t" },
+      { kind: "saved", version: 3, savedAt: "t" },
+    ]);
+    h.saver.change(nb("a"));
+    await h.saver.flush();
+    expect(h.saver.closed).toBe(true);
+    h.saver.change(nb("b"));
+    await h.saver.flush();
+    expect(h.sent).toHaveLength(1);
+    expect(readLocal("M01")?.notebook).toEqual(nb("b"));
+    h.saver.resume();
+    expect(h.saver.closed).toBe(false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(h.sent.at(-1)).toEqual({ version: 1, source: "b" });
+    h.saver.change(nb("c"));
+    await h.saver.flush();
+    expect(h.sent.at(-1)).toEqual({ version: 2, source: "c" });
+    expect(h.statuses.at(-1)?.kind).toBe("saved");
+  });
+
+  it("#594: resume() o'zgarishsiz — PUT yo'q, holat idle; to'qnashuvda (409) ishlamaydi", async () => {
+    const clean = harness([{ kind: "closed" }], {
+      version: 1,
+      notebook: nb("v1"),
+      dirty: false,
+    });
+    await clean.saver.flush();
+    clean.saver.resume();
+    expect(clean.statuses.at(-1)).toEqual({ kind: "idle" });
+    expect(clean.sent).toHaveLength(1);
+    const c = harness([{ kind: "conflict", version: 5, notebook: null }]);
+    c.saver.change(nb("x"));
+    await c.saver.flush();
+    c.saver.resume();
+    expect(c.saver.closed).toBe(false);
+    expect(c.statuses.at(-1)?.kind).toBe("conflict");
+    expect(c.sent).toHaveLength(1);
+  });
 });

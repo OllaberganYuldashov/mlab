@@ -5,7 +5,7 @@
  * - Tarmoq uzilsa: oxirgi holat brauzerda (localStorage, try/catch) va qayta urinish eksponensial
  *   (2 → 60 s) yoki `online` hodisasida. Sahifa qayta ochilsa, yuborilmagan nusxa tiklanadi.
  * - 409: ish boshqa oynada o'zgargan — foydalanuvchi tanlaydi (o'zimniki / serverdagi).
- * - 403 `lab_closed`: oyna yopildi — saqlash to'xtaydi, lokal nusxa qoladi.
+ * - 403 `lab_closed`: oyna yopildi — saqlash to'xtaydi, lokal nusxa qoladi; qayta ochilsa `resume()` (#594).
  * - 400 `invalid_text` (#561): matnda NUL yoki buzilgan Unicode — aniq xabar, belgi o'chirilgach saqlanadi.
  */
 import { api, type ApiSchema } from "../api";
@@ -57,6 +57,30 @@ export function clearLabDrafts(): void {
   } catch {
     // localStorage yo'q — tozalaydigan narsa ham yo'q.
   }
+}
+
+// #595: sessiya tugaganda kim chiqib ketgani (shu tab uchun). O'sha foydalanuvchi qayta kirsa,
+// lab qoralamalari o'chirilmaydi; boshqasi kirsa — `clearLabDrafts()` (umumiy kompyuter).
+const DRAFT_OWNER = "mlab:draft-owner";
+
+export function keepDraftsFor(owner: string): void {
+  try {
+    window.sessionStorage.setItem(DRAFT_OWNER, owner);
+  } catch {
+    // sessionStorage yo'q — qayta kirishda qoralamalar odatdagidek tozalanadi.
+  }
+}
+
+/** Kirishda: sessiyasi tugagan o'sha foydalanuvchi bo'lmasa — qoralamalarni tozalaydi. */
+export function clearLabDraftsUnlessOwner(owner: string): void {
+  let kept: string | null;
+  try {
+    kept = window.sessionStorage.getItem(DRAFT_OWNER);
+    window.sessionStorage.removeItem(DRAFT_OWNER);
+  } catch {
+    kept = null;
+  }
+  if (kept !== owner) clearLabDrafts();
 }
 
 export function readLocal(code: string): LocalCopy | null {
@@ -152,6 +176,7 @@ export class Autosave {
   private failures = 0;
   private cancelRetry: (() => void) | null = null;
   private stopped = false;
+  private closedByWindow = false;
 
   constructor(
     private readonly code: string,
@@ -246,6 +271,7 @@ export class Autosave {
         return;
       case "closed":
         this.stopped = true;
+        this.closedByWindow = true;
         this.onStatus({ kind: "closed" });
         return;
       case "error":
@@ -279,6 +305,20 @@ export class Autosave {
     writeLocal(this.code, null);
     this.onStatus({ kind: "idle" });
     return this.notebook;
+  }
+
+  /** #594: oyna yopilgani sababli to'xtagan (lokal nusxa saqlanib turibdi). */
+  get closed(): boolean {
+    return this.closedByWindow;
+  }
+
+  /** #594 (ACC-06): oyna qayta ochildi — saqlash davom etadi; yuborilmagan o'zgarish darhol ketadi. */
+  resume(): void {
+    if (!this.closedByWindow) return;
+    this.closedByWindow = false;
+    this.stopped = false;
+    if (this.dirty) void this.flush();
+    else this.onStatus({ kind: "idle" });
   }
 
   stop(): void {

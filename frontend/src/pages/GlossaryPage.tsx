@@ -4,6 +4,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import { fetchGlossary, type GlossaryTerm } from "../glossary";
 import { t } from "../i18n";
 import { Link } from "../Link";
+import { Skeleton } from "../ui";
 
 function groupLetter(term: string): string {
   const first = term.trim().charAt(0).toUpperCase();
@@ -65,7 +66,7 @@ export default function GlossaryPage() {
   ];
 
   return (
-    <main className="app glossary-page">
+    <main id="main" tabIndex={-1} className="app glossary-page">
       <Breadcrumbs items={crumbs} />
       <h1>{t("glossary.title")}</h1>
       <p className="muted-line">{t("glossary.subtitle")}</p>
@@ -85,7 +86,7 @@ export default function GlossaryPage() {
           </button>
         </div>
       ) : terms === null ? (
-        <p role="status">{t("common.loading")}</p>
+        <Skeleton variant="lines" lines={6} />
       ) : (
         <>
           <div className="glossary-toolbar">
