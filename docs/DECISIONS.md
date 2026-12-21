@@ -3,6 +3,10 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-21 (sessiyada)
+- **Modul kartochkalari kerak emas (#644, CNT-12):** ma'ruzalar sahifasida faqat har mavzuning ma'ruza, test va
+  laboratoriya holati belgilari qoladi (#601). SRS CNT-12 dagi "modul kartochkalari" iborasini egasi olib tashlaydi.
+
 ## 2026-12-10 (sessiyada — rejalashtirish, I6)
 - **Hammasi pilotdan oldin** (R2 deb belgilanganlardan tashqari): audit #535–#540 tuzatishlari va quyidagi yangi talablar
   — iteratsiya **I6 "Pilotdan oldin"**, issue'lar #542–#609. SRS o'zgarishlari — PR #541 (v2.2, egasi merge qiladi).
