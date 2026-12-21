@@ -335,6 +335,7 @@
 - `frontend/src/pages/SectionSettingsPanel.tsx` — OpenAPI `SectionSettings` ichki lug'atlarini `PatchedOverridesRequest` kalitlariga toraytiradi.
 - `frontend/src/pages/SectionWindowsPanel.tsx` — `AccessWindowRow.topic` va `state` OpenAPI'da umumiy `Record<string, unknown>` — shu yerda toraytiriladi.
 - `frontend/src/pages/SectionsPage.tsx`
+- `frontend/src/pages/StudentCardPage.tsx` — RPT-06 (#600): o'qituvchi uchun "Talaba kartasi" — profil, a'zolik, ballar, mavzular, topshirishlar, testlar,
 - `frontend/src/pages/StudentHome.tsx` — `MyMembership.status` OpenAPI'da `string` — `StatusEnum` ga toraytiriladi (`t("membership.*")`).
 - `frontend/src/pages/SystemStatusPage.tsx` — ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`).
 - `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
@@ -403,6 +404,7 @@
 - `frontend/e2e/session.spec.ts` — #595 (AUTH-02, #540 F3): mehmon chuqur havolasi va sessiya tugashi — login'ga `?next=` bilan.
 - `frontend/e2e/smoke.spec.ts`
 - `frontend/e2e/stlite.spec.ts` — LAB-08 (ADR-0008): A15 — `# app.py` katagi brauzerdagi Streamlit'da (stlite) prod CSP bilan ishga tushadi.
+- `frontend/e2e/student-card.spec.ts` — RPT-06 (#600): o'qituvchi guruh a'zolaridan talaba kartasiga o'tadi va lentani davom ettiradi.
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —
 - `frontend/e2e/system-status.spec.ts` — ADM-03 (I5-17, #316): super admin tizim holati kartochkalari (yorug' va qorong'i rejim) va yangilash.
 - `frontend/e2e/teacher-home.spec.ts` — UI-12 (#356; MON-01, SEC, NFR-12): o'qituvchi bosh sahifasi — guruhlar xulosasi (yorug' va qorong'i rejim).

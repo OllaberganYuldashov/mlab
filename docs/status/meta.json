@@ -6,7 +6,7 @@
    "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
    "current_release": "R1",
    "current_iteration": "I6",
-   "next_task": "#579 [UI] Laboratoriya va jonli panel: 2 variantli statik mock-up (docs/design)"
+   "next_task": "#591 [NFR-15] 375 px: gorizontal toshish va ixcham header menyusi (D-17, #540 F7)"
   }
  ]
 }

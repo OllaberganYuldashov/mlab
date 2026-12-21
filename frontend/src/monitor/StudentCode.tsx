@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
+import { Link } from "../Link";
 import CodeEditor from "../lab/CodeEditor";
 import type { Notebook } from "../lab/notebook";
 import MessageForm from "./MessageForm";
@@ -68,6 +69,12 @@ export default function StudentCode({
             {t("monitor.code.savedAt", { time: showTime(work.saved_at) })}
           </span>
         )}
+        <Link
+          to={`/sections/${sectionId}/students/${student.id}`}
+          aria-label={t("studentCard.openFor", { name: student.full_name })}
+        >
+          {t("studentCard.open")}
+        </Link>
         <button type="button" onClick={onClose}>
           {t("monitor.code.close")}
         </button>

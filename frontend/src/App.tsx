@@ -1,4 +1,11 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { api, SESSION_EXPIRED, type Me } from "./api";
 import { t } from "./i18n";
 import type { SectionTab } from "./pages/SectionPage";
@@ -6,7 +13,11 @@ import { isPublicPath, loginUrl, nextParam } from "./nav";
 import { Link } from "./Link";
 import ErrorBoundary from "./ErrorBoundary";
 import SiteHeader from "./SiteHeader";
-import { clearLabDrafts, clearLabDraftsUnlessOwner, keepDraftsFor } from "./lab/autosave";
+import {
+  clearLabDrafts,
+  clearLabDraftsUnlessOwner,
+  keepDraftsFor,
+} from "./lab/autosave";
 import { usePageView } from "./activity/usePageView";
 import { navigate, usePath } from "./router";
 import "./styles/tokens.css";
@@ -29,6 +40,7 @@ const LecturePage = lazy(() => import("./pages/LecturePage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
 const TopicsPage = lazy(() => import("./pages/TopicsPage"));
 const SectionPage = lazy(() => import("./pages/SectionPage"));
+const StudentCardPage = lazy(() => import("./pages/StudentCardPage"));
 const MonitorPage = lazy(() => import("./pages/MonitorPage"));
 const MyDataPage = lazy(() => import("./pages/MyDataPage"));
 const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
@@ -37,7 +49,9 @@ const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
 const SectionsPage = lazy(() => import("./pages/SectionsPage"));
 const ReportsPage = lazy(() => import("./pages/ReportsPage"));
-const VerifyCertificatePage = lazy(() => import("./pages/VerifyCertificatePage"));
+const VerifyCertificatePage = lazy(
+  () => import("./pages/VerifyCertificatePage"),
+);
 
 function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
@@ -85,7 +99,9 @@ function Home({ me }: { me: Me | null }) {
         )}
       </div>
       {me?.role === "student" && <StudentHome />}
-      {isStaffRole(me?.role) && <TeacherHome canCreate={me?.role === "instructor"} />}
+      {isStaffRole(me?.role) && (
+        <TeacherHome canCreate={me?.role === "instructor"} />
+      )}
     </main>
   );
 }
@@ -190,15 +206,22 @@ export default function App() {
     // GRD-06 (#308): QR havolasi — ochiq sahifa, kirish yoki parol almashtirish talab qilinmaydi.
     const verifyMatch = /^\/verify\/([^/]{1,128})$/.exec(path);
     if (verifyMatch?.[1]) {
-      return <VerifyCertificatePage key={verifyMatch[1]} token={verifyMatch[1]} />;
+      return (
+        <VerifyCertificatePage key={verifyMatch[1]} token={verifyMatch[1]} />
+      );
     }
     if (!me && !isPublicPath(path)) return null; // effekt login'ga yo'naltiradi (#595)
     const forcedPath = me?.must_change_password ? "/change-password" : path;
     const joinMatch = /^\/join\/([A-Za-z0-9_-]{1,64})$/.exec(forcedPath);
-    if (joinMatch?.[1]) return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
-    const datasetLabMatch = /^\/datasets\/([a-z0-9_]{1,64})\/lab$/.exec(forcedPath);
+    if (joinMatch?.[1])
+      return <JoinPage key={joinMatch[1]} token={joinMatch[1]} me={me} />;
+    const datasetLabMatch = /^\/datasets\/([a-z0-9_]{1,64})\/lab$/.exec(
+      forcedPath,
+    );
     if (datasetLabMatch?.[1] && me?.role === "student") {
-      return <DatasetLabPage key={datasetLabMatch[1]} name={datasetLabMatch[1]} />;
+      return (
+        <DatasetLabPage key={datasetLabMatch[1]} name={datasetLabMatch[1]} />
+      );
     }
     const labMatch = /^\/labs\/([A-Z][0-9]{2})$/.exec(forcedPath);
     if (labMatch?.[1] && me?.role === "student") {
@@ -210,15 +233,37 @@ export default function App() {
     }
     const topicMatch = /^\/topics\/([A-Z][0-9]{2})$/.exec(forcedPath);
     if (topicMatch?.[1] && me) {
-      return <LecturePage key={topicMatch[1]} code={topicMatch[1]} isStudent={me.role === "student"} />;
+      return (
+        <LecturePage
+          key={topicMatch[1]}
+          code={topicMatch[1]}
+          isStudent={me.role === "student"}
+        />
+      );
     }
     const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
     if (monitorMatch && isStaffRole(me?.role)) {
-      return <MonitorPage key={monitorMatch[1]} sectionId={Number(monitorMatch[1])} />;
+      return (
+        <MonitorPage
+          key={monitorMatch[1]}
+          sectionId={Number(monitorMatch[1])}
+        />
+      );
     }
-    const sectionMatch = /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|gradebook|integrity))?$/.exec(
-      forcedPath,
-    );
+    const cardMatch = /^\/sections\/(\d+)\/students\/(\d+)$/.exec(forcedPath);
+    if (cardMatch && isStaffRole(me?.role)) {
+      return (
+        <StudentCardPage
+          key={`${cardMatch[1]}-${cardMatch[2]}`}
+          sectionId={Number(cardMatch[1])}
+          studentId={Number(cardMatch[2])}
+        />
+      );
+    }
+    const sectionMatch =
+      /^\/sections\/(\d+)(?:\/(members|settings|windows|chat|gradebook|integrity))?$/.exec(
+        forcedPath,
+      );
     if (sectionMatch && isStaffRole(me?.role)) {
       return (
         <SectionPage
@@ -249,7 +294,11 @@ export default function App() {
                 clearLabDraftsUnlessOwner(user.hemis_id);
                 setSessionExpired(false);
                 setMe(user);
-                navigate(user.must_change_password ? "/change-password" : (nextParam() ?? "/"));
+                navigate(
+                  user.must_change_password
+                    ? "/change-password"
+                    : (nextParam() ?? "/"),
+                );
               }}
             />
           </>
@@ -295,7 +344,8 @@ export default function App() {
         if (me.role === "student") return <MyScoresPage />;
         return <NotFound />;
       case "/sections":
-        if (isStaffRole(me?.role)) return <SectionsPage canCreate={me?.role === "instructor"} />;
+        if (isStaffRole(me?.role))
+          return <SectionsPage canCreate={me?.role === "instructor"} />;
         return <NotFound />;
       case "/reports":
         if (isStaffRole(me?.role)) return <ReportsPage />;
@@ -310,7 +360,12 @@ export default function App() {
 
   return (
     <>
-      <SiteHeader key={me?.hemis_id ?? "anon"} me={me} path={path} onLogout={logout} />
+      <SiteHeader
+        key={me?.hemis_id ?? "anon"}
+        me={me}
+        path={path}
+        onLogout={logout}
+      />
       {logoutFailed && (
         <div className="app">
           <p role="alert" className="alert alert-error">

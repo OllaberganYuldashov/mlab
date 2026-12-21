@@ -3,6 +3,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { api, type ApiSchema, fieldErrors } from "../api";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
+import { Link } from "../Link";
 
 type GradebookOut = ApiSchema<"GradebookOut">;
 type GradebookColumn = ApiSchema<"ColumnOut">;
@@ -532,7 +533,13 @@ export default function SectionGradebookPanel({
                 {data.results.map((row) => (
                   <tr key={row.student.id}>
                     <th scope="row" className="gradebook-student-cell">
-                      <div>{row.student.full_name}</div>
+                      <div>
+                        <Link
+                          to={`/sections/${sectionId}/students/${row.student.id}`}
+                        >
+                          {row.student.full_name}
+                        </Link>
+                      </div>
                       <div className="muted gradebook-hemis">
                         {row.student.hemis_id}
                       </div>
