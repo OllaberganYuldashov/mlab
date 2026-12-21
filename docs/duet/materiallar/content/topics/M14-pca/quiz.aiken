@@ -1,0 +1,174 @@
+PCA birinchi bosh komponentni (PC1) qanday tanlaydi?
+A) Proyeksiyalar dispersiyasi eng katta bo'ladigan yo'nalish sifatida
+B) Nishon bilan korrelyatsiyasi eng yuqori bo'lgan asl ustun sifatida
+C) Dispersiyasi eng katta bo'lgan asl ustunning o'zi sifatida
+D) Sinflarni eng yaxshi ajratadigan yo'nalish sifatida
+ANSWER: A
+
+Ikkinchi bosh komponent (PC2) qaysi shartni bajaradi?
+A) PC1 ga parallel, lekin dispersiyasi kichikroq
+B) Dispersiyasi eng kichik bo'lgan yo'nalish
+C) Dispersiyasi PC1 dan keyingi o'rinda turgan asl ustun, PC1 ga bog'liq emas
+D) PC1 ga perpendikulyar yo'nalishlar ichida dispersiyasi eng katta
+ANSWER: D
+
+Uchta nuqta (−1, −2), (0, 0), (1, 2) bitta to'g'ri chiziqda yotadi. explained_variance_ratio_[0] nechaga teng?
+A) 0.8
+B) 1.0
+C) 0.5
+D) 0.2
+ANSWER: B
+
+13 ta belgili ma'lumotga PCA(n_components=3).fit(X) qo'llandi. pca.components_ ning shakli qanday?
+A) (13, 3)
+B) (3, 13)
+C) (len(X), 3)
+D) (3,)
+ANSWER: B
+
+Barcha komponentlar saqlanganda (n_components berilmaganda) komponentlar dispersiyalari yig'indisi haqida nima deyish mumkin?
+A) Asl dispersiyalar yig'indisidan doim kichik, chunki PCA siqadi
+B) Har doim 1 ga teng, chunki komponentlar normallangan
+C) Belgilar soniga teng, ma'lumot qanday bo'lishidan qat'i nazar
+D) Asl belgilar dispersiyalari yig'indisiga teng
+ANSWER: D
+
+Ikki kompyuterda PC1 [0.85, 0.53] va [−0.85, −0.53] chiqdi. Bu qanday izohlanadi?
+A) Ma'lumotlardan biri buzilgan
+B) Ikkinchi natijada PC1 va PC2 almashib qolgan
+C) Bu bir xil o'q, yo'nalish ishorasi ixtiyoriy
+D) svd_solver="full" berilmagani uchun komponent noto'g'ri topilgan
+ANSWER: C
+
+"PCA(n_components=2) eng muhim 2 ta asl ustunni tanlaydi" degan gap nega noto'g'ri?
+A) PCA eng muhim emas, aksincha eng kam dispersiyali 2 ta asl ustunni tanlaydi
+B) PCA ustunlarni emas, qatorlarni tanlaydi
+C) PCA asl ustunlarni emas, ularning aralashmasidan yangi o'qlar quradi
+D) PCA 2 ta ustunni tasodifiy tanlaydi
+ANSWER: C
+
+Nega turli birlikdagi belgilarda PCA dan oldin standartlashtirish kerak?
+A) Aks holda katta birlikdagi belgi dispersiyani egallab, PC1 ni o'ziga buradi
+B) PCA faqat 0 va 1 orasidagi sonlar bilan ishlaydi
+C) Standartlashtirish komponentlar sonini avtomatik tanlaydi
+D) Standartlashtirishsiz explained_variance_ratio_ yig'indisi 1 dan oshib ketadi
+ANSWER: A
+
+Masshtabsiz ma'lumotda PCA ulushlari [0.999, 0.001, 0.000]. Birinchi navbatda nimani tekshirasiz?
+A) Ustunlar dispersiyalarini: bittasi boshqalardan juda katta emasmi
+B) svd_solver ni "randomized" ga almashtirib, natija o'zgarishini
+C) Komponentlar sonini 0.95 qilib qayta hisoblashni
+D) Nishon ustuni X ichida qolib ketmaganini
+ANSWER: A
+
+Qaysi holatda PCA dan oldin standartlashtirish majburiy emas?
+A) Belgilar soni 10 dan kam bo'lsa, chunki masshtab ta'siri sezilmaydi
+B) Barcha belgilar bir xil birlikda bo'lsa, masalan rasm piksellari
+C) Nishon ustuni toifaviy bo'lsa
+D) n_components 2 dan katta bo'lsa
+ANSWER: B
+
+explained_variance_ratio_ = [0.45, 0.25, 0.15, 0.08, 0.04, 0.03]. 95% qoidasi bo'yicha nechta komponent olinadi?
+A) 5
+B) 4
+C) 6
+D) 3
+ANSWER: A
+
+yigma = np.array([0.60, 0.85, 0.92, 0.99]) bo'lsa, int(np.argmax(yigma >= 0.9)) + 1 nimani qaytaradi?
+A) 2
+B) 3
+C) 4
+D) 1
+ANSWER: B
+
+PCA(n_components=0.95, svd_solver="full") nimani bildiradi?
+A) Dispersiyaning kamida 95% ini saqlaydigan eng kam komponentlar olinadi
+B) Belgilarning 95% i saqlanib, 5% i o'chiriladi
+C) 95 ta komponent olinadi
+D) Model aniqligi kamida 0.95 bo'ladigan komponentlar soni olinadi
+ANSWER: A
+
+pca = PCA(n_components=0.95, svd_solver="full").fit(X) dan keyin tanlangan komponentlar soni qayerda?
+A) pca.n_components
+B) pca.n_components_
+C) len(pca.explained_variance_ratio_) - 1
+D) pca.components_.shape[1]
+ANSWER: B
+
+Avtomatik baholanadigan topshiriqda PCA nega svd_solver="full" bilan beriladi?
+A) "full" barcha komponentlarni majburan saqlab qolgani uchun
+B) Boshqa usullar standartlashtirilgan ma'lumot bilan ishlamaydi
+C) Hisob aniq va takrorlanadigan bo'lishi uchun
+D) "full" har doim eng tez usul bo'lgani uchun
+ANSWER: C
+
+svd_solver="randomized" ning xususiyati qaysi?
+A) Katta ma'lumot uchun tez, lekin taqribiy va tasodifga tayanadi
+B) Eng aniq usul, lekin juda sekin, shuning uchun kichik ma'lumotda ishlatiladi
+C) Komponentlarni tasodifiy tartibda qaytaradi
+D) Faqat ikki komponent hisoblay oladi
+ANSWER: A
+
+PCA(n_components=0.95, svd_solver="randomized").fit(X) chaqirilsa nima bo'ladi?
+A) 95% saqlaydigan komponentlar taqribiy topiladi
+B) 0.95 yaxlitlanib, 1 ta komponent olinadi
+C) svd_solver avtomatik "full" ga almashtiriladi
+D) Xato chiqadi, bu usulda n_components butun son bo'lishi kerak
+ANSWER: D
+
+Nega PCA modelga pipeline ichida ulanadi?
+A) Pipeline PCA komponentlar sonini cross-validation yordamida o'zi tanlab beradi
+B) PCA pipeline siz LogisticRegression bilan ishlamaydi
+C) PCA ham ma'lumotdan o'rganadi, u faqat o'qitish qismida o'qitilishi kerak
+D) Pipeline PCA natijasini standartlashtiradi
+ANSWER: C
+
+Talaba PCA ni butun X da o'qitib, keyin ma'lumotni train/test ga bo'ldi va 0.95 aniqlik oldi. Bahoga qanday qarash kerak?
+A) Ishonchli, chunki PCA nishonga qaramaydi
+B) Juda past baholangan, PCA keyin qo'llanishi kerak edi
+C) Ishonchsiz, chunki PCA test qismida umuman ishlatilmagan
+D) Biroz optimistik, PCA test qatorlarini ham ko'rgan
+ANSWER: D
+
+Test aniqligi: 1 komponent 0.63, 6 komponent 0.99, PCA siz (40 belgi) 0.97. Eng asosli xulosa qaysi?
+A) Komponentlar qancha ko'p bo'lsa, aniqlik shuncha yuqori
+B) PCA har doim aniqlikni oshiradi, uni doim qo'llash kerak
+C) 1 komponent yetarli, chunki u eng katta dispersiyani saqlaydi
+D) Foydali axborot taxminan 6 ta yo'nalishda, qolganlari asosan takror va shovqin
+ANSWER: D
+
+PCA va logistik regressiya uchun qaysi pipeline to'g'ri tartibda?
+A) make_pipeline(PCA(n_components=5), StandardScaler(), LogisticRegression())
+B) make_pipeline(StandardScaler(), LogisticRegression(), PCA(n_components=5))
+C) make_pipeline(LogisticRegression(), PCA(n_components=5), StandardScaler())
+D) make_pipeline(StandardScaler(), PCA(n_components=5), LogisticRegression())
+ANSWER: D
+
+pca.inverse_transform(pca.transform(X)) nima qaytaradi?
+A) X ning aynan o'zini, har qanday n_components da
+B) Faqat tashlab yuborilgan komponentlarni
+C) Asl o'lchovdagi, faqat saqlangan komponentlardan tiklangan yaqinlashuvni
+D) Komponentlar sonicha ustundan iborat siqilgan ma'lumotni, ya'ni transform natijasini
+ANSWER: C
+
+PCA barcha komponentlar bilan (n_components berilmasdan) o'qitildi. Tiklash xatosi qancha bo'ladi?
+A) Taxminan 1
+B) Yo'qotilgan dispersiya ulushiga, ya'ni 0.05 ga teng
+C) Taxminan 0
+D) Belgilar soniga teng
+ANSWER: C
+
+PC1 dispersiyaning 98.6% ini saqladi, lekin faqat PC1 bilan aniqlik 0.96 dan 0.57 ga tushdi. Sabab nima?
+A) Model overfitting holatiga tushgan
+B) Sinf axboroti kichik dispersiyali yo'nalishda qolib ketgan
+C) PC1 ishorasi teskari chiqqani uchun sinflar almashgan
+D) 98.6% yetarli emas, 99% dan ko'p saqlansa aniqlik albatta tiklanadi
+ANSWER: B
+
+Ma'lumot spiral shaklidagi egri sirtda yotsa, PCA nega yaxshi ishlamaydi?
+A) PCA faqat chiziqli proyeksiyalar quradi
+B) PCA faqat ikki o'lchovli ma'lumot bilan ishlaydi
+C) Spiralda dispersiya nolga teng
+D) PCA egri ma'lumotda standartlashtirishni talab qilmaydi
+ANSWER: A

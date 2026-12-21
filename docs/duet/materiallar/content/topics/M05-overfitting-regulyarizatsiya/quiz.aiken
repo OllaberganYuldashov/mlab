@@ -1,0 +1,174 @@
+Overfitting qaysi belgi bilan tavsiflanadi?
+A) O'qitish xatosi katta, test xatosi ham katta
+B) O'qitish va test xatolari kichik va bir-biriga yaqin
+C) O'qitish xatosi kichik, test xatosi ancha katta
+D) Test xatosi o'qitish xatosidan sezilarli kichik
+ANSWER: C
+
+Model natijalari: o'qitish R² = 0.99, test R² = 0.41. Eng to'g'ri tashxis qaysi?
+A) Overfitting
+B) Underfitting
+C) Muvozanatli model
+D) Test to'plami juda katta olingan
+ANSWER: A
+
+Model natijalari: o'qitish MSE = 0.45, test MSE = 0.47, nishon 0..1 oralig'ida. Eng to'g'ri tashxis qaysi?
+A) Overfitting
+B) Muvozanatli model
+C) Ma'lumot sizishi
+D) Underfitting
+ANSWER: D
+
+Faqat "o'qitishda R² = 0.99" degan ma'lumot model haqida nimani aytadi?
+A) Faqat o'qitish ma'lumotini yaxshi eslab qolganini
+B) Model yangi ma'lumotda ham 0.99 atrofida natija berishini
+C) Model albatta overfitting holatida ekanini, chunki R² juda yuqori
+D) Model albatta underfitting holatida
+ANSWER: A
+
+15 ta o'qitish nuqtasiga 12-darajali polinom moslandi. Nega u testda 3-darajali polinomdan ancha yomon ishladi?
+A) 13 ta parametr har bir shovqinli nuqtaga egilib o'tishga yetarli
+B) Yuqori darajali polinomlar o'qitishni oxirigacha yakunlay olmaydi
+C) 12-darajali polinom sinusni umuman ifodalay olmaydi
+D) Test nuqtalari boshqa qonuniyatdan olingan
+ANSWER: A
+
+Bias (siljish) nimani bildiradi?
+A) O'qitish ma'lumoti o'zgarganda modelning qanchalik o'zgarishini
+B) Ma'lumotdagi tasodifiy shovqin miqdorini
+C) Test to'plamining o'qitish to'plamiga nisbatini
+D) Model tuzilishining o'zidan kelib chiqadigan tizimli xatoni
+ANSWER: D
+
+Variance (dispersiya) yuqori bo'lgan model qanday xatti-harakat qiladi?
+A) O'qitish ma'lumotidagi kichik o'zgarishga keskin javob beradi
+B) Har qanday ma'lumotda deyarli bir xil to'g'ri chiziq chizadi
+C) O'qitish ma'lumotidagi asosiy bog'liqlikni ham ushlay olmaydi
+D) Faqat test to'plamida ishlaydi
+ANSWER: A
+
+Model murakkabligi oshirilganda bias va variance odatda qanday o'zgaradi?
+A) Ikkalasi ham kamayadi
+B) Bias kamayadi, variance ortadi
+C) Bias ortadi, variance kamayadi
+D) Ikkalasi ham ortadi
+ANSWER: B
+
+Murakkablik bo'yicha test xatosi grafigi odatda qanday shaklda bo'ladi?
+A) Doim tushib boradi: murakkab model har doim yaxshiroq
+B) Doim ko'tarilib boradi: sodda model har doim yaxshiroq
+C) Murakkablikka bog'liq bo'lmagan to'g'ri chiziq
+D) U shaklida: avval tushadi, keyin yana ko'tariladi
+ANSWER: D
+
+Datasetga yana 10 barobar ko'p misol qo'shildi, model esa o'zgarmadi. Variance ga nima bo'ladi?
+A) Odatda ortadi, chunki ma'lumot ko'paydi va tarqalish oshdi
+B) Odatda kamayadi
+C) O'zgarmaydi, variance faqat modelga bog'liq
+D) Nolga tushadi va bias ham yo'qoladi
+ANSWER: B
+
+Giperparametr nima?
+A) O'qitishdan oldin beriladigan sozlama
+B) Model o'qitish paytida ma'lumotdan topadigan og'irlik
+C) Test to'plamidagi eng katta xato qiymati, model sifatining chegarasi
+D) Nishon ustunining o'rtacha qiymati
+ANSWER: A
+
+Uchta to'plamdan qaysi biri giperparametrni tanlash uchun ishlatiladi?
+A) O'qitish to'plami, chunki u eng katta
+B) Test to'plami, chunki u xolis
+C) Tekshiruv to'plami
+D) Uchalasi birlashtirilgan holda
+ANSWER: C
+
+Talaba alpha ni test to'plamidagi R² bo'yicha tanladi va hisobotga o'sha R² ni yozdi. Asosiy muammo nima?
+A) Hech qanday muammo yo'q, test to'plami aynan shu uchun
+B) alpha ni o'qitish R² bo'yicha tanlash kerak edi
+C) Hisobotdagi R² optimistik bo'lib qoladi
+D) Faqat test to'plami kichik bo'lsa muammo bo'ladi
+ANSWER: C
+
+Tekshiruv MSE: daraja 2 — 0.31, daraja 4 — 0.11, daraja 8 — 0.28. min(val_xato, key=val_xato.get) qaysi darajani qaytaradi?
+A) 2
+B) 4
+C) 8
+D) 0.11
+ANSWER: B
+
+Tekshiruv to'plami kichik bo'lsa giperparametr tanlashda qanday muammo yuzaga keladi?
+A) Model o'qitilmay qoladi, chunki ma'lumot yetmaydi
+B) Test to'plamidan foydalanishga to'g'ri keladi
+C) Tanlov tasodifiy bo'linishga bog'liq bo'lib qoladi
+D) Giperparametrlar avtomatik nolga teng bo'ladi
+ANSWER: C
+
+Ridge (L2) regulyarizatsiyasida yo'qotishga qanday jarima qo'shiladi?
+A) α · Σ |wⱼ|
+B) α · Σ wⱼ²
+C) α · max |wⱼ|
+D) α · (Σ wⱼ)²
+ANSWER: B
+
+MSE = 0.12, og'irliklar w = (0.5, 0.4), α = 0.1. Ridge bo'yicha jami yo'qotish nechaga teng?
+A) 0.21
+B) 0.12
+C) 0.131
+D) 0.161
+ANSWER: D
+
+MSE = 0.10, w = (3, −3), α = 0.1. Lasso bo'yicha jami yo'qotish nechaga teng?
+A) 1.90
+B) 0.70
+C) 0.10
+D) 0.40
+ANSWER: B
+
+Ridge va Lasso orasidagi asosiy amaliy farq qaysi?
+A) Ridge og'irliklarni kattalashtiradi, Lasso kichraytiradi
+B) Lasso faqat tasniflashda, Ridge faqat regressiyada ishlaydi
+C) Lasso og'irliklarni aynan nolga tushira oladi
+D) Ridge masshtablashni talab qilmaydi, Lasso talab qiladi
+ANSWER: C
+
+alpha juda katta qilib olinsa Ridge modeli bilan nima bo'ladi?
+A) Model overfittingga tushadi, chunki jarima kuchli
+B) Og'irliklar jarimani qoplash uchun cheksiz kattalashadi
+C) Model oddiy chiziqli regressiyaga aylanadi
+D) Model underfittingga tushadi
+ANSWER: D
+
+500 ta belgidan faqat 20 tasi muhim deb gumon qilinadi va model tushunarli bo'lishi kerak. Qaysi tanlov ma'qul?
+A) Ridge, chunki u belgilarni nolga tushiradi
+B) Regulyarizatsiyasiz chiziqli regressiya, chunki belgilar ko'p
+C) Lasso, chunki u belgi tanlaydi
+D) Ridge, chunki Lasso 100 tadan ortiq belgi bilan ishlamaydi
+ANSWER: C
+
+alpha 1 dan 20 ga oshirilganda Lasso'da nol og'irliklar 4 tadan 8 taga oshdi, test R² esa 0.92 dan 0.70 ga tushdi. Sababi nima?
+A) Lasso yaqinlashmadi, max_iter ni oshirish kifoya
+B) Test to'plami alpha bilan birga o'zgarib qoldi
+C) Nol og'irliklar ko'paysa R² doim oshishi kerak edi
+D) Jarima haddan oshib, muhim belgilar ham o'chdi
+ANSWER: D
+
+Nega Ridge yoki Lasso'dan oldin belgilar standartlashtiriladi?
+A) Standartlashtirish modelni tezroq overfitting qilishi uchun
+B) Jarima barcha ustunlarga teng ta'sir qilishi uchun
+C) scikit-learn standartlashtirilmagan ma'lumotni qabul qilmaydi
+D) Nishon ustunini 0 va 1 oralig'iga keltirish uchun
+ANSWER: B
+
+Ma'lumot sizishiga yo'l qo'ymaydigan to'g'ri tartib qaysi?
+A) Bo'lish, scaler.fit(X_train), keyin ikkala qismga transform
+B) Avval scaler.fit_transform(X), so'ng train/test ga bo'lish
+C) scaler.fit(X_test), so'ng ikkala qismga transform
+D) Avval bo'lish, so'ng har qismga alohida fit_transform
+ANSWER: A
+
+Lasso o'qitilganda ConvergenceWarning chiqdi. Birinchi navbatda nima qilish to'g'ri?
+A) max_iter ni oshirish va masshtabni tekshirish
+B) alpha ni nolga tenglashtirib, jarimani butunlay olib tashlash
+C) Ogohlantirishni e'tiborsiz qoldirish, u natijaga ta'sir qilmaydi
+D) Test to'plamini kattalashtirib, o'qitishni qayta boshlash
+ANSWER: A

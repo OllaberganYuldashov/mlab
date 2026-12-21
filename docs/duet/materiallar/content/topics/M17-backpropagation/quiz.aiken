@@ -1,0 +1,174 @@
+Gradient tushishda og'irlik qaysi qoida bilan yangilanadi?
+A) w ← w + η · ∂L/∂w
+B) w ← η · ∂L/∂w
+C) w ← w − η · ∂L/∂w
+D) w ← w − ∂L/∂η
+ANSWER: C
+
+f(w) = (w − 3)², w = 0, η = 0.1. Bitta gradient tushish qadamidan keyin w nechaga teng?
+A) 0.6
+B) −0.6
+C) 0.3
+D) 6
+ANSWER: A
+
+f(w) = (w − 3)² uchun η = 0.9 tanlandi. 25 qadamda w qanday harakat qiladi?
+A) Minimumga bir tomondan, sekin yaqinlashadi
+B) Har qadamda minimumdan uzoqlashib, tarqaladi
+C) Birinchi qadamdayoq aynan minimumga tushadi
+D) Minimumdan sakrab o'tib, tebranib unga yaqinlashadi
+ANSWER: D
+
+loss_curve_ birinchi 200 davrda deyarli to'g'ri chiziq bo'ylab juda sekin tushmoqda, sakrashlar yo'q. Birinchi navbatda nima qilish ma'qul?
+A) O'rganish tezligini oshirib ko'rish
+B) O'rganish tezligini yana kamaytirish
+C) alpha ni oshirib, jarimani kuchaytirish
+D) Yashirin qatlamlar sonini oshirish
+ANSWER: A
+
+Backpropagation va optimizator vazifalari qanday taqsimlangan?
+A) Backpropagation gradientni hisoblaydi, optimizator og'irlikni yangilaydi
+B) Backpropagation og'irlikni yangilaydi, optimizator yo'qotishni hisoblaydi
+C) Ikkalasi ham faqat oldinga o'tishni bajaradi
+D) Optimizator gradientni hisoblaydi, backpropagation esa η ni tanlaydi
+ANSWER: A
+
+Zanjir w → z → a → L uchun zanjir qoidasi qaysi?
+A) ∂L/∂w = ∂L/∂a + ∂a/∂z + ∂z/∂w
+B) ∂L/∂w = ∂L/∂a · ∂a/∂z · ∂z/∂w
+C) ∂L/∂w = ∂L/∂z · ∂z/∂a · ∂a/∂w
+D) ∂L/∂w = ∂L/∂a / (∂a/∂z · ∂z/∂w)
+ANSWER: B
+
+Sigmoid hosilasini chiqish a = σ(z) orqali qanday yozish mumkin?
+A) a · (1 − a)
+B) 1 − a²
+C) a²
+D) 1 / (1 + a)
+ANSWER: A
+
+Sigmoidli neyronda a = 0.8, y = 1, x = 0.5, yo'qotish L = (a − y)². ∂L/∂w nechaga teng?
+A) −0.064
+B) −0.2
+C) 0.032
+D) −0.032
+ANSWER: D
+
+Sigmoidli neyronda a = 0.5, y = 1, x = 2, L = (a − y)². ∂L/∂b nechaga teng?
+A) −0.5
+B) −1.0
+C) −0.25
+D) 0.25
+ANSWER: C
+
+Tarmoq x → h = tanh(w₁x) → ŷ = w₂h, L = ½(ŷ − y)². ŷ − y = −0.1, h = 0.5. ∂L/∂w₂ nechaga teng?
+A) −0.1
+B) −0.075
+C) 0.05
+D) −0.05
+ANSWER: D
+
+∂L/∂w₁ = (ŷ − y) · w₂ · (1 − h²) · x formulasida w₂ nega qatnashadi?
+A) w₂ o'rganish tezligi vazifasini bajaradi
+B) w₂ yashirin qatlamning faollashtirish funksiyasi
+C) Formula xato, w₂ faqat ∂L/∂w₂ da bo'lishi kerak
+D) Xato yashirin neyronga w₂ orqali qaytadi
+ANSWER: D
+
+Talaba ikki qatlamli tarmoqda avval w₂ ni yangiladi, so'ng ∂L/∂w₁ ni yangi w₂ bilan hisobladi. Bu qanday xato?
+A) Hech qanday xato yo'q, tartib ahamiyatsiz
+B) w₁ ni umuman yangilash kerak emas edi
+C) w₁ gradienti eski og'irliklarga mos emas
+D) Faqat η kichik bo'lsa xato, katta bo'lsa to'g'ri
+ANSWER: C
+
+w bo'yicha markaziy sonli hosila qanday hisoblanadi?
+A) (L(w + ε) − L(w)) / (2ε)
+B) (L(w + ε) − L(w − ε)) / (2ε)
+C) (L(w + ε) + L(w − ε)) / (2ε)
+D) L(w + ε) − L(w − ε)
+ANSWER: B
+
+Sonli hosila nega o'qitishda emas, faqat gradientni tekshirishda ishlatiladi?
+A) Sonli hosila har doim noto'g'ri qiymat beradi
+B) Sonli hosila faqat bitta qatlamli tarmoqda ishlaydi
+C) Har og'irlik uchun alohida oldinga o'tish kerak, bu juda sekin
+D) Sonli hosila manfiy gradientni hisoblay olmaydi
+ANSWER: C
+
+Analitik gradient 0.42, sonli hosila −0.42 chiqdi. Eng ehtimolli sabab qaysi?
+A) Analitik formulada ishora xatosi bor
+B) ε juda kichik olingan
+C) Sonli hosila hech qachon analitikka mos kelmaydi
+D) O'rganish tezligi noto'g'ri tanlangan
+ANSWER: A
+
+X shakli (4, 2), W1 shakli (2, 3). Orqaga o'tishda d_W1 = X.T @ d_z1 qanday shaklda bo'ladi?
+A) (4, 3)
+B) (2, 3)
+C) (3, 2)
+D) (4, 2)
+ANSWER: B
+
+Yashirin qatlam h shakli (4, 3), chiqish gradienti d_z2 shakli (4, 1). W2 gradienti qaysi ifoda bilan hisoblanadi?
+A) h.T @ d_z2
+B) d_z2 @ h
+C) h @ d_z2.T
+D) d_z2.T @ W2
+ANSWER: A
+
+Sigmoid chiqish va log-loss birga ishlatilganda chiqish neyronining chiziqli qismi bo'yicha gradient nimaga teng?
+A) (p − y) · p · (1 − p)
+B) −log p
+C) p − y
+D) y − p²
+ANSWER: C
+
+Siljish gradienti d_b1 nega d_z1.sum(axis=0) bilan hisoblanadi?
+A) Siljish faqat birinchi misolga qo'shilgan
+B) Siljish har bir misolga qo'shilgan, hissalar yig'iladi
+C) axis=0 neyronlar bo'yicha yig'adi
+D) Siljish gradienti doim nol, yig'indi uni nolga tenglaydi
+ANSWER: B
+
+Orqaga o'tishda oldinga o'tishdagi h va z qiymatlari nega saqlanadi?
+A) Ular keyingi davrda kirish sifatida ishlatiladi
+B) Mahalliy hosilalar shu qiymatlarga bog'liq
+C) Ular o'rganish tezligini tanlash uchun kerak
+D) Ular faqat grafik chizish uchun kerak
+ANSWER: B
+
+60000 misolli datasetda batch o'lchami 128 bilan 5 davr o'qitildi. Nechta og'irlik yangilanishi bo'ldi?
+A) 2340
+B) 5
+C) 300000
+D) 2345
+ANSWER: D
+
+Bir xil 20 davrda mini-batch (32) to'liq batch'dan nega yaqinroq natijaga keldi?
+A) Mini-batch gradienti har doim aniqroq bo'ladi
+B) Mini-batch o'rganish tezligini avtomatik oshiradi
+C) Bir davrda ancha ko'p yangilanish bajarildi
+D) To'liq batch gradienti noto'g'ri yo'nalishni ko'rsatadi
+ANSWER: C
+
+Sigmoid hosilasining eng katta qiymati 0.25. 5 qatlamda bu ko'paytuvchilar ko'paytmasi eng ko'pi bilan nechaga teng?
+A) 1.25
+B) ≈ 0.0156
+C) 0.25
+D) ≈ 0.00098
+ANSWER: D
+
+20 qatlamli sigmoidli tarmoqda oxirgi qatlamlar o'rganmoqda, birinchi qatlamlar og'irliklari deyarli o'zgarmayapti. Eng to'g'ri chora qaysi?
+A) O'rganish tezligini 100 barobar kamaytirish
+B) Yashirin qatlamlarda ReLU ga o'tish
+C) alpha ni oshirib, L2 jarimani kuchaytirish
+D) Batch o'lchamini bitta misolgacha kamaytirish
+ANSWER: B
+
+O'qitish davomida yo'qotish birdan nan ga aylandi, undan oldin og'irliklar juda kattalashgan. Eng to'g'ri tashxis qaysi?
+A) Portlayotgan gradient
+B) Yo'qolayotgan gradient
+C) Overfitting
+D) Mini-batch juda kichik tanlangan
+ANSWER: A

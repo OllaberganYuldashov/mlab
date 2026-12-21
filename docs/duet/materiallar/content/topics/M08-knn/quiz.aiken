@@ -1,0 +1,174 @@
+KNeighborsClassifier da fit chaqirilganda asosan nima sodir bo'ladi?
+A) Har bir belgi uchun og'irliklar gradient tushish bilan topiladi
+B) Har sinfning markazi hisoblanib, faqat markazlar saqlanadi
+C) Ma'lumot saqlab qo'yiladi, hisob bashoratda bajariladi
+D) Eng yaxshi k qiymati o'qitish ma'lumotidan avtomatik tanlanadi
+ANSWER: C
+
+KNeighborsClassifier sukut bo'yicha qo'shnilarni qaysi masofa bilan topadi?
+A) Manxetten masofasi
+B) Evklid masofasi
+C) Belgilar orasidagi korrelyatsiya
+D) Kosinus o'xshashligi
+ANSWER: B
+
+Ikki sinfli masalada k ni ko'pincha toq son qilib olishning sababi nima?
+A) Toq k da masofalar tezroq hisoblanadi
+B) Juft k da kutubxona xato chiqaradi va model o'qitilmaydi
+C) Qo'shnilar ovozi teng bo'lib qolmasligi uchun
+D) Toq k overfittingni to'liq yo'qotadi
+ANSWER: C
+
+(1, 2) va (4, 6) nuqtalar orasidagi Evklid masofasi nechaga teng?
+A) 7
+B) 25
+C) 4
+D) 5
+ANSWER: D
+
+(1, 1) va (4, 7) nuqtalar orasidagi Manxetten masofasi nechaga teng?
+A) 6.71
+B) 9
+C) 45
+D) 3
+ANSWER: B
+
+k = 5 da yangi nuqtaning qo'shnilari sinflari A, B, B, A, B. Ustunlar tartibi (A, B) bo'lsa, predict_proba nimani qaytaradi?
+A) [0.6, 0.4]
+B) [0.4, 0.6]
+C) [0, 1], chunki javob B
+D) [2, 3]
+ANSWER: B
+
+O'qitish nuqtalari: (4, 3) — B, (2, 2) — A, (1, 2) — A, (6, 5) — B. Yangi nuqta (3, 3). k = 1 va k = 3 da bashorat qanday?
+A) k = 1 da A, k = 3 da B
+B) k = 1 da B, k = 3 da A
+C) Ikkala holatda ham B
+D) Ikkala holatda ham A
+ANSWER: B
+
+k-NN klassifikatorining predict_proba qiymati qanday hosil bo'ladi?
+A) Masofalar yig'indisiga sigmoid funksiyasini qo'llab
+B) Eng yaqin k ta qo'shni ichidagi har bir sinf ulushi sifatida
+C) Test to'plamidagi har bir sinf ulushi sifatida
+D) Har bir sinf markazigacha bo'lgan masofaning teskarisi sifatida
+ANSWER: B
+
+Nega k-NN dan oldin belgilarni standartlashtirish shart?
+A) Masshtablash bashoratni tezlashtiradi, boshqa foydasi yo'q
+B) Masshtablashsiz KNeighborsClassifier xato chiqaradi
+C) Katta birlikdagi belgi masofani boshqarib, qolganlarini yashiradi
+D) Masshtablash sinflar sonini tenglashtirib beradi
+ANSWER: C
+
+Mijoz (40 yosh, 6000 ming so'm). R = (42, 7000), S = (25, 6100). Har belgini tarqalishiga (yosh 10, daromad 1000) bo'lgach, qaysi biri yaqinroq?
+A) R, masofa taxminan 1.02
+B) S, masofa taxminan 1.50
+C) S, masofa taxminan 101.1
+D) R, masofa taxminan 1000.0
+ANSWER: A
+
+Test qismiga scaler.fit_transform qo'llash nega xato?
+A) fit_transform faqat o'qitish qismidagi DataFrame ni qabul qiladi
+B) Test qatorlari avtomatik ravishda o'qitish qismiga qo'shilib ketadi
+C) Test o'z o'rtachasi bilan o'zgarib, boshqa o'lchovga o'tadi
+D) Test qismidagi sinflar ulushi o'zgarib, stratify buziladi
+ANSWER: C
+
+Wine ma'lumotida masshtablashsiz 4 belgili k-NN va faqat proline bilan qurilgan k-NN 54 ta test qatorining 52 tasida bir xil javob berdi. Bundan qanday xulosa chiqadi?
+A) proline yagona foydali belgi, qolgan uchtasini olib tashlash kerak
+B) k-NN bu ma'lumot uchun yaroqsiz, boshqa model kerak
+C) Masshtablashsiz model amalda faqat proline ga qarayapti
+D) Ikki model bir xil, demak masshtablash natijani o'zgartirmaydi
+ANSWER: C
+
+Uch sinfli ma'lumotda k-NN X_train_s da o'qitildi va test aniqligi 0.33 chiqdi. Tekshirganda score ga X_test berilgani ma'lum bo'ldi. Asosiy sabab nima?
+A) Test qismiga transform qo'llanmagan
+B) k juda kichik tanlangan, model overfitting holatida
+C) Sinflar nomutanosib bo'lgani uchun aniqlik pastlab ketgan
+D) Scaler faqat o'qitish qismida o'qitilgani xato bo'lgan
+ANSWER: A
+
+Takroriy qatorlar bo'lmasa, k = 1 da k-NN ning o'qitish to'plamidagi aniqligi qancha bo'ladi?
+A) Taxminan 0.5
+B) Tekshiruv aniqligiga teng
+C) k = 1 da o'qitish aniqligini hisoblab bo'lmaydi
+D) 1.0
+ANSWER: D
+
+k-NN da k oshirilsa, model murakkabligi va qaror chegarasi qanday o'zgaradi?
+A) Murakkablik kamayadi, chegara silliqlashadi
+B) Murakkablik ortadi, chunki ko'proq qo'shni ko'proq ma'lumot beradi
+C) Murakkablik o'zgarmaydi, faqat bashorat sekinlashadi
+D) Murakkablik ortadi, chegara esa mayda orolchalarga bo'linadi
+ANSWER: A
+
+O'qitish to'plamida 150 ta nuqta bor va k = 150 olindi. Model qanday bashorat qiladi?
+A) Har bir yangi nuqtaga eng yaqin bitta qo'shni sinfini aytadi
+B) O'qitish aniqligi 1.0 bo'ladi, chunki barcha nuqtalar ishlatildi
+C) Kutubxona xato chiqaradi, chunki k o'qitish hajmiga teng bo'lmaydi
+D) Har qanday yangi nuqtaga o'qitishdagi ko'pchilik sinfni aytadi
+ANSWER: D
+
+k = 101, o'qitish to'plamida 150 nuqta. O'qitish aniqligi 0.74, tekshiruv aniqligi 0.84; k = 25 da esa ular 0.89 va 0.93 edi. Tashxis va keyingi qadam qaysi?
+A) Underfitting, k ni kamaytirish kerak
+B) Overfitting, k ni yanada oshirish kerak
+C) Muvozanat, hech narsani o'zgartirmaslik kerak
+D) Ma'lumot sizishi, scaler ni qayta o'qitish kerak
+ANSWER: A
+
+k qiymatini qaysi to'plamdagi natija bo'yicha tanlash kerak?
+A) Tekshiruv to'plami
+B) O'qitish to'plami, unda nuqtalar eng ko'p
+C) Test to'plami, u eng xolis
+D) Butun dataset, tanlov aniqroq bo'ladi
+ANSWER: A
+
+val = {1: 0.83, 5: 0.92, 9: 0.93, 15: 0.93}. max(val, key=val.get) nimani qaytaradi?
+A) 15
+B) 0.93
+C) [9, 15]
+D) 9
+ANSWER: D
+
+300 nuqta avval test_size=0.25 bilan, so'ng qolgan qismi test_size=0.33 bilan bo'lindi. O'qitish, tekshiruv va test qismlarida nechtadan nuqta bo'ladi?
+A) 151 / 74 / 75
+B) 200 / 25 / 75
+C) 150 / 75 / 100
+D) 150 / 75 / 75
+ANSWER: D
+
+Talaba k ni test aniqligi eng katta bo'lgan qiymat bo'yicha tanladi va hisobotga o'sha test aniqligini yozdi. Asosiy muammo nima?
+A) Hisobotdagi aniqlik optimistik, chunki test tanlovga aralashdi
+B) Muammo yo'q, test to'plami aynan shu uchun ajratilgan
+C) k ni o'qitish aniqligi bo'yicha tanlash kerak edi
+D) Muammo faqat k juft son bo'lsa paydo bo'ladi
+ANSWER: A
+
+Bir xil ma'lumotda tekshiruv qismini ajratadigan random_state ni 6 marta almashtirildi va 6 xil eng yaxshi k chiqdi (3 dan 19 gacha). Bundan qaysi xulosa to'g'ri?
+A) Eng katta tekshiruv aniqligi bergan bo'linishni olib, uning k sini qabul qilish kerak
+B) Kichik tekshiruv to'plamida tanlov bo'linishga ko'p bog'liq, ishonchliroq baho kerak
+C) random_state ni doim 0 qilib qo'ysak, tanlov ishonchli bo'ladi
+D) k-NN bu ma'lumot uchun yaroqsiz, chunki k barqaror emas
+ANSWER: B
+
+O'lchov la'nati (curse of dimensionality) k-NN uchun nimani anglatadi?
+A) Juda ko'p o'lchamda nuqtalar bir-biridan deyarli bir xil uzoqlikda bo'lib qoladi
+B) Belgilar soni oshgani sari k-NN aniqligi doim oshib boradi, chunki ma'lumot ko'payadi
+C) Ko'p o'lchamda Evklid masofasini hisoblab bo'lmaydi
+D) Qatorlar soni juda ko'p bo'lsa k-NN overfitting qiladi
+ANSWER: A
+
+Million qatorli datasetda k-NN ning asosiy amaliy kamchiligi nima?
+A) O'qitish juda ko'p iteratsiya talab qiladi va uzoq davom etadi
+B) Ko'p sinfli masalalarni umuman yecha olmaydi
+C) Har bir bashorat uchun barcha o'qitish nuqtalarigacha masofa hisoblanadi
+D) Ko'p qatorli ma'lumotda predict_proba ishlamaydi
+ANSWER: C
+
+2 belgili ma'lumotga 2 ta tasodifiy ustun qo'shildi va masshtablangan k-NN aniqligi 0.878 dan 0.789 ga tushdi. Eng to'g'ri izoh qaysi?
+A) Masshtablash shovqinni kuchaytirdi, uni olib tashlash kerak
+B) k = 15 to'rt belgi uchun juda katta bo'lib qoldi
+C) Ustunlar qo'shilganda test to'plami kichrayib qoldi
+D) Tasodifiy ustunlar masofaga teng qo'shilib, haqiqiy qo'shnilarni yashirdi
+ANSWER: D

@@ -1,0 +1,174 @@
+Ingliz tilidagi jumlani o'zbek tiliga tarjima qilish qaysi ketma-ketlik sxemasiga kiradi?
+A) Kodlovchi va dekodlovchi (encoder–decoder)
+B) Ko'pdan-birga, chunki avval butun jumla o'qiladi
+C) Birdan-ko'pga (one-to-many)
+D) Ko'pdan-ko'pga, sinxron (har so'zga bitta)
+ANSWER: A
+
+Jumladagi har bir so'z uchun uning so'z turkumini (ot, fe'l, sifat) aniqlash qaysi sxema?
+A) Ko'pdan-ko'pga, sinxron
+B) Ko'pdan-birga, oxirgi so'zdan keyin bitta javob
+C) Birdan-ko'pga, birinchi so'zdan boshlab
+D) Kodlovchi va dekodlovchi, chunki chiqish matn
+ANSWER: A
+
+Nega oddiy MLP o'zgaruvchan uzunlikdagi jumlalarni o'qishga noqulay?
+A) MLP faqat tasniflash masalasini yecha oladi, regressiyani emas
+B) MLP ning og'irliklari o'qitishda o'zgarmaydi
+C) Uning kirish qatlami qat'iy uzunlikdagi vektor kutadi
+D) MLP da aktivatsiya funksiyasi bo'lmaydi
+ANSWER: C
+
+Qator [1, 2, 3, 4, 5] va k = 2. Sirpanuvchi oynada y = qator[k:] nimaga teng?
+A) [3, 4, 5]
+B) [2, 3, 4, 5]
+C) [1, 2, 3]
+D) [4, 5]
+ANSWER: A
+
+100 ta qiymatli qatordan k = 10 oyna bilan jadval yasaldi. X matritsasining shakli qanday?
+A) (90, 10)
+B) (100, 10)
+C) (10, 90)
+D) (91, 10)
+ANSWER: A
+
+Vaqt qatoridan yasalgan oynalarni train_test_split bilan tasodifiy bo'lsak nima bo'ladi?
+A) Oynalar uzunligi buziladi va kod ValueError xatosi bilan to'xtaydi
+B) Test to'plami avtomatik ravishda bo'sh bo'lib qoladi
+C) Hech narsa o'zgarmaydi, chunki oynalar mustaqil misollar
+D) Kelajakdagi qiymatlar o'qitishga tushib, baho optimistik chiqadi
+ANSWER: D
+
+Vaqt qatorida naive (sodda) tayanch bashorat qanday quriladi?
+A) Keyingi qiymat oxirgi kuzatilgan qiymatga teng deb olinadi
+B) Keyingi qiymat butun qatorning o'rtachasiga teng deb olinadi
+C) Keyingi qiymat o'qitish to'plamidagi eng katta qiymat deb olinadi
+D) Keyingi qiymat tasodifiy tanlangan o'tmish qiymatiga teng deb olinadi
+ANSWER: A
+
+Vaqt qatorida MLP test MAE = 0.15, naive tayanch MAE = 0.12 chiqdi. To'g'ri xulosa qaysi?
+A) Model yaxshi, chunki MAE 0.2 dan kichik
+B) Tayanch model noto'g'ri qurilgan, u bunchalik yaxshi bo'lishi mumkin emas
+C) Model hozircha foydasiz, uni tayanchdan yaxshilash kerak
+D) Farq kichik, shuning uchun murakkab MLP ni tanlash kerak
+ANSWER: C
+
+Talaba oynalarni aralashtirib bo'lganda MAE 0.05, vaqt tartibida bo'lganda 0.12 oldi. Hisobotga qaysi biri yoziladi va nega?
+A) 0.05, chunki u ko'proq ma'lumot aralashmasida hisoblangan
+B) Ikkalasining o'rtachasi 0.085, chunki ikkala usul ham to'g'ri
+C) 0.12, chunki u real ishdagidek faqat o'tmishdan bashorat qiladi
+D) 0.05, chunki tasodifiy bo'lish har doim xolisroq
+ANSWER: C
+
+RNN da yashirin holat h nima vazifani bajaradi?
+A) Faqat joriy kirish elementini o'zgartirmasdan keyingi qatlamga uzatadi
+B) Ketma-ketlikning uzunligini saqlaydi
+C) Shu paytgacha o'qilgan elementlarning qisqacha mazmunini saqlaydi
+D) O'qitish paytidagi xato qiymatini saqlaydi
+ANSWER: C
+
+Skalyar RNN da wₓ = 0.5, wₕ = 0.8, b = 0, h₀ = 0, birinchi kirish x₁ = 2. h₁ = tanh(z) nechaga teng?
+A) 1.000
+B) 0.762
+C) 0.964
+D) 0.462
+ANSWER: B
+
+Skalyar RNN da wₓ = 1, wₕ = 0.5, b = 0, h₀ = 0. Kirish 0, keyin 2. Ikkinchi qadamdagi z qancha?
+A) 2.5
+B) 1.0
+C) 0.5
+D) 2.0
+ANSWER: D
+
+Nega bitta RNN 5 so'zli va 50 so'zli jumlani bir xil parametrlar bilan o'qiy oladi?
+A) Har bir so'z uchun alohida og'irlik matritsasi yaratiladi
+B) Uzun jumla avval 5 so'zga qisqartiriladi
+C) Yashirin holat o'lchovi jumla uzunligiga qarab o'zgaradi
+D) Wₓ, Wₕ va b barcha vaqt qadamlarida bir xil ishlatiladi
+ANSWER: D
+
+RNN qatlamida kirish d = 4, yashirin holat n = 8. Qatlamda nechta parametr bor?
+A) 96
+B) 104
+C) 136
+D) 40
+ANSWER: B
+
+RNN qatlamida d = 10, n = 20. Ketma-ketlik uzunligi 50 dan 100 ga oshirilsa, parametrlar soni qanday o'zgaradi?
+A) 620 dan 1240 ga oshadi
+B) 620 ligicha qoladi
+C) 420 ligicha qoladi
+D) 31 000 dan 62 000 ga oshadi
+ANSWER: B
+
+BPTT (Backpropagation Through Time) nima?
+A) Ketma-ketlikni teskari tartibda o'qib, oxiridan boshiga bashorat qilish
+B) Har vaqt qadami uchun alohida tarmoqni mustaqil o'qitish
+C) RNN ni vaqt bo'ylab yoyib, oddiy teskari tarqalishni qo'llash
+D) Gradientni faqat oxirgi qadam bo'yicha hisoblash
+ANSWER: C
+
+Skalyar RNN da bitta qadam orqaga o'tganda gradient qaysi ko'paytuvchiga ko'payadi?
+A) wₓ · xₜ
+B) wₕ · (1 − hₜ²)
+C) wₕ + (1 − hₜ²)
+D) 1 − wₕ²
+ANSWER: B
+
+Kirishlar nol va h doim 0 bo'lib qolgan skalyar RNN da wₕ = 0.9. 10 qadam orqaga ∂h₁₀/∂h₀ taxminan nechaga teng?
+A) 0.90
+B) 9.0
+C) 0.09
+D) 0.35
+ANSWER: D
+
+Gradient vaqt bo'ylab so'nishi amalda nimaga olib keladi?
+A) Model yaqin o'tmishdagi kirishlarni ham, uzoqdagilarni ham butunlay unutadi
+B) O'qitish paytida yo'qotish NaN ga aylanadi
+C) Parametrlar soni har qadamda kamayib boradi
+D) Model uzoq o'tmishdagi kirishlar bilan bog'liqlikni deyarli o'rganmaydi
+ANSWER: D
+
+Skalyar RNN da wₕ = 1.5 bo'lganda gradient 5 qadamda 7.5 marta o'sdi, 50 qadamda esa 10⁻¹⁵ gacha so'ndi. Asosiy sabab nima?
+A) h birga yaqinlashib, tanh to'yindi va uning hosilasi kichraydi
+B) wₕ = 1.5 qiymati o'qitish paytida 0.5 ga kamaydi
+C) Kirishlar juda kichik bo'lgani uchun gradient umuman hisoblanmay qoldi
+D) 50 qadamda gradient kesish avtomatik ishga tushdi
+ANSWER: A
+
+Gradient kesish (gradient clipping) nima qiladi?
+A) Gradientning har bir elementini nolga yaqinlashtirib o'qitishni to'xtatadi
+B) Gradient normasi chegaradan kichik bo'lsa, uni chegaragacha kattalashtiradi
+C) Gradient normasi chegaradan oshsa, yo'nalishini saqlab uzunligini chegaragacha kichraytiradi
+D) Ketma-ketlikni chegara uzunligigacha qisqartirib, keyin gradientni hisoblaydi
+ANSWER: C
+
+Gradient g = (6, 8), chegara c = 2. Norma bo'yicha kesishdan keyin g qanday bo'ladi?
+A) (2, 2)
+B) (1.2, 1.6)
+C) (0.6, 0.8)
+D) (6, 8)
+ANSWER: B
+
+Nega gradient kesish yo'qolayotgan gradient muammosini hal qilmaydi?
+A) U faqat chiziqli aktivatsiyali tarmoqlarda ishlaydi, tanh bilan esa ishlamaydi
+B) U faqat katta gradientni kichraytiradi, kichigini kattalashtirmaydi
+C) U gradient yo'nalishini teskariga o'zgartiradi
+D) U faqat o'qitish oxirida bir marta qo'llanadi
+ANSWER: B
+
+RNN yo'qotishi o'qitish davomida tekis tushib borib, bir qadamda keskin sakradi va NaN bo'ldi. Eng to'g'ri birinchi chora qaysi?
+A) Gradient kesishni yoqish va o'rganish tezligini kamaytirish
+B) Yashirin holat o'lchovini ikki barobar oshirish
+C) tanh o'rniga chiziqli aktivatsiya ishlatish
+D) Ketma-ketliklarni aralashtirib, vaqt tartibini yo'qotish
+ANSWER: A
+
+RNN sharhdagi oxirgi 10 so'zga yaxshi javob beradi, lekin 40 so'z oldin kelgan inkorni hisobga olmaydi. Qaysi o'zgarish eng ko'p yordam beradi?
+A) Gradient kesish chegarasini kichikroq qilish
+B) Kesilgan BPTT uzunligini 10 qadamga qisqartirish
+C) O'rganish tezligini oshirib, tarmoqni ko'proq epoxa davomida o'qitish
+D) Oddiy RNN o'rniga darvozali arxitektura (LSTM yoki GRU) ishlatish
+ANSWER: D

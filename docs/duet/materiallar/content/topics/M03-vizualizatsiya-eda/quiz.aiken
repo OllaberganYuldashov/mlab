@@ -1,0 +1,174 @@
+df.describe() natijasidagi '50%' satri nimani bildiradi?
+A) Ustun o'rtachasining yarmini
+B) Qiymatlarning 50% i bo'sh ekanini
+C) Eng katta qiymatning yarmini
+D) Ustun medianasini
+ANSWER: D
+
+describe() da bir ustun uchun mean = 46.2, 50% = 31.0. Taqsimot haqida qaysi xulosa to'g'ri?
+A) Taqsimot simmetrik, chunki ikkala son musbat
+B) O'ng tomonda katta qiymatlar dumi bor
+C) Chap tomonda juda kichik qiymatlar ko'p
+D) Qiymatlarning yarmidan ko'pi 46.2 dan katta
+ANSWER: B
+
+describe() natijasidagi std qiymati pandas'da qaysi formula bilan hisoblanadi?
+A) ddof=0, ya'ni n ga bo'lib
+B) IQR ning yarmi sifatida
+C) ddof=1, ya'ni (n − 1) ga bo'lib
+D) Maksimum va minimum farqining to'rtdan biri sifatida
+ANSWER: C
+
+value_counts() natijasi: sog'lom — 950, kasal — 50. Bu ma'lumot bilan ishlashda nimaga e'tibor berish kerak?
+A) Ma'lumot yaroqsiz, uni butunlay tashlab yuborish kerak
+B) Kasal qatorlarni chetlanuvchi deb o'chirish kerak
+C) Sinflar nomutanosib, metrikani tanlashda ehtiyot bo'lish kerak
+D) Sinflar muvozanatli, chunki ikkala sinf ham bor
+ANSWER: C
+
+describe() natijasida 'yosh' ustunining min = −3. Birinchi navbatda nima qilish kerak?
+A) Ustunni standartlashtirib, manfiy qiymatni yashirish
+B) Qiymatni o'zgarishsiz qoldirish, model o'zi o'rganadi
+C) Butun yosh ustunini jadvaldan o'chirish
+D) Bu qiymat qayerdan kelganini tekshirish
+ANSWER: D
+
+groupby ning ishlash tartibi qaysi?
+A) Natijalarni birlashtirish, guruhlarga ajratish, amal qo'llash
+B) Guruhlarga ajratish, har guruhga amal qo'llash, natijalarni birlashtirish
+C) Butun ustunga amal qo'llash, so'ng natijani guruhlarga ajratish
+D) Jadvalni saralash, so'ng birinchi qatorni olish
+ANSWER: B
+
+g = ['A', 'B', 'A', 'B', 'A'], v = [4, 10, 8, 20, 6]. df.groupby('g')['v'].mean() natijasi qanday?
+A) A — 18.0, B — 30.0
+B) A — 9.6, B — 9.6
+C) A — 4.0, B — 10.0
+D) A — 6.0, B — 15.0
+ANSWER: D
+
+df.groupby('tur')['narx'].mean() natijasi qanday obyekt?
+A) Indeksi tur nomlari bo'lgan Series
+B) Har bir tur uchun alohida DataFrame ro'yxati
+C) Bitta son, barcha narxlar o'rtachasi
+D) Ustunlari tur nomlari bo'lgan bir qatorli DataFrame
+ANSWER: A
+
+o = df.groupby('filial')['tushum'].mean(). Eng yuqori o'rtacha tushumli filial nomini qaysi ifoda beradi?
+A) o.idxmax()
+B) o.max()
+C) o.index[0]
+D) o.sort_values().index[0]
+ANSWER: A
+
+Viloyatlar bo'yicha o'rtacha daromadda bitta viloyat birinchi o'rinda chiqdi, lekin unda atigi 2 ta kuzatuv bor. Qanday yo'l tutish to'g'ri?
+A) Guruh hajmini count bilan ko'rsatib, xulosani ehtiyotkor qilish
+B) Natijani o'zgarishsiz e'lon qilish, o'rtacha ishonchli statistika
+C) Shu viloyatning ikkala qatorini chetlanuvchi deb o'chirish
+D) O'rtacha o'rniga yig'indini ishlatish, shunda muammo yo'qoladi
+ANSWER: A
+
+fig, ax = plt.subplots() da ax nimani bildiradi?
+A) O'qlari bilan bitta grafik maydonini
+B) Butun rasmni, ya'ni barcha grafiklar varag'ini
+C) Grafikdagi x o'qining nomini
+D) Chizilgan ustunlar ro'yxatini
+ANSWER: A
+
+fig, ax = plt.subplots() dan keyin gistogramma o'qlariga nom qo'yishning to'g'ri usuli qaysi?
+A) ax.xlabel(...) va ax.ylabel(...)
+B) ax.set_xlabel(...) va ax.set_ylabel(...)
+C) fig.set_xlabel(...) va fig.set_ylabel(...)
+D) ax.hist(..., xlabel=..., ylabel=...)
+ANSWER: B
+
+Gistogrammada bins juda kichik (masalan, 3) qilib olinsa nima bo'ladi?
+A) Grafik shovqinli bo'ladi, chunki har ustunga bir-ikki qiymat tushadi
+B) Taqsimotning muhim tafsilotlari, masalan ikkinchi cho'qqi, yashirinadi
+C) Qiymatlarning bir qismi grafikdan tushib qoladi
+D) Ustunlar balandligi qiymatlar soniga emas, o'rtachaga teng bo'ladi
+ANSWER: B
+
+Kafega tashriflar gistogrammasida 13 va 19 soat atrofida ikki cho'qqi bor, o'rtacha vaqt esa 15.4. Qaysi xulosa to'g'ri?
+A) Mijozlar odatda 15.4 atrofida keladi
+B) 13 va 19 dagi tashriflar chetlanuvchi qiymatlar
+C) bins noto'g'ri tanlangan, to'g'ri bins da bitta cho'qqi bo'ladi
+D) O'rtacha odatiy vaqtni bildirmaydi, mijozlar ikki guruhga bo'lingan
+ANSWER: D
+
+Quti diagrammasida qutining pastki va yuqori chetlari nimani ko'rsatadi?
+A) Minimum va maksimumni
+B) O'rtacha ± standart og'ishni
+C) Q1 va Q3 kvartillarni
+D) Q1 − 1.5·IQR va Q3 + 1.5·IQR chegaralarini
+ANSWER: C
+
+fig, axes = plt.subplots(2, 3) dan keyin nechta grafik maydoni yaratiladi va axes qanday shaklda?
+A) 5 ta, axes shakli (2, 3)
+B) 6 ta, axes shakli (2, 3)
+C) 6 ta, axes shakli (6,)
+D) 2 ta, axes shakli (2,)
+ANSWER: B
+
+Pirson korrelyatsiyasi r = −0.9 nimani bildiradi?
+A) Kuchli chiziqli bog'liqlik, biri oshsa ikkinchisi kamayadi
+B) Bog'liqlik juda kuchsiz, chunki son manfiy
+C) Belgilar o'rtasida hech qanday bog'liqlik yo'q
+D) Biri oshsa ikkinchisi ham oshadi, lekin sekinroq
+ANSWER: A
+
+Nuqtalar (1, 2), (2, 1), (3, 3). Pirson r qancha?
+A) 0.5
+B) 1.0
+C) 0.0
+D) 0.67
+ANSWER: A
+
+y bilan korrelyatsiyalar a = 0.41, b = −0.83, c = 0.67. Mutlaq qiymat bo'yicha eng kuchli bog'langan ustun qaysi?
+A) b
+B) c
+C) a
+D) y
+ANSWER: A
+
+Talaba s = df.corr()['y'] dan keyin s.abs().idxmax() ni hisobladi va har doim 'y' javobini oldi. Sababi nima?
+A) abs ishlatilgani uchun manfiy qiymatlar yo'qoldi
+B) corr() faqat 'y' ustunini hisoblaydi
+C) idxmax qiymatni emas, eng kichik indeksni qaytaradi
+D) Ustunning o'zi bilan r = 1 olib tashlanmagan
+ANSWER: D
+
+Nega korrelyatsiya jadvalini hisoblashdan oldin matnli ustunlarni chiqarib tashlash kerak?
+A) Matnli ustunlar korrelyatsiyani avtomatik oshirib yuboradi
+B) Matnli ustunlar bilan r har doim 0 chiqadi
+C) Pirson r faqat sonli qiymatlar uchun aniqlangan
+D) corr() matnli ustunlarni o'zi kodlab, noto'g'ri tartib beradi
+ANSWER: C
+
+Muzqaymoq savdosi va suvga cho'kish hodisalari orasida r = 0.82. Bunga eng to'g'ri izoh qaysi?
+A) Muzqaymoq yeyish cho'kish xavfini oshiradi
+B) Cho'kishlar muzqaymoq savdosini oshiradi
+C) Ikkalasini ham issiq havo oshiradi
+D) Bog'liqlik tasodifiy, chunki r 1 dan kichik
+ANSWER: C
+
+x = −3 dan 3 gacha, y = x². Pirson r nimaga yaqin bo'ladi?
+A) 1 ga, chunki y to'liq x ga bog'liq
+B) −1 ga, chunki chap tomonda y kamayadi
+C) 0 ga
+D) 0.5 ga, chunki bog'liqlikning yarmi o'suvchi
+ANSWER: C
+
+Ikki belgi orasida r = 0.02. 'Bu belgilar bog'liq emas' deyishdan oldin nima qilish kerak?
+A) Hech narsa, r = 0.02 bog'liqlik yo'qligini isbotlaydi
+B) Ikkala belgini standartlashtirib, r ni qayta hisoblash
+C) Belgilardan birini o'chirib, modelni qayta o'qitish
+D) Nuqtali diagrammada nochiziqli bog'liqlik bor-yo'qligini ko'rish
+ANSWER: D
+
+Harorat 30–33 °C bo'lgan kunlar alohida olinganda muzqaymoq va cho'kish orasidagi r 0.82 dan 0.09 ga tushdi. Bu nimani ko'rsatadi?
+A) Issiq kunlarda ma'lumot noto'g'ri yozilgan
+B) Bog'liqlikni asosan harorat yaratgan
+C) Kam kun olingani uchun r albatta kamayadi
+D) Muzqaymoq va cho'kish orasida kuchli to'g'ridan-to'g'ri bog'liqlik bor
+ANSWER: B

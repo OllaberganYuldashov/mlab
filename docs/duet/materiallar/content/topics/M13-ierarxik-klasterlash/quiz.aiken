@@ -1,0 +1,174 @@
+Agglomerativ ierarxik klasterlash qaysi holatdan boshlanadi?
+A) Har bir nuqta alohida klaster hisoblanadi
+B) Barcha nuqtalar bitta umumiy klasterda turadi
+C) k ta tasodifiy markaz tanlanadi
+D) Eng zich hudud topilib, undan klaster o'stiriladi
+ANSWER: A
+
+50 ta nuqtadan agglomerativ klasterlash bitta klaster qolguncha necha marta birlashtirish bajaradi?
+A) 50
+B) 1225
+C) 25
+D) 49
+ANSWER: D
+
+Bir xil ma'lumot va sozlamada agglomerativ klasterlash ikki marta ishga tushirildi. Natijalar haqida nima deyish mumkin?
+A) Har safar boshqacha chiqadi, random_state berish kerak
+B) Klasterlar bir xil, lekin dendrogramma balandliklari o'zgaradi
+C) Aynan bir xil chiqadi, algoritmda tasodif yo'q
+D) Faqat ward bilan bir xil chiqadi, boshqa linkage'larda farq qiladi
+ANSWER: C
+
+SciPy linkage natijasida 6 ta nuqta uchun Z ning bir qatori [2, 7, 3.5, 4]. Bu qator nimani bildiradi?
+A) 2-nuqta va 7-nuqta orasidagi masofa 3.5, ular 4-qadamda birlashdi
+B) 2-klaster va 7-klaster birlashgach, 4 ta klaster qoldi
+C) 2-nuqta va 7-klaster 3.5 balandlikda birlashib, 4 nuqtali klaster hosil qildi
+D) 3.5 balandlikda kesilsa, 2 dan 7 gacha bo'lgan 4 ta nuqta bitta klasterga tushadi
+ANSWER: C
+
+Single linkage ikki klaster orasidagi masofani qanday aniqlaydi?
+A) Ikki klasterning eng uzoq ikki nuqtasi orasidagi masofa
+B) Ikki klasterning eng yaqin ikki nuqtasi orasidagi masofa
+C) Barcha juftlik masofalarining o'rtachasi
+D) Birlashganda klaster ichidagi kvadratik og'ishlar yig'indisining oshishi
+ANSWER: B
+
+Ward linkage har qadamda qaysi juftlikni birlashtiradi?
+A) Markazlari orasidagi masofa eng katta bo'lgan juftlikni
+B) Eng ko'p nuqtali ikki klasterni
+C) Birlashganda klaster ichidagi SSE (inertia) eng kam oshadigan juftlikni
+D) Eng uzoq nuqtalari orasidagi masofa eng kichik bo'lgan juftlikni
+ANSWER: C
+
+Bitta belgili 1, 4, 5, 11 nuqtalarga complete linkage qo'llandi. Birlashish balandliklari qanday chiqadi?
+A) 1, 3, 6
+B) 1, 3.5, 7.67
+C) 1, 3, 10
+D) 1, 4, 10
+ANSWER: D
+
+P = {0, 4} va Q = {7, 9} klasterlari (bitta belgili nuqtalar) uchun average linkage masofasi qancha?
+A) 6
+B) 3
+C) 9
+D) 5
+ANSWER: A
+
+{0, 2} va {6} klasterlari birlashganda ward bo'yicha SSE qanchaga oshadi? ΔSSE = (|P|·|Q| / (|P|+|Q|)) · ‖μP − μQ‖²
+A) 25
+B) 16.67
+C) 12.5
+D) 18.67
+ANSWER: B
+
+Ikki zich guruh orasida bir nechta siyrak "ko'prik" nuqtalar bor. Qaysi linkage ularni bitta klasterga qo'shib yuborishga eng moyil?
+A) complete
+B) ward
+C) average
+D) single
+ANSWER: D
+
+Nega complete linkage chetlanuvchi nuqtalarga sezgir?
+A) Chetlanuvchi nuqtalar complete linkage'da avtomatik o'chiriladi
+B) Complete faqat klaster markazlariga qaraydi va ular chetlanuvchi tomon siljiydi
+C) Complete eng yaqin juftlikka qaraydi, chetlanuvchi esa doim eng yaqin bo'ladi
+D) Klasterdagi bitta uzoq nuqta uning boshqa klasterlarga masofasini oshirib yuboradi
+ANSWER: D
+
+AgglomerativeClustering(linkage="ward", metric="manhattan") nega ishlamaydi?
+A) Ward kvadratik og'ishlarga tayanadi va faqat Evklid masofasi bilan aniqlangan
+B) Manhattan masofasi faqat k-means da bor, agglomerativ klasterlashda esa yo'q
+C) Ward faqat ikki klaster bilan ishlaydi
+D) Manhattan masofasi standartlashtirilgan ma'lumotda hisoblanmaydi
+ANSWER: A
+
+Dendrogrammada ikki shoxni ulovchi gorizontal chiziqning balandligi nimani bildiradi?
+A) Birlashgan klasterdagi nuqtalar sonini
+B) Birlashish qaysi qadamda bo'lganini
+C) Shu ikki klaster birlashgan masofani
+D) Klaster ichidagi nuqtalarning o'rtacha qiymatini
+ANSWER: C
+
+Dendrogrammani balandroq joydan gorizontal kesish qanday natija beradi?
+A) Ko'proq va kichikroq klasterlar
+B) Kamroq va kattaroq klasterlar
+C) Klasterlar soni o'zgarmaydi, faqat chegaralar siljiydi
+D) Kesishdan yuqoridagi nuqtalar shovqin deb belgilanadi
+ANSWER: B
+
+Oxirgi beshta birlashish balandligi 2.0, 2.3, 5.9, 6.4, 7.0. Eng katta sakrash joyidan kesilsa nechta klaster olinadi?
+A) 2
+B) 3
+C) 4
+D) 5
+ANSWER: C
+
+fcluster(Z, t=3, criterion="maxclust") nima qaytaradi?
+A) Ko'pi bilan 3 ta klasterga bo'linganda har nuqtaning klaster raqamini
+B) Dendrogrammani 3 balandlikda kesganda hosil bo'lgan har nuqtaning klaster raqamini
+C) Oxirgi 3 ta birlashish balandligini
+D) 3 ta klaster markazining koordinatalarini
+ANSWER: A
+
+Dendrogrammada oxirgi birlashish balandligi 40, undan oldingisi 4. Bundan qanday xulosa chiqadi?
+A) Ma'lumotda bir-biridan uzoq ikki aniq guruh bor
+B) Ma'lumotda 40 ta klaster bor
+C) Oxirgi birlashgan klaster chetlanuvchi nuqtalardan iborat
+D) Model overfitting holatida, linkage ni almashtirish kerak
+ANSWER: A
+
+model = AgglomerativeClustering(n_clusters=None, distance_threshold=20).fit(X) dan keyin topilgan klasterlar soni qayerda saqlanadi?
+A) model.n_clusters
+B) model.n_clusters_
+C) model.distance_threshold
+D) len(model.children_)
+ANSWER: B
+
+AgglomerativeClustering ni o'qitgandan so'ng model.predict(X_new) chaqirildi. Nima bo'ladi?
+A) Xato chiqadi, bu sinfda predict metodi yo'q
+B) Yangi nuqtalar eng yaqin klaster markaziga biriktiriladi
+C) Daraxt yangi nuqtalar bilan qayta quriladi va yorliqlar qaytadi
+D) Barcha yangi nuqtalar -1 (shovqin) deb belgilanadi
+ANSWER: A
+
+Wine klasterlari crosstab da tekshirilganda 2-klaster asosan class_0 ga to'g'ri keldi. Bu xatomi?
+A) Ha, 2-klaster class_2 ga mos kelishi kerak edi
+B) Ha, demak linkage noto'g'ri tanlangan
+C) Yo'q, chunki crosstab klasterlarni avtomatik qayta raqamlaydi
+D) Yo'q, klaster raqamlari ixtiyoriy va nav nomlari bilan bog'liq emas
+ANSWER: D
+
+Wine da n_clusters=3 bilan single linkage silhouette 0.183, average 0.158 berdi, ikkalasining o'lchamlari [174, 3, 1]. To'g'ri xulosa qaysi?
+A) Ikkalasi ham foydali bo'linish bermagan
+B) Single yaxshiroq, chunki silhouette yuqoriroq
+C) Wine da faqat bitta tabiiy guruh bor
+D) Farq yaxlitlash xatosi, usullar aslida teng va yaxshi
+ANSWER: A
+
+Ikki yarim oy shaklidagi ma'lumotda single linkage guruhlarni 100% to'g'ri ajratdi, lekin uning silhouette bahosi complete nikidan past. Nega?
+A) Single linkage aslida xato qilgan, moslik noto'g'ri hisoblangan bo'lishi kerak
+B) Silhouette yumaloq klasterlarni afzal ko'radi, yarim oylar esa egri
+C) Silhouette faqat ward natijalari uchun to'g'ri ishlaydi
+D) Complete ko'proq klaster topgani uchun silhouette yuqori chiqqan
+ANSWER: B
+
+Nega ierarxik klasterlashdan oldin belgilar standartlashtiriladi?
+A) Dendrogramma faqat 0..1 oralig'idagi sonlar bilan chiziladi
+B) Standartlash klasterlar sonini avtomatik aniqlaydi
+C) Masofalar katta birlikdagi belgi tomonidan belgilanib qolmasligi uchun
+D) Ward faqat manfiy bo'lmagan sonlar bilan ishlaydi
+ANSWER: C
+
+1 000 ta nuqta uchun agglomerativ klasterlash nechta juftlik masofasini saqlaydi?
+A) 1 000 000
+B) 499 500
+C) 999 000
+D) 999
+ANSWER: B
+
+Bank 400 000 mijozni segmentlarga ajratmoqchi, segmentlar soni taxminan ma'lum va ular yumaloq. Qaysi tanlov eng o'rinli?
+A) Ward linkage bilan agglomerativ klasterlash
+B) Single linkage bilan agglomerativ klasterlash
+C) Avval dendrogramma chizib, keyin k-means
+D) k-means yoki MiniBatchKMeans
+ANSWER: D

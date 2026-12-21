@@ -1,0 +1,174 @@
+Sun'iy neyron chiqishi qanday hisoblanadi?
+A) a = w·f(x) + b
+B) a = f(w)·x + b
+C) a = f(x + w)·b
+D) a = f(w·x + b)
+ANSWER: D
+
+Neyronda w = (0.5, 1.5), b = 0.2, kirish x = (2, −1). Chiziqli qism z nechaga teng?
+A) −0.3
+B) 0.3
+C) 2.7
+D) −0.5
+ANSWER: A
+
+Neyronda w = (1, −2), b = 0.5, kirish x = (1, 1), faollashtirish ReLU. Chiqish nechaga teng?
+A) −0.5
+B) 0.5
+C) 0
+D) 1.5
+ANSWER: C
+
+Logistik regressiya neyron tarmoq nuqtai nazaridan nimaga teng?
+A) Sigmoid faollashtirishli bitta neyronga
+B) ReLU faollashtirishli bitta yashirin qatlamga
+C) Pog'onali funksiyali ikki qatlamli tarmoqqa
+D) Faollashtirishsiz ikki qatlamli tarmoqqa
+ANSWER: A
+
+Perseptron xato qilganda og'irliklar qaysi qoida bilan yangilanadi?
+A) w ← w − η · (y − ŷ)
+B) w ← w + η · (y − ŷ) · x
+C) w ← w + η · ŷ · x
+D) w ← η · (y − ŷ) · x
+ANSWER: B
+
+Perseptronda w = (0, 0), b = 0, η = 0.1. Misol x = (1, 1), y = 1, bashorat ŷ = 0. Yangilanishdan keyin w va b qanday bo'ladi?
+A) w = (0.1, 0.1), b = 0
+B) w = (−0.1, −0.1), b = −0.1
+C) w = (1, 1), b = 1
+D) w = (0.1, 0.1), b = 0.1
+ANSWER: D
+
+Perseptron x = (0, 0) misolida xato qildi. Yangilanishda nima o'zgaradi?
+A) Faqat siljish b
+B) Faqat og'irliklar w
+C) Ham w, ham b
+D) Hech narsa, chunki misol nol
+ANSWER: A
+
+Bitta perseptron XOR ni nega xatosiz o'rgana olmaydi?
+A) O'rganish tezligi har doim juda kichik bo'ladi
+B) To'rtta misol o'qitish uchun yetarli emas
+C) XOR sinflarini bitta to'g'ri chiziq ajrata olmaydi
+D) Perseptron faqat ko'p sinfli masalalarni yechadi
+ANSWER: C
+
+Talaba perseptronni XOR da 1000 davr o'qitdi, xatolar soni har davrda 4 ta bo'lib qoldi. Eng to'g'ri qaror qaysi?
+A) Davrlar sonini 10000 ga oshirish
+B) Kamida bitta yashirin qatlamli tarmoqqa o'tish
+C) O'rganish tezligini 10 barobar kichraytirish
+D) Misollar tartibini aralashtirib qayta o'qitish
+ANSWER: B
+
+XOR ni yechadigan qo'lda qurilgan tarmoqda yashirin neyronlar OR va AND ni hisoblaydi. Bu yashirin qatlam nima qildi?
+A) Kirish ma'lumotini ikki barobar ko'paytirib, misollarni oshirdi
+B) Sinf belgilarini teskarisiga almashtirib, XOR ni AND ga aylantirdi
+C) O'rganish tezligini har bir nuqta uchun alohida tanladi
+D) Nuqtalarni sinflari chiziqli ajraladigan koordinatalarga o'tkazdi
+ANSWER: D
+
+ReLU funksiyasi qanday aniqlanadi?
+A) 1 / (1 + e⁻ᶻ)
+B) min(0, z)
+C) max(0, z)
+D) |z|
+ANSWER: C
+
+Uch qatlamli tarmoqning barcha qatlamlaridan faollashtirish olib tashlandi. Tarmoq nimaga teng bo'ladi?
+A) Bitta chiziqli modelga
+B) Uch barobar kuchliroq nochiziqli modelga
+C) Pog'onali funksiyali perseptronga
+D) Hech narsa o'rganmaydigan nol modelga
+ANSWER: A
+
+Pog'onali funksiya zamonaviy tarmoqlarda nega ishlatilmaydi?
+A) U faqat manfiy qiymatlar chiqaradi va ehtimol bera olmaydi
+B) U chiziqli funksiya, shuning uchun qatlamlar birlashib ketadi
+C) Uni hisoblash ReLU dan ancha qimmat va sekin
+D) Hosilasi deyarli hamma joyda nol, gradient tushish ishlamaydi
+ANSWER: D
+
+z = 2 bo'lsa, sigmoid, tanh va ReLU chiqishlari taxminan qanday?
+A) 0.964, 0.881, 2
+B) 0.881, 0.964, 0
+C) 0.5, 0, 2
+D) 0.881, 0.964, 2
+ANSWER: D
+
+4 belgili, 3 sinfli masalada 5 neyronli bitta yashirin qatlamli MLP nechta parametrga ega?
+A) 43
+B) 35
+C) 31
+D) 40
+ANSWER: A
+
+8 belgili ikki sinfli masalada hidden_layer_sizes=(6,) bo'lgan MLP nechta parametrga ega?
+A) 68
+B) 61
+C) 54
+D) 60
+ANSWER: B
+
+10 belgili, 3 sinfli ma'lumotda hidden_layer_sizes=(4,) tarmoqda mlp.coefs_[1].shape nimaga teng?
+A) (3, 4)
+B) (10, 4)
+C) (4, 3)
+D) (4,)
+ANSWER: C
+
+MLPClassifier da mlp.intercepts_ ro'yxati nimani saqlaydi?
+A) Har davrdagi yo'qotish qiymatini
+B) Har qatlam juftligi uchun og'irliklar matritsasini
+C) Har qatlam juftligi uchun siljishlar vektorini
+D) Har sinf uchun bashorat qilingan ehtimolni
+ANSWER: C
+
+Pipeline ichidagi MLP ning barcha parametrlari sonini qaysi kod to'g'ri hisoblaydi?
+A) sum(W.size for W in mlp.coefs_)
+B) sum(W.size for W in mlp.coefs_) + sum(b.size for b in mlp.intercepts_)
+C) len(mlp.coefs_) + len(mlp.intercepts_)
+D) sum(W.shape[0] for W in mlp.coefs_) + len(mlp.intercepts_)
+ANSWER: B
+
+12 belgili ikki sinfli ma'lumotda hidden_layer_sizes=(5,) tarmoq uchun talaba parametrlarni qo'lda 77 deb hisobladi, kod esa 71 chiqardi. Xato qayerda?
+A) Kod yashirin qatlam siljishlarini hisobga olmaydi
+B) Ikki sinfda chiqish qatlamida bitta neyron bo'ladi
+C) StandardScaler parametrlari ham qo'shilishi kerak edi
+D) coefs_ kirish qatlamini alohida qatlam sifatida sanamaydi
+ANSWER: B
+
+MLPClassifier(hidden_layer_sizes=(64, 32)) qanday tarmoq yaratadi?
+A) Ikki yashirin qatlam, 64 va 32 neyron
+B) 64 belgili kirish va 32 sinfli chiqish
+C) Bitta yashirin qatlam, 64 · 32 neyron
+D) 64 davr, har birida 32 misol
+ANSWER: A
+
+Nega MLPClassifier dan oldin StandardScaler pipeline ichida qo'yiladi?
+A) MLP faqat 0 dan 1 gacha qiymatlarni qabul qiladi
+B) Gradient tushish tezroq va barqarorroq yaqinlashadi
+C) Masshtablash sinflar sonini kamaytiradi
+D) Masshtablash yashirin neyronlar sonini tanlaydi
+ANSWER: B
+
+MLP o'qitish aniqligi 1.000, test aniqligi 0.90. Overfittingni kamaytirish uchun qaysi o'zgartirish eng mos?
+A) alpha ni oshirib, L2 jarimani kuchaytirish
+B) max_iter ni oshirib, o'qitishni uzaytirish
+C) Yashirin neyronlar sonini ikki barobar oshirish
+D) StandardScaler ni pipeline'dan olib tashlash
+ANSWER: A
+
+(32,) tarmoq: o'qitish 1.000, test 0.980. (32, 32) tarmoq: o'qitish 1.000, test 0.969. Eng asosli xulosa qaysi?
+A) Chuqur tarmoqlar har doim sayozlaridan yomon ishlaydi
+B) Chuqur tarmoq underfitting, unga yana qatlam kerak
+C) O'qitish aniqligi 1.000, demak ikkala model ham ideal
+D) Ikkinchi qatlam foyda bermadi, kichik farqni umumlashtirib bo'lmaydi
+ANSWER: D
+
+MLP o'qitilganda ConvergenceWarning chiqdi, n_iter_ = max_iter = 200. Eng to'g'ri birinchi qadam qaysi?
+A) Ogohlantirishni e'tiborsiz qoldirish, model baribir tayyor
+B) Yashirin neyronlar sonini nolga tushirib qayta o'qitish
+C) max_iter ni oshirish va masshtablash qilinganini tekshirish
+D) Test to'plamini o'qitishga qo'shib qayta o'qitish
+ANSWER: C

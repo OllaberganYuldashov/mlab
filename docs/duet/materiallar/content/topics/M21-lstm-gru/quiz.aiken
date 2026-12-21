@@ -1,0 +1,174 @@
+LSTM da oddiy RNN ga qo'shimcha ravishda qaysi holat vektori bor?
+A) Nomzod gradient vektori g
+B) Qayta o'rnatish holati r
+C) Hujayra holati c (cell state)
+D) Ikkinchi yashirin holat h₂ (zaxira)
+ANSWER: C
+
+LSTM da nechta darvoza bor?
+A) Ikkita: yangilash va qayta o'rnatish
+B) To'rtta: unutish, kirish, chiqish va nomzod
+C) Uchta: unutish, kirish va chiqish
+D) Bitta: unutish darvozasi
+ANSWER: C
+
+Nega LSTM darvozalarida sigmoid, nomzod xotirada esa tanh ishlatiladi?
+A) Sigmoid tezroq hisoblanadi, tanh esa aniqroq natija beradi
+B) Darvozalarda manfiy qiymat kerak, nomzodda esa faqat musbat
+C) Darvoza 0..1 ulushni, nomzod esa ishorasi bor axborotni ifodalaydi
+D) Ikkalasi bir xil, tanlov faqat an'anaga bog'liq
+ANSWER: C
+
+LSTM da yangi so'z muhim emas, eski kontekst esa to'liq saqlanishi kerak. Darvozalar qanday bo'lishi kerak?
+A) f ≈ 0, i ≈ 1
+B) f ≈ 1, i ≈ 1
+C) f ≈ 1, i ≈ 0
+D) f ≈ 0, i ≈ 0
+ANSWER: C
+
+LSTM da hₜ va cₜ qiymatlari oralig'i haqida qaysi gap to'g'ri?
+A) Ikkalasi ham doim (−1, 1) oralig'ida bo'ladi
+B) cₜ har doim (0, 1) ichida, hₜ esa chegaralanmagan
+C) hₜ har doim (−1, 1) ichida, cₜ esa bu oraliqdan chiqishi mumkin
+D) Ikkalasi ham doim manfiy bo'lmagan qiymat oladi, chunki sigmoid bor
+ANSWER: C
+
+LSTM qadamida f = 0.5, i = 0.5, c̃ = 0.6, oldingi c = 0.4. Yangi c nechaga teng?
+A) 0.5
+B) 0.3
+C) 0.2
+D) 1.0
+ANSWER: A
+
+LSTM qadamida cₜ = 0 va oₜ = 0.9 chiqdi. hₜ nechaga teng?
+A) 0
+B) 0.9
+C) tanh(0.9) ≈ 0.716
+D) 0.45
+ANSWER: A
+
+LSTM da hₜ₋₁ = 0, xₜ = 1, unutish darvozasi f = σ(2x − 2). f qiymati nechaga teng?
+A) 0
+B) 1
+C) 0.88
+D) 0.5
+ANSWER: D
+
+GRU da hₜ = (1 − z)·hₜ₋₁ + z·h̃ₜ. z = 0.5, hₜ₋₁ = 0.4, h̃ₜ = 0.8 bo'lsa, hₜ nechaga teng?
+A) 0.4
+B) 0.6
+C) 0.8
+D) 1.2
+ANSWER: B
+
+GRU formulasi hₜ = (1 − z)·hₜ₋₁ + z·h̃ₜ. z = 0 bo'lganda nima bo'ladi?
+A) Holat o'zgarmaydi, hₜ = hₜ₋₁
+B) Holat to'liq yangi nomzod bilan almashtiriladi
+C) Holat nolga tenglashadi va xotira tozalanadi
+D) Holat eski va nomzodning teng o'rtachasi bo'ladi
+ANSWER: A
+
+GRU dagi qayta o'rnatish darvozasi r nimani boshqaradi?
+A) Nomzod holatni hisoblashda o'tmishning qancha qismi ishlatilishini
+B) Hujayra holatining qancha qismi joriy chiqish hₜ ga berilishini
+C) Yangi holatda eski va nomzod holatlarning ulushlarini qanday bo'lishini
+D) O'qitishda gradient qancha qadamga qaytishini
+ANSWER: A
+
+LSTM da cₜ dan cₜ₋₁ ga to'g'ridan-to'g'ri yo'lda gradient nimaga ko'payadi?
+A) wₕ·(1 − hₜ²) ga, xuddi oddiy RNN dagidek
+B) Unutish darvozasi qiymati fₜ ga
+C) Chiqish darvozasi qiymati oₜ ga
+D) Kirish darvozasi va nomzod ko'paytmasi iₜ·c̃ₜ ga
+ANSWER: B
+
+Unutish darvozasi 10 qadam davomida doim f = 0.9 bo'lib, yangi axborot yozilmadi. Dastlabki xotiraning qancha ulushi qoladi?
+A) Taxminan 0.90
+B) Taxminan 0.09
+C) Taxminan 0.01
+D) Taxminan 0.35
+ANSWER: D
+
+Nega LSTM unutish darvozasining biasi o'qitish boshida 1 ga teng qilib qo'yiladi?
+A) Bias 1 bo'lsa unutish darvozasi o'qitish davomida o'zgarmaydi
+B) Bias 1 bo'lsa kirish darvozasi avtomatik ravishda yopiladi
+C) Bias 1 parametrlar sonini kamaytirib, o'qitishni tezlashtiradi
+D) Boshida f ≈ 0.73 bo'lib, xotira va gradient saqlanadi, o'qitish yengillashadi
+ANSWER: D
+
+LSTM tahlili shuni ko'rsatdi: unutish darvozasi barcha qadamlarda f ≈ 1. Model uzun matnda qaysi ishni yomon bajarishi kutiladi?
+A) Mavzu o'zgarganda eski, endi keraksiz kontekstni tozalash
+B) Matn boshidagi muhim so'zni oxirgi jumlagacha o'zgarmasdan eslab qolish
+C) Yaqin oradagi ikki so'z bog'liqligini topish
+D) Gradientni uzoq qadamlarga yetkazish
+ANSWER: A
+
+Bitta impuls 30 qadamdan keyin oddiy RNN da 3%, LSTM hujayra holatida 58% saqlandi. Bu farqning asosiy sababi qaysi?
+A) LSTM da xotira qo'shish yo'li bo'ylab, faqat f ga ko'payib o'tadi
+B) LSTM ning parametrlari 4 barobar ko'p bo'lgani uchun xotirasi ham kattaroq
+C) LSTM har qadamda kirishni qayta o'qib, impulsni qayta yozadi
+D) RNN da tanh o'rniga sigmoid ishlatilgani uchun
+ANSWER: A
+
+Kirish o'lchovi d, yashirin holat n bo'lsa, bitta chiziqli blok (bitta bias vektori bilan) nechta parametrga ega?
+A) n·(d + 1)
+B) d·n + 1
+C) (d + n)·(n + 1)
+D) n·(d + n + 1)
+ANSWER: D
+
+GRU qatlamida d = 4, n = 8 (har blokda bitta bias vektori). Parametrlar soni nechta?
+A) 104
+B) 416
+C) 312
+D) 288
+ANSWER: C
+
+LSTM qatlamida d = 6, n = 10 (har blokda bitta bias vektori). Parametrlar soni nechta?
+A) 510
+B) 170
+C) 640
+D) 680
+ANSWER: D
+
+Bir xil d va n da GRU parametrlari LSTM parametrlarining qancha qismini tashkil qiladi?
+A) 50%
+B) 25%
+C) 133%
+D) 75%
+ANSWER: D
+
+Formulaga ko'ra LSTM qatlami (d = 1, n = 2) 32 ta parametrga ega bo'lishi kerak, PyTorch esa 40 deb ko'rsatdi. Sababi nima?
+A) PyTorch har blokda ikkita bias vektorini saqlaydi
+B) PyTorch LSTM da beshta chiziqli blok ishlatadi
+C) PyTorch chiqish qatlamini ham avtomatik qo'shib sanaydi
+D) PyTorch rekurrent og'irliklarni ikki marta sanaydi
+ANSWER: A
+
+Nega ikki yo'nalishli (bidirectional) LSTM keyingi soatdagi elektr yuklamasini real vaqtda bashorat qilishga yaramaydi?
+A) U faqat matn uchun mo'ljallangan, sonli qatorlarni o'qiy olmaydi
+B) U ketma-ketlikni oxiridan ham o'qiydi, ya'ni hali kelmagan qiymatlarga muhtoj
+C) Uning parametrlari juda ko'p bo'lgani uchun o'qitib bo'lmaydi
+D) U faqat tasniflash qila oladi, regressiya qila olmaydi
+ANSWER: B
+
+Sizda 2 000 ta qisqa jumladan iborat dataset bor. LSTM o'qitishda 0.98, tekshiruvda 0.71 aniqlik berdi. Birinchi navbatdagi qadam qaysi?
+A) LSTM qatlamlarini ikkitaga ko'paytirib, sig'imni oshirish
+B) GRU yoki kichikroq yashirin o'lcham bilan sinab, tekshiruvda solishtirish
+C) Tekshiruv to'plamini o'qitishga qo'shib, yana o'qitish
+D) Unutish darvozasi biasini 10 ga ko'tarib, xotirani kuchaytirish
+ANSWER: B
+
+Kunlik savdo qatori uchun jamoa darhol ikki qatlamli LSTM qurmoqchi. Eng to'g'ri birinchi qadam qaysi?
+A) Darhol Transformer qurib, uni ikki qatlamli LSTM bilan solishtirish
+B) Naive bashorat va oyna bilan MLP tayanchlarini o'lchash
+C) Ikki yo'nalishli LSTM bilan boshlash, u doim aniqroq
+D) Qatorni aralashtirib, eng katta modelni o'qitish
+ANSWER: B
+
+Juda uzun hujjatlar va katta korpusda Transformer odatda LSTM dan kuchliroq. Asosiy sabablardan biri qaysi?
+A) Unda o'rganiladigan parametrlar umuman bo'lmaydi
+B) Qadamlarni parallel hisoblaydi va uzoq so'zlarni to'g'ridan-to'g'ri bog'laydi
+C) U ketma-ketlik tartibini butunlay e'tiborsiz qoldiradi va tezroq o'qitiladi
+D) U faqat oxirgi so'zni o'qigani uchun hisob juda tez va arzon bo'ladi
+ANSWER: B

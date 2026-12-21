@@ -1,0 +1,167 @@
+Bir xil model faqat random_state o'zgartirilganda testda 0.92 dan 1.00 gacha aniqlik berdi. Bu nimani ko'rsatadi?
+A) Model har safar boshqa parametrlar bilan o'qitilgan, demak xato bor
+B) Eng yuqori natija (1.00) modelning haqiqiy sifatini ko'rsatadi
+C) Test to'plami juda katta olingan
+D) Bitta bo'linish bahosi tasodifga kuchli bog'liq
+ANSWER: D
+
+A modeli random_state=3 bilan 0.944, B modeli random_state=7 bilan 0.972 aniqlik oldi. To'g'ri xulosa qaysi?
+A) B aniq yaxshiroq, farq 2.8 foiz
+B) A yaxshiroq, chunki random_state kichik
+C) Ikkalasi ham bir xil, chunki ikkalasi 0.9 dan yuqori
+D) Bu natijalar asosida B yaxshiroq deb bo'lmaydi
+ANSWER: D
+
+k-fold cross-validation da har bir misol tekshiruv bo'lagida necha marta qatnashadi?
+A) k marta
+B) k − 1 marta
+C) Aynan bir marta
+D) Umuman qatnashmaydi
+ANSWER: C
+
+300 qatorli datasetda 10-fold CV o'tkaziladi. Har tajribada model nechta qatorda o'qitiladi?
+A) 270
+B) 30
+C) 300
+D) 290
+ANSWER: A
+
+5 ta bo'lak bahosi: 0.90, 0.85, 0.95, 0.90, 0.80. Natijani qanday yozish to'g'ri?
+A) 0.95 ± 0.05
+B) 0.80 ± 0.15
+C) 0.88 ± 0.15
+D) 0.88 ± 0.05
+ANSWER: D
+
+Natijadagi standart og'ish (± qismi) nimani ko'rsatadi?
+A) Modelning test to'plamidagi xatosini
+B) Bahoning bo'laklar orasidagi tebranishini
+C) Bo'laklar sonini va har birining o'lchamini
+D) O'qitish va test aniqliklari farqini
+ANSWER: B
+
+k ni 5 dan 20 ga oshirishning asosiy kamchiligi nima?
+A) Hisob vaqti taxminan 4 barobar ortadi
+B) Har bir model kamroq ma'lumotda o'qitiladi
+C) Ma'lumot sizishi albatta yuz beradi
+D) Stratifikatsiya ishlamay qoladi
+ANSWER: A
+
+cross_val_score(model, X, y, cv=cv) nimani qaytaradi?
+A) Barcha bo'laklar bo'yicha bitta o'rtacha bahoni
+B) O'qitilgan eng yaxshi modelni
+C) Har bo'lak uchun bittadan baho massivini
+D) Har bir qator uchun bashoratlar massivini
+ANSWER: C
+
+iris jadvali sinflar bo'yicha tartiblangan. KFold(n_splits=3) bilan aralashtirmasdan CV qilinsa nima bo'ladi?
+A) Natija aralashtirilgan holatdagidek bo'ladi
+B) Aniqlik har bo'lakda nolga yaqin chiqadi
+C) CV xato beradi va ishga tushmaydi, chunki sinflar soni bo'laklar soniga teng
+D) Aniqlik 1.0 ga yaqin chiqadi, chunki bo'laklar bir jinsli
+ANSWER: B
+
+StratifiedKFold oddiy KFold dan nimasi bilan farq qiladi?
+A) Har bo'lakda sinflar ulushini saqlaydi
+B) Har doim 10 ta bo'lak yasaydi
+C) Faqat regressiya masalalarida ishlaydi
+D) Bo'laklarni ataylab har xil o'lchamda qiladi, katta bo'lak tekshiruvga ketadi
+ANSWER: A
+
+Do'konning kunlik savdosini keyingi haftaga bashorat qilish modeli baholanmoqda. Qaysi sxema to'g'ri?
+A) KFold(shuffle=True)
+B) StratifiedKFold
+C) TimeSeriesSplit
+D) GroupKFold
+ANSWER: C
+
+Har bir talabadan 10 tadan topshiriq yig'ilgan, model topshiriq bo'yicha ko'chirmachilikni aniqlaydi. Qaysi sxema to'g'ri?
+A) GroupKFold, guruh — talaba
+B) KFold(shuffle=True)
+C) TimeSeriesSplit
+D) StratifiedKFold, aralashtirmasdan
+ANSWER: A
+
+Tasniflash modeli uchun cross_val_score(model, X, y, cv=5) qaysi bo'lishdan foydalanadi?
+A) StratifiedKFold, aralashtirmasdan
+B) KFold, aralashtirib
+C) StratifiedKFold, aralashtirib, random_state=0 bilan
+D) TimeSeriesSplit
+ANSWER: A
+
+Ma'lumot sizishi (data leakage) nima?
+A) O'qitish to'plamining test to'plamidan katta bo'lishi
+B) Model fayli saqlanganda xotirada ortiqcha joy egallab, sekinlashishi
+C) Tekshiruv yoki test axborotining o'qitishga kirishi
+D) Datasetda yetishmayotgan qiymatlar bo'lishi
+ANSWER: C
+
+Tasodifiy 5000 ta belgidan avval butun ma'lumot bo'yicha 20 tasi tanlanib, keyin CV qilindi va 0.85 aniqlik chiqdi. Haqiqiy kutiladigan aniqlik taxminan qancha?
+A) 0.85 atrofida
+B) 1.0 atrofida
+C) 0.5 atrofida
+D) 0.0 atrofida
+ANSWER: C
+
+Masshtablashni CV da to'g'ri bajarish uchun qaysi kod to'g'ri?
+A) cross_val_score(model, StandardScaler().fit_transform(X), y, cv=cv)
+B) cross_val_score(make_pipeline(StandardScaler(), model), X, y, cv=cv)
+C) cross_val_score(model, X, y, cv=cv), so'ng baholar massivini StandardScaler bilan masshtablash
+D) StandardScaler().fit(X); cross_val_score(model, X, y, cv=cv)
+ANSWER: B
+
+Nega pipeline CV dagi sizishni oldini oladi?
+A) Pipeline ma'lumotni avtomatik aralashtiradi
+B) Pipeline test to'plamini o'chirib tashlaydi
+C) Pipeline modelni tezroq o'qitadi va shuning uchun kam xato qiladi
+D) Ishlov berish har tajribada faqat o'qitish qismida o'rganiladi
+ANSWER: D
+
+GridSearchCV qaysi giperparametrni "eng yaxshi" deb tanlaydi?
+A) O'qitish to'plamidagi natijasi eng yuqori bo'lganini
+B) Qulflangan test to'plamidagi natijasi eng yuqori bo'lganini
+C) CV bo'laklaridagi o'rtacha natijasi eng yuqori bo'lganini
+D) Ro'yxatdagi birinchi qiymatni
+ANSWER: C
+
+Pipeline make_pipeline(StandardScaler(), SVC()) bo'lsa, SVC ning C parametri param_grid da qanday yoziladi?
+A) svc__C
+B) C
+C) SVC__C
+D) svc_C
+ANSWER: A
+
+GridSearchCV(refit=True) tugagach qidiruv.predict(X_new) qaysi model bilan bashorat qiladi?
+A) Oxirgi CV bo'lagida o'qitilgan model
+B) Eng yaxshi parametrlar bilan qayta o'qitilgan model
+C) Ro'yxatdagi birinchi parametrli model
+D) Barcha sinalgan modellar bashoratlarining o'rtachasi
+ANSWER: B
+
+Talaba GridSearchCV ni butun X, y ga qo'lladi va best_score_ ni "yakuniy test natijasi" deb hisobotga yozdi. Asosiy kamchilik nima?
+A) best_score_ har doim test natijasidan past bo'ladi
+B) Bu baho tanlovda ishlatilgan, mustaqil emas
+C) GridSearchCV butun ma'lumotda ishlamaydi
+D) best_score_ o'qitish to'plamidagi aniqlik
+ANSWER: B
+
+Ikki modelni solishtirishda nega bitta cv obyektidan foydalanish kerak?
+A) Hisob tezroq bo'lishi uchun
+B) GridSearchCV boshqa cv bilan ishlamaydi
+C) Bo'laklar soni avtomatik ravishda oshishi uchun
+D) Modellar aynan bir xil bo'laklarda baholansin
+ANSWER: D
+
+5-fold CV natijalari: A model 0.912 ± 0.040, B model 0.918 ± 0.045. Eng asosli xulosa qaysi?
+A) B aniq yaxshiroq, chunki o'rtachasi katta
+B) G'olibni aniq aytib bo'lmaydi
+C) A yaxshiroq, chunki standart og'ishi kichik
+D) Ikkalasi ham overfitting holatida, chunki standart og'ish noldan katta
+ANSWER: B
+
+Musbat sinf 20% bo'lgan masalada A va B model aniqligi 0.88 va 0.94, F1 esa 0.67 va 0.83. Kam uchraydigan sinf muhim bo'lsa, qaysi metrika farqni yaxshiroq ko'rsatadi?
+A) Aniqlik, chunki u barcha qatorlarni hisobga oladi
+B) Ikkalasi bir xil ma'lumot beradi, farq faqat masshtabda
+C) Hech biri, faqat MSE ishlatish kerak
+D) F1, chunki u musbat sinf xatolarini ko'radi
+ANSWER: D

@@ -1,0 +1,174 @@
+pandas'da har bir ustundagi bo'sh kataklar sonini qaysi ifoda beradi?
+A) df.isna().any()
+B) df.dropna().sum()
+C) df.count().sum()
+D) df.isna().sum()
+ANSWER: D
+
+s = pd.Series([3, 7, np.nan, 100, 5]). s.fillna(s.median()) bo'sh katakka qaysi sonni qo'yadi?
+A) 28.75
+B) 7.0
+C) 6.0
+D) 5.0
+ANSWER: C
+
+1000 qatorli jadvalda A ustunida 30 ta, B ustunida 20 ta bo'sh katak bor, 5 ta qatorda ikkalasi ham bo'sh. df.dropna() dan keyin nechta qator qoladi?
+A) 950
+B) 970
+C) 955
+D) 995
+ANSWER: C
+
+Nega chetlanuvchi qiymatlari bor sonli ustundagi bo'shliqlarni median bilan to'ldirish o'rtacha bilan to'ldirishdan xavfsizroq?
+A) Median bitta juda katta qiymat ta'sirida deyarli siljimaydi
+B) Median har doim o'rtachadan kichik bo'ladi va qiymatlarni kamaytiradi
+C) pandas fillna faqat median bilan to'g'ri ishlaydi
+D) Median bo'sh kataklarni ham hisobga olib, aniqroq qiymat beradi
+ANSWER: A
+
+Matnli 'shahar' ustunidagi bo'sh kataklarni to'ldirish uchun odatiy tanlov qaysi?
+A) Eng ko'p uchraydigan qiymat, ya'ni moda
+B) Ustun medianasi, chunki u chetlanuvchilarga chidamli
+C) Ustun o'rtachasi, chunki u barcha qiymatlarni hisobga oladi
+D) Nol, chunki noma'lum shahar nolga teng
+ANSWER: A
+
+20 000 qatorli jadvalda 15 ta qatorda bo'sh katak bor va ular tasodifiy joylashgan. Eng oqilona qaror qaysi?
+A) Butun ustunni o'chirish, chunki unda bo'sh katak bor
+B) Bu qatorlarni dropna bilan tashlab yuborish
+C) Bo'sh kataklarga 0 qo'yish, chunki bu eng tez yo'l
+D) Har bir bo'sh katakni qo'lda internetdan qidirib to'ldirish
+ANSWER: B
+
+IQR qoidasida qiymat qachon shubhali (chetlanuvchi) hisoblanadi?
+A) O'rtachadan bir standart og'ishdan ko'proq uzoq bo'lsa
+B) Q1 − 1.5·IQR dan kichik yoki Q3 + 1.5·IQR dan katta bo'lsa
+C) Q1 dan kichik yoki Q3 dan katta bo'lsa
+D) Median ± 1.5·IQR oralig'iga tushsa
+ANSWER: B
+
+Ustunda Q1 = 20, Q3 = 30. IQR qoidasi bo'yicha qaysi qiymat shubhali?
+A) 12
+B) 44
+C) 4
+D) 36
+ANSWER: C
+
+Bo'y ustunida 1750 sm qiymati topildi, qolganlari 150–200 sm oralig'ida. Bu qiymat bilan qanday yo'l tutish to'g'ri?
+A) Haqiqiy kuzatuv sifatida o'zgartirmasdan qoldirish
+B) Butun bo'y ustunini jadvaldan olib tashlash
+C) Standartlashtirib qo'yish, shunda xato o'z-o'zidan yo'qoladi
+D) Kiritish xatosi deb tuzatish yoki bo'sh deb belgilash
+ANSWER: D
+
+Kredit karta to'lovlari jadvalida firibgarlikni aniqlash kerak. IQR qoidasi 40 ta juda katta to'lovni belgiladi. Ularni darhol o'chirish nega xato?
+A) IQR qoidasi katta to'lovlar uchun ishlamaydi
+B) Bu to'lovlar aynan qidirilayotgan signal bo'lishi mumkin
+C) O'chirishdan oldin ularni median bilan almashtirish kerak edi
+D) 40 ta qator jadvaldan o'chirish uchun juda ko'p
+ANSWER: B
+
+Eng kichik kvadratlar chizig'iga bitta juda yuqori nuqta qo'shildi. Chiziq bilan nima bo'ladi?
+A) Chiziq shu nuqta tomonga og'adi
+B) Chiziq o'zgarmaydi, chunki bitta nuqta kam ta'sir qiladi
+C) Chiziq shu nuqtadan qochib, teskari tomonga og'adi
+D) Chiziq faqat yuqoriga parallel siljiydi, qiyaligi o'zgarmaydi
+ANSWER: A
+
+pandas Series uchun s.std() sukut bo'yicha qaysi formulani ishlatadi?
+A) ddof=1, ya'ni (n − 1) ga bo'ladi
+B) ddof=0, ya'ni n ga bo'ladi
+C) ddof=1, ya'ni (n + 1) ga bo'ladi
+D) ddof=0, ya'ni (n − 1) ga bo'ladi
+ANSWER: A
+
+s = pd.Series([2, 4, 6]). s.std() natijasi qancha?
+A) 1.633
+B) 4.0
+C) 2.0
+D) 2.667
+ANSWER: C
+
+Ustun o'rtachasi 60, standart og'ishi 8. x = 80 ning z-score qiymati qancha?
+A) 20
+B) 2.5
+C) 0.4
+D) 1.33
+ANSWER: B
+
+Ustunda min = 10, max = 60. x = 30 ning min-max qiymati qancha?
+A) 0.5
+B) 0.6
+C) 0.33
+D) 0.4
+ANSWER: D
+
+Ustun z-score bilan standartlashtirildi. Natija ustunining o'rtachasi va standart og'ishi (ddof=0) qanday bo'ladi?
+A) 1 va 0
+B) 0 va 0.5
+C) 0 va 1
+D) 0.5 va 1
+ANSWER: C
+
+Talaba z-score ni (x − x.mean()) / x.std() deb yozdi va natijani StandardScaler bilan solishtirdi. np.allclose nima qaytaradi va nega?
+A) True, chunki ikkalasi ham bir xil formulani ishlatadi
+B) False, chunki x.std() ddof=1 bilan hisoblaydi
+C) False, chunki StandardScaler o'rtachani ayirmaydi
+D) True, chunki np.allclose kichik farqlarni hisobga olmaydi
+ANSWER: B
+
+Ustunda qiymatlar 10–60 oralig'ida, bitta xato qiymat esa 5000. Shu holda min-max qilinsa, eng katta muammo nima?
+A) Natijada manfiy qiymatlar paydo bo'ladi
+B) 5000 qiymati 1 dan katta bo'lib qoladi
+C) Natija ustunining o'rtachasi aynan 0 bo'lib qoladi
+D) Oddiy qiymatlar 0 atrofidagi tor oraliqqa siqiladi
+ANSWER: D
+
+Tartibsiz toifalarni ('olma', 'banan', 'uzum') 1, 2, 3 deb raqamlash nega xavfli?
+A) pandas matnni songa o'zgartirishga ruxsat bermaydi
+B) Raqamlash jadvaldagi ustunlar sonini keskin oshirib yuboradi
+C) Raqamlangan ustunni keyin standartlashtirib bo'lmaydi
+D) Model toifalar orasida yo'q tartib va masofani o'rganishi mumkin
+ANSWER: D
+
+'rang' ustunida 4 xil qiymat bor: qizil, sariq, yashil, ko'k. pd.get_dummies(df['rang'], prefix='rang') nechta ustun qaytaradi va ular qanday nomlanadi?
+A) 4 ta, qizil_rang kabi nomlar bilan
+B) 3 ta, rang_1 kabi nomlar bilan
+C) 4 ta, rang_qizil kabi nomlar bilan
+D) 1 ta, rang nomi bilan
+ANSWER: C
+
+One-hot kodlangan jadvalning har bir qatorida nechta ustun 1 (True) bo'ladi?
+A) Toifalar soniga teng
+B) Aynan bitta
+C) Kamida ikkita
+D) Qator indeksiga bog'liq
+ANSWER: B
+
+'ta'lim darajasi' ustunida maktab, kollej, bakalavr, magistr qiymatlari bor. Qaysi kodlash mazmunga ko'proq mos?
+A) One-hot, chunki har qanday matnli ustun shunday kodlanadi
+B) Alifbo tartibida raqamlash, chunki bu avtomatik
+C) Ustunni o'chirish, chunki matnni model tushunmaydi
+D) Tartibli kodlash, chunki darajalarda tabiiy tartib bor
+ANSWER: D
+
+Ma'lumot sizishiga yo'l qo'ymaydigan to'g'ri tartib qaysi?
+A) Bo'lish, scaler.fit(X_train), so'ng ikkala qismga transform
+B) scaler.fit_transform(X), so'ng train va test ga bo'lish
+C) Bo'lish, so'ng har qismga alohida fit_transform
+D) Bo'lish, scaler.fit(X_test), so'ng ikkala qismga transform
+ANSWER: A
+
+To'g'ri qilingan standartlashtirishdan keyin test qismidagi z o'rtachasi −0.19 chiqdi. Bu haqda nima deyish mumkin?
+A) Bu normal holat, test o'qitish shkalasida o'lchangan
+B) Xato bor, test o'rtachasi aynan 0 bo'lishi kerak
+C) Scaler test qismida qayta fit qilinishi kerak
+D) Bu ma'lumot sizishi bo'lganini ko'rsatadi
+ANSWER: A
+
+ColumnTransformer da OneHotEncoder(handle_unknown='ignore') nima qiladi?
+A) Testda yangi toifa uchrasa, xato bermay barcha ustunlarga 0 qo'yadi
+B) Testdagi yangi toifa uchun yangi ustun ochadi
+C) O'qitishda kam uchragan toifalarni olib tashlaydi
+D) Bo'sh kataklarni eng ko'p uchraydigan toifa bilan to'ldiradi
+ANSWER: A

@@ -1,0 +1,174 @@
+digits datasetidagi bitta tasvir kompyuterda qanday saqlanadi?
+A) 64 ta rangli piksel, har biri uchta kanaldan iborat
+B) 8×8 o'lchamli, 0 dan 16 gacha yorqinlik sonlari matritsasi
+C) 8×8 o'lchamli, faqat 0 va 1 qiymatli ikkilik matritsa
+D) Raqamning chizilish tartibini saqlovchi koordinatalar ro'yxati
+ANSWER: B
+
+digits jadvalida 5-qator, 1-ustundagi piksel qaysi ustunda turadi?
+A) p41
+B) p13
+C) p51
+D) p6
+ANSWER: A
+
+df.drop(columns=["digit"]).to_numpy().reshape(-1, 8, 8) natijasining shakli qanday? Jadvalda 1797 qator bor.
+A) (1797, 64)
+B) (8, 8, 1797)
+C) (1797, 65)
+D) (1797, 8, 8)
+ANSWER: D
+
+MLP ga piksellarni hammasi uchun bir xil tartibda aralashtirib bersak, nega uning aniqligi deyarli o'zgarmaydi?
+A) MLP o'qitishda piksellarni o'zi qayta tartiblaydi
+B) MLP piksellarning qo'shnichiligidan foydalanmaydi
+C) Aralashtirish piksellar qiymatini o'zgartirmaydi, faqat rangini
+D) MLP faqat eng yorqin piksellarga qaraydi
+ANSWER: B
+
+Konvolyutsiya qatlamida filtr har joyda qanday hisob bajaradi?
+A) Ustma-ust tushgan sonlarning eng kattasini oladi
+B) Ustma-ust tushgan sonlarni juft-juft ko'paytirib, yig'adi
+C) Ustma-ust tushgan sonlarning o'rtachasini filtr bilan almashtiradi
+D) Filtr va tasvir bo'lagini matritsa sifatida ko'paytiradi (@)
+ANSWER: B
+
+Tasvir bo'lagi [[1, 2, 0], [0, 3, 1], [2, 0, 1]], filtr [[0, 1, 0], [1, −4, 1], [0, 1, 0]]. correlate2d shu joyda qanday son beradi?
+A) −9
+B) 9
+C) −12
+D) 3
+ANSWER: A
+
+Filtr [[−1, 2, −1], [−1, 2, −1], [−1, 2, −1]] qiymatlari yig'indisi 0. Barcha piksellari 7 ga teng bir tekis tasvirda u qanday javob beradi?
+A) Hamma joyda 42
+B) Faqat chetlarda musbat qiymat
+C) Hamma joyda 0
+D) Hamma joyda −7
+ANSWER: C
+
+CNN dagi hisobga scipy.signal ning qaysi funksiyasi mos keladi va nega?
+A) convolve2d, chunki CNN filtrni 180° aylantiradi
+B) correlate2d, chunki u filtrni 180° aylantiradi
+C) Ikkalasi ham har qanday filtr uchun bir xil natija beradi
+D) correlate2d, chunki CNN filtrni aylantirmaydi
+ANSWER: D
+
+Talaba correlate2d o'rniga convolve2d ishlatdi, lekin natija o'zgarmadi. Uning filtri haqida nima deyish mumkin?
+A) Filtr 180° aylantirishga nisbatan simmetrik
+B) Filtrning barcha qiymatlari musbat
+C) Filtr qiymatlari yig'indisi nolga teng
+D) Filtr 3×3 emas, balki 2×2 o'lchamli
+ANSWER: A
+
+Vertikal chiziq filtri [[−1, 2, −1], ...] bilan olingan xaritaning 1-ustunida katta musbat qiymatlar chiqdi (mode="valid"). Tasvirning qaysi ustunida tik chiziq bor?
+A) 1-ustunida
+B) 0-ustunida
+C) 2-ustunida
+D) 3-ustunida
+ANSWER: C
+
+Chiqish o'lchami formulasi qaysi? (N — kirish, K — filtr, p — padding, s — stride)
+A) ⌊(N − 2p + K) / s⌋ + 1
+B) ⌊(N + p − K) · s⌋ + 1
+C) ⌊(N + 2p − K) / s⌋ + 1
+D) ⌊N / s⌋ − K + 1
+ANSWER: C
+
+10×10 tasvirga 3×3 filtr mode="valid" bilan qo'llandi. Xarita o'lchami qanday?
+A) 10×10
+B) 7×7
+C) 12×12
+D) 8×8
+ANSWER: D
+
+32×32 tasvirga 3×3 filtr padding 0, stride 2 bilan qo'llandi. Xarita o'lchami qanday?
+A) 15×15
+B) 30×30
+C) 16×16
+D) 14×14
+ANSWER: A
+
+3×3 filtrda padding 1 olinsa, chiqish nega kirish bilan bir xil o'lchamda qoladi?
+A) Ramka ikki tomondan 2 piksel qo'shadi, filtr esa 2 piksel kichraytiradi
+B) Padding filtr o'lchamini 1×1 ga tushiradi
+C) Padding stride ni avtomatik 2 ga o'zgartiradi
+D) Padding qo'shilgan nollar xaritada hisobga olinmaydi
+ANSWER: A
+
+Stride 2 bilan konvolyutsiya stride 1 dagidan qanday farq qiladi?
+A) Filtr har joyda ikki marta qo'llanib, natijalar qo'shiladi
+B) Filtr har qadamda 2 piksel suriladi, xarita taxminan 2 barobar kichik
+C) Filtr o'lchami 2 barobar kattalashadi
+D) Xarita o'lchami saqlanadi, qiymatlari 2 ga bo'linadi
+ANSWER: B
+
+Talaba correlate2d(img, K) ni mode ko'rsatmasdan chaqirdi va 8×8 tasvirdan 10×10 xarita oldi. Sabab nima?
+A) Sukut bo'yicha rejim "same"
+B) Filtr 3×3 emas, 5×5 bo'lgan
+C) Tasvir avtomatik 10×10 ga kattalashtirilgan
+D) Sukut bo'yicha rejim "full"
+ANSWER: D
+
+NumPy da ReLU ni xarita x ga qaysi ifoda to'g'ri qo'llaydi?
+A) np.max(x, 0)
+B) np.abs(x)
+C) np.maximum(x, 0)
+D) np.clip(x, -1, 1)
+ANSWER: C
+
+Xarita x = [[3, −2], [−1, 5]]. np.maximum(x, 0) nimani qaytaradi?
+A) [3, 5]
+B) 5
+C) [[3, 2], [1, 5]]
+D) [[3, 0], [0, 5]]
+ANSWER: D
+
+Talaba fmap = np.max(correlate2d(img, K, mode="valid"), 0) yozdi va keyingi qadamda o'lcham xatosi oldi. Nega?
+A) np.max manfiy qiymatlarni nolga tushirmaydi, faqat musbatlarini
+B) correlate2d ning valid rejimi 6×6 emas, 8×8 beradi
+C) np.max ReLU ni to'g'ri qo'llaydi, xato boshqa joyda
+D) np.max ustun maksimumlarini olib, (6,) shaklli massiv qaytardi
+ANSWER: D
+
+Konvolyutsiyadan keyin ReLU nima uchun qo'llanadi?
+A) Naqsh topilmagan joylarni nolga tushiradi va nochiziqlilik qo'shadi
+B) Xarita o'lchamini ikki barobar kichraytiradi
+C) Filtr og'irliklarini 0 va 1 oralig'iga keltiradi
+D) Tasvirdagi shovqinni o'rtacha qiymat bilan almashtiradi
+ANSWER: A
+
+Og'irliklarni bo'lishish (weight sharing) nimani bildiradi?
+A) Har piksel uchun alohida filtr o'rganiladi
+B) Bir nechta tarmoq bitta o'qitish to'plamini bo'lishib oladi
+C) Bitta filtr tasvirning hamma joyida bir xil og'irliklar bilan ishlaydi
+D) Filtr og'irliklari barcha kanallar uchun nolga tenglashtiriladi
+ANSWER: C
+
+32×32 kulrang tasvirga 8 ta 5×5 filtrli konvolyutsiya qatlami qo'llandi. Qatlamda nechta parametr bor?
+A) 200
+B) 208
+C) 26
+D) 8200
+ANSWER: B
+
+RGB tasvirga 3 ta 5×5 filtrli konvolyutsiya qatlami qo'llandi. Qatlamda nechta parametr bor?
+A) 228
+B) 78
+C) 225
+D) 76
+ANSWER: A
+
+Tasvirdagi chiziq bir piksel o'ngga siljisa, konvolyutsiya xaritasi bilan nima bo'ladi?
+A) Xarita butunlay boshqa qiymatlarga ega bo'ladi
+B) Xarita o'zgarmaydi, chunki konvolyutsiya joyni hisobga olmaydi
+C) Javob ham bir piksel o'ngga siljiydi, qiymatlari saqlanadi
+D) Xarita bir piksel kichrayadi
+ANSWER: C
+
+O'qitilgan CNN ning birinchi qatlam filtrlari qirra detektorlariga o'xshab qoldi. Bu qanday tushuntiriladi?
+A) Dasturchi qirra filtrlarini qo'lda yozib qo'ygan
+B) Backpropagation qirra detektorlarini foydali deb o'rgangan
+C) Filtrlar tasvirlarning o'rtacha qiymatidan hisoblangan
+D) Birinchi qatlam filtrlari o'qitishda o'zgarmaydi
+ANSWER: B

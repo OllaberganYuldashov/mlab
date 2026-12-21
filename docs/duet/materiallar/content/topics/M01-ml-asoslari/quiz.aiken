@@ -1,0 +1,174 @@
+Tom Mitchell ta'rifidagi T, P, E uchligida E harfi nimani bildiradi?
+A) Dastur bajaradigan vazifa, masalan xatlarni ajratish
+B) Natijani baholash o'lchovi, masalan to'g'ri ajratilgan xatlar ulushi
+C) Modeldagi o'rganiladigan parametrlar soni
+D) Dastur o'rganadigan tajriba, masalan belgilangan misollar arxivi
+ANSWER: D
+
+Mashinali o'qitishda nima kiradi va nima chiqadi?
+A) Qoidalar va ma'lumot kiradi, javoblar chiqadi
+B) Model kiradi, ma'lumot va javoblar chiqadi
+C) Ma'lumot va javoblar kiradi, model chiqadi
+D) Faqat qoidalar kiradi, ma'lumot chiqadi
+ANSWER: C
+
+Qaysi masalani an'anaviy dastur bilan yechish ML dan ma'qulroq?
+A) Ovozli xabarni matnga aylantirish
+B) Bank o'tkazmasining firibgarlik ekanini aniqlash
+C) Yil kabisa yilmi yoki yo'qligini aniqlash
+D) Rasmdagi raqamni tanish
+ANSWER: C
+
+Ertangi havo haroratini (°C) o'tgan kunlar ma'lumoti asosida bashorat qilish qaysi masala?
+A) Nazoratli o'qitish, tasniflash
+B) Nazoratli o'qitish, regressiya
+C) Nazoratsiz o'qitish, klasterlash
+D) Mustahkamlovchi o'qitish
+ANSWER: B
+
+Telefon kamerasi rasmda odam yuzi bor yoki yo'qligini aniqlaydi. Model belgilangan rasmlarda o'qitilgan. Bu qaysi masala?
+A) Nazoratli o'qitish, tasniflash
+B) Nazoratli o'qitish, regressiya
+C) Nazoratsiz o'qitish, klasterlash
+D) Mustahkamlovchi o'qitish
+ANSWER: A
+
+Do'kon mijozlarini oldindan berilgan guruhlarsiz, faqat xarid odatlariga qarab o'xshash guruhlarga ajratmoqchi. Bu qaysi masala?
+A) Nazoratli o'qitish, tasniflash
+B) Nazoratli o'qitish, regressiya
+C) Nazoratsiz o'qitish, klasterlash
+D) Mustahkamlovchi o'qitish
+ANSWER: C
+
+Ombor roboti har bir yukni to'g'ri joyga eltganda ball oladi, devorga urilganda ball yo'qotadi va shu tajribadan harakatini yaxshilaydi. Bu qaysi o'qitish?
+A) Mustahkamlovchi o'qitish
+B) Nazoratli o'qitish, tasniflash
+C) Nazoratsiz o'qitish, klasterlash
+D) Nazoratli o'qitish, regressiya
+ANSWER: A
+
+"Mijoz keyingi oyda nechta buyurtma beradi?" degan savol qaysi masala va nega?
+A) Regressiya, chunki javob tartibli miqdor
+B) Tasniflash, chunki javob butun son bo'ladi
+C) Klasterlash, chunki mijozlar guruhlanadi
+D) Tasniflash, chunki buyurtmalar soni oldindan cheklangan va kasr bo'lmaydi
+ANSWER: A
+
+Kursdagi jadval ko'rinishidagi datasetlarda bitta qator nimani bildiradi?
+A) Bitta belgini, masalan barcha bemorlarning yoshini
+B) Modelning bitta parametrini
+C) Barcha obyektlarning o'rtacha qiymatini
+D) Bitta obyektni, masalan bitta bemorni
+ANSWER: D
+
+Talabaning yakuniy imtihon balini bashorat qilish kerak. Qaysi ajratish to'g'ri?
+A) X: davomat, oraliq nazorat bali; y: yakuniy imtihon bali
+B) X: yakuniy imtihon bali va oraliq nazorat bali; y: davomat
+C) X: talabaning ismi va guruh raqami; y: yakuniy imtihon bali
+D) X: davomat va yakuniy imtihon bali; y: oraliq nazorat bali
+ANSWER: A
+
+Bir ustun bir masalada belgi, boshqasida nishon bo'lishi mumkin. Buni nima belgilaydi?
+A) Ustunning ma'lumot turi: son yoki matn
+B) Biz qo'ygan savol: qaysi qiymatni topmoqchi ekanimiz
+C) Ustunning jadvaldagi o'rni: oxirgi ustun doim nishon
+D) Ustundagi qiymatlar soni
+ANSWER: B
+
+pd.Series([2, 4, 4, 100]).median() nimani qaytaradi?
+A) 27.5
+B) 3.0
+C) 52.0
+D) 4.0
+ANSWER: D
+
+pd.Series([2, 4, 4, 100]).mean() nimani qaytaradi?
+A) 27.5
+B) 4.0
+C) 25.0
+D) 34.0
+ANSWER: A
+
+Qaysi holatda median o'rtacha qiymatdan ko'ra "odatdagi" qiymatni yaxshiroq ko'rsatadi?
+A) Ustundagi barcha qiymatlar bir xil bo'lsa
+B) Ustunda juda katta chetlanuvchi qiymatlar bo'lsa
+C) Ustunda faqat musbat sonlar bo'lsa
+D) Ustundagi qiymatlar soni juft bo'lib, o'rtada ikki son qolsa
+ANSWER: B
+
+a ustuni 10 dan 20 gacha (chegaralar ham kiradi) bo'lgan qatorlarni qoldiradigan to'g'ri kod qaysi?
+A) df[(df["a"] >= 10) & (df["a"] <= 20)]
+B) df[df["a"] >= 10 and df["a"] <= 20]
+C) df[df["a"] >= 10 & df["a"] <= 20]
+D) df[(df["a"] > 10) & (df["a"] < 20)]
+ANSWER: A
+
+Filtrdan keyin clean.reset_index(drop=True) chaqirishdan maqsad nima?
+A) Filtrda olib tashlangan qatorlarni qayta tiklash
+B) Qatorlarni 0 dan boshlab qayta raqamlash
+C) Jadvaldagi bo'sh qiymatlarni o'chirish
+D) Qatorlarni qiymat bo'yicha saralash
+ANSWER: B
+
+df da 50 qator bor. Filtrdan keyin clean da 46 qator qoldi. removed = len(df) - len(clean) qiymati nechaga teng?
+A) 46
+B) 50
+C) 96
+D) 4
+ANSWER: D
+
+MSE (o'rtacha kvadrat xato) qanday hisoblanadi?
+A) Farqlarning ishorasi bilan o'rtachasi olinadi
+B) Eng katta farq kvadratga oshiriladi
+C) Farqlar yig'indisining kvadrati olinadi
+D) Farqlar kvadratlarining o'rtachasi olinadi
+ANSWER: D
+
+Haqiqiy qiymatlar y = [3, 5], bashorat ŷ = [4, 4]. MSE nechaga teng?
+A) 1.0
+B) 0.0
+C) 2.0
+D) 0.5
+ANSWER: A
+
+Nega MSE da farqlarning o'zi emas, kvadrati olinadi?
+A) Kvadrat olinsa hisoblash tezlashadi
+B) Ishorali xatolar bir-birini yo'qotmasin, katta xato og'irroq bo'lsin
+C) MSE har doim 0 va 1 oralig'ida chiqishi va foizga o'tkazish oson bo'lishi uchun
+D) Kvadratsiz modelni umuman o'qitib bo'lmaydi
+ANSWER: B
+
+Murakkab modeldan oldin tayanch model (masalan, hamma uchun o'rtacha narx) qurishdan maqsad nima?
+A) Tayanch model odatda eng yaxshi natija beradi
+B) Tayanch model test to'plamini almashtiradi va vaqtni tejaydi
+C) Keyingi modellarni solishtirish uchun o'lchov chizig'i olish
+D) Tayanch modelsiz scikit-learn ishlamaydi
+ANSWER: C
+
+Tayanch model test MSE = 121.7, siz qurgan chiziqli model test MSE = 130.4. To'g'ri xulosa qaysi?
+A) Model yaxshi, chunki MSE katta bo'lgani yaxshi
+B) Farq kichik, shuning uchun ikkala model amalda bir xil ishlaydi
+C) Tayanch modelni MSE bilan solishtirib bo'lmaydi
+D) Model tayanchdan yomon, qayerdadir xato bor
+ANSWER: D
+
+Ma'lumotdan test to'plamini ajratib qo'yishning asosiy sababi nima?
+A) O'qitishni tezlashtirish uchun ma'lumot hajmini ataylab kamaytirish
+B) Ko'rilmagan misollarda sifatni xolis baholash
+C) Model test misollarini ham yodlab olishi uchun
+D) Chetlanuvchi qiymatlarni alohida saqlash
+ANSWER: B
+
+Talaba modelni test natijasiga qarab 20 marta qayta sozlab, test R² = 0.98 oldi. Bu baho haqida nima deyish mumkin?
+A) Baho ishonchli, chunki u test to'plamida olingan
+B) R² 1 dan kichik bo'lgani uchun baho to'g'ri
+C) Baho optimistik, test to'plami tanlovga aralashgan
+D) Test to'plami kichik bo'lsa, unga qarab sozlash yagona to'g'ri yo'l
+ANSWER: C
+
+train_test_split(..., random_state=0) dagi random_state nima uchun beriladi?
+A) Har ishga tushirishda test to'plamini tasodifiy o'zgartirib turish uchun
+B) Model aniqligini oshirish uchun
+C) Bo'linish takrorlanadigan bo'lishi uchun
+D) Ma'lumotdagi shovqinni olib tashlash uchun
+ANSWER: C

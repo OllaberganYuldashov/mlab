@@ -1,0 +1,167 @@
+Qarorlar daraxtida barg (leaf) nima?
+A) Barcha o'qitish misollari kiradigan birinchi tugun
+B) Ikki tugunni bog'lovchi chiziq
+C) Daraxt tanlagan eng muhim belgi
+D) Savol berilmaydigan, bashorat qaytaradigan oxirgi tugun
+ANSWER: D
+
+Daraxt qoidalari: petal_width <= 0.80 bo'lsa setosa; aks holda petal_width <= 1.75 bo'lsa versicolor, aks holda virginica. Gulda petal_length = 5.1, petal_width = 1.9. Bashorat qaysi?
+A) versicolor
+B) setosa
+C) virginica
+D) Bashorat qilib bo'lmaydi, petal_length qoidada yo'q
+ANSWER: C
+
+Misol tushgan bargda 30 ta versicolor va 10 ta virginica bor (setosa yo'q). predict_proba qaysi qatorni qaytaradi (tartib setosa, versicolor, virginica)?
+A) [0, 1, 0]
+B) [0, 0.75, 0.25]
+C) [0, 30, 10]
+D) [0.33, 0.33, 0.33]
+ANSWER: B
+
+max_depth=2 bilan o'qitilgan daraxtda 4 emas, 3 ta barg chiqdi. Eng ehtimolli sabab qaysi?
+A) Bir tarmoq 1-qavatdayoq sof bo'lib, bo'linish to'xtadi
+B) max_depth=2 da barglar soni har doim 3 ga teng bo'ladi
+C) Daraxt bitta bargni o'chirib, overfittingdan qochdi
+D) Belgilar masshtablanmagani uchun bitta barg yo'qoldi
+ANSWER: A
+
+O'qitilgan daraxtning haqiqiy chuqurligini qaysi metod qaytaradi?
+A) max_depth
+B) get_n_leaves()
+C) get_depth()
+D) tree_.threshold
+ANSWER: C
+
+Tugunda 7 ta A va 3 ta B sinf misoli bor. Gini nopokligi nechaga teng?
+A) 0.42
+B) 0.58
+C) 0.30
+D) 0.21
+ANSWER: A
+
+Tugunda 3 ta A va 1 ta B misol bor. Entropiya (bitlarda) taxminan nechaga teng?
+A) 0.375
+B) 0.811
+C) 1.000
+D) 0.250
+ANSWER: B
+
+Uch sinfli tugunda Gini nopokligi qachon eng katta bo'ladi?
+A) Bitta sinf 100 foiz bo'lganda, qiymati 1
+B) Uch sinf teng ulushda bo'lganda, qiymati 0.667
+C) Ikki sinf teng, uchinchisi yo'q bo'lganda, qiymati 0.5
+D) Uch sinf teng ulushda bo'lganda, qiymati 1
+ANSWER: B
+
+100 misolli tugun 30 va 70 misolli bolalarga bo'lindi. Bolalarning Gini qiymati 0.2 va 0.4. Vaznli Gini nechaga teng?
+A) 0.30
+B) 0.34
+C) 0.60
+D) 0.26
+ANSWER: B
+
+Daraxt bitta tugunda qaysi bo'linishni tanlaydi?
+A) Bolalar o'lchami bir-biriga eng yaqin bo'ladiganini
+B) Bolalardan biri butunlay sof bo'ladiganini, qolgani muhim emas
+C) Belgining o'rtacha qiymatidan o'tadigan chegarani
+D) Bolalarning vaznli nopokligini eng ko'p kamaytiradiganini
+ANSWER: D
+
+Belgining tugundagi takrorlanmas qiymatlari 2.0, 2.4 va 3.0. scikit-learn qaysi chegaralarni sinab ko'radi?
+A) 2.0, 2.4 va 3.0
+B) Faqat 2.47 (o'rtacha)
+C) 2.0 dan 3.0 gacha 0.1 qadam bilan
+D) 2.2 va 2.7
+ANSWER: D
+
+random_state berilmagan daraxt iris da bir safar ildizda petal_width, boshqa safar petal_length ni tanladi. Buning sababi nima?
+A) Daraxt har ishga tushganda ma'lumotni qayta aralashtirib, boshqa misollarda o'qitiladi
+B) Gini mezoni har gal turlicha qiymat qaytaradi
+C) Ikki bo'linish bir xil yutuq beradi, teng holat tasodifan hal qilinadi
+D) petal_length masshtablanmagani uchun ba'zan ustun keladi
+ANSWER: C
+
+Nega StandardScaler qarorlar daraxtining bashoratlarini o'zgartirmaydi?
+A) Daraxt faqat qiymatlar tartibiga qaraydi, masshtablash esa tartibni saqlaydi
+B) Daraxt ichida masshtablash avtomatik bajariladi
+C) Daraxt faqat butun sonli belgilar bilan ishlaydi
+D) Masshtablash faqat test to'plamiga qo'llanadi
+ANSWER: A
+
+Bitta belgi 1000 ga ko'paytirildi, qolganlari o'zgarmadi. Daraxtning shu belgi bo'yicha 0.35 bo'lgan chegarasi qanday bo'ladi?
+A) 0.35 qoladi, lekin bo'linish o'zgaradi
+B) Daraxt bu belgini endi tanlamaydi
+C) 0.00035 bo'ladi
+D) 350 bo'ladi, bo'linish o'zgarmaydi
+ANSWER: D
+
+Masshtablanmagan ma'lumotda k-NN 0.49, daraxt 0.92 aniqlik berdi. Masshtablashdan keyin k-NN 0.95 ga ko'tarildi. Eng to'g'ri izoh qaysi?
+A) Masshtablash k-NN da overfittingni yo'qotdi, daraxtda esa yo'qotmadi
+B) Daraxt ham masshtablashdan keyin 0.95 ga ko'tarilishi kerak
+C) Katta birlikdagi ustun masofani egallab olgan edi, masshtablash buni tuzatdi
+D) k-NN ning dastlabki natijasi tasodifiy bo'linish tufayli past chiqqan
+ANSWER: C
+
+min_samples_leaf=20 parametri nimani anglatadi?
+A) Daraxt ko'pi bilan 20 ta barg yaratadi
+B) Daraxt chuqurligi 20 dan oshmaydi
+C) Har bir bargda kamida 20 ta o'qitish misoli bo'lishi kerak
+D) Bo'linish uchun tugunda kamida 20 ta belgi bo'lishi kerak
+ANSWER: C
+
+Cheklanmagan daraxt o'qitish to'plamida deyarli har doim 1.0 aniqlik beradi. Nega?
+A) Gini mezoni o'qitish xatosini avtomatik nolga tenglaydi
+B) U barglar sof bo'lguncha bo'linib, har bir misolni ajratib oladi
+C) Daraxt o'qitish va test misollarini birga ko'radi
+D) Chuqur daraxt underfitting qila olmagani uchun test aniqligi ham 1.0 bo'ladi
+ANSWER: B
+
+max_depth bo'yicha natijalar: 1 — o'qitish 0.80, CV 0.80; 3 — 0.89 va 0.88; 10 — 1.00 va 0.84. Qaysi tashxis to'g'ri?
+A) 1 — underfitting, 3 — muvozanat, 10 — overfitting
+B) 1 — muvozanat, 3 — overfitting, 10 — underfitting
+C) Uchalasi ham overfitting, chunki CV o'qitishdan past
+D) 10 — eng yaxshi, chunki o'qitish aniqligi 1.00
+ANSWER: A
+
+breast_cancer da chuqurlik 3 dan cheklanmagangacha 5-fold CV 0.916–0.917 oralig'ida qoldi. Qaysi xulosa to'g'ri?
+A) Chuqurlik 3–5 eng barqaror, shuning uchun aynan 4 ni tanlash kerak
+B) Cheklanmagan daraxt eng yaxshi, chunki o'qitish aniqligi eng katta
+C) CV xato ishlagan, chuqurlik o'zgarsa natija albatta o'zgarishi kerak
+D) Chuqur daraxt bu yerda yutuq bermaydi, teng natijada sayozrog'i afzal
+ANSWER: D
+
+Bitta daraxtning beqarorligi nimada namoyon bo'ladi?
+A) Daraxt har gal turli o'qitish aniqligini beradi, hatto ma'lumot bir xil bo'lsa ham
+B) Daraxt masshtablashga juda sezgir bo'ladi
+C) Daraxt bir xil ma'lumotda har safar boshqa belgilar sonini ishlatadi, random_state berilgan bo'lsa ham
+D) Ma'lumot ozgina o'zgarsa, ildiz savoli va butun tuzilma o'zgarishi mumkin
+ANSWER: D
+
+feature_importances_ qiymatlari haqida qaysi gap to'g'ri?
+A) Ular manfiy emas va yig'indisi 1 ga teng
+B) Ular belgi va nishon orasidagi korrelyatsiyaga teng
+C) Ularning har biri 0 yoki 1 bo'ladi
+D) Ular faqat ildizdagi belgi uchun hisoblanadi
+ANSWER: A
+
+O'zaro kuchli bog'liq ikki belgi bor. Daraxt birinchisiga 0.80, ikkinchisiga 0.02 muhimlik berdi. Eng to'g'ri talqin qaysi?
+A) Daraxt ulardan birini tanlagan, ikkinchisining kichik muhimligi uni foydasiz degani emas
+B) Ikkinchi belgi foydasiz, uni datasetdan olib tashlash kerak
+C) Birinchi belgi nishonga 80 foiz ta'sir qiladi
+D) Muhimliklar noto'g'ri hisoblangan, ular teng bo'lishi kerak
+ANSWER: A
+
+Random Forest bitta daraxtga qaraganda barqarorroq ishlashining asosiy sababi nima?
+A) O'rmondagi har bir daraxt chuqurligi 1 ga cheklanadi
+B) Turli tasodifiy nusxa va belgilarda o'qitilgan daraxtlar ovozi birlashtiriladi
+C) O'rmon daraxtlari masshtablangan belgilarda o'qitiladi
+D) O'rmon eng yaxshi daraxtni tanlab, qolganlarini tashlaydi
+ANSWER: B
+
+Shifokorlar qaror sxemasini qog'ozda ko'rib tekshirmoqchi. Qaysi model ma'qul?
+A) 100 daraxtli Random Forest, chunki u aniqroq
+B) Cheklanmagan bitta daraxt, chunki u o'qitishda 1.0 beradi
+C) Sayoz bitta qarorlar daraxti
+D) k-NN, chunki uning qoidalari eng qisqa
+ANSWER: C
