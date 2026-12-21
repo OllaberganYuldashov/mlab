@@ -4,6 +4,7 @@ import { t } from "../i18n";
 import { Link } from "../Link";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import ChatPanel from "../chat/ChatPanel";
+import { MyRankLoader } from "../gamification/MyRankCard";
 import { formatLeft } from "../time";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 
@@ -199,6 +200,9 @@ export default function StudentHome() {
       </section>
       {membership?.status === "approved" && (
         <>
+          {typeof membership.section_id === "number" && (
+            <MyRankLoader sectionId={membership.section_id} />
+          )}
           <AnnouncementsPanel
             url="/api/me/announcements"
             socketPath="/ws/student"

@@ -33,6 +33,7 @@ const MonitorPage = lazy(() => import("./pages/MonitorPage"));
 const MyDataPage = lazy(() => import("./pages/MyDataPage"));
 const MyScoresPage = lazy(() => import("./pages/MyScoresPage"));
 const ChatPage = lazy(() => import("./pages/ChatPage"));
+const RatingPage = lazy(() => import("./pages/RatingPage"));
 const StudentHome = lazy(() => import("./pages/StudentHome"));
 const SystemStatusPage = lazy(() => import("./pages/SystemStatusPage"));
 const TeacherHome = lazy(() => import("./pages/TeacherHome"));
@@ -294,6 +295,11 @@ export default function App() {
       case "/my-scores":
         if (!me) return null;
         if (me.role === "student") return <MyScoresPage />;
+        return <NotFound />;
+      case "/rating":
+        if (!me) return null;
+        if (me.role === "student") return <RatingPage staff={false} />;
+        if (isStaffRole(me.role)) return <RatingPage staff />;
         return <NotFound />;
       case "/chat":
         if (!me) return null;
