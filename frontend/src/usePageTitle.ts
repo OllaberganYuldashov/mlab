@@ -26,6 +26,7 @@ export function pageTitleForPath(path: string): string {
   if (path === "/datasets") return format(t("datasets.title"));
   if (path === "/glossary") return format(t("glossary.title"));
   if (path === "/topics") return format(t("topics.title"));
+  if (path === "/labs") return format(t("labs.title"));
   if (path === "/my-scores") return format(t("score.title"));
   if (path === "/sections") return format(t("sections.title"));
   if (path === "/reports") return format(t("reports.title"));

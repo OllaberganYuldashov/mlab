@@ -3,57 +3,14 @@
  * Ikkala amal ham serverda idempotent; so'rov ketayotganda tugma o'chiq (takroriy bosish yo'q).
  * So'rov navbatda turganda holat har HEARTBEAT_MS da yangilanadi: o'qituvchi "ko'rildi" qilsa, talaba ko'radi.
  */
-import { useEffect, useState } from "react";
-import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
-import { HEARTBEAT_MS } from "./activity";
+import { type HelpState, useLabHelp } from "./useLabHelp";
 
-export type HelpState = ApiSchema<"LabHelp">;
+export type { HelpState };
 
 export default function HelpButton({ code }: { code: string }) {
-  const [loaded, setLoaded] = useState<{
-    code: string;
-    data: HelpState;
-  } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<string | null>(null);
-  const url = `/api/labs/${encodeURIComponent(code)}/help`;
-
-  const state = loaded?.code === code ? loaded.data : null;
-  const waiting = state?.requested_at != null;
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      const res = await api<HelpState>(url);
-      if (active && res.ok) setLoaded({ code, data: res.data });
-    };
-    if (!waiting) void load();
-    const timer = waiting ? setInterval(() => void load(), HEARTBEAT_MS) : null;
-    return () => {
-      active = false;
-      if (timer) clearInterval(timer);
-    };
-  }, [code, url, waiting]);
-
-  async function toggle() {
-    setBusy(true);
-    setFailed(null);
-    try {
-      const res = await api<HelpState>(url, {
-        method: waiting ? "DELETE" : "POST",
-      });
-      if (res.ok) setLoaded({ code, data: res.data });
-      else if (res.networkError) setFailed(t("common.networkError"));
-      else {
-        const closed =
-          (res.data as { code?: string } | null)?.code === "lab_closed";
-        setFailed(closed ? t("lab.closed.now") : t("lab.help.failed"));
-      }
-    } finally {
-      setBusy(false);
-    }
-  }
+  const { state, waiting, busy, failed, toggle } = useLabHelp(code);
 
   return (
     <div className="lab-help">

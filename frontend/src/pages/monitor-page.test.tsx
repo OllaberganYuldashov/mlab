@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import messages from "../i18n/uz.json";
 import type { MonitorTile } from "../monitor/live";
+import StudentCode, { CODE_POLL_MS } from "../monitor/StudentCode";
 import { mockApi } from "../test-utils";
 
 vi.mock("../lab/CodeEditor", () => ({
@@ -171,8 +172,9 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
     const oygul = items[1] as HTMLElement;
     expect(oygul).toHaveTextContent(messages["monitor.color.yellow"]);
     expect(oygul).toHaveTextContent("NameError");
-    expect(items[2]).toHaveTextContent(messages["monitor.color.green"]);
-    expect(items[3]).toHaveTextContent(messages["monitor.color.gray"]);
+    // Ustuvorlik tartibi (MON-09): yordam -> qiynalmoqda -> ishlayapti -> faol emas -> topshirdi.
+    expect(items[2]).toHaveTextContent(messages["monitor.color.gray"]);
+    expect(items[3]).toHaveTextContent(messages["monitor.color.green"]);
     expect(screen.getByText(messages["monitor.polling"])).toBeInTheDocument();
     // Legenda: 5 rang ham matn bilan.
     const legend = screen.getByRole("list", {
@@ -350,5 +352,379 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
       screen.getByRole("button", { name: messages["monitor.code.close"] }),
     );
     expect(screen.queryByText(messages["monitor.code.none"])).toBeNull();
+    // Doimiy drawer yopilgach bo'sh holat matniga qaytadi.
+    expect(
+      screen.getByText(messages["monitor.drawer.emptyBody"]),
+    ).toBeInTheDocument();
+  });
+
+  it("MON-09 (#581): ochiq oynali mavzuni avtomatik tanlaydi, 3 guruh va ustuvorlik tartibida ko'rsatadi", async () => {
+    api(() => [
+      tile(1, "Topshirgan Talaba", { color: "green", submitted: true }),
+      tile(2, "Faol Emas Talaba", { color: "gray", step: "" }),
+      tile(3, "Ishlayotgan Talaba", { color: "blue" }),
+      tile(4, "Qiynalayotgan Talaba", { color: "yellow" }),
+      tile(5, "Yordamchi Talaba", {
+        color: "red",
+        help_requested_at: "2026-12-01T05:04:00Z",
+      }),
+    ]);
+    render(<App />);
+
+    // Qo'lda selectOptions qilmasdan M07 (ochiq oyna) avtomatik tanlanadi.
+    const select = (await screen.findByRole("combobox", {
+      name: messages["monitor.topic"],
+    })) as HTMLSelectElement;
+    await waitFor(() => expect(select.value).toBe("M07"));
+
+    const list = await screen.findByRole("list", {
+      name: messages["monitor.tiles"],
+    });
+    const items = within(list).getAllByRole("listitem");
+    expect(items.map((el) => within(el).getByRole("button").getAttribute("title"))).toEqual([
+      "Yordamchi Talaba",
+      "Qiynalayotgan Talaba",
+      "Ishlayotgan Talaba",
+      "Faol Emas Talaba",
+      "Topshirgan Talaba",
+    ]);
+
+    // 3 ta ustuvor guruh sarlavhasi ko'rinadi.
+    expect(
+      screen.getByRole("heading", { name: messages["monitor.group.attention"] }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: messages["monitor.group.active"] }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: messages["monitor.group.rest"] }),
+    ).toBeInTheDocument();
+
+    // Doimiy drawer boshlang'ichda bo'sh ko'rsatma bilan turadi; talaba tanlanganda ro'yxat konteyneri o'zgarmaydi.
+    expect(
+      screen.getByText(messages["monitor.drawer.emptyBody"]),
+    ).toBeInTheDocument();
+    const user = userEvent.setup();
+    const helpBtn = screen.getByRole("button", { name: "Yordamchi Talaba" });
+    expect(helpBtn).toHaveAttribute("aria-pressed", "false");
+    // Butun plitka tugma: ichida holat matni ham bor.
+    expect(helpBtn).toHaveTextContent(messages["monitor.help"]);
+
+    await user.click(helpBtn);
+    expect(helpBtn).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("list", { name: messages["monitor.tiles"] })).toBe(
+      list,
+    );
+  });
+
+  it("MON-09 (#581): legend chiplari, 'Faqat onlayn' filtri va bo'sh filtr holati", async () => {
+    api(
+      () => [
+        tile(1, "Aliyev Vali", {
+          color: "red",
+          help_requested_at: "2026-12-01T05:05:00Z",
+        }),
+        tile(2, "Karimova Oygul", { color: "blue" }),
+        tile(3, "Toshev Bek", { color: "green", submitted: true }),
+      ],
+      {
+        "GET /api/sections/5/presence": () => ({
+          status: 200,
+          body: {
+            online_window_seconds: 60,
+            students: [
+              {
+                student: { id: 1, hemis_id: "1", full_name: "Aliyev Vali" },
+                online: true,
+                last_seen: "2026-12-01T05:09:30Z",
+                activity: {
+                  kind: "lecture",
+                  topic: "M04",
+                  step: "3",
+                  path: "/topics/M04",
+                },
+              },
+              {
+                student: { id: 2, hemis_id: "2", full_name: "Karimova Oygul" },
+                online: false,
+                last_seen: "2026-12-01T04:00:00Z",
+                activity: null,
+              },
+              {
+                student: { id: 3, hemis_id: "3", full_name: "Toshev Bek" },
+                online: true,
+                last_seen: "2026-12-01T05:09:40Z",
+                activity: {
+                  kind: "quiz",
+                  topic: "M07",
+                  step: "",
+                  path: "/topics/M07/quiz",
+                },
+              },
+            ],
+          },
+        }),
+      },
+    );
+    render(<App />);
+    const user = userEvent.setup();
+
+    const list = await screen.findByRole("list", {
+      name: messages["monitor.tiles"],
+    });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+    // Onlayn holat va faoliyat ko'rinadi.
+    await waitFor(() =>
+      expect(screen.getByText("Ma'ruza M04 · 3-qadam")).toBeInTheDocument(),
+    );
+    expect(screen.getByText("Test M07")).toBeInTheDocument();
+
+    // "Faqat onlayn" filtri oflayn talabani yashiradi.
+    const onlineBtn = screen.getByRole("button", {
+      name: new RegExp(messages["monitor.filter.onlineOnly"]),
+    });
+    expect(onlineBtn).toHaveAttribute("aria-pressed", "false");
+    await user.click(onlineBtn);
+    expect(onlineBtn).toHaveAttribute("aria-pressed", "true");
+    expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+    expect(screen.queryByRole("button", { name: "Karimova Oygul" })).toBeNull();
+    // Bo'sh qolgan "Faol" guruhi yashiriladi.
+    expect(
+      screen.queryByRole("heading", { name: messages["monitor.group.active"] }),
+    ).toBeNull();
+
+    // Legend chipi: "Ishlayapti" bosilganda (onlayn ishlayotgan yo'q) bo'sh holat chiqadi.
+    const blueChip = screen.getByRole("button", {
+      name: new RegExp(messages["monitor.color.blue"]),
+    });
+    await user.click(blueChip);
+    expect(blueChip).toHaveAttribute("aria-pressed", "true");
+    expect(
+      screen.getByText(messages["monitor.filter.emptyTitle"]),
+    ).toBeInTheDocument();
+
+    // "Filtrlarni tozalash" hammasini qaytaradi.
+    await user.click(
+      screen.getByRole("button", { name: messages["monitor.filter.reset"] }),
+    );
+    expect(
+      within(
+        screen.getByRole("list", { name: messages["monitor.tiles"] }),
+      ).getAllByRole("listitem"),
+    ).toHaveLength(3);
+  });
+
+  it("MON-09 (#581): WS presence.changed hodisasi onlayn holat va faoliyatni jonli yangilaydi", async () => {
+    const sockets: {
+      onopen: (() => void) | null;
+      onmessage: ((e: { data: string }) => void) | null;
+      onclose: (() => void) | null;
+      close: () => void;
+    }[] = [];
+    class FakeWebSocket {
+      onopen: (() => void) | null = null;
+      onmessage: ((e: { data: string }) => void) | null = null;
+      onclose: (() => void) | null = null;
+      close = vi.fn();
+      constructor() {
+        sockets.push(this);
+      }
+    }
+    vi.stubGlobal("WebSocket", FakeWebSocket);
+
+    api(() => [tile(1, "Aliyev Vali", { color: "blue" })], {
+      "GET /api/sections/5/presence": () => ({
+        status: 200,
+        body: {
+          online_window_seconds: 60,
+          students: [
+            {
+              student: { id: 1, hemis_id: "1", full_name: "Aliyev Vali" },
+              online: false,
+              last_seen: null,
+              activity: null,
+            },
+          ],
+        },
+      }),
+    });
+    render(<App />);
+
+    const cardBtn = await screen.findByRole("button", { name: "Aliyev Vali" });
+    expect(cardBtn).toHaveTextContent(messages["monitor.presence.offline"]);
+    await waitFor(() => expect(sockets.length).toBeGreaterThan(0));
+
+    sockets[0]?.onopen?.();
+    sockets[0]?.onmessage?.({
+      data: JSON.stringify({
+        type: "presence.changed",
+        presence: {
+          student: { id: 1, hemis_id: "1", full_name: "Aliyev Vali" },
+          online: true,
+          last_seen: "2026-12-22T05:10:00Z",
+          activity: {
+            kind: "lab",
+            topic: "M07",
+            step: "2",
+            path: "/labs/M07",
+          },
+        },
+      }),
+    });
+
+    await waitFor(() =>
+      expect(cardBtn).toHaveTextContent(messages["monitor.presence.online"]),
+    );
+    expect(cardBtn).toHaveTextContent("Lab M07 · 2-qadam");
+  });
+
+  it("ochiq oyna bo'lmasa birinchi mavzuni tanlaydi; mavzu bo'lmasa bo'sh holat ko'rsatadi", async () => {
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: TEACHER }),
+      "GET /api/sections/5": () => ({ status: 200, body: SECTION }),
+      "GET /api/sections/5/windows": () => ({
+        status: 200,
+        body: { server_time: "2026-12-01T05:10:00Z", windows: [] },
+      }),
+    });
+    render(<App />);
+    expect(
+      await screen.findByText(messages["monitor.noTopicsTitle"]),
+    ).toBeInTheDocument();
+  });
+
+  it("NFR-12 (#596): hali boshlamagan talaba plitkasi /works so'rovini yubormaydi (404 shovqini yo'q)", async () => {
+    const calls = api(
+      () => [
+        tile(50, "Boshlamagan Talaba", {
+          color: "gray",
+          step: "",
+          step_since: null,
+          last_seen: null,
+          variant: null,
+          level: null,
+          attempts: 0,
+          ai_requests: 0,
+          submitted: false,
+        }),
+      ],
+      {
+        "GET /api/sections/5/labs/M07/works/50": () => ({
+          status: 404,
+          body: { detail: "Topilmadi." },
+        }),
+      },
+    );
+    render(<App />);
+    const user = userEvent.setup();
+    const select = (await screen.findByRole("combobox", {
+      name: messages["monitor.topic"],
+    })) as HTMLSelectElement;
+    await waitFor(() =>
+      expect(select.querySelector('option[value="M07"]')).not.toBeNull(),
+    );
+    await user.selectOptions(select, "M07");
+    await user.click(
+      await screen.findByRole("button", { name: "Boshlamagan Talaba" }),
+    );
+    expect(
+      await screen.findByText(messages["monitor.code.none"]),
+    ).toBeInTheDocument();
+    expect(
+      calls.some((c) => c.path === "/api/sections/5/labs/M07/works/50"),
+    ).toBe(false);
+  });
+
+  it("NFR-12 (#596): faol plitka 404 qaytarsa qayta-qayta polling yubormaydi", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const calls = api(() => [tile(51, "Yangi Boshlagan")], {
+      "GET /api/sections/5/labs/M07/works/51": () => ({
+        status: 404,
+        body: { detail: "Topilmadi." },
+      }),
+    });
+    render(<App />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const select = (await screen.findByRole("combobox", {
+      name: messages["monitor.topic"],
+    })) as HTMLSelectElement;
+    await waitFor(() =>
+      expect(select.querySelector('option[value="M07"]')).not.toBeNull(),
+    );
+    await user.selectOptions(select, "M07");
+    await user.click(
+      await screen.findByRole("button", { name: "Yangi Boshlagan" }),
+    );
+    expect(
+      await screen.findByText(messages["monitor.code.none"]),
+    ).toBeInTheDocument();
+    expect(
+      calls.filter((c) => c.path === "/api/sections/5/labs/M07/works/51"),
+    ).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(
+      calls.filter((c) => c.path === "/api/sections/5/labs/M07/works/51"),
+    ).toHaveLength(1);
+    vi.useRealTimers();
+  });
+
+  it("NFR-12 (#596): 404 dan keyin talaba faolligi (last_seen) yangilansa kod qayta so'raladi", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const path = "/api/sections/5/labs/M07/works/52";
+    let saved = false;
+    const calls = mockApi({
+      [`GET ${path}`]: () =>
+        saved
+          ? {
+              status: 200,
+              body: {
+                version: 1,
+                saved_at: "2026-12-01T05:02:00Z",
+                notebook: {
+                  format: 1,
+                  cells: [{ id: "c1", type: "code", source: "x = 1" }],
+                },
+              },
+            }
+          : { status: 404, body: { detail: "Topilmadi." } },
+    });
+    const requests = () => calls.filter((c) => c.path === path);
+    const view = (lastSeen: string) => (
+      <StudentCode
+        sectionId={5}
+        topic="M07"
+        student={{ id: 52, full_name: "Yangi Boshlagan" }}
+        tile={tile(52, "Yangi Boshlagan", { last_seen: lastSeen })}
+        onClose={() => undefined}
+      />
+    );
+    const { rerender } = render(view("2026-12-01T05:01:00Z"));
+    expect(
+      await screen.findByText(messages["monitor.code.none"]),
+    ).toBeInTheDocument();
+    await vi.advanceTimersByTimeAsync(CODE_POLL_MS * 2);
+    expect(requests()).toHaveLength(1);
+
+    // Birinchi avtosaqlash: qadam va urinishlar o'zgarmaydi, faqat faollik vaqti yangilanadi.
+    saved = true;
+    rerender(view("2026-12-01T05:02:00Z"));
+    expect(await screen.findByText("x = 1")).toBeInTheDocument();
+    expect(screen.queryByText(messages["monitor.code.none"])).toBeNull();
+    const after = requests().length;
+    await vi.advanceTimersByTimeAsync(CODE_POLL_MS + 100);
+    expect(requests().length).toBeGreaterThan(after);
+    vi.useRealTimers();
+  });
+
+  it("NFR-13 (#581): plitka tugmasi holat va xatoni ekran o'quvchiga tavsif sifatida beradi", async () => {
+    api(() => [
+      tile(1, "Aliyev Vali", { color: "yellow", last_error: "NameError: x" }),
+    ]);
+    render(<App />);
+    const button = await screen.findByRole("button", { name: "Aliyev Vali" });
+    expect(button).toHaveAccessibleDescription(
+      new RegExp(messages["monitor.color.yellow"]),
+    );
+    expect(button).toHaveAccessibleDescription(/NameError: x/);
   });
 });

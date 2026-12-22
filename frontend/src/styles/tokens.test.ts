@@ -1,9 +1,24 @@
 /// <reference types="node" />
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
+const STYLES_DIR = dirname(fileURLToPath(import.meta.url));
+
 function readRelative(path: string): string {
-  return readFileSync(new URL(path, import.meta.url), "utf8");
+  return readFileSync(join(STYLES_DIR, path), "utf8");
+}
+
+function listPageStyles(): string[] {
+  return readdirSync(join(STYLES_DIR, "pages"))
+    .filter((name) => name.endsWith(".css"))
+    .sort()
+    .map((name) => `pages/${name}`);
+}
+
+function listComponentStyles(): string[] {
+  return ["base.css", "layout.css", ...listPageStyles(), "content.css", "lab.css", "monitor.css"];
 }
 
 function parseTokens(block: string): Record<string, string> {
@@ -190,14 +205,17 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     assertPaletteContrast("C (dark)", parseTokens(extractBlock(css, ':root[data-theme="dark"]')));
   });
 
-  it("umumiy komponent uslublari, mavzu almashtirgich va klaviatura fokusi base.css da bor", () => {
+  it("umumiy komponent uslublari, mavzu almashtirgich va klaviatura fokusi tegishli uslub fayllarida bor", () => {
     const baseCss = readRelative("./base.css");
+    const layoutCss = readRelative("./layout.css");
+    const authCss = readRelative("./pages/auth.css");
+    const allCss = listComponentStyles()
+      .map((name) => readRelative(`./${name}`))
+      .join("\n");
+
     for (const selector of [
       ":focus-visible",
       ".skip-link",
-      ".site-header",
-      ".site-nav",
-      ".theme-switcher",
       ".btn-primary",
       ".btn-secondary",
       ".btn-danger",
@@ -211,38 +229,114 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
       ".alert-error",
       ".alert-success",
       ".badge",
-      ".consent-intro",
       ".file-picker",
       ".file-picker-input:focus-visible + .file-picker-btn",
     ]) {
       expect(baseCss, `base.css must define ${selector}`).toContain(selector);
     }
-    expect(baseCss).not.toContain(".auth-card-wide");
-    expect(baseCss).not.toContain(".consent legend");
+
+    for (const selector of [".site-header", ".site-nav", ".theme-switcher"]) {
+      expect(layoutCss, `layout.css must define ${selector}`).toContain(selector);
+    }
+
+    expect(authCss).toContain(".consent-intro");
+    expect(allCss).not.toContain(".auth-card-wide");
+    expect(allCss).not.toContain(".consent legend");
+    expect(allCss).not.toContain(".btn-ghost");
   });
 
-  it("komponent uslub fayllarida qotirilgan hex rang yo'q va matplotlib rasmlari --plot-bg bilan", () => {
+  it("komponent uslub fayllarida qotirilgan hex rang va xom z-index yo'q, matplotlib rasmlari --plot-bg bilan", () => {
     const hexColor = /#[0-9a-f]{3,8}\b/i;
-    for (const name of ["base.css", "content.css", "lab.css", "monitor.css"]) {
+    const rawZIndex = /\bz-index\s*:\s*\d+/i;
+    for (const name of listComponentStyles()) {
       const withoutComments = readRelative(`./${name}`).replace(/\/\*[\s\S]*?\*\//g, "");
       expect(hexColor.test(withoutComments), `${name} contains hardcoded hex color`).toBe(false);
+      expect(rawZIndex.test(withoutComments), `${name} contains hardcoded numeric z-index`).toBe(false);
     }
     const labCss = readRelative("./lab.css");
     expect(labCss).toContain("var(--plot-bg)");
     expect(labCss).not.toContain("opacity: 0.35");
   });
 
-  it("App.tsx tokens.css ni base.css dan oldin yuklaydi", () => {
+  it("App.tsx uslublarni to'g'ri kaskad tartibida yuklaydi (tokens → base → layout → pages → content → lab → monitor)", () => {
     const appSource = readRelative("../App.tsx");
     const tokensIdx = appSource.indexOf("./styles/tokens.css");
     const baseIdx = appSource.indexOf("./styles/base.css");
+    const layoutIdx = appSource.indexOf("./styles/layout.css");
+    const contentIdx = appSource.indexOf("./styles/content.css");
+    const labIdx = appSource.indexOf("./styles/lab.css");
+    const monitorIdx = appSource.indexOf("./styles/monitor.css");
+
     expect(tokensIdx).toBeGreaterThan(-1);
     expect(baseIdx).toBeGreaterThan(tokensIdx);
+    expect(layoutIdx).toBeGreaterThan(baseIdx);
+    expect(contentIdx).toBeGreaterThan(layoutIdx);
+    expect(labIdx).toBeGreaterThan(contentIdx);
+    expect(monitorIdx).toBeGreaterThan(labIdx);
+
+    for (const pageFile of listPageStyles()) {
+      const idx = appSource.indexOf(`./styles/${pageFile}`);
+      expect(idx, `App.tsx must import ./styles/${pageFile}`).toBeGreaterThan(layoutIdx);
+      expect(idx, `./styles/${pageFile} must load before content.css`).toBeLessThan(contentIdx);
+    }
+  });
+
+  it("NFR-08 (#590, D-20): breakpoint va z-index tokenlari, layout.css primitivlari hamda ajratilgan pages/*.css", () => {
+    const tokensCss = readRelative("./tokens.css");
+    const light = parseTokens(extractBlock(tokensCss, ":root {"));
+
+    expect(light["--bp-sm"]).toBe("480px");
+    expect(light["--bp-md"]).toBe("720px");
+    expect(light["--bp-lg"]).toBe("1200px");
+
+    const zSticky = Number(light["--z-sticky"]);
+    const zHeader = Number(light["--z-header"]);
+    const zDropdown = Number(light["--z-dropdown"]);
+    const zPopover = Number(light["--z-popover"]);
+    const zModal = Number(light["--z-modal"]);
+    const zSkip = Number(light["--z-skip"]);
+    for (const z of [zSticky, zHeader, zDropdown, zPopover, zModal, zSkip]) {
+      expect(Number.isFinite(z) && z > 0).toBe(true);
+    }
+    expect(zSticky).toBeLessThan(zHeader);
+    expect(zHeader).toBeLessThan(zDropdown);
+    expect(zDropdown).toBeLessThan(zPopover);
+    expect(zPopover).toBeLessThan(zModal);
+    expect(zModal).toBeLessThan(zSkip);
+
+    const layoutCss = readRelative("./layout.css");
+    for (const selector of [
+      ".app {",
+      ".app-wide {",
+      ".app-narrow {",
+      ".page-header {",
+      ".stack {",
+      ".stack-sm {",
+      ".stack-lg {",
+      ".cluster,",
+      ".row {",
+      ".grid {",
+      ".site-header {",
+      ".site-nav {",
+    ]) {
+      expect(layoutCss, `layout.css must define ${selector}`).toContain(selector);
+    }
+
+    const pageFiles = listPageStyles();
+    expect(pageFiles.length).toBeGreaterThanOrEqual(8);
+    expect(pageFiles).toContain("pages/auth.css");
+    expect(pageFiles).toContain("pages/sections.css");
+    expect(pageFiles).toContain("pages/profile.css");
+    expect(pageFiles).toContain("pages/student-card.css");
+
+    const baseLineCount = readRelative("./base.css").split(/\r?\n/).length;
+    expect(baseLineCount).toBeLessThan(900);
   });
 
   it("tipografika shkalasi (--h1/--h2/--h3), tizim shriftlari, serif chegarasi va .lecture-body 72ch (#589, NFR-13, CNT-02)", () => {
     const tokensCss = readRelative("./tokens.css").replace(/\r\n/g, "\n");
     const baseCss = readRelative("./base.css").replace(/\r\n/g, "\n");
+    const contentCss = readRelative("./content.css").replace(/\r\n/g, "\n");
     const light = parseTokens(extractBlock(tokensCss, ":root {"));
 
     // Sarlavha shkalasi tokenlari mavjud
@@ -277,7 +371,7 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     expect(cardHeadingBlock).toContain("font-family: var(--font-sans)");
 
     // Ma'ruza matni kengligi 72ch bilan chegaralangan
-    const lectureBodyBlock = extractBlock(baseCss, "\n.lecture-body {");
+    const lectureBodyBlock = extractBlock(contentCss, "\n.lecture-body {");
     expect(lectureBodyBlock).toContain("max-width: 72ch");
   });
 
@@ -287,12 +381,13 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     expect(light["--container-default"]).toBe("60rem");
     expect(light["--container-wide"]).toBe("90rem");
 
-    const baseCss = readRelative("./base.css");
-    const appBlock = extractBlock(baseCss, ".app {");
-    const wideBlock = extractBlock(baseCss, ".app-wide {");
+    const layoutCss = readRelative("./layout.css");
+    const appBlock = extractBlock(layoutCss, ".app {");
+    const wideBlock = extractBlock(layoutCss, ".app-wide {");
     expect(appBlock).toContain("var(--container-default)");
     expect(wideBlock).toContain("var(--container-wide)");
 
+    const baseCss = readRelative("./base.css");
     const tableWrapBlock = extractBlock(baseCss, ".compact-table-wrap {");
     expect(tableWrapBlock).not.toMatch(/max-height\s*:/i);
 
@@ -309,7 +404,7 @@ describe("dizayn tizimi tokenlari (NFR-13, NFR-15, UI-02, UI-02b)", () => {
     expect(stickyColBlock).toMatch(/left\s*:\s*0/i);
     expect(stickyColBlock).toContain("var(--surface)");
 
-    expect(baseCss).toContain(".section-header-compact");
-    expect(baseCss).toContain(".section-header-meta");
+    expect(layoutCss).toContain(".section-header-compact");
+    expect(layoutCss).toContain(".section-header-meta");
   });
 });

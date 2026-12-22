@@ -1,0 +1,560 @@
+/* Layout primitivlari va sahifa qobig'i (NFR-08, NFR-15; #583, #590):
+ * Konteyner kengliklari, stack/cluster/row/grid yordamchilari, sahifa sarlavhalari,
+ * breadcrumbs hamda yuqori navigatsiya paneli (SiteHeader).
+ */
+
+/* Sahifa konteynerlari */
+.app {
+  max-width: var(--container-default);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+.app-wide {
+  max-width: var(--container-wide);
+  padding-block: var(--space-5);
+}
+
+.app-narrow {
+  max-width: var(--container-narrow);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-4);
+}
+
+main section {
+  margin-block: var(--space-6);
+}
+
+/* Joylashuv (layout) primitivlari */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.cluster,
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.links > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.narrow {
+  width: 6rem;
+}
+
+.scroll-x {
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Sahifa va bo'lim sarlavhalari */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.page-header h1 {
+  margin: var(--space-1) 0;
+}
+
+.section-header {
+  margin-bottom: var(--space-4);
+}
+
+.section-header h1 {
+  margin: var(--space-1) 0;
+}
+
+.section-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* NFR-15 (#583, D-02): ixcham guruh sarlavhasi — nom, son va Jonli panel bir qatorda, tablar ostida */
+.section-header-compact {
+  padding: var(--space-3) var(--space-4) 0;
+}
+
+.section-header-compact .section-header-row {
+  gap: var(--space-2) var(--space-3);
+}
+
+.section-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.section-header-compact h1 {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.section-header-count {
+  white-space: nowrap;
+}
+
+.section-header-compact .section-tabs {
+  margin-top: var(--space-2);
+  border-bottom: 0;
+}
+
+.section-panel {
+  margin-block: var(--space-4);
+}
+
+.section-panel > h2 {
+  margin: 0 0 var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.subsection {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.subsection h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+}
+
+/* UI-07 (#347; NFR-12): sahifa yo'li (breadcrumbs) */
+.breadcrumbs {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.breadcrumbs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.breadcrumbs-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.breadcrumbs-item + .breadcrumbs-item::before {
+  content: "›";
+  color: var(--muted);
+  margin-right: var(--space-1);
+  user-select: none;
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Sarlavha va navigatsiya qobig'i (SiteHeader) */
+.site-header {
+  background: var(--nav-bg);
+  color: var(--nav-text);
+  border-bottom: 1px solid var(--line);
+}
+
+.site-header-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.site-header-inner-wide {
+  max-width: var(--container-wide);
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--nav-text);
+  text-decoration: none;
+}
+
+.site-brand-mark {
+  width: 1.6em;
+  height: 1.6em;
+  flex: none;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.site-nav a {
+  color: var(--nav-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  color: var(--nav-text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.site-header :focus-visible {
+  outline-color: var(--nav-text);
+}
+
+.header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.header-menu-wrap,
+.theme-switcher {
+  position: relative;
+}
+
+.header-icon-btn,
+.header-avatar-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--nav-text) 45%, transparent);
+  background: transparent;
+  color: var(--nav-text);
+  font-size: var(--text-base);
+}
+
+.header-icon-btn:hover:not(:disabled),
+.header-avatar-btn:hover:not(:disabled),
+.header-icon-btn[aria-expanded="true"],
+.header-avatar-btn[aria-expanded="true"] {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--nav-text);
+}
+
+.header-avatar-btn {
+  padding: 2px;
+  border-radius: var(--radius-pill);
+}
+
+.header-menu-toggle {
+  display: none;
+}
+
+/* GAM-02 (#608): daraja va XP chipi — profilga havola, pastida keyingi darajagacha progress. */
+.xp-chip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--nav-text) 45%, transparent);
+  color: var(--nav-text);
+  font-size: var(--text-xs);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.xp-chip:hover {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.xp-chip-level {
+  font-weight: 700;
+}
+
+.xp-chip-bar {
+  flex-basis: 100%;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--nav-text) 25%, transparent);
+  overflow: hidden;
+}
+
+.xp-chip-fill {
+  display: block;
+  height: 100%;
+  background: currentColor;
+}
+
+.live-chip {
+  background: transparent;
+  cursor: pointer;
+}
+
+/* --bp-sm (480px) */
+@media (max-width: 480px) {
+  .xp-chip-total {
+    display: none;
+  }
+}
+
+.bell-badge {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.35rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--bad);
+  color: var(--on-bad);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  z-index: var(--z-dropdown);
+  min-width: 13rem;
+  padding: var(--space-2);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: calc(100vw - var(--space-6));
+}
+
+.header-popover-wide {
+  min-width: min(19rem, calc(100vw - var(--space-6)));
+  max-width: min(24rem, calc(100vw - var(--space-6)));
+}
+
+.header-popover :focus-visible {
+  outline-color: var(--focus);
+}
+
+/* NFR-15 (#591, D-17): <= 720 px da ixcham header menyusi va tor ekranda popover sig'imi */
+@media (max-width: 720px) {
+  .site-header-inner {
+    position: relative;
+    gap: var(--space-2);
+  }
+
+  .header-left {
+    display: contents;
+  }
+
+  .site-brand {
+    order: 1;
+  }
+
+  .header-menu-toggle {
+    display: inline-flex;
+    order: 2;
+  }
+
+  .header-actions {
+    order: 3;
+    margin-left: auto;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .site-nav {
+    display: none;
+    order: 4;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding-top: var(--space-2);
+    border-top: 1px solid color-mix(in srgb, var(--nav-text) 25%, transparent);
+  }
+
+  .site-nav.site-nav-open {
+    display: flex;
+  }
+
+  .site-nav a {
+    display: block;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+  }
+}
+
+@media (max-width: 480px) {
+  .header-menu-wrap,
+  .theme-switcher {
+    position: static;
+  }
+
+  .header-popover {
+    right: var(--space-3);
+    top: calc(100% - var(--space-1));
+  }
+}
+
+.user-menu-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  margin-bottom: var(--space-1);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-item:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--text);
+}
+
+.menu-item-active {
+  background: var(--info-bg);
+  color: var(--info);
+  font-weight: 600;
+}
+
+.menu-item-danger {
+  color: var(--bad);
+}
+
+.menu-item-danger:hover:not(:disabled) {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.popover-title {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+}
+
+.popover-empty {
+  margin: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.popover-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.popover-list li {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.popover-list li:last-child {
+  border-bottom: 0;
+}
+
+.popover-meta {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.popover-text {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
+  white-space: pre-wrap;
+}

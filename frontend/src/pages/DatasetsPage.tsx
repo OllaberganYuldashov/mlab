@@ -110,7 +110,7 @@ export default function DatasetsPage({ isStudent = false }: { isStudent?: boolea
 
                     <div className="dataset-block">
                       <h3>{t("datasets.previewTitle")}</h3>
-                      <div className="scroll-x compact-table-wrap">
+                      <div className="scroll-x compact-table-wrap" tabIndex={0}>
                         <table className="table table-compact" aria-label={`${d.title} — ${t("datasets.previewTitle")}`}>
                           <thead>
                             <tr>
@@ -150,13 +150,13 @@ export default function DatasetsPage({ isStudent = false }: { isStudent?: boolea
                       {t("datasets.openInLab")}
                     </Link>
                   )}
-                  <span>
+                  <span className="dataset-meta-link">
                     {t("datasets.source")}:{" "}
                     <a href={d.source_url} target="_blank" rel="noopener noreferrer">
                       {d.source_url}
                     </a>
                   </span>
-                  <span>
+                  <span className="dataset-meta-link">
                     {t("datasets.license")}:{" "}
                     <a href={d.license_url} target="_blank" rel="noopener noreferrer">
                       {d.license}

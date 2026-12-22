@@ -2,8 +2,7 @@
  * Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
  * qadam kartochkalari, kodni katakka qo'yish va pastki amallar paneli (Tekshirish / Topshirish / Yordam).
  */
-import { type ReactNode, useEffect, useState } from "react";
-import { api, type ApiSchema } from "../api";
+import { type ReactNode, useState } from "react";
 import { t } from "../i18n";
 import { Skeleton } from "../ui";
 import type { CodeBlockInfo } from "../markdown";
@@ -12,27 +11,17 @@ import {
   CHECK_TIMEOUT_MS,
   type CheckResult,
   notebookCode,
-  runCheck,
-  type VisibleTest,
 } from "./checker";
-import { currentStep } from "./activity";
 import type { Notebook } from "./notebook";
-import { getRuntime } from "./runtime";
 import SubmitPanel from "./SubmitPanel";
+import {
+  type Assignment,
+  type AssignmentController,
+  type AssignmentState,
+  useAssignment,
+} from "./useAssignment";
 
-type Level = ApiSchema<"LevelEnum">;
-
-/** `MyAssignmentOut` da `level` string va `params` JSONField (`unknown`) — shu yerda toraytiriladi. */
-export type Assignment = Omit<ApiSchema<"MyAssignmentOut">, "level" | "params"> & {
-  level: Level;
-  params: Record<string, unknown>;
-};
-
-type State =
-  | { kind: "loading" }
-  | { kind: "none" }
-  | { kind: "error" }
-  | { kind: "ready"; assignment: Assignment };
+export type { Assignment, AssignmentController, AssignmentState };
 
 function stepStatus(key: string, result: CheckResult | null): "passed" | "failed" | "pending" {
   if (!result || result.status !== "ok") return "pending";
@@ -121,6 +110,8 @@ export default function AssignmentPanel({
   onOk,
   onInsertCode,
   helpSlot,
+  controller,
+  hideActions = false,
 }: {
   code: string;
   getNotebook: () => Notebook;
@@ -133,27 +124,21 @@ export default function AssignmentPanel({
   onInsertCode?: (code: string) => void;
   /** UI-10 (#351): pastki amallar panelidagi "Yordam so'rash" tugmasi. */
   helpSlot?: ReactNode;
+  /** Variant B (#580): LabPage tomonidan boshqariladigan topshiriq va tekshirish holati. */
+  controller?: AssignmentController;
+  /** Variant B (#580): amallar sticky panelga ko'chirilganda pastki amallar panelini yashirish. */
+  hideActions?: boolean;
 }) {
-  const [state, setState] = useState<State>({ kind: "loading" });
-  const [checking, setChecking] = useState(false);
-  const [result, setResult] = useState<CheckResult | null>(null);
-  // Urinish baholangach topshiriq qayta so'raladi: challenge ochilgan bo'lishi mumkin (ADP-03).
-  const [version, setVersion] = useState(0);
-
-  useEffect(() => {
-    let active = true;
-    void api<Assignment>(`/api/labs/${code}/assignment`).then((res) => {
-      if (!active) return;
-      if (res.ok) {
-        setState({ kind: "ready", assignment: res.data });
-        const step = currentStep(res.data.steps, null);
-        if (step) onStep?.(step);
-      } else setState({ kind: res.status === 404 ? "none" : "error" });
-    });
-    return () => {
-      active = false;
-    };
-  }, [code, version, onStep]);
+  const internal = useAssignment({
+    code,
+    getNotebook,
+    onStep,
+    onError,
+    onOk,
+    enabled: !controller,
+  });
+  const { state, tests, checking, result, check, refresh } =
+    controller ?? internal;
 
   if (state.kind === "loading")
     return <Skeleton variant="lines" lines={4} />;
@@ -161,7 +146,7 @@ export default function AssignmentPanel({
     return (
       <>
         <p>{t("lab.task.placeholder")}</p>
-        {helpSlot && (
+        {!hideActions && helpSlot && (
           <div className="lab-action-bar" role="region" aria-label={t("lab.task.actions")}>
             {helpSlot}
           </div>
@@ -176,29 +161,12 @@ export default function AssignmentPanel({
     );
 
   const { assignment } = state;
-  const tests: VisibleTest[] = assignment.steps.flatMap((s) =>
-    s.visible_test === null ? [] : [{ step: s.key, source: s.visible_test }],
-  );
-
-  async function check() {
-    setChecking(true);
-    setResult(null);
-    try {
-      const outcome = await runCheck(
-        getRuntime(),
-        notebookCode(getNotebook()),
-        tests,
-        assignment.params,
-      );
-      setResult(outcome);
-      const step = currentStep(assignment.steps, outcome);
-      if (step) onStep?.(step);
-      if (outcome.error) onError?.(outcome.error);
-      else onOk?.();
-    } finally {
-      setChecking(false);
-    }
-  }
+  const passedSteps = assignment.steps.filter(
+    (s) => stepStatus(s.key, result) === "passed",
+  ).length;
+  const totalSteps = assignment.steps.length;
+  const progressPct =
+    totalSteps > 0 ? Math.round((passedSteps / totalSteps) * 100) : 0;
 
   return (
     <div className="assignment-panel">
@@ -230,6 +198,20 @@ export default function AssignmentPanel({
             ))}
           </dl>
         </details>
+      )}
+      {totalSteps > 0 && (
+        <div className="task-progress">
+          <div className="task-progress-head">
+            <span>{t("lab.task.progress", { passed: passedSteps, total: totalSteps })}</span>
+            <span>{progressPct}%</span>
+          </div>
+          <div className="task-progress-track" aria-hidden="true">
+            <div
+              className="task-progress-fill"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
       )}
       <ol className="task-steps">
         {assignment.steps.map((s) => {
@@ -278,24 +260,26 @@ export default function AssignmentPanel({
           <p className="muted">{t("lab.challenge.locked")}</p>
         )
       )}
-      <div className="lab-action-bar" role="region" aria-label={t("lab.task.actions")}>
-        {tests.length > 0 && (
-          <button
-            type="button"
-            className="btn-secondary"
-            disabled={checking}
-            onClick={() => void check()}
-          >
-            {t("lab.check.button")}
-          </button>
-        )}
-        <SubmitPanel
-          code={code}
-          getCode={() => notebookCode(getNotebook())}
-          onGraded={() => setVersion((v) => v + 1)}
-        />
-        {helpSlot}
-      </div>
+      {!hideActions && (
+        <div className="lab-action-bar" role="region" aria-label={t("lab.task.actions")}>
+          {tests.length > 0 && (
+            <button
+              type="button"
+              className="btn-secondary"
+              disabled={checking}
+              onClick={() => void check()}
+            >
+              {t("lab.check.button")}
+            </button>
+          )}
+          <SubmitPanel
+            code={code}
+            getCode={() => notebookCode(getNotebook())}
+            onGraded={refresh}
+          />
+          {helpSlot}
+        </div>
+      )}
     </div>
   );
 }

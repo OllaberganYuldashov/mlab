@@ -1,10 +1,62 @@
-/* Laboratoriya (UI-03, #246; LAB-07, NFR-12, NFR-13):
- * Uch ustunli maket, kataklar, chiqish, Tekshirish / Topshirish / Yordam so'rash va natijalar.
+/* Laboratoriya (UI-03, #246; LAB-01, LAB-07, NFR-12, NFR-13; #580 Variant B — 3 panelli IDE):
+ * Bir qatorli ixcham sarlavha, 3 panelli IDE maketi, chap tablar (Topshiriq / Izohlar / Urinishlar),
+ * sticky amallar paneli (D-01), Python kernel holati (D-19), tozalangan traceback (D-10).
  * Faqat tokens.css o'zgaruvchilari ishlatiladi.
  */
 .app.lab {
   max-width: none;
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3) var(--space-4);
+}
+
+/* Variant B (#580): ixcham bir qatorli sarlavha — breadcrumb + h1 bir qatorda */
+.lab-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.lab-header-left .breadcrumbs {
+  margin: 0;
+  font-size: var(--text-xs);
+}
+
+.lab-header h1 {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--line-height-tight);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lab-header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.dataset-lab-desc {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
 }
 
 .lab-closed {
@@ -19,26 +71,31 @@
 
 .lab-layout {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Panellar bir chiziqda boshlanadi: umumiy `main section` oralig'i bu yerda kerak emas. */
+.lab-layout > section {
+  margin-block: 0;
 }
 
 .lab-resizer {
   display: none;
 }
 
-/* 1280×768, 1366×768 va 1920×1080: yig'iladigan yon panellar, asosiy e'tibor — keng kod maydoni */
+/* 1280×768, 1366×768 va 1920×1080: Variant B — 3 panelli IDE, yig'iladigan yon panellar */
 @media (min-width: 1200px) {
   .lab-layout {
     grid-template-columns:
       minmax(13.75rem, var(--task-width, 18.125rem))
       6px
       minmax(0, 1fr)
-      minmax(11rem, 13.5rem);
+      minmax(12rem, 16rem);
   }
 
   .lab-layout[data-task-collapsed="true"][data-tutor-collapsed="false"] {
-    grid-template-columns: minmax(0, 1fr) minmax(11rem, 13.5rem);
+    grid-template-columns: minmax(0, 1fr) minmax(12rem, 16rem);
   }
 
   .lab-layout[data-task-collapsed="false"][data-tutor-collapsed="true"] {
@@ -84,7 +141,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--line);
 }
@@ -94,6 +151,61 @@
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--h3);
+}
+
+/* Variant B (#580): chap panel tablari (Topshiriq / Izohlar / Urinishlar) */
+.lab-pane-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 var(--space-3);
+  padding-bottom: 0;
+}
+
+.lab-pane-tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  background: transparent;
+  color: var(--muted);
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  gap: var(--space-1);
+}
+
+.lab-pane-tab:hover:not(:disabled) {
+  background: var(--surface-subtle);
+  color: var(--text);
+  border-color: transparent;
+}
+
+.lab-pane-tab[aria-selected="true"] {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+  background: var(--surface);
+}
+
+.lab-pane-tab .tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--info-bg);
+  color: var(--info);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.lab-pane-body {
+  min-width: 0;
+}
+
+.lab-lecture-link {
+  margin-top: var(--space-3);
 }
 
 .lab-main-bar {
@@ -124,7 +236,105 @@
   font-size: var(--text-sm);
 }
 
-/* Notebook kataklari va chiqish (UI-09 #350: Colab uslubi) */
+/* D-01, D-19 (#580): Notebook tepasidagi sticky amallar paneli va kernel holati */
+.lab-sticky-wrap {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  margin-bottom: var(--space-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-sticky-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.lab-sticky-group,
+.lab-sticky-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lab-btn-check {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.lab-btn-check:hover:not(:disabled) {
+  background: var(--surface);
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.kernel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kernel-status[data-kernel-state="ready"] {
+  background: var(--ok-bg);
+  color: var(--ok);
+  border-color: var(--ok);
+}
+
+.kernel-status[data-kernel-state="loading"] {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.kernel-status[data-kernel-state="busy"] {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: var(--info);
+}
+
+.kernel-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.lab-help-banner {
+  padding: var(--space-1) var(--space-3);
+  border-top: 1px solid var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.lab-help-banner p {
+  margin: 0;
+}
+
+.lab-help-banner .error {
+  color: var(--bad);
+}
+
+/* Notebook kataklari va chiqish (UI-09 #350; Variant B #580) */
 .notebook-bar {
   display: flex;
   gap: var(--space-2);
@@ -140,10 +350,10 @@
 
 .notebook-hint {
   font-size: var(--text-xs);
+  margin: var(--space-2) 0 0;
 }
 
 .save-status-inline {
-  margin-left: auto;
   font-size: var(--text-xs);
 }
 
@@ -151,11 +361,11 @@
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-  padding: var(--space-3);
   margin: 0 0 var(--space-3);
   min-width: 0;
+  overflow: hidden;
 }
 
 .notebook .cell:hover,
@@ -167,22 +377,44 @@
   border-left: 3px solid var(--primary);
 }
 
+.notebook .cell-has-error {
+  border-color: var(--bad);
+  border-left-color: var(--bad);
+}
+
 .notebook .cell-markdown {
   border-left: 3px solid var(--border);
+}
+
+.cell-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.cell-bar-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
 }
 
 .cell-actions {
   display: flex;
   justify-content: flex-end;
   gap: var(--space-1);
-  margin-bottom: var(--space-1);
 }
 
 .cell-row {
   display: grid;
   grid-template-columns: 3.25rem minmax(0, 1fr);
-  gap: var(--space-2);
-  align-items: start;
+  align-items: stretch;
 }
 
 .cell-gutter {
@@ -190,7 +422,21 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-1);
-  padding-top: var(--space-1);
+  padding: var(--space-2) var(--space-1);
+  background: var(--surface-subtle);
+  border-right: 1px solid var(--line);
+}
+
+.cell-state-ok {
+  color: var(--ok);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.cell-state-bad {
+  color: var(--bad);
+  font-size: var(--text-xs);
+  font-weight: 700;
 }
 
 .cell-run-btn {
@@ -225,6 +471,7 @@
 
 .cell-body {
   min-width: 0;
+  padding: var(--space-2);
 }
 
 .markdown-view {
@@ -236,9 +483,9 @@
   display: flex;
   justify-content: center;
   gap: var(--space-2);
-  margin-top: var(--space-2);
-  padding-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
   border-top: 1px dashed var(--line);
+  background: var(--surface);
 }
 
 .cell-actions button,
@@ -332,6 +579,60 @@
   color: var(--bad);
 }
 
+/* D-10 (#580): tozalangan Python traceback ko'rinishi va To'liq tafsilot */
+.output-traceback-box {
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--bad-bg);
+  border: 1px solid var(--bad);
+  border-radius: var(--radius);
+}
+
+.output .output-traceback-summary {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.output .output-traceback-frames {
+  margin: var(--space-2) 0 0;
+  padding: var(--space-2);
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+}
+
+.raw-tb-details {
+  margin-top: var(--space-2);
+}
+
+.raw-tb-details summary {
+  cursor: pointer;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.raw-tb-note {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-xs);
+}
+
+.output .raw-tb-pre {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2);
+  background: var(--code-bg);
+  color: var(--code-text);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+}
+
 .output img {
   display: block;
   max-width: 100%;
@@ -390,6 +691,33 @@
 
 .task-insert-btn {
   margin-top: var(--space-1);
+}
+
+.task-progress {
+  margin: var(--space-2) 0;
+}
+
+.task-progress-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: var(--space-1);
+}
+
+.task-progress-track {
+  height: 0.4rem;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.task-progress-fill {
+  height: 100%;
+  background: var(--ok);
+  transition: width 0.2s ease;
 }
 
 .task-steps {
@@ -504,6 +832,12 @@
   background: var(--info-bg);
   border: 1px solid var(--primary);
   border-radius: var(--radius);
+}
+
+.submit-panel-tab {
+  margin-top: 0;
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 .submit-score {

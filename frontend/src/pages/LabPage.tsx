@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
@@ -8,7 +8,11 @@ import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
 import { type LabPolicy, watchLabWindow } from "../lab/windowWatch";
 import { SaveIndicator } from "../lab/SaveIndicator";
 import AssignmentPanel from "../lab/AssignmentPanel";
-import HelpButton from "../lab/HelpButton";
+import { notebookCode } from "../lab/checker";
+import SubmitPanel from "../lab/SubmitPanel";
+import { useAssignment } from "../lab/useAssignment";
+import { useLabHelp } from "../lab/useLabHelp";
+import { useSubmissions } from "../lab/useSubmissions";
 import TeacherMessages from "../lab/TeacherMessages";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
 import LabCommentsPanel from "../chat/LabCommentsPanel";
@@ -26,7 +30,15 @@ import {
 import { Link } from "../Link";
 import { StudentConnection } from "../live/ConnectionIndicator";
 import { usePresence } from "../live/presence";
+import {
+  parseSequenceLock,
+  type SequenceLockInfo,
+} from "../sequenceLock";
+import { SequenceLockedView } from "../SequenceLockedView";
 import { ErrorState, Skeleton } from "../ui";
+
+type LeftTab = "task" | "comments" | "attempts";
+const LEFT_TABS: readonly LeftTab[] = ["task", "comments", "attempts"];
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
@@ -66,6 +78,7 @@ interface Loaded {
 
 type LabLoadError =
   | { kind: "not_found"; message: string }
+  | { kind: "locked"; lock: SequenceLockInfo }
   | { kind: "forbidden"; message: string }
   | { kind: "retryable"; message: string };
 
@@ -88,14 +101,17 @@ export default function LabPage({ code }: { code: string }) {
       ]);
       if (!active) return;
       if (!work.ok) {
+        const lock = parseSequenceLock(work);
         setError(
-          work.networkError
-            ? { kind: "retryable", message: t("common.networkError") }
-            : work.status === 404
-              ? { kind: "not_found", message: t("lecture.notFound") }
-              : work.status === 403
-                ? { kind: "forbidden", message: t("topics.noAccess") }
-                : { kind: "retryable", message: t("common.unexpectedError") },
+          lock
+            ? { kind: "locked", lock }
+            : work.networkError
+              ? { kind: "retryable", message: t("common.networkError") }
+              : work.status === 404
+                ? { kind: "not_found", message: t("lecture.notFound") }
+                : work.status === 403
+                  ? { kind: "forbidden", message: t("topics.noAccess") }
+                  : { kind: "retryable", message: t("common.unexpectedError") },
         );
         return;
       }
@@ -305,30 +321,181 @@ export default function LabPage({ code }: { code: string }) {
     window.addEventListener("pointerup", cleanup);
   }
 
+  const [leftTab, setLeftTab] = useState<LeftTab>("task");
   const title = loaded?.topic ? `${code}. ${loaded.topic.title}` : code;
   const policy =
     opened && opened.for === loaded ? opened.policy : loaded?.work.policy;
   const lab = loaded?.topic?.lab;
+  const isOpenLab = Boolean(loaded && policy && policy !== "closed");
+
+  const getNotebook = useCallback(
+    () => latest.current ?? loaded?.notebook ?? emptyNotebook(),
+    [loaded],
+  );
+  const getSubmissionCode = useCallback(
+    () => notebookCode(getNotebook()),
+    [getNotebook],
+  );
+
+  const assignmentCtrl = useAssignment({
+    code,
+    getNotebook,
+    onStep,
+    onError: onRunError,
+    onOk: onRunOk,
+    enabled: isOpenLab,
+  });
+
+  const hasAssignment = assignmentCtrl.state.kind === "ready";
+  const submissionsCtrl = useSubmissions({
+    code,
+    getCode: getSubmissionCode,
+    onGraded: assignmentCtrl.refresh,
+    enabled: isOpenLab && hasAssignment,
+  });
+
+  const helpCtrl = useLabHelp(code, isOpenLab);
+
+  // INT-02: javob berilmagan tushunish savoli bor bo'lsa "Urinishlar" tabini ochish
+  const pendingUnderstandingId =
+    submissionsCtrl.current?.status === "done" &&
+    submissionsCtrl.current.understanding === "pending"
+      ? submissionsCtrl.current.id
+      : null;
+  const shownUnderstanding = useRef<number | null>(null);
+  useEffect(() => {
+    if (
+      pendingUnderstandingId !== null &&
+      shownUnderstanding.current !== pendingUnderstandingId
+    ) {
+      shownUnderstanding.current = pendingUnderstandingId;
+      setLeftTab("attempts");
+    }
+  }, [pendingUnderstandingId]);
+
+  const handleCheck = useCallback(() => {
+    if (taskCollapsed) {
+      setTaskCollapsed(false);
+      writeFlag(TASK_COLLAPSED_KEY, false);
+    }
+    setLeftTab("task");
+    void assignmentCtrl.check();
+  }, [assignmentCtrl, taskCollapsed]);
+
+  const handleSubmit = useCallback(() => {
+    if (taskCollapsed) {
+      setTaskCollapsed(false);
+      writeFlag(TASK_COLLAPSED_KEY, false);
+    }
+    setLeftTab("attempts");
+    void submissionsCtrl.submit();
+  }, [submissionsCtrl, taskCollapsed]);
+
+  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: LeftTab) {
+    const idx = LEFT_TABS.indexOf(current);
+    let nextIdx = -1;
+    if (event.key === "ArrowRight") nextIdx = (idx + 1) % LEFT_TABS.length;
+    else if (event.key === "ArrowLeft")
+      nextIdx = (idx - 1 + LEFT_TABS.length) % LEFT_TABS.length;
+    else if (event.key === "Home") nextIdx = 0;
+    else if (event.key === "End") nextIdx = LEFT_TABS.length - 1;
+    if (nextIdx === -1) return;
+    event.preventDefault();
+    const nextTab = LEFT_TABS[nextIdx];
+    if (!nextTab) return;
+    setLeftTab(nextTab);
+    document.getElementById(`lab-tab-${nextTab}`)?.focus();
+  }
+
+  const helpSlot = (
+    <button
+      type="button"
+      className={`${helpCtrl.waiting ? "btn-danger" : "btn-help"} btn-sm`}
+      disabled={helpCtrl.busy || helpCtrl.state === null}
+      onClick={() => void helpCtrl.toggle()}
+    >
+      {helpCtrl.waiting ? t("lab.help.cancel") : t("lab.help.ask")}
+    </button>
+  );
+
+  const helpStatusText = helpCtrl.waiting
+    ? t("lab.help.waiting", { time: showTime(helpCtrl.state?.requested_at ?? null) })
+    : helpCtrl.state?.seen_at
+      ? t("lab.help.seen")
+      : null;
+
+  const helpBanner =
+    helpStatusText || helpCtrl.failed ? (
+      <div className="lab-help-banner">
+        {helpStatusText && (
+          <p className="lab-help-status" aria-live="polite">
+            {helpStatusText}
+          </p>
+        )}
+        {helpCtrl.failed && (
+          <p role="alert" className="error">
+            {helpCtrl.failed}
+          </p>
+        )}
+      </div>
+    ) : null;
+
   return (
     <main id="main" tabIndex={-1} className="app lab">
-      <Breadcrumbs
-        items={[
-          { label: t("nav.home"), to: "/" },
-          { label: t("nav.topics"), to: "/topics" },
-          { label: code, to: `/topics/${code}` },
-          { label: t("nav.lab") },
-        ]}
-      />
-      <h1>{t("lab.title.page", { code: title })}</h1>
-      <p className="links lab-independent-link">
-        <Link to={`/labs/${code}/independent`}>{t("independent.link")}</Link>
-      </p>
+      <div className="lab-header">
+        <div className="lab-header-left">
+          <Breadcrumbs
+            items={[
+              { label: t("nav.home"), to: "/" },
+              { label: t("nav.topics"), to: "/topics" },
+              { label: code, to: `/topics/${code}` },
+              { label: t("nav.lab") },
+            ]}
+          />
+          <h1>{t("lab.title.page", { code: title })}</h1>
+        </div>
+        <div className="lab-header-right">
+          <Link
+            className="btn btn-secondary btn-sm lab-independent-link"
+            to={`/labs/${code}/independent`}
+          >
+            {t("independent.link")}
+          </Link>
+          {isOpenLab && (
+            <>
+              <button
+                type="button"
+                className="btn-secondary btn-sm lab-panel-toggle"
+                onClick={toggleTask}
+                aria-expanded={!taskCollapsed}
+              >
+                {taskCollapsed
+                  ? `» ${t("lab.panel.expandTask")}`
+                  : `« ${t("lab.panel.collapseTask")}`}
+              </button>
+              <button
+                type="button"
+                className="btn-secondary btn-sm lab-panel-toggle"
+                onClick={toggleTutor}
+                aria-expanded={!tutorCollapsed}
+              >
+                {tutorCollapsed
+                  ? `« ${t("lab.panel.expandTutor")}`
+                  : `${t("lab.panel.collapseTutor")} »`}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
       {error && error.kind === "not_found" && (
         <ErrorState
           title={t("lab.notFoundTitle")}
           description={error.message}
           action={{ label: t("notFound.backToTopics"), to: "/topics" }}
         />
+      )}
+      {error && error.kind === "locked" && (
+        <SequenceLockedView lock={error.lock} currentTopic={code} />
       )}
       {error && error.kind === "forbidden" && (
         <ErrorState
@@ -381,32 +548,123 @@ export default function LabPage({ code }: { code: string }) {
                     «
                   </button>
                 </div>
-                <StudentConnection />
-                {policy !== "on_time" && (
-                  <p className="badge">{t(`lab.policy.${policy}`)}</p>
-                )}
-                <AssignmentPanel
-                  code={code}
-                  getNotebook={() => latest.current ?? loaded.notebook}
-                  onStep={onStep}
-                  onError={onRunError}
-                  onOk={onRunOk}
-                  onInsertCode={insertCode}
-                  helpSlot={<HelpButton code={code} />}
-                />
+                <div
+                  className="lab-pane-tabs"
+                  role="tablist"
+                  aria-label={t("lab.tabs.label")}
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    id="lab-tab-task"
+                    aria-controls="lab-tabpanel-task"
+                    aria-selected={leftTab === "task"}
+                    tabIndex={leftTab === "task" ? 0 : -1}
+                    className="lab-pane-tab"
+                    onClick={() => setLeftTab("task")}
+                    onKeyDown={(e) => onTabKeyDown(e, "task")}
+                  >
+                    {t("lab.tabs.task")}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="lab-tab-comments"
+                    aria-controls="lab-tabpanel-comments"
+                    aria-selected={leftTab === "comments"}
+                    tabIndex={leftTab === "comments" ? 0 : -1}
+                    className="lab-pane-tab"
+                    onClick={() => setLeftTab("comments")}
+                    onKeyDown={(e) => onTabKeyDown(e, "comments")}
+                  >
+                    {t("lab.tabs.comments")}
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    id="lab-tab-attempts"
+                    aria-controls="lab-tabpanel-attempts"
+                    aria-selected={leftTab === "attempts"}
+                    tabIndex={leftTab === "attempts" ? 0 : -1}
+                    className="lab-pane-tab"
+                    onClick={() => setLeftTab("attempts")}
+                    onKeyDown={(e) => onTabKeyDown(e, "attempts")}
+                  >
+                    <span>{t("lab.tabs.attempts")}</span>
+                    {submissionsCtrl.history.length > 0 && (
+                      <span className="tab-count">
+                        {submissionsCtrl.history.length}
+                      </span>
+                    )}
+                  </button>
+                </div>
+
+                {/* MON-05: o'qituvchi xabari qaysi tab ochiqligidan qat'i nazar ko'rinadi ("Topshirish" boshqa tabga o'tkazadi). */}
                 <TeacherMessages code={code} />
-                <AnnouncementsPanel
-                  url="/api/me/announcements"
-                  socketPath="/ws/student"
-                />
-                <LabCommentsPanel
-                  code={code}
-                  url={`/api/labs/${code}/comments`}
-                  socketPath="/ws/student"
-                />
-                <p>
-                  <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
-                </p>
+
+                {leftTab === "task" && (
+                  <div
+                    id="lab-tabpanel-task"
+                    role="tabpanel"
+                    aria-labelledby="lab-tab-task"
+                    className="lab-pane-body"
+                  >
+                    <StudentConnection />
+                    {policy !== "on_time" && (
+                      <p className="badge">{t(`lab.policy.${policy}`)}</p>
+                    )}
+                    <AssignmentPanel
+                      code={code}
+                      getNotebook={getNotebook}
+                      onInsertCode={insertCode}
+                      controller={assignmentCtrl}
+                      hideActions
+                    />
+                    <AnnouncementsPanel
+                      url="/api/me/announcements"
+                      socketPath="/ws/student"
+                    />
+                    <p className="lab-lecture-link">
+                      <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
+                    </p>
+                  </div>
+                )}
+
+                {leftTab === "comments" && (
+                  <div
+                    id="lab-tabpanel-comments"
+                    role="tabpanel"
+                    aria-labelledby="lab-tab-comments"
+                    className="lab-pane-body"
+                  >
+                    <LabCommentsPanel
+                      code={code}
+                      url={`/api/labs/${code}/comments`}
+                      socketPath="/ws/student"
+                      showWhenClosed
+                    />
+                  </div>
+                )}
+
+                {leftTab === "attempts" && (
+                  <div
+                    id="lab-tabpanel-attempts"
+                    role="tabpanel"
+                    aria-labelledby="lab-tab-attempts"
+                    className="lab-pane-body"
+                  >
+                    {hasAssignment ? (
+                      <SubmitPanel
+                        code={code}
+                        getCode={getSubmissionCode}
+                        controller={submissionsCtrl}
+                        hideSubmitButton
+                      />
+                    ) : (
+                      <p className="muted">{t("lab.task.placeholder")}</p>
+                    )}
+                  </div>
+                )}
               </section>
               <div
                 className="lab-resizer"
@@ -428,28 +686,6 @@ export default function LabPage({ code }: { code: string }) {
             </>
           )}
           <section className="lab-main" aria-label={t("lab.notebook")}>
-            <div className="lab-main-bar">
-              <button
-                type="button"
-                className="btn-secondary btn-sm lab-panel-toggle"
-                onClick={toggleTask}
-                aria-expanded={!taskCollapsed}
-              >
-                {taskCollapsed
-                  ? `» ${t("lab.panel.expandTask")}`
-                  : `« ${t("lab.panel.collapseTask")}`}
-              </button>
-              <button
-                type="button"
-                className="btn-secondary btn-sm lab-panel-toggle"
-                onClick={toggleTutor}
-                aria-expanded={!tutorCollapsed}
-              >
-                {tutorCollapsed
-                  ? `« ${t("lab.panel.expandTutor")}`
-                  : `${t("lab.panel.collapseTutor")} »`}
-              </button>
-            </div>
             {loaded.work.proctored && (
               <p className="badge">{t("lab.proctored")}</p>
             )}
@@ -461,6 +697,12 @@ export default function LabPage({ code }: { code: string }) {
             <NotebookView
               key={notebookKey}
               initial={shown ?? loaded.notebook}
+              onCheck={assignmentCtrl.tests.length > 0 ? handleCheck : undefined}
+              checking={assignmentCtrl.checking}
+              onSubmit={hasAssignment ? handleSubmit : undefined}
+              submitting={submissionsCtrl.busy}
+              helpSlot={helpSlot}
+              banner={helpBanner}
               saveIndicator={
                 <SaveIndicator status={status} onResolve={resolve} />
               }
