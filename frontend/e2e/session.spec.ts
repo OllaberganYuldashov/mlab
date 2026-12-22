@@ -63,7 +63,7 @@ test("AUTH-02 (#595): lab'da sessiya tugadi → xabar, login, qoralama joyida", 
   await fakeBackend(page, state);
   await page.goto("/labs/M01");
   const cell = page.getByRole("textbox", { name: "Kod katagi 1" });
-  await cell.click();
+  await cell.locator(".cm-line").last().click();
   state.session = false; // cookie o'chdi / sessiya muddati tugadi
   await page.keyboard.type("x = 42  # qoralama");
   // Avtosaqlash (10 s) PUT yuboradi → 403 not_authenticated.

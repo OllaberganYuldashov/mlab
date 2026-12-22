@@ -164,6 +164,10 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     expect(
       screen.getByRole("heading", { name: "M01 — laboratoriya" }),
     ).toBeInTheDocument();
+    // LAB-04 (#597): saqlangan ish bo'lmasa bo'sh laboratoriya `import mlab` katagi bilan ochiladi.
+    expect(screen.getByRole("textbox", { name: "Kod katagi 1" })).toHaveValue(
+      "import mlab\n",
+    );
   });
 
   it("a'zo emas va noma'lum mavzu", async () => {

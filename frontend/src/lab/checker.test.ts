@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { checkProgram, notebookCode, runCheck } from "./checker";
+import { datasetStarterNotebook, emptyNotebook } from "./notebook";
 import type { PythonRuntime, RunResult } from "./runtime";
 
 function fakeRuntime(
@@ -117,5 +118,103 @@ describe("checker (AGR-01)", () => {
       interrupted: true,
     }));
     expect((await runCheck(stopped.runtime, "", [], {})).status).toBe("failed");
+  });
+
+  it("LAB-04 (#597): boshlang'ich notebook kodi alohida nomlar fazosida (Tekshirish) xatosiz o'tadi", async () => {
+    // checker.ts `ns = {"__name__": "__main__"}` alohida nomlar fazosida bajaradi — `mlab` faqat
+    // `sys.modules["mlab"]` da bo'ladi, `ns` ga oldindan qo'shilmaydi (`sandbox/runner.py` bilan bir xil).
+    const executeIsolatedCheck = async (program: string): Promise<RunResult> => {
+      if (program === "None") return ok(null);
+      expect(program).toContain('ns = {"__name__": "__main__"}');
+      const callLine = program.trim().split("\n").at(-1) ?? "";
+      const payload = JSON.parse(
+        JSON.parse(callLine.slice("_mlab_check(".length, -1)) as string,
+      ) as {
+        code: string;
+        tests: { step: string; source: string }[];
+      };
+
+      const ns = new Map<string, unknown>([["__name__", "__main__"]]);
+      let status: "ok" | "code_error" = "ok";
+      let error: string | null = null;
+      const lines = payload.code.split("\n");
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) continue;
+        if (/^import\s+mlab\b/.test(line)) {
+          ns.set("mlab", { load: (name: string) => ({ name, head: () => "head" }) });
+          continue;
+        }
+        const assign = line.match(/^(\w+)\s*=\s*mlab\.load\(["']([^"']+)["']\)$/);
+        if (assign) {
+          const mod = ns.get("mlab") as { load: (n: string) => unknown } | undefined;
+          if (!mod) {
+            status = "code_error";
+            error = "NameError: name 'mlab' is not defined";
+            break;
+          }
+          ns.set(assign[1] as string, mod.load(assign[2] as string));
+          continue;
+        }
+        if (/^df\.head\(\)$/.test(line) && !ns.has("df")) {
+          status = "code_error";
+          error = "NameError: name 'df' is not defined";
+          break;
+        }
+      }
+
+      return ok(
+        JSON.stringify({
+          status,
+          error,
+          stdout: "",
+          tests: payload.tests.map((spec) => ({
+            step: spec.step,
+            name: "test_starter",
+            passed: status === "ok" && ns.has("mlab"),
+            message: status === "ok" ? "" : "kod xato bilan tugagan",
+            ms: 1,
+          })),
+        }),
+      );
+    };
+
+    const { runtime, calls } = fakeRuntime(executeIsolatedCheck);
+
+    // 1. Bo'sh laboratoriya starter kodi + talaba yozgan `mlab.load`
+    const labCode = `${notebookCode(emptyNotebook())}df = mlab.load("iris")`;
+    const labResult = await runCheck(
+      runtime,
+      labCode,
+      [{ step: "load", source: "def test_starter(ns, p): assert 'df' in ns" }],
+      {},
+    );
+    expect(calls[0]).toEqual({ code: "None", imports: labCode });
+    expect(labResult.status).toBe("ok");
+    expect(labResult.error).toBeNull();
+    expect(labResult.tests[0]?.passed).toBe(true);
+
+    // 2. Dataset starter notebook kodi
+    const dsCode = notebookCode(datasetStarterNotebook("iris"));
+    const dsResult = await runCheck(
+      runtime,
+      dsCode,
+      [{ step: "load", source: "def test_starter(ns, p): assert 'df' in ns" }],
+      {},
+    );
+    expect(dsResult.status).toBe("ok");
+    expect(dsResult.error).toBeNull();
+    expect(dsResult.tests[0]?.passed).toBe(true);
+
+    // 3. Nazorat: `import mlab` bo'lmasa alohida fazo NameError beradi
+    const missingImport = await runCheck(
+      runtime,
+      'df = mlab.load("iris")',
+      [{ step: "load", source: "def test_starter(ns, p): assert 'df' in ns" }],
+      {},
+    );
+    expect(missingImport.status).toBe("code_error");
+    expect(missingImport.error).toContain("NameError");
+    expect(missingImport.tests[0]?.passed).toBe(false);
   });
 });

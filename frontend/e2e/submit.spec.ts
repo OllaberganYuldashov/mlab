@@ -134,7 +134,9 @@ test("AGR-02: Topshirish — navbat, natija qadamlar bo'yicha, eng yuqori ball",
   ).toBeVisible();
   await page.getByText(messages["lab.task.params"]).click();
   await expect(page.locator(".task-params")).toContainText("n");
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  const first = page.getByRole("textbox", { name: "Kod katagi 1" });
+  await expect(first).toContainText("import mlab");
+  await first.locator(".cm-line").last().click();
   await page.keyboard.type("x = 3");
   await page
     .getByRole("button", { name: messages["lab.submit.button"] })
@@ -142,7 +144,7 @@ test("AGR-02: Topshirish — navbat, natija qadamlar bo'yicha, eng yuqori ball",
   await expect(
     page.getByText("Navbatda: 2-o'rin", { exact: false }),
   ).toBeVisible();
-  expect(submitted).toEqual({ code: "x = 3" });
+  expect(submitted).toEqual({ code: "import mlab\nx = 3" });
   await expect(page.getByText("Ball: 70.00 / 100")).toBeVisible({
     timeout: 15_000,
   });
