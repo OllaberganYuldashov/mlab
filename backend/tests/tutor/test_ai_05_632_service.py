@@ -146,7 +146,11 @@ def test_ai_05_answer_ok_keeps_quota_releases_lock() -> None:
     outcome = service.answer_sync(prepared)
 
     assert outcome.status == 200
-    assert outcome.body == {"answer": "Gradient — hosila.", "remaining": prepared.ticket.remaining}
+    assert outcome.body == {
+        "answer": "Gradient — hosila.",
+        "remaining": prepared.ticket.remaining,
+        **prepared.ticket.hearts.payload(),
+    }
     assert _used(lab.student) == 1
     assert not _locked(lab.student)
     assert TutorRequest.objects.get().outcome == TutorOutcome.OK

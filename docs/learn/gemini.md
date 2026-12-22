@@ -70,7 +70,14 @@ borishidan oldin `apps/tutor/leak.py` uni namunaviy yechim bilan solishtiradi (k
 Chegaradan (`AI_LEAK_THRESHOLD`) oshsa `guard.py` bir marta qattiqroq ko'rsatma bilan qayta so'raydi, yana oshsa umumiy
 xavfsiz javob beradi. Hammasi 20 s umumiy byudjet ichida. O'qituvchi jurnalda `leak_score` va `leak_blocked` ni ko'radi.
 
-## 6. O'zingiz sinab ko'ring
+## 6. "Yuraklar" (AI-12, #725)
+
+Kunlik 30 ta savol bir daqiqada sarflanib ketmasin: talabada ko'pi bilan 10 ta "yurak" bor, har savol bittasini oladi, har
+3 daqiqada bittasi to'ladi. Bu **token bucket** usuli. Fon vazifasi yo'q: jadvalda faqat son va vaqt turadi, joriy qiymat
+so'rov paytida hisoblanadi (`apps/tutor/hearts.py`). Sarflash — bitta shartli `UPDATE`, shuning uchun ikki parallel so'rov
+bitta yurakni ikki marta ishlata olmaydi. Tugasa — 429 `ai_no_hearts` va `next_heart_at`.
+
+## 7. O'zingiz sinab ko'ring
 
 ```bash
 cd backend && uv run pytest tests/tutor --no-cov -q
@@ -79,7 +86,7 @@ cd backend && uv run pytest tests/tutor --no-cov -q
 Haqiqiy kalit bilan (faqat o'z kompyuteringizda, `.env` da): `AI_PROVIDER=gemini`, `GEMINI_API_KEY=...`,
 so'ng talaba sifatida kirib laboratoriyada savol bering (UI — #231).
 
-## 7. O'qish uchun
+## 8. O'qish uchun
 
 - Gemini API: `generateContent` so'rovi — `systemInstruction`, `contents`, `generationConfig`.
 - S. Schleimer, D. Wilkerson, A. Aiken. "Winnowing: Local Algorithms for Document Fingerprinting", SIGMOD 2003.

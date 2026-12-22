@@ -11,6 +11,7 @@ Kvota va qulf qoidalari (har biri `test_ai_05_632_service.py` da):
 - Timeout (async) — 503; kvota va qulf provayder chaqiruvi **tugagach** qaytadi (#493): u pulli va
   hali ishlayapti, shu orada ikkinchi so'rov boshlanmasin.
 - Mijoz uzildi (async bekor qilindi) — kvota qaytmaydi (#448), qulf provayder tugagach bo'shaydi.
+- Yurak (AI-12) kvota bilan bitta tranzaksiyada olinadi va u bilan birga qaytadi.
 - Javob yechimga juda o'xshasa (AI-11, `guard.generate`) — qayta so'raladi yoki xavfsiz javob;
   talaba kvotasi oddiy javobdagi kabi 1 ta, ikkinchi chaqiruv platforma hisobiga yoziladi.
 Qulf bo'shatish hamma yo'lda `finally` da — xato kvotani qaytarishda bo'lsa ham.
@@ -21,6 +22,7 @@ from __future__ import annotations
 import asyncio
 import atexit
 import logging
+import math
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from decimal import Decimal
@@ -39,6 +41,7 @@ from apps.monitoring import service as monitoring
 from apps.sections.models import AccessWindow, Section
 from apps.sections.settings import effective_ai_mode
 from apps.tutor import guard, prompts, quota
+from apps.tutor.hearts import HEART_EVERY, Hearts
 from apps.tutor.models import TutorOutcome, TutorRequest
 from apps.tutor.privacy import redact, section_names
 from apps.tutor.providers import TOTAL_TIMEOUT, AiUnavailable, TutorPrompt, get_provider
@@ -60,6 +63,10 @@ AI_TOTAL_LIMIT = (
 # Bitta talaba bir vaqtda bitta so'rov: worker'lar parallel so'rovlar bilan band bo'lmasin.
 # TTL - provayderning eng uzun kutishidan (20 s) katta; jarayon o'lsa qulf o'zi ketadi.
 INFLIGHT_TTL = 60
+AI_NO_HEARTS = (
+    "Yuraklar tugadi. Keyingisi {minutes} daqiqa ichida to'ladi — shu orada savolingizni "
+    "aniqlashtirib oling yoki maslahatlarni ko'ring."
+)
 # AI-07 (#448): AI provayderi uchun alohida threadpool - ASGI/Django threadpool'ni bloklamasin.
 _TUTOR_WORKERS = 64
 _TUTOR_POOL = ThreadPoolExecutor(max_workers=_TUTOR_WORKERS, thread_name_prefix="tutor-ai")
@@ -143,7 +150,7 @@ def prepare(
         ticket = quota.check(student.pk)
     except quota.Exhausted as exc:
         quota.release_inflight(student.pk, lock_token)
-        return limit_outcome(exc.scope, student.pk)
+        return limit_outcome(exc.scope, student.pk, exc.hearts)
     except BaseException:
         quota.release_inflight(student.pk, lock_token)
         raise
@@ -232,7 +239,12 @@ def finish(
                 },
             )
             return Outcome(
-                status.HTTP_200_OK, {"answer": reply.answer, "remaining": prepared.ticket.remaining}
+                status.HTTP_200_OK,
+                {
+                    "answer": reply.answer,
+                    "remaining": prepared.ticket.remaining,
+                    **prepared.ticket.hearts.payload(),
+                },
             )
         if isinstance(error, AiUnavailable):
             logger.warning(
@@ -257,11 +269,18 @@ def finish(
             quota.release_inflight(ctx.student.pk, prepared.lock_token)
 
 
-def limit_outcome(scope: str, student_id: int) -> Outcome:
+def limit_outcome(scope: str, student_id: int, left: Hearts | None = None) -> Outcome:
     logger.info(
         "tutor.limit", extra={"event": "tutor.limit", "student_id": student_id, "scope": scope}
     )
-    if scope == "student":
+    body: dict[str, Any]
+    if scope == "hearts" and left is not None:
+        body = {
+            "code": "ai_no_hearts",
+            "detail": AI_NO_HEARTS.format(minutes=math.ceil(HEART_EVERY.total_seconds() / 60)),
+            **left.payload(),
+        }
+    elif scope == "student":
         body = {
             "code": "ai_daily_limit",
             "detail": AI_DAILY_LIMIT.format(limit=settings.AI_DAILY_LIMIT_PER_STUDENT),

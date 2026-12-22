@@ -4158,15 +4158,39 @@ export interface components {
         TutorAnswerOut: {
             answer: string;
             remaining: number;
+            hearts: number;
+            hearts_max: number;
+            /** Format: date-time */
+            next_heart_at: string | null;
         };
         TutorErrorOut: {
             code: string;
             detail: string;
         };
+        TutorLimitOut: {
+            code: components["schemas"]["TutorLimitOutCodeEnum"];
+            detail: string;
+            hearts?: number;
+            hearts_max?: number;
+            /** Format: date-time */
+            next_heart_at?: string | null;
+        };
+        /**
+         * @description * `ai_busy` - ai_busy
+         *     * `ai_no_hearts` - ai_no_hearts
+         *     * `ai_daily_limit` - ai_daily_limit
+         *     * `ai_total_limit` - ai_total_limit
+         * @enum {string}
+         */
+        TutorLimitOutCodeEnum: "ai_busy" | "ai_no_hearts" | "ai_daily_limit" | "ai_total_limit";
         TutorStatusOut: {
             mode: components["schemas"]["TutorStatusOutModeEnum"];
             remaining: number;
             limit: number;
+            hearts: number;
+            hearts_max: number;
+            /** Format: date-time */
+            next_heart_at: string | null;
             reason: string | null;
         };
         /**
@@ -5392,13 +5416,13 @@ export interface operations {
                     "application/json": components["schemas"]["TutorErrorOut"];
                 };
             };
-            /** @description Oldingi savol javobi kutilmoqda (`ai_busy`) yoki kunlik limit tugadi (`ai_daily_limit`, `ai_total_limit`) */
+            /** @description Oldingi savol javobi kutilmoqda (`ai_busy`), yurak tugadi (`ai_no_hearts`) yoki kunlik limit tugadi (`ai_daily_limit`, `ai_total_limit`) */
             429: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["TutorErrorOut"];
+                    "application/json": components["schemas"]["TutorLimitOut"];
                 };
             };
             /** @description AI javob bermadi */

@@ -24,6 +24,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
+from apps.tutor import hearts
 from apps.tutor.models import TutorQuota
 
 TASHKENT = ZoneInfo("Asia/Tashkent")
@@ -46,12 +47,14 @@ class Ticket:
     day: date
     student_id: int
     remaining: int
+    hearts: hearts.Hearts
 
 
 class Exhausted(Exception):
-    def __init__(self, scope: str) -> None:
+    def __init__(self, scope: str, hearts: hearts.Hearts | None = None) -> None:
         super().__init__(scope)
-        self.scope = scope  # "student" | "total"
+        self.scope = scope  # "student" | "hearts" | "total"
+        self.hearts = hearts  # faqat "hearts" uchun: keyingisi qachon to'ladi
 
 
 def _take(day: date, student_id: int | None, limit: int) -> int | None:
@@ -65,15 +68,19 @@ def _take(day: date, student_id: int | None, limit: int) -> int | None:
 
 
 def check(student_id: int, now: datetime | None = None) -> Ticket:
-    """Talaba va umumiy hisoblagichni birga oshiradi; birortasi tugagan bo'lsa — `Exhausted`."""
-    day = tashkent_day(now)
+    """Kunlik son, yurak (AI-12) va umumiy son birga olinadi; biri tugagan bo'lsa — `Exhausted`."""
+    at = now or timezone.now()
+    day = tashkent_day(at)
     with transaction.atomic():
         remaining = _take(day, student_id, settings.AI_DAILY_LIMIT_PER_STUDENT)
         if remaining is None:
             raise Exhausted("student")
+        left = hearts.spend(student_id, at)
+        if left is None:
+            raise Exhausted("hearts", hearts.current(student_id, at))
         if _take(day, None, settings.AI_DAILY_LIMIT_TOTAL) is None:
-            raise Exhausted("total")  # atomic → talabaning +1 i ham bekor
-    return Ticket(day=day, student_id=student_id, remaining=remaining)
+            raise Exhausted("total")  # atomic → talabaning +1 i va yuragi ham bekor
+    return Ticket(day=day, student_id=student_id, remaining=remaining, hearts=left)
 
 
 def add_platform_call(day: date) -> None:
@@ -104,6 +111,7 @@ def release(ticket: Ticket) -> None:
             TutorQuota.objects.filter(day=ticket.day, student_id=student_id, used__gt=0).update(
                 used=F("used") - 1
             )
+        hearts.refund(ticket.student_id, timezone.now())
 
 
 def acquire_inflight(student_id: int, ttl: int) -> str | None:

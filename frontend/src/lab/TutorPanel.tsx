@@ -12,7 +12,8 @@ import { api, type ApiSchema } from "../api";
 import { type MessageKey, t } from "../i18n";
 
 export type AiMode = ApiSchema<"TutorStatusOutModeEnum">;
-type TutorStatus = ApiSchema<"TutorStatusOut">;
+// "Yuraklar" (AI-12) panelda #733 da ko'rsatiladi; tugaganda server xabari chiqadi.
+type TutorStatus = Omit<ApiSchema<"TutorStatusOut">, "hearts" | "hearts_max" | "next_heart_at">;
 
 interface TutorTurn {
   id: number;
