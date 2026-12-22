@@ -151,3 +151,11 @@ Sandbox bilan bog'liq har PR `security-reviewer` agenti bilan tekshiriladi.
 - Xom SQL yo'q yoki parametrlangan.
 - Fayl yuklash: hajm va tur cheklangan.
 - gitleaks, pip-audit, npm audit yashil.
+
+## Vaqtincha qabul qilingan zaifliklar
+
+> Har istisno `ci.yml` da aniq bitta CVE uchun, egasining qarori bilan. Tuzatilgan versiya chiqqach olib tashlanadi.
+
+| CVE | Paket | Nega qabul qilindi | Qachon olib tashlanadi |
+| --- | --- | --- | --- |
+| CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) | pillow 13.0.0 | `ImageMath` da butun son bo'linishi jarayonni to'xtatadi (DoS). Backend `ImageMath` ni chaqirmaydi. Sandbox'da talaba kodi faqat o'z urinishini to'xtata oladi. 2026-12-22 da tuzatilgan versiya yo'q | Tuzatilgan Pillow chiqqach: versiya ko'tariladi, `--ignore-vuln` va shu qator o'chiriladi |
