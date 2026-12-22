@@ -57,7 +57,9 @@ describe("ma'ruzalar (CNT-02)", () => {
     const items = screen.getAllByRole("listitem");
     expect(within(items[0] as HTMLElement).getByRole("link", { name: "M01. ML asoslari" })).toHaveAttribute("href", "/topics/M01");
     expect(items[0]).toHaveTextContent("3 qadam");
-    expect(within(items[0] as HTMLElement).getByRole("link", { name: messages["topics.lab.open"] })).toHaveAttribute(
+    expect(items[0]).toHaveTextContent(messages["topics.lab.open"]);
+    expect(within(items[0] as HTMLElement).queryByRole("link", { name: messages["topics.lab.open"] })).toBeNull();
+    expect(within(items[0] as HTMLElement).getByRole("link", { name: "Laboratoriya" })).toHaveAttribute(
       "href",
       "/labs/M01",
     );
@@ -280,5 +282,182 @@ describe("ma'ruzalar (CNT-02)", () => {
     render(<App />);
     expect(await screen.findByRole("alert")).toHaveTextContent(messages["topics.noAccess"]);
     expect(calls.some((c) => c.path === "/api/me/labs/progress")).toBe(false);
+  });
+
+  it("CNT-12 / LAB-12 (#601, D-09): har mavzuda 3 holat belgisi (havola emas) va alohida harakat tugmalari", async () => {
+    const calls = mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/course/topics": () => ({ status: 200, body: TOPICS }),
+      "GET /api/me/progress": () => ({
+        status: 200,
+        body: {
+          topics: [
+            {
+              code: "M01",
+              title: "ML asoslari",
+              order: 1,
+              lecture: { step: 3, total: 3, completed: true },
+              quiz: { attempted: true, best: 85 },
+              lab: { status: "submitted", score: "90.00" },
+              independent: null,
+              locked: false,
+              lock_reason: null,
+              locks: { topic: null, lab: null, quiz: null },
+            },
+            {
+              code: "M02",
+              title: "Ma'lumotlar",
+              order: 2,
+              lecture: { step: 2, total: 5, completed: false },
+              quiz: { attempted: false, best: null },
+              lab: { status: "in_progress", score: null },
+              independent: null,
+              locked: false,
+              lock_reason: null,
+              locks: { topic: null, lab: null, quiz: null },
+            },
+          ],
+        },
+      }),
+    });
+
+    visit("/topics");
+    const { container } = render(<App />);
+    expect(await screen.findByText("Ma'ruza: ko'rilgan")).toBeInTheDocument();
+
+    const items = screen.getAllByRole("listitem");
+    const m01 = within(items[0] as HTMLElement);
+    const m02 = within(items[1] as HTMLElement);
+
+    // M01: 3 ta holat belgisi (belgi + matn, havola emas)
+    expect(m01.getByText("Ma'ruza: ko'rilgan")).toBeInTheDocument();
+    expect(m01.getByText("Test: 85%")).toBeInTheDocument();
+    expect(m01.getByText("Lab: topshirilgan (90)")).toBeInTheDocument();
+    const m01Statuses = (items[0] as HTMLElement).querySelectorAll(".topic-status-badge");
+    expect(m01Statuses).toHaveLength(3);
+    for (const badge of m01Statuses) {
+      expect(badge.tagName).toBe("SPAN");
+      expect(badge.closest("a, button")).toBeNull();
+    }
+
+    // M01: alohida harakat tugmalari
+    expect(m01.getByRole("link", { name: "Ma'ruza" })).toHaveAttribute("href", "/topics/M01");
+    expect(m01.getByRole("link", { name: messages["topics.quiz"] })).toHaveAttribute("href", "/topics/M01/quiz");
+    expect(m01.getByRole("link", { name: "Laboratoriya" })).toHaveAttribute("href", "/labs/M01");
+    expect(m01.queryByRole("link", { name: messages["topics.lab.open"] })).toBeNull();
+
+    // M02: jarayondagi ma'ruza, ishlanmagan test, jarayondagi lab
+    expect(m02.getByText("Ma'ruza: 2/5 qadam")).toBeInTheDocument();
+    expect(m02.getByText("Test: ishlanmagan")).toBeInTheDocument();
+    expect(m02.getByText("Lab: jarayonda")).toBeInTheDocument();
+    expect(m02.queryByRole("link", { name: "Laboratoriya" })).toBeNull();
+
+    // Modul kartochkalari yo'q (#644) — tekis ro'yxat
+    expect(container.querySelectorAll("ol.topic-list > li.topic-item")).toHaveLength(2);
+    expect(calls.some((c) => c.method === "GET" && c.path === "/api/me/progress")).toBe(true);
+  });
+
+  it("CNT-12 (#601): o'qituvchi /topics sahifasida /api/me/progress so'rovini yubormaydi", async () => {
+    const teacher = {
+      hemis_id: "100000000001",
+      full_name: "Ustoz Karimov",
+      role: "instructor",
+      direction: null,
+      must_change_password: false,
+    };
+    const calls = mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: teacher }),
+      "GET /api/course/topics": () => ({
+        status: 200,
+        body: {
+          course: { slug: "ml", title: "Machine Learning" },
+          topics: [{ code: "M01", title: "ML asoslari", order: 1, steps: 3, questions: 4, lab: null }],
+        },
+      }),
+    });
+
+    visit("/topics");
+    render(<App />);
+    expect(await screen.findByRole("link", { name: "M01. ML asoslari" })).toBeInTheDocument();
+    expect(calls.some((c) => c.path === "/api/me/progress")).toBe(false);
+    expect(calls.some((c) => c.path === "/api/me/labs/progress")).toBe(false);
+  });
+
+  it("CNT-12 (#601): LecturePage qadam o'zgarganda debounce bilan POST /api/course/topics/{code}/lecture/progress yuboradi", async () => {
+    document.cookie = "csrftoken=test-csrf";
+    const calls = mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/course/topics/M01/lecture": () => ({ status: 200, body: LECTURE }),
+      "POST /api/course/topics/M01/lecture/progress": (call) => ({
+        status: 200,
+        body: { step: (call.body as { step: number }).step, total: 3, completed: (call.body as { step: number }).step >= 3 },
+      }),
+    });
+    const user = userEvent.setup();
+    visit("/topics/M01");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Kirish" })).toBeInTheDocument();
+
+    // Tezda 2-qadamga o'tish: 1-qadam uchun timer bekor bo'ladi, faqat 2-qadam yuboriladi
+    await user.click(screen.getByRole("button", { name: messages["lecture.next"] }));
+    expect(screen.getByRole("heading", { name: "Sinab ko'r" })).toBeInTheDocument();
+    expect(calls.filter((c) => c.path === "/api/course/topics/M01/lecture/progress")).toHaveLength(0);
+
+    await waitFor(
+      () => {
+        const progressCalls = calls.filter((c) => c.path === "/api/course/topics/M01/lecture/progress");
+        expect(progressCalls).toHaveLength(1);
+        expect(progressCalls[0]?.body).toEqual({ step: 2 });
+      },
+      { timeout: 1500 },
+    );
+
+    // Oxirgi qadam (3/3): darhol yuboriladi
+    await user.click(screen.getByRole("button", { name: messages["lecture.next"] }));
+    await waitFor(() => {
+      const progressCalls = calls.filter((c) => c.path === "/api/course/topics/M01/lecture/progress");
+      expect(progressCalls).toHaveLength(2);
+      expect(progressCalls[1]?.body).toEqual({ step: 3 });
+    });
+
+    // Orqaga qaytish: qo'shimcha so'rov yubormaydi
+    await user.click(screen.getByRole("button", { name: messages["lecture.prev"] }));
+    await new Promise((r) => setTimeout(r, 500));
+    expect(calls.filter((c) => c.path === "/api/course/topics/M01/lecture/progress")).toHaveLength(2);
+  });
+
+  it("CNT-12 (#601): o'qituvchi ma'ruza ochganda va sahifa yopilganda progress POST yuborilmaydi", async () => {
+    document.cookie = "csrftoken=test-csrf";
+    const teacher = {
+      hemis_id: "100000000001",
+      full_name: "Ustoz Karimov",
+      role: "instructor",
+      direction: null,
+      must_change_password: false,
+    };
+    const teacherCalls = mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: teacher }),
+      "GET /api/course/topics/M01/lecture": () => ({ status: 200, body: LECTURE }),
+      "POST /api/course/topics/M01/lecture/progress": () => ({ status: 200, body: { step: 1, total: 3, completed: false } }),
+    });
+    visit("/topics/M01");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "Kirish" })).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 500));
+    expect(teacherCalls.filter((c) => c.path.endsWith("/lecture/progress"))).toHaveLength(0);
+
+    // Talaba 1-qadamda sahifadan darhol chiqib ketsa (unmount): debounce taymeri tozalanadi
+    cleanup();
+    const studentCalls = mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/course/topics/M01/lecture": () => ({ status: 200, body: LECTURE }),
+      "POST /api/course/topics/M01/lecture/progress": () => ({ status: 200, body: { step: 1, total: 3, completed: false } }),
+    });
+    visit("/topics/M01");
+    const view = render(<App />);
+    expect(await screen.findByRole("heading", { name: "Kirish" })).toBeInTheDocument();
+    view.unmount();
+    await new Promise((r) => setTimeout(r, 500));
+    expect(studentCalls.filter((c) => c.path.endsWith("/lecture/progress"))).toHaveLength(0);
   });
 });

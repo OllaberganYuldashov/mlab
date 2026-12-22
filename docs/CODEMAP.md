@@ -355,10 +355,11 @@
 - `frontend/src/pages/StudentHome.tsx` — `MyMembership.status` OpenAPI'da `string` — `StatusEnum` ga toraytiriladi (`t("membership.*")`).
 - `frontend/src/pages/SystemStatusPage.tsx` — ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`).
 - `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
-- `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi.
+- `frontend/src/pages/TopicsPage.tsx` — CNT-02, CNT-12, ACC-01, LAB-05, LAB-12 (#352, #601 D-09): mavzular ro'yxati — holat belgilari va alohida harakat tugmalari.
 - `frontend/src/pages/VerifyCertificatePage.tsx` — GRD-06 (I5-09, #308): ochiq sertifikat tekshirish sahifasi — QR havolasi `/verify/<token>`.
 - `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
+- `frontend/src/pages/topicProgress.ts` — Serverdan kelgan o'nlik ballni (`"90.00"`, `"85.50"`) qisqa ko'rinishga keltiradi.
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
 - `frontend/src/studentContinue.ts` — CNT-12, LAB-12, ACC-05 (#602, D-03): talaba bosh sahifasi "Davom ettirish" maqsadini aniqlash.
