@@ -27,10 +27,11 @@ lekin talaba ularni GitHub'dan o'qiy oladi. Public Actions loglari ham ochiq: te
 labs/*/tests/hidden/**   labs/*/independent/tests/hidden/**
 labs/*/solutions/**      labs/*/independent/solutions/**
 labs/*/variants/*.yaml   topics/*/quiz.aiken
+labs/*/tutor.yaml        labs/*/independent/tutor.yaml     (ixtiyoriy, AI-10 #728)
 ```
 
 1. **Overlay** — `scripts/content-private.sh <yopiq repo papkasi>`. Avval yopiq repo tekshiriladi: olti guruhning har biri
-   bor, kutilmagan fayl va symlink yo'q. Keyin `content/` dagi shu yo'llar o'chirilib, qaytadan nusxalanadi. Tekshiruv o'tmasa
+   bor (ixtiyoriylari bo'lmasa ham bo'ladi), kutilmagan fayl va symlink yo'q. Keyin `content/` dagi shu yo'llar o'chirilib, qaytadan nusxalanadi. Tekshiruv o'tmasa
    `content/` ga tegilmaydi; takroriy chaqirish bir xil natija beradi.
 2. **Public-only rejim** — `MLAB_CONTENT_PUBLIC_ONLY` (default `false`). Yoqilsa `load_labs` yopiq fayllar yo'qligiga ruxsat
    beradi: qadam yashirin testsiz, har darajaga bitta to'ldiruvchi variant (parametr o'rnida uning nomi), `answer` yo'q bo'lsa 0.

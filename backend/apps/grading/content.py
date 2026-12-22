@@ -11,10 +11,12 @@ Tuzilma (`content/README.md`):
     labs/<A##>-<slug>/solutions/                solution.py yoki <daraja>.py — CI tekshiruvi va
                                                ustoz javobini tekshirish uchun (AI-11: jadval
                                                `SolutionFile`, faqat serverda); wrong.py olinmaydi
+    labs/<A##>-<slug>/tutor.yaml               ustoz eslatmalari (AI-10, ixtiyoriy): qadam kaliti ->
+                                               goal, misconceptions, outline; faqat AI provayderiga
 
-Yashirin testlar, yechimlar va variantlar yopiq repoda (ADR-0014). `MLAB_CONTENT_PUBLIC_ONLY`
-yoqilsa (faqat CI va lokal) ular yo'q bo'lishi mumkin: qadam yashirin testsiz, variant va javob
-o'rnida to'ldiruvchi. Bor fayllar har ikki rejimda bir xil tekshiriladi.
+Yashirin testlar, yechimlar, ustoz eslatmalari va variantlar yopiq repoda (ADR-0014).
+`MLAB_CONTENT_PUBLIC_ONLY` yoqilsa (faqat CI va lokal) ular yo'q bo'lishi mumkin: qadam yashirin
+testsiz, variant va javob o'rnida to'ldiruvchi. Bor fayllar har ikki rejimda bir xil tekshiriladi.
 
 Test funksiyalari: `def test_<nom>(ns, params)` — `ns` talaba kodi bajarilgandan keyingi
 global nomlar.
@@ -65,6 +67,7 @@ class StepData:
     hidden: str | None  # None — faqat public-only rejimda (ADR-0014)
     hints: tuple[str, ...] = ()  # LAB-13: bo'sh yoki aynan 3 ta
     example: dict[str, str] | None = None  # LAB-13: {"code", "explain"}
+    tutor: dict[str, Any] | None = None  # AI-10: {"goal", "misconceptions", "outline"}
 
 
 @dataclass(frozen=True)
@@ -172,6 +175,54 @@ def _check_help(rel: str, line: int | None, step: dict[str, Any]) -> None:
         _compile(rel, example["code"])
 
 
+MAX_TUTOR_GOAL = 500  # belgi
+MAX_TUTOR_OUTLINE = 2_000  # belgi
+MAX_MISCONCEPTIONS = 5
+MAX_MISCONCEPTION = 300  # belgi
+
+
+def _load_tutor_notes(
+    reader: _Reader, base_dir: Path, keys: list[str]
+) -> dict[str, dict[str, Any]]:
+    """AI-10 (#728): `tutor.yaml` — `steps: {<qadam>: {goal, misconceptions?, outline?}}`.
+
+    Yopiq fayl: xato xabarida faqat qadam kaliti va maydon nomi bo'ladi, matn emas.
+    """
+    path = base_dir / "tutor.yaml"
+    if not path.is_file():
+        return {}
+    meta = reader.yaml(path, {"steps": dict})
+    rel, line = reader.rel(path), meta["__lines__"]["steps"]
+    out: dict[str, dict[str, Any]] = {}
+    for key, note in meta["steps"].items():
+        if key not in keys:
+            raise ContentError(rel, line, f"noma'lum qadam: {key!r}")
+        if not isinstance(note, dict) or not {"goal"} <= set(note) <= {
+            "goal",
+            "misconceptions",
+            "outline",
+        }:
+            raise ContentError(rel, line, f"{key}: goal (ixtiyoriy: misconceptions, outline)")
+        misconceptions = note.get("misconceptions", [])
+        if not isinstance(misconceptions, list) or len(misconceptions) > MAX_MISCONCEPTIONS:
+            raise ContentError(
+                rel, line, f"{key}: misconceptions — ko'pi bilan {MAX_MISCONCEPTIONS} ta matn"
+            )
+        texts = [("goal", note["goal"], MAX_TUTOR_GOAL)]
+        texts += [("misconceptions", item, MAX_MISCONCEPTION) for item in misconceptions]
+        if "outline" in note:
+            texts.append(("outline", note["outline"], MAX_TUTOR_OUTLINE))
+        for name, text, limit in texts:
+            if not isinstance(text, str) or not 0 < len(text.strip()) <= limit:
+                raise ContentError(rel, line, f"{key}: {name} — matn (1..{limit} belgi)")
+        out[key] = {
+            "goal": note["goal"].strip(),
+            "misconceptions": [item.strip() for item in misconceptions],
+            "outline": note.get("outline", "").strip(),
+        }
+    return out
+
+
 def _parse_steps_meta(
     rel: str, line: int | None, steps_raw: list[Any]
 ) -> tuple[list[dict[str, Any]], list[str]]:
@@ -230,6 +281,7 @@ def _load_step_tests(
             raise ContentError(
                 rel_dir, None, f"'{key}' qadami uchun yashirin test yo'q: tests/hidden/{key}.py"
             )
+    notes = _load_tutor_notes(reader, base_dir, keys)
     return tuple(
         StepData(
             key=s["key"],
@@ -239,6 +291,7 @@ def _load_step_tests(
             hidden=tests.get((s["key"], str(TestKind.HIDDEN))),
             hints=tuple(h.strip() for h in s.get("hints", ())),
             example={k: v.strip() for k, v in s["example"].items()} if "example" in s else None,
+            tutor=notes.get(s["key"]),
         )
         for s in steps_raw
     )
@@ -495,6 +548,7 @@ def _sync_step_group(
             "points": item.points,
             "hints": list(item.hints),
             "example": item.example,
+            "tutor": item.tutor,
         }
         if step is None:
             step = AssignmentStep.objects.create(

@@ -74,7 +74,29 @@ def extract_code(answer: str) -> str:
 
     Yopilmagan blok — matn oxirigacha kod. Blok tili (`python`, `text`) farq qilmaydi.
     """
-    out: list[str] = []
+    return "\n".join(line for _, line in _code_parts(answer))
+
+
+def code_lines(answer: str, own_code: str = "") -> int:
+    """AI-10 (#728): javobdagi kod qatorlari — bo'sh qator, izoh va talaba o'z qatorlarisiz.
+
+    `inline` parcha faqat buyruq bo'lsa sanaladi (`x = f(y)`, `import a`): funksiya yoki o'zgaruvchi
+    nomini aytish (`fit`, `len(df)`) kod yozib berish emas.
+    """
+    own = {"".join(line.split()) for line in own_code.splitlines()}
+    count = 0
+    for inline, line in _code_parts(answer):
+        bare = "".join(line.split())
+        if not bare or bare.startswith("#") or bare in own:
+            continue
+        if not inline or _is_statement(line.strip()):
+            count += 1
+    return count
+
+
+def _code_parts(answer: str) -> list[tuple[bool, str]]:
+    """(`inline` parchami, qator) — `extract_code` tartibida."""
+    out: list[tuple[bool, str]] = []
     fence = ""
     open_brackets = 0  # blokdan tashqarida boshlangan ko'p qatorli ifoda
     left = 0
@@ -87,40 +109,50 @@ def extract_code(answer: str) -> str:
         elif match and match.group(1).startswith(fence):
             fence = ""
         elif fence:
-            out.append(line)
+            out.append((False, line))
         elif open_brackets > 0 and left > 0 and line.strip():
-            out.append(line)
+            out.append((False, line))
             open_brackets += _balance(line)
             left -= 1
         else:
             open_brackets = 0
             bare = _LINE_PREFIX.sub("", line, count=1).strip()
             if _is_code(bare):
-                out.append(bare)
+                out.append((False, bare))
             elif _balance(bare) > 0 and _OPENER.match(bare):
-                out.append(bare)
+                out.append((False, bare))
                 open_brackets, left = _balance(bare), MAX_STATEMENT
             else:
-                out.extend(_INLINE.findall(line))
-    return "\n".join(out)
+                out.extend((True, part) for part in _INLINE.findall(line))
+    return out
 
 
 def _balance(line: str) -> int:
     return sum(line.count(c) for c in "([{") - sum(line.count(c) for c in ")]}")
 
 
-def _is_code(line: str) -> bool:
-    """Oddiy gap Python sifatida o'qilmaydi; bitta so'z esa o'qiladi — shuning uchun tugun turi."""
-    if not line.startswith("import ") and not any(char in line for char in "=(["):
-        return False
+def _parse(line: str) -> ast.Module | None:
     source = line + " pass" if line.endswith(":") else line
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")  # model matnidagi g'alati literal logni to'ldirmasin
-            tree = ast.parse(source)
+            return ast.parse(source)
     except (SyntaxError, ValueError, RecursionError, MemoryError):
+        return None
+
+
+def _is_code(line: str) -> bool:
+    """Oddiy gap Python sifatida o'qilmaydi; bitta so'z esa o'qiladi — shuning uchun tugun turi."""
+    if not line.startswith("import ") and not any(char in line for char in "=(["):
         return False
-    return any(isinstance(node, _CODE_NODES) for node in ast.walk(tree))
+    tree = _parse(line)
+    return tree is not None and any(isinstance(node, _CODE_NODES) for node in ast.walk(tree))
+
+
+def _is_statement(line: str) -> bool:
+    """Ifoda emas, buyruq: ta'minlash, import, `def`, `for` ..."""
+    tree = _parse(line)
+    return tree is not None and any(not isinstance(node, ast.Expr) for node in tree.body)
 
 
 def _raw_tokens(code: str) -> Iterator[tokenize.TokenInfo]:

@@ -22,7 +22,7 @@ from apps.courses.models import Topic
 from apps.sections.models import AccessWindow, WindowMode
 from apps.tutor import providers, quota, service
 from apps.tutor.models import TutorRequest
-from apps.tutor.providers import AiUnavailable, GeminiProvider, TutorPrompt
+from apps.tutor.providers import AiUnavailable, GeminiProvider, TutorPrompt, model_reply
 from tests.accounts.factories import make_user
 from tests.sections.factories import decide_membership, make_course, make_membership, make_section
 
@@ -155,7 +155,7 @@ def test_ai_07_40_parallel_tutor_requests_do_not_block_healthz_or_lab_api(
         def answer(self, prompt: TutorPrompt) -> str:
             del prompt
             time.sleep(5.0)
-            return "Parallel javob"
+            return model_reply("Parallel javob")
 
     monkeypatch.setattr(service, "get_provider", lambda: _SlowProvider())
 

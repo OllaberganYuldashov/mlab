@@ -244,6 +244,8 @@ def test_ai_06_instructor_sees_log_of_own_student_newest_first() -> None:
         "outcome",
         "leak_score",
         "leak_blocked",
+        "step_key",
+        "help_level",
         "created_at",
     }
     assert first["topic"] == "M01"

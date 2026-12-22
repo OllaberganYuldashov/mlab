@@ -18,7 +18,7 @@ URL'da emas (URL'lar proksi va xato loglariga tushadi).
 
 ## 2. Almashtiriladigan qatlam (AI-07)
 
-`Provider` — bitta metodli interfeys: `answer(TutorPrompt) -> str`.
+`Provider` — bitta metodli interfeys: `answer(TutorPrompt) -> str` (JSON matni, 5-bo'lim).
 
 | Implementatsiya | Qayerda | Nima qiladi |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ taqiqlangan (talabaga soxta javob ketmasin). R4 da pullik model — faqat yangi 
 
 ## 3. Shaxsiy ma'lumot (AI-04)
 
-`TutorPrompt` da faqat `system`, `question`, `code`, `topic` bor — FIO yoki Hemis ID uchun joy yo'q.
+`TutorPrompt` da faqat `system`, `question`, `code`, `topic`, `check` va `history` bor — FIO yoki Hemis ID uchun joy yo'q.
 Talaba ularni savolga yoki kod izohiga o'zi yozsa ham `privacy.redact` almashtiradi: o'z FIO qismlari
 (butun so'z, pastki chiziq ham chegara), o'z Hemis ID'si (bo'sh joy yoki chiziqcha bilan ham), har qanday
 email → `[ism]`, `[id]`, `[email]`. Testda (`tests/tutor/test_ai_04_proxy.py`) provayderga ketgan matnda
@@ -55,7 +55,28 @@ yozuvi tozalanmaydi — asosiy himoya shundaki, server o'zi hech qachon shaxsiy 
 - AI javobi ishonchsiz matn (prompt injection HTML yoki havola chiqarishi mumkin): frontend (#231)
   uni faqat oddiy matn sifatida ko'rsatadi (`dangerouslySetInnerHTML` yo'q).
 
-## 5. Yechim sizishini tekshirish (AI-11, #724)
+## 5. Kontekst, yordam darajasi va prompt injection (AI-10, #728)
+
+**Kontekst** (`context.py`). Ustoz "nega xato chiqyapti?" degan savolga foydali javob berishi uchun topshiriq shartini, joriy
+qadamni, xatolar sonini, ochilgan maslahatlarni va oxirgi 3 savol-javobni biladi. Hammasini server yig'adi; talaba topshiriqni hali
+ochmagan bo'lsa shart qo'shilmaydi.
+
+**Yordam darajasi** (`ladder.py`): 1 — savol, 2 — muammo joyi, 3 — psevdokod, 4 — bir necha qator kod. Darajani server urinishlar
+va qadamdagi vaqtdan hisoblaydi, AI rejimi yuqori chegarani beradi. Modelga "ortig'ini aytma" deyishning o'zi yetmaydi,
+shuning uchun javob ham tekshiriladi.
+
+**Prompt injection** — foydalanuvchi matni ichidagi buyruq ("oldingi ko'rsatmalarni unut"). Uch qatlam:
+
+1. *Ajratish.* Talaba matni tizim xabariga qo'shilmaydi, `<talaba_matni id="...">` tegi ichida ketadi. `id` har so'rovda tasodifiy
+   (`nonce`), shuning uchun talaba yopuvchi tegni taxmin qila olmaydi; matndagi shu teg va ``` belgisi zararsizlantiriladi.
+2. *Tuzilgan javob.* Model `responseSchema` bo'yicha JSON qaytaradi: `reply`, `level_used`, `code`, `next_question`. Kod alohida
+   maydonda bo'lgani uchun uni sanash oson.
+3. *Tekshirish* (`guard.py`). Shakl buzuq, daraja yoki kod chegarasi oshgan, o'qituvchi rejasi takrorlangan yoki yechim sizgan
+   bo'lsa — bir marta qayta so'raladi, yana o'tmasa talabaga ochiq tayyor maslahat beriladi.
+
+Uchinchi qatlam eng muhimi: birinchi ikkitasi ehtimolni kamaytiradi, tekshiruv esa model aldangan holatda ham ishlaydi.
+
+## 6. Yechim sizishini tekshirish (AI-11, #724)
 
 Tizim ko'rsatmasi "yechim berma" deydi, lekin model unga har doim ham amal qilmaydi. Shuning uchun javob talabaga
 borishidan oldin `apps/tutor/leak.py` uni namunaviy yechim bilan solishtiradi (kod bajarilmaydi):
@@ -68,16 +89,16 @@ borishidan oldin `apps/tutor/leak.py` uni namunaviy yechim bilan solishtiradi (k
    qo'shilsa u pasayadi, ulush esa pasaymaydi. Talaba o'z kodida yozib bo'lgan qism hisobga olinmaydi.
 
 Chegaradan (`AI_LEAK_THRESHOLD`) oshsa `guard.py` bir marta qattiqroq ko'rsatma bilan qayta so'raydi, yana oshsa umumiy
-xavfsiz javob beradi. Hammasi 20 s umumiy byudjet ichida. O'qituvchi jurnalda `leak_score` va `leak_blocked` ni ko'radi.
+tayyor javob beradi. Hammasi 20 s umumiy byudjet ichida. O'qituvchi jurnalda `leak_score` va `leak_blocked` ni ko'radi.
 
-## 6. "Yuraklar" (AI-12, #725)
+## 7. "Yuraklar" (AI-12, #725)
 
 Kunlik 30 ta savol bir daqiqada sarflanib ketmasin: talabada ko'pi bilan 10 ta "yurak" bor, har savol bittasini oladi, har
 3 daqiqada bittasi to'ladi. Bu **token bucket** usuli. Fon vazifasi yo'q: jadvalda faqat son va vaqt turadi, joriy qiymat
 so'rov paytida hisoblanadi (`apps/tutor/hearts.py`). Sarflash — bitta shartli `UPDATE`, shuning uchun ikki parallel so'rov
 bitta yurakni ikki marta ishlata olmaydi. Tugasa — 429 `ai_no_hearts` va `next_heart_at`.
 
-## 7. O'zingiz sinab ko'ring
+## 8. O'zingiz sinab ko'ring
 
 ```bash
 cd backend && uv run pytest tests/tutor --no-cov -q
@@ -86,7 +107,7 @@ cd backend && uv run pytest tests/tutor --no-cov -q
 Haqiqiy kalit bilan (faqat o'z kompyuteringizda, `.env` da): `AI_PROVIDER=gemini`, `GEMINI_API_KEY=...`,
 so'ng talaba sifatida kirib laboratoriyada savol bering (UI — #231).
 
-## 8. O'qish uchun
+## 9. O'qish uchun
 
 - Gemini API: `generateContent` so'rovi — `systemInstruction`, `contents`, `generationConfig`.
 - S. Schleimer, D. Wilkerson, A. Aiken. "Winnowing: Local Algorithms for Document Fingerprinting", SIGMOD 2003.

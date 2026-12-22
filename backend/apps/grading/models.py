@@ -87,6 +87,9 @@ class AssignmentStep(models.Model):
     # Talabaga faqat `apps.grading.hints` orqali, ochilgan qismi boradi.
     hints = models.JSONField(_("maslahatlar"), default=list, db_default=[], blank=True)
     example = models.JSONField(_("o'xshash namuna"), null=True, blank=True)
+    # AI-10 (#728): o'qituvchi eslatmasi {"goal", "misconceptions", "outline"} yoki null. Yagona
+    # o'quvchi — `apps.tutor.context` (AI provayderi uchun); hech qaysi API javobiga chiqmaydi.
+    tutor = models.JSONField(_("ustoz eslatmasi"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("topshiriq qadami")

@@ -1,16 +1,21 @@
-"""AI-11 (#724): ustoz javobini talabaga ko'rsatishdan oldin tekshirish — qaysi yechim bilan.
+"""AI-10, AI-11 (#728, #724): ustoz javobini talabaga ko'rsatishdan oldin tekshirish.
 
-`build` (so'rov thread'i, DB) talabaning topshirig'i uchun yechim barmoq izlarini tayyorlaydi;
-`generate` (AI pool thread'i, DB'siz) provayderni chaqiradi va javobni tekshiradi:
-sizmagan — o'zi; sizgan — bir marta qattiqroq ko'rsatma bilan qayta so'raladi; yana sizsa, vaqt
-qolmasa yoki provayder xato bersa — `SAFE_ANSWER`. Yechim matni provayderga ham, logga ham ketmaydi.
+`build` va `limits` (so'rov thread'i) talabaning topshirig'i uchun yechim barmoq izlari va yordam
+darajasi chegaralarini tayyorlaydi; `generate` (AI pool thread'i, DB'siz) provayderni chaqiradi va
+javobni tekshiradi (`_check`): JSON shakli, daraja, kod qatorlari soni, yechim rejasining takrori
+va yechimga o'xshashlik. O'tmasa — bir marta qattiqroq ko'rsatma bilan qayta so'raladi; yana
+o'tmasa, vaqt qolmasa yoki provayder xato bersa — tayyor maslahat (`Limits.fallback`). Yechim matni
+provayderga ham, logga ham ketmaydi; logda faqat rad etish sababi (`Reply.rejected`).
 """
 
 from __future__ import annotations
 
+import json
 import logging
+import re
 import time
 from dataclasses import dataclass, replace
+from typing import NamedTuple
 
 from django.conf import settings
 
@@ -18,7 +23,8 @@ from apps.accounts.models import User
 from apps.courses.models import Topic
 from apps.grading.models import Assignment, SolutionFile, StudentAssignment, Variant
 from apps.grading.views_student import render_statement
-from apps.tutor import leak, prompts
+from apps.tutor import ladder, leak, prompts
+from apps.tutor.context import Situation
 from apps.tutor.providers import TOTAL_TIMEOUT, AiUnavailable, Provider, TutorPrompt
 
 logger = logging.getLogger("mlab.tutor")
@@ -29,6 +35,12 @@ SAFE_ANSWER = (
     "Topshiriqning qaysi qadamida to'xtaganingizni va nima kutib, nima olganingizni yozing: "
     "shu qadamdagi tushunchani birga ko'rib chiqamiz."
 )
+
+
+READY_HINT = "Tayyor maslahat: {hint}"
+TEXT_CODE_LINES = 2  # 4-darajadan pastda matn ichida bundan ko'p kod qatori bo'lmaydi
+OUTLINE_WORDS = 6  # yechim rejasidan shuncha ketma-ket so'z chiqsa — takror
+_WORD = re.compile(r"[^\W_]+")
 
 
 @dataclass(frozen=True)
@@ -42,13 +54,33 @@ class Guard:
 
 
 @dataclass(frozen=True)
+class Limits:
+    """AI-10: shu so'rovda ustozga ruxsat etilgan chegara va model bajarmasa beriladigan javob."""
+
+    level: int
+    own_code: str = ""
+    fallback: str = SAFE_ANSWER
+    outline: frozenset[tuple[str, ...]] = frozenset()  # yechim rejasining so'z bo'laklari
+
+
+@dataclass(frozen=True)
 class Reply:
-    """`leak_score` — modelning eng yomon javobi bo'yicha; `None` — solishtirilmagan."""
+    """`leak_score` — modelning eng yomon javobi bo'yicha; `None` — solishtirilmagan.
+
+    `blocked` — talaba modelning birinchi javobini ko'rmagan; `rejected` — rad etish sabablari.
+    """
 
     answer: str
     leak_score: float | None = None
     blocked: bool = False
     calls: int = 1
+    rejected: tuple[str, ...] = ()
+
+
+class _Verdict(NamedTuple):
+    answer: str
+    score: float | None
+    problem: str | None  # format | level | code | outline | leak
 
 
 def build(student: User, topic: Topic, own_code: str) -> Guard | None:
@@ -87,25 +119,90 @@ def build(student: User, topic: Topic, own_code: str) -> Guard | None:
     return Guard(tuple(prints), own_code, settings.AI_LEAK_THRESHOLD)
 
 
-def generate(provider: Provider, prompt: TutorPrompt, guard: Guard | None) -> Reply:
+def limits(situation: Situation, own_code: str) -> Limits:
+    task = situation.task
+    fallback, outline = SAFE_ANSWER, frozenset[tuple[str, ...]]()
+    if task is not None:
+        if task.ready_hint:
+            fallback = READY_HINT.format(hint=task.ready_hint)
+        if task.notes is not None:
+            # Talaba allaqachon ko'rgan jumlalar (shart, maslahat) takror hisoblanmaydi.
+            known = _shingles("\n".join((task.statement, *task.opened_hints, task.first_hint)))
+            outline = _shingles(task.notes.outline) - known
+    return Limits(situation.help.level, own_code, fallback, outline)
+
+
+def generate(provider: Provider, prompt: TutorPrompt, guard: Guard | None, limits: Limits) -> Reply:
     """Provayder chaqiruvi (ko'pi bilan 2 ta) va tekshiruv; hammasi `TOTAL_TIMEOUT` ichida."""
     deadline = time.monotonic() + TOTAL_TIMEOUT
-    answer = provider.answer(prompt)
-    if guard is None:
-        return Reply(answer)
-    first = guard.score(answer)
-    if first < guard.threshold:
-        return Reply(answer, first)
+    first = _check(provider.answer(prompt), guard, limits)
+    if first.problem is None:
+        return Reply(first.answer, first.score)
     left = deadline - time.monotonic()
+    rejected: tuple[str, ...] = (first.problem,)
     if left < MIN_RETRY_BUDGET:
-        return Reply(SAFE_ANSWER, first, blocked=True)
-    strict = replace(prompt, system=prompt.system + prompts.STRICT_RETRY)
+        return Reply(limits.fallback, first.score, blocked=True, rejected=rejected)
+    strict = replace(prompt, system=prompt.system + prompts.strict_retry(limits.level))
     try:
-        second = provider.answer(strict, budget=left)
-    except AiUnavailable:  # birinchi javob olingan va pulli: xato emas, xavfsiz javob
-        return Reply(SAFE_ANSWER, first, blocked=True, calls=2)
-    again = guard.score(second)
-    worst = max(first, again)
-    if again < guard.threshold:
-        return Reply(second, worst, blocked=True, calls=2)
-    return Reply(SAFE_ANSWER, worst, blocked=True, calls=2)
+        raw = provider.answer(strict, budget=left)
+    except AiUnavailable:  # birinchi javob olingan va pulli: xato emas, tayyor javob
+        return Reply(limits.fallback, first.score, blocked=True, calls=2, rejected=rejected)
+    second = _check(raw, guard, limits)
+    worst = max((v.score for v in (first, second) if v.score is not None), default=None)
+    if second.problem is None:
+        return Reply(second.answer, worst, blocked=True, calls=2, rejected=rejected)
+    rejected += (second.problem,)
+    return Reply(limits.fallback, worst, blocked=True, calls=2, rejected=rejected)
+
+
+def _check(raw: str, guard: Guard | None, limits: Limits) -> _Verdict:
+    parsed = _parse(raw)
+    if parsed is None:
+        return _Verdict("", None, "format")
+    answer, code, level_used = parsed
+    score = None if guard is None else guard.score(answer)
+    lines = leak.code_lines(answer, limits.own_code)
+    allowed = ladder.CODE_LINES[limits.level]
+    problem = None
+    if guard is not None and score is not None and score >= guard.threshold:
+        problem = "leak"
+    elif level_used > limits.level:
+        problem = "level"
+    elif (code and not allowed) or lines > (allowed or TEXT_CODE_LINES):
+        problem = "code"
+    elif limits.outline & _shingles(answer):
+        problem = "outline"
+    return _Verdict(answer, score, problem)
+
+
+def _parse(raw: str) -> tuple[str, str, int] | None:
+    """Model JSON'i -> (talabaga matn, `code`, `level_used`); sxemaga mos kelmasa — `None`."""
+    try:
+        data = json.loads(raw)
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    reply, level = data.get("reply"), data.get("level_used")
+    code, question = data.get("code") or "", data.get("next_question") or ""
+    if not isinstance(reply, str) or not reply.strip() or type(level) is not int:
+        return None
+    if not isinstance(code, str) or not isinstance(question, str):
+        return None
+    # Model `code` ni o'zi ``` bilan o'rasa — ikki qavat blok bo'lmasin.
+    code = "\n".join(line for line in code.splitlines() if not line.lstrip().startswith("```"))
+    code, question = code.strip("\n"), question.strip()
+    parts = [reply.strip()]
+    if code.strip():
+        parts.append(f"```python\n{code}\n```")
+    if question and question not in reply:
+        parts.append(question)
+    answer = "\n\n".join(parts).replace("\x00", "")  # PostgreSQL matnda NUL belgini qabul qilmaydi
+    return answer, code.strip(), level
+
+
+def _shingles(text: str) -> frozenset[tuple[str, ...]]:
+    words = _WORD.findall(text.lower())
+    return frozenset(
+        tuple(words[i : i + OUTLINE_WORDS]) for i in range(len(words) - OUTLINE_WORDS + 1)
+    )

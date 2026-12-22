@@ -20,7 +20,7 @@ from apps.courses.models import AiMode, Topic
 from apps.sections.models import AccessWindow, Membership
 from apps.tutor import quota, service
 from apps.tutor.models import TutorOutcome, TutorQuota, TutorRequest
-from apps.tutor.providers import AiUnavailable, TutorPrompt, fake
+from apps.tutor.providers import AiUnavailable, TutorPrompt, fake, model_reply
 from tests.labs.test_lab_05_autosave import _approved
 
 pytestmark = pytest.mark.django_db
@@ -148,6 +148,7 @@ def test_ai_05_answer_ok_keeps_quota_releases_lock() -> None:
     assert outcome.status == 200
     assert outcome.body == {
         "answer": "Gradient — hosila.",
+        "help_level": 3,
         "remaining": prepared.ticket.remaining,
         **prepared.ticket.hearts.payload(),
     }
@@ -235,7 +236,7 @@ class _GatedProvider:
         del prompt
         self.started.set()
         self.gate.wait(timeout=10)
-        return "kech javob"
+        return model_reply("kech javob")
 
 
 def _record_refunds(monkeypatch: pytest.MonkeyPatch) -> list[quota.Ticket]:

@@ -70,6 +70,7 @@ def test_ai_03_status_returns_mode_and_remaining_without_consuming_quota() -> No
         "hearts": 10,
         "hearts_max": 10,
         "next_heart_at": None,
+        "help": {"level": 2, "next": None},
         "reason": None,
     }
 
@@ -93,6 +94,7 @@ def test_ai_03_status_returns_mode_and_remaining_without_consuming_quota() -> No
         "limit": 5,
         "hearts": 9,
         "hearts_max": 10,
+        "help": {"level": 2, "next": None},
         "reason": None,
     }
 

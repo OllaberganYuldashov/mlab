@@ -710,7 +710,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Ustoz-AI holati (rejim va qolgan kunlik limit)
+         * Ustoz-AI holati (rejim, yordam darajasi va qolgan kunlik limit)
          * @description AI-01, AI-03, AI-05 (#231): talabaga joriy AI rejimi va kunlik qolgan limit.
          */
         get: operations["labs_tutor_status_retrieve"];
@@ -4157,6 +4157,7 @@ export interface components {
         };
         TutorAnswerOut: {
             answer: string;
+            help_level: number;
             remaining: number;
             hearts: number;
             hearts_max: number;
@@ -4166,6 +4167,11 @@ export interface components {
         TutorErrorOut: {
             code: string;
             detail: string;
+        };
+        TutorHelp: {
+            level: number;
+            /** @description null — rejim chegarasiga yetgan */
+            next: components["schemas"]["TutorNextHelp"] | null;
         };
         TutorLimitOut: {
             code: components["schemas"]["TutorLimitOutCodeEnum"];
@@ -4183,6 +4189,16 @@ export interface components {
          * @enum {string}
          */
         TutorLimitOutCodeEnum: "ai_busy" | "ai_no_hearts" | "ai_daily_limit" | "ai_total_limit";
+        TutorNextHelp: {
+            level: number;
+            /**
+             * Format: date-time
+             * @description null — vaqt sanog'i hali boshlanmagan
+             */
+            available_at: string | null;
+            /** @description Shuncha xatodan keyin vaqtni kutmasdan ochiladi */
+            errors_left: number;
+        };
         TutorStatusOut: {
             mode: components["schemas"]["TutorStatusOutModeEnum"];
             remaining: number;
@@ -4191,6 +4207,8 @@ export interface components {
             hearts_max: number;
             /** Format: date-time */
             next_heart_at: string | null;
+            /** @description Yordam darajasi (AI-10); AI o'chiq — null */
+            help: components["schemas"]["TutorHelp"] | null;
             reason: string | null;
         };
         /**
@@ -4275,6 +4293,13 @@ export interface components {
             question: string;
             /** @default  */
             code: string;
+            /** @default  */
+            step: string;
+            /**
+             * @description Oxirgi tekshiruv natijasi: yiqilgan test nomlari va xabarlari
+             * @default
+             */
+            check: string;
         };
         /**
          * @description * `paste` - paste
@@ -4310,6 +4335,10 @@ export interface components {
             readonly leak_score: string | null;
             /** Javob to'silgan */
             readonly leak_blocked: boolean;
+            /** Qadam */
+            readonly step_key: string;
+            /** Yordam darajasi */
+            readonly help_level: number | null;
             /**
              * Vaqt
              * Format: date-time
@@ -5438,7 +5467,10 @@ export interface operations {
     };
     labs_tutor_status_retrieve: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Joriy qadam kaliti */
+                step?: string;
+            };
             header?: never;
             path: {
                 code: string;

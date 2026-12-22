@@ -77,7 +77,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 
 ## Yopiq kontent (ADR-0014, AGR-05)
 
-- Yashirin testlar, yechimlar, variantlar va mavzu testlari javoblari — `MLab-content-private` (private repo). `content/` ustiga
+- Yashirin testlar, yechimlar, ustoz eslatmalari (`tutor.yaml`), variantlar va mavzu testlari javoblari — `MLab-content-private` (private repo). `content/` ustiga
   `scripts/content-private.sh` bilan qo'yiladi. Ularning matni public PR, issue, izoh va logga yozilmaydi.
 - Public Actions loglari hammaga ochiq: yopiq kontent bilan ishlaydigan tekshiruv faqat yopiq repo CI'sida. Public `mlab` ga yopiq
   repo tokeni yoki kaliti berilmaydi.
@@ -99,7 +99,13 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 - Loglarda Hemis ID va IP maskalanadi; parol, token, cookie hech qachon loglanmaydi.
   Bu `backend/config/observability.py` dagi `JsonFormatter` da majburiy (har log qatori undan o'tadi),
   testlar: `backend/tests/test_nfr_17_observability.py`.
-- Gemini'ga faqat savol, kod va mavzu konteksti; FIO va Hemis ID yuborilmaydi (AI-04).
+- Gemini'ga faqat savol, kod va mavzu konteksti; FIO va Hemis ID yuborilmaydi (AI-04). Kontekst (AI-10, `apps/tutor/context.py`):
+  talaba ochgan topshiriq sharti, joriy qadam, xato va vaqt, ochilgan maslahatlar, oxirgi tekshiruv natijasi, oxirgi 3
+  savol-javob (qayta tozalanadi) va o'qituvchi eslatmasi. Ochilmagan topshiriq sharti yuborilmaydi.
+- O'qituvchi eslatmasi (`grading.AssignmentStep.tutor`) — faqat AI provayderiga: API, admin, log va `TutorRequest` da yo'q; model uni
+  aynan takrorlasa javob to'siladi. Prompt injection (AI-10): talaba matni tasodifiy `nonce` li teg ichida, tizim xabarida emas;
+  model baribir aldansa — JSON shakli, daraja, kod qatorlari va yechim tekshiruvi (`guard.py`). Qoldiq xavf: eslatmani o'z so'zlari
+  bilan qayta aytish aniqlanmaydi; `errors_on_step` ni brauzer yuboradi, talaba yuqori darajani tezroq ochishi mumkin.
 - Namunaviy yechimlar bazada `grading.SolutionFile` da (yashirin testlar kabi faqat serverda): API, admin, log va AI so'roviga
   chiqmaydi. Yagona o'quvchi — ustoz javobini tekshirish (`apps/tutor/guard.py`, AI-11). Qoldiq xavf: yechimni oddiy so'zlar bilan
   tasvirlash yoki butunlay boshqa algoritm aniqlanmaydi; `leak_score` o'qituvchi jurnalida ko'rinadi.

@@ -17,7 +17,7 @@ from django.test import override_settings
 
 from apps.tutor import quota, service
 from apps.tutor.models import TutorOutcome, TutorRequest
-from apps.tutor.providers import TutorPrompt
+from apps.tutor.providers import TutorPrompt, model_reply
 from tests.labs.test_lab_05_autosave import _approved, _client
 
 pytestmark = pytest.mark.django_db
@@ -43,7 +43,7 @@ class _GatedProvider:
         del prompt
         self.started.set()
         self.gate.wait(timeout=10)
-        return "kech javob"
+        return model_reply("kech javob")
 
 
 def _drain_pool() -> None:

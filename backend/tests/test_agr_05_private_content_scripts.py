@@ -25,6 +25,11 @@ PRIVATE = {
     "labs/A01-x/variants/basic-1.yaml": f"params: {{}}\nquestions: [{{text: {SECRET}, answer: 0}}]",
     "topics/M01-x/quiz.aiken": f"{SECRET}\nA) x\nB) y\nANSWER: A\n",
 }
+# Bo'lsa nusxalanadi, yo'qligi xato emas (AI-10): ustoz eslatmalari.
+OPTIONAL = {
+    "labs/A01-x/tutor.yaml": f"steps: {{load: {{goal: {SECRET}}}}}\n",
+    "labs/A01-x/independent/tutor.yaml": f"steps: {{fill: {{goal: {SECRET}}}}}\n",
+}
 PUBLIC = {
     "course.yaml": "slug: ml\n",
     "labs/A01-x/assignment.yaml": "code: A01\n",
@@ -98,6 +103,18 @@ def test_agr_05_overlay_is_idempotent_and_removes_stale_files(private: Path, pub
     assert not (public / "labs" / "A02-y").exists()
 
 
+def test_ai_10_overlay_copies_tutor_notes_and_removes_stale_ones(
+    private: Path, public: Path
+) -> None:
+    _write(private, OPTIONAL)
+    assert _run(OVERLAY, private, public).returncode == 0
+    assert _tree(public) == {**PUBLIC, **PRIVATE, **OPTIONAL}
+    for rel in OPTIONAL:
+        (private / rel).unlink()
+    assert _run(OVERLAY, private, public).returncode == 0
+    assert _tree(public) == {**PUBLIC, **PRIVATE}
+
+
 def test_agr_05_overlay_missing_private_repo_leaves_content(tmp_path: Path, public: Path) -> None:
     _write(public, PRIVATE)
     result = _run(OVERLAY, tmp_path / "yoq", public)
@@ -160,9 +177,9 @@ def test_agr_05_guard_passes_public_content(repo: Path) -> None:
     assert result.returncode == 0, result.stderr
 
 
-@pytest.mark.parametrize("rel", sorted(PRIVATE))
+@pytest.mark.parametrize("rel", sorted(PRIVATE | OPTIONAL))
 def test_agr_05_guard_fails_on_each_private_path(repo: Path, rel: str) -> None:
-    _write(repo / "content", {rel: PRIVATE[rel]})
+    _write(repo / "content", {rel: (PRIVATE | OPTIONAL)[rel]})
     _git(repo, "add", "-A")
     result = _run(GUARD, repo)
     assert result.returncode == 1

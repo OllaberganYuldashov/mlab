@@ -12,7 +12,7 @@ top="$(git -C "$REPO" rev-parse --show-toplevel)" || { echo "check-public-conten
 cd "$top"
 
 # Yopiq yo'llar scripts/content-private.sh bilan bir xil; variants/ da kengaytmadan qat'i nazar.
-PATHS_RE='^content/labs/[^/]+/(independent/)?(tests/hidden|solutions)/|^content/labs/[^/]+/variants/|(^|/)quiz\.aiken$'
+PATHS_RE='^content/labs/[^/]+/(independent/)?(tests/hidden|solutions)/|^content/labs/[^/]+/variants/|^content/labs/[^/]+/(independent/)?tutor\.ya?ml$|(^|/)quiz\.aiken$'
 
 # git grep: 0 — topildi, 1 — topilmadi, boshqasi — haqiqiy xato (jim o'tkazilmaydi).
 tracked_grep() {

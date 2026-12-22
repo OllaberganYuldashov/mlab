@@ -89,7 +89,7 @@ def test_ai_11_leak_is_asked_again_with_stricter_prompt(lab: Membership) -> None
     response = _ask(lab, LEAK, SAFE)
     assert (response.status_code, response.json()["answer"]) == (200, SAFE)
     first, second = fake.calls
-    assert second.system == first.system + prompts.STRICT_RETRY
+    assert second.system == first.system + prompts.strict_retry(1)
     assert (second.question, second.code, second.topic) == (first.question, first.code, first.topic)
     row = _row()
     assert (row.answer, row.leak_blocked, row.outcome) == (SAFE, True, TutorOutcome.OK)
@@ -170,10 +170,11 @@ def test_ai_11_independent_solution_is_checked_too(lab: Membership) -> None:
     assert _ask(lab, f"```\n{source}```", SAFE).json()["answer"] == SAFE
 
 
-def test_ai_11_without_solution_answer_passes_and_score_is_null(lab: Membership) -> None:
+def test_ai_11_without_solution_score_is_null_but_level_still_limits_code(lab: Membership) -> None:
     SolutionFile.objects.all().delete()
-    assert _ask(lab, LEAK).json()["answer"] == LEAK
-    assert _row().leak_score is None
+    assert _ask(lab, LEAK, SAFE).json()["answer"] == SAFE
+    row = _row()
+    assert (row.leak_score, row.leak_blocked) == (None, True)
 
 
 # --- maxfiylik -----------------------------------------------------------------------------------
@@ -214,7 +215,14 @@ def test_ai_11_openapi_has_no_solution_and_student_answer_has_no_score(
 ) -> None:
     assert "solution" not in json.dumps(openapi).lower().replace("resolution", "")
     answer = openapi["components"]["schemas"]["TutorAnswerOut"]["properties"]
-    assert set(answer) == {"answer", "remaining", "hearts", "hearts_max", "next_heart_at"}
+    assert set(answer) == {
+        "answer",
+        "help_level",
+        "remaining",
+        "hearts",
+        "hearts_max",
+        "next_heart_at",
+    }
 
 
 # --- o'qituvchi jurnali --------------------------------------------------------------------------

@@ -204,12 +204,14 @@
 ## backend/apps/tutor
 
 - `backend/apps/tutor/apps.py`
-- `backend/apps/tutor/guard.py` — AI-11 (#724): ustoz javobini talabaga ko'rsatishdan oldin tekshirish — qaysi yechim bilan.
+- `backend/apps/tutor/context.py` — AI-10 (#728): ustoz nimani biladi — topshiriq, joriy qadam, urinishlar va o'qituvchi eslatmasi.
+- `backend/apps/tutor/guard.py` — AI-10, AI-11 (#728, #724): ustoz javobini talabaga ko'rsatishdan oldin tekshirish.
 - `backend/apps/tutor/hearts.py` — AI-12 (#725): "yuraklar" — sig'imi `CAPACITY`, har `HEART_EVERY` da bittadan to'ladi.
+- `backend/apps/tutor/ladder.py` — AI-10 (#728): yordam darajasi — ustoz qanchalik ochiq yordam berishini server hisoblaydi.
 - `backend/apps/tutor/leak.py` — AI-11 (#724): ustoz javobida namunaviy yechim sizib chiqqanini aniqlash.
 - `backend/apps/tutor/models.py` — Ustoz-AI murojaatlari va kunlik limit hisoblagichlari (AI-05, AI-06; I4-14, #230).
 - `backend/apps/tutor/privacy.py` — AI-04: provayderga shaxsiy ma'lumot ketmasin.
-- `backend/apps/tutor/prompts.py` — Ustoz-AI tizim ko'rsatmasi (AI-01, AI-02; I4-12, I4-13). Versiyalangan (`VERSION`).
+- `backend/apps/tutor/prompts.py` — Ustoz-AI tizim ko'rsatmasi (AI-01, AI-02, AI-10). Versiyalangan (`VERSION`).
 - `backend/apps/tutor/providers.py` — AI provayder qatlami (AI-07, AI-04; I4-12, ADR-0001).
 - `backend/apps/tutor/quota.py` — AI kunlik limitlari (AI-05; I4-14, #230): talaba va platforma bo'yicha, Asia/Tashkent kuni.
 - `backend/apps/tutor/service.py` — Ustoz-AI savoli servisi (AI-05, AI-06, AI-07; #632): tayyorlash, chaqirish, yakunlash — HTTP'siz.
@@ -252,7 +254,7 @@
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 20 fayl
-- `backend/tests/tutor/` — 16 fayl
+- `backend/tests/tutor/` — 18 fayl
 
 ## frontend/src
 

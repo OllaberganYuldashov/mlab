@@ -289,7 +289,7 @@ describe("StudentCardPage (RPT-06, #600)", () => {
     ).toBeInTheDocument();
     // AI-11 (#724): faqat to'silgan javob belgilanadi.
     expect(
-      within(tutor).getAllByText(/yechimga juda o'xshagani uchun almashtirildi/),
+      within(tutor).getAllByText(/tekshiruvdan o'tmagani uchun almashtirildi/),
     ).toHaveLength(1);
   });
 
