@@ -1,6 +1,6 @@
 code: A07
 title: "k-NN va qarorlar daraxti"
-topic: M08
+topic: M09
 statement: |
   **Dataset:** `{dataset}`, **sinf ustuni:** `{target}`.
 

@@ -37,8 +37,7 @@ from tests.gamification.test_gam_01_xp import (
     _solve,
     _topics,
 )
-from tests.grading.test_agr_02_submit_api import _post, membership  # noqa: F401
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
+from tests.grading.test_agr_02_submit_api import _post
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import make_instructor
 
@@ -127,7 +126,7 @@ def test_gam_03_badge_codes_have_name_and_condition() -> None:
         assert str(rules.BADGE_CONDITIONS[code.value])
 
 
-def test_gam_03_first_lab_and_perfect_lab(membership: Membership) -> None:  # noqa: F811
+def test_gam_03_first_lab_and_perfect_lab(membership: Membership) -> None:
     student = membership.student.pk
     fake.responses.append(_half())
     grading.grade(_post(membership).json()["id"])  # 40 ball
@@ -140,14 +139,14 @@ def test_gam_03_first_lab_and_perfect_lab(membership: Membership) -> None:  # no
     assert Badge.objects.get(student_id=student, code=BadgeCode.FIRST_LAB).awarded_at == awarded
 
 
-def test_gam_03_practice_lab_gives_no_badge(membership: Membership) -> None:  # noqa: F811
+def test_gam_03_practice_lab_gives_no_badge(membership: Membership) -> None:
     sid = _post(membership).json()["id"]
     Submission.objects.filter(pk=sid).update(policy=SubmissionPolicy.PRACTICE)
     grading.grade(sid)
     assert _badges(membership.student.pk) == []
 
 
-def test_gam_03_lab_preview_gives_no_badge(membership: Membership) -> None:  # noqa: F811
+def test_gam_03_lab_preview_gives_no_badge(membership: Membership) -> None:
     instructor = membership.section.instructor
     url = f"/api/sections/{membership.section_id}/preview/labs/M01/submissions"
     sid = _client(instructor).post(url, {"code": "df = 1"}, format="json").json()["id"]
@@ -187,7 +186,7 @@ def test_gam_03_five_lectures_once() -> None:
     assert Badge.objects.filter(student=student, code=BadgeCode.FIVE_LECTURES).count() == 1
 
 
-def test_gam_03_first_independent(membership: Membership) -> None:  # noqa: F811
+def test_gam_03_first_independent(membership: Membership) -> None:
     record = _record(membership.student, Assignment.objects.get())
     sub = _done(record, "30", kind=WorkKind.INDEPENDENT)
     service.award_submission(sub.pk, timezone.now())

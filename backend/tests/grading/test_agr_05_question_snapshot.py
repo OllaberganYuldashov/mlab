@@ -8,26 +8,22 @@ variantga qo'llanib `IndexError` — 500, yoki boshqa savol baholanardi).
 from __future__ import annotations
 
 import importlib
+from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
+from django.core.cache import cache
 
 from apps.courses.models import Course, Question, QuizItem
 from apps.grading import variants
 from apps.grading.content import import_labs
 from apps.grading.models import Submission, Understanding, Variant
+from apps.grading.sandbox import fake
 from apps.sections.models import Membership
 from tests.courses.test_cnt_06_quiz import START, _bank, _student
 from tests.courses.test_cnt_06_quiz import _client as _quiz_client
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
-from tests.grading.test_int_02_understanding import (
-    _answer,
-    _clean,  # noqa: F401  (autouse fixture)
-    _correct,
-    _graded,
-    membership,  # noqa: F401  (fixture)
-)
+from tests.grading.test_int_02_understanding import _answer, _correct, _graded
 from tests.labs.test_lab_05_autosave import _client
 from tests.sections.factories import make_course
 
@@ -39,7 +35,20 @@ OTHER = [
 ]
 
 
-def _detail(membership: Membership) -> Any:  # noqa: F811
+@pytest.fixture(autouse=True)
+def _clean() -> Iterator[None]:
+    cache.clear()
+    fake.responses.clear()
+    yield
+    cache.clear()
+
+
+@pytest.fixture
+def membership(membership_with_questions: Membership) -> Membership:
+    return membership_with_questions
+
+
+def _detail(membership: Membership) -> Any:
     url = (
         f"/api/sections/{membership.section.pk}/labs/M01/students/"
         f"{membership.student.pk}/submissions"
@@ -48,7 +57,7 @@ def _detail(membership: Membership) -> Any:  # noqa: F811
     return body["submissions"][0]["understanding_detail"]
 
 
-def test_agr_05_set_level_keeps_pending_attempt_questions(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_set_level_keeps_pending_attempt_questions(membership: Membership) -> None:
     body = _graded(membership)
     sid, shown = body["id"], body["questions"]
     right = _correct(sid)
@@ -76,8 +85,8 @@ def test_agr_05_set_level_keeps_pending_attempt_questions(membership: Membership
 
 
 def test_agr_05_reimport_keeps_pending_attempt_questions(
-    membership: Membership,  # noqa: F811
-    content: Path,  # noqa: F811
+    membership: Membership,
+    content: Path,
 ) -> None:
     body = _graded(membership)
     sid, shown = body["id"], body["questions"]
@@ -98,7 +107,7 @@ def test_agr_05_reimport_keeps_pending_attempt_questions(
     assert response.json()["understanding"] == "passed"
 
 
-def test_agr_05_snapshot_hides_answers_from_student(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_snapshot_hides_answers_from_student(membership: Membership) -> None:
     sid = _graded(membership)["id"]
     submission = Submission.objects.get(pk=sid)
     assert submission.understanding == Understanding.PENDING
@@ -109,7 +118,7 @@ def test_agr_05_snapshot_hides_answers_from_student(membership: Membership) -> N
     assert '"answer"' not in raw
 
 
-def test_agr_05_legacy_attempt_without_snapshot_no_500(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_legacy_attempt_without_snapshot_no_500(membership: Membership) -> None:
     """Snapshot'siz eski yozuv: indeks variant chegarasidan tashqarida bo'lsa ham 500 yo'q."""
     sid = _graded(membership)["id"]
     Submission.objects.filter(pk=sid).update(question_snapshot=None, questions=[0, 7])
@@ -119,7 +128,7 @@ def test_agr_05_legacy_attempt_without_snapshot_no_500(membership: Membership) -
     assert _detail(membership) is None
 
 
-def test_agr_05_legacy_attempt_without_snapshot_uses_variant(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_legacy_attempt_without_snapshot_uses_variant(membership: Membership) -> None:
     sid = _graded(membership)["id"]
     right = _correct(sid)
     Submission.objects.filter(pk=sid).update(question_snapshot=None)
@@ -183,7 +192,7 @@ def test_cnt_06_legacy_quiz_item_without_snapshot_uses_question(course: Course) 
 # --- Backfill migratsiyalari (#409): eski yozuvlarga nusxa ---------------------------------------
 
 
-def test_agr_05_backfill_fills_valid_and_skips_out_of_range(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_backfill_fills_valid_and_skips_out_of_range(membership: Membership) -> None:
     from django.apps import apps
 
     backfill = importlib.import_module("apps.grading.migrations.0009_backfill_question_snapshot")

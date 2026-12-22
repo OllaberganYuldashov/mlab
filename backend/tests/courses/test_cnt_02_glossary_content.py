@@ -35,6 +35,9 @@ _ORIGINAL_SLUGS = frozenset(
     }
 )
 
+# Yangi M06 ma'ruzasida Random Search tilga olinmaydi, atama glossariyda qoladi (2026-12-22).
+_UNLINKED_SLUGS = {"random-search"}
+
 
 def _extract_step_refs(body: str) -> list[str]:
     """Kod bloki va inline koddan tashqaridagi [[...]] havolalarini qaytaradi."""
@@ -128,5 +131,7 @@ def test_cnt_02_all_22_lectures_have_valid_first_occurrence_glossary_links() -> 
         )
         all_used_slugs.update(seen_slugs)
 
-    unlinked = sorted({item.slug for item in course.glossary} - all_used_slugs)
-    assert not unlinked, f"Birorta ham ma'ruzada havola qilinmagan atamalar: {unlinked}"
+    unlinked = {item.slug for item in course.glossary} - all_used_slugs
+    assert unlinked == _UNLINKED_SLUGS, (
+        f"Birorta ham ma'ruzada havola qilinmagan atamalar: {sorted(unlinked)}"
+    )

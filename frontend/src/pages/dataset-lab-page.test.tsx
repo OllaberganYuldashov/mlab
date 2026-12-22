@@ -111,10 +111,10 @@ describe("dataset bo'yicha erkin laboratoriya (LAB-04, #354)", () => {
     const editor = screen.getByRole("textbox", {
       name: messages["lab.cell.code"].replace("{n}", "1"),
     }) as HTMLTextAreaElement;
-    expect(editor.value).toBe('df = mlab.load("iris")\ndf.head()');
+    expect(editor.value).toBe('import mlab\ndf = mlab.load("iris")\ndf.head()');
 
     fireEvent.change(editor, {
-      target: { value: 'df = mlab.load("iris")\ndf.describe()' },
+      target: { value: 'import mlab\ndf = mlab.load("iris")\ndf.describe()' },
     });
     fireEvent.keyDown(editor, { key: "Enter", shiftKey: true });
 

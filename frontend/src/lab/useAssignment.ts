@@ -1,6 +1,8 @@
 /** Topshiriq va ko'rinadigan testlarni boshqarish hook'i (AGR-01, LAB-07; Variant B #580). */
 import { useCallback, useEffect, useState } from "react";
 import { api, type ApiSchema } from "../api";
+import { t } from "../i18n";
+import { errorText } from "../pages/errorText";
 import { currentStep } from "./activity";
 import {
   type CheckResult,
@@ -22,7 +24,7 @@ export type Assignment = Omit<ApiSchema<"MyAssignmentOut">, "level" | "params"> 
 export type AssignmentState =
   | { kind: "loading" }
   | { kind: "none" }
-  | { kind: "error" }
+  | { kind: "error"; message?: string }
   | { kind: "ready"; assignment: Assignment };
 
 export interface AssignmentController {
@@ -36,6 +38,7 @@ export interface AssignmentController {
 
 export function useAssignment({
   code,
+  previewSectionId,
   getNotebook,
   onStep,
   onError,
@@ -43,6 +46,7 @@ export function useAssignment({
   enabled = true,
 }: {
   code: string;
+  previewSectionId?: number;
   getNotebook: () => Notebook;
   onStep?: (key: string) => void;
   onError?: (error: string) => void;
@@ -58,18 +62,35 @@ export function useAssignment({
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    void api<Assignment>(`/api/labs/${code}/assignment`).then((res) => {
+    const url =
+      previewSectionId !== undefined
+        ? `/api/sections/${previewSectionId}/preview/labs/${code}/assignment`
+        : `/api/labs/${code}/assignment`;
+    void api<Assignment>(url).then((res) => {
       if (!active) return;
       if (res.ok) {
         setState({ kind: "ready", assignment: res.data });
         const step = currentStep(res.data.steps, null);
         if (step) onStep?.(step);
-      } else setState({ kind: res.status === 404 ? "none" : "error" });
+      } else if (res.status === 404) {
+        const reason = (res.data as { code?: string } | null)?.code;
+        if (previewSectionId !== undefined && reason !== "no_assignment") {
+          setState({ kind: "error", message: t("lecture.notFound") });
+        } else {
+          setState({ kind: "none" });
+        }
+      } else if (res.status === 409) {
+        setState({ kind: "error", message: errorText(res.data) });
+      } else if (res.status === 403) {
+        setState({ kind: "error", message: t("topics.noAccess") });
+      } else {
+        setState({ kind: "error" });
+      }
     });
     return () => {
       active = false;
     };
-  }, [code, version, onStep, enabled]);
+  }, [code, previewSectionId, version, onStep, enabled]);
 
   const assignment = state.kind === "ready" ? state.assignment : null;
   const tests: VisibleTest[] = assignment

@@ -21,7 +21,6 @@ from apps.grading.models import Assignment
 from apps.sections.models import Membership
 from apps.tutor.models import TutorRequest
 from apps.tutor.providers import fake
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _client
 from tests.sections.factories import make_course
 from tests.tutor.test_ai_01_modes import _approved
@@ -128,13 +127,13 @@ def _set_mode(root: Path, line: str | None) -> None:
     meta.write_text(text, encoding="utf-8")
 
 
-def test_ai_01_563_import_defaults_to_full(content: Path) -> None:  # noqa: F811
+def test_ai_01_563_import_defaults_to_full(content: Path) -> None:
     course = make_course()
     import_labs(content, course)
     assert Assignment.objects.get(course=course).ai_mode == AiMode.FULL
 
 
-def test_ai_01_563_import_reads_and_updates_mode(content: Path) -> None:  # noqa: F811
+def test_ai_01_563_import_reads_and_updates_mode(content: Path) -> None:
     course = make_course()
     _set_mode(content, "ai_mode: guide")
     import_labs(content, course)
@@ -149,7 +148,7 @@ def test_ai_01_563_import_reads_and_updates_mode(content: Path) -> None:  # noqa
     assert report.updated.get("assignment") == 1
 
 
-def test_ai_01_563_import_accepts_unquoted_off(content: Path) -> None:  # noqa: F811
+def test_ai_01_563_import_accepts_unquoted_off(content: Path) -> None:
     """YAML 1.1 da `off` — `False`; kontent muallifi qo'shtirnoqsiz yozsa ham `off` bo'ladi."""
     _set_mode(content, "ai_mode: off")
     (lab,) = load_labs(content)
@@ -157,7 +156,7 @@ def test_ai_01_563_import_accepts_unquoted_off(content: Path) -> None:  # noqa: 
 
 
 @pytest.mark.parametrize("value", ["max", "Guide", "1", "true", '""'])
-def test_ai_01_563_import_rejects_unknown_mode(content: Path, value: str) -> None:  # noqa: F811
+def test_ai_01_563_import_rejects_unknown_mode(content: Path, value: str) -> None:
     _set_mode(content, f"ai_mode: {value}")
     with pytest.raises(ContentError, match="ai_mode") as exc:
         load_labs(content)

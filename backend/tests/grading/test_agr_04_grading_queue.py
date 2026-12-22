@@ -32,7 +32,6 @@ from apps.grading.sandbox import (
 )
 from apps.grading.variants import assign
 from apps.grading.views_student import MAX_CODE
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved
 from tests.test_nfr_16_settings_fail_fast import DEV_ENV, STRONG_KEY, run_django
 
@@ -53,7 +52,7 @@ def _fresh_fake() -> Iterator[None]:
 
 
 @pytest.fixture
-def record(content: Path) -> StudentAssignment:  # noqa: F811
+def record(content: Path) -> StudentAssignment:
     membership = _approved()
     Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)
     import_labs(content, membership.section.course)

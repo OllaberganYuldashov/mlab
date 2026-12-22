@@ -26,24 +26,34 @@ export const isOpen = (s: Pick<Submission, "status">): boolean =>
 /** `lab` — laboratoriya (AGR-02), `independent` — mustaqil topshiriq (AGR-07, ACC-10, #593). */
 export type SubmitTarget = "lab" | "independent";
 
-const submissionsPath = (code: string, target: SubmitTarget): string =>
-  target === "independent"
+const submissionsPath = (
+  code: string,
+  target: SubmitTarget,
+  previewSectionId?: number,
+): string => {
+  if (previewSectionId !== undefined) {
+    return `/api/sections/${previewSectionId}/preview/labs/${code}/submissions`;
+  }
+  return target === "independent"
     ? `/api/labs/${code}/independent/submissions`
     : `/api/labs/${code}/submissions`;
+};
 
 export function listSubmissions(
   code: string,
   target: SubmitTarget = "lab",
+  previewSectionId?: number,
 ): Promise<ApiResult<SubmissionList>> {
-  return api<SubmissionList>(submissionsPath(code, target));
+  return api<SubmissionList>(submissionsPath(code, target, previewSectionId));
 }
 
 export function submitCode(
   code: string,
   source: string,
   target: SubmitTarget = "lab",
+  previewSectionId?: number,
 ): Promise<ApiResult<Submission>> {
-  return api<Submission>(submissionsPath(code, target), {
+  return api<Submission>(submissionsPath(code, target, previewSectionId), {
     method: "POST",
     body: { code: source },
   });
@@ -59,8 +69,14 @@ export function answerQuestions(
   });
 }
 
-export function getSubmission(id: number): Promise<ApiResult<Submission>> {
-  return api<Submission>(`/api/submissions/${id}`);
+export function getSubmission(
+  id: number,
+  preview?: { sectionId: number; code: string },
+): Promise<ApiResult<Submission>> {
+  const url = preview
+    ? `/api/sections/${preview.sectionId}/preview/labs/${preview.code}/submissions/${id}`
+    : `/api/submissions/${id}`;
+  return api<Submission>(url);
 }
 
 interface SocketLike {
@@ -83,6 +99,7 @@ export function watchSubmission(
     fetch?: (id: number) => Promise<ApiResult<Submission>>;
     socket?: () => SocketLike | null;
     pollMs?: number;
+    useStudentSocket?: boolean;
   } = {},
 ): () => void {
   const fetchOne = options.fetch ?? getSubmission;
@@ -155,7 +172,7 @@ export function watchSubmission(
   }, pollMs);
   if (options.socket) {
     connect();
-  } else {
+  } else if (options.useStudentSocket !== false) {
     unsubscribeShared = subscribeStudentSocket((message) => {
       if (message.type === "submission.status" && message.id === id) {
         void refresh();

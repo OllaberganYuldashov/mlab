@@ -47,7 +47,7 @@ from apps.sections.models import MembershipStatus, Section
 from apps.tutor.models import TutorOutcome, TutorRequest
 from tests.accounts.factories import make_user
 from tests.sections.factories import make_membership, make_section
-from tests.test_nfr_08_openapi_contract import _check, openapi  # noqa: F401
+from tests.test_nfr_08_openapi_contract import _check
 
 pytestmark = pytest.mark.django_db
 
@@ -383,7 +383,7 @@ def test_rpt_05_query_count_does_not_grow_with_rows(world: dict[str, Any]) -> No
 
 def test_rpt_05_response_matches_openapi(
     world: dict[str, Any],
-    openapi: dict[str, Any],  # noqa: F811
+    openapi: dict[str, Any],
 ) -> None:
     """NFR-08: javob `docs/openapi.yaml` sxemasiga aynan mos (frontend `schema.d.ts` dan)."""
     response = _client(world["ali"]).get(VIEW_URL)

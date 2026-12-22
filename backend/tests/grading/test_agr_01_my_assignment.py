@@ -5,35 +5,22 @@ Yashirin testlar javobda hech qachon bo'lmaydi; variant birinchi ochilishda beri
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
-from apps.courses.models import Topic
 from apps.grading import variants
-from apps.grading.content import import_labs
 from apps.grading.models import Assignment, StudentAssignment, Variant
 from apps.sections.models import AccessWindow, Membership
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import make_course
 
 pytestmark = pytest.mark.django_db
 
 URL = "/api/labs/M01/assignment"
-
-
-@pytest.fixture
-def membership(content: Path) -> Membership:  # noqa: F811
-    membership = _approved()
-    Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)
-    import_labs(content, membership.section.course)
-    Assignment.objects.update(topic_code="M01")
-    return membership
 
 
 def _get(membership: Membership) -> Any:

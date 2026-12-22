@@ -68,7 +68,11 @@ to'liq rejimdagi varianti yopiq repoda. `check_lab_solutions` qadami public `ci.
   qadami, `ci.yml` (qo'riqchi qo'shiladi, `check_lab_solutions` olinadi), `CLAUDE.md`/`AGENTS.md`.
 - **PR-1 va PR-2 orasida** yopiq fayllar ikki joyda turadi, manba — yopiq repo. PR-2 dan oldin public nusxa yopiq repo bilan
   solishtiriladi, shu orada public'da o'zgargan fayl yo'qolmasin.
-- **Kontent formati o'zgarsa** ikkala repoda birga PR kerak; `content-ci` ni `mlab_ref` kirishi bilan PR branch'ida ishga tushirish mumkin.
+- **Kontent formati o'zgarsa** ikkala repoda birga PR kerak; `scripts/check-private.sh <mlab ref>` PR branch'ini merge'dan oldin tekshiradi.
+- **2026-12-22 — billing yo'q: Actions o'rniga sessiya tekshiruvi.** Private repoda GitHub-hosted Actions ishlamaydi, `content-ci` faqat
+  qo'lda ishga tushadigan holda qoldirildi. Uning o'rniga yopiq repodagi `scripts/check-private.sh` ni Claude sessiyasi yoki kompyuter
+  yuritadi: `content/`, baholash, sandbox yoki kontent yuklovchisi o'zgargan PR'da merge'dan oldin va haftada bir marta to'liq
+  (`docs/prompts/nightly-run.md`, "Yopiq kontent tekshiruvi"). Kamchiligi: qoidani GitHub majburlamaydi, uni sessiya bajaradi.
 - **Lokal ishlab chiqish:** yopiq repoga kirish bo'lsa overlay, bo'lmasa `MLAB_CONTENT_PUBLIC_ONLY=1` (lab ochiladi, lekin
   baho faqat ko'rinadigan testlardan). Keyin overlay bilan qayta import to'ldiruvchilarni almashtiradi.
 - **Qoldiq xavf:** serverdagi yopiq repo kalitini shu serverdagi self-hosted runner job'lari o'qiy olishi mumkin (audit J2) —

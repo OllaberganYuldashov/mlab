@@ -87,7 +87,9 @@ test("AGR-01: Tekshirish — ko'rinadigan testlar brauzerda", async ({
   await expect(
     page.getByRole("heading", { name: "A01. NumPy yig'indisi" }),
   ).toBeVisible();
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  const first = page.getByRole("textbox", { name: "Kod katagi 1" });
+  await expect(first).toContainText("import mlab");
+  await first.locator(".cm-line").last().click();
   await page.keyboard.type("import numpy as np\nx = np.arange(3).sum()");
   await page
     .getByRole("button", { name: messages["lab.check.button"] })

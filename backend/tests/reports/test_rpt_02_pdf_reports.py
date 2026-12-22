@@ -18,7 +18,7 @@ from rest_framework.test import APIClient
 from apps.accounts.models import Role
 from apps.reports import pdf, tables
 from tests.accounts.factories import make_user
-from tests.reports.test_rpt_01_excel_reports import _client, _student, _submit, group  # noqa: F401
+from tests.reports.test_rpt_01_excel_reports import _client, _student, _submit
 from tests.sections.factories import make_instructor, make_section
 
 pytestmark = pytest.mark.django_db
@@ -31,7 +31,7 @@ def _clean() -> Any:
     cache.clear()
 
 
-def test_rpt_02_group_pdf_download(group: dict[str, Any]) -> None:  # noqa: F811
+def test_rpt_02_group_pdf_download(group: dict[str, Any]) -> None:
     section = group["section"]
     # O'zbek lotin (U+02BB), kirill va ReportLab Paragraph XML belgilari (<, &, >) bilan sinov.
     _student(section, "Qoʻchqorov Gʻayrat Ўктамович <b&x>")
@@ -45,7 +45,7 @@ def test_rpt_02_group_pdf_download(group: dict[str, Any]) -> None:  # noqa: F811
     assert len(res.content) > 1000
 
 
-def test_rpt_02_student_pdf_download(group: dict[str, Any]) -> None:  # noqa: F811
+def test_rpt_02_student_pdf_download(group: dict[str, Any]) -> None:
     section, ali = group["section"], group["ali"]
     ali.full_name = "Gʻaniyeva Oʻgʻiloy <test & Co>"
     ali.save(update_fields=["full_name"])
@@ -71,7 +71,7 @@ def test_rpt_02_wide_and_empty_tables_render_cleanly() -> None:
     assert b"%%EOF" in data[-64:]
 
 
-def test_rpt_02_pdf_idor(group: dict[str, Any]) -> None:  # noqa: F811
+def test_rpt_02_pdf_idor(group: dict[str, Any]) -> None:
     section, ali = group["section"], group["ali"]
     group_url = f"/api/sections/{section.pk}/reports/group.pdf"
     student_url = f"/api/sections/{section.pk}/students/{ali.pk}/report.pdf"
@@ -99,7 +99,7 @@ def test_rpt_02_pdf_idor(group: dict[str, Any]) -> None:  # noqa: F811
     assert _client(admin).get(student_url).status_code == 200
 
 
-def test_rpt_02_pdf_exports_are_throttled(group: dict[str, Any], settings: Any) -> None:  # noqa: F811
+def test_rpt_02_pdf_exports_are_throttled(group: dict[str, Any], settings: Any) -> None:
     settings.GRADEBOOK_EXPORT_RATE = "1/min"
     section = group["section"]
     client = _client(section.instructor)
@@ -108,7 +108,7 @@ def test_rpt_02_pdf_exports_are_throttled(group: dict[str, Any], settings: Any) 
 
 
 def test_rpt_02_pdf_query_count_constant(
-    group: dict[str, Any],  # noqa: F811
+    group: dict[str, Any],
     django_assert_max_num_queries: Any,
 ) -> None:
     section = group["section"]

@@ -10,6 +10,7 @@ import { t } from "../i18n";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 import ChatComposer from "./ChatComposer";
 import ImageLightbox from "./ImageLightbox";
+import { ChatMessageBody } from "./PythonCodeBlock";
 import {
   type ChatMessage,
   type LabCommentsHistory,
@@ -38,18 +39,24 @@ export default function LabCommentsPanel({
   url,
   socketPath,
   staff = false,
+  proctored = false,
   stateUrl,
   socket = openSocket,
   showWhenClosed = false,
+  onCopyToLab,
 }: {
   code: string;
   url: string;
   socketPath: string;
   staff?: boolean;
+  /** COM-09, ACC-09 (#607): nazorat rejimida "Laboratoriyaga nusxalash" tugmasi ko'rinmaydi. */
+  proctored?: boolean;
   stateUrl?: string;
   socket?: (path: string) => SocketLike | null;
   /** Variant B (#580): "Izohlar" tabida kanal yopiq/bo'sh bo'lganda ham holat matnini ko'rsatish. */
   showWhenClosed?: boolean;
+  /** COM-09 (#607): lab sahifasidan bevosita katak qo'shish (INT-01 qoidasi bilan). */
+  onCopyToLab?: (code: string, authorRole: string, messageId?: number) => void;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -286,7 +293,15 @@ export default function LabCommentsPanel({
                 <p className="muted">{t("chat.deleted")}</p>
               ) : (
                 <>
-                  {m.text && <p>{m.text}</p>}
+                  {m.text && (
+                    <ChatMessageBody
+                      text={m.text}
+                      authorRole={m.author.role}
+                      messageId={m.id}
+                      canCopyToLab={!staff && !proctored}
+                      onCopyToLab={onCopyToLab}
+                    />
+                  )}
                   {isSafeChatImageUrl(m.image_url) && (
                     <button
                       type="button"

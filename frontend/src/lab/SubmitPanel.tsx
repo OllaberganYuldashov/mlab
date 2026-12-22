@@ -166,6 +166,7 @@ export default function SubmitPanel({
   onClosed,
   controller,
   hideSubmitButton = false,
+  preview = false,
 }: {
   code: string;
   getCode: () => string;
@@ -181,6 +182,8 @@ export default function SubmitPanel({
   controller?: SubmissionsController;
   /** Variant B (#580): "Topshirish" tugmasi sticky panelda bo'lsa, takrorlamaslik. */
   hideSubmitButton?: boolean;
+  /** AGR-10 (#604): ko'rib chiqish rejimi — natija bahoga yozilmaydi. */
+  preview?: boolean;
 }) {
   const internal = useSubmissions({
     code,
@@ -209,7 +212,7 @@ export default function SubmitPanel({
           {t("lab.submit.button")}
         </button>
       )}
-      <p className="muted">{t("lab.submit.note")}</p>
+      <p className="muted">{t(preview ? "preview.note" : "lab.submit.note")}</p>
       {message && (
         <p role="alert" className="error">
           {message}

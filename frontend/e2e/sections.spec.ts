@@ -127,14 +127,18 @@ test("UI-11 (#355): guruh tablari URL/ortga, o'zbekcha sana/vaqt, chiqarish tasd
   await page.getByRole("tab", { name: messages["section.tab.windows"] }).click();
   await expect(page).toHaveURL(/\/sections\/5\/windows$/);
 
-  // O'zbekcha sana/vaqt kiritish (kk.oo.yyyy SS:DD, 24 soat).
-  await page.getByLabel(`${messages["windows.opensAt"]}: M01`).fill("25.12.2026 14:30");
-  await page.getByLabel(`${messages["windows.closesAt"]}: M01`).fill("25.12.2026 16:00");
-  await page.getByRole("button", { name: messages["windows.schedule"] }).click();
+  // Sozlash dialogi orqali Asia/Tashkent vaqtida jadvalga qo'yish (datetime-local -> ISO UTC).
+  await page.getByRole("row", { name: /M01 Kirish/ }).getByRole("button", { name: messages["windows.configure"] }).click();
+  const winDialog = page.getByRole("dialog");
+  await winDialog.getByRole("radio", { name: messages["windows.schedule"] }).check();
+  await winDialog.getByLabel(messages["windows.dialog.opensAtLabel"]).fill("2026-12-25T14:30");
+  await winDialog.getByLabel(messages["windows.dialog.closesAtLabel"]).fill("2026-12-25T16:00");
+  await winDialog.getByRole("button", { name: messages["windows.dialog.save"] }).click();
   await expect.poll(() => scheduledBody).toMatchObject({
     mode: "scheduled",
     opens_at: "2026-12-25T09:30:00.000Z",
     closes_at: "2026-12-25T11:00:00.000Z",
+    proctored: false,
   });
 
   await page.goBack();

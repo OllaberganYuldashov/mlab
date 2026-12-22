@@ -12,8 +12,7 @@ from apps.grading import results, service
 from apps.grading.models import Assignment, Submission, SubmissionPolicy
 from apps.grading.sandbox import fake
 from apps.sections.models import Membership
-from tests.grading.test_agr_02_submit_api import URL, _peer, _post, membership  # noqa: F401
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
+from tests.grading.test_agr_02_submit_api import URL, _peer, _post
 from tests.labs.test_lab_05_autosave import _client
 
 pytestmark = pytest.mark.django_db
@@ -38,11 +37,11 @@ def _half() -> dict[str, object]:
     return {"status": "ok", "error": None, "stdout": "", "tests": tests}
 
 
-def _challenge(membership: Membership) -> object:  # noqa: F811
+def _challenge(membership: Membership) -> object:
     return _client(membership.student).get(TASK).json()["challenge"]
 
 
-def test_adp_03_locked_until_full_score_then_stays_open(membership: Membership) -> None:  # noqa: F811
+def test_adp_03_locked_until_full_score_then_stays_open(membership: Membership) -> None:
     fake.responses.append(_half())
     service.grade(_post(membership).json()["id"])  # 40 ball
     assert _challenge(membership) is None
@@ -58,7 +57,7 @@ def test_adp_03_locked_until_full_score_then_stays_open(membership: Membership) 
 
 @pytest.mark.parametrize("policy", [SubmissionPolicy.LATE, SubmissionPolicy.PRACTICE])
 def test_adp_03_late_or_practice_full_score_does_not_unlock(
-    membership: Membership,  # noqa: F811
+    membership: Membership,
     policy: str,
 ) -> None:
     sid = _post(membership).json()["id"]
@@ -68,7 +67,7 @@ def test_adp_03_late_or_practice_full_score_does_not_unlock(
     assert _challenge(membership) is None
 
 
-def test_adp_03_own_attempts_only_and_no_challenge_text(membership: Membership) -> None:  # noqa: F811
+def test_adp_03_own_attempts_only_and_no_challenge_text(membership: Membership) -> None:
     service.grade(_post(membership).json()["id"])
     peer = _peer(membership)
     assert _challenge(peer) is None  # boshqa talabaning 100 bali ochmaydi
