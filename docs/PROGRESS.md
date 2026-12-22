@@ -14,6 +14,7 @@
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
+- **Yopiq kontent (ADR-0014):** PR-1 — overlay, public-only rejim, testlar yopiq repoga; 382 fayl hali public'da. Keyin PR-2 (`needs:owner`).
 - **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
   Gemini 12-13 dan beri faol emas. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
 - **2026-12-21 run H:** #593 (PR #692), #600 (PR #696). **Run I:** #606 (`/chat`: mute/pin, Enter, drag-drop, PR #691),
@@ -37,13 +38,12 @@
 - Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
   `ALERT_EMAIL_TO` + `EMAIL_HOST`/`EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` (#551), `BACKUP_AGE_RECIPIENT` + `apt install age`
   (#549), `REDIS_PASSWORD` (#544, PR #627).
-- Server/LAN pilot sanasi — egasida (LAN profili #575).
+- Server/LAN pilot sanasi — egasida (LAN profili #575); yopiq repo: PR merge, default branch → `main`, serverda deploy key (yo'riqnoma, 5-bo'lim).
 
 ## Tezlik va MVP prognozi
 > Har yakshanba haftalik review to'ldiradi. Ball: M = 2, S = 1.
 | Hafta | Yopilgan ball | Runlar | Qoldiq (taxmin) | MVP prognozi |
 | --- | --- | --- | --- | --- |
-| 2026-11-22 (boshlang'ich) | 4 (R0-01, R0-02) | 1 interaktiv | ~394 (R0 24 + R1 kodi 240 + kontent 130) | 8–10 hafta (2027 yanvar oxiri – fevral boshi) |
 | 2026-11-29 | 129 (77 issue; 23–24-noyabr 95, 25–29-noyabr ~23) | ~31 (tungi 13 + kunduzgi/custom 18) | ~110 (R0 server ~6, I3 qoldig'i ~5, I4 ~45, I5 ~45, kontent ~10) — qayta baholandi | 2026-12-14 … 2026-12-27 (oxirgi 5 kun tezligi ~30–60 ball/hafta) |
 | 2026-12-06 | 125 (85 issue: Gemini 73, Claude 23, label'siz ~29; 17 bug — audit) | ~19 (tungi 13 + Gemini kunduzgi 6) | ~89 (ochiq R1 83 + R0 server ~6); Claude navbati ~50 ball | Kod: 2026-12-16 … 2026-12-27 (Claude ~25–35 ball/hafta — cheklovchi); pilot — server/domen'ga bog'liq |
 | 2026-12-13 | 116 (79 issue: Claude 65 / 47, Gemini 51 / 32; 12-09 — 0, 12-10 — I6 rejalashtirish) | ~23 (Claude tungi 10 + qo'shimcha 7 + rejalashtirish 1, Gemini kunduzgi 5; 12-09 — run yo'q) | ~90 (I6 86 ball — 49 issue, shundan blocked 19; I5 4); Claude 43 / Gemini 47 | Kod: 2026-12-20 … 2027-01-03 (o'rtacha ~120 ball/hafta, lekin 21 issue egasi/bog'liqlikni kutadi); pilot — server/domen'ga bog'liq |

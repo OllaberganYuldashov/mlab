@@ -221,13 +221,3 @@ def test_int_02_instructor_sees_questions_correct_and_chosen(membership: Members
     assert [d["chosen"] for d in detail] == right
     assert [d["answer"] for d in detail] == right
     assert all(d["text"] and d["options"] for d in detail)
-
-
-def test_int_02_repo_content_every_variant_has_questions() -> None:
-    from django.conf import settings
-
-    labs = load_labs(Path(settings.BASE_DIR).parent / "content")
-    assert labs
-    for lab in labs:
-        for level, number, _ in lab.variants:
-            assert len(lab.questions.get((level, number), [])) >= 2, (lab.code, level, number)

@@ -409,6 +409,10 @@ def _compose_env(service: str | None = None) -> dict[str, str]:
     return {key: _INTERPOLATION.sub(substitute, str(value)) for key, value in source.items()}
 
 
+# prod.py bularni talab qilmaydi, aksincha yoqilsa to'xtaydi (ADR-0014) — compose'ga uzatilmaydi.
+_FORBIDDEN_IN_PROD = {"MLAB_CONTENT_PUBLIC_ONLY"}
+
+
 def _env_names_required_by_code() -> set[str]:
     """Koddan: base.py dagi `env.required*`/`env.database` va prod.py tekshiradigan sozlamalar."""
     settings_dir = ROOT / "backend" / "config" / "settings"
@@ -418,6 +422,7 @@ def _env_names_required_by_code() -> set[str]:
     imported = re.search(r"from config\.settings\.base import \(([^)]*)\)", prod)
     assert imported, "prod.py: base'dan tekshiriladigan sozlamalar importi topilmadi"
     names |= {n.strip() for n in imported.group(1).split(",") if n.strip()}
+    names -= _FORBIDDEN_IN_PROD
     if "AI_PROVIDER" in names:  # gemini kalitsiz ishga tushmaydi (base.py, fail fast)
         names.add("GEMINI_API_KEY")
     return names
@@ -430,6 +435,8 @@ def test_nfr_08_compose_passes_all_required_env() -> None:
     missing = required - set(COMPOSE["x-backend-env"]) - {"SANDBOX_LAUNCHER_TOKEN"}
     assert not missing, f"x-backend-env da yo'q: {sorted(missing)}"
     assert required - set(SERVICES["worker"]["environment"]) == set()
+    for service in SERVICES.values():
+        assert not _FORBIDDEN_IN_PROD & set(service.get("environment", {}))
 
 
 def test_nfr_17_alert_email_settings_are_passed_and_mandatory() -> None:

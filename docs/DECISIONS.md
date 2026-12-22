@@ -3,6 +3,10 @@
 > Audit (2026-12-02) "1 fakt = 1 joy": qarorlar tarixi shu yerda, `docs/PROGRESS.md` da faqat joriy holat.
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
+## 2026-12-22 (sessiyada)
+- **Yopiq kontentni ajratish, 0-bosqich:** yashirin testlar, yechimlar, variantlar va mavzu testlari `MLab-content-private` ga
+  ko'chadi, `content/` ustiga overlay qilinadi (ADR-0014). PR-1 — skript va testlar; fayllarni o'chirish va deploy — PR-2, egasi merge qiladi.
+
 ## 2026-12-21 (sessiyada)
 - **Dizayn mock-up tanlovi (#579):** laboratoriya — **Variant B, 3 panelli IDE** (chapda topshiriq/izohlar/urinishlar,
   markazda notebook, o'ngda yig'iladigan AI tutor) → #580; jonli panel — **Variant B, guruhlangan ro'yxat + doimiy drawer**

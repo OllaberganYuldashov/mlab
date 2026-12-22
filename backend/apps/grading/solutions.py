@@ -206,7 +206,8 @@ def check_labs(root: Path, run: Runner, only: str | None = None) -> tuple[int, l
     root = root.resolve()
     failures: list[Failure] = []
     checked = 0
-    for lab in load_labs(root):
+    # Yechim tekshiruvi doim to'liq kontent bilan: public-only rejim bu yerda ma'nosiz (ADR-0014).
+    for lab in load_labs(root, public_only=False):
         if only and lab.code != only:
             continue
         lab_dir = next((root / "labs").glob(f"{lab.code}-*"))
