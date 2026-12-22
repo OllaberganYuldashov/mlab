@@ -61,7 +61,10 @@ describe("UI-06: yuqori panel (#346)", () => {
       "aria-current",
       "page",
     );
-    expect(within(nav).getByRole("link", { name: messages["nav.labs"] })).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: messages["nav.labs"] })).toHaveAttribute(
+      "href",
+      "/labs",
+    );
     expect(within(nav).getByRole("link", { name: messages["datasets.title"] })).toBeInTheDocument();
     expect(within(nav).queryByRole("link", { name: messages["nav.sections"] })).toBeNull();
     expect(within(nav).queryByRole("link", { name: messages["nav.reports"] })).toBeNull();
@@ -124,5 +127,13 @@ describe("UI-06: yuqori panel (#346)", () => {
       );
       cleanup();
     }
+  });
+
+  it("/labs sahifasida Laboratoriyalar havolasi faol (aria-current='page') bo'ladi (#602)", () => {
+    render(<SiteHeader me={STUDENT} path="/labs" />);
+    const nav = screen.getByRole("navigation", { name: messages["nav.main"] });
+    const labsLink = within(nav).getByRole("link", { name: messages["nav.labs"] });
+    expect(labsLink).toHaveAttribute("href", "/labs");
+    expect(labsLink).toHaveAttribute("aria-current", "page");
   });
 });
