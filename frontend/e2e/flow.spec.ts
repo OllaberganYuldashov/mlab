@@ -134,9 +134,12 @@ test("I1: guruh → havola → tasdiq → oyna ochildi → talabada real vaqtda 
   await expect(pupil.getByText(messages["lab.none"])).toBeVisible();
   await expect.poll(() => sockets.length).toBeGreaterThan(0);
 
-  // 5. O'qituvchi oynani ochadi → talaba sahifasi qayta yuklanmasdan "Hozir ochiq" ni ko'rsatadi.
+  // 5. O'qituvchi oynani Sozlash dialogi orqali ochadi → talaba sahifasi qayta yuklanmasdan "Hozir ochiq" ni ko'rsatadi.
   await teacher.getByRole("tab", { name: messages["section.tab.windows"] }).click();
-  await teacher.getByRole("row", { name: /M01 Kirish/ }).getByRole("button", { name: messages["windows.openNow"] }).click();
+  await teacher.getByRole("row", { name: /M01 Kirish/ }).getByRole("button", { name: messages["windows.configure"] }).click();
+  const winDialog = teacher.getByRole("dialog");
+  await winDialog.getByRole("radio", { name: messages["windows.openNow"] }).check();
+  await winDialog.getByRole("button", { name: messages["windows.dialog.save"] }).click();
   await expect(teacher.getByRole("row", { name: /M01 Kirish/ })).toContainText(messages["windows.open"]);
   await expect(pupil.getByRole("link", { name: "M01 Kirish" })).toBeVisible();
 });
