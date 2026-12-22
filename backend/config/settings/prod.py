@@ -11,6 +11,7 @@ from config.settings.base import (
     ALERT_EMAIL_TO,
     ALLOWED_HOSTS,
     EMAIL_HOST,
+    MLAB_CONTENT_PUBLIC_ONLY,
     SANDBOX_BACKEND,
     SANDBOX_LAUNCHER_TOKEN,
     SANDBOX_LAUNCHER_URL,
@@ -23,6 +24,8 @@ env.validate_production(
     trusted_proxy_count=env.optional_int("TRUSTED_PROXY_COUNT", 0),
 )
 
+if MLAB_CONTENT_PUBLIC_ONLY:  # yashirin testsiz baho va to'ldiruvchi javob talabaga ketmasin
+    raise ImproperlyConfigured("MLAB_CONTENT_PUBLIC_ONLY prod'da taqiqlangan (ADR-0014)")
 if SANDBOX_BACKEND == "fake":  # soxta sandbox baho qo'ymasin (AGR-03)
     raise ImproperlyConfigured("SANDBOX_BACKEND=fake prod'da taqiqlangan")
 # #435: launcher manzili yo'q bo'lsa birinchi baholashda emas, start'da to'xtaymiz (fail fast).

@@ -1,4 +1,4 @@
-/** Baholash jurnali (GRD-04, GRD-03; I5-06, #305): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash. */
+/** Baholash jurnali (GRD-04, GRD-03, GRD-07; #305, #560, #598): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash. */
 import { type FormEvent, type RefObject, useEffect, useRef, useState } from "react";
 import { api, type ApiSchema, fieldErrors } from "../api";
 import { showTime } from "../datetime";
@@ -13,6 +13,13 @@ type GradebookRow = ApiSchema<"RowOut">;
 type GradebookCell = ApiSchema<"CellOut">;
 type FinalScore = ApiSchema<"StaffFinalScore">;
 type Topic = ApiSchema<"TopicRef">;
+type CertificateWarning = GradebookRow["certificate_warning"];
+
+function hasCertificateWarning(
+  warning: CertificateWarning | undefined,
+): boolean {
+  return Boolean(warning);
+}
 
 type StatusFilter = "" | "missing" | "pending" | "confirmed" | "unconfirmed";
 
@@ -85,7 +92,7 @@ function ConfirmScoreModal({
   row: GradebookRow;
   returnFocusTo: RefObject<HTMLElement | null>;
   onClose: () => void;
-  onSaved: (score: string, certificateWarning: boolean) => void;
+  onSaved: (score: string, certificateWarning: CertificateWarning) => void;
 }) {
   const [detail, setDetail] = useState<FinalScore | null>(null);
   const [loading, setLoading] = useState(true);
@@ -131,6 +138,9 @@ function ConfirmScoreModal({
   }, [sectionId, row.student.id]);
 
   const recommended = detail?.recommended ?? row.recommended;
+  const showCertificateWarning = detail
+    ? hasCertificateWarning(detail.certificate_warning)
+    : hasCertificateWarning(row.certificate_warning);
   const normalized = normalizeScore(scoreText);
   // #702: tafsilot kelguncha maydonlar faqat o'qish uchun (fokuslanadi, #586) va saqlash e'tiborsiz —
   // aks holda kech javob kiritilgan ballni tavsiya bilan jim almashtiradi.
@@ -161,10 +171,7 @@ function ConfirmScoreModal({
         },
       );
       if (res.ok) {
-        onSaved(
-          res.data.total,
-          res.data.certificate_warning === "below_threshold",
-        );
+        onSaved(res.data.total, res.data.certificate_warning ?? null);
       } else if (res.status === 429) {
         setFormError(t("gradebook.modal.rateLimit"));
       } else {
@@ -201,6 +208,12 @@ function ConfirmScoreModal({
             {t("gradebook.modal.recommended", { score: recommended })}
           </strong>
         </p>
+
+        {showCertificateWarning && (
+          <p role="status" className="alert alert-warn">
+            {t("gradebook.modal.certificateBelow")}
+          </p>
+        )}
 
         {loading && <Skeleton variant="lines" lines={3} />}
         {loadError && (
@@ -350,7 +363,9 @@ export default function SectionGradebookPanel({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [activeRow, setActiveRow] = useState<GradebookRow | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<{ text: string; warn: boolean } | null>(
+    null,
+  );
   const triggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -490,8 +505,11 @@ export default function SectionGradebookPanel({
       </div>
 
       {notice && (
-        <p role="status" className="alert alert-success">
-          {notice}
+        <p
+          role="status"
+          className={`alert ${notice.warn ? "alert-warn" : "alert-success"}`}
+        >
+          {notice.text}
         </p>
       )}
       {exportError && (
@@ -565,22 +583,29 @@ export default function SectionGradebookPanel({
                     <td>{row.components.activity ?? "0.00"}</td>
                     <td>{row.recommended}</td>
                     <td>
-                      <div className="gradebook-total-cell">
-                        <strong>{row.total}</strong>
-                        <span
-                          className={`badge ${row.confirmed ? "badge-ok" : "badge-idle"}`}
-                        >
-                          {row.confirmed
-                            ? t("gradebook.badge.confirmed")
-                            : t("gradebook.badge.recommended")}
-                        </span>
-                        {row.certificate_warning === "below_threshold" && (
+                      <div className="gradebook-total-wrap">
+                        <div className="gradebook-total-cell">
+                          <strong>{row.total}</strong>
                           <span
-                            className="badge badge-warn"
-                            title={t("gradebook.badge.certificateBelowTitle")}
+                            className={`badge ${row.confirmed ? "badge-ok" : "badge-idle"}`}
                           >
-                            {t("gradebook.badge.certificateBelow")}
+                            {row.confirmed
+                              ? t("gradebook.badge.confirmed")
+                              : t("gradebook.badge.recommended")}
                           </span>
+                          {hasCertificateWarning(row.certificate_warning) && (
+                            <span
+                              className="badge badge-warn"
+                              title={t("gradebook.badge.certificateBelowTitle")}
+                            >
+                              {t("gradebook.badge.certificateBelow")}
+                            </span>
+                          )}
+                        </div>
+                        {hasCertificateWarning(row.certificate_warning) && (
+                          <p className="gradebook-cert-warning">
+                            {t("gradebook.certificateWarning")}
+                          </p>
                         )}
                       </div>
                     </td>
@@ -641,16 +666,36 @@ export default function SectionGradebookPanel({
           returnFocusTo={triggerRef}
           onClose={() => setActiveRow(null)}
           onSaved={(savedScore, certificateWarning) => {
+            const studentId = activeRow.student.id;
             const name = activeRow.student.full_name;
             setActiveRow(null);
             const saved = t("gradebook.modal.saved", {
               name,
               score: savedScore,
             });
-            setNotice(
-              certificateWarning
+            const warned = hasCertificateWarning(certificateWarning);
+            setNotice({
+              text: warned
                 ? `${saved} ${t("gradebook.modal.certificateBelow")}`
                 : saved,
+              warn: warned,
+            });
+            setData((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    results: prev.results.map((r) =>
+                      r.student.id === studentId
+                        ? {
+                            ...r,
+                            total: savedScore,
+                            confirmed: true,
+                            certificate_warning: certificateWarning,
+                          }
+                        : r,
+                    ),
+                  }
+                : prev,
             );
             setVersion((v) => v + 1);
           }}

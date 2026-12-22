@@ -26,12 +26,14 @@ async function mockGlossaryApi(page: import("@playwright/test").Page) {
       route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (path === "/api/auth/me")
       return json(200, { hemis_id: "123456789012", full_name: "Sinov Talaba", role: "student", direction: 1, must_change_password: false });
+    if (path === "/api/me/membership") return json(200, { membership: null });
     if (path === "/api/me/announcements") return json(200, { announcements: [] });
     if (path === "/api/me/xp") return json(200, { total: 0, today: 0, daily_cap: 200, remaining_today: 200, level: 1, title: "Data Intern", level_xp: 0, next_level_xp: 100, badges: [] }); // GAM-02 (#608): yuqori panel chipi
     if (path === "/api/me/presence") return route.fulfill({ status: 204 }); // MON-10 (#582): faoliyat konteksti
     if (path === "/api/me/activity") return route.fulfill({ status: 204 });
     if (path === "/api/auth/csrf") return json(200, { csrfToken: "e2e" });
     if (path === "/api/course/glossary") return json(200, { terms: GLOSSARY });
+    if (path === "/api/course/topics/M01/lecture/progress") return json(200, { step: 1, completed: true });
     if (path === "/api/course/topics/M01/lecture")
       return json(200, {
         topic: { code: "M01", title: "ML asoslari" },

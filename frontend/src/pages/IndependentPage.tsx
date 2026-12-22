@@ -13,6 +13,11 @@ import CodeEditor from "../lab/CodeEditor";
 import SubmitPanel from "../lab/SubmitPanel";
 import { Link } from "../Link";
 import { Markdown } from "../Markdown.view";
+import {
+  parseSequenceLock,
+  type SequenceLockInfo,
+} from "../sequenceLock";
+import { SequenceLockedView } from "../SequenceLockedView";
 import { errorText } from "./errorText";
 
 export type Independent = ApiSchema<"MyIndependentOut">;
@@ -21,6 +26,7 @@ type State =
   | { kind: "loading" }
   | { kind: "ready"; task: Independent }
   | { kind: "none" }
+  | { kind: "locked"; lock: SequenceLockInfo }
   | { kind: "error"; message: string };
 
 /** Qoralama `mlab:lab:` prefiksida — chiqishda `clearLabDrafts` uni ham o'chiradi (umumiy kompyuter). */
@@ -88,15 +94,19 @@ export default function IndependentPage({ code }: { code: string }) {
       if (!active) return;
       if (res.ok) setState({ kind: "ready", task: res.data });
       else if (res.status === 404) setState({ kind: "none" });
-      else
-        setState({
-          kind: "error",
-          message: res.networkError
-            ? t("common.networkError")
-            : res.status === 403
-              ? errorText(res.data) || t("topics.noAccess")
-              : t("common.unexpectedError"),
-        });
+      else {
+        const lock = parseSequenceLock(res);
+        if (lock) setState({ kind: "locked", lock });
+        else
+          setState({
+            kind: "error",
+            message: res.networkError
+              ? t("common.networkError")
+              : res.status === 403
+                ? errorText(res.data) || t("topics.noAccess")
+                : t("common.unexpectedError"),
+          });
+      }
     });
     return () => {
       active = false;
@@ -127,6 +137,9 @@ export default function IndependentPage({ code }: { code: string }) {
             <Link to={`/topics/${code}`}>{t("independent.backTopic")}</Link>
           </p>
         </section>
+      )}
+      {state.kind === "locked" && (
+        <SequenceLockedView lock={state.lock} currentTopic={code} />
       )}
       {state.kind === "error" && (
         <div role="alert" className="alert alert-error error">

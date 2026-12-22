@@ -518,4 +518,161 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     expect(await screen.findByText(messages["lab.closed.now"])).toBeInTheDocument();
     expect(cell).toBeDefined();
   });
+
+  it("Variant B (#580; D-01, D-19): sticky amallar paneli, chap panel tablari (Topshiriq/Izohlar/Urinishlar) va o'ng AI tutor", async () => {
+    window.localStorage.removeItem("mlab.lab.taskCollapsed");
+    window.localStorage.removeItem("mlab.lab.tutorCollapsed");
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/labs/M01/work": () => ({
+        status: 200,
+        body: {
+          version: 1,
+          notebook: { format: 1, cells: [{ id: "c1", type: "code", source: "x = 1" }] },
+          saved_at: "2026-12-05T05:00:00Z",
+          policy: "on_time",
+          paste_limit: 200,
+          proctored: false,
+        },
+      }),
+      "GET /api/course/topics": () =>
+        topics({ status: "open", opens_at: null, closes_at: null }),
+      "GET /api/labs/M01/assignment": () => ({
+        status: 200,
+        body: {
+          code: "A01",
+          title: "Chiziqli regressiya",
+          level: "medium",
+          statement: "Modelni o'qiting.",
+          params: { test_size: 0.2 },
+          steps: [
+            {
+              key: "s1",
+              title: "Yuklash",
+              points: 50,
+              visible_test: "def test_ok(ns, p): assert True",
+            },
+            { key: "s2", title: "Baholash", points: 50, visible_test: null },
+          ],
+          has_challenge: false,
+          challenge: null,
+        },
+      }),
+      "GET /api/labs/M01/submissions": () => ({
+        status: 200,
+        body: {
+          best_final_score: "80.00",
+          submissions: [
+            {
+              id: 11,
+              kind: "lab",
+              status: "done",
+              position: 0,
+              policy: "on_time",
+              score: 80,
+              final_score: "80.00",
+              created_at: "2026-12-05T05:10:00Z",
+              finished_at: "2026-12-05T05:11:00Z",
+              understanding: "none",
+            },
+          ],
+        },
+      }),
+      "GET /api/labs/M01/comments": () => ({
+        status: 200,
+        body: {
+          messages: [
+            {
+              id: 1,
+              text: "Salom izoh",
+              author: { id: 2, full_name: "Ustoz Karimov", role: "instructor", photo_url: null },
+              created_at: "2026-12-05T05:05:00Z",
+              deleted: false,
+              scope: "lab",
+              topic: "M01",
+              recipient_ids: [],
+              image_url: null,
+            },
+          ],
+          next_before: null,
+          is_open: true,
+        },
+      }),
+      "GET /api/labs/M01/help": () => ({
+        status: 200,
+        body: { requested_at: null, seen_at: null },
+      }),
+      "GET /api/labs/M01/messages": () => ({
+        status: 200,
+        body: {
+          messages: [
+            { id: 9, sender: "Ustoz Karimov", text: "2-qadamga qarang", created_at: "2026-12-05T05:06:00Z" },
+          ],
+        },
+      }),
+      "GET /api/me/announcements": () => ({ status: 200, body: { announcements: [] } }),
+      "GET /api/labs/M01/tutor/status": () => ({
+        status: 200,
+        body: { mode: "guide", remaining: 25, limit: 30, reason: null },
+      }),
+      "POST /api/labs/M01/activity": () => ({ status: 204 }),
+    });
+
+    visit("/labs/M01");
+    render(<App />);
+    const user = userEvent.setup();
+
+    // Sticky amallar paneli 4 ta asosiy amal va Python holati bilan
+    const toolbar = await screen.findByRole("toolbar", {
+      name: messages["lab.actions.toolbar"],
+    });
+    expect(toolbar).toContainElement(
+      screen.getByRole("button", { name: messages["lab.runAll"] }),
+    );
+    expect(
+      await screen.findByRole("button", { name: messages["lab.check.button"] }),
+    ).toBeInTheDocument();
+    expect(toolbar).toContainElement(
+      screen.getByRole("button", { name: messages["lab.check.button"] }),
+    );
+    expect(toolbar).toContainElement(
+      screen.getByRole("button", { name: messages["lab.submit.button"] }),
+    );
+    expect(toolbar).toContainElement(
+      screen.getByRole("button", { name: messages["lab.help.ask"] }),
+    );
+    expect(screen.getByTestId("kernel-status")).toBeInTheDocument();
+
+    // Chap panel tablari: Topshiriq (default) -> Izohlar -> Urinishlar -> Topshiriq
+    const taskTab = screen.getByRole("tab", { name: new RegExp(messages["lab.tabs.task"]) });
+    const commentsTab = screen.getByRole("tab", {
+      name: new RegExp(messages["lab.tabs.comments"]),
+    });
+    const attemptsTab = screen.getByRole("tab", {
+      name: new RegExp(messages["lab.tabs.attempts"]),
+    });
+    expect(taskTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByText("A01. Chiziqli regressiya")).toBeInTheDocument();
+
+    await user.click(commentsTab);
+    expect(commentsTab).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByText("Salom izoh")).toBeInTheDocument();
+
+    await user.click(attemptsTab);
+    expect(attemptsTab).toHaveAttribute("aria-selected", "true");
+    expect(await screen.findByText("Eng yuqori rasmiy ball: 80.00")).toBeInTheDocument();
+    // MON-05: o'qituvchining shaxsiy xabari har tabda ko'rinadi
+    expect(screen.getByText("2-qadamga qarang")).toBeInTheDocument();
+
+    await user.click(taskTab);
+    expect(screen.getByText("A01. Chiziqli regressiya")).toBeInTheDocument();
+
+    // O'ng AI tutor paneli 1 bosishda yig'iladi va ochiladi
+    const tutorRegion = screen.getByRole("region", { name: messages["lab.tutor.title"] });
+    expect(tutorRegion).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: messages["lab.panel.collapseTutor"] }));
+    expect(screen.queryByRole("region", { name: messages["lab.tutor.title"] })).toBeNull();
+    await user.click(screen.getByRole("button", { name: `« ${messages["lab.panel.expandTutor"]}` }));
+    expect(screen.getByRole("region", { name: messages["lab.tutor.title"] })).toBeInTheDocument();
+  });
 });

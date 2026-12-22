@@ -40,6 +40,7 @@ export default function LabCommentsPanel({
   staff = false,
   stateUrl,
   socket = openSocket,
+  showWhenClosed = false,
 }: {
   code: string;
   url: string;
@@ -47,6 +48,8 @@ export default function LabCommentsPanel({
   staff?: boolean;
   stateUrl?: string;
   socket?: (path: string) => SocketLike | null;
+  /** Variant B (#580): "Izohlar" tabida kanal yopiq/bo'sh bo'lganda ham holat matnini ko'rsatish. */
+  showWhenClosed?: boolean;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -161,8 +164,12 @@ export default function LabCommentsPanel({
     };
   }, [code, url, socketPath, socket]);
 
-  if (!loaded) return null;
-  if (!staff && !isOpen && messages.length === 0) return null;
+  if (!loaded) {
+    return showWhenClosed ? <p className="muted">{t("labComments.closed")}</p> : null;
+  }
+  if (!staff && !isOpen && messages.length === 0) {
+    return showWhenClosed ? <p className="muted">{t("labComments.closed")}</p> : null;
+  }
 
   async function older() {
     if (before === null) return;

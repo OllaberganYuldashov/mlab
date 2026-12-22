@@ -11,15 +11,21 @@
 
 .topic-item {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
+  flex-direction: column;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
+}
+
+.topic-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
 }
 
 .topic-main {
@@ -33,11 +39,19 @@
   font-weight: 600;
 }
 
+.topic-statuses,
+.topic-actions,
 .topic-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+.topic-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .badge-upcoming {
@@ -50,6 +64,38 @@
   background: var(--idle-bg);
   color: var(--idle);
   border-color: var(--line);
+}
+
+/* ACC-13 (#603): qat'iy ketma-ketlik — qulflangan mavzu, laboratoriya va test belgilari */
+.topic-item-locked {
+  border-left: 4px solid var(--warn);
+}
+
+.badge-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.topic-lock-reason {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.topic-lock-reason .lock-icon {
+  flex: none;
+  color: var(--warn);
 }
 
 .muted {
@@ -65,6 +111,26 @@
 .lecture-step h2 {
   margin-top: 0;
   font-size: var(--h2);
+}
+
+/* CNT-02, NFR-13 (#589, D-15): ma'ruza matni o'qish kengligi (60–80 belgi/qator). */
+.lecture-body {
+  max-width: 72ch;
+}
+
+.lecture-body pre,
+.lecture-body table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.lecture-finish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
 }
 
 .lecture-img {
@@ -139,12 +205,14 @@
 
 .dataset-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
 
 pre {
   overflow-x: auto;
+  max-width: 100%;
   background: var(--code-bg);
   color: var(--code-text);
   padding: var(--space-3);
@@ -435,7 +503,7 @@ pre {
   position: absolute;
   right: 0;
   top: 100%;
-  z-index: 20;
+  z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
   min-width: 12rem;
@@ -574,7 +642,7 @@ pre {
 
 .glossary-popover {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-popover);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -661,6 +729,10 @@ pre {
   font-size: var(--text-xs);
 }
 
+.glossary-page {
+  min-width: 0;
+}
+
 .glossary-toolbar {
   margin: var(--space-4) 0 var(--space-3);
 }
@@ -676,11 +748,13 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .glossary-search-input {
   flex: 1 1 16rem;
-  max-width: 28rem;
+  min-width: 0;
+  max-width: min(28rem, 100%);
 }
 
 .glossary-letters {
@@ -710,7 +784,14 @@ pre {
 
 .glossary-groups {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
+}
+
+.glossary-group {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .glossary-letter-heading {
@@ -722,12 +803,14 @@ pre {
 .glossary-list {
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
 .glossary-entry {
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--line);
+  min-width: 0;
 }
 
 .glossary-entry:last-child {
@@ -739,10 +822,13 @@ pre {
   font-weight: 700;
   font-size: var(--text-lg);
   margin-bottom: var(--space-1);
+  overflow-wrap: anywhere;
 }
 
 .glossary-def {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .glossary-def p {
@@ -758,6 +844,7 @@ pre {
   background: var(--surface-subtle);
   border-left: 3px solid var(--primary);
   border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
 }
 
 .glossary-topics {

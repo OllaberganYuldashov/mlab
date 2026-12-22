@@ -118,8 +118,10 @@ jobs:
       - name: Testlar (coverage >= 85%)
         run: uv run pytest
 
+      # Vaqtincha istisno (egasi, 2026-12-22): Pillow ImageMath crash, tuzatilgan versiya yo'q, ImageMath ishlatilmaydi.
+      # Pillow tuzatmasi chiqqach versiya ko'tariladi va --ignore-vuln olib tashlanadi (docs/SECURITY.md).
       - name: Zaifliklar (pip-audit)
-        run: uv run pip-audit --skip-editable
+        run: uv run pip-audit --skip-editable --ignore-vuln CVE-2026-137940
 
   frontend:
     name: frontend

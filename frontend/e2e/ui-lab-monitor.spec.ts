@@ -134,16 +134,28 @@ for (const viewport of VIEWPORTS) {
       (tutorBox?.x ?? 0) + 1,
     );
 
-    // Uch asosiy amal alohida uslublarda ajralgan.
-    await expect(
-      page.getByRole("button", { name: messages["lab.check.button"] }),
-    ).toHaveClass(/btn-secondary/);
-    await expect(
-      page.getByRole("button", { name: messages["lab.submit.button"] }),
-    ).toHaveClass(/btn-primary/);
-    await expect(
-      page.getByRole("button", { name: messages["lab.help.ask"] }),
-    ).toHaveClass(/btn-help/);
+    // Uch asosiy amal sticky panelda alohida uslublarda ajralgan va birinchi ekranda ko'rinadi (D-01, D-19, #580).
+    const toolbar = page.getByRole("toolbar", {
+      name: messages["lab.actions.toolbar"],
+    });
+    await expect(toolbar).toBeVisible();
+    await expect(toolbar).toBeInViewport();
+    await expect(page.getByTestId("kernel-status")).toBeVisible();
+
+    const checkBtn = page.getByRole("button", { name: messages["lab.check.button"] });
+    const submitBtn = page.getByRole("button", { name: messages["lab.submit.button"] });
+    const helpBtn = page.getByRole("button", { name: messages["lab.help.ask"] });
+    await expect(checkBtn).toHaveClass(/btn-secondary/);
+    await expect(submitBtn).toHaveClass(/btn-primary/);
+    await expect(helpBtn).toHaveClass(/btn-help/);
+    await expect(checkBtn).toBeInViewport();
+    await expect(submitBtn).toBeInViewport();
+
+    // Variant B (#580): chap panel tablari (Topshiriq / Izohlar / Urinishlar)
+    await page.getByRole("tab", { name: new RegExp(messages["lab.tabs.attempts"]) }).click();
+    await expect(page.getByText("Eng yuqori rasmiy ball: 85.00")).toBeVisible();
+    await page.getByRole("tab", { name: new RegExp(messages["lab.tabs.task"]) }).click();
+    await expect(page.getByRole("heading", { name: "A01. Pandas bilan ma'lumotlarni tozalash" })).toBeVisible();
 
     // UI-10 (#351): kodni katakka qo'yish, kenglik o'zgartirgich va qorong'i rejim
     await page.getByRole("button", { name: messages["lab.task.insertCode"] }).click();

@@ -39,13 +39,31 @@ export class PythonRuntime {
   private nextId = 1;
   private pending = new Map<number, Pending>();
   private listeners = new Set<(status: RuntimeStatus) => void>();
+  private busyListeners = new Set<(busy: boolean) => void>();
+  private busyState = false;
   status: RuntimeStatus = "idle";
 
   constructor(private readonly factory: () => WorkerLike = defaultWorker) {}
 
+  get isBusy(): boolean {
+    return this.pending.size > 0;
+  }
+
   onStatus(listener: (status: RuntimeStatus) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  onBusy(listener: (busy: boolean) => void): () => void {
+    this.busyListeners.add(listener);
+    return () => this.busyListeners.delete(listener);
+  }
+
+  private syncBusy() {
+    const next = this.pending.size > 0;
+    if (next === this.busyState) return;
+    this.busyState = next;
+    for (const listener of this.busyListeners) listener(next);
   }
 
   private setStatus(status: RuntimeStatus) {
@@ -60,6 +78,7 @@ export class PythonRuntime {
       pending.resolve({ ok: false, result: null, error: message });
     }
     this.pending.clear();
+    this.syncBusy();
     this.setStatus("idle");
   }
 
@@ -94,10 +113,12 @@ export class PythonRuntime {
         break;
       case "done":
         this.pending.delete(message.id);
+        this.syncBusy();
         pending.resolve({ ok: true, result: message.result, error: null });
         break;
       case "error":
         this.pending.delete(message.id);
+        this.syncBusy();
         pending.resolve({ ok: false, result: null, error: message.message });
         break;
     }
@@ -113,6 +134,7 @@ export class PythonRuntime {
     const worker = this.ensure();
     return new Promise((resolve) => {
       this.pending.set(id, { onEvent, resolve });
+      this.syncBusy();
       worker.postMessage(
         imports === undefined
           ? { type: "run", id, code }
@@ -144,6 +166,7 @@ export class PythonRuntime {
       });
     }
     this.pending.clear();
+    this.syncBusy();
     this.setStatus("idle");
   }
 }

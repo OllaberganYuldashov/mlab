@@ -212,8 +212,9 @@ test("COM-04 (#368): suhbatlar ro'yxati, shaxsiy xabar, rasm ko'rish oynasi va l
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(page.getByText("Ha, rahmat!")).toBeVisible();
 
-  // 4. Laboratoriya sahifasida "Izohlar" paneli
+  // 4. Laboratoriya sahifasida "Izohlar" tabi (Variant B, #580)
   await page.goto("/labs/M01");
+  await page.getByRole("tab", { name: messages["labComments.title"] }).click();
   await expect(page.getByRole("heading", { name: messages["labComments.title"] })).toBeVisible();
   await expect(page.getByText("1-qadam bo'yicha savol")).toBeVisible();
   await page.getByRole("textbox", { name: messages["labComments.label"] }).fill("Menda ham shu savol");

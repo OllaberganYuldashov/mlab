@@ -40,6 +40,7 @@ def test_agr_07_second_lab_on_same_topic_is_rejected(content: Path) -> None:  # 
     assert "A01" in exc.value.message
 
 
+@pytest.mark.usefixtures("public_only_content")
 def test_agr_07_course_labs_each_on_own_topic() -> None:
     labs = load_labs(CONTENT)
     per_topic = Counter(lab.topic for lab in labs)
@@ -49,6 +50,7 @@ def test_agr_07_course_labs_each_on_own_topic() -> None:
 
 
 @pytest.mark.django_db
+@pytest.mark.usefixtures("public_only_content")
 def test_agr_07_every_course_lab_is_reachable_from_its_topic() -> None:
     """15/15: har topshiriq o'z mavzusi oynasi ochilganda talabaga beriladi."""
     course = make_course()

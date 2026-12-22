@@ -125,14 +125,32 @@ export default function DatasetLabPage({ name }: { name: string }) {
   const title = loaded ? loaded.dataset.title : name;
   return (
     <main id="main" tabIndex={-1} className="app lab">
-      <Breadcrumbs
-        items={[
-          { label: t("nav.home"), to: "/" },
-          { label: t("datasets.title"), to: "/datasets" },
-          { label: title },
-        ]}
-      />
-      <h1>{`${title} — ${t("datasetLab.title")}`}</h1>
+      <div className="lab-header">
+        <div className="lab-header-left">
+          <Breadcrumbs
+            items={[
+              { label: t("nav.home"), to: "/" },
+              { label: t("datasets.title"), to: "/datasets" },
+              { label: title },
+            ]}
+          />
+          <h1>{`${title} — ${t("datasetLab.title")}`}</h1>
+        </div>
+        {loaded && (
+          <div className="lab-header-right">
+            <span className="badge badge-info">{t("datasetLab.ungraded")}</span>
+            <span className="badge badge-info">
+              {t("datasets.shape", {
+                rows: loaded.dataset.rows,
+                columns: loaded.dataset.columns.length,
+              })}
+            </span>
+            <Link className="btn btn-secondary btn-sm" to="/datasets">
+              {t("datasetLab.back")}
+            </Link>
+          </div>
+        )}
+      </div>
       {error && (
         <div role="alert" className="alert alert-error error">
           <p>{error}</p>
@@ -151,19 +169,9 @@ export default function DatasetLabPage({ name }: { name: string }) {
       {!loaded && !error && <Skeleton variant="card" lines={5} />}
       {loaded && (
         <section className="lab-main" aria-label={t("lab.notebook")}>
-          <div className="lab-main-bar">
-            <Link className="btn btn-secondary btn-sm" to="/datasets">
-              {t("datasetLab.back")}
-            </Link>
-            <span className="badge badge-info">{t("datasetLab.ungraded")}</span>
-            <span className="badge badge-info">
-              {t("datasets.shape", {
-                rows: loaded.dataset.rows,
-                columns: loaded.dataset.columns.length,
-              })}
-            </span>
-          </div>
-          <p className="muted">{loaded.dataset.description}</p>
+          {loaded.dataset.description && (
+            <p className="muted dataset-lab-desc">{loaded.dataset.description}</p>
+          )}
           <NotebookView
             key={notebookKey}
             initial={shown ?? loaded.notebook}

@@ -4,12 +4,15 @@ import { showTime } from "../datetime";
 import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
+import { LockIcon } from "../SequenceLockedView";
 import { Skeleton } from "../ui";
+import { buildTopicBadges, type TopicProgress } from "./topicProgress";
 
 export type LabState = ApiSchema<"LabState">;
 type CourseTopics = ApiSchema<"CourseTopics">;
 
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
+type MyProgress = ApiSchema<"MyProgress">;
 type ProgressStatus = LabProgress["items"][number]["status"];
 
 const PROGRESS_BADGE: Record<ProgressStatus, string> = {
@@ -26,25 +29,40 @@ function labText(lab: LabState): string {
   return t("topics.lab.closed");
 }
 
-/** CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi. */
-export default function TopicsPage() {
+function collectLockReasons(tp: TopicProgress | undefined): string[] {
+  if (!tp) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (text: string | null | undefined) => {
+    const trimmed = text?.trim();
+    if (trimmed && !seen.has(trimmed)) {
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  };
+  if (tp.locked || tp.locks?.topic) {
+    add(tp.lock_reason ?? tp.locks?.topic?.detail ?? t("sequence.locked"));
+    return out;
+  }
+  if (tp.locks?.lab) add(tp.locks.lab.detail);
+  if (tp.locks?.quiz) add(tp.locks.quiz.detail);
+  return out;
+}
+
+/** CNT-02, CNT-12, ACC-01, ACC-13, LAB-05, LAB-12 (#352, #601 D-09, #603): mavzular ro'yxati — holat belgilari, qulflar va alohida harakat tugmalari. */
+export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }) {
   const [data, setData] = useState<CourseTopics | null>(null);
-  const [progress, setProgress] = useState<LabProgress | null>(null);
+  const [labProgress, setLabProgress] = useState<LabProgress | null>(null);
+  const [topicProgress, setTopicProgress] = useState<TopicProgress[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [result, prog] = await Promise.all([
-        api<CourseTopics>("/api/course/topics"),
-        api<LabProgress>("/api/me/labs/progress"),
-      ]);
+      const result = await api<CourseTopics>("/api/course/topics");
       if (!active) return;
-      if (result.ok) {
-        setData(result.data);
-        setError(null);
-      } else {
+      if (!result.ok) {
         setError(
           result.networkError
             ? t("common.networkError")
@@ -52,16 +70,32 @@ export default function TopicsPage() {
               ? t("topics.noAccess")
               : t("common.unexpectedError"),
         );
+        return;
       }
-      if (prog.ok) setProgress(prog.data);
+      setData(result.data);
+      setError(null);
+      // #596 (NFR-12): progressni faqat kursi ochiq talaba so'raydi (o'qituvchi yoki a'zo emas — 403 yo'q).
+      if (!isStudent) return;
+      const [labProg, myProg] = await Promise.all([
+        api<LabProgress>("/api/me/labs/progress"),
+        api<MyProgress>("/api/me/progress"),
+      ]);
+      if (!active) return;
+      setLabProgress(labProg.ok ? labProg.data : null);
+      setTopicProgress(
+        myProg.ok && Array.isArray(myProg.data?.topics) ? myProg.data.topics : null,
+      );
     })();
     return () => {
       active = false;
     };
-  }, [reload]);
+  }, [isStudent, reload]);
 
-  const progressByTopic = new Map(
-    (progress?.items ?? []).map((item) => [item.topic_code, item]),
+  const labProgressByTopic = new Map(
+    (labProgress?.items ?? []).map((item) => [item.topic_code, item]),
+  );
+  const topicProgressByCode = new Map(
+    (topicProgress ?? []).map((item) => [item.code, item]),
   );
 
   return (
@@ -92,15 +126,15 @@ export default function TopicsPage() {
         </div>
       )}
       {!data && !error && <Skeleton variant="lines" lines={6} />}
-      {progress && progress.total > 0 && (
+      {labProgress && labProgress.total > 0 && (
         <section className="card progress-card" aria-label={t("progress.title")}>
           <div className="progress-head">
             <strong>{t("progress.title")}</strong>
             <span className="muted">
               {t("progress.summary", {
-                completed: progress.completed,
-                total: progress.total,
-                percent: progress.percent,
+                completed: labProgress.completed,
+                total: labProgress.total,
+                percent: labProgress.percent,
               })}
             </span>
           </div>
@@ -109,58 +143,136 @@ export default function TopicsPage() {
             role="progressbar"
             aria-label={t("progress.title")}
             aria-valuemin={0}
-            aria-valuemax={progress.total}
-            aria-valuenow={progress.completed}
+            aria-valuemax={labProgress.total}
+            aria-valuenow={labProgress.completed}
           >
-            <div className="progress-fill" style={{ width: `${progress.percent}%` }} />
+            <div className="progress-fill" style={{ width: `${labProgress.percent}%` }} />
           </div>
         </section>
       )}
       {data && (
         <ol className="topic-list">
           {data.topics.map((topic) => {
-            const item = progressByTopic.get(topic.code);
+            const detail = topicProgressByCode.get(topic.code);
+            const badges = detail ? buildTopicBadges(detail) : null;
+            const legacyLabItem = badges ? null : labProgressByTopic.get(topic.code);
+            const hasStatuses = Boolean(
+              (badges && badges.length > 0) || legacyLabItem || topic.lab,
+            );
+            // ACC-13 (#603): qulflangan bosqichga havola o'rniga qulf belgisi va sababi.
+            const topicLocked = Boolean(detail?.locked || detail?.locks?.topic);
+            const labLock = detail?.locks?.lab ?? null;
+            const quizLock = detail?.locks?.quiz ?? null;
+            const reasons = collectLockReasons(detail);
+
             return (
-              <li key={topic.code} className="topic-item">
-                <div className="topic-main">
-                  <Link className="topic-link" to={`/topics/${topic.code}`}>
-                    {topic.code}. {topic.title}
-                  </Link>{" "}
-                  <span className="muted">
-                    {t("topics.steps", { n: topic.steps })}
-                  </span>
-                </div>
-                <div className="topic-meta">
-                  {item && (
-                    <span
-                      className={PROGRESS_BADGE[item.status]}
-                      data-progress-status={item.status}
-                    >
-                      {t(`progress.status.${item.status}` as MessageKey)}
+              <li
+                key={topic.code}
+                className={
+                  topicLocked ? "topic-item topic-item-locked" : "topic-item"
+                }
+                data-locked={topicLocked ? "true" : undefined}
+              >
+                <div className="topic-row-head">
+                  <div className="topic-main">
+                    <Link className="topic-link" to={`/topics/${topic.code}`}>
+                      {topic.code}. {topic.title}
+                    </Link>{" "}
+                    <span className="muted">
+                      {t("topics.steps", { n: topic.steps })}
                     </span>
-                  )}
-                  {topic.lab &&
-                    (topic.lab.status === "open" ? (
-                      <Link
-                        to={`/labs/${topic.code}`}
-                        className="badge badge-open"
+                    {topicLocked && (
+                      <span
+                        className="badge badge-locked"
+                        data-lock-stage="topic"
                       >
-                        {labText(topic.lab)}
-                      </Link>
-                    ) : (
-                      <span className={`badge badge-${topic.lab.status}`}>
-                        {labText(topic.lab)}
+                        <LockIcon size={14} />
+                        {t("sequence.locked")}
                       </span>
-                    ))}
-                  {topic.lab && topic.questions > 0 && (
+                    )}
+                  </div>
+                  <div className="topic-actions">
                     <Link
                       className="btn btn-secondary btn-sm"
-                      to={`/topics/${topic.code}/quiz`}
+                      to={`/topics/${topic.code}`}
                     >
-                      {t("topics.quiz")}
+                      {t("topics.action.lecture")}
                     </Link>
-                  )}
+                    {topic.lab && topic.questions > 0 && !quizLock && (
+                      <Link
+                        className="btn btn-secondary btn-sm"
+                        to={`/topics/${topic.code}/quiz`}
+                      >
+                        {t("topics.quiz")}
+                      </Link>
+                    )}
+                    {topic.lab?.status === "open" && !labLock && (
+                      <Link
+                        className="btn btn-primary btn-sm"
+                        to={`/labs/${topic.code}`}
+                      >
+                        {t("topics.action.lab")}
+                      </Link>
+                    )}
+                  </div>
                 </div>
+                {hasStatuses && (
+                  <div className="topic-statuses">
+                    {badges?.map((badge) => (
+                      <span
+                        key={badge.kind}
+                        className={`badge badge-${badge.tone} topic-status-badge`}
+                        data-status-kind={badge.kind}
+                        data-progress-status={badge.status}
+                      >
+                        <span aria-hidden="true">{badge.icon}</span>
+                        <span>{badge.label}</span>
+                      </span>
+                    ))}
+                    {legacyLabItem && (
+                      <span
+                        className={PROGRESS_BADGE[legacyLabItem.status]}
+                        data-progress-status={legacyLabItem.status}
+                      >
+                        {t(`progress.status.${legacyLabItem.status}` as MessageKey)}
+                      </span>
+                    )}
+                    {topic.lab &&
+                      (labLock ? (
+                        <span
+                          className="badge badge-locked"
+                          data-lock-stage="lab"
+                          title={labLock.detail}
+                        >
+                          <LockIcon size={14} />
+                          {t("sequence.labLocked")}
+                        </span>
+                      ) : (
+                        <span
+                          className={`badge badge-${topic.lab.status}`}
+                          data-lab-window={topic.lab.status}
+                        >
+                          {labText(topic.lab)}
+                        </span>
+                      ))}
+                    {topic.lab && topic.questions > 0 && quizLock && (
+                      <span
+                        className="badge badge-locked"
+                        data-lock-stage="quiz"
+                        title={quizLock.detail}
+                      >
+                        <LockIcon size={14} />
+                        {t("sequence.quizLocked")}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {reasons.map((reason) => (
+                  <p key={reason} className="topic-lock-reason">
+                    <LockIcon size={14} />
+                    <span>{reason}</span>
+                  </p>
+                ))}
               </li>
             );
           })}
