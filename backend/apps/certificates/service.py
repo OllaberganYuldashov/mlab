@@ -1,8 +1,9 @@
 """GRD-05 (#306): sertifikat berish — idempotent (talaba + kurs uchun bitta faol); GRD-07 (#307).
 
 Bekor qilish — `revoke` (audit bilan, qaytarib bo'lmaydi). Bekor qilingandan keyin ≥ 90 qayta
-tasdiqlansa — yangi raqamli sertifikat (#560). Baho 90 dan pastga tushsa sertifikat avtomatik bekor
-qilinmaydi: o'qituvchi `below_threshold` ogohlantirishini ko'radi, qarorni admin qiladi.
+tasdiqlansa — yangi raqamli sertifikat (#560). Har berish auditga yoziladi (#747). Baho 90 dan
+pastga tushsa sertifikat avtomatik bekor qilinmaydi: o'qituvchi `below_threshold` ogohlantirishini
+ko'radi, qarorni admin qiladi.
 
 Qayta tasdiqlashda faol sertifikat o'zgartirilmaydi (berilgan hujjat, ball muzlatilgan).
 Raqam tasodifiy (Crockford base32, 8 belgi ≈ 40 bit): tartib raqami emas — berilgan sertifikatlar
@@ -70,6 +71,27 @@ def issue_if_eligible(grade: FinalGrade) -> Certificate | None:
                     course_title=grade.course.title,
                     instructor_name=grade.section.instructor.full_name,
                     issued_at=now,
+                )
+                # Shu tranzaksiyada: parallel tasdiqlashda yutqazgan INSERT izsiz qaytariladi.
+                reissued = (
+                    Certificate.objects.filter(
+                        student_id=grade.student_id, course_id=grade.course_id
+                    )
+                    .exclude(pk=cert.pk)
+                    .exists()
+                )
+                record(
+                    Action.CERTIFICATE_ISSUED,
+                    actor=grade.confirmed_by,
+                    target=cert,
+                    before={"previously_revoked": reissued},
+                    after={
+                        "issued": True,
+                        "score": str(cert.score),
+                        "student_id": grade.student_id,
+                        "course_id": grade.course_id,
+                        "section_id": grade.section_id,
+                    },
                 )
         except IntegrityError:
             found = existing.first()  # parallel tasdiqlash allaqachon yaratgan

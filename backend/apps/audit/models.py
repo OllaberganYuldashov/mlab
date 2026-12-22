@@ -62,6 +62,8 @@ class Action(models.TextChoices):
     PROFILE_CONTACT_CHANGED = "profile_contact_changed", _("Profil email/telefoni o'zgardi")
     # GRD-07 (#307): sabab matni audit'ga tushmaydi — faqat uzunlik va xesh (`text_digest`)
     CERTIFICATE_REVOKED = "certificate_revoked", _("Sertifikat bekor qilindi")
+    # GRD-05 (#747): aktyor — ballni tasdiqlagan; bekor qilingandan keyingi qayta berish ham
+    CERTIFICATE_ISSUED = "certificate_issued", _("Sertifikat berildi")
     # #489: infratuzilma xatosidan keyin qayta baholash (`manage.py regrade_submissions`)
     SUBMISSION_REGRADED = "submission_regraded", _("Topshiriq qayta baholashga qo'yildi")
     # AUTH-10 (#574): nazorat oynasi paytidagi kirish boshqa sessiyalarni bekor qildi
