@@ -219,7 +219,11 @@ test("AGR-10: o'qituvchi yopiq labni sinab ko'radi, topshiradi va jurnal o'zgarm
   await expect(
     page.getByRole("heading", { name: "A01. Yig'indi" }),
   ).toBeVisible();
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  await page
+    .getByRole("textbox", { name: "Kod katagi 1" })
+    .locator(".cm-line")
+    .last()
+    .click();
   await page.keyboard.type("x = 3");
   await page
     .getByRole("button", { name: messages["lab.submit.button"] })
@@ -228,7 +232,7 @@ test("AGR-10: o'qituvchi yopiq labni sinab ko'radi, topshiradi va jurnal o'zgarm
   await expect(
     page.getByText("Navbatda: 1-o'rin", { exact: false }),
   ).toBeVisible();
-  expect(submitted).toEqual({ code: "x = 3" });
+  expect(submitted).toEqual({ code: "import mlab\nx = 3" });
   await expect(page.getByText(/Ball: 100\.00 \/ 100/)).toBeVisible({
     timeout: 15_000,
   });

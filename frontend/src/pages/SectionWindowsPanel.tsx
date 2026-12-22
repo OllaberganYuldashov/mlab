@@ -320,14 +320,17 @@ function WindowConfigureDialog({
 }
 
 function WindowRow({
+  sectionId,
   row,
   disabled,
   onConfigure,
 }: {
+  sectionId: number;
   row: Row;
   disabled: boolean;
   onConfigure: (row: Row, trigger: HTMLElement) => void;
 }) {
+  const code = row.topic.code;
   const badgeClass =
     row.state.status === "open"
       ? "badge badge-open"
@@ -457,6 +460,7 @@ export default function SectionWindowsPanel({
               {rows.map((row) => (
                 <WindowRow
                   key={row.topic.code}
+                  sectionId={sectionId}
                   row={row}
                   disabled={closingBusy}
                   onConfigure={(target, trigger) => {

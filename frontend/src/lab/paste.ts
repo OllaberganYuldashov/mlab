@@ -15,11 +15,25 @@ export function pasteAllowed(size: number, rules: PasteRules): boolean {
   return !rules.proctored && size <= rules.limit;
 }
 
-/** Har paste qayd qilinadi — matn emas, faqat hajm va katak. Xato bo'lsa jim (qaror mijozda allaqachon). */
-export function reportPaste(code: string, cell: string, size: number): void {
+/**
+ * Har paste qayd qilinadi — matn emas, faqat hajm va katak. Xato bo'lsa jim (qaror mijozda allaqachon).
+ * COM-09 (#607): `messageId` — chatdan nusxa; server muallif rolini o'zi tekshiradi (o'qituvchi kodi
+ * "rad etilgan paste" bo'lib yozilmasin).
+ */
+export function reportPaste(
+  code: string,
+  cell: string,
+  size: number,
+  messageId?: number,
+): void {
   void api(`/api/labs/${encodeURIComponent(code)}/events`, {
     method: "POST",
-    body: { kind: "paste", size, cell },
+    body: {
+      kind: "paste",
+      size,
+      cell,
+      ...(messageId !== undefined ? { message_id: messageId } : {}),
+    },
   }).catch(() => undefined);
 }
 

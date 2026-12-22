@@ -17,6 +17,7 @@ import LabCommentsPanel from "./LabCommentsPanel";
 import { ChatMessageBody, PythonCodeBlock } from "./PythonCodeBlock";
 import type { ChatMessage } from "./chat";
 import {
+  CHAT_TO_LAB_CHANNEL,
   CHAT_TO_LAB_STORAGE_KEY,
   consumePendingChatCode,
   evaluateChatCopy,
@@ -361,6 +362,19 @@ describe("COM-09, INT-01, ACC-09 (#607): paste qoidasi va laboratoriyaga o'tkazi
     expect(consumePendingChatCode(stale.createdAt + 15 * 60 * 1000)).toBeNull();
   });
 
+  it("boshqa tab'dagi lab kodni olsa, shu tab'dagi kutilayotgan nusxa o'chadi (ikki marta qo'shilmaydi)", async () => {
+    // Boshqa tab `sessionStorage` ni ko'rmaydi — faqat kanal orqali tasdiqlaydi.
+    const otherTab = new BroadcastChannel(CHAT_TO_LAB_CHANNEL);
+    otherTab.onmessage = (e: MessageEvent<{ id?: string }>) =>
+      otherTab.postMessage({ ack: e.data.id });
+    sendCodeToLab({ code: "x = 1", authorRole: "student", messageId: 3 });
+    expect(window.sessionStorage.getItem(CHAT_TO_LAB_STORAGE_KEY)).toBeTruthy();
+    await waitFor(() =>
+      expect(window.sessionStorage.getItem(CHAT_TO_LAB_STORAGE_KEY)).toBeNull(),
+    );
+    otherTab.close();
+  });
+
   it("LabPage: BroadcastChannel orqali qisqa talaba kodi, uzun talaba kodi (blok) va uzun ustoz kodi (istisno)", async () => {
     vi.stubGlobal("WebSocket", undefined);
     const events: unknown[] = [];
@@ -451,9 +465,11 @@ describe("COM-09, INT-01, ACC-09 (#607): paste qoidasi va laboratoriyaga o'tkazi
       await screen.findByRole("textbox", { name: "Kod katagi 3" }),
     ).toHaveValue(longTeacherCode);
     await waitFor(() => expect(events).toHaveLength(3));
+    // Server istisnoni xabar raqami bo'yicha o'zi tekshiradi (aks holda "rad etilgan paste" yozilardi).
     expect(events[2]).toMatchObject({
       kind: "paste",
       size: Array.from(longTeacherCode).length,
+      message_id: 12,
     });
   });
 

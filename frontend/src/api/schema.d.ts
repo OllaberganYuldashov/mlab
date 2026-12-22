@@ -4192,6 +4192,8 @@ export interface components {
             kind: components["schemas"]["_EventInKindEnum"];
             size?: number;
             cell?: string;
+            /** Format: int64 */
+            message_id?: number;
         };
         _LevelInRequest: {
             level: components["schemas"]["LevelEnum"];

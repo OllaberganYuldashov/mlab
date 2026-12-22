@@ -10,6 +10,8 @@ import { type PasteRules, pasteAllowed, pasteSize } from "../lab/paste";
 export const CHAT_TO_LAB_CHANNEL = "mlab-chat-to-lab";
 export const CHAT_TO_LAB_STORAGE_KEY = "mlab.chatToLab.pending";
 const PENDING_TTL_MS = 10 * 60 * 1000;
+/** Ochiq lab shu vaqt ichida tasdiqlasa, kutilayotgan nusxa o'chiriladi (keyin ikkinchi marta qo'shilmaydi). */
+const ACK_WAIT_MS = 2000;
 
 const STAFF_AUTHOR_ROLES = new Set(["instructor", "admin", "super_admin"]);
 
@@ -107,8 +109,15 @@ export function sendCodeToLab(input: {
   if (typeof BroadcastChannel !== "undefined") {
     try {
       const channel = new BroadcastChannel(CHAT_TO_LAB_CHANNEL);
+      // `sessionStorage` har tab'da alohida: boshqa tab'dagi lab kodni olgan bo'lsa, shu tab'dagi nusxa o'chadi.
+      const timer = setTimeout(() => channel.close(), ACK_WAIT_MS);
+      channel.onmessage = (event: MessageEvent<unknown>) => {
+        if ((event.data as { ack?: unknown } | null)?.ack !== payload.id) return;
+        clearPendingChatCode(payload.id);
+        clearTimeout(timer);
+        channel.close();
+      };
       channel.postMessage(payload);
-      channel.close();
     } catch {
       // BroadcastChannel mavjud bo'lmasa sessionStorage orqali o'tadi.
     }
@@ -146,6 +155,7 @@ export function subscribeChatToLab(
     if (!isValidPayload(event.data)) return;
     clearPendingChatCode(event.data.id);
     onPayload(event.data);
+    channel.postMessage({ ack: event.data.id });
   };
   return () => {
     channel.onmessage = null;

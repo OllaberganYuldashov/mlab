@@ -303,7 +303,7 @@ export default function LabPage({
       };
       const decision = evaluateChatCopy(payload.code, payload.authorRole, rules);
       if (!decision.allowed) {
-        reportPaste(code, "chat", decision.size);
+        reportPaste(code, "chat", decision.size, payload.messageId);
         setChatCopyNotice(null);
         setPasteBlocked(
           decision.reason === "proctored"
@@ -316,7 +316,7 @@ export default function LabPage({
         return;
       }
       const cellId = newCellId();
-      reportPaste(code, cellId, decision.size);
+      reportPaste(code, cellId, decision.size, payload.messageId);
       const base = latest.current ?? loaded.notebook;
       const next: NotebookState = {
         ...base,
