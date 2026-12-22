@@ -2,20 +2,17 @@
  * "Topshirish" paneli (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): kod serverga, navbatdagi o'rin va holat real vaqtda,
  * natija qadamlar bo'yicha (yashirin testlar faqat "yashirin test N"), urinishlar tarixi va eng yuqori ball.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
-import { errorText } from "../pages/errorText";
 import {
   answerQuestions,
-  getSubmission,
-  isOpen,
-  listSubmissions,
   type Submission,
   type SubmitTarget,
-  submitCode,
-  watchSubmission,
 } from "./submissions";
+import { type SubmissionsController, useSubmissions } from "./useSubmissions";
+
+export type { SubmissionsController };
 
 function StatusLine({ submission }: { submission: Submission }) {
   switch (submission.status) {
@@ -167,6 +164,8 @@ export default function SubmitPanel({
   target = "lab",
   disabled = false,
   onClosed,
+  controller,
+  hideSubmitButton = false,
 }: {
   code: string;
   getCode: () => string;
@@ -178,114 +177,38 @@ export default function SubmitPanel({
   disabled?: boolean;
   /** Server `independent_closed` qaytardi — sahifa holatni yangilashi uchun. */
   onClosed?: () => void;
+  /** Variant B (#580): LabPage tomonidan boshqariladigan urinishlar holati. */
+  controller?: SubmissionsController;
+  /** Variant B (#580): "Topshirish" tugmasi sticky panelda bo'lsa, takrorlamaslik. */
+  hideSubmitButton?: boolean;
 }) {
-  const [history, setHistory] = useState<Submission[]>([]);
-  const [best, setBest] = useState<string | null>(null);
-  const [current, setCurrent] = useState<Submission | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [sending, setSending] = useState(false);
-  const stopWatch = useRef<(() => void) | null>(null);
-  const graded = useRef(onGraded);
-  useEffect(() => {
-    graded.current = onGraded;
-  }, [onGraded]);
+  const internal = useSubmissions({
+    code,
+    getCode,
+    onGraded,
+    target,
+    disabled,
+    onClosed,
+    enabled: !controller,
+  });
+  const { history, best, current, message, busy, submit, onAnswered } =
+    controller ?? internal;
 
-  const reload = useCallback(async () => {
-    const res = await listSubmissions(code, target);
-    if (!res.ok) return;
-    setHistory(res.data.submissions);
-    setBest(res.data.best_final_score);
-  }, [code, target]);
-
-  const watch = useCallback(
-    (id: number) => {
-      stopWatch.current?.();
-      stopWatch.current = watchSubmission(id, (s) => {
-        setCurrent(s);
-        if (!isOpen(s)) void reload();
-        if (s.status === "done") graded.current?.();
-      });
-    },
-    [reload],
-  );
-
-  // Sahifa ochilganda (yoki qayta ulanishda): tarix va ochiq urinish bo'lsa — kuzatish (AGR-04).
-  useEffect(() => {
-    let active = true;
-    void listSubmissions(code, target).then((res) => {
-      if (!active || !res.ok) return;
-      setHistory(res.data.submissions);
-      setBest(res.data.best_final_score);
-      const open = res.data.submissions.find(isOpen);
-      if (open) {
-        setCurrent(open);
-        watch(open.id);
-        return;
-      }
-      // INT-02: javob berilmagan urinish — savollar bilan qaytariladi (sahifa yangilansa ham).
-      const unanswered = res.data.submissions.find(
-        (s) => s.understanding === "pending",
-      );
-      if (unanswered)
-        void getSubmission(unanswered.id).then((detail) => {
-          if (active && detail.ok) setCurrent(detail.data);
-        });
-    });
-    return () => {
-      active = false;
-      stopWatch.current?.();
-    };
-  }, [code, target, watch]);
-
-  async function submit() {
-    const source = getCode();
-    if (!source.trim()) {
-      setMessage(t("lab.submit.empty"));
-      return;
-    }
-    setSending(true);
-    setMessage(null);
-    try {
-      const res = await submitCode(code, source, target);
-      if (res.ok) {
-        setCurrent(res.data);
-        setHistory((h) => [res.data, ...h]);
-        watch(res.data.id);
-        return;
-      }
-      const reason = (res.data as { code?: string } | null)?.code;
-      if (reason === "independent_closed") onClosed?.();
-      setMessage(
-        res.networkError
-          ? t("common.networkError")
-          : reason === "submission_pending"
-            ? t("lab.submit.pending")
-            : reason === "lab_closed"
-              ? t("save.closed")
-              : reason === "independent_closed"
-                ? t("independent.closed")
-                : reason === "submission_cooldown"
-                  ? errorText(res.data)
-                  : res.status === 429
-                    ? t("lab.submit.tooMany")
-                    : t("common.unexpectedError"),
-      );
-    } finally {
-      setSending(false);
-    }
-  }
-
-  const busy = disabled || sending || (current !== null && isOpen(current));
   return (
-    <section className="submit-panel" aria-label={t("lab.submit.title")}>
-      <button
-        type="button"
-        className="btn-primary"
-        disabled={busy}
-        onClick={() => void submit()}
-      >
-        {t("lab.submit.button")}
-      </button>
+    <section
+      className={hideSubmitButton ? "submit-panel submit-panel-tab" : "submit-panel"}
+      aria-label={t("lab.submit.title")}
+    >
+      {!hideSubmitButton && (
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={busy}
+          onClick={() => void submit()}
+        >
+          {t("lab.submit.button")}
+        </button>
+      )}
       <p className="muted">{t("lab.submit.note")}</p>
       {message && (
         <p role="alert" className="error">
@@ -300,11 +223,7 @@ export default function SubmitPanel({
           <Questions
             key={current.id}
             submission={current}
-            onAnswered={(s) => {
-              setCurrent(s);
-              void reload();
-              graded.current?.();
-            }}
+            onAnswered={onAnswered}
           />
         )}
       {current?.understanding === "passed" && (
@@ -320,8 +239,11 @@ export default function SubmitPanel({
           {t("lab.submit.best", { score: best })}
         </p>
       )}
+      {hideSubmitButton && history.length === 0 && !current && !message && (
+        <p className="muted">{t("lab.attempts.empty")}</p>
+      )}
       {history.length > 0 && (
-        <details className="submit-history">
+        <details className="submit-history" open={hideSubmitButton}>
           <summary>
             {t("lab.submit.history", { count: history.length })}
           </summary>

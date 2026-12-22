@@ -280,6 +280,7 @@
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
 - `frontend/src/lab/HelpButton.tsx` — MON-04: "✋ Yordam so'rash" — talaba qo'l ko'taradi yoki bekor qiladi. Server: `/api/labs/{code}/help`.
+- `frontend/src/lab/LabActionBar.tsx` — D-01, D-19 (#580; LAB-01, LAB-05, LAB-07, NFR-12):
 - `frontend/src/lab/NotebookView.tsx` — Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti).
 - `frontend/src/lab/RunnableCode.tsx` — CNT-02 "O'zing sinab ko'r": kod brauzerdagi Pyodide'da bajariladi (LAB-02, AGR-03).
 - `frontend/src/lab/SaveIndicator.tsx` — Avtosaqlash holati indikatori (LAB-04, LAB-05).
@@ -299,6 +300,11 @@
 - `frontend/src/lab/runtime.ts` — Sahifa tomonidagi Python muhiti (I2-13). Bitta worker — bitta Python (NFR-02: bir tab, bir interpretator).
 - `frontend/src/lab/stlite.ts` — LAB-08, ADR-0008: brauzerdagi Streamlit (stlite). Ilova kodi — notebook'dagi birinchi qatori `# app.py` bo'lgan katak.
 - `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
+- `frontend/src/lab/traceback.ts` — D-10 (#580; LAB-01): Pyodide Python traceback'ini talaba uchun tushunarli ko'rinishga keltirish.
+- `frontend/src/lab/useAssignment.ts` — Topshiriq va ko'rinadigan testlarni boshqarish hook'i (AGR-01, LAB-07; Variant B #580).
+- `frontend/src/lab/useKernelStatus.ts` — D-19 (#580; LAB-02): Python muhiti holati (loading / ready / busy).
+- `frontend/src/lab/useLabHelp.ts` — MON-04: yordam so'rash holati va toggle hook'i (Variant B #580).
+- `frontend/src/lab/useSubmissions.ts` — AGR-02, AGR-04, AGR-05, AGR-06: topshirish, navbat va urinishlar tarixi hook'i (Variant B #580).
 - `frontend/src/lab/windowWatch.ts` — #594 (ACC-06, LAB-05): laboratoriya oynasi holatini kuzatish. `/ws/student` dagi `window.changed`
 - `frontend/src/live/ConnectionIndicator.tsx` — #582 (MON-10, J1): ulanish indikatori — yashil (jonli), sariq (qayta ulanmoqda / polling), qizil (uzilgan).
 - `frontend/src/live/LiveChip.tsx` — #582 (MON-10, J2): o'qituvchi yuqori panelida "Jonli (N)" — `GET /api/me/live-count` (har 30 s).
