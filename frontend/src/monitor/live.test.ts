@@ -165,4 +165,68 @@ describe("watchMonitor (MON-01, MON-06)", () => {
     expect(onError).toHaveBeenLastCalledWith(false);
     stop();
   });
+
+  it("MON-09 (#581): presence snapshot va WS presence.changed xabarini yetkazadi; 404 xatoga olib kelmaydi", async () => {
+    const fetch = vi.fn(async () => snapshot([tile(1)]));
+    const fetchPresence = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        data: {
+          online_window_seconds: 60,
+          students: [
+            {
+              student: { id: 1, hemis_id: "1", full_name: "Talaba 1" },
+              online: true,
+              last_seen: "2026-12-22T05:00:00Z",
+              activity: { kind: "lab", topic: "M07", step: "2", path: "/labs/M07" },
+            },
+          ],
+        },
+      })
+      .mockResolvedValueOnce({ ok: false, status: 404, data: {} });
+    const { sockets, factory } = fakeSocket();
+    const onPresence = vi.fn();
+    const onPresenceChange = vi.fn();
+    const onError = vi.fn();
+
+    const stop = watchMonitor(5, "M07", () => undefined, {
+      fetch,
+      fetchPresence,
+      socket: factory,
+      onPresence,
+      onPresenceChange,
+      onError,
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(fetchPresence).toHaveBeenCalledWith(5);
+    expect(onPresence).toHaveBeenCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({
+          online: true,
+          student: expect.objectContaining({ id: 1 }),
+        }),
+      ]),
+      60,
+    );
+    expect(onError).toHaveBeenLastCalledWith(false);
+
+    const ws = sockets[0];
+    const changed = {
+      student: { id: 1, hemis_id: "1", full_name: "Talaba 1" },
+      online: true,
+      last_seen: "2026-12-22T05:01:00Z",
+      activity: { kind: "lecture", topic: "M07", step: "3", path: "/topics/M07" },
+    };
+    ws?.onmessage?.({
+      data: JSON.stringify({ type: "presence.changed", presence: changed }),
+    });
+    expect(onPresenceChange).toHaveBeenCalledWith(changed);
+
+    // 404 presence resync umumiy panel xatosiga aylanmaydi.
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(onError).toHaveBeenLastCalledWith(false);
+    stop();
+  });
 });
