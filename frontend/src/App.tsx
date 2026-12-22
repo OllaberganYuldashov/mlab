@@ -347,7 +347,7 @@ export default function App() {
         if (me) return <GlossaryPage />;
         return <NotFound />;
       case "/topics":
-        if (me) return <TopicsPage />;
+        if (me) return <TopicsPage isStudent={me.role === "student"} />;
         return <NotFound />;
       case "/my-scores":
         if (!me) return null;

@@ -33,6 +33,7 @@ type Lecture = Omit<ApiSchema<"LectureOut">, "steps"> & {
 };
 
 const LETTERS = "ABCDEF";
+export const LECTURE_PROGRESS_DEBOUNCE_MS = 400;
 
 /** `?step=N` (1-dan boshlanadi) ni 0-indeksga o'giradi; noto'g'ri qiymat -> 0, chegaradan katta -> oxirgi qadam. */
 function parseStepIndex(search: string, total?: number): number {
@@ -143,6 +144,7 @@ export default function LecturePage({
   const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const sentProgress = useRef<{ code: string; step: number }>({ code: "", step: 0 });
 
   useEffect(() => {
     let active = true;
@@ -203,6 +205,36 @@ export default function LecturePage({
   useEffect(() => {
     if (moved.current) heading.current?.focus();
   }, [index]);
+
+  // CNT-12 (#601): talaba qadamni ko'rganda serverga debounce bilan saqlaydi; oxirgi qadam darhol yuboriladi.
+  useEffect(() => {
+    if (!isStudent || !lecture || lecture.topic.code !== code) return;
+    const totalSteps = lecture.steps.length;
+    const stepNumber = index + 1;
+    if (totalSteps <= 0 || stepNumber < 1 || stepNumber > totalSteps) return;
+    if (
+      sentProgress.current.code === code &&
+      stepNumber <= sentProgress.current.step
+    ) {
+      return;
+    }
+
+    const send = () => {
+      sentProgress.current = { code, step: stepNumber };
+      void api<ApiSchema<"LectureProgressOut">>(
+        `/api/course/topics/${encodeURIComponent(code)}/lecture/progress`,
+        { method: "POST", body: { step: stepNumber } },
+      );
+    };
+
+    if (stepNumber === totalSteps) {
+      send();
+      return;
+    }
+
+    const timer = window.setTimeout(send, LECTURE_PROGRESS_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [code, index, isStudent, lecture]);
 
   const crumbs = [
     { label: t("nav.home"), to: "/" },

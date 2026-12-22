@@ -11,15 +11,21 @@
 
 .topic-item {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
+  flex-direction: column;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
+}
+
+.topic-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
 }
 
 .topic-main {
@@ -33,11 +39,19 @@
   font-weight: 600;
 }
 
+.topic-statuses,
+.topic-actions,
 .topic-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+.topic-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
 .badge-upcoming {
