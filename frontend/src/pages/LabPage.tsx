@@ -15,6 +15,13 @@ import { useLabHelp } from "../lab/useLabHelp";
 import { useSubmissions } from "../lab/useSubmissions";
 import TeacherMessages from "../lab/TeacherMessages";
 import AnnouncementsPanel from "../chat/AnnouncementsPanel";
+import {
+  type ChatToLabPayload,
+  consumePendingChatCode,
+  evaluateChatCopy,
+  nextChatTransferId,
+  subscribeChatToLab,
+} from "../chat/chatToLab";
 import LabCommentsPanel from "../chat/LabCommentsPanel";
 import NotebookView from "../lab/NotebookView";
 import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
@@ -229,6 +236,8 @@ export default function LabPage({ code }: { code: string }) {
 
   // INT-01, ACC-09: har paste qayd qilinadi; chegaradan katta yoki nazorat rejimida — rad.
   const [pasteBlocked, setPasteBlocked] = useState<string | null>(null);
+  const [chatCopyNotice, setChatCopyNotice] = useState<string | null>(null);
+  const handledTransfers = useRef(new Set<string>());
   const onPaste = useCallback(
     (cell: string, size: number) => {
       if (!loaded) return true;
@@ -238,6 +247,7 @@ export default function LabPage({ code }: { code: string }) {
         proctored: loaded.work.proctored,
       };
       const allowed = pasteAllowed(size, rules);
+      if (!allowed) setChatCopyNotice(null);
       setPasteBlocked(
         allowed
           ? null
@@ -249,6 +259,65 @@ export default function LabPage({ code }: { code: string }) {
     },
     [code, loaded],
   );
+
+  // COM-09, INT-01, ACC-09 (#607): chatdan "Laboratoriyaga nusxalash" orqali kelgan kod.
+  const applyChatTransfer = useCallback(
+    (payload: ChatToLabPayload) => {
+      if (!loaded || !canSave) return;
+      if (handledTransfers.current.has(payload.id)) return;
+      handledTransfers.current.add(payload.id);
+      const rules = {
+        limit: loaded.work.paste_limit ?? 200,
+        proctored: Boolean(loaded.work.proctored),
+      };
+      const decision = evaluateChatCopy(payload.code, payload.authorRole, rules);
+      if (!decision.allowed) {
+        reportPaste(code, "chat", decision.size);
+        setChatCopyNotice(null);
+        setPasteBlocked(
+          decision.reason === "proctored"
+            ? t("lab.paste.proctored")
+            : t("lab.paste.tooLarge", {
+                limit: rules.limit,
+                size: decision.size,
+              }),
+        );
+        return;
+      }
+      const cellId = newCellId();
+      reportPaste(code, cellId, decision.size);
+      const base = latest.current ?? loaded.notebook;
+      const next: NotebookState = {
+        ...base,
+        cells: [
+          ...base.cells,
+          { id: cellId, type: "code", source: payload.code },
+        ],
+      };
+      latest.current = next;
+      saver.current?.change(next);
+      setShown(next);
+      setNotebookKey((k) => k + 1);
+      setPasteBlocked(null);
+      setChatCopyNotice(t("lab.chatCopy.added"));
+    },
+    [code, loaded, canSave],
+  );
+
+  useEffect(() => {
+    if (!loaded || !canSave) return;
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      const pending = consumePendingChatCode();
+      if (pending) applyChatTransfer(pending);
+    });
+    const unsubscribe = subscribeChatToLab(applyChatTransfer);
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [loaded, canSave, applyChatTransfer]);
 
   function resolve(keepMine: boolean) {
     if (status.kind !== "conflict" || !saver.current) return;
@@ -641,6 +710,16 @@ export default function LabPage({ code }: { code: string }) {
                       code={code}
                       url={`/api/labs/${code}/comments`}
                       socketPath="/ws/student"
+                      proctored={Boolean(loaded.work.proctored)}
+                      onCopyToLab={(snippet, authorRole, messageId) =>
+                        applyChatTransfer({
+                          id: nextChatTransferId(),
+                          code: snippet,
+                          authorRole,
+                          ...(messageId !== undefined ? { messageId } : {}),
+                          createdAt: Date.now(),
+                        })
+                      }
                       showWhenClosed
                     />
                   </div>
@@ -692,6 +771,11 @@ export default function LabPage({ code }: { code: string }) {
             {pasteBlocked && (
               <p role="alert" className="error">
                 {pasteBlocked}
+              </p>
+            )}
+            {chatCopyNotice && (
+              <p role="status" className="alert alert-success">
+                {chatCopyNotice}
               </p>
             )}
             <NotebookView
