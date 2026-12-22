@@ -214,7 +214,7 @@ def test_ai_11_openapi_has_no_solution_and_student_answer_has_no_score(
 ) -> None:
     assert "solution" not in json.dumps(openapi).lower().replace("resolution", "")
     answer = openapi["components"]["schemas"]["TutorAnswerOut"]["properties"]
-    assert set(answer) == {"answer", "remaining"}
+    assert set(answer) == {"answer", "remaining", "hearts", "hearts_max", "next_heart_at"}
 
 
 # --- o'qituvchi jurnali --------------------------------------------------------------------------

@@ -7,7 +7,8 @@ AI javob bermasa — 503 `ai_unavailable` (ichki sabab faqat logda). Talaba bo'y
 
 AI-05 (#230): kunlik limit — talabaga va platformaga (`quota.py`); tugasa 429 `ai_daily_limit`
 yoki `ai_total_limit`. Javobda `remaining` — bugun qolgan savollar. Provayder javob bermasa urinish
-qaytariladi. AI-06: har murojaat `TutorRequest` ga yoziladi; o'qituvchi —
+qaytariladi. AI-12 (#725): "yuraklar" (`hearts.py`) — tugasa 429 `ai_no_hearts`, `next_heart_at` —
+keyingisi qachon to'ladi. AI-06: har murojaat `TutorRequest` ga yoziladi; o'qituvchi —
 `GET /api/sections/{id}/students/{student_id}/tutor-log[?topic=M01]` (faqat o'z guruhi,
 begona — 404). MON-02: plitkadagi AI murojaatlari soni. Rejimlar (AI-01) — #229 (hozircha guruh
 chegarasi yoziladi).
@@ -43,7 +44,7 @@ from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
 from apps.courses.models import AiMode
 from apps.sections.access import approved_membership_topic, visible_section_id
 from apps.sections.models import Membership
-from apps.tutor import quota, service
+from apps.tutor import hearts, quota, service
 from apps.tutor.models import TutorRequest
 from apps.tutor.service import resolve_ai_mode
 
@@ -72,21 +73,45 @@ class _AskIn(serializers.Serializer[dict[str, Any]]):
     )
 
 
+def _hearts_fields(**kwargs: Any) -> dict[str, serializers.Field[Any, Any, Any, Any]]:
+    """AI-12: har javob uchun yangi maydon obyektlari (#414)."""
+    return {
+        "hearts": serializers.IntegerField(min_value=0, **kwargs),
+        "hearts_max": serializers.IntegerField(min_value=1, **kwargs),
+        "next_heart_at": serializers.DateTimeField(allow_null=True, **kwargs),
+    }
+
+
 StatusOut = inline_serializer(
     "TutorStatusOut",
     {
         "mode": serializers.ChoiceField(choices=AiMode.values),
         "remaining": serializers.IntegerField(min_value=0),
         "limit": serializers.IntegerField(min_value=1),
+        **_hearts_fields(),
         "reason": serializers.CharField(allow_null=True),
     },
 )
 AnswerOut = inline_serializer(
     "TutorAnswerOut",
-    {"answer": serializers.CharField(), "remaining": serializers.IntegerField(min_value=0)},
+    {
+        "answer": serializers.CharField(),
+        "remaining": serializers.IntegerField(min_value=0),
+        **_hearts_fields(),
+    },
 )
 ErrorOut = inline_serializer(
     "TutorErrorOut", {"code": serializers.CharField(), "detail": serializers.CharField()}
+)
+LimitOut = inline_serializer(
+    "TutorLimitOut",
+    {
+        "code": serializers.ChoiceField(
+            choices=["ai_busy", "ai_no_hearts", "ai_daily_limit", "ai_total_limit"]
+        ),
+        "detail": serializers.CharField(),
+        **_hearts_fields(required=False),  # faqat `ai_no_hearts`
+    },
 )
 
 
@@ -107,6 +132,7 @@ class TutorStatusView(APIView):
                 "mode": mode.value,
                 "remaining": quota.remaining(student.pk),
                 "limit": int(settings.AI_DAILY_LIMIT_PER_STUDENT),
+                **hearts.current(student.pk).payload(),
                 "reason": deny_code,
             }
         )
@@ -212,9 +238,9 @@ class TutorAskView(APIView):
                 "yoki guruh a'zosi emas",
             ),
             429: OpenApiResponse(
-                ErrorOut,
-                description="Oldingi savol javobi kutilmoqda (`ai_busy`) yoki kunlik limit "
-                "tugadi (`ai_daily_limit`, `ai_total_limit`)",
+                LimitOut,
+                description="Oldingi savol javobi kutilmoqda (`ai_busy`), yurak tugadi "
+                "(`ai_no_hearts`) yoki kunlik limit tugadi (`ai_daily_limit`, `ai_total_limit`)",
             ),
             503: OpenApiResponse(ErrorOut, description="AI javob bermadi"),
         },

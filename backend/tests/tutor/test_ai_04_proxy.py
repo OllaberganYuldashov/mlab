@@ -49,7 +49,14 @@ def test_ai_04_student_gets_answer_with_only_question_code_and_topic() -> None:
         URL, {"question": "Gradient nima?", "code": "w = w - lr * g"}, format="json"
     )
     assert response.status_code == 200
-    assert response.json() == {"answer": "Gradientni o'zing hisoblab ko'r.", "remaining": 29}
+    body = response.json()
+    assert body.pop("next_heart_at") is not None
+    assert body == {
+        "answer": "Gradientni o'zing hisoblab ko'r.",
+        "remaining": 29,
+        "hearts": 9,
+        "hearts_max": 10,
+    }
     prompt = _prompt()
     assert prompt.question == "Gradient nima?"
     assert prompt.code == "w = w - lr * g"

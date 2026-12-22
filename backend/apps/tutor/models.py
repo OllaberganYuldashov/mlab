@@ -83,6 +83,30 @@ class TutorRequest(models.Model):
         return f"{self.section_id}/{self.student_id} {at} {self.outcome}"
 
 
+class TutorBudget(models.Model):
+    """AI-12 (#725): "yuraklar" — o'ylab savol berishga undovchi zaxira, talabaga bitta qator.
+
+    `tokens` — `updated_at` paytidagi qiymat; keyingi to'lish so'rov paytida hisoblanadi
+    (`hearts.py`), fon vazifasi yo'q. Tarixiy qiymati yo'q — talaba bilan birga o'chadi.
+    """
+
+    student = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, primary_key=True, related_name="+"
+    )
+    tokens = models.DecimalField(_("yuraklar"), max_digits=5, decimal_places=2)
+    updated_at = models.DateTimeField(_("yangilangan"))
+
+    class Meta:
+        verbose_name = _("AI yuraklari")
+        verbose_name_plural = _("AI yuraklari")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.CheckConstraint(condition=Q(tokens__gte=0), name="tutor_budget_tokens"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id}: {self.tokens}"
+
+
 class TutorQuota(models.Model):
     day = models.DateField(_("kun (Asia/Tashkent)"))
     student = models.ForeignKey(

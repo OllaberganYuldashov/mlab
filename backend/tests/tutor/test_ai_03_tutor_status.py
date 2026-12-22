@@ -63,7 +63,15 @@ def test_ai_03_status_returns_mode_and_remaining_without_consuming_quota() -> No
 
     first = client.get(URL)
     assert first.status_code == 200
-    assert first.json() == {"mode": "guide", "remaining": 5, "limit": 5, "reason": None}
+    assert first.json() == {
+        "mode": "guide",
+        "remaining": 5,
+        "limit": 5,
+        "hearts": 10,
+        "hearts_max": 10,
+        "next_heart_at": None,
+        "reason": None,
+    }
 
     # Takroriy GET limitni kamaytirmaydi
     second = client.get(URL)
@@ -78,7 +86,15 @@ def test_ai_03_status_returns_mode_and_remaining_without_consuming_quota() -> No
 
     after = client.get(URL)
     assert after.status_code == 200
-    assert after.json() == {"mode": "guide", "remaining": 4, "limit": 5, "reason": None}
+    assert after.json()["next_heart_at"] is not None
+    assert {k: v for k, v in after.json().items() if k != "next_heart_at"} == {
+        "mode": "guide",
+        "remaining": 4,
+        "limit": 5,
+        "hearts": 9,
+        "hearts_max": 10,
+        "reason": None,
+    }
 
 
 def test_ai_03_status_reports_disabled_and_proctored_reasons() -> None:

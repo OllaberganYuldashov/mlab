@@ -1076,9 +1076,9 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TutorErrorOut'
-          description: Oldingi savol javobi kutilmoqda (`ai_busy`) yoki kunlik limit
-            tugadi (`ai_daily_limit`, `ai_total_limit`)
+                $ref: '#/components/schemas/TutorLimitOut'
+          description: Oldingi savol javobi kutilmoqda (`ai_busy`), yurak tugadi (`ai_no_hearts`)
+            yoki kunlik limit tugadi (`ai_daily_limit`, `ai_total_limit`)
         '503':
           content:
             application/json:
@@ -8308,8 +8308,21 @@ components:
         remaining:
           type: integer
           minimum: 0
+        hearts:
+          type: integer
+          minimum: 0
+        hearts_max:
+          type: integer
+          minimum: 1
+        next_heart_at:
+          type: string
+          format: date-time
+          nullable: true
       required:
       - answer
+      - hearts
+      - hearts_max
+      - next_heart_at
       - remaining
     TutorErrorOut:
       type: object
@@ -8321,6 +8334,38 @@ components:
       required:
       - code
       - detail
+    TutorLimitOut:
+      type: object
+      properties:
+        code:
+          $ref: '#/components/schemas/TutorLimitOutCodeEnum'
+        detail:
+          type: string
+        hearts:
+          type: integer
+          minimum: 0
+        hearts_max:
+          type: integer
+          minimum: 1
+        next_heart_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - code
+      - detail
+    TutorLimitOutCodeEnum:
+      enum:
+      - ai_busy
+      - ai_no_hearts
+      - ai_daily_limit
+      - ai_total_limit
+      type: string
+      description: |-
+        * `ai_busy` - ai_busy
+        * `ai_no_hearts` - ai_no_hearts
+        * `ai_daily_limit` - ai_daily_limit
+        * `ai_total_limit` - ai_total_limit
     TutorStatusOut:
       type: object
       properties:
@@ -8332,12 +8377,25 @@ components:
         limit:
           type: integer
           minimum: 1
+        hearts:
+          type: integer
+          minimum: 0
+        hearts_max:
+          type: integer
+          minimum: 1
+        next_heart_at:
+          type: string
+          format: date-time
+          nullable: true
         reason:
           type: string
           nullable: true
       required:
+      - hearts
+      - hearts_max
       - limit
       - mode
+      - next_heart_at
       - reason
       - remaining
     TutorStatusOutModeEnum:
