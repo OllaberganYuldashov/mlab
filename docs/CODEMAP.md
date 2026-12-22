@@ -249,7 +249,7 @@
 
 ## frontend/src
 
-- `frontend/src/App.tsx`
+- `frontend/src/App.tsx` — #596 (NFR-12): kirish talab qilmaydigan ommaviy sahifalarda birinchi yuklanishda
 - `frontend/src/Avatar.tsx` — AUTH-09 (#366): foydalanuvchi avatari — rasm bo'lsa `<img>`, bo'lmasa yoki xato bo'lsa bosh harflar.
 - `frontend/src/Breadcrumbs.tsx` — UI-07 (#347; NFR-12): sahifa yo'li (breadcrumbs) — har ichki sahifadan bosh sahifaga aniq qaytish.
 - `frontend/src/ConfirmDialog.tsx` — NFR-12 / NFR-15: xavfli amallar uchun umumiy tasdiq oynasi (focus trap, Escape, fokusni qaytarish).

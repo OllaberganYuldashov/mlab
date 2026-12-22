@@ -18,8 +18,43 @@ test("UI-06: yuqori panel (navigatsiya, e'lonlar, mavzu, avatar menyusi) yorug' 
       }),
     }),
   );
+  await page.routeWebSocket("**/ws/**", (ws) => ws.close());
   await page.route("**/api/me/membership", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ membership: null }) }),
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        membership: { status: "approved", section: "ML-21", instructor: "Ustoz" },
+      }),
+    }),
+  );
+  await page.route("**/api/me/next-window", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ server_time: "2026-12-05T04:00:00Z", open: [], next: null }),
+    }),
+  );
+  await page.route("**/api/me/labs/progress", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ total: 0, completed: 0, submitted: 0, percent: 0, items: [] }),
+    }),
+  );
+  await page.route("**/api/me/chat", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ messages: [], next_before: null, chat_enabled: true }),
+    }),
+  );
+  await page.route("**/api/me/chat/recipients", (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ recipients: [] }),
+    }),
   );
   await page.route("**/api/me/announcements", (route) =>
     route.fulfill({

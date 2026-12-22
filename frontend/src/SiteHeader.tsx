@@ -149,6 +149,7 @@ export default function SiteHeader({
   const [openMenu, setOpenMenu] = useState<MenuId>(null);
   const [prevPath, setPrevPath] = useState(path);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [hasApprovedMembership, setHasApprovedMembership] = useState(false);
   const [seenId, setSeenId] = useState<number>(() => readSeenId());
   const xp = useMyXp(me?.role === "student", me?.hemis_id); // GAM-02 (#608)
 
@@ -173,6 +174,16 @@ export default function SiteHeader({
     let active = true;
     void (async () => {
       try {
+        // #596 (NFR-12): a'zo bo'lmagan/tasdiqlanmagan talaba /api/me/announcements chaqirmaydi (403 yo'q).
+        const membershipRes = await api<{
+          membership: ApiSchema<"MyMembership"> | null;
+        }>("/api/me/membership");
+        if (!active) return;
+        const approved =
+          membershipRes.ok &&
+          membershipRes.data?.membership?.status === "approved";
+        setHasApprovedMembership(approved);
+        if (!approved) return;
         const res = await api<ApiSchema<"Announcements">>(
           "/api/me/announcements",
         );
@@ -408,7 +419,7 @@ export default function SiteHeader({
               me?.role === "super_admin"
             }
           />
-          {me?.role === "student" && (
+          {me?.role === "student" && hasApprovedMembership && (
             <div className="header-menu-wrap">
               <button
                 ref={bellBtnRef}

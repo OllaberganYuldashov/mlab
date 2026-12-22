@@ -4,14 +4,14 @@
  * har `CODE_POLL_MS` da. MON-05: panel ostida talabaga shaxsiy xabar formasi.
  * Javobda faqat talaba kataklari: yashirin testlar va yechim bu yerga hech qachon kelmaydi.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type ApiSchema } from "../api";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Link } from "../Link";
 import CodeEditor from "../lab/CodeEditor";
 import type { Notebook } from "../lab/notebook";
-import type { MonitorTile } from "./live";
+import { tileHasActivity, type MonitorTile } from "./live";
 import MessageForm from "./MessageForm";
 
 export const CODE_POLL_MS = 5000;
@@ -35,7 +35,7 @@ export default function StudentCode({
   sectionId: number;
   topic: string;
   student: { id: number; full_name: string };
-  tile?: MonitorTile;
+  tile?: MonitorTile | null;
   online?: boolean;
   activityLabel?: string;
   onClose: () => void;
@@ -43,28 +43,64 @@ export default function StudentCode({
   const [work, setWork] = useState<Work | null>(null);
   const [missing, setMissing] = useState(false);
 
+  const hasActivity = tile ? tileHasActivity(tile) : true;
+  const workSignal = tile
+    ? `${tile.step}|${tile.attempts}|${tile.submitted}`
+    : "";
+  const lastSeen = tile?.last_seen ?? null;
+  // 404 dan keyin polling to'xtagan bo'lsa — uni qayta boshlaydi, aks holda null.
+  const resume = useRef<(() => void) | null>(null);
+
   useEffect(() => {
+    if (!hasActivity) return;
     let active = true;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const stopTimer = () => {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
     const load = async () => {
       const res = await api<Work>(
         `/api/sections/${sectionId}/labs/${topic}/works/${student.id}`,
       );
       if (!active) return;
-      setMissing(!res.ok && res.status === 404);
-      // Versiya o'zgarmasa holat ham o'zgarmaydi — muharrirlar qayta yaratilmaydi.
-      if (res.ok)
+      if (!res.ok && res.status === 404) {
+        setMissing(true);
+        // #596: ish hali saqlanmagan (404) — plitka holati yoki talaba faolligi (`last_seen`) yangilanmaguncha
+        // polling to'xtatiladi. Birinchi avtosaqlash qadamni o'zgartirmaydi, shuning uchun `last_seen` ham kerak.
+        stopTimer();
+        resume.current = start;
+        return;
+      }
+      if (res.ok) {
+        setMissing(false);
+        // Versiya o'zgarmasa holat ham o'zgarmaydi — muharrirlar qayta yaratilmaydi.
         setWork((prev) =>
           prev?.version === res.data.version ? prev : res.data,
         );
+      }
     };
-    void load();
-    const timer = setInterval(() => void load(), CODE_POLL_MS);
+    const start = () => {
+      resume.current = null;
+      stopTimer();
+      timer = setInterval(() => void load(), CODE_POLL_MS);
+      void load();
+    };
+    start();
     return () => {
       active = false;
-      clearInterval(timer);
+      resume.current = null;
+      stopTimer();
     };
-  }, [sectionId, topic, student.id]);
+  }, [sectionId, topic, student.id, hasActivity, workSignal]);
 
+  useEffect(() => {
+    resume.current?.();
+  }, [lastSeen]);
+
+  const showMissing = !hasActivity || missing;
   const title = t("monitor.code.title", { name: student.full_name });
   const variant =
     tile && tile.variant !== null
@@ -107,7 +143,7 @@ export default function StudentCode({
         </div>
         <div className="student-code-note">
           <span className="muted">{t("monitor.code.readOnly")}</span>
-          {work?.saved_at && (
+          {!showMissing && work?.saved_at && (
             <span className="muted">
               {t("monitor.code.savedAt", { time: showTime(work.saved_at) })}
             </span>
@@ -143,8 +179,8 @@ export default function StudentCode({
       )}
 
       <div className="student-code-cells">
-        {missing && <p className="muted">{t("monitor.code.none")}</p>}
-        {!missing &&
+        {showMissing && <p className="muted">{t("monitor.code.none")}</p>}
+        {!showMissing &&
           work?.notebook?.cells.map((cell, i) => (
             <CodeEditor
               key={`${work.version}-${cell.id}`}
