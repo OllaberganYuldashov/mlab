@@ -24,7 +24,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.audit import record
 from apps.audit.models import Action
 from apps.certificates import service as cert_service
@@ -104,8 +104,7 @@ class MyScoreView(APIView):
 
     @extend_schema(responses={200: ScoreOut}, summary="Mening yakuniy (tavsiya) ballim")
     def get(self, request: Request) -> Response:
-        student = request.user
-        assert isinstance(student, User)  # IsStudent kafolatlaydi  # noqa: S101
+        student = authed_user(request)
         membership = (
             Membership.objects.approved()
             .filter(student=student)
@@ -138,8 +137,7 @@ class StudentScoreView(APIView):
         data.is_valid(raise_exception=True)
         raw_score: Decimal | None = data.validated_data.get("score")
         reason: str = data.validated_data.get("reason", "")
-        actor = request.user
-        assert isinstance(actor, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
+        actor = authed_user(request)
         with transaction.atomic():
             # #561: talaba qatori qulfi — parallel birinchi tasdiqlashlar navbat bilan o'tadi
             # (aks holda ikkalasi ham FinalGrade topmaydi va create IntegrityError → 500 beradi).

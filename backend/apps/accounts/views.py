@@ -25,7 +25,7 @@ from rest_framework.views import APIView
 from apps.accounts.backends import LOCKED_ATTR
 from apps.accounts.models import Direction, Role, User
 from apps.accounts.net import client_ip
-from apps.accounts.permissions import IsAdmin, IsSuperAdmin
+from apps.accounts.permissions import IsAdmin, IsSuperAdmin, authed_user
 from apps.accounts.policies import RESET_ROLES, can_reset_password
 from apps.accounts.serializers import (
     ChangePasswordSerializer,
@@ -216,8 +216,7 @@ class LogoutView(APIView):
         # chiqqandan keyin hodisalar kelmasin. Ilovalar chegarasi: sections'ga kech import.
         from apps.sections.realtime import close_user_sockets
 
-        user = request.user
-        assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
+        user = authed_user(request)
         logout(request._request)
         close_user_sockets(user.pk)
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -228,8 +227,7 @@ class MeView(APIView):
 
     @extend_schema(responses={200: MeSerializer}, summary="Joriy foydalanuvchi")
     def get(self, request: Request) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
+        user = authed_user(request)
         return Response(MeSerializer(user).data)
 
 
@@ -255,8 +253,7 @@ class ChangePasswordView(APIView):
         request=ChangePasswordSerializer, responses={204: None}, summary="Parolni almashtirish"
     )
     def post(self, request: Request) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
+        user = authed_user(request)
         serializer = ChangePasswordSerializer(data=request.data, context={"user": user})
         serializer.is_valid(raise_exception=True)
         user.set_password(serializer.validated_data["new_password"])
@@ -287,8 +284,7 @@ class ResetPasswordView(APIView):
         request=None, responses={200: TemporaryPasswordSerializer}, summary="Parolni tiklash"
     )
     def post(self, request: Request, user_id: int) -> Response:
-        actor = request.user
-        assert isinstance(actor, User)  # noqa: S101
+        actor = authed_user(request)
         if actor.role not in RESET_ROLES:
             raise PermissionDenied
         temporary = secrets.token_urlsafe(12)
@@ -370,7 +366,7 @@ class InstructorCreateView(APIView):
                 )
                 record(
                     Action.INSTRUCTOR_CREATED,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=authed_user(request),
                     target=instructor,
                     after={"role": instructor.role, "student_limit": instructor.student_limit},
                 )
@@ -420,7 +416,7 @@ class InstructorLimitView(APIView):
                 instructor.save(update_fields=["student_limit", "updated_at"])
                 record(
                     Action.STUDENT_LIMIT_CHANGED,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=authed_user(request),
                     target=instructor,
                     before={"student_limit": before},
                     after={"student_limit": after},

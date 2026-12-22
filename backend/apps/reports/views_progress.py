@@ -13,8 +13,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import IsStudent, authed_user
 from apps.reports import progress
 from apps.sections.access import NOT_MEMBER
 from apps.sections.models import Membership
@@ -95,8 +94,7 @@ class MyProgressView(APIView):
 
     @extend_schema(responses={200: MyProgressOut}, summary="Mavzular progressi (CNT-12)")
     def get(self, request: Request) -> Response:
-        student = request.user
-        assert isinstance(student, User)  # IsStudent kafolatlaydi  # noqa: S101
+        student = authed_user(request)
         membership = (
             Membership.objects.approved().filter(student=student).select_related("section").first()
         )

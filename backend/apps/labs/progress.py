@@ -20,7 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.grading.models import (
     Assignment,
     Submission,
@@ -221,16 +221,13 @@ class MyLabProgressView(APIView):
         summary="Mening laboratoriyalarim progressi",
     )
     def get(self, request: Request) -> Response:
-        assert isinstance(request.user, User)  # noqa: S101 — IsStudent kafolatlaydi
+        student = authed_user(request)
         membership = (
-            Membership.objects.approved()
-            .filter(student=request.user)
-            .select_related("section")
-            .first()
+            Membership.objects.approved().filter(student=student).select_related("section").first()
         )
         if membership is None:
             raise PermissionDenied("Siz hali tasdiqlangan guruh a'zosi emassiz.")
-        return Response(student_lab_progress(request.user, membership.section))
+        return Response(student_lab_progress(student, membership.section))
 
 
 class SectionLabProgressView(APIView):

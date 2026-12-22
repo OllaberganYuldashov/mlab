@@ -26,9 +26,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
 from apps.accounts.net import client_ip
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import IsStudent, authed_user
 from apps.certificates import pdf
 from apps.certificates.models import Certificate
 from config.api import UserSettingThrottle
@@ -61,18 +60,14 @@ class CertificateDownloadThrottle(UserSettingThrottle):
     setting_name = "CERTIFICATE_DOWNLOAD_RATE"
 
 
-def _student(request: Request) -> User:
-    user = request.user
-    assert isinstance(user, User)  # IsStudent kafolatlaydi  # noqa: S101
-    return user
-
-
 class MyCertificatesView(APIView):
     permission_classes = (IsStudent,)
 
     @extend_schema(responses={200: CertificateOut(many=True)}, summary="Mening sertifikatlarim")
     def get(self, request: Request) -> Response:
-        certs = Certificate.objects.filter(student=_student(request)).order_by("-issued_at", "-id")
+        certs = Certificate.objects.filter(student=authed_user(request)).order_by(
+            "-issued_at", "-id"
+        )
         data: Any = CertificateOut(certs, many=True, context={"request": request}).data
         return Response(data)
 
@@ -89,7 +84,7 @@ class MyCertificatePdfView(APIView):
     )
     def get(self, request: Request, number: str) -> HttpResponse:
         cert = Certificate.objects.filter(
-            student=_student(request), number=number, revoked_at__isnull=True
+            student=authed_user(request), number=number, revoked_at__isnull=True
         ).first()
         if cert is None:
             raise NotFound

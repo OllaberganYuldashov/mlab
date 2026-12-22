@@ -18,7 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from django.db.models import QuerySet
-from rest_framework.exceptions import NotFound, PermissionDenied
+from rest_framework.exceptions import NotAuthenticated, NotFound, PermissionDenied
 
 from apps.accounts.models import Role, User
 from apps.courses.models import Course, Topic
@@ -85,7 +85,8 @@ def approved_membership_topic(
     boshqa kurs mavzusi borligi oshkor bo'lmaydi). Guruhda qat'iy ketma-ketlik yoqilgan va `stage`
     yopiq — 403 `sequence_locked` (ACC-13). Chaqiruvchi view `IsStudent` bilan himoyalangan.
     """
-    assert isinstance(user, User)  # IsStudent kafolatlaydi  # noqa: S101
+    if not (isinstance(user, User) and user.is_authenticated and user.is_active):
+        raise NotAuthenticated
     section = approved_section(user)
     topic = Topic.objects.filter(course_id=section.course_id, code=code).first()
     if topic is None:

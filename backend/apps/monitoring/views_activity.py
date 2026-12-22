@@ -20,8 +20,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, authed_user
 from apps.labs.models import LabEvent, LabEventKind
 from apps.monitoring import activity
 from apps.monitoring.models import ActivityEvent, ActivityKind, UserSession
@@ -123,16 +122,14 @@ class MyActivityView(APIView):
 
     @extend_schema(responses={200: ActivityOut}, summary="Mening faolligim (RPT-03)")
     def get(self, request: Request) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
+        user = authed_user(request)
         return Response(
             _report(user.pk, LabEvent.objects.filter(student=user, kind__in=PASTE_KINDS))
         )
 
     @extend_schema(request=PageViewIn, responses={204: None}, summary="Sahifa ko'rildi (RPT-03)")
     def post(self, request: Request) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
+        user = authed_user(request)
         data = PageViewIn(data=request.data)
         data.is_valid(raise_exception=True)
         try:

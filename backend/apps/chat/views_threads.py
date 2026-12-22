@@ -20,7 +20,7 @@ from rest_framework.throttling import UserRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.chat import realtime, threads
 from apps.chat.models import ChatThreadState
 from apps.chat.serializers import _MESSAGE_FIELDS
@@ -104,12 +104,6 @@ def _thread_out(key: str, state: ChatThreadState | None, unread: int) -> dict[st
     }
 
 
-def _user(request: Request) -> User:
-    user = request.user
-    assert isinstance(user, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
-    return user
-
-
 def _list(section: Section, viewer: User) -> Response:
     items, states, last = threads.list_threads(section, viewer)
     out = []
@@ -153,7 +147,7 @@ class MyThreadsView(APIView):
 
     @extend_schema(responses={200: ThreadListOut}, summary="Suhbatlar ro'yxati (talaba)")
     def get(self, request: Request) -> Response:
-        user = _user(request)
+        user = authed_user(request)
         return _list(_own_section(user), user)
 
 
@@ -168,7 +162,7 @@ class MyThreadView(APIView):
         summary="Suhbat holati: o'qildi, ovozsiz, qadalgan (talaba)",
     )
     def put(self, request: Request, key: str) -> Response:
-        user = _user(request)
+        user = authed_user(request)
         return _update(_own_section(user), user, key, request)
 
 
@@ -178,7 +172,7 @@ class MyMessageHideView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Xabarni faqat menda o'chirish")
     def post(self, request: Request, message_id: int) -> Response:
-        user = _user(request)
+        user = authed_user(request)
         return _hide(_own_section(user), user, message_id)
 
 
@@ -187,7 +181,7 @@ class SectionThreadsView(APIView):
 
     @extend_schema(responses={200: ThreadListOut}, summary="Suhbatlar ro'yxati (o'qituvchi)")
     def get(self, request: Request, section_id: int) -> Response:
-        return _list(visible_section(request.user, section_id), _user(request))
+        return _list(visible_section(request.user, section_id), authed_user(request))
 
 
 class SectionThreadView(APIView):
@@ -201,7 +195,9 @@ class SectionThreadView(APIView):
         summary="Suhbat holati (o'qituvchi)",
     )
     def put(self, request: Request, section_id: int, key: str) -> Response:
-        return _update(visible_section(request.user, section_id), _user(request), key, request)
+        return _update(
+            visible_section(request.user, section_id), authed_user(request), key, request
+        )
 
 
 class SectionMessageHideView(APIView):
@@ -212,4 +208,4 @@ class SectionMessageHideView(APIView):
         request=None, responses={204: None}, summary="Xabarni faqat menda o'chirish (o'qituvchi)"
     )
     def post(self, request: Request, section_id: int, message_id: int) -> Response:
-        return _hide(visible_section(request.user, section_id), _user(request), message_id)
+        return _hide(visible_section(request.user, section_id), authed_user(request), message_id)

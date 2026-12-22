@@ -20,6 +20,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Profile, ProfilePhoto, User
+from apps.accounts.permissions import authed_user
 from apps.accounts.profiles import (
     can_view_photo,
     can_view_profile,
@@ -43,12 +44,6 @@ class ProfileWriteThrottle(UserSettingThrottle):
     methods = ("PATCH", "PUT", "DELETE")
 
 
-def _user(request: Request) -> User:
-    user = request.user
-    assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
-    return user
-
-
 def _profile_out(user: User, profile: Profile | None) -> dict[str, Any]:
     return {
         "bio": profile.bio if profile else "",
@@ -67,7 +62,7 @@ class MyProfileView(APIView):
 
     @extend_schema(responses={200: ProfileSerializer}, summary="O'z profilim")
     def get(self, request: Request) -> Response:
-        user = _user(request)
+        user = authed_user(request)
         profile = Profile.objects.filter(user=user).first()
         return Response(_profile_out(user, profile))
 
@@ -75,7 +70,7 @@ class MyProfileView(APIView):
         request=ProfileSerializer, responses={200: ProfileSerializer}, summary="Profilni tahrirlash"
     )
     def patch(self, request: Request) -> Response:
-        user = _user(request)
+        user = authed_user(request)
         serializer = ProfileSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
@@ -113,7 +108,7 @@ class MyProfilePhotoView(APIView):
         summary="Profil rasmini yuklash",
     )
     def put(self, request: Request) -> Response:
-        user = _user(request)
+        user = authed_user(request)
         uploaded = request.FILES.get("photo")
         if uploaded is None:
             raise ValidationError({"photo": ["Rasm fayli tanlanmagan."]})
@@ -141,7 +136,7 @@ class MyProfilePhotoView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Profil rasmini o'chirish")
     def delete(self, request: Request) -> Response:
-        user = _user(request)
+        user = authed_user(request)
         ProfilePhoto.objects.filter(user=user).delete()
         user._state.fields_cache.pop("profile_photo", None)  # eskirgan bog'liq obyekt keshi
         return Response(status=status.HTTP_204_NO_CONTENT)
@@ -154,7 +149,7 @@ class UserProfileView(APIView):
 
     @extend_schema(responses={200: UserProfileSerializer}, summary="Foydalanuvchi profili")
     def get(self, request: Request, user_id: int) -> Response:
-        viewer = _user(request)
+        viewer = authed_user(request)
         owner = (
             User.objects.filter(pk=user_id)
             .select_related("profile_photo")
@@ -179,7 +174,7 @@ class ProfilePhotoView(APIView):
         responses={(200, "image/*"): OpenApiTypes.BINARY}, summary="Profil rasmi (ruxsat bilan)"
     )
     def get(self, request: Request, token: str) -> HttpResponse:
-        viewer = _user(request)
+        viewer = authed_user(request)
         if not (32 <= len(token) <= 64 and set(token) <= _TOKEN_CHARS):
             raise NotFound
         photo = ProfilePhoto.objects.select_related("user").filter(token=token).first()

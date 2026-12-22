@@ -14,12 +14,27 @@ from __future__ import annotations
 
 from typing import Any, ClassVar
 
+from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
+from rest_framework.exceptions import NotAuthenticated
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
+
+
+def authed_user(request: HttpRequest | Request) -> User:
+    """So'rovdan tizimga kirgan faol foydalanuvchini aniq `User` tipida qaytaradi (NFR-08).
+
+    Ruxsat sinflari (`IsAuthenticated`, `IsStudent`, ...) kirishni allaqachon tekshirgan;
+    bu yordamchi `type: ignore` va `python -O` da o'chib ketadigan `assert` tekshiruvlari
+    o'rnini bosadi.
+    """
+    user = request.user
+    if isinstance(user, User) and user.is_authenticated and user.is_active:
+        return user
+    raise NotAuthenticated
 
 
 def has_role(user: Any, *roles: Role) -> bool:

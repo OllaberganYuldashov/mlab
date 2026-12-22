@@ -14,8 +14,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.audit import record
 from apps.audit.models import Action
 from apps.sections.access import visible_sections
@@ -45,7 +44,7 @@ class DeadlineListView(APIView):
         summary="Guruhning mustaqil topshiriq muddatlari",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        section = visible_sections(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
+        section = visible_sections(authed_user(request)).filter(pk=section_id).first()
         if section is None:
             raise NotFound
         deadlines = IndependentDeadline.objects.filter(section=section).order_by("assignment")
@@ -72,8 +71,9 @@ class DeadlineDetailView(APIView):
         data = DeadlinePutSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         due_at = data.validated_data["due_at"]
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
             deadline = IndependentDeadline.objects.filter(section=section, assignment=code).first()
             before = api_datetime(deadline.due_at) if deadline else None
             if deadline is None:
@@ -83,7 +83,7 @@ class DeadlineDetailView(APIView):
                 deadline.save()
                 record(
                     Action.DEADLINE_CHANGED,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=actor,
                     target=deadline,
                     before={"due_at": before},
                     after={"due_at": api_datetime(due_at)},
@@ -93,13 +93,14 @@ class DeadlineDetailView(APIView):
     @extend_schema(request=None, responses={204: None}, summary="Muddatni olib tashlash")
     def delete(self, request: Request, section_id: int, code: str) -> Response:
         code = self._code(code)
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
             deadline = IndependentDeadline.objects.filter(section=section, assignment=code).first()
             if deadline is not None:
                 record(
                     Action.DEADLINE_CHANGED,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=actor,
                     target=deadline,
                     before={"due_at": api_datetime(deadline.due_at)},
                     after={"due_at": None},
@@ -118,8 +119,7 @@ class MyDeadlinesView(APIView):
         summary="Mening mustaqil topshiriq muddatlarim",
     )
     def get(self, request: Request) -> Response:
-        student = request.user
-        assert isinstance(student, User)  # noqa: S101
+        student = authed_user(request)
         membership = Membership.objects.approved().filter(student=student).first()
         if membership is None:
             return Response({"deadlines": []})

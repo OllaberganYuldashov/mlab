@@ -15,7 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import IsStudent, authed_user
 from apps.courses.models import Course, Question, QuizAttempt, Topic
 from apps.courses.quiz import (
     QuizRefused,
@@ -58,9 +58,9 @@ AttemptOut = inline_serializer(
 )
 
 
-def _student_topic(user: Any, code: str) -> tuple[User, Course, Topic]:
+def _student_topic(request: Request, code: str) -> tuple[User, Course, Topic]:
+    user = authed_user(request)
     course = _course_for(user)
-    assert isinstance(user, User)  # noqa: S101 — IsStudent va _course_for kafolatlaydi
     topic = Topic.objects.filter(course=course, code=code).first()
     if topic is None:
         raise NotFound
@@ -136,7 +136,7 @@ class QuizSummaryView(APIView):
         responses={200: QuizSummaryOut}, summary="Mavzu testi: sozlamalar va mening urinishlarim"
     )
     def get(self, request: Request, code: str) -> Response:
-        student, course, topic = _student_topic(request.user, code)
+        student, course, topic = _student_topic(request, code)
         return Response(summary_payload(student, course, topic, preview=False))
 
 
@@ -163,7 +163,7 @@ class QuizStartView(APIView):
         request=None, responses={200: AttemptOut, 201: AttemptOut}, summary="Testni boshlash"
     )
     def post(self, request: Request, code: str) -> Response:
-        student, course, topic = _student_topic(request.user, code)
+        student, course, topic = _student_topic(request, code)
         try:
             attempt, created = start_attempt(student, course, topic)
         except QuizRefused as exc:

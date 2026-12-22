@@ -17,7 +17,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, authed_user
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import MAX_LATE_HOURS, AiMode
@@ -93,7 +93,7 @@ class SectionSettingsView(APIView):
     parser_classes = (JSONParser,)
 
     def _visible(self, request: Request, section_id: int) -> Section:
-        visible = visible_sections(request.user)  # type: ignore[arg-type]
+        visible = visible_sections(authed_user(request))
         section = visible.select_related("course").filter(pk=section_id).first()
         if section is None:
             raise NotFound
@@ -111,12 +111,13 @@ class SectionSettingsView(APIView):
     def patch(self, request: Request, section_id: int) -> Response:
         data = OverridesSerializer(data=request.data, partial=True)
         data.is_valid(raise_exception=True)
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
             changes = {
                 k: v for k, v in data.validated_data.items() if k in (*OVERRIDABLE, *SECTION_ONLY)
             }
-            _apply(request.user, section, changes)  # type: ignore[arg-type]
+            _apply(actor, section, changes)
         return Response(_payload(section))
 
 
@@ -128,7 +129,8 @@ class AiSwitchView(APIView):
 
     @extend_schema(request=None, responses={200: SettingsOut})
     def post(self, request: Request, section_id: int) -> Response:
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
-            _apply(request.user, section, {"ai_enabled": self.enable})  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
+            _apply(actor, section, {"ai_enabled": self.enable})
         return Response(_payload(section))

@@ -19,6 +19,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.admin_access import RoleAccessAdmin
 from apps.accounts.models import Role
+from apps.accounts.permissions import authed_user
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import Course, LectureImage, LectureStep, Question, Topic
@@ -42,7 +43,7 @@ class ContentAdmin(RoleAccessAdmin):
         if before:
             record(
                 Action.CONTENT_EDITED,
-                actor=request.user,  # type: ignore[arg-type]
+                actor=authed_user(request),
                 target=obj,
                 before=before,
                 after={k: getattr(obj, k) for k in before},

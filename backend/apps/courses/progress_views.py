@@ -16,8 +16,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import IsStudent, authed_user
 from apps.courses import progress
 from apps.courses.models import LectureStep, Topic
 from apps.courses.views import _course_for
@@ -66,9 +65,8 @@ class LectureProgressView(APIView):
         summary="Ma'ruzaning ko'rilgan qadami (CNT-12)",
     )
     def post(self, request: Request, code: str) -> Response:
-        course = _course_for(request.user)
-        student = request.user
-        assert isinstance(student, User)  # IsStudent va _course_for kafolatlaydi  # noqa: S101
+        student = authed_user(request)
+        course = _course_for(student)
         topic = Topic.objects.filter(course=course, code=code).select_related("lecture").first()
         lecture = getattr(topic, "lecture", None) if topic else None
         if topic is None or lecture is None:

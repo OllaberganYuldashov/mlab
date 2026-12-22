@@ -25,8 +25,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, authed_user
 from apps.audit import record, text_digest
 from apps.audit.models import Action
 from apps.courses.models import Topic
@@ -200,8 +199,7 @@ class IntegrityNoteView(APIView):
         data = _NoteIn(data=request.data)
         data.is_valid(raise_exception=True)
         text = data.validated_data["text"]
-        actor = request.user
-        assert isinstance(actor, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
+        actor = authed_user(request)
         with transaction.atomic():
             existing = (
                 IntegrityNote.objects.select_for_update()

@@ -17,8 +17,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, authed_user
 from apps.courses.models import Topic
 from apps.grading import results, variants
 from apps.grading.models import (
@@ -185,10 +184,9 @@ class StudentLevelView(APIView):
         membership, assignment = _section_student(request.user, section_id, code, student_id)
         data = _LevelIn(data=request.data)
         data.is_valid(raise_exception=True)
-        assert isinstance(request.user, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
         try:
             record, changed = variants.set_level(
-                membership.student, assignment, data.validated_data["level"], request.user
+                membership.student, assignment, data.validated_data["level"], authed_user(request)
             )
         except variants.LevelLocked:
             return Response(

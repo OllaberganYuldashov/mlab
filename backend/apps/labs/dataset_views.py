@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from django.db import IntegrityError, transaction
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
@@ -14,7 +12,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import IsStudent, authed_user
 from apps.courses.models import Dataset
 from apps.labs.models import DatasetLabWork
 from apps.labs.notebook import NotebookError, notebook_validation_error, validate_notebook
@@ -50,8 +48,8 @@ DatasetSaveOut = inline_serializer(
 )
 
 
-def _student_dataset(user: Any, name: str) -> tuple[User, Dataset]:
-    assert isinstance(user, User)  # IsStudent kafolatlaydi  # noqa: S101
+def _student_dataset(request: Request, name: str) -> tuple[User, Dataset]:
+    user = authed_user(request)
     membership = (
         Membership.objects.approved().filter(student=user).select_related("section").first()
     )
@@ -74,7 +72,7 @@ class DatasetLabWorkView(APIView):
 
     @extend_schema(responses={200: DatasetWorkOut}, summary="Dataset erkin laboratoriyasi")
     def get(self, request: Request, name: str) -> Response:
-        student, dataset = _student_dataset(request.user, name)
+        student, dataset = _student_dataset(request, name)
         work = DatasetLabWork.objects.filter(student=student, dataset=dataset).first()
         return Response(
             {
@@ -97,7 +95,7 @@ class DatasetLabWorkView(APIView):
         summary="Dataset erkin laboratoriyasi avtosaqlashi",
     )
     def put(self, request: Request, name: str) -> Response:
-        student, dataset = _student_dataset(request.user, name)
+        student, dataset = _student_dataset(request, name)
         data = request.data if isinstance(request.data, dict) else {}
         version = data.get("version")
         if type(version) is not int or version < 0:

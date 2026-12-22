@@ -22,6 +22,7 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.admin_access import RoleAccessAdmin
 from apps.accounts.models import Direction, Role, User
+from apps.accounts.permissions import authed_user
 from apps.audit import record
 from apps.audit.models import Action
 
@@ -53,18 +54,18 @@ class DirectionAdmin(RoleAccessAdmin):
         )
         with transaction.atomic():
             super().save_model(request, obj, form, change)
-            actor = request.user
+            actor = authed_user(request)
             if not change:
                 record(
                     Action.DIRECTION_CREATED,
-                    actor=actor,  # type: ignore[arg-type]
+                    actor=actor,
                     target=obj,
                     after={"name": obj.name},
                 )
             elif previous_name != obj.name:
                 record(
                     Action.DIRECTION_UPDATED,
-                    actor=actor,  # type: ignore[arg-type]
+                    actor=actor,
                     target=obj,
                     before={"name": previous_name},
                     after={"name": obj.name},
@@ -74,7 +75,7 @@ class DirectionAdmin(RoleAccessAdmin):
         with transaction.atomic():
             record(
                 Action.DIRECTION_DELETED,
-                actor=request.user,  # type: ignore[arg-type]
+                actor=authed_user(request),
                 target=obj,
                 before={"name": obj.name},
             )
@@ -82,11 +83,12 @@ class DirectionAdmin(RoleAccessAdmin):
 
     def delete_queryset(self, request: HttpRequest, queryset: QuerySet[Direction]) -> None:
         items = list(queryset)
+        actor = authed_user(request)
         with transaction.atomic():
             for obj in items:
                 record(
                     Action.DIRECTION_DELETED,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=actor,
                     target=obj,
                     before={"name": obj.name},
                 )
@@ -142,16 +144,17 @@ class UserAdmin(RoleAccessAdmin):
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[User]:
         qs = super().get_queryset(request)
-        if request.user.role == Role.ADMIN:  # type: ignore[union-attr]
+        if authed_user(request).role == Role.ADMIN:
             # Admin faqat o'qituvchi va talabalarni boshqaradi; boshqa xodimlar unga ko'rinmaydi.
             return qs.filter(role__in=(Role.INSTRUCTOR, Role.STUDENT))
         return qs
 
     def get_readonly_fields(self, request: HttpRequest, obj: Any = None) -> tuple[str, ...]:
         readonly: tuple[str, ...] = self._always_readonly
-        if request.user.role != Role.SUPER_ADMIN:  # type: ignore[union-attr]
+        actor = authed_user(request)
+        if actor.role != Role.SUPER_ADMIN:
             readonly = (*readonly, "role")
-        if obj is not None and obj.pk == request.user.pk:
+        if obj is not None and obj.pk == actor.pk:
             # O'zini pasaytirish yoki o'chirib qo'yish — tizimni boshqaruvchisiz qoldirishi mumkin.
             readonly = (*readonly, "role", "is_active")
         return tuple(dict.fromkeys(readonly))
@@ -159,7 +162,7 @@ class UserAdmin(RoleAccessAdmin):
     def has_change_permission(self, request: HttpRequest, obj: Any = None) -> bool:
         if not super().has_change_permission(request, obj):
             return False
-        if obj is not None and request.user.role == Role.ADMIN:  # type: ignore[union-attr]
+        if obj is not None and authed_user(request).role == Role.ADMIN:
             return obj.role in (Role.INSTRUCTOR, Role.STUDENT)
         return True
 
@@ -174,17 +177,18 @@ class UserAdmin(RoleAccessAdmin):
         super().save_model(request, obj, form, change)
         if not change:
             return
+        actor = authed_user(request)
         if previous.get("role") == Role.STUDENT and obj.role != Role.STUDENT:
             # #564: ilovalar chegarasi — sections'ga kech import (u accounts'ni import qiladi).
             from apps.sections.services import close_memberships_after_role_change
 
-            close_memberships_after_role_change(request.user, obj)  # type: ignore[arg-type]
+            close_memberships_after_role_change(actor, obj)
         for key, action in _AUDITED.items():
             # changed_data emas — clean() o'zgartirgan qiymat (limit tozalanishi) ham yoziladi.
             if key in previous and previous[key] != getattr(obj, key):
                 record(
                     action,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=actor,
                     target=obj,
                     before={key: previous[key]},
                     after={key: getattr(obj, key)},

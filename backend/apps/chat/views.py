@@ -29,7 +29,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.chat.models import (
     ChatMessage,
     ChatMessageRecipient,
@@ -69,8 +69,7 @@ class MyChatView(APIView):
         summary="Guruh chati tarixi",
     )
     def get(self, request: Request) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # noqa: S101
+        user = authed_user(request)
         return _history(_own_section(user), request, viewer=user)
 
     @extend_schema(
@@ -87,8 +86,7 @@ class MyChatRecipientsView(APIView):
 
     @extend_schema(responses={200: RecipientsOut}, summary="Guruh chati qabul qiluvchilari")
     def get(self, request: Request) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # noqa: S101
+        user = authed_user(request)
         section = _own_section(user)
         peers = (
             Membership.objects.approved()
@@ -127,8 +125,7 @@ class SectionChatView(APIView):
         summary="Guruh chati (o'qituvchi)",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # noqa: S101
+        user = authed_user(request)
         return _history(self._section(request, section_id), request, viewer=user)
 
     @extend_schema(

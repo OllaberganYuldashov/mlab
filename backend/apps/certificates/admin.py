@@ -18,7 +18,8 @@ from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.admin_access import RoleAccessAdmin
-from apps.accounts.models import Role, User
+from apps.accounts.models import Role
+from apps.accounts.permissions import authed_user
 from apps.certificates import service
 from apps.certificates.models import MIN_SCORE, Certificate
 from apps.grading.models import FinalGrade
@@ -99,8 +100,7 @@ class CertificateAdmin(RoleAccessAdmin):
         return _SHOWN
 
     def save_model(self, request: HttpRequest, obj: Certificate, form: Any, change: bool) -> None:
-        actor = request.user
-        assert isinstance(actor, User)  # has_change_permission kafolatlaydi  # noqa: S101
+        actor = authed_user(request)
         try:
             service.revoke(obj.pk, actor=actor, reason=form.cleaned_data["revoke_reason"])
         except service.AlreadyRevokedError:

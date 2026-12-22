@@ -20,8 +20,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.courses.models import Topic
 from apps.monitoring.models import MESSAGE_MAX_LENGTH, InstructorMessage
 from apps.sections.access import approved_membership_topic, visible_section_id
@@ -84,8 +83,7 @@ class SectionMessageView(APIView):
         member = Membership.objects.approved().filter(section=section, student_id=student_id)
         if topic is None or not member.exists():
             raise NotFound
-        sender = request.user
-        assert isinstance(sender, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
+        sender = authed_user(request)
         message = InstructorMessage.objects.create(
             section=section,
             topic=topic,

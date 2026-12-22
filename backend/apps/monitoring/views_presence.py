@@ -18,8 +18,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.courses.models import Topic
 from apps.monitoring import activity, presence
 from apps.monitoring.models import STEP_MAX_LENGTH, PresenceKind
@@ -117,8 +116,7 @@ class MyPresenceView(APIView):
         request=PresenceIn, responses={204: None}, summary="Onlayn holat va joriy faoliyat (MON-09)"
     )
     def post(self, request: Request) -> Response:
-        student = request.user
-        assert isinstance(student, User)  # IsStudent kafolatlaydi  # noqa: S101
+        student = authed_user(request)
         membership = (
             Membership.objects.approved().filter(student=student).select_related("section").first()
         )
@@ -169,6 +167,4 @@ class LiveCountView(APIView):
 
     @extend_schema(responses={200: LiveCountOut()}, summary="Jonli (N): o'z guruhlarim (MON-10)")
     def get(self, request: Request) -> Response:
-        user = request.user
-        assert isinstance(user, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
-        return Response(presence.live(user))
+        return Response(presence.live(authed_user(request)))

@@ -23,8 +23,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, authed_user
 from apps.courses.models import QuizAttempt, Topic
 from apps.courses.quiz import (
     QuizRefused,
@@ -47,12 +46,6 @@ from apps.sections.access import visible_section
 from apps.sections.models import Section
 
 
-def _user(request: Request) -> User:
-    user = request.user
-    assert isinstance(user, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
-    return user
-
-
 def _section_topic(request: Request, section_id: int, code: str) -> tuple[Section, Topic]:
     """Ko'rinadigan guruh va uning kursidagi mavzu; guruh yoki mavzu yo'q — 404."""
     section = visible_section(request.user, section_id)
@@ -67,7 +60,7 @@ def _own_preview(request: Request, section_id: int, attempt_id: int) -> QuizAtte
     section = visible_section(request.user, section_id)
     attempt = QuizAttempt.objects.filter(
         pk=attempt_id,
-        student_id=_user(request).pk,
+        student_id=authed_user(request).pk,
         preview=True,
         topic__course_id=section.course_id,
     ).first()
@@ -85,7 +78,7 @@ class PreviewQuizSummaryView(APIView):
     )
     def get(self, request: Request, section_id: int, code: str) -> Response:
         section, topic = _section_topic(request, section_id, code)
-        return Response(summary_payload(_user(request), section.course, topic, preview=True))
+        return Response(summary_payload(authed_user(request), section.course, topic, preview=True))
 
 
 class PreviewQuizStartView(APIView):
@@ -100,7 +93,9 @@ class PreviewQuizStartView(APIView):
     def post(self, request: Request, section_id: int, code: str) -> Response:
         section, topic = _section_topic(request, section_id, code)
         try:
-            attempt, created = start_attempt(_user(request), section.course, topic, preview=True)
+            attempt, created = start_attempt(
+                authed_user(request), section.course, topic, preview=True
+            )
         except QuizRefused as exc:
             return _refused(exc)
         return Response(
@@ -142,7 +137,7 @@ class PreviewQuizAnswersView(APIView):
         attempt = _own_preview(request, section_id, attempt_id)
         answers = _parse_answers(request.data)
         try:
-            save_answers(attempt.pk, _user(request), answers, preview=True)
+            save_answers(attempt.pk, authed_user(request), answers, preview=True)
         except QuizRefused as exc:
             return _refused(exc)
         except ValueError as exc:
@@ -167,7 +162,7 @@ class PreviewQuizSubmitView(APIView):
         attempt = _own_preview(request, section_id, attempt_id)
         answers = _parse_answers(request.data)
         try:
-            done = submit_attempt(attempt.pk, _user(request), answers, preview=True)
+            done = submit_attempt(attempt.pk, authed_user(request), answers, preview=True)
         except QuizRefused as exc:
             return _refused(exc)
         except ValueError as exc:

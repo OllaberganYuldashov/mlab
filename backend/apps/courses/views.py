@@ -24,6 +24,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
+from apps.accounts.permissions import authed_user
 from apps.courses.models import (
     LICENSES,
     Course,
@@ -196,8 +197,7 @@ class LectureView(APIView):
         lecture = getattr(topic, "lecture", None) if topic else None
         if topic is None or lecture is None:
             raise NotFound
-        assert isinstance(request.user, User)  # _course_for kafolatlaydi  # noqa: S101
-        ensure_topic_unlocked(request.user, topic, Stage.TOPIC)  # ACC-13: N+1 ma'ruzasi
+        ensure_topic_unlocked(authed_user(request), topic, Stage.TOPIC)  # ACC-13: N+1 ma'ruzasi
         images = dict(LectureImage.objects.filter(topic=topic).values_list("name", "sha256"))
         steps = LectureStep.objects.filter(lecture=lecture).order_by("order")
         siblings = Topic.objects.filter(course=course).order_by("order")
