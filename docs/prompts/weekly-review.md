@@ -16,6 +16,9 @@ Bu haftalik review run. Yangi funksiya yozma.
 2b. merge-gate orqali avtomatik merge bo'lgan PR'larni alohida tekshir: test o'chirilmaganmi, skip/xfail
    qo'shilmaganmi, coverage tushmaganmi, talab ID'lari to'g'rimi. Shubha bo'lsa — alert:red-light emas,
    status:ready tuzatish issue'si va hisobotda alohida qator.
+2c. Yopiq kontent (ADR-0014): yopiq repo ulangan bo'lsa uning papkasida `scripts/check-private.sh` (mlab `main`, to'liq).
+   Jadvalni hisobotga yoz; loglardagi test matnini yozma. Yiqilsa — status:ready tuzatish issue'si (matnsiz). Hafta ichida
+   kontent, baholash yoki sandbox'ga tekkan PR'larda jadval borligini tekshir. Repo ulanmagan bo'lsa — hisobotda alohida qator.
 3. tech-debt bo'yicha eng muhim 3 ta qarzni issue qilib yoz.
 4. Sog'liq tendensiyasini yoz: bug'lar soni, rad etilgan PR'lar, qizil/sariq holatlar,
    oxirgi good-* teg sanasi. Tendensiya yomonlashsa, buni xulosada alohida ko'rsat.

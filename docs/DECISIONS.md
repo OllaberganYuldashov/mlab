@@ -4,6 +4,8 @@
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
 ## 2026-12-22 (sessiyada)
+- **Yopiq kontent tekshiruvi GitHub Actions'siz:** private repo uchun billing tuzatilmaydi; `check-private.sh` ni sessiya yuritadi — kontent, baholash,
+  sandbox yoki kontent yuklovchisi o'zgargan PR'da merge'dan oldin va haftada bir marta (ADR-0014, `nightly-run.md`).
 - **Yopiq kontentni ajratish, 0-bosqich:** yashirin testlar, yechimlar, variantlar va mavzu testlari `MLab-content-private` ga
   ko'chadi, `content/` ustiga overlay qilinadi (ADR-0014). PR-1 — skript va testlar; fayllarni o'chirish va deploy — PR-2, egasi merge qiladi.
 
