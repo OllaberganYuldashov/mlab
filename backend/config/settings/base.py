@@ -92,6 +92,8 @@ MIDDLEWARE = [
     "config.observability.RequestIdMiddleware",
     # NFR-17 (#551): 5xx javoblar hisoblagichi (Redis daqiqalik kalit) — email ogohlantirish uchun.
     "apps.monitoring.alerts.ServerErrorCounterMiddleware",
+    # Shaxsiy ma'lumot umumiy kompyuterning brauzer keshida qolmaydi (#320).
+    "config.middleware.ApiNoStoreMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.locale.LocaleMiddleware",

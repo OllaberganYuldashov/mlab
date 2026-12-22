@@ -7,7 +7,8 @@ Karta (`build`) — so'rovlar soni yozuvlar va guruh hajmiga bog'liq emas; har r
 `{"total", "items"}` (oxirgi `CARD_LIMIT`). Ma'lumot minimalligi — ataylab kiritilmaydi:
 - kod, runner'ning xom natijasi (yashirin test nomi va xabari — AGR-05), variant seed'i;
 - sessiya kaliti xeshi, bio, parol va akkaunt bayroqlari;
-- AI javobi (to'liq jurnal — `tutor-log`, AI-06), boshqa guruh/kursdagi yozuvlar.
+- AI javobi (to'liq jurnal — `tutor-log`, AI-06), boshqa kursdagi yozuvlar. Shu kursning oldingi
+  guruhidagi a'zolik, topshirish va testlar esa bor: ko'chirilgan talabaning tarixi uzilmaydi.
 
 Lenta (`feed_page`) — uch manba bitta vaqt o'qida: sahifa/kirish hodisalari (`ActivityEvent`), shu
 guruhdagi lab hodisalari (`LabEvent`) va shu kurs topshirishlari (`Submission`). Keyset
