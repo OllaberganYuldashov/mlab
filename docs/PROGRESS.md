@@ -4,41 +4,39 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-21, run 1/2): main CI yashil (`16f2729` → `8bd855b`), lokal backend 2433 (96,4%),
-  frontend 508–510 (93,5%), e2e 117; ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
-  `e2e/gradebook.spec.ts` "flaky" emas edi — haqiqiy race (#702, PR #703 bilan tuzatildi).
+- Holat: **Sariq → tuzatildi** (2026-12-22): #701 dan keyin main CI (`706ae10`) "CODEMAP eskirmagan" qadamida yiqildi;
+  `docs/CODEMAP.md` PR #705 da yangilandi (1-urinish). Oxirgi to'liq lokal testlar — `63fbbdc` da: backend 2408 (96,4%),
+  frontend 508 (93,5%), e2e 117. Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
 
 ## Hozirgi holat
-- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #320 (yakun) — `blocked`.
+- Reliz **R1 (MVP)**: I3 va I4 **yopildi** (#167, #233). I5 qoldig'i: #320 (yakun) — `ready` (12-22), `effort:high`.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
-- **Yopiq kontent (ADR-0014):** PR-1 — overlay, public-only rejim, testlar yopiq repoga; 382 fayl hali public'da. Keyin PR-2 (`needs:owner`).
+- **Yopiq kontent (ADR-0014):** PR-1 merge bo'ldi (#712); yopiq testlar — sessiyada `check-private.sh` (`nightly-run.md`). 382 fayl hali public'da, keyin PR-2 (`needs:owner`).
 - **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza, yangi mavzu tartibi, A07 → M09, A14 → M19. 7 mavzuda (M03, M06, M10, M13,
   M18, M20, M22) mos vidjet yo'q — istisno testda. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19.
 - **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
   Gemini 12-13 dan beri faol emas. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
 - **2026-12-21 run H:** #593 (PR #692), #600 (PR #696). **Run I:** #606 (`/chat`: mute/pin, Enter, drag-drop, PR #691),
   #609 (`/rating`: "Sizning o'rningiz", top-3, davr, ±5, maxfiylik, PR #698); `frontend/node_modules` symlink'i olindi.
+- **2026-12-21 run 1/2:** #575 LAN pilot (PR #701, 12-22 da main'da); #702 jurnal modali race (PR #703).
+- **2026-12-22 run 2/2:** kod yo'q; bog'liqligi yopilgan #320, #590, #604, #605 `ready` qilindi.
 
 ## Keyingi task
-- Claude: I6 dagi qolgan `agent:claude` ready issue'lar (egasi navbatni belgilaydi).
-  Hozir Claude uchun boshqa `status:ready` issue yo'q — egasi navbatni belgilaydi (Gemini navbati: 12 issue).
-- Gemini: #580, #581, #591, #596–#598, #601–#603, #607, #631, #676.
+- Claude: **#320** (I5 yakuni), #724 — `effort:high`; #722, #723, #726 — `medium`; #725 — `low`.
+  `needs:owner` + `ready`: #721 (SRS), #727 (sandbox).
+- Gemini: ko'rib chiqish kutilmoqda — PR #713, #734, #736, #738–#740; #729–#733 `blocked`.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
-- **#579** — mock-up tayyor bo'lgach variant tanlash (lab va monitor).
-- **#644 modul kartochkalari (CNT-12):** mavzular modullarga qanday bo'linadi — A `meta.yaml` da `module` (tavsiya),
-  B `course.yaml` da `modules` ro'yxati, C avtomatik 4 tadan?
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
 - **#572 (AGR-10)** — ikkala subtask merge bo'lgan; yopish huquqi run'da rad etildi — egasi yopadi.
-- **PR #701 (#575, `needs:owner`)** — LAN pilot: `deploy/compose.lan.yaml`, `lib.sh`, `smoke.sh`, `lan.env.example`.
 - **#278:** PR'ni egasi ochadi; keyin `AUTO_MERGE_TOKEN`. Auto-merge: **o'chiq** — merge skript bilan.
 - Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
   `ALERT_EMAIL_TO` + `EMAIL_HOST`/`EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` (#551), `BACKUP_AGE_RECIPIENT` + `apt install age`
   (#549), `REDIS_PASSWORD` (#544, PR #627).
-- Server/LAN pilot sanasi — egasida (LAN profili #575); yopiq repo: PR merge, default branch → `main`, serverda deploy key (yo'riqnoma, 5-bo'lim).
+- Server/LAN pilot sanasi — egasida (LAN profili #575); yopiq repo: PR #1 merge, serverda deploy key (yo'riqnoma, 5-bo'lim).
 
 ## Tezlik va MVP prognozi
 > Har yakshanba haftalik review to'ldiradi. Ball: M = 2, S = 1.

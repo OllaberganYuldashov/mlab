@@ -101,12 +101,26 @@ Yuqoridagi prompt va `day-run.md` shu bo'limga tayanadi; havolalar: "R3" — shu
 7. **Run hajmi** (egasining 2026-11-22 qarori): har run kamida **2 ta `size:M` yoki 4 ta `size:S`**
    (M = 2 ball, S = 1 ball; maqsad ≥ 4 ball). Maqsadga yetgach ham limit qolsa — keyingi issue. Limit tugasa —
    yangi issue boshlanmaydi, boshlangani DoD bilan yopiladi yoki draft PR va PROGRESS.md'da aniq to'xtash nuqtasi.
-8. PR "ready for review" → `scripts/merge-if-green.sh <PR>`.
+8. PR "ready for review" → (kerak bo'lsa) "Yopiq kontent tekshiruvi" (pastda) → `scripts/merge-if-green.sh <PR>`.
    Kod 0: merge bo'ldi, issue yopiladi (`Closes #`), keyingi task yangilangan main'dan boshlanadi.
    Kod 1: qizil — sababini tuzat (Sariq qoidasi, ko'pi bilan 2 urinish). Kod 2: tekshiruvlar tugamadi — keyingi taskka o't,
    oxirida qayta urin. `needs:owner` bo'lsa: issue `status:review`, kunlik hisobotda ko'rsat va keyingi taskka o't.
 9. Yakunda: `docs/PROGRESS.md` (faqat holat) va dashboard — run'ning oxirgi ish PR'ida, alohida PR emas
    (yuqoridagi 8-qadam). So'ng JOURNAL (kerak bo'lsa) va **kunlik hisobot** — pastdagi "Kunlik hisobot tarkibi".
+
+## Yopiq kontent tekshiruvi (egasining 2026-12-22 qarori, ADR-0014)
+
+Yopiq repoda (`MLab-content-private`) GitHub Actions ishlamaydi, shuning uchun uning testlarini sessiya yuritadi.
+
+- **Qachon majburiy:** PR (Claude yoki Gemini) shu yo'llardan biriga tegsa — `content/`, `backend/apps/grading/`, `sandbox/`,
+  kontent yuklovchisi (`backend/apps/courses/content.py`, `aiken.py`, `management/commands/import_content.py`).
+- **Merge'dan oldin** yopiq repo ulangan sessiyada, uning papkasida: `scripts/check-private.sh refs/pull/<PR>/head` (~5–10 daqiqa, fonda).
+  Keyin PR'ga yangi commit tushsa — qayta yuritiladi.
+- **Natija:** skript chiqargan jadval PR tavsifidagi "Qanday tekshirildi" ga ko'chiriladi. Faqat jadval: to'liq loglarda yashirin
+  test matni bo'lishi mumkin, public PR, izoh yoki issue'ga yozilmaydi.
+- **Yiqilsa** — merge yo'q, Sariq qoidasi (ko'pi bilan 2 urinish).
+- **Yopiq repo ulanmagan sessiya** bunday PR'ni merge qilmaydi: PR va issue'ga `status:blocked` va izoh ("yopiq kontent tekshiruvi
+  kerak"), keyin keyingi task. Repo ulangan sessiya tekshirib, label'ni oladi va merge qiladi.
 
 ## Vazifalar va label'lar (CLAUDE.md 8-bo'limdan, #277)
 
