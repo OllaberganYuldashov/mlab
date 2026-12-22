@@ -148,7 +148,7 @@ explain: Oldindan o'qitilgan filtrlar va tasvirlarni boyitish (augmentation) kic
 
 ## Qachon CNN tanlanadi va amaliy chegaralar
 
-CNN har qanday fazoviy tuzilmaga ega ma'lumotlarda — fotosuratlar, tibbiy rentgen/MRT tasvirlari, sun'iy yo'ldosh xaritalari va hatto ovoz spektrogrammalarida — asosiy tanlovdir. Lekin oddiy jadval ma'lumotlari (masalan, bank mijozlari jadvali) uchun CNN emas, [[Random Forest|random-forest]] yoki [[gradient boosting|gradient-boosting]] samaraliroq.
+CNN har qanday fazoviy tuzilmaga ega ma'lumotlarda — fotosuratlar, tibbiy rentgen/MRT tasvirlari, sun'iy yo'ldosh xaritalari va hatto ovoz spektrogrammalarida — asosiy tanlovdir. Lekin oddiy jadval ma'lumotlari (masalan, bank mijozlari jadvali) uchun CNN emas, [[Random Forest|random-forest]] yoki gradient [[boosting]] samaraliroq.
 
 Shuningdek, data augmentation faqat **o'qitish to'plamida** qo'llanadi — test to'plami asl holicha qolishi shart, aks holda sifat bahosi buziladi.
 

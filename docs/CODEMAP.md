@@ -223,6 +223,7 @@
 - `backend/config/po.py` — NFR-14 (#562): `.po` → `.mo` kompilyatori (GNU gettext `msgfmt` o'rniga, bog'liqliksiz).
 - `backend/config/settings/base.py` — Umumiy sozlamalar. Muhitga xos fayllar: dev.py, test.py, prod.py.
 - `backend/config/settings/dev.py` — Lokal ishlab chiqish. Qiymatlar .env.example asosida (soxta).
+- `backend/config/settings/lan.py` — LAN pilot sozlamalari (ADM-05, #575): prod'dan meros, faqat HTTPS'ga bog'liq qismlar o'chadi.
 - `backend/config/settings/prod.py` — Prod sozlamalari: universitet serveri, Caddy ortida (HTTPS Caddy'da tugaydi).
 - `backend/config/settings/test.py` — Test sozlamalari (pytest).
 - `backend/config/text.py` — NFR-07, LAB-05, COM-01 (#561): matnda saqlab bo'lmaydigan belgilar — bitta umumiy tekshiruv.
@@ -232,14 +233,14 @@
 
 ## backend/tests
 
-- `backend/tests/` — 20 fayl
+- `backend/tests/` — 22 fayl
 - `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 8 fayl
 - `backend/tests/courses/` — 18 fayl
 - `backend/tests/gamification/` — 3 fayl
-- `backend/tests/grading/` — 25 fayl
+- `backend/tests/grading/` — 23 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 14 fayl
 - `backend/tests/reports/` — 4 fayl
@@ -249,7 +250,7 @@
 
 ## frontend/src
 
-- `frontend/src/App.tsx`
+- `frontend/src/App.tsx` — #596 (NFR-12): kirish talab qilmaydigan ommaviy sahifalarda birinchi yuklanishda
 - `frontend/src/Avatar.tsx` — AUTH-09 (#366): foydalanuvchi avatari — rasm bo'lsa `<img>`, bo'lmasa yoki xato bo'lsa bosh harflar.
 - `frontend/src/Breadcrumbs.tsx` — UI-07 (#347; NFR-12): sahifa yo'li (breadcrumbs) — har ichki sahifadan bosh sahifaga aniq qaytish.
 - `frontend/src/ConfirmDialog.tsx` — NFR-12 / NFR-15: xavfli amallar uchun umumiy tasdiq oynasi (focus trap, Escape, fokusni qaytarish).
@@ -258,6 +259,7 @@
 - `frontend/src/Link.tsx`
 - `frontend/src/LogoMark.tsx` — MLab logotipi belgisi (#515): "M" — neyron tarmoq grafi, o'rtadagi urg'u tugun "o'rganish" nuqtasi.
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
+- `frontend/src/SequenceLockedView.tsx` — ACC-13 (#603): qulflangan bosqich ekrani — qulf belgisi, sabab va zarur bosqichga havola.
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
 - `frontend/src/activity/usePageView.ts` — RPT-03 (#508): sahifa ko'rish va onlayn vaqt hodisalarini `/api/me/activity` ga yuborish.
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
@@ -280,6 +282,7 @@
 - `frontend/src/lab/AssignmentPanel.tsx` — Topshiriq paneli (I3-04, UI-10 #351; AGR-01, LAB-07): shart (talaba varianti bilan),
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
 - `frontend/src/lab/HelpButton.tsx` — MON-04: "✋ Yordam so'rash" — talaba qo'l ko'taradi yoki bekor qiladi. Server: `/api/labs/{code}/help`.
+- `frontend/src/lab/LabActionBar.tsx` — D-01, D-19 (#580; LAB-01, LAB-05, LAB-07, NFR-12):
 - `frontend/src/lab/NotebookView.tsx` — Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti).
 - `frontend/src/lab/RunnableCode.tsx` — CNT-02 "O'zing sinab ko'r": kod brauzerdagi Pyodide'da bajariladi (LAB-02, AGR-03).
 - `frontend/src/lab/SaveIndicator.tsx` — Avtosaqlash holati indikatori (LAB-04, LAB-05).
@@ -299,6 +302,11 @@
 - `frontend/src/lab/runtime.ts` — Sahifa tomonidagi Python muhiti (I2-13). Bitta worker — bitta Python (NFR-02: bir tab, bir interpretator).
 - `frontend/src/lab/stlite.ts` — LAB-08, ADR-0008: brauzerdagi Streamlit (stlite). Ilova kodi — notebook'dagi birinchi qatori `# app.py` bo'lgan katak.
 - `frontend/src/lab/submissions.ts` — "Topshirish" (I3-09; AGR-02, AGR-04, AGR-05, AGR-06): server API va urinish holatini kuzatish.
+- `frontend/src/lab/traceback.ts` — D-10 (#580; LAB-01): Pyodide Python traceback'ini talaba uchun tushunarli ko'rinishga keltirish.
+- `frontend/src/lab/useAssignment.ts` — Topshiriq va ko'rinadigan testlarni boshqarish hook'i (AGR-01, LAB-07; Variant B #580).
+- `frontend/src/lab/useKernelStatus.ts` — D-19 (#580; LAB-02): Python muhiti holati (loading / ready / busy).
+- `frontend/src/lab/useLabHelp.ts` — MON-04: yordam so'rash holati va toggle hook'i (Variant B #580).
+- `frontend/src/lab/useSubmissions.ts` — AGR-02, AGR-04, AGR-05, AGR-06: topshirish, navbat va urinishlar tarixi hook'i (Variant B #580).
 - `frontend/src/lab/windowWatch.ts` — #594 (ACC-06, LAB-05): laboratoriya oynasi holatini kuzatish. `/ws/student` dagi `window.changed`
 - `frontend/src/live/ConnectionIndicator.tsx` — #582 (MON-10, J1): ulanish indikatori — yashil (jonli), sariq (qayta ulanmoqda / polling), qizil (uzilgan).
 - `frontend/src/live/LiveChip.tsx` — #582 (MON-10, J2): o'qituvchi yuqori panelida "Jonli (N)" — `GET /api/me/live-count` (har 30 s).
@@ -309,8 +317,9 @@
 - `frontend/src/monitor/HelpQueue.tsx` — MON-04: yordam navbati — so'ralgan vaqt bo'yicha (birinchi so'ragan — birinchi). Manba — plitkalardagi
 - `frontend/src/monitor/MessageForm.tsx` — MON-05: o'qituvchi talabaga shaxsiy xabar yoki maslahat yuboradi (talaba kodi paneli ostida).
 - `frontend/src/monitor/StepChart.tsx` — MON-07: qadamlar bo'yicha taqsimot — jadval (ekran o'quvchi uchun) va unda CSS ustun (yangi kutubxonasiz).
-- `frontend/src/monitor/StudentCode.tsx` — MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish. Manba — avtosaqlangan `LabWork`
+- `frontend/src/monitor/StudentCode.tsx` — MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish (Variant B doimiy o'ng drawer).
 - `frontend/src/monitor/live.ts` — Jonli monitoring (I4-04; MON-01, MON-06): snapshot `GET /api/sections/{id}/monitoring?topic=` va
+- `frontend/src/monitor/model.ts` — MON-09 (#581, Variant B): jonli panel uchun sof mantiq — ustuvor saralash, 3 guruhga bo'lish,
 - `frontend/src/monitor/queue.ts` — MON-04: yordam navbati tartibi — so'raganlar, birinchi so'ragan birinchi (plitkalardan, so'rovsiz).
 - `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili va himoyalangan yo'llar (#595, AUTH-02).
@@ -322,9 +331,10 @@
 - `frontend/src/pages/IndependentPage.tsx` — ACC-10, AGR-07, GRD-01 (#593): talabaning mustaqil topshiriq sahifasi — shart, muddat (Asia/Tashkent),
 - `frontend/src/pages/JoinPage.tsx` — SEC-03: havola yoki QR orqali qo'shilish. Token URL'da; javobda faqat guruh nomi va o'qituvchi.
 - `frontend/src/pages/LabPage.tsx` — LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa.
+- `frontend/src/pages/LabsPage.tsx` — CNT-12, LAB-12, ACC-05, NFR-12 (#602, D-09): alohida /labs sahifasi — holat, ball, muddat, "Ochish".
 - `frontend/src/pages/LecturePage.tsx` — `LectureStepOut.question` OpenAPI'da JSONField (`unknown`) — tezkor savol tuzilmasi shu yerda beriladi.
 - `frontend/src/pages/LoginPage.tsx`
-- `frontend/src/pages/MonitorPage.tsx` — MON-01, MON-02, MON-03, MON-04, MON-07: o'qituvchining jonli paneli — guruh x mavzu bo'yicha talabalar plitkalari.
+- `frontend/src/pages/MonitorPage.tsx` — MON-01..07, MON-09 (#581, Variant B): o'qituvchining jonli paneli — ustuvor guruhlangan ro'yxat,
 - `frontend/src/pages/MyCertificates.tsx` — GRD-05, GRD-07 (I5-09, #308): talabaning sertifikatlari — "Mening ballarim" sahifasidagi bo'lim.
 - `frontend/src/pages/MyDataPage.tsx` — RPT-05 (I5-15, #314; #567, #599): "Mening ma'lumotlarim" — 5 bo'lim (`GET /api/me/data`), JSON eksport yo'q.
 - `frontend/src/pages/MyScoresPage.tsx` — GRD-01, GRD-03 (I5-18, #317): talabaning "Mening ballarim" sahifasi (`GET /api/me/score`).
@@ -334,7 +344,7 @@
 - `frontend/src/pages/RatingPage.tsx` — GAM-04..07 (#609): guruh reytingi sahifasi — "Sizning o'rningiz", top-3 medallari, davr filtri
 - `frontend/src/pages/RegisterPage.tsx`
 - `frontend/src/pages/ReportsPage.tsx` — O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; I5-12, #311): guruh va talaba Excel/PDF eksporti.
-- `frontend/src/pages/SectionGradebookPanel.tsx` — Baholash jurnali (GRD-04, GRD-03; I5-06, #305): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash.
+- `frontend/src/pages/SectionGradebookPanel.tsx` — Baholash jurnali (GRD-04, GRD-03, GRD-07; #305, #560, #598): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash.
 - `frontend/src/pages/SectionIntegrityPanel.tsx` — AGR-05 (#211): koddagi "hook" naqshlari — backend `apps/grading/code_flags.py`.
 - `frontend/src/pages/SectionMembers.tsx` — SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355, NFR-12 #585).
 - `frontend/src/pages/SectionPage.tsx`
@@ -347,12 +357,16 @@
 - `frontend/src/pages/StudentHome.tsx` — `MyMembership.status` OpenAPI'da `string` — `StatusEnum` ga toraytiriladi (`t("membership.*")`).
 - `frontend/src/pages/SystemStatusPage.tsx` — ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`).
 - `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
-- `frontend/src/pages/TopicsPage.tsx` — CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi.
+- `frontend/src/pages/TopicsPage.tsx` — CNT-02, CNT-12, ACC-01, ACC-13, LAB-05, LAB-12 (#352, #601 D-09, #603): mavzular ro'yxati — holat belgilari, qulflar va alohida harakat tugmalari.
 - `frontend/src/pages/VerifyCertificatePage.tsx` — GRD-06 (I5-09, #308): ochiq sertifikat tekshirish sahifasi — QR havolasi `/verify/<token>`.
+- `frontend/src/pages/clockSkew.ts` — #575 (ADM-05): server va brauzer soati farqi shundan oshsa — ogohlantirish (oynalar, test taymeri).
 - `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
+- `frontend/src/pages/topicProgress.ts` — Serverdan kelgan o'nlik ballni (`"90.00"`, `"85.50"`) qisqa ko'rinishga keltiradi.
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
+- `frontend/src/sequenceLock.ts` — ACC-13 (#603): 403 `sequence_locked` javobini ajratib oladi; boshqa xatolarda `null`.
+- `frontend/src/studentContinue.ts` — CNT-12, LAB-12, ACC-05 (#602, D-03): talaba bosh sahifasi "Davom ettirish" maqsadini aniqlash.
 - `frontend/src/test-setup.ts`
 - `frontend/src/test-utils.ts` — Testlar uchun soxta backend: `fetch` ni almashtiradi va so'rovlarni yozib boradi.
 - `frontend/src/theme.ts` — Mavzu boshqaruvi (UI-02b, #262; NFR-13, NFR-15): Tizim / Yorug' (A) / Qorong'i (C) rejimi.
@@ -402,10 +416,10 @@
 - `frontend/e2e/integrity.spec.ts` — INT-04, INT-05 (I3-14), AGR-05 (#211): o'qituvchi mavzu bo'yicha shubhali holatlarni (koddagi hook
 - `frontend/e2e/join.spec.ts` — SEC-03/04: havola → kirish → shu havolaga qaytish → so'rov → bosh sahifada "kutilmoqda". Soxta API.
 - `frontend/e2e/lab-switch.spec.ts` — LAB-03 / LAB-05 (#417): bir laboratoriyadan ikkinchisiga o'tganda kod aralashmaydi; logout'da mlab:* qoralamalar tozalanadi.
-- `frontend/e2e/labs-content.spec.ts` — AGR-07 (I3-15): kontentdagi haqiqiy topshiriqlarning ko'rinadigan testlari brauzerdagi Python'da (Pyodide) ham
 - `frontend/e2e/lecture.spec.ts` — CNT-02: talaba mavzular ro'yxatidan ma'ruzani ochadi, klaviatura bilan qadamlarni o'tadi va tezkor savolga javob beradi.
 - `frontend/e2e/live.spec.ts` — #582 (MON-10): o'qituvchi "Jonli (N)" chipi va ro'yxati; talaba lab sahifasida ulanish indikatori va presence.
-- `frontend/e2e/monitor.spec.ts` — MON-01, MON-02, MON-06 (I4-04): o'qituvchi guruh sahifasidan jonli panelni ochadi; 30 plitka bir ekranga
+- `frontend/e2e/mobile-375.spec.ts` — NFR-15 (#591, D-17, #540 F7): 375 px mobil ekran kengligida `/datasets`, `/profile`, `/glossary`
+- `frontend/e2e/monitor.spec.ts` — MON-01..07, MON-09 (#581, Variant B): o'qituvchi guruh sahifasidan jonli panelni ochadi;
 - `frontend/e2e/my-data.spec.ts` — RPT-05 (I5-15, #314; #599): talaba o'z ma'lumotlarini aynan 5 bo'limda ko'radi; JSON eksport yo'q.
 - `frontend/e2e/my-scores.spec.ts` — GRD-01, GRD-03 (I5-18, #317): talaba /my-scores sahifasida 4 komponent va tavsiya/tasdiqlangan belgilarni yorug' va qorong'i rejimda ko'radi.
 - `frontend/e2e/navigation.spec.ts` — UI-07 (#347; NFR-12): barcha ichki sahifalarda breadcrumbs, ma'ruza yakuni va 404 dan 1 bosishda qaytish.
@@ -421,7 +435,9 @@
 - `frontend/e2e/session.spec.ts` — #595 (AUTH-02, #540 F3): mehmon chuqur havolasi va sessiya tugashi — login'ga `?next=` bilan.
 - `frontend/e2e/smoke.spec.ts`
 - `frontend/e2e/stlite.spec.ts` — LAB-08 (ADR-0008): A15 — `# app.py` katagi brauzerdagi Streamlit'da (stlite) prod CSP bilan ishga tushadi.
+- `frontend/e2e/strict-sequence.spec.ts` — ACC-13 (#603): o'qituvchi guruhda "Qat'iy ketma-ketlik"ni yoqadi;
 - `frontend/e2e/student-card.spec.ts` — RPT-06 (#600): o'qituvchi guruh a'zolaridan talaba kartasiga o'tadi va lentani davom ettiradi.
+- `frontend/e2e/student-home-labs.spec.ts` — CNT-12, LAB-12, ACC-05, NFR-12 (#602, D-03, D-09):
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —
 - `frontend/e2e/system-status.spec.ts` — ADM-03 (I5-17, #316): super admin tizim holati kartochkalari (yorug' va qorong'i rejim) va yangilash.
 - `frontend/e2e/teacher-home.spec.ts` — UI-12 (#356; MON-01, SEC, NFR-12): o'qituvchi bosh sahifasi — guruhlar xulosasi (yorug' va qorong'i rejim).

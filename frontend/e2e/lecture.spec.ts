@@ -198,3 +198,101 @@ test("CNT-02 (#586): ma'ruza qadami ?step=N reload va goBack da tiklanadi", asyn
   await page.goBack();
   await expect(page.getByRole("heading", { name: "Birinchi qadam" })).toBeVisible();
 });
+
+/** CNT-12 / LAB-12 (#601, D-09): ma'ruzani oxirigacha o'qish progressni saqlaydi va /topics da 3 ta holat belgisi ko'rinadi. */
+test("CNT-12 (#601): ma'ruzani oxirigacha o'qish -> /topics da ko'rilgan, test va lab belgilari", async ({ page, context }) => {
+  let m01Step = 0;
+  const savedSteps: number[] = [];
+  await context.addCookies([{ name: "csrftoken", value: "e2e", url: "http://localhost:4173" }]);
+  await page.route("**/ws/**", (route) => route.abort());
+  await page.route("**/api/**", async (route) => {
+    const req = route.request();
+    const key = `${req.method()} ${new URL(req.url()).pathname}`;
+    const json = (status: number, body: unknown) =>
+      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    if (key === "GET /api/auth/me")
+      return json(200, { hemis_id: "123456789012", full_name: "Sinov Talaba", role: "student", direction: 1, must_change_password: false });
+    if (key === "GET /api/course/topics")
+      return json(200, {
+        course: { slug: "ml", title: "Machine Learning" },
+        topics: [
+          { code: "M01", title: "ML asoslari", order: 1, steps: 2, questions: 5, lab: { status: "open", opens_at: null, closes_at: null } },
+          { code: "M02", title: "Chiziqli regressiya", order: 2, steps: 3, questions: 5, lab: { status: "closed", opens_at: null, closes_at: null } },
+        ],
+      });
+    if (key === "GET /api/me/progress")
+      return json(200, {
+        topics: [
+          {
+            code: "M01",
+            title: "ML asoslari",
+            order: 1,
+            lecture: { step: m01Step, total: 2, completed: m01Step >= 2 },
+            quiz: { attempted: true, best: 85 },
+            lab: { status: "submitted", score: "90.00" },
+            independent: null,
+            locked: false,
+            lock_reason: null,
+            locks: { topic: null, lab: null, quiz: null },
+          },
+          {
+            code: "M02",
+            title: "Chiziqli regressiya",
+            order: 2,
+            lecture: { step: 0, total: 3, completed: false },
+            quiz: { attempted: false, best: null },
+            lab: { status: "in_progress", score: null },
+            independent: null,
+            locked: false,
+            lock_reason: null,
+            locks: { topic: null, lab: null, quiz: null },
+          },
+        ],
+      });
+    if (key === "GET /api/course/topics/M01/lecture")
+      return json(200, {
+        topic: { code: "M01", title: "ML asoslari" },
+        title: "ML asoslari",
+        prev: null,
+        next: "M02",
+        steps: [
+          { order: 1, title: "1-qadam", body: "Kirish.", question: null },
+          { order: 2, title: "2-qadam", body: "Yakun.", question: null },
+        ],
+      });
+    if (key === "POST /api/course/topics/M01/lecture/progress") {
+      const body = req.postDataJSON() as { step: number };
+      savedSteps.push(body.step);
+      m01Step = Math.max(m01Step, body.step);
+      return json(200, { step: m01Step, total: 2, completed: m01Step >= 2 });
+    }
+    return json(404, {});
+  });
+
+  await page.goto("/topics");
+  const m01Row = page.locator("li.topic-item").first();
+  const m02Row = page.locator("li.topic-item").nth(1);
+  await expect(m01Row).toContainText("Ma'ruza: ko'rilmagan");
+  await expect(m01Row).toContainText("Test: 85%");
+  await expect(m01Row).toContainText("Lab: topshirilgan (90)");
+  await expect(m02Row).toContainText("Ma'ruza: ko'rilmagan");
+  await expect(m02Row).toContainText("Test: ishlanmagan");
+  await expect(m02Row).toContainText("Lab: jarayonda");
+
+  // D-09: holat belgilari havola emas; harakat tugmalari alohida
+  await expect(m01Row.getByRole("link", { name: messages["topics.lab.open"] })).toHaveCount(0);
+  await expect(m01Row.getByRole("link", { name: "Ma'ruza", exact: true })).toHaveAttribute("href", "/topics/M01");
+  await expect(m01Row.getByRole("link", { name: messages["topics.quiz"] })).toHaveAttribute("href", "/topics/M01/quiz");
+  await expect(m01Row.getByRole("link", { name: "Laboratoriya", exact: true })).toHaveAttribute("href", "/labs/M01");
+
+  // Ma'ruzani oxirgi qadamgacha o'qish -> POST /api/course/topics/M01/lecture/progress
+  await m01Row.getByRole("link", { name: "M01. ML asoslari" }).click();
+  await expect(page.getByRole("heading", { name: "1-qadam" })).toBeVisible();
+  await page.getByRole("button", { name: messages["lecture.next"] }).click();
+  await expect(page.getByRole("heading", { name: "2-qadam" })).toBeVisible();
+  await expect.poll(() => savedSteps.includes(2)).toBe(true);
+
+  // /topics ga qaytganda M01 ma'ruzasi "ko'rilgan" holatda
+  await page.getByRole("navigation", { name: messages["nav.breadcrumbs"] }).getByRole("link", { name: messages["nav.topics"] }).click();
+  await expect(page.locator("li.topic-item").first()).toContainText("Ma'ruza: ko'rilgan");
+});

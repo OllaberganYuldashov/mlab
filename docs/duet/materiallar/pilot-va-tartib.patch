@@ -1,0 +1,1232 @@
+diff --git a/content/labs/A07-knn-qarorlar-daraxti/assignment.yaml b/content/labs/A07-knn-qarorlar-daraxti/assignment.yaml
+index 0110a52..bbaf6dc 100644
+--- a/content/labs/A07-knn-qarorlar-daraxti/assignment.yaml
++++ b/content/labs/A07-knn-qarorlar-daraxti/assignment.yaml
+@@ -1,6 +1,6 @@
+ code: A07
+ title: "k-NN va qarorlar daraxti"
+-topic: M08
++topic: M09
+ statement: |
+   **Dataset:** `{dataset}`, **sinf ustuni:** `{target}`.
+ 
+diff --git a/content/labs/A14-cnn-konvolyutsiya/assignment.yaml b/content/labs/A14-cnn-konvolyutsiya/assignment.yaml
+index e43a8b4..1282d11 100644
+--- a/content/labs/A14-cnn-konvolyutsiya/assignment.yaml
++++ b/content/labs/A14-cnn-konvolyutsiya/assignment.yaml
+@@ -1,6 +1,6 @@
+ code: A14
+ title: "CNN g'oyasi: konvolyutsiya va pooling"
+-topic: M18
++topic: M19
+ statement: |
+   **Dataset:** `digits` (8×8 raqam tasvirlari), **yadro (kernel):** `{kernel}`, **tasvir:** `{image}`-qator,
+   **test ulushi:** `{test_size}`.
+diff --git a/content/topics/M01-ml-asoslari/lecture.md b/content/topics/M01-ml-asoslari/lecture.md
+index 9be7b51..1569e94 100644
+--- a/content/topics/M01-ml-asoslari/lecture.md
++++ b/content/topics/M01-ml-asoslari/lecture.md
+@@ -1,88 +1,172 @@
+ # ML asoslari
+ 
+-## Mashinali o'qitish nima?
++## Bu mavzuda nimani o'rganamiz
+ 
+-[[Mashinali o'qitish|machine-learning]] (Machine Learning, ML) — kompyuter qoidalarni dasturchidan tayyor holda emas, balki **ma'lumotlardan** o'zi o'rganadigan yondashuv. Oddiy hayotda odam bolasi yuzlab mushuk va it rasmlarini ko'rib, ularning farqini hech qanday matematik formulasiz ajrata oladi. ML algoritmlari ham xuddi shunday ishlaydi: biz tizimga ko'plab misollar beramiz, kompyuter esa shu misollar orasidagi yashirin qonuniyatni topadi.
++Bank kredit so'ragan mijozga "ha" yoki "yo'q" deyishdan oldin minglab avvalgi mijozlarning tarixiga qaraydi. Onlayn do'kon sizga keyingi mahsulotni tavsiya qilganda o'xshash xaridorlarning tanlovidan foydalanadi. Ikkala holda ham qaror qo'lda yozilgan qoidadan emas, **ma'lumotdan** chiqadi. Bu fanning butun mazmuni shu: kompyuter tajribadan qanday o'rganadi va biz bu o'rganishga qanday ishonch hosil qilamiz.
+ 
+-Bugungi kunda mashinali o'qitish deyarli har bir raqamli xizmat ortida ishlaydi: elektron pochtadagi spam filtri, telefon kamerasida yuzni tanish, onlayn do'kondagi tavsiyalar, bank kartasidagi shubhali o'tkazmalarni aniqlash va tibbiy tasvirlarni tahlil qilish shular jumlasidandir. Muhim jihati shundaki, [[model]] bitta aniq formulani yodlab qolmaydi, balki ilgari hech qachon ko'rmagan yangi misollarga ham to'g'ri javob berishga — ya'ni **umumlashtirishga** intiladi.
++Mavzu oxirida siz quyidagilarni bajara olasiz:
+ 
+-## An'anaviy dasturlash va ML
++1. An'anaviy dasturlash va mashinali o'qitishning farqini misol bilan **tushuntirasiz**.
++2. Berilgan masalani nazoratli (regressiya yoki tasniflash), nazoratsiz yoki mustahkamlovchi o'qitishga **ajratasiz**.
++3. Jadvaldagi obyekt, belgi (`X`) va nishon (`y`) ni **ko'rsatasiz**.
++4. `pandas` da ustunning o'rtachasi va medianasini **hisoblaysiz**, shart bo'yicha qatorlarni **filtrlaysiz**.
++5. Tayanch model va o'rtacha kvadrat xato (MSE) yordamida model sifatini **baholaysiz** hamda nega test to'plami alohida turishini **asoslaysiz**.
+ 
+-An'anaviy dasturlashda muhandis barcha mantiqiy qoidalarni qo'lda yozadi: *qoidalar + ma'lumot → javob*. Masalan, haroratni Selsiydan Farengeytga o'tkazishda aniq formula ma'lum bo'lgani uchun oddiy kod yetarli. Lekin "bu xat spammi?" yoki "bu rasm qaysi raqam?" degan masalalarda barcha holatlarni `if/else` shartlari bilan yozib chiqish deyarli imkonsiz, chunki spam yozuvchilar har kuni yangi so'zlar o'ylab topadi.
++**Oldingi bilim:** Python asoslari (ro'yxat, `for`, funksiya), maktab matematikasidagi o'rtacha qiymat va to'g'ri chiziq tenglamasi.
+ 
+-Mashinali o'qitish bu sxemani teskarisiga aylantiradi: *ma'lumot + javoblar → qoidalar (model)*. Biz tizimga minglab "spam" va "spam emas" deb belgilangan xatlarni beramiz, algoritm esa spamga xos belgilarni o'zi aniqlab oladi. Yangi turdagi spam paydo bo'lganda dasturni qaytadan yozish shart emas — yangi misollar bilan modelni qayta o'qitish kifoya. Shu sababli qoidalari murakkab va vaqt o'tib o'zgarib turadigan vazifalarda ML an'anaviy dasturlashdan ancha ustun turadi.
++**Shu mavzuga bog'langan amaliy topshiriq:** A01 "Pandas va NumPy: yuklash va tozalash". 5-qadamdagi `pandas` amallari aynan shu topshiriq uchun tayyorgarlik.
++
++## An'anaviy dasturlash va mashinali o'qitish
++
++An'anaviy dasturda muhandis qoidani o'zi yozadi: *qoidalar + ma'lumot → javob*. Haroratni Selsiydan Farengeytga o'tkazish uchun formula ma'lum, shuning uchun bitta qator kod yetarli. Endi "bu xat spammi?" degan savolni olaylik. Spam yozuvchilar har hafta yangi so'z va hiyla o'ylab topadi, shuning uchun hamma holatni `if/else` bilan yozib chiqish mumkin emas.
++
++[[Mashinali o'qitish|machine-learning]] (Machine Learning, ML) sxemani teskari aylantiradi: *ma'lumot + javoblar → qoidalar*. Biz tizimga minglab "spam" va "spam emas" deb belgilangan xatlarni beramiz, algoritm esa ularni ajratadigan qonuniyatni o'zi topadi. Topilgan qonuniyat [[model]] deyiladi. Spamning yangi turi paydo bo'lsa, dasturni qayta yozmaymiz, modelni yangi misollar bilan qayta o'qitamiz.
++
++Tom Mitchellning mashhur ta'rifi buni aniq qilib beradi: agar dastur **T** vazifasidagi ishi **P** o'lchovi bo'yicha **E** tajribadan keyin yaxshilansa, u o'rganmoqda deyiladi. Spam filtri uchun T — xatni ajratish, P — to'g'ri ajratilgan xatlar ulushi, E — belgilangan xatlar arxivi. Shu uchtasini aniq ayta olmasangiz, masala hali ML uchun to'liq qo'yilmagan.
+ 
+ ```quiz
+-question: Spam filtrini "spam" va "spam emas" deb belgilangan xatlarda o'qitish qaysi turga kiradi?
++question: Qaysi masalani hal qilishda mashinali o'qitish an'anaviy dasturlashdan foydaliroq?
+ options:
+-  - Nazoratli (supervised)
+-  - Nazoratsiz (unsupervised)
+-  - Mustahkamlovchi (reinforcement)
+-answer: A
+-explain: Har xatning to'g'ri javobi (belgisi) bor — bu nazoratli o'qitish.
++  - Kvadrat tenglama ildizlarini topish
++  - Bank o'tkazmasining firibgarlik ekanini aniqlash
++  - Kilometrni milga o'tkazish
++  - Ro'yxatni alifbo bo'yicha saralash
++answer: B
++explain: Firibgarlik belgilari oldindan ma'lum emas va doim o'zgaradi, ularni misollardan o'rganish kerak. Qolgan uchta masalaning aniq algoritmi yoki formulasi bor.
+ ```
+ 
+ ## O'qitish turlari
+ 
+-Mashinali o'qitish masalalari ma'lumotda to'g'ri javob bor-yo'qligiga qarab uchta asosiy guruhga bo'linadi:
++Masalaning turi ma'lumotda to'g'ri javob bor-yo'qligiga qarab aniqlanadi.
+ 
+-- [[Nazoratli o'qitish (supervised learning)|supervised-learning]]: har bir o'qitish misolining to'g'ri javobi oldindan ma'lum. Agar javob uzluksiz son bo'lsa (uy narxi, ertangi harorat), bu [[regressiya|regression]]; agar javob sinf yoki toifa bo'lsa (spam/oddiy, kasal/sog'), bu [[tasniflash|classification]] deyiladi.
+-- [[Nazoratsiz o'qitish (unsupervised learning)|unsupervised-learning]]: to'g'ri javoblar berilmaydi. Algoritm ma'lumotlarning ichki tuzilishini o'zi topadi — masalan, xaridorlarni o'xshash odatlariga ko'ra guruhlash ([[klasterlash|clustering]]) yoki ko'p ustunli jadvalni ixchamlashtirish (**o'lchovni kamaytirish**).
+-- **Mustahkamlovchi o'qitish (reinforcement learning):** agent muhitda harakat qiladi va har bir qarori uchun mukofot yoki jarima oladi. Shaxmat o'ynaydigan dasturlar va robot boshqaruvi shu yondashuvga tayanadi.
++- [[Nazoratli o'qitish|supervised-learning]] (supervised learning): har misolning to'g'ri javobi ma'lum. Javob son bo'lsa (uy narxi, ertangi harorat) — [[regressiya|regression]], toifa bo'lsa (spam yoki yo'q, kasal yoki sog') — [[tasniflash|classification]].
++- [[Nazoratsiz o'qitish|unsupervised-learning]] (unsupervised learning): javoblar yo'q, algoritm ma'lumotning ichki tuzilishini qidiradi. Masalan, xaridorlarni xatti-harakatiga ko'ra guruhlash ([[klasterlash|clustering]]) yoki ko'p ustunli jadvalni ixchamlashtirish.
++- **Mustahkamlovchi o'qitish** (reinforcement learning): agent muhitda harakat qiladi va har qadami uchun mukofot yoki jarima oladi. O'yin o'ynaydigan dasturlar va robotlarni boshqarish shu yo'l bilan o'rgatiladi.
+ 
+-## Asosiy atamalar
++Turni aniqlashda eng ko'p uchraydigan xato — javobning **ko'rinishiga** qarash. "Mijoz keyingi oyda necha marta xarid qiladi?" degan savolda javob butun son, lekin u tartibli miqdor, shuning uchun bu regressiya. "Mijoz ketadimi yoki qoladimi?" degan savolda esa javob ikki toifadan biri, bu tasniflash. Bu kursning birinchi yarmi nazoratli o'qitishga, ikkinchi yarmining bir qismi nazoratsiz o'qitishga bag'ishlangan.
+ 
+-Kurs davomida deyarli har bir darsda uchraydigan to'rtta tayanch tushunchani aniq farqlab olish muhim:
++```quiz
++question: Telekom kompaniyasi har bir abonent keyingi oyda xizmatdan voz kechadimi yoki yo'qmi, shuni bilmoqchi. O'tgan yillar tarixida kim ketgani ma'lum. Bu qaysi masala?
++options:
++  - Nazoratsiz o'qitish, klasterlash
++  - Nazoratli o'qitish, regressiya
++  - Nazoratli o'qitish, tasniflash
++  - Mustahkamlovchi o'qitish
++answer: C
++explain: Tarixda to'g'ri javob bor (ketdi yoki qoldi), demak nazoratli. Javob ikki toifadan biri, shuning uchun tasniflash.
++```
++
++## Ma'lumot tili: obyekt, belgi va nishon
+ 
+-- [[Belgi (feature)|feature]] (`X`) — obyektni tavsiflovchi kirish ustuni. Masalan, uy narxini baholashda maydon (m²), xonalar soni va qavat belgilar hisoblanadi.
+-- [[Nishon (target)|label]] (`y`) — model bashorat qilishi kerak bo'lgan chiqish qiymati, masalan, uyning haqiqiy narxi yoki gullarning turi.
+-- **Model** — belgilardan nishonni hisoblaydigan matematik funksiya va uning ma'lumotdan topilgan parametrlari.
+-- [[O'qitish to'plami|train-set]] va [[test to'plami|test-set]] — mavjud ma'lumot ikki qismga bo'linadi. Model o'qitish to'plamidan qonuniyatni o'rganadi, test to'plami esa model ilgari ko'rmagan misollarda qanchalik aniq ishlashini xolis tekshirish uchun ajratiladi.
++Kursdagi deyarli barcha [[datasetlar|dataset]] jadval ko'rinishida bo'ladi. Jadvalning har bir **qatori** — bitta obyekt (bitta gul, bitta bemor, bitta uy). Har bir **ustuni** — obyektning bitta xususiyati.
+ 
+-Haqiqiy [[datasetda|dataset]] belgilar va nishon qanday ko'rinishini `mlab` yordamida tekshirib ko'raylik:
++- [[Belgi|feature]] (feature, `X`) — modelga kiradigan ustunlar. Uy narxi masalasida maydon, xonalar soni va qavat.
++- [[Nishon|label]] (target, `y`) — model topishi kerak bo'lgan ustun. Uy narxi masalasida narxning o'zi.
++
++Bir ustun bir masalada belgi, boshqasida nishon bo'lishi mumkin. Qaysi ustun nishon ekanini ma'lumot emas, siz qo'ygan **savol** belgilaydi. Platformadagi datasetni `mlab.load` bilan yuklab, uning tuzilishini ko'raylik. Ishga tushirishdan oldin taxmin qiling: `iris` jadvalida nechta belgi bor?
+ 
+ ```python try
+ import mlab
++
+ df = mlab.load("iris")
+-belgilar = [u for u in df.columns if u != "species"]
+-print("Misollar soni:", len(df))
++belgilar = [ustun for ustun in df.columns if ustun != "species"]
++print("Jadval o'lchami (qator, ustun):", df.shape)
+ print("Belgilar (X):", belgilar)
+ print("Nishon (y) sinflari:", sorted(df["species"].unique()))
+ ```
+ 
+ **Kod izohi:**
+-- `mlab.load("iris")` — `iris` datasetini `pandas.DataFrame` jadvali ko'rinishida yuklaydi.
+-- `df.columns` — jadvaldagi barcha ustun nomlarini beradi; ro'yxat generatori `"species"` nishon ustunidan boshqa 4 ta belgi nomini ajratadi.
+-- `len(df)` — jami qatorlar (misollar) sonini, `df["species"].unique()` esa takrorlanmas sinf nomlarini qaytaradi.
+-- **Kutilayotgan natija:** 150 ta misol, 4 ta raqamli belgi nomi va 3 ta sinf (`setosa`, `versicolor`, `virginica`) chop etiladi.
++- `mlab.load("iris")` datasetni `pandas.DataFrame` jadvali sifatida qaytaradi.
++- `df.shape` jadval o'lchamini `(qatorlar, ustunlar)` ko'rinishida beradi.
++- Ro'yxat generatori `species` dan boshqa barcha ustunlarni belgi sifatida yig'adi.
++- **Kutilayotgan natija:** `(150, 5)`, to'rtta belgi (`sepal_length`, `sepal_width`, `petal_length`, `petal_width`) va uchta sinf (`setosa`, `versicolor`, `virginica`).
++
++```quiz
++question: Uy narxini bashorat qilish masalasida "uyning narxi" ustuni nima hisoblanadi?
++options:
++  - Belgi (X)
++  - Nishon (y)
++  - Obyekt
++  - Model parametri
++answer: B
++explain: Model aynan narxni topishi kerak, shuning uchun u nishon. Maydon va xonalar soni esa belgilar.
++```
+ 
+-## Eng oddiy tayanch model (baseline)
++## Pandas bilan ilk qadamlar: statistika va filtr
+ 
+-Murakkab algoritmlarga o'tishdan oldin har doim juda sodda **tayanch model (baseline)** qurish foydali. Masalan, uylarning faqat narxlari berilgan bo'lsa, eng sodda [[bashorat|inference]] — barcha ma'lum narxlarning o'rtacha qiymatini aytishdir. Bu model uy maydoni yoki joylashuviga umuman qaramaydi, shuning uchun xatosi katta bo'ladi.
++Model qurishdan oldin ma'lumotni ko'rish va tozalash kerak. Buning uchun `pandas` kutubxonasining [[DataFrame|dataframe]] (jadval) va [[Series|series]] (bitta ustun) tuzilmalaridan foydalanamiz. Bu qadamdagi to'rt amal A01 topshirig'ining asosi: qatorlarni sanash, o'rtacha va median, shart bo'yicha filtr, indeksni qayta tartiblash.
+ 
+-Biroq tayanch model bizga muhim solishtirish nuqtasini beradi: agar keyinroq qurgan murakkab modelimiz shu oddiy o'rtacha qiymatdan ham yaxshi ishlamasa, demak ma'lumotni tayyorlashda yoki model sozlashda xato qilganmiz. Quyidagi kodda o'rtacha narx bo'yicha bashorat va uning [[o'rtacha kvadrat xatosini (MSE)|mse]] hisoblab ko'ring:
++**O'rtacha yoki median?** Sakkiz xodimning oylik maoshi (mln so'm): 4.5, 6.0, 48.0, 5.0, 9.0, 6.5, 8.0, 7.5. O'rtacha qiymat 11.81 chiqadi, lekin sakkiz kishidan yettitasi 9 dan kam oladi. Bitta 48 lik qiymat o'rtachani tortib ketdi. [[Median|median]] esa saralangan qatorning o'rtasini oladi: 6.5 va 7.5 ning o'rtasi, ya'ni 7.0. Median [[chetlanuvchi qiymatlarga|outlier]] sezgir emas, shuning uchun "odatdagi xodim qancha oladi?" degan savolga u yaxshiroq javob beradi.
++
++**Shart bo'yicha filtr.** `df[shart]` yozuvi shart rost bo'lgan qatorlarni qoldiradi. Ikki shartni birlashtirishda `and` emas, `&` ishlatiladi va har bir shart qavsga olinadi. Filtrdan keyin qatorlarning eski raqamlari (indeks) saqlanib qoladi, ularni 0 dan qayta raqamlash uchun `reset_index(drop=True)` chaqiriladi.
++
++```python try
++import pandas as pd
++
++xodimlar = pd.DataFrame({
++    "ism": ["Aziz", "Bekzod", "Dilnoza", "Eldor", "Feruza", "G'ayrat", "Hulkar", "Ilhom"],
++    "maosh": [4.5, 6.0, 48.0, 5.0, 9.0, 6.5, 8.0, 7.5],
++})
++print("Qatorlar soni:", len(xodimlar))
++print("O'rtacha:", round(float(xodimlar["maosh"].mean()), 2), "| median:", float(xodimlar["maosh"].median()))
++
++shart = (xodimlar["maosh"] >= 4.0) & (xodimlar["maosh"] <= 20.0)
++filtrlangan = xodimlar[shart]
++print("Filtrdan keyingi indeks:", filtrlangan.index.tolist())
++toza = filtrlangan.reset_index(drop=True)
++print("reset_index dan keyin:", toza.index.tolist())
++print("Olib tashlangan qatorlar:", len(xodimlar) - len(toza))
++```
++
++**Kod izohi:**
++- `xodimlar["maosh"]` bitta ustunni `Series` sifatida oladi, `.mean()` va `.median()` uning o'rtachasi va medianasini qaytaradi. `float(...)` natijani oddiy Python soniga aylantiradi.
++- `(... >= 4.0) & (... <= 20.0)` har qator uchun `True` yoki `False` dan iborat niqob (mask) yasaydi. Chegaralar `>=` va `<=` bilan berilgani uchun aynan 4.0 va 20.0 ga teng qiymatlar ham qoladi.
++- `filtrlangan.index` da 2-raqam yo'q, chunki Dilnozaning qatori olib tashlangan. `reset_index(drop=True)` raqamlarni 0, 1, 2, ... qilib qayta beradi, eski indeksni esa yangi ustun qilib qo'shmaydi.
++- **Kutilayotgan natija:** 8 qator; o'rtacha `11.81`, median `7.0`; filtrdan keyin indeks `[0, 1, 3, 4, 5, 6, 7]`, so'ng `[0, 1, 2, 3, 4, 5, 6]`; 1 ta qator olib tashlangan.
++
++**Ko'p uchraydigan xatolar:** `xodimlar["maosh"] >= 4 and xodimlar["maosh"] <= 20` deb yozish `ValueError` beradi, chunki `and` butun ustunni bitta `True`/`False` ga aylantira olmaydi. Qavslarsiz `xodimlar["maosh"] >= 4 & xodimlar["maosh"] <= 20` ham xato beradi: Python avval `4 & xodimlar["maosh"]` ni hisoblashga urinadi, chunki `&` amali `>=` dan oldin bajariladi. Xato xabari ko'rsangiz, avval qavslarni tekshiring.
++
++```quiz
++question: Filtr bajarilgandan keyin (df = df[df["x"] > 0]) df.index qanday bo'ladi?
++options:
++  - Har doim 0 dan boshlab ketma-ket raqamlar
++  - Qolgan qatorlarning eski raqamlari, oralarida bo'shliqlar bo'lishi mumkin
++  - Indeks butunlay o'chib ketadi
++  - Indeks x ustunining qiymatlariga teng bo'ladi
++answer: B
++explain: Filtr qatorlarni tanlaydi, lekin ularning raqamini o'zgartirmaydi. Ketma-ket raqam kerak bo'lsa reset_index(drop=True) chaqiriladi.
++```
++
++## Tayanch model va xatoni o'lchash
++
++Murakkab algoritmga o'tishdan oldin har doim juda sodda **tayanch model** (baseline) quriladi. Uy narxi masalasida eng sodda [[bashorat|inference]] — barcha ma'lum narxlarning o'rtachasini aytish. Bu model uy haqida hech narsaga qaramaydi, lekin u o'lchov chizig'i bo'lib xizmat qiladi: keyingi murakkab model undan yaxshi bo'lmasa, demak qayerdadir xato bor.
++
++Model qanchalik yaxshi ekanini bitta son bilan ifodalash uchun [[o'rtacha kvadrat xato|mse]] (MSE) ishlatiladi: har bir misolda haqiqiy qiymat va bashorat farqi kvadratga oshiriladi, so'ng o'rtachasi olinadi.
++
++**MSE = (1/n) · Σ (yᵢ − ŷᵢ)²**, bu yerda yᵢ — haqiqiy qiymat, ŷᵢ — bashorat, n — misollar soni.
++
++**Qo'lda hisoblaymiz.** To'rtta uy narxi (ming dollar): 120, 135, 150, 128. O'rtacha: (120 + 135 + 150 + 128) / 4 = 133.25. Farqlar: −13.25, 1.75, 16.75, −5.25. Kvadratlari: 175.56, 3.06, 280.56, 27.56. Yig'indisi 486.75, uni 4 ga bo'lsak MSE = 121.69. Kvadratga oshirish ikki ishni qiladi: manfiy va musbat xatolar bir-birini yo'qotmaydi, katta xatolar esa kichiklaridan ancha og'irroq jazolanadi.
+ 
+ ```python try
+ narxlar = [120, 135, 150, 128]
+ bashorat = sum(narxlar) / len(narxlar)
+ mse = sum((y - bashorat) ** 2 for y in narxlar) / len(narxlar)
+-print(f"Yangi uy narxi taxminan: {bashorat:.1f}")
+-print(f"Tayanch model MSE xatosi: {mse:.2f}")
++print(f"Tayanch bashorat: {bashorat:.2f}")
++print(f"Tayanch model MSE: {mse:.2f}")
+ ```
+ 
+ **Kod izohi:**
+-- `sum(narxlar) / len(narxlar)` — barcha narxlarning o'rtacha qiymatini hisoblab, doimiy tayanch bashoratni (`bashorat`) qaytaradi.
+-- `(y - bashorat) ** 2` — har bir haqiqiy qiymat va bashorat orasidagi kvadrat xatoni topadi; ularning o'rtachasi `mse` (o'rtacha kvadrat xato) bo'ladi.
+-- `f"...{bashorat:.1f}"` — natijani kasr qismini 1 va 2 xonagacha yaxlitlab chiqaradi.
+-- **Kutilayotgan natija:** taxminiy narx `133.2` va tayanch MSE xatosi `122.19` ko'rinadi.
++- `sum(narxlar) / len(narxlar)` barcha narxlar uchun bitta doimiy bashoratni beradi.
++- Generator ifodasi har bir narx uchun kvadrat xatoni hisoblaydi, oxirgi bo'lish esa o'rtachani oladi.
++- **Kutilayotgan natija:** `133.25` va `121.69` — qo'lda hisoblaganimiz bilan bir xil.
+ 
+-**O'ylab ko'ring:** agar uy maydoni 40 m² bo'lsa ham, 160 m² bo'lsa ham bu model bir xil `133.2` narxni aytadi — demak bizga belgini hisobga oladigan model kerak.
++## Model qanday o'rganadi
+ 
+-## Model qanday "o'rganadi"?
++Tayanch model 40 m² li uyga ham, 160 m² li uyga ham bir xil narx aytadi. Maydonni hisobga olish uchun chiziqli modelni olamiz: ŷ = w · x + b. Bu yerda w (qiyalik) maydon 1 m² ga oshganda narx qanchaga o'zgarishini, b (siljish) esa boshlang'ich darajani bildiradi.
+ 
+-Endi belgini (`x` — uy maydoni) hisobga oluvchi chiziqli modelni ko'raylik: `y = w·x + b`. Bu yerda `w` (qiyalik) maydon 1 birlikka oshganda narx qanchaga ko'tarilishini, `b` (siljish) esa boshlang'ich darajani bildiradi. Boshida `w` va `b` ning to'g'ri qiymatini bilmaymiz, shuning uchun har bir tanlovning sifatini [[yo'qotish funksiyasi|loss-function]] — o'rtacha kvadrat xato (MSE) bilan o'lchaymiz.
++w va b ning eng yaxshi qiymatlari oldindan noma'lum. Har bir tanlovning qanchalik yomonligini [[yo'qotish funksiyasi|loss-function]] o'lchaydi, bizda bu MSE. Modelning "o'rganishi" sehr emas: bu MSE eng kichik bo'ladigan w va b juftligini qidirish. Qanday qidirilishini 4-mavzuda (Regressiya) batafsil ko'ramiz.
+ 
+-Modelning "o'rganishi" aslida sehrli jarayon emas: u MSE eng kichik bo'ladigan `w` va `b` juftligini topishdan iborat. **Nimaga e'tibor bering:** `w` va `b` slayderlarini surib, chiziq nuqtalardan uzoqlashganda MSE qanday tez oshishini, yaqinlashganda esa qanday kamayishini kuzating, so'ng "Eng yaxshi chiziq" tugmasini bosing.
++**Nimaga e'tibor bering:** avval `w` ni o'zgartiring, keyin `b` ni. Qaysi slayder chiziqning burchagini, qaysisi balandligini o'zgartiradi? Chiziq nuqtalardan uzoqlashganda MSE qanchalik tez o'sadi? Oxirida "Eng yaxshi chiziq" tugmasini bosib, o'z natijangiz bilan solishtiring.
+ 
+ ```visual
+ widget: line-fit
+@@ -90,20 +174,21 @@ title: Uy maydoni (x) va narxi (y)
+ ```
+ 
+ ```quiz
+-question: Model parametrlarini (w va b) moslaganda MSE ko'rsatkichi qaysi holatda eng yaxshi hisoblanadi?
++question: Slayderlar bilan w va b ni tanlaganingizda MSE 350 dan 40 ga tushdi. Bu nimani bildiradi?
+ options:
+-  - MSE imkon qadar katta bo'lganda
+-  - MSE imkon qadar kichik bo'lganda
+-  - MSE har doim 100 ga teng bo'lganda
+-answer: B
+-explain: MSE (o'rtacha kvadrat xato) bashorat bilan haqiqiy qiymat orasidagi farqni o'lchaydi — u qanchalik kichik bo'lsa, chiziq nuqtalarga shunchalik mos tushadi.
++  - Chiziq nuqtalarga avvalgidan yaqinroq o'tmoqda
++  - Model overfitting holatiga tushdi
++  - Endi chiziq barcha nuqtalardan aniq o'tadi
++  - MSE kichrayishi model yomonlashganini bildiradi
++answer: A
++explain: MSE bashorat va haqiqiy qiymat orasidagi o'rtacha kvadrat farq. U kamaygani chiziq nuqtalarga yaqinlashganini bildiradi, lekin barcha nuqtadan aniq o'tishini emas (MSE 0 emas).
+ ```
+ 
+-## O'qitish va testda baholash
++## Umumlashtirish: nega test to'plami alohida turadi
+ 
+-Modelni faqat o'qitish to'plamida tekshirish imtihon savollarini oldindan ko'rib olgan talabani baholashga o'xshaydi: javoblarni yodlab olgan model o'qitish ma'lumotida a'lo natija berishi, ammo yangi ma'lumotda qo'pol xato qilishi mumkin. Shuning uchun ma'lumotni o'qitish (masalan, 75–80%) va test (20–25%) qismlariga ajratish ML da oltin qoida hisoblanadi. `random_state` parametri esa bo'linish har safar bir xil va takrorlanuvchi bo'lishini ta'minlaydi.
++Modelning asl maqsadi ko'rgan misollarni yodlash emas, hali ko'rmagan misollarda to'g'ri ishlash, ya'ni **umumlashtirish**. Modelni o'zi o'rgangan ma'lumotda tekshirish imtihon savollarini oldindan ko'rgan talabani baholashga o'xshaydi: baho yuqori chiqadi, lekin bilim haqida hech narsa demaydi.
+ 
+-Quyidagi kodda oddiy chiziqli modelni o'qitish qismida o'qitib, model ilgari ko'rmagan test uylarida qanchalik aniq bashorat berishini hamda [[R²|r2-score]] sifat ko'rsatkichini sinab ko'ring:
++Shuning uchun mavjud ma'lumot ikkiga bo'linadi. Model [[o'qitish to'plamida|train-set]] (odatda 70–80%) qonuniyatni o'rganadi. [[Test to'plami|test-set]] (20–30%) esa oxirigacha yopiq turadi va faqat yakuniy baho uchun bir marta ochiladi. `random_state` bo'linishni takrorlanadigan qiladi: kod har safar bir xil qatorlarni testga ajratadi, shuning uchun natijani boshqalar ham tekshira oladi.
+ 
+ ```python try
+ import numpy as np
+@@ -114,30 +199,67 @@ maydon = np.array([[45], [60], [75], [90], [105], [120], [135], [150]])
+ narx = np.array([52, 68, 81, 97, 110, 126, 141, 155])
+ x_tr, x_te, y_tr, y_te = train_test_split(maydon, narx, test_size=0.25, random_state=0)
+ model = LinearRegression().fit(x_tr, y_tr)
+-print("Haqiqiy test narxlari:", y_te)
++print("Test uylarining haqiqiy narxi:", y_te)
+ print("Model bashorati:", model.predict(x_te).round(1))
+ print("Test R²:", round(model.score(x_te, y_te), 4))
+ ```
+ 
+ **Kod izohi:**
+-- `np.array(...)` — kirish belgisini 2D massiv (`(8, 1)` shakl — scikit-learn talabi) va nishonni 1D massiv sifatida tuzadi.
+-- `train_test_split(maydon, narx, test_size=0.25, random_state=0)` — ma'lumotning 25% ini testga, 75% ini o'qitishga takrorlanadigan tarzda ajratib 4 ta massiv qaytaradi.
+-- `LinearRegression().fit(x_tr, y_tr)` — o'qitish qismida eng mos chiziq parametrlarini o'rganadi va o'qitilgan modelni qaytaradi.
+-- `model.predict(x_te)` test uchun bashorat massivini, `model.score(x_te, y_te)` esa $R^2$ ko'rsatkichini beradi.
+-- **Kutilayotgan natija:** test narxlariga juda yaqin bashoratlar va `0.99` dan yuqori $R^2$ qiymati chiqadi.
++- `maydon` ikki o'lchovli massiv (8 qator, 1 ustun), chunki scikit-learn belgilarni har doim jadval shaklida kutadi.
++- `train_test_split(..., test_size=0.25, random_state=0)` 8 ta uydan 2 tasini testga ajratadi.
++- `LinearRegression().fit(x_tr, y_tr)` faqat o'qitish qismidan `w` va `b` ni topadi.
++- `model.score` regressiyada [[R²|r2-score]] ni qaytaradi: 1 ga qanchalik yaqin bo'lsa, model shunchalik yaxshi.
++- **Kutilayotgan natija:** haqiqiy narxlar `[141 81]`, bashorat `[140.3 81.8]`, test R² `0.9994`.
+ 
+-## ML loyihasining asosiy bosqichlari
+-
+-Haqiqiy ML tizimini qurish faqat model chaqirishdan iborat emas — u ketma-ket va takrorlanuvchi muhandislik jarayonidir. Avval biznes yoki ilmiy muammo aniq qo'yiladi (regressiyami, tasniflashmi yoki klasterlash?), so'ng ma'lumot yig'ilib tozalanadi va grafiklar bilan tahlil qilinadi. Keyin sodda tayanch model qurilib, turli algoritmlar test to'plamida xolis taqqoslanadi.
+-
+-Eng muhim amaliy qoida: ma'lumot sifati ko'pincha algoritm murakkabligidan ko'ra katta rol o'ynaydi. Xatoli, yetishmayotgan yoki noto'g'ri belgilangan ma'lumotdan eng kuchli neyron tarmoq ham yaxshi natija bera olmaydi. Keyingi mavzuda aynan ma'lumotlarga dastlabki ishlov berish va tozalash usullarini batafsil ko'rib chiqamiz.
++Haqiqiy ML loyihasi shu tartibda boradi: masala aniq qo'yiladi (T, P, E), ma'lumot yig'iladi va tozalanadi, tayanch model quriladi, so'ng murakkabroq modellar test to'plamida xolis solishtiriladi. Tajribada ma'lumot sifati algoritmni tanlashdan ko'ra ko'proq natija beradi.
+ 
+ ```quiz
+-question: Nega model sifatini o'qitish to'plamida emas, alohida test to'plamida baholash kerak?
++question: Talaba modelini sozlash uchun test to'plamidagi natijaga qarab 20 marta o'zgartirdi va oxirida test R² = 0.98 oldi. Bu baho haqida nima deyish mumkin?
+ options:
+-  - Test to'plamida kod tezroq ishlaydi
+-  - Model ilgari ko'rmagan yangi ma'lumotlarda qanchalik umumlashtirishini tekshirish uchun
+-  - O'qitish to'plamida xatoni hisoblab bo'lmaydi
++  - Baho ishonchli, chunki test to'plami ishlatilgan
++  - Baho haddan tashqari optimistik, chunki test to'plami tanlovga aralashdi
++  - R² har doim 0.98 dan oshmagani uchun baho to'g'ri
++  - Test to'plami kichik bo'lsa bu muammo emas
+ answer: B
+-explain: Model o'qitish misollarini yodlab qolishi mumkin; haqiqiy sifat faqat ko'rmagan test ma'lumotida bilinadi.
++explain: Test to'plamiga qarab qayta-qayta sozlash uni yashirincha o'qitishga qo'shadi. Endi u "ko'rilmagan" ma'lumot emas, baho esa haqiqatdan yuqori chiqadi. Bu muammoning to'g'ri yechimini 5-mavzudagi tekshiruv to'plami va keyinchalik cross-validation beradi.
+ ```
++
++## Amaliy topshiriqqa ko'prik: A01
++
++A01 topshirig'ida sizga bitta dataset va bitta ustun beriladi. Topshiriq uch qismdan iborat va har biri shu mavzuning bitta qadamiga tayanadi:
++
++1. **Yuklash va qatorlar soni** — "Ma'lumot tili" va "Pandas bilan ilk qadamlar" qadamlari: `mlab.load`, `len`.
++2. **O'rtacha va median** — "Pandas bilan ilk qadamlar": `.mean()`, `.median()`, natijani `float(...)` bilan oddiy songa aylantirish.
++3. **Chegaradan tashqarini olib tashlash** — "Pandas bilan ilk qadamlar": ikki shartli niqob, `reset_index(drop=True)`, olib tashlangan qatorlar soni.
++
++Boshlashdan oldin o'zingizni tekshiring:
++
++- Chegaralar "ichida qoladi" deyilgan bo'lsa, `>` va `<` emas, `>=` va `<=` kerakligini tushunasizmi?
++- O'rtacha va median sizning ustuningizda bir-biridan qanchalik farq qiladi? Katta farq chetlanuvchi qiymatlar borligidan darak beradi.
++- Olib tashlangan qatorlar sonini qo'lda emas, filtrdan oldingi va keyingi uzunliklar farqi orqali hisoblayapsizmi?
++
++Ko'rinadigan testlar o'zgaruvchilar to'g'ri nomlangan va turini tekshiradi, yakuniy ball esa sizning natijangiz mustaqil hisoblangan javob bilan solishtirilgandan keyin beriladi. Kodni topshirgandan so'ng ikkita savol sizning kodingiz haqida so'raladi, shuning uchun har bir qatorni nega yozganingizni tushunib yozing.
++
++## Xulosa va o'z-o'zini tekshirish
++
++**Asosiy fikrlar:**
++
++- ML qoidani ma'lumot va javoblardan o'rganadi. Masalani qo'yishda T, P va E ni aniq ayta olish kerak.
++- Javob ma'lum bo'lsa nazoratli o'qitish (son — regressiya, toifa — tasniflash), noma'lum bo'lsa nazoratsiz o'qitish.
++- Qator — obyekt, belgi — modelga kiradigan ustun, nishon — topilishi kerak bo'lgan ustun.
++- Median chetlanuvchi qiymatlarga o'rtachadan ko'ra chidamliroq. Filtrda `&` va qavslar ishlatiladi.
++- Har qanday model avval tayanch model bilan solishtiriladi va faqat test to'plamida xolis baholanadi.
++
++**O'zingizni tekshiring (javobni yozib ko'ring):**
++
++1. Siz yashaydigan shahardagi bitta muammoni ML masalasi sifatida qo'ying: T, P va E nima bo'ladi? Masala qaysi turga kiradi?
++2. Nega MSE da farqlarning o'zi emas, kvadrati olinadi? Ikkita sabab keltiring.
++3. Oylik maoshlar ustunida o'rtacha 12, median 7 chiqdi. Bu ma'lumot haqida nima deydi?
++
++**Manbalar:**
++
++- G. James, D. Witten, T. Hastie, R. Tibshirani. *An Introduction to Statistical Learning*, 2-nashr, Springer, 2021 — 2-bob.
++- A. Géron. *Hands-On Machine Learning with Scikit-Learn, Keras and TensorFlow*, 3-nashr, O'Reilly, 2022 — 1–2-boblar.
++- T. Mitchell. *Machine Learning*, McGraw-Hill, 1997 — 1-bob (T, P, E ta'rifi).
++- W. McKinney. *Python for Data Analysis*, 3-nashr, O'Reilly, 2022 — 5-bob (pandas).
++- Google, *Machine Learning Crash Course*: "Framing" va "Generalization" bo'limlari.
+diff --git a/content/topics/M05-overfitting-regulyarizatsiya/lecture.md b/content/topics/M05-overfitting-regulyarizatsiya/lecture.md
+index cd2adbc..ac5933f 100644
+--- a/content/topics/M05-overfitting-regulyarizatsiya/lecture.md
++++ b/content/topics/M05-overfitting-regulyarizatsiya/lecture.md
+@@ -1,168 +1,309 @@
+ # Overfitting va regulyarizatsiya
+ 
+-## Yod olish va tushunish
++## Bu mavzuda nimani o'rganamiz
+ 
+-Mashinali o'qitishdagi eng muhim muammolardan biri — modelning yangi ma'lumotga umumlashtira olishi. [[Overfitting|overfitting]] (ortiqcha moslashish) deganda model [[o'qitish to'plamidagi|train-set]] asosiy qonuniyat bilan birga tasodifiy shovqinni ham "yodlab olishi" tushuniladi: natijada o'qitish xatosi deyarli nolga tushadi, lekin [[test to'plamida|test-set]] xato keskin oshib ketadi.
++Imtihonga ikki xil tayyorlanish mumkin. Biri o'tgan yilgi savollarning javoblarini yodlaydi, ikkinchisi mavzuni tushunadi. Savollar o'sha-o'sha bo'lsa ikkalasi ham "a'lo" oladi, savollar yangi bo'lsa — faqat ikkinchisi. Modellar ham shunday: o'qitish ma'lumotini yodlab olgan model yangi ma'lumotda yiqiladi. Bu mavzu shu hodisani qanday aniqlash va qanday jilovlash haqida.
+ 
+-Buning teskarisi — [[underfitting]] (yetarli moslashmaslik). Bunda model haddan tashqari sodda bo'lgani uchun hatto o'qitish ma'lumotidagi asosiy bog'liqlikni ham tuta olmaydi va ham o'qitish, ham test to'plamida yomon natija ko'rsatadi. Haqiqiy muhandisning vazifasi aynan shu ikki chetki holat orasidagi oltin muvozanatni topishdir.
++Mavzu oxirida siz quyidagilarni bajara olasiz:
++
++1. O'qitish va test xatolariga qarab underfitting, overfitting va muvozanatli holatni **aniqlaysiz**.
++2. Bias va variance tushunchalari orqali model murakkabligi va xato orasidagi bog'liqlikni **tushuntirasiz**.
++3. Giperparametrni test to'plamiga tegmasdan, tekshiruv to'plami yordamida **tanlaysiz**.
++4. Ridge (L2) va Lasso (L1) jarimalarining farqini **izohlaysiz** va qaysi holatda qaysi biri foydaliroq ekanini **asoslaysiz**.
++5. Regulyarizatsiyadan oldin belgilarni faqat o'qitish qismida masshtablab, ma'lumot sizishiga **yo'l qo'ymaysiz**.
++
++**Oldingi bilim:** 4-mavzu (chiziqli regressiya, MSE, R²) va 2-mavzu (standartlashtirish, ma'lumot sizishi).
++
++**Shu mavzuga bog'langan amaliy topshiriq:** A05 "Overfitting va L1/L2 regulyarizatsiya".
++
++## Yodlash va tushunish
++
++[[Overfitting|overfitting]] (ortiqcha moslashish) — model [[o'qitish to'plamidagi|train-set]] umumiy qonuniyat bilan birga tasodifiy shovqinni ham yodlab olishi. Belgisi: o'qitish xatosi juda kichik, [[test|test-set]] xatosi esa ancha katta. [[Underfitting|underfitting]] (yetarli moslashmaslik) — model shunchalik soddaki, hatto o'qitish ma'lumotidagi asosiy bog'liqlikni ham ushlay olmaydi. Belgisi: ikkala xato ham katta.
++
++Tashxis qo'yish uchun doim ikki sonni yonma-yon qo'ying:
++
++- O'qitish xatosi katta, test xatosi ham katta → underfitting. Murakkabroq model yoki yaxshiroq belgilar kerak.
++- O'qitish xatosi kichik, test xatosi ancha katta → overfitting. Soddaroq model, ko'proq ma'lumot yoki regulyarizatsiya kerak.
++- Ikkalasi ham kichik va bir-biriga yaqin → muvozanat. Shu holatni qidiramiz.
++
++Faqat bitta sonni ko'rsangiz, tashxis qo'yib bo'lmaydi. "O'qitishda R² = 0.99" degan gap model yaxshi ekanini emas, faqat o'qitish ma'lumotini yaxshi eslab qolganini bildiradi.
++
++```quiz
++question: Modelning o'qitish MSE = 0.45, test MSE = 0.47. Nishonning o'zi 0..1 oralig'ida. Eng ehtimolli tashxis qaysi?
++options:
++  - Overfitting
++  - Underfitting
++  - Muvozanatli model
++  - Ma'lumot sizishi
++answer: B
++explain: Ikkala xato ham bir-biriga yaqin, lekin nishon diapazoniga nisbatan juda katta. Model hatto o'qitish ma'lumotini ham tushuntira olmayapti, bu underfitting.
++```
+ 
+ ## Polinom darajasi bilan tajriba
+ 
+-Overfitting qanday paydo bo'lishini ko'z bilan ko'rishning eng yaxshi usuli — egri qonuniyatga turli darajadagi [[polinomial modellarni|polynomial-regression]] moslashdir. Pastdagi tajribada sinus to'lqiniga kichik shovqin qo'shamiz va unga 1-, 3- hamda 12-darajali polinomlarni o'qitamiz.
++Overfittingni ko'z bilan ko'rish uchun sun'iy ma'lumot olamiz: haqiqiy qonuniyat sinus to'lqini, unga kichik shovqin qo'shilgan. O'qitish uchun atigi 15 ta nuqta beramiz, sifatni esa xuddi shu qonuniyatdan olingan 200 ta yangi nuqtada tekshiramiz. Ularga 1-, 3- va 12-darajali [[polinomlarni|polynomial-regression]] moslaymiz.
+ 
+-Natijalarni diqqat bilan taqqoslang: 1-darajali to'g'ri chiziq egri shaklni ko'ra olmaydi (underfitting), 12-darajali egri esa har bir shovqinli nuqtadan o'tishga urinib, oraliqlarda keskin tebranadi (overfitting — o'qitish xatosi juda kichik, test xatosi esa katta). 3-darajali model haqiqiy qonuniyatga eng yaqin muvozanatni beradi.
++Ishga tushirishdan oldin taxmin qiling: 12-darajali polinomning o'qitish xatosi 3-darajalinikidan katta bo'ladimi yoki kichik? Test xatosi-chi?
+ 
+ ```python try
+ import numpy as np
+-import matplotlib.pyplot as plt
+ from sklearn.linear_model import LinearRegression
+ from sklearn.metrics import mean_squared_error
+ from sklearn.pipeline import make_pipeline
+ from sklearn.preprocessing import PolynomialFeatures
+ 
+-rng = np.random.default_rng(1)
+-x = np.sort(rng.uniform(0, 1, 30)).reshape(-1, 1)
+-y = np.sin(2 * np.pi * x[:, 0]) + rng.normal(0, 0.2, 30)
+-x_test = np.sort(rng.uniform(0, 1, 30)).reshape(-1, 1)
+-y_test = np.sin(2 * np.pi * x_test[:, 0]) + rng.normal(0, 0.2, 30)
++def sinus_data(seed, n):
++    rng = np.random.default_rng(seed)
++    x = rng.uniform(0, 1, n).reshape(-1, 1)
++    return x, np.sin(2 * np.pi * x[:, 0]) + rng.normal(0, 0.25, n)
+ 
+-grid = np.linspace(0, 1, 200).reshape(-1, 1)
+-plt.scatter(x, y, s=16, color="black", label="o'qitish")
++x_tr, y_tr = sinus_data(0, 15)
++x_te, y_te = sinus_data(1, 200)
+ for daraja in (1, 3, 12):
+-    m = make_pipeline(PolynomialFeatures(daraja), LinearRegression()).fit(x, y)
+-    print(f"{daraja}-daraja | o'qitish MSE: {mean_squared_error(y, m.predict(x)):.3f} | test MSE: {mean_squared_error(y_test, m.predict(x_test)):.3f}")
+-    plt.plot(grid, m.predict(grid), label=f"daraja {daraja}")
+-plt.ylim(-2, 2)
+-plt.legend()
++    m = make_pipeline(PolynomialFeatures(daraja), LinearRegression()).fit(x_tr, y_tr)
++    tr = mean_squared_error(y_tr, m.predict(x_tr))
++    te = mean_squared_error(y_te, m.predict(x_te))
++    print(f"{daraja:>2}-daraja | o'qitish MSE: {tr:.3f} | test MSE: {te:.3f}")
+ ```
+ 
+ **Kod izohi:**
+-- `PolynomialFeatures(daraja)` — kirish `x` dan $x^1, x^2, \dots, x^{\text{daraja}}$ daraja belgilarini yaratadi.
+-- `make_pipeline(PolynomialFeatures(daraja), LinearRegression()).fit(x, y)` — belgilarni yaratish va chiziqli regressiya o'qitishni bitta zanjirga birlashtiradi.
+-- `mean_squared_error(y, m.predict(x))` — o'qitish va alohida `x_test` to'plamidagi MSE xatosini solishtirish uchun hisoblaydi.
+-- `np.linspace(0, 1, 200)` — egri chiziqlarni silliq chizish uchun 200 ta tekis nuqta hosil qiladi.
+-- **Kutilayotgan natija:** 1-daraja underfitting (ikkalasi ham katta xato), 3-daraja eng muvozanatli, 12-daraja esa overfitting (o'qitish xatosi kichik, test xatosi keskin katta) ekani grafik va sonlarda ko'rinadi.
++- `sinus_data(seed, n)` bir xil qonuniyatdan `n` ta shovqinli nuqta yaratadi. `seed` har xil bo'lgani uchun test nuqtalari o'qitish nuqtalaridan farq qiladi.
++- `PolynomialFeatures(daraja)` bitta `x` ustunidan `x, x², ..., xᵈ` ustunlarini yasaydi, `LinearRegression` esa ularning og'irliklarini topadi.
++- **Kutilayotgan natija:** 1-daraja `0.157 / 0.449` (underfitting), 3-daraja `0.026 / 0.062` (muvozanat), 12-daraja `0.018 / 0.948` (overfitting: o'qitish xatosi eng kichik, test xatosi esa eng katta).
+ 
+-```quiz
+-question: O'qitish xatosi juda kichik, test xatosi esa katta. Bu qaysi holat?
+-options:
+-  - Underfitting
+-  - Overfitting
+-  - Model ideal
+-answer: B
+-explain: Model o'qitish to'plamini yod olgan, yangi ma'lumotga umumlashtira olmayapti.
+-```
++E'tibor bering: 12-daraja o'qitishda 3-darajadan atigi biroz yaxshi, testda esa 15 barobar yomon. 15 ta nuqtaga 13 ta parametrli model moslansa, u har bir shovqinli nuqtaga egilib o'tishga ulguradi.
+ 
+ ## Bias va variance muvozanati
+ 
+-Model xatosini ikki tarkibiy qism orqali tushunish oson: [[bias (siljish) va variance (dispersiya)|bias-variance]]. Yuqori bias — model juda sodda bo'lgani uchun tizimli ravishda xato qilishi (underfitting). Yuqori variance — o'qitish to'plamidagi bir nechta nuqta o'zgarsa ham model keskin o'zgarib ketishi (overfitting).
++Model xatosini ikki manbaga ajratib tushunish qulay: [[bias va variance|bias-variance]].
+ 
+-Model murakkabligini (masalan, polinom darajasini yoki daraxt chuqurligini) oshirganimiz sayin bias kamayadi, ammo variance ortib boradi. Umumiy test xatosi esa U-shaklidagi egri bo'ylab o'zgaradi: avval tushadi, eng yaxshi muvozanat nuqtasiga yetadi, keyin yana ko'tariladi. Maqsad — aynan test xatosi eng past bo'lgan murakkablikni tanlashdir.
++- **Bias** (siljish) — model tuzilishining o'zidan kelib chiqadigan tizimli xato. To'g'ri chiziq qancha urinmasin sinusni chiza olmaydi. Yuqori bias underfittingga olib keladi.
++- **Variance** (dispersiya) — o'qitish ma'lumoti biroz o'zgarganda modelning qanchalik keskin o'zgarishi. 12-darajali polinom bir nuqta siljisa butunlay boshqa egri chiziq chizadi. Yuqori variance overfittingga olib keladi.
+ 
+-## Regulyarizatsiya g'oyasi
++Murakkablik oshgan sari bias kamayadi, variance esa ortadi. Test xatosi shuning uchun U shaklida o'zgaradi: avval tushadi, eng past nuqtaga yetadi, keyin yana ko'tariladi. Bizning vazifamiz — U ning tubini topish. Ko'proq ma'lumot variance ni kamaytiradi, shuning uchun katta datasetda murakkabroq modelni ham "ko'tarish" mumkin.
+ 
+-Murakkab model shovqinga moslashganda uning `w` koeffitsiyentlari ko'pincha juda katta (minglab, millionlab) musbat va manfiy qiymatlar olib, bir-birini nozik muvozanatlab turadi. [[Regulyarizatsiya|regularization]] bu hodisani jilovlash uchun xato funksiyasiga katta koeffitsiyentlar uchun qo'shimcha "jarima" qo'shadi: `Jami xato = MSE + jarima(w)`. Endi algoritm faqat o'qitish nuqtalariga yaqinlashishni emas, balki og'irliklarni ham ixcham ushlashni o'rganadi.
++**Nimaga e'tibor bering:** darajani 1 dan boshlab bittadan oshiring. Test MSE qaysi darajada eng kichik bo'ladi? Shu darajadan keyin o'qitish MSE va test MSE orasidagi oraliq qanday o'zgaradi? Keyin `seed` boshqa bo'lgan holatni tasavvur qiling: yuqori darajadagi egri chiziq ko'proq o'zgaradimi yoki pastki darajadagi?
+ 
+-Jarima kuchi `alpha` (`α`) [[giperparametri|hyperparameter]] bilan boshqariladi. `alpha = 0` bo'lsa oddiy regulyarizatsiyasiz model qoladi; `alpha` oshgan sari koeffitsiyentlar kichrayadi va egri chiziq soddaroq, silliqroq ko'rinish oladi. Juda katta `alpha` esa hamma koeffitsiyentni nolga yaqinlashtirib, underfitting keltirib chiqarishi mumkin.
++```visual
++widget: poly-fit
++title: Polinom darajasi, o'qitish va test MSE
++seed: 7
++max_degree: 9
++```
+ 
+-## Ridge (L2) regulyarizatsiyasi
++```quiz
++question: Model murakkabligi oshirilganda bias va variance odatda qanday o'zgaradi?
++options:
++  - Ikkalasi ham kamayadi
++  - Bias ortadi, variance kamayadi
++  - Bias kamayadi, variance ortadi
++  - Ikkalasi ham o'zgarmaydi, faqat o'qitish vaqti ortadi
++answer: C
++explain: Murakkab model egiluvchanroq, shuning uchun tizimli xatosi (bias) kamayadi, lekin ma'lumotdagi tasodifiy o'zgarishlarga sezgirligi (variance) ortadi.
++```
++
++## Tekshiruv to'plami: testga tegmasdan tanlash
++
++Eng yaxshi darajani qanday tanlaymiz? Test xatosiga qarab tanlash xato: 1-mavzuda ko'rganimizdek, test to'plami tanlovga aralashsa, yakuniy baho optimistik bo'lib qoladi. Yechim — ma'lumotni uchga bo'lish:
+ 
+-[[Ridge|ridge]] (L2 regulyarizatsiya) xato funksiyasiga koeffitsiyentlar kvadratlari yig'indisini qo'shadi: `α · Σwⱼ²`. Kvadrat jarima ayniqsa juda katta koeffitsiyentlarni qattiq qisqartiradi, bir-biri bilan kuchli korrelyatsiyalangan belgilar orasida og'irlikni tekis taqsimlaydi, lekin ularni kamdan-kam hollarda aynan nolga aylantiradi. Shu sababli hamma belgilar qisman foydali bo'lganda Ridge juda barqaror natija beradi.
++1. **O'qitish to'plami** — modellar shu yerda o'qitiladi.
++2. [[Tekshiruv to'plami|validation-set]] (validation) — turli giperparametrlar shu yerda solishtiriladi va eng yaxshisi tanlanadi.
++3. **Test to'plami** — tanlov tugagach, g'olib model faqat bir marta shu yerda baholanadi.
+ 
+-Quyidagi kodda 12-darajali murakkab polinomga to'rtta turli `alpha` qiymati bilan `Ridge` qo'llaymiz. E'tibor bering: to'g'ri tanlangan `alpha` yuqori darajali modeldagi shovqinga moslashishni sezilarli darajada kamaytiradi va test MSE ni keskin yaxshilaydi:
++Polinom darajasi — [[giperparametr|hyperparameter]]: u ma'lumotdan o'rganilmaydi, biz uni oldindan beramiz. Quyidagi kodda darajani tekshiruv to'plami yordamida tanlaymiz va test to'plamini faqat oxirida ochamiz.
+ 
+ ```python try
+ import numpy as np
+-from sklearn.linear_model import Ridge
++from sklearn.linear_model import LinearRegression
+ from sklearn.metrics import mean_squared_error
++from sklearn.model_selection import train_test_split
+ from sklearn.pipeline import make_pipeline
+ from sklearn.preprocessing import PolynomialFeatures
+ 
+-rng = np.random.default_rng(1)
+-x = np.sort(rng.uniform(0, 1, 30)).reshape(-1, 1)
+-y = np.sin(2 * np.pi * x[:, 0]) + rng.normal(0, 0.2, 30)
+-x_test = np.sort(rng.uniform(0, 1, 30)).reshape(-1, 1)
+-y_test = np.sin(2 * np.pi * x_test[:, 0]) + rng.normal(0, 0.2, 30)
++rng = np.random.default_rng(0)
++x = rng.uniform(0, 1, 60).reshape(-1, 1)
++y = np.sin(2 * np.pi * x[:, 0]) + rng.normal(0, 0.25, 60)
+ 
+-for alpha in (0.0001, 0.01, 0.1, 1.0):
+-    m = make_pipeline(PolynomialFeatures(12), Ridge(alpha=alpha)).fit(x, y)
+-    print(f"alpha = {alpha:<6} | test MSE: {mean_squared_error(y_test, m.predict(x_test)):.3f}")
++x_qolgan, x_test, y_qolgan, y_test = train_test_split(x, y, test_size=0.25, random_state=0)
++x_tr, x_val, y_tr, y_val = train_test_split(x_qolgan, y_qolgan, test_size=0.33, random_state=0)
++
++val_xato = {}
++for daraja in range(1, 13):
++    m = make_pipeline(PolynomialFeatures(daraja), LinearRegression()).fit(x_tr, y_tr)
++    val_xato[daraja] = mean_squared_error(y_val, m.predict(x_val))
++eng_yaxshi = min(val_xato, key=val_xato.get)
++print("Qismlar:", len(x_tr), "/", len(x_val), "/", len(x_test))
++print("Tekshiruv bo'yicha eng yaxshi daraja:", eng_yaxshi)
++
++yakuniy = make_pipeline(PolynomialFeatures(eng_yaxshi), LinearRegression()).fit(x_qolgan, y_qolgan)
++print(f"Yakuniy test MSE: {mean_squared_error(y_test, yakuniy.predict(x_test)):.3f}")
+ ```
+ 
+ **Kod izohi:**
+-- `Ridge(alpha=alpha)` — yo'qotish funksiyasiga L2 jarima ($\alpha \sum w_i^2$) qo'shadigan chiziqli regressiya modeli; `alpha` jarima kuchini boshqaradi.
+-- `make_pipeline(PolynomialFeatures(12), Ridge(alpha=alpha)).fit(x, y)` — 12-darajali polinomni har bir `alpha` qiymatida o'qitadi.
+-- `mean_squared_error(y_test, m.predict(x_test))` — regulyarizatsiya test xatosini qanchalik pasaytirganini baholaydi.
+-- **Kutilayotgan natija:** `alpha` juda kichik bo'lganda overfitting saqlanadi, o'rtacha `alpha` (`0.01–0.1`) da test MSE sezilarli pasayadi, juda katta `alpha` da esa model soddalashib xato yana oshadi.
++- Birinchi `train_test_split` test qismini (25%) qulflab qo'yadi. Ikkinchisi qolgan qismdan tekshiruv to'plamini ajratadi.
++- Tsikl 12 ta darajani faqat o'qitish qismida o'qitib, tekshiruv qismida baholaydi. `min(val_xato, key=val_xato.get)` eng kichik xato bergan darajani qaytaradi.
++- G'olib daraja tanlangach, model o'qitish va tekshiruv qismlari birgalikda (`x_qolgan`) qayta o'qitiladi va testda bir marta baholanadi.
++- **Kutilayotgan natija:** `30 / 15 / 15` qism, tanlangan daraja `4`, yakuniy test MSE `0.096`.
++
++Tekshiruv to'plami kichik bo'lsa, tanlov tasodifga bog'liq bo'lib qoladi: boshqa `random_state` bilan boshqa daraja tanlanishi mumkin. Bu muammoni keyinroq (cross-validation mavzusida) ma'lumotni bir necha marta navbat bilan bo'lish orqali hal qilamiz.
++
++```quiz
++question: Uchta to'plamdan qaysi biri giperparametrni (masalan, polinom darajasini) tanlash uchun ishlatiladi?
++options:
++  - O'qitish to'plami
++  - Tekshiruv to'plami
++  - Test to'plami
++  - Uchalasining birlashmasi
++answer: B
++explain: O'qitish xatosi murakkab modelni doim yaxshi ko'rsatadi, test esa faqat yakuniy baho uchun. Tanlov tekshiruv to'plamida qilinadi.
++```
++
++## Regulyarizatsiya g'oyasi
++
++Ortiqcha moslashgan modelning og'irliklari ko'pincha juda katta bo'ladi: musbat va manfiy ulkan sonlar bir-birini nozik muvozanatlab, egri chiziqni har bir nuqtaga buradi. [[Regulyarizatsiya|regularization]] yo'qotish funksiyasiga katta og'irliklar uchun jarima qo'shadi:
+ 
+-## Lasso (L1) va belgi tanlash
++**Jami yo'qotish = MSE + α · jarima(w)**
+ 
+-[[Lasso|lasso]] (L1 regulyarizatsiya) esa jarima sifatida koeffitsiyentlar modullari yig'indisini qo'shadi: `α · Σ|wⱼ|`. L1 ning ajoyib xususiyati shundaki, u foydasiz yoki kuchsiz belgilarning koeffitsiyentlarini shunchaki kichraytirib qolmay, **aynan 0 ga** tenglashtiradi.
++Endi algoritm ikki narsani birga muvozanatlaydi: nuqtalarga yaqin o'tish va og'irliklarni kichik saqlash. `α` (alpha) jarimaning kuchini boshqaradigan giperparametr: `α = 0` da oddiy regressiya qoladi, `α` juda katta bo'lsa og'irliklar nolga intilib, model underfittingga tushadi.
+ 
+-Shu tariqa Lasso bir vaqtning o'zida ham overfittingni kamaytiradi, ham avtomatik **belgi tanlash (feature selection)** bajaradi. Muhim eslatma: Ridge va Lasso dan oldin belgilarni `StandardScaler` bilan [[standartlash|standardization]] shart, aks holda jarima har xil birlikdagi ustunlarga noteng ta'sir qiladi. Quyidagi kodda `wine` datasetida Lasso nechta belgini nolga tushirishini kuzating:
++**Qo'lda hisoblaymiz.** Ikki model bir xil ma'lumotda deyarli bir xil MSE beradi. A modeli: MSE = 0.10, og'irliklar `w = (3, −3)`. B modeli: MSE = 0.12, `w = (0.5, 0.4)`. L2 jarimasi og'irliklar kvadratlari yig'indisi, `α = 0.1` olamiz.
++
++- A: 0.10 + 0.1 · (3² + (−3)²) = 0.10 + 0.1 · 18 = **1.90**
++- B: 0.12 + 0.1 · (0.5² + 0.4²) = 0.12 + 0.1 · 0.41 = **0.161**
++
++Jarimasiz A biroz yaxshi edi, jarima bilan esa B aniq g'olib. Regulyarizatsiya "o'qitishda biroz yomonroq, lekin soddaroq" modelni afzal ko'radi. Aynan shunday model yangi ma'lumotda ko'pincha yaxshiroq ishlaydi.
++
++```quiz
++question: alpha = 0 bo'lsa Ridge regressiya nimaga aylanadi?
++options:
++  - Barcha og'irliklari nol bo'lgan modelga
++  - Oddiy chiziqli regressiyaga
++  - Lasso regressiyaga
++  - Logistik regressiyaga
++answer: B
++explain: Jarima nolga ko'paytiriladi va yo'qoladi, faqat MSE qoladi. Bu oddiy eng kichik kvadratlar usuli.
++```
++
++## Ridge (L2): og'irliklarni kichraytirish
++
++[[Ridge|ridge]] jarima sifatida og'irliklar kvadratlari yig'indisini oladi: `α · Σ wⱼ²`. Kvadrat tufayli katta og'irliklar juda qattiq jazolanadi, kichiklari esa deyarli tegilmaydi. Natijada barcha og'irliklar nolga tomon tortiladi, lekin odatda aynan nolga tushmaydi.
++
++Ikki muhim amaliy qoida bor. Birinchisi: jarimadan oldin belgilar [[standartlashtiriladi|standardization]]. Aks holda katta birlikdagi ustun (masalan, so'mdagi narx) kichik og'irlik bilan "yashirinib" jarimadan qochadi, kichik birlikdagi ustun esa nohaq jazolanadi. Ikkinchisi: `StandardScaler` faqat o'qitish qismida o'qitiladi, aks holda test qismining o'rtachasi va tarqalishi o'qitishga "sizib" o'tadi.
++
++Quyidagi kodda 12-darajali polinomga turli `alpha` bilan Ridge qo'llaymiz. Bu safar ham tekshiruv uchun yangi 200 ta nuqta ishlatamiz.
+ 
+ ```python try
+-import mlab
+-from sklearn.linear_model import Lasso
++import numpy as np
++from sklearn.linear_model import Ridge
++from sklearn.metrics import mean_squared_error
+ from sklearn.pipeline import make_pipeline
+-from sklearn.preprocessing import StandardScaler
+-
+-wine = mlab.load("wine")
+-X = wine.drop(columns=["alcohol", "cultivar"])
+-y = wine["alcohol"]
+-for alpha in (0.01, 0.1, 0.3):
+-    pipe = make_pipeline(StandardScaler(), Lasso(alpha=alpha, max_iter=5000)).fit(X, y)
+-    coef = pipe.named_steps["lasso"].coef_
+-    faol = int((coef != 0).sum())
+-    print(f"alpha = {alpha:<4} | faol belgilar: {faol}/{len(coef)}")
++from sklearn.preprocessing import PolynomialFeatures, StandardScaler
++
++def sinus_data(seed, n):
++    rng = np.random.default_rng(seed)
++    x = rng.uniform(0, 1, n).reshape(-1, 1)
++    return x, np.sin(2 * np.pi * x[:, 0]) + rng.normal(0, 0.25, n)
++
++x_tr, y_tr = sinus_data(0, 15)
++x_val, y_val = sinus_data(1, 200)
++for alpha in (0.000001, 0.0001, 0.001, 0.01, 0.1, 1.0):
++    m = make_pipeline(PolynomialFeatures(12), StandardScaler(), Ridge(alpha=alpha)).fit(x_tr, y_tr)
++    w = m[-1].coef_
++    print(f"alpha = {alpha:<8} | eng katta |w|: {np.abs(w).max():6.2f} | tekshiruv MSE: {mean_squared_error(y_val, m.predict(x_val)):.3f}")
+ ```
+ 
+ **Kod izohi:**
+-- `StandardScaler()` — L1 jarima barcha belgilarga adolatli ta'sir qilishi uchun ularni bir xil masshtabga keltiradi.
+-- `Lasso(alpha=alpha, max_iter=5000)` — L1 regulyarizatsiyali regressiya; muhim bo'lmagan belgilarning og'irligini aynan `0` ga tushiradi.
+-- `pipe.named_steps["lasso"].coef_` — zanjir ichidagi `Lasso` qadamidan o'rganilgan og'irliklar massivini oladi.
+-- `int((coef != 0).sum())` — nolga teng bo'lmagan (faol qolgan) belgilar sonini sanaydi.
+-- **Kutilayotgan natija:** `alpha` oshgani sari faol belgilar soni bosqichma-bosqich kamayib boradi.
++- Pipeline uch qadamdan iborat: polinom belgilarini yasash, ularni standartlashtirish, Ridge. `fit` chaqirilganda `StandardScaler` faqat `x_tr` dan o'rganadi.
++- `m[-1]` pipeline'ning oxirgi qadami (Ridge), `coef_` uning og'irliklari. `np.abs(w).max()` eng katta og'irlikning mutlaq qiymati.
++- **Kutilayotgan natija:** `alpha` oshgan sari eng katta og'irlik `49.94` dan `0.27` gacha kichrayadi. Tekshiruv MSE esa U shaklida: `0.472`, `0.091`, `0.066`, `0.080`, `0.215`, `0.317`. Eng yaxshi natija `alpha = 0.001` da.
+ 
+-## Interaktiv tajriba: polinom darajasi va overfitting
++Bu natijani diqqat bilan o'qing. Juda kichik `alpha` overfittingni to'xtata olmaydi, juda katta `alpha` esa modelni haddan tashqari soddalashtiradi. Optimal `alpha` doim ma'lumotga bog'liq, uni oldindan bilib bo'lmaydi, faqat tekshiruv orqali topiladi.
+ 
+-Model murakkabligi (polinom darajasi) oshgani sari u o'qitish nuqtalariga tobora yaqinroq o'tadi, ammo ma'lum chegaradan keyin haqiqiy qonuniyat o'rniga shovqinni yodlab oladi.
++## Lasso (L1): keraksiz belgilarni o'chirish
+ 
+-**Nimaga e'tibor bering:** darajani `1` dan `9` gacha oshirib boring — `1` da ikkala xato ham yuqori (**underfitting**), o'rtacha darajada (`2–3`) test MSE minimal, yuqori darajada (`7–9`) esa o'qitish MSE pasaysa ham test MSE keskin oshib ketishini (**overfitting**) kuzating.
++[[Lasso|lasso]] jarima sifatida og'irliklar modullari yig'indisini oladi: `α · Σ |wⱼ|`. Farq kichik ko'rinadi, lekin natijasi boshqacha: Lasso kuchsiz belgilarning og'irligini **aynan nolga** tushiradi. Demak, u regulyarizatsiya bilan birga avtomatik **belgi tanlash** (feature selection) ham qiladi.
+ 
+-```visual
+-widget: poly-fit
+-title: Polinom darajasi — o'qitish va test MSE
+-seed: 7
+-max_degree: 9
++Nega aynan nol? Ridge jarimasi `w²` nol atrofida juda tekis: og'irlik kichrayib qolganda uni yana kichraytirish deyarli foyda bermaydi. Lasso jarimasi `|w|` esa nolgacha bir xil tezlikda pasayadi, shuning uchun kuchsiz belgining og'irligini nolgacha surish har doim "arziydi".
++
++Tajriba uchun 10 ta belgili sun'iy ma'lumot olamiz, ulardan faqat uchtasi nishonga haqiqatan ta'sir qiladi. Lasso shu uchtasini topa oladimi?
++
++```python try
++import numpy as np
++from sklearn.datasets import make_regression
++from sklearn.linear_model import Lasso, Ridge
++from sklearn.model_selection import train_test_split
++from sklearn.preprocessing import StandardScaler
++
++X, y = make_regression(n_samples=120, n_features=10, n_informative=3, noise=15, random_state=7)
++X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)
++scaler = StandardScaler().fit(X_tr)
++X_tr_s, X_te_s = scaler.transform(X_tr), scaler.transform(X_te)
++
++for alpha in (0.1, 1.0, 5.0, 20.0):
++    lasso = Lasso(alpha=alpha, max_iter=10000).fit(X_tr_s, y_tr)
++    print(f"alpha = {alpha:<4} | nol og'irliklar: {int((lasso.coef_ == 0).sum())}/10 | test R²: {lasso.score(X_te_s, y_te):.3f}")
++print("Lasso, alpha=5:", np.round(Lasso(alpha=5.0, max_iter=10000).fit(X_tr_s, y_tr).coef_, 1))
++print("Ridge, alpha=5:", np.round(Ridge(alpha=5.0).fit(X_tr_s, y_tr).coef_, 1))
+ ```
+ 
++**Kod izohi:**
++- `make_regression(..., n_informative=3)` nishonga faqat 3 ta belgi ta'sir qiladigan ma'lumot yaratadi, qolgan 7 tasi shovqin.
++- `scaler.fit(X_tr)` faqat o'qitish qismida o'qitiladi, keyin ikkala qismga `transform` qo'llanadi.
++- `(lasso.coef_ == 0).sum()` aynan nolga teng og'irliklarni sanaydi. `max_iter=10000` optimallashtirish oxirigacha yetishi uchun beriladi.
++- **Kutilayotgan natija:** nol og'irliklar soni `2`, `4`, `7`, `8` ga o'sadi. Test R² `alpha = 5` gacha deyarli o'zgarmaydi (`0.915`, `0.918`, `0.912`), `alpha = 20` da esa `0.705` ga tushadi. `alpha = 5` da Lasso faqat 2-, 3- va 7-belgilarni qoldiradi, Ridge esa barcha 10 ta og'irlikni noldan farqli saqlaydi. `-0.` yozuvi juda kichik manfiy son emas, bu shunchaki nolning chop etilishi.
++
++**Qachon qaysi biri?** Ko'p belgilar biroz-biroz foydali bo'lsa, Ridge barqarorroq. Belgilarning faqat bir qismi muhim deb gumon qilsangiz yoki modelni tushuntirish oson bo'lishi kerak bo'lsa, Lasso foydali. Ikkalasini birlashtirgan Elastic Net ham bor, u bu kursdan tashqarida.
++
+ ```quiz
+-question: Polinom darajasi haddan tashqari oshirilganda o'qitish MSE va test MSE qanday o'zgaradi?
++question: Lasso alpha = 5 da 10 ta og'irlikdan 7 tasini nolga tushirdi, test R² esa deyarli o'zgarmadi. Bundan qanday xulosa chiqadi?
+ options:
+-  - Ikkalasi ham birdek nolga tushadi
+-  - O'qitish MSE pasayadi, ammo test MSE keskin oshib ketadi (overfitting)
+-  - O'qitish MSE oshadi, test MSE pasayadi
++  - Lasso noto'g'ri ishlagan, og'irliklar nolga tushmasligi kerak edi
++  - Nolga tushgan 7 ta belgi nishonni bashorat qilishga deyarli hissa qo'shmagan
++  - Ridge har doim Lassodan yaxshi bo'ladi
++  - alpha ni yanada oshirsak R² albatta oshadi
+ answer: B
+-explain: Juda murakkab polinom o'qitish nuqtalaridagi shovqinni ham yodlab oladi va yangi (test) nuqtalarda katta xato qiladi.
++explain: Belgilar olib tashlanganda sifat saqlangan bo'lsa, ular ortiqcha bo'lgan. alpha = 20 da esa muhim belgi ham o'chib, R² 0.705 ga tushdi.
+ ```
+ 
+-## Overfittingga qarshi amaliy choralar
++## Amaliy topshiriqqa ko'prik: A05
+ 
+-Regulyarizatsiya — overfittingga qarshi yagona qurol emas. Amaliyotda quyidagi to'rtta chora eng katta samara beradi:
+-1. **Ko'proq sifatli o'qitish ma'lumoti** yig'ish (shovqin ta'siri o'rtachalanib yo'qoladi).
+-2. **Modelni soddalashtirish** — ortiqcha belgilarni olib tashlash, polinom darajasi yoki daraxt chuqurligini cheklash.
+-3. **Ridge / Lasso regulyarizatsiyasi** — `alpha` ni [[cross-validation]] bilan tanlash.
+-4. [[Ansambl usullari|ensemble]] (masalan, [[Random Forest|random-forest]]) — bir nechta model natijasini birlashtirish orqali dispersiyani kamaytirish.
++A05 da sizga dataset, nishon ustuni va `alpha` qiymati beriladi. Topshiriqni bajarish uchun shu mavzuning uch qadami kerak bo'ladi:
+ 
+-Keyingi mavzuda aynan `alpha` kabi giperparametrlarni xatosiz tanlash usuli — cross-validation'ni batafsil o'rganamiz.
++1. **Ridge (L2) va test R²** — "Ridge (L2): og'irliklarni kichraytirish" qadami. Bu yerda masshtablash pipeline ichida emas, alohida qilinadi: `scaler.fit` faqat o'qitish qismida.
++2. **Lasso (L1) va nol og'irliklar soni** — "Lasso (L1): keraksiz belgilarni o'chirish" qadami. Sanash usuli shu qadamdagi kod izohida.
++3. **Taqqoslash** — ikki modelning test R² ini solishtirish. Teng bo'lgan holat uchun shartda qoida berilgan, uni o'qib chiqing.
+ 
+-```quiz
+-question: Qaysi regulyarizatsiya usuli keraksiz belgilarning koeffitsiyentlarini aynan 0 ga tushirib, belgi tanlash vazifasini ham bajaradi?
+-options:
+-  - Ridge (L2)
+-  - Lasso (L1)
+-  - Regulyarizatsiyasiz oddiy regressiya
+-answer: B
+-explain: L1 jarimasi (α·Σ|w|) kuchsiz belgilarning og'irliklarini aynan 0 ga tenglashtiradi.
+-```
++Boshlashdan oldin o'zingizni tekshiring:
++
++- `StandardScaler().fit_transform(X)` ni butun `X` ga qo'llash nega xato ekanini bir gap bilan ayta olasizmi?
++- R² ni qaysi qismda hisoblash kerak: o'qitishdami yoki testdami? Shartni qayta o'qing.
++- Lasso'dan `ConvergenceWarning` chiqsa, nima qilasiz? (Shartdagi `max_iter` ga e'tibor bering.)
++- R² manfiy chiqishi mumkinmi? Ha: model o'rtacha qiymatni aytishdan ham yomon bo'lsa, R² noldan kichik bo'ladi. Bu kodda xato borligini bildirmaydi, lekin sabab haqida o'ylashga arziydi.
++
++Topshirgandan so'ng ikkita savol sizning kodingiz va `alpha` qiymatingiz haqida bo'ladi. Ularga javob berish uchun "alpha oshsa nima o'zgaradi?" degan savolga o'zingiz javob bera olishingiz kerak.
++
++## Xulosa va o'z-o'zini tekshirish
++
++**Asosiy fikrlar:**
++
++- Tashxis uchun doim ikki son kerak: o'qitish xatosi va test (yoki tekshiruv) xatosi.
++- Murakkablik oshgan sari bias kamayadi, variance ortadi. Test xatosi U shaklida o'zgaradi.
++- Giperparametrlar tekshiruv to'plamida tanlanadi. Test to'plami faqat oxirida, bir marta ochiladi.
++- Regulyarizatsiya yo'qotishga og'irliklar uchun jarima qo'shadi. `alpha` jarima kuchini boshqaradi.
++- Ridge og'irliklarni kichraytiradi, Lasso esa kuchsizlarini aynan nolga tushirib belgi tanlaydi.
++- Regulyarizatsiyadan oldin standartlashtirish shart, `StandardScaler` faqat o'qitish qismida o'qitiladi.
++
++**O'zingizni tekshiring:**
++
++1. Do'stingiz "modelim o'qitishda 99% aniqlikka erishdi, demak zo'r" dedi. Unga qaysi savolni berasiz?
++2. Nega optimal `alpha` ni test to'plamida tanlash mumkin emas? Javobingizni 1-mavzudagi misol bilan bog'lang.
++3. 500 ta belgili ma'lumotda faqat 20 ta belgi muhim deb gumon qilinadi. Ridge yoki Lasso? Nega?
++
++**Keyingi mavzu:** logistik regressiya. Tasniflash masalasiga o'tamiz va regulyarizatsiya u yerda `C` parametri ko'rinishida qaytadi: `C` qancha kichik bo'lsa, jarima shuncha kuchli.
++
++**Manbalar:**
++
++- G. James va boshq. *An Introduction to Statistical Learning*, 2-nashr, Springer, 2021 — 2.2-bo'lim (bias-variance), 5.1 (tekshiruv to'plami), 6.2 (Ridge va Lasso).
++- T. Hastie, R. Tibshirani, J. Friedman. *The Elements of Statistical Learning*, 2-nashr, Springer, 2009 — 3.4-bo'lim.
++- A. Géron. *Hands-On Machine Learning*, 3-nashr, O'Reilly, 2022 — 4-bob ("Regularized Linear Models").
++- scikit-learn hujjati: "Linear Models" — Ridge, Lasso bo'limlari; "Common pitfalls and recommended practices" (ma'lumot sizishi).
+diff --git a/content/topics/M06-cross-validation/lecture.md b/content/topics/M06-cross-validation/lecture.md
+index 3ac39d9..255f116 100644
+--- a/content/topics/M06-cross-validation/lecture.md
++++ b/content/topics/M06-cross-validation/lecture.md
+@@ -1,163 +1,315 @@
+ # Cross-validation
+ 
+-## Bitta bo'linish nega yetarli emas?
++## Bu mavzuda nimani o'rganamiz
+ 
+-Model sifatini tekshirish uchun odatda ma'lumotni bitta `train_test_split` bilan [[o'qitish|train-set]] va [[test|test-set]] qismlariga bo'lamiz. Lekin bu yondashuvda muhim zaiflik bor: qaysi misollar testga tushishi tasodifga (`random_state`) bog'liq. Agar test to'plamiga tasodifan "oson" misollar tushsa, aniqlik haqiqatdan balandroq chiqadi; "qiyin" va chegaraviy misollar tushsa — sezilarli darajada pastroq ko'rinadi.
++Avvalgi mavzularda bir nechta model qurdik: logistik regressiya, k-NN, Ridge va Lasso. Endi savol tug'iladi: qaysi biri yaxshiroq va uning giperparametrini qanday tanlaymiz? 5-mavzuda bu savolga tekshiruv to'plami bilan javob bergan edik, lekin u kichik bo'lsa tanlov tasodifga bog'liq bo'lib qolishini ham ko'rdik. Cross-validation shu muammoning standart yechimi va ML muhandisining kundalik vositasi.
+ 
+-Ayniqsa yuzlab qatorli kichik va o'rta datasetlarda bitta bo'linish natijasi 5–10 foizgacha tebranishi mumkin, shuning uchun bitta tasodifiy son asosida qaysi model yaxshiroq deb qaror chiqarish xavflidir. Quyidagi kodda `iris` datasetini besh xil `random_state` bilan bo'lib, aniqlik qanchalik o'zgarishini o'zingiz ko'ring:
++Mavzu oxirida siz quyidagilarni bajara olasiz:
++
++1. Bitta tasodifiy bo'linishga asoslangan baho nega ishonchsiz ekanini **tushuntirasiz**.
++2. k-fold cross-validation natijasini o'rtacha ± standart og'ish ko'rinishida **hisoblaysiz va izohlaysiz**.
++3. Masalaga mos bo'lish sxemasini (aralashtirish, stratifikatsiya, vaqt qatori, guruhlar) **tanlaysiz**.
++4. Ishlov berish qadamlarini pipeline ichiga joylab, cross-validation dagi ma'lumot sizishini **oldini olasiz**.
++5. GridSearchCV bilan giperparametr **tanlaysiz** va ikki modelni bir xil bo'linishlarda **adolatli solishtirasiz**.
++
++**Oldingi bilim:** 5-mavzu (tekshiruv to'plami, giperparametr), logistik regressiya, k-NN va metrikalar mavzulari, 2-mavzudagi ma'lumot sizishi.
++
++**Shu mavzuga bog'langan amaliy topshiriq:** A10 "k-fold va GridSearch".
++
++## Bitta bo'linish nega yetarli emas
++
++`train_test_split` qaysi qatorlarni testga yuborishni tasodifan tanlaydi. Testga "oson" misollar tushsa aniqlik baland chiqadi, chegaraviy misollar tushsa — past. Yuzlab qatorli datasetda bu tebranish bir necha foizga yetadi, ya'ni ikki model orasidagi haqiqiy farqdan ham katta bo'lishi mumkin.
++
++Bitta modelni o'zgartirmasdan, faqat `random_state` ni almashtirib 10 marta baholab ko'raylik. Ishga tushirishdan oldin taxmin qiling: eng past va eng yuqori natija orasidagi farq qancha bo'ladi?
+ 
+ ```python try
+ import mlab
++import numpy as np
+ from sklearn.model_selection import train_test_split
+ from sklearn.neighbors import KNeighborsClassifier
++from sklearn.pipeline import make_pipeline
++from sklearn.preprocessing import StandardScaler
+ 
+-df = mlab.load("iris")
+-X, y = df.drop(columns="species"), df["species"]
+-for seed in range(5):
+-    x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=seed)
+-    aniqlik = KNeighborsClassifier(15).fit(x_tr, y_tr).score(x_te, y_te)
+-    print(f"seed = {seed} | test aniqligi: {aniqlik:.3f}")
++df = mlab.load("wine")
++X, y = df.drop(columns="cultivar"), df["cultivar"]
++natijalar = []
++for seed in range(10):
++    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=seed)
++    model = make_pipeline(StandardScaler(), KNeighborsClassifier(5)).fit(X_tr, y_tr)
++    natijalar.append(model.score(X_te, y_te))
++print("10 ta bo'linish:", np.round(natijalar, 3))
++print(f"Eng past: {min(natijalar):.3f} | eng yuqori: {max(natijalar):.3f}")
+ ```
+ 
+ **Kod izohi:**
+-- `range(5)` — `random_state` qiymatini `0` dan `4` gacha o'zgartirib 5 xil tasodifiy bo'linishni sinaydi.
+-- `train_test_split(X, y, test_size=0.2, random_state=seed)` — ma'lumotning 20% ini testga ajratadi.
+-- `KNeighborsClassifier(15).fit(x_tr, y_tr).score(x_te, y_te)` — `k=15` li k-NN modelini o'qitib test aniqligini (`0..1`) qaytaradi.
+-- **Kutilayotgan natija:** bitta modelning o'zi turli bo'linishlarda turlicha aniqlik berishi (bitta split ishonchsiz ekani) ko'rinadi.
++- Model va ma'lumot o'zgarmaydi, faqat `random_state` qaysi 36 ta vino testga tushishini belgilaydi.
++- `make_pipeline(StandardScaler(), KNeighborsClassifier(5))` k-NN dan oldin belgilarni masshtablaydi, chunki k-NN masofaga tayanadi.
++- **Kutilayotgan natija:** aniqlik `0.917` dan `1.000` gacha o'zgaradi. Bir xil model 8 foiz farq bilan baholanishi mumkin.
++
++Agar boshqa model `random_state=3` bilan 0.944 olsa, u bu modeldan yaxshimi? Bitta bo'linishga qarab bunga javob berib bo'lmaydi.
+ 
+-## k-fold cross-validation qanday ishlaydi?
++## k-fold cross-validation qanday ishlaydi
+ 
+-Tasodifiy "omad" ta'sirini kamaytirish uchun [[k-fold cross-validation|cross-validation]] (k-bo'lakli kesishgan tekshiruv) qo'llanadi. Ma'lumot teng `k` ta bo'lakka (fold) ajratiladi. Keyin `k` marta tajriba o'tkaziladi: har safar bitta bo'lak [[tekshiruv (validation)|validation-set]] uchun olib qo'yiladi, qolgan `k - 1` bo'lakda esa model o'qitiladi.
++[[k-fold cross-validation|cross-validation]] ma'lumotni `k` ta teng bo'lakka (fold) ajratadi va `k` marta tajriba o'tkazadi. Har safar bitta bo'lak [[tekshiruv|validation-set]] uchun chetga olinadi, model qolgan `k − 1` bo'lakda o'qitiladi. Natijada har bir misol aynan bir marta tekshiruvda qatnashadi va biz bitta emas, `k` ta baho olamiz.
+ 
+-Shunday qilib har bir misol aynan bir marta tekshiruv to'plamida qatnashadi. Yakuniy sifat bitta son emas, balki `k` ta bahoning o'rtachasi ± [[standart og'ishi|standard-deviation]] sifatida beriladi. Odatda `k = 5` yoki `k = 10` tanlanadi: hisob vaqti ham maqbul, baho ham barqaror bo'ladi.
++**Qo'lda ko'raylik.** 10 ta misol (0..9) va `k = 5`. Aralashtirilgandan keyin bo'laklar quyidagicha bo'lishi mumkin: {2, 9}, {4, 6}, {0, 3}, {1, 7}, {5, 8}. Birinchi tajribada model 8 ta misolda o'qitilib, 2 va 9 da tekshiriladi, ikkinchisida 4 va 6 da, va hokazo. Baholar 0.90, 0.85, 0.95, 0.90, 0.80 chiqsa, natija o'rtacha 0.88 va standart og'ish 0.05 deb yoziladi: **0.88 ± 0.05**. Standart og'ish bahoning qanchalik barqarorligini ko'rsatadi.
+ 
+ ```python try
+ import mlab
+-from sklearn.model_selection import cross_val_score
++import numpy as np
++from sklearn.model_selection import KFold, cross_val_score
+ from sklearn.neighbors import KNeighborsClassifier
++from sklearn.pipeline import make_pipeline
++from sklearn.preprocessing import StandardScaler
++
++for i, (tr, va) in enumerate(KFold(n_splits=5, shuffle=True, random_state=1).split(np.arange(10)), 1):
++    print(f"{i}-tajriba | o'qitish: {tr} | tekshiruv: {va}")
++
++df = mlab.load("wine")
++X, y = df.drop(columns="cultivar"), df["cultivar"]
++cv = KFold(n_splits=5, shuffle=True, random_state=0)
++baholar = cross_val_score(make_pipeline(StandardScaler(), KNeighborsClassifier(5)), X, y, cv=cv)
++print("5 ta bo'lak:", baholar.round(3))
++print(f"Natija: {baholar.mean():.3f} ± {baholar.std():.3f}")
++```
++
++**Kod izohi:**
++- `KFold(n_splits=5, shuffle=True, random_state=1)` bo'lish qoidasini yaratadi. `.split(...)` har tajriba uchun o'qitish va tekshiruv qatorlari raqamlarini beradi.
++- `cross_val_score(model, X, y, cv=cv)` shu `cv` bo'yicha modelni 5 marta o'qitib, 5 ta baho massivini qaytaradi.
++- **Kutilayotgan natija:** birinchi qismda tekshiruv bo'laklari `[2 9]`, `[4 6]`, `[0 3]`, `[1 7]`, `[5 8]`. Ikkinchi qismda baholar `[0.972 0.917 0.944 1. 1.]`, natija `0.967 ± 0.032`.
++
++`k` qancha bo'lishi kerak? Amalda 5 yoki 10. `k` katta bo'lsa har bir model ko'proq ma'lumotda o'qitiladi, lekin hisob `k` marta uzoqroq davom etadi.
++
++```quiz
++question: 200 qatorli datasetda 5-fold cross-validation o'tkazildi. Har bir tajribada model nechta qatorda o'qitiladi?
++options:
++  - 40
++  - 160
++  - 200
++  - 195
++answer: B
++explain: Har tajribada bitta bo'lak (200 / 5 = 40 qator) tekshiruvga olinadi, model qolgan 160 qatorda o'qitiladi.
++```
++
++## Aralashtirish va stratifikatsiya
++
++Ko'p datasetlar biror tartibda saqlanadi. `iris` jadvalida avval 50 ta `setosa`, keyin 50 ta `versicolor`, keyin 50 ta `virginica` keladi. Uni aralashtirmasdan 3 bo'lakka bo'lsak, har bir tajribada model tekshiruvdagi gul turini umuman ko'rmagan bo'ladi. Natija qanday chiqishini taxmin qiling va tekshiring.
++
++```python try
++import mlab
++from sklearn.linear_model import LogisticRegression
++from sklearn.model_selection import KFold, StratifiedKFold, cross_val_score
++from sklearn.pipeline import make_pipeline
++from sklearn.preprocessing import StandardScaler
+ 
+ df = mlab.load("iris")
+ X, y = df.drop(columns="species"), df["species"]
+-baholar = cross_val_score(KNeighborsClassifier(15), X, y, cv=5)
+-print("5 ta bo'lak baholari:", baholar.round(3))
+-print(f"O'rtacha: {baholar.mean():.3f} ± {baholar.std():.3f}")
++model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
++for nom, cv in [
++    ("KFold, aralashtirmasdan", KFold(n_splits=3)),
++    ("KFold, aralashtirib", KFold(n_splits=3, shuffle=True, random_state=0)),
++    ("StratifiedKFold", StratifiedKFold(n_splits=3, shuffle=True, random_state=0)),
++]:
++    print(f"{nom:<24} | {cross_val_score(model, X, y, cv=cv).round(3)}")
+ ```
+ 
+ **Kod izohi:**
+-- `cross_val_score(KNeighborsClassifier(15), X, y, cv=5)` — ma'lumotni 5 ta teng bo'lakka bo'lib, har bir bo'lakni navbat bilan tekshiruvga olib 5 ta aniqlik bahosidan iborat NumPy massivini qaytaradi.
+-- `baholar.mean()` va `baholar.std()` — 5 ta bahoning o'rtacha qiymati hamda tarqalishini (barqarorligini) hisoblaydi.
+-- **Kutilayotgan natija:** 5 ta alohida bo'lak aniqligi va ularning umumiy `o'rtacha ± std` ko'rsatkichi (`~0.967`) chop etiladi.
++- `KFold(n_splits=3)` qatorlarni tartibi bo'yicha uchga bo'ladi: 0–49, 50–99, 100–149.
++- `shuffle=True` bo'lishdan oldin qatorlarni aralashtiradi, `random_state` esa aralashtirishni takrorlanadigan qiladi.
++- `StratifiedKFold` har bo'lakda sinflar ulushini butun datasetdagidek saqlaydi.
++- **Kutilayotgan natija:** aralashtirmasdan `[0. 0. 0.]`, aralashtirib `[0.94 0.96 0.96]`, stratifikatsiya bilan `[0.96 0.96 0.94]`.
+ 
+-## Stratifikatsiya (Stratified k-fold)
++Nol aniqlik model yomonligidan emas, bo'lishning xatosidan. Shuning uchun ikki qoidani yodda tuting. Birinchi: ma'lumot tartiblangan bo'lishi mumkin bo'lsa, `shuffle=True` bering. Ikkinchi: tasniflashda, ayniqsa sinflar [[nomutanosib|class-imbalance]] bo'lsa, `StratifiedKFold` dan foydalaning. Qulay tomoni: `cross_val_score` va `GridSearchCV` ga `cv=5` deb son bersangiz, tasniflash modeli uchun ular o'zi stratifikatsiyalangan bo'lishni tanlaydi, lekin aralashtirmaydi.
+ 
+-Oddiy k-fold ma'lumotni ketma-ket yoki tasodifiy bo'laklarga ajratsa, ayrim bo'lakda biror sinf juda kam yoki umuman bo'lmay qolishi mumkin (ayniqsa [[sinflar nomutanosib|class-imbalance]] bo'lganda). Masalan, `iris` jadvali sinflar bo'yicha tartiblangan: uni aralashtirmasdan 3 bo'lakka bo'lsak, har bo'lakka faqat bitta gul turi tushadi!
++## Pipeline va ma'lumot sizishi
+ 
+-**Stratified k-fold** har bir bo'lakda sinflar ulushi butun datasetdagidek bir xil saqlanishini kafolatlaydi. Yaxshi yangilik: `scikit-learn` dagi `cross_val_score` va `GridSearchCV` tasniflash modellari uchun `cv=5` berilganda avtomatik ravishda **StratifiedKFold** dan foydalanadi. Regressiyada esa oddiy `KFold` ishlatiladi.
++2-mavzuda ko'rgan qoidamiz cross-validation da yanada muhim: ma'lumotdan biror narsa "o'rganadigan" har qanday qadam (masshtablash, bo'shliqlarni to'ldirish, belgi tanlash) faqat o'qitish qismida o'rganilishi kerak. CV da esa o'qitish qismi har tajribada boshqa. Demak, bu qadamlar har tajriba ichida qaytadan bajarilishi kerak. Buni [[pipeline]] avtomatik qiladi.
+ 
+-## O'qitish, tekshiruv va test uchligi
++Xatoning qanchalik katta bo'lishi mumkinligini klassik tajribada ko'ramiz. 100 ta obyekt, 5000 ta **butunlay tasodifiy** belgi va tasodifiy sinflar. Bu ma'lumotdan hech narsa o'rganib bo'lmaydi, halol aniqlik taxminan 0.5 bo'lishi kerak. Avval butun ma'lumotdan eng "foydali" 20 ta belgini tanlab, keyin CV qilamiz, so'ng xuddi shu ishni pipeline ichida bajaramiz.
+ 
+-Ko'p yangi boshlovchilar qiladigan jiddiy xato — model parametrlarini (masalan, `k` yoki `alpha` ni) test to'plamidagi natijaga qarab tanlashdir. Agar test to'plami tanlov jarayonida qatnashsa, u endi "ko'rmagan" ma'lumot bo'lmay qoladi va yakuniy baho haqiqatdan haddan tashqari optimistik chiqadi.
++```python try
++import numpy as np
++from sklearn.feature_selection import SelectKBest, f_classif
++from sklearn.linear_model import LogisticRegression
++from sklearn.model_selection import cross_val_score
++from sklearn.pipeline import make_pipeline
+ 
+-To'g'ri muhandislik yondashuvi: avval butun ma'lumotdan **yakuniy test to'plamini** alohida qulflab olib qo'yamiz (masalan, 20–25%). Qolgan o'qitish qismida esa cross-validation yordamida modellarni xolis solishtiramiz va giperparametrlarni tanlaymiz. Eng oxirida faqat g'olib modelni o'sha tegilmagan test to'plamida bir marta baholaymiz.
++rng = np.random.default_rng(0)
++X = rng.normal(size=(100, 5000))
++y = rng.integers(0, 2, 100)
++
++X_tanlangan = SelectKBest(f_classif, k=20).fit_transform(X, y)
++xato = cross_val_score(LogisticRegression(max_iter=1000), X_tanlangan, y, cv=5).mean()
++pipe = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression(max_iter=1000))
++halol = cross_val_score(pipe, X, y, cv=5).mean()
++print(f"Tanlov CV dan oldin: {xato:.2f}")
++print(f"Tanlov pipeline ichida: {halol:.2f}")
++```
++
++**Kod izohi:**
++- `SelectKBest(f_classif, k=20)` har bir belgining sinflar bilan bog'liqligini baholab, eng kuchli 20 tasini qoldiradi. 5000 ta tasodifiy belgi orasida tasodifan "bog'liq" ko'rinadiganlari doim topiladi.
++- Birinchi holatda tanlov tekshiruv qatorlarini ham ko'rgan, ya'ni javob CV dan oldin "sizib" ketgan.
++- Pipeline ichida esa tanlov har tajribada faqat o'qitish qismida qilinadi.
++- **Kutilayotgan natija:** `0.85` va `0.48`. Birinchi son butunlay yolg'on: ma'lumotda o'rganadigan hech narsa yo'q.
++
++Masshtablashdagi sizish odatda bunchalik katta farq bermaydi, lekin qoida bir xil va A10 topshirig'ida ham masshtablash har doim pipeline ichida turadi.
+ 
+ ```quiz
+-question: Giperparametrni (masalan, k) qaysi ma'lumot bo'yicha tanlash to'g'ri?
++question: Talaba avval StandardScaler().fit_transform(X) qildi, keyin natijaga cross_val_score qo'lladi. Asosiy muammo nima?
+ options:
+-  - Test to'plamidagi natija bo'yicha
+-  - O'qitish to'plamidagi cross-validation bo'yicha
+-  - Butun datasetdagi aniqlik bo'yicha
++  - Masshtablash k-NN ga umuman kerak emas
++  - Har bir tekshiruv bo'lagining statistikasi masshtablash orqali o'qitishga sizib o'tdi
++  - cross_val_score masshtablangan ma'lumotni qabul qilmaydi
++  - Bo'laklar soni avtomatik ravishda 1 ga tushadi
+ answer: B
+-explain: Test to'plami faqat yakuniy baho uchun; u tanlovga aralashsa, baho haddan tashqari optimistik bo'ladi.
++explain: O'rtacha va standart og'ish butun X dan, ya'ni tekshiruv qatorlaridan ham hisoblandi. To'g'ri yo'l — make_pipeline(StandardScaler(), model).
+ ```
+ 
+-## Giperparametr tanlash: GridSearchCV
++## GridSearchCV: giperparametrni tizimli tanlash
++
++[[GridSearchCV|grid-search]] berilgan giperparametr qiymatlarining har birini cross-validation bilan baholaydi va eng yaxshi o'rtacha natijani berganini tanlaydi. So'ng eng yaxshi qiymat bilan modelni butun berilgan ma'lumotda qayta o'qitadi (`refit=True` standart holat), shuning uchun natija darhol bashoratga tayyor.
+ 
+-**Parametrlar** (masalan, chiziqli regressiyadagi `w` va `b`) o'qitish paytida ma'lumotdan avtomatik hisoblab topiladi. [[Giperparametrlar|hyperparameter]] (masalan, k-NN dagi `n_neighbors`, Ridge dagi `alpha`, daraxtdagi `max_depth`) esa o'qitishdan oldin dasturchi tomonidan beriladigan tashqi sozlamalardir.
++Model pipeline ichida bo'lsa, giperparametr nomi **qadam nomi + ikki pastki chiziq + parametr nomi** ko'rinishida yoziladi. `make_pipeline` qadamlarga klass nomini kichik harflarda beradi: `StandardScaler` → `standardscaler`, `LogisticRegression` → `logisticregression`. Demak, logistik regressiyaning `C` parametri `logisticregression__C` deb yoziladi.
+ 
+-[[GridSearchCV|grid-search]] berilgan barcha giperparametr variantlarini cross-validation orqali birma-bir sinab chiqadi va eng yuqori o'rtacha CV bahosini bergan kombinatsiyani tanlaydi (parametrlar juda ko'p bo'lganda [[Random Search|random-search]] — `RandomizedSearchCV` tezroq ishlaydi). So'ng u `refit=True` (standart holat) tufayli eng yaxshi parametrlar bilan modelni butun o'qitish to'plamida qayta o'qitib, darhol bashoratga tayyor holda qaytaradi.
++To'g'ri tartib 5-mavzudagi bilan bir xil: avval test to'plami qulflanadi, GridSearchCV faqat o'qitish qismida ishlaydi, test esa oxirida bir marta ochiladi.
+ 
+ ```python try
+ import mlab
+-from sklearn.model_selection import GridSearchCV, train_test_split
+-from sklearn.neighbors import KNeighborsClassifier
++from sklearn.linear_model import LogisticRegression
++from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
++from sklearn.pipeline import make_pipeline
++from sklearn.preprocessing import StandardScaler
+ 
+-df = mlab.load("iris")
+-X, y = df.drop(columns="species"), df["species"]
+-x_tr, x_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, stratify=y, random_state=0)
+-qidiruv = GridSearchCV(KNeighborsClassifier(), {"n_neighbors": [1, 3, 5, 9, 15, 25]}, cv=5).fit(x_tr, y_tr)
+-print("Eng yaxshi k:", qidiruv.best_params_, "| CV aniqlik:", round(qidiruv.best_score_, 3))
+-print("Yakuniy test aniqligi:", round(qidiruv.score(x_te, y_te), 3))
++df = mlab.load("breast_cancer")
++X, y = df.drop(columns="diagnosis"), df["diagnosis"]
++X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)
++
++pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
++print("Qadam nomlari:", list(pipe.named_steps))
++qidiruv = GridSearchCV(
++    pipe,
++    param_grid={"logisticregression__C": [0.001, 0.01, 0.1, 1, 10, 100]},
++    cv=StratifiedKFold(n_splits=5, shuffle=True, random_state=0),
++).fit(X_tr, y_tr)
++print("Har C uchun o'rtacha CV:", qidiruv.cv_results_["mean_test_score"].round(3))
++print("Eng yaxshi:", qidiruv.best_params_, "| CV:", round(qidiruv.best_score_, 3))
++print("Yakuniy test aniqligi:", round(qidiruv.score(X_te, y_te), 3))
+ ```
+ 
+ **Kod izohi:**
+-- `train_test_split(..., stratify=y)` — har ikki to'plamda sinflar nisbatini saqlab qolgan holda yakuniy test qismini ajratadi.
+-- `GridSearchCV(KNeighborsClassifier(), {"n_neighbors": [...]}, cv=5)` — berilgan har bir `k` qiymatini faqat o'qitish qismida 5-fold CV bilan sinab, eng yaxshisini tanlaydi.
+-- `qidiruv.best_params_` va `qidiruv.best_score_` — eng yuqori CV natija bergan giperparametr va uning o'rtacha bahosini qaytaradi.
+-- `qidiruv.score(x_te, y_te)` — eng yaxshi modelni ilgari ko'rilmagan test to'plamida yakuniy baholaydi.
+-- **Kutilayotgan natija:** tanlangan eng yaxshi `n_neighbors`, CV aniqligi va unga yaqin yakuniy test aniqligi chiqadi.
++- `pipe.named_steps` pipeline qadamlarining nomlarini beradi. Parametr nomini adashtirsangiz, GridSearchCV `Invalid parameter` xatosini chiqaradi.
++- `cv_results_["mean_test_score"]` har bir `C` qiymati uchun 5 ta bo'lak o'rtachasi. Bu yerda "test" so'zi tekshiruv bo'laklarini bildiradi, bizning qulflangan test to'plamimizni emas.
++- `best_params_` va `best_score_` g'olib qiymat va uning o'rtacha CV natijasi. `qidiruv.score(X_te, y_te)` qayta o'qitilgan g'olib modelni test to'plamida baholaydi.
++- **Kutilayotgan natija:** qadamlar `['standardscaler', 'logisticregression']`, CV natijalari `[0.88 0.944 0.974 0.977 0.974 0.96]`, eng yaxshi `C = 1` (CV `0.977`), yakuniy test `0.986`.
+ 
+-## Ma'lumot sizishi (data leakage) va Pipeline
++Natijalar qatoriga qarang: juda kichik `C` (kuchli regulyarizatsiya) underfitting beradi, juda katta `C` esa biroz overfitting. 5-mavzudagi U shakli bu yerda ham ko'rinadi, faqat teskari tomondan, chunki `C` jarimaga teskari.
+ 
+-Cross-validation bilan ishlashda eng keng tarqalgan va sezilmas yashirin xato — [[ma'lumot sizishi (data leakage)|data-leakage]]. Agar siz `StandardScaler().fit_transform(X)` yoki bo'sh qiymatlarni to'ldirishni `cross_val_score` dan oldin butun `X` ustida bajarsangiz, tekshiruv bo'lagining o'rtachasi va standart og'ishi o'qitish qismiga aralashib ketadi va baho sun'iy ravishda oshadi.
++```quiz
++question: Pipeline make_pipeline(StandardScaler(), KNeighborsClassifier()) bo'lsa, k-NN dagi qo'shnilar sonini GridSearchCV da qanday nom bilan berish kerak?
++options:
++  - n_neighbors
++  - kneighborsclassifier__n_neighbors
++  - KNeighborsClassifier.n_neighbors
++  - kneighborsclassifier_n_neighbors
++answer: B
++explain: Qadam nomi kichik harflarda, undan keyin ikkita pastki chiziq va parametr nomi. Bitta pastki chiziq yoki qadam nomisiz yozilsa, GridSearchCV xato beradi.
++```
+ 
+-Buning yagona ishonchli yechimi — barcha ishlov berish qadamlari va modelni bitta [[Pipeline|pipeline]] ichiga joylashtirishdir. Shunda `cross_val_score` har bir bo'lakda `StandardScaler` ni faqat o'sha bo'lakning o'qitish qismida o'qitib, tekshiruv qismiga faqat `transform` qo'llaydi.
++## Modellarni adolatli solishtirish
++
++Ikki modelni solishtirishda uch qoidaga amal qilinadi:
++
++1. **Bir xil bo'linishlar.** Ikkala model uchun bitta `cv` obyekti beriladi. Shunda ular aynan bir xil bo'laklarda baholanadi va natijalarni bo'lakma-bo'lak solishtirish mumkin.
++2. **Masalaga mos metrika.** Sinflar nomutanosib bo'lsa, faqat aniqlikka qarash aldaydi. `cross_val_score` ga `scoring="f1"` kabi metrika berish mumkin.
++3. **Farqni tarqalish bilan solishtirish.** O'rtachalar farqi standart og'ishdan ancha kichik bo'lsa, "g'olib" haqida qat'iy gapirib bo'lmaydi.
++
++Quyidagi sun'iy masalada musbat sinf atigi 20%. Logistik regressiya va k-NN ni bir xil bo'laklarda ikki metrika bilan solishtiramiz.
+ 
+ ```python try
+-import mlab
+-from sklearn.model_selection import cross_val_score
++from sklearn.datasets import make_classification
++from sklearn.linear_model import LogisticRegression
++from sklearn.model_selection import StratifiedKFold, cross_val_score
+ from sklearn.neighbors import KNeighborsClassifier
+ from sklearn.pipeline import make_pipeline
+ from sklearn.preprocessing import StandardScaler
+ 
+-wine = mlab.load("wine")
+-Xw, yw = wine.drop(columns="cultivar"), wine["cultivar"]
+-pipe = make_pipeline(StandardScaler(), KNeighborsClassifier(9))
+-print("Pipeline bilan 5-fold CV:", round(cross_val_score(pipe, Xw, yw, cv=5).mean(), 3))
++X, y = make_classification(n_samples=300, n_features=8, n_informative=4, weights=[0.8, 0.2], random_state=3)
++cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
++modellar = {
++    "logreg": make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
++    "knn": make_pipeline(StandardScaler(), KNeighborsClassifier(5)),
++}
++for nom, model in modellar.items():
++    for metrika in ("accuracy", "f1"):
++        s = cross_val_score(model, X, y, cv=cv, scoring=metrika)
++        print(f"{nom:<6} | {metrika:<8} | {s.round(3)} | {s.mean():.3f} ± {s.std():.3f}")
+ ```
+ 
+ **Kod izohi:**
+-- `make_pipeline(StandardScaler(), KNeighborsClassifier(9))` — standartlashtirish va k-NN modelini bitta obyektga birlashtiradi.
+-- `cross_val_score(pipe, Xw, yw, cv=5)` — har bir fold ichida `StandardScaler` ni faqat o'qitish bo'lagida `fit` qilib, tekshiruv bo'lagiga `transform` qo'llaydi (ma'lumot sizishini oldini oladi).
+-- `.mean()` — 5 ta fold bo'yicha o'rtacha aniqlikni qaytaradi.
+-- **Kutilayotgan natija:** `wine` datasetida `0.95` dan yuqori halol CV aniqligi chop etiladi.
++- `weights=[0.8, 0.2]` sinflar nisbatini 80:20 qiladi.
++- Bitta `cv` obyekti ikkala modelga beriladi, shuning uchun har ikkalasining 1-bahosi aynan bir xil qatorlarda hisoblangan.
++- `scoring="f1"` musbat sinf uchun F1 ni hisoblaydi (metrikalar mavzusi).
++- **Kutilayotgan natija:** logreg — aniqlik `0.883 ± 0.030`, F1 `0.666 ± 0.123`; knn — aniqlik `0.937 ± 0.027`, F1 `0.826 ± 0.076`.
+ 
+-## Interaktiv tajriba: nima uchun faqat o'qitish xatosiga ishonib bo'lmaydi?
++Bo'laklarni yonma-yon qo'ying: k-NN beshta bo'lakning beshtasida ham F1 bo'yicha yuqori. Bunday izchil ustunlik bitta o'rtacha sondan ko'ra ishonchliroq dalil. Yana bir kuzatuv: aniqlik bo'yicha farq 5 foiz, F1 bo'yicha esa 16 foiz. Kam uchraydigan sinf muhim bo'lsa, aynan F1 haqiqiy farqni ko'rsatadi.
+ 
+-Cross-validation giperparametrlarni (masalan, model murakkabligini) faqat o'qitish natijasiga emas, balki model ko'rmagan tekshiruv qismidagi xatoga qarab tanlash imkonini beradi.
++## Ma'lumot turiga mos sxema
+ 
+-**Nimaga e'tibor bering:** slayderni surib, faqat o'qitish MSE ga qarasangiz eng katta daraja eng yaxshi ko'rinishini, ammo test/tekshiruv MSE eng kichik bo'ladigan daraja ancha sodda ekanini solishtiring.
++Cross-validation ning asosiy farazi: tekshiruv bo'lagi model uchun haqiqatan "yangi" bo'lishi kerak. Ba'zi ma'lumotlarda tasodifiy bo'lish bu farazni buzadi.
+ 
+-```visual
+-widget: poly-fit
+-title: O'qitish xatosi va tekshiruv xatosi farqi
+-seed: 21
+-max_degree: 8
+-```
++- **Vaqt qatorlari** (kunlik savdo, valyuta kursi): kelajak o'tmishni bashorat qilish uchun ishlatilmasligi kerak. `TimeSeriesSplit` har doim o'tmishda o'qitib, keyingi davrda tekshiradi.
++- **Guruhlangan ma'lumot** (bir bemordan bir necha rentgen, bir talabadan bir necha topshiriq): bir guruh ham o'qitishga, ham tekshiruvga tushsa, model "odamni taniydi", kasallikni emas. `GroupKFold` bir guruhni to'liq bitta bo'lakka joylaydi.
++- **Juda kichik datasetlar:** `k = 10` yoki bir necha marta takrorlangan k-fold (`RepeatedStratifiedKFold`) bahoni barqarorroq qiladi.
++- **Katta datasetlar va og'ir modellar:** bitta yaxshi tekshiruv to'plami ham yetarli bo'lishi mumkin, chunki tebranish kichik, hisob esa qimmat.
+ 
+ ```quiz
+-question: Model giperparametrini tanlashda qaysi ko'rsatkichga tayanish to'g'ri?
++question: Klinikada har bir bemordan 5 tadan rentgen tasviri olingan. Model tasvir bo'yicha kasallikni aniqlashi kerak. Qaysi bo'lish sxemasi to'g'ri?
+ options:
+-  - Faqat o'qitish to'plamidagi eng kichik xatoga
+-  - Cross-validation (tekshiruv bo'laklari) bo'yicha o'rtacha natijaga
+-  - Eng ko'p parametrli modelga
+-answer: B
+-explain: O'qitish xatosi murakkab modellarda har doim kichrayadi; haqiqiy umumlashtirish qobiliyatini faqat tekshiruv/CV baholaydi.
++  - Oddiy KFold, aralashtirib
++  - StratifiedKFold, aralashtirib
++  - GroupKFold, guruh sifatida bemor raqami bilan
++  - TimeSeriesSplit
++answer: C
++explain: Bir bemorning tasvirlari o'qitishga ham, tekshiruvga ham tushsa, baho optimistik bo'ladi. GroupKFold bemorning barcha tasvirini bitta bo'lakda saqlaydi.
+ ```
+ 
+-## Qaysi CV turini qachon tanlash kerak?
++## Amaliy topshiriqqa ko'prik: A10
+ 
+-Har bir ma'lumot turi o'ziga mos tekshiruv sxemasini talab qiladi, aks holda yashirin ma'lumot sizishi yuzaga kelishi mumkin:
+-- **Tasniflash:** `StratifiedKFold(5)` yoki `10` — har bo'lakda sinflar nisbatini aniq saqlaydi.
+-- **Regressiya:** oddiy `KFold(5, shuffle=True, random_state=0)` — tartiblangan jadvalda bo'laklar bir xil taqsimlanishi uchun `shuffle=True` berish juda muhim.
+-- **Vaqt qatorlari:** kelajak ma'lumoti o'tmishni bashorat qilishga sizmasligi uchun qatorlarni aralashtirib bo'lmaydi — `TimeSeriesSplit` ishlatiladi.
+-- **Guruhli ma'lumot (masalan, bitta bemorning bir nechta tahlili):** bir bemor ham o'qitishda, ham testda qatnashmasligi uchun `GroupKFold` tanlanadi.
++A10 da sizga dataset va bo'laklar soni beriladi. Topshiriqning har bir qismi shu mavzuning bitta qadamiga to'g'ri keladi:
+ 
+-```quiz
+-question: StandardScaler ni cross_val_score dan oldin butun datasetda o'qitib olsak, qanday muammo yuz beradi?
+-options:
+-  - Test (tekshiruv) bo'lagi statistikasi o'qitishga sizib o'tadi (data leakage)
+-  - Model umuman ishga tushmaydi
+-  - Sinflar soni kamayib ketadi
+-answer: A
+-explain: Ma'lumot sizishining oldini olish uchun StandardScaler albatta Pipeline ichida bo'lishi kerak.
+-```
++1. **Cross-validation** — "k-fold cross-validation qanday ishlaydi" va "Aralashtirish va stratifikatsiya" qadamlari. Shartdagi `KFold` parametrlarini (aralashtirish va `random_state`) aynan berilganidek yozing, aks holda natija tekshiruvdagidan farq qiladi.
++2. **GridSearch** — "GridSearchCV" qadami. Pipeline ichidagi parametr nomi qoidasi va `best_params_`, `best_score_` atributlari shu yerda.
++3. **Taqqoslash** — "Modellarni adolatli solishtirish" qadami. Ikkala model bir xil `cv` obyekti bilan baholanishi shart.
++
++Boshlashdan oldin o'zingizni tekshiring:
++
++- Masshtablash har doim pipeline ichida ekanini tushunasizmi? Pipeline'dan tashqarida `fit_transform` qilsangiz natija boshqacha chiqadi va bu ma'lumot sizishi.
++- `best_params_` lug'at qaytaradi. Undan sonni qanday olasiz?
++- `best_score_` qaysi ma'lumotdagi natija: tekshiruv bo'laklari o'rtachasimi yoki alohida test to'plamimi?
++
++Topshirgandan keyingi savollar sizning bo'laklar soningiz va `random_state` ingiz haqida bo'lishi mumkin: ular nimani o'zgartirishini bilib oling.
++
++## Xulosa va o'z-o'zini tekshirish
++
++**Asosiy fikrlar:**
++
++- Bitta tasodifiy bo'linish bahosi bir necha foizga tebranadi. k-fold CV `k` ta baho beradi va natija o'rtacha ± standart og'ish ko'rinishida yoziladi.
++- Tartiblangan ma'lumotda `shuffle=True` shart, tasniflashda stratifikatsiya, vaqt qatorida `TimeSeriesSplit`, guruhlangan ma'lumotda `GroupKFold`.
++- Ma'lumotdan o'rganadigan har qanday ishlov berish qadami pipeline ichida bo'lishi kerak, aks holda CV bahosi yolg'on bo'lishi mumkin.
++- GridSearchCV giperparametrni CV bilan tanlaydi. Pipeline ichidagi parametr `qadam__parametr` deb yoziladi.
++- Modellar bir xil bo'laklarda, masalaga mos metrika bilan va tarqalishni hisobga olib solishtiriladi. Test to'plami bu jarayonda ishtirok etmaydi.
++
++**O'zingizni tekshiring:**
++
++1. Ikki model 5-fold CV da 0.912 ± 0.040 va 0.918 ± 0.045 natija berdi. Ikkinchisi yaxshiroq deyish mumkinmi? Qanday qo'shimcha dalil yordam beradi?
++2. Nega iris jadvalida aralashtirmasdan qilingan 3-fold CV har bir bo'lakda nol aniqlik berdi?
++3. Siz do'konning keyingi oylik savdosini bashorat qilasiz. Oddiy `KFold(shuffle=True)` ishlatsangiz qanday xato kelib chiqadi?
++
++**Keyingi mavzu:** qarorlar daraxti. Daraxtning chuqurligini tanlashda shu mavzudagi GridSearchCV dan foydalanamiz.
++
++**Manbalar:**
++
++- G. James va boshq. *An Introduction to Statistical Learning*, 2-nashr, Springer, 2021 — 5.1-bo'lim.
++- T. Hastie, R. Tibshirani, J. Friedman. *The Elements of Statistical Learning*, 2-nashr, Springer, 2009 — 7.10-bo'lim ("The Wrong and Right Way to Do Cross-validation", tasodifiy belgilar tajribasi shu yerdan).
++- R. Kohavi. "A Study of Cross-Validation and Bootstrap for Accuracy Estimation and Model Selection", IJCAI, 1995.
++- scikit-learn hujjati: "Cross-validation: evaluating estimator performance", "Tuning the hyper-parameters of an estimator", "Common pitfalls and recommended practices".
+diff --git a/content/topics/M06-cross-validation/meta.yaml b/content/topics/M06-cross-validation/meta.yaml
+index 43613d3..577f86d 100644
+--- a/content/topics/M06-cross-validation/meta.yaml
++++ b/content/topics/M06-cross-validation/meta.yaml
+@@ -1,3 +1,3 @@
+ code: M06
+ title: Cross-validation
+-order: 6
++order: 9
+diff --git a/content/topics/M07-logistik-regressiya/meta.yaml b/content/topics/M07-logistik-regressiya/meta.yaml
+index d70fe71..9f3c032 100644
+--- a/content/topics/M07-logistik-regressiya/meta.yaml
++++ b/content/topics/M07-logistik-regressiya/meta.yaml
+@@ -1,3 +1,3 @@
+ code: M07
+ title: Logistik regressiya
+-order: 7
++order: 6
+diff --git a/content/topics/M09-qarorlar-daraxti/meta.yaml b/content/topics/M09-qarorlar-daraxti/meta.yaml
+index 79bca04..23e744a 100644
+--- a/content/topics/M09-qarorlar-daraxti/meta.yaml
++++ b/content/topics/M09-qarorlar-daraxti/meta.yaml
+@@ -1,3 +1,3 @@
+ code: M09
+ title: Qarorlar daraxti
+-order: 9
++order: 10
+diff --git a/content/topics/M10-svm/meta.yaml b/content/topics/M10-svm/meta.yaml
+index 9e49863..325e20f 100644
+--- a/content/topics/M10-svm/meta.yaml
++++ b/content/topics/M10-svm/meta.yaml
+@@ -1,3 +1,3 @@
+ code: M10
+ title: SVM
+-order: 10
++order: 11
+diff --git a/content/topics/M11-metrikalar/meta.yaml b/content/topics/M11-metrikalar/meta.yaml
+index 7eb4ab6..ece4639 100644
+--- a/content/topics/M11-metrikalar/meta.yaml
++++ b/content/topics/M11-metrikalar/meta.yaml
+@@ -1,3 +1,3 @@
+ code: M11
+ title: Metrikalar
+-order: 11
++order: 7

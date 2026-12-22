@@ -24,6 +24,19 @@ import { usePageTitle } from "./usePageTitle";
 import { EmptyState, Skeleton } from "./ui";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/layout.css";
+import "./styles/pages/auth.css";
+import "./styles/pages/home.css";
+import "./styles/pages/sections.css";
+import "./styles/pages/gradebook.css";
+import "./styles/pages/datasets.css";
+import "./styles/pages/scores.css";
+import "./styles/pages/profile.css";
+import "./styles/pages/reports.css";
+import "./styles/pages/mydata.css";
+import "./styles/pages/certificates.css";
+import "./styles/pages/student-card.css";
+import "./styles/pages/status.css";
 import "./styles/content.css";
 import "./styles/lab.css";
 import "./styles/monitor.css";
@@ -38,6 +51,7 @@ const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const LabPage = lazy(() => import("./pages/LabPage"));
+const LabsPage = lazy(() => import("./pages/LabsPage"));
 const IndependentPage = lazy(() => import("./pages/IndependentPage"));
 const LecturePage = lazy(() => import("./pages/LecturePage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
@@ -62,7 +76,28 @@ function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
 }
 
+/**
+ * #596 (NFR-12): kirish talab qilmaydigan ommaviy sahifalarda birinchi yuklanishda
+ * `/api/auth/me` chaqirilmaydi (mehmonga konsolda 403 shovqini bo'lmaydi).
+ * Boshqa yo'lga o'tilganda sessiya avtomatik tekshiriladi.
+ */
+function isGuestOnlyAuthPath(path: string): boolean {
+  return (
+    path === "/login" ||
+    path === "/register" ||
+    path === "/policy" ||
+    /^\/verify\/[^/]{1,128}$/.test(path)
+  );
+}
+
 function Home({ me }: { me: Me | null }) {
+  if (me?.role === "student") {
+    return (
+      <main id="main" tabIndex={-1} className="app">
+        <StudentHome me={me} />
+      </main>
+    );
+  }
   return (
     <main id="main" tabIndex={-1} className="app">
       <div className="card home-hero">
@@ -103,7 +138,6 @@ function Home({ me }: { me: Me | null }) {
           </>
         )}
       </div>
-      {me?.role === "student" && <StudentHome />}
       {isStaffRole(me?.role) && (
         <TeacherHome canCreate={me?.role === "instructor"} />
       )}
@@ -114,13 +148,16 @@ function Home({ me }: { me: Me | null }) {
 export default function App() {
   const path = usePath();
   const [me, setMe] = useState<Me | null>(null);
-  const [ready, setReady] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
   const meRef = useRef<Me | null>(null);
   useEffect(() => {
     meRef.current = me;
   }, [me]);
+
+  const skipAuthCheck = !authChecked && !me && isGuestOnlyAuthPath(path);
+  const ready = authChecked || skipAuthCheck;
 
   usePageView(path, Boolean(me));
   usePageTitle(me?.must_change_password ? "/change-password" : path);
@@ -132,11 +169,12 @@ export default function App() {
     } catch {
       setMe(null);
     } finally {
-      setReady(true);
+      setAuthChecked(true);
     }
   }, []);
 
   useEffect(() => {
+    if (authChecked || me || isGuestOnlyAuthPath(path)) return;
     let active = true;
     void (async () => {
       let user: Me | null = null;
@@ -148,13 +186,13 @@ export default function App() {
       }
       if (active) {
         setMe(user);
-        setReady(true);
+        setAuthChecked(true);
       }
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [authChecked, me, path]);
 
   // Vaqtinchalik parol bilan kirgan foydalanuvchi parolni almashtirmaguncha boshqa sahifaga o'tmaydi (AUTH-04).
   useEffect(() => {
@@ -197,6 +235,7 @@ export default function App() {
     setSessionExpired(false);
     clearLabDrafts();
     setMe(null);
+    setAuthChecked(true);
     navigate("/login");
   }
 
@@ -304,6 +343,7 @@ export default function App() {
                 clearLabDraftsUnlessOwner(user.hemis_id);
                 setSessionExpired(false);
                 setMe(user);
+                setAuthChecked(true);
                 navigate(
                   user.must_change_password
                     ? "/change-password"
@@ -347,7 +387,10 @@ export default function App() {
         if (me) return <GlossaryPage />;
         return <NotFound />;
       case "/topics":
-        if (me) return <TopicsPage />;
+        if (me) return <TopicsPage isStudent={me.role === "student"} />;
+        return <NotFound />;
+      case "/labs":
+        if (me) return <LabsPage isStudent={me.role === "student"} />;
         return <NotFound />;
       case "/my-scores":
         if (!me) return null;

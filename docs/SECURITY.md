@@ -24,6 +24,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | SECTION_JOIN_RATE | A'zolik so'rovi, talaba bo'yicha (default 30/hour) | .env.example | Server .env |
 | LAB_SAVE_RATE | Laboratoriya avtosaqlashi, talaba bo'yicha (default 60/min) | .env.example | Server .env |
 | VARIANT_SECRET | Variant tanlash HMAC kaliti (AGR-08); bo'sh bo'lsa SECRET_KEY dan hosil qilinadi. Almashsa yangi talabalar varianti o'zgaradi, berilganlari saqlanadi | Parol menejeri | Server .env |
+| MLAB_CONTENT_PUBLIC_ONLY | Yopiq kontentsiz import (ADR-0014): yashirin test, variant va javob yo'q bo'lishi mumkin. Faqat CI va lokal; prod'da yoqilsa ilova ishga tushmaydi. Secret emas | .env.example (false) | — (qo'yilmaydi) |
 | SANDBOX_BACKEND | Sandbox chaqiruvi: `launcher` (prod) yoki `fake` (faqat testlar; prod'da taqiq — ilova ishga tushmaydi) | .env.example | Server .env |
 | SANDBOX_LAUNCHER_URL | `sandbox-launcher` ichki manzili (faqat ichki tarmoq, tashqariga port yo'q; ADR-0007); prod'da majburiy `http(s)://host:port`, aks holda ilova ishga tushmaydi (#435) | .env.example | Server .env |
 | SANDBOX_LAUNCHER_TOKEN | Worker → `sandbox-launcher` `POST /run` umumiy secret'i (`Authorization: Bearer`, `hmac.compare_digest`; #490). Kamida 32 belgi. #544: compose'da faqat `worker` va `sandbox-launcher` muhitida (web, beat, migrate'da yo'q — test); worker (`MLAB_PROCESS=worker`) va launcher tokensiz ishga tushmaydi, boshqa jarayonda berilgan bo'lsa ham kuchliligi tekshiriladi. `/healthz` tokensiz. Launcher alohida `sandbox` tarmog'ida (faqat worker va web) | Parol menejeri | Server .env |
@@ -58,6 +59,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_DB | Prod PostgreSQL (compose.prod.yaml; parol majburiy, kamida 24 belgi tasodifiy) | .env.example (soxta) | Server .env |
 | SITE_ADDRESS | Caddy domeni (masalan `mlab.example.uz`; sinov uchun `:80`) — secret emas | .env.example | Server .env |
 | ADMIN_ALLOWED_CIDRS | Caddy: Django `/admin` ga ruxsat etilgan tarmoqlar (bo'sh joy bilan CIDR'lar; default `private_ranges`), boshqalarga 403 (#550) — secret emas | .env.example | Server .env |
+| MLAB_PROFILE | Deploy skriptlari profili: bo'sh/`prod` yoki `lan` (`compose.lan.yaml` qo'shiladi, HTTP; #575) — secret emas | deploy/lan.env.example | Server .env |
 | MLAB_VERSION | Image tegi (deploy workflow qo'yadi, `good-*` teg) — secret emas | — | Server .env / workflow |
 | LOG_LEVEL | Log darajasi (default INFO), secret emas | .env.example | Server .env |
 | SECURE_SSL_REDIRECT | Prod: HTTP → HTTPS yo'naltirish (default true) | — | Server .env |
@@ -71,6 +73,15 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS | Deploy (faqat SSH usuli tanlansa; self-hosted runner usulida kerak emas) | — | GitHub Secrets |
 | BACKUP_AGE_RECIPIENT | Zaxira shifrlash uchun `age` **ochiq** kaliti (`age1...`, vergul bilan bir nechta; secret emas). Yo'q bo'lsa `backup.sh`/`deploy.sh` to'xtaydi. Yopiq kalit (`AGE-SECRET-KEY-...`) serverda saqlanmaydi — parol menejeri va USB'da, tiklashda `--identity` (ADR-0011, #549) | .env.example (soxta) | Server .env |
 | MLAB_ENV_FILE, MLAB_BACKUP_DIR, MLAB_BACKUP_KEEP_DAYS, MLAB_REPO_DIR | Deploy/zaxira skriptlari yo'llari (secret emas; default `/opt/mlab/...`, 14 kun) | — | Server muhiti / GitHub variables |
+
+## Yopiq kontent (ADR-0014, AGR-05)
+
+- Yashirin testlar, yechimlar, variantlar va mavzu testlari javoblari — `MLab-content-private` (private repo). `content/` ustiga
+  `scripts/content-private.sh` bilan qo'yiladi. Ularning matni public PR, issue, izoh va logga yozilmaydi.
+- Public Actions loglari hammaga ochiq: yopiq kontent bilan ishlaydigan tekshiruv faqat yopiq repo CI'sida. Public `mlab` ga yopiq
+  repo tokeni yoki kaliti berilmaydi.
+- `scripts/check-public-content.sh` yopiq fayl git'da kuzatilsa xato beradi (`ci` ga PR-2 da ulanadi).
+- 2026-12-22 gacha public bo'lgan yopiq fayllar tarixda qoladi — oshkor bo'lgan deb hisoblanadi va yangilanadi.
 
 ## Secret oqib ketsa
 
@@ -151,3 +162,11 @@ Sandbox bilan bog'liq har PR `security-reviewer` agenti bilan tekshiriladi.
 - Xom SQL yo'q yoki parametrlangan.
 - Fayl yuklash: hajm va tur cheklangan.
 - gitleaks, pip-audit, npm audit yashil.
+
+## Vaqtincha qabul qilingan zaifliklar
+
+> Har istisno `ci.yml` da aniq bitta CVE uchun, egasining qarori bilan. Tuzatilgan versiya chiqqach olib tashlanadi.
+
+| CVE | Paket | Nega qabul qilindi | Qachon olib tashlanadi |
+| --- | --- | --- | --- |
+| CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9) | pillow 13.0.0 | `ImageMath` da butun son bo'linishi jarayonni to'xtatadi (DoS). Backend `ImageMath` ni chaqirmaydi. Sandbox'da talaba kodi faqat o'z urinishini to'xtata oladi. 2026-12-22 da tuzatilgan versiya yo'q | Tuzatilgan Pillow chiqqach: versiya ko'tariladi, `--ignore-vuln` va shu qator o'chiriladi |

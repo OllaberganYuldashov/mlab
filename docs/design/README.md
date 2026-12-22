@@ -27,3 +27,43 @@ Holatlar faqat rang bilan emas — belgi (✓ ● ▲ ✋ ○) va matn bilan ham
 ## Keyingi qadam (egasi tanlovi)
 Maketlarni yorug'/qorong'i rejim va 1280×768 / 1920×1080 o'lchamlarda ko'rib chiqing va #579 issue'ga qisqa javob yozing:
 **"Lab: A/B, Monitor: A/B"** (masalan, `Lab: A, Monitor: B`). Shundan so'ng tanlangan variantlarni qurish issue'lari ochiladi.
+
+## Komponent va uslub katalogi (NFR-08, D-20, #590)
+
+Barcha frontend uslublari `frontend/src/styles/` ostida kaskad tartibida (`frontend/src/App.tsx` da yuklanadi) tashkil etilgan. Qotirilgan hex ranglar va xom `z-index` sonlari taqiqlangan (`tokens.test.ts` avtomatik tekshiradi).
+
+### 1. Tokenlar — `frontend/src/styles/tokens.css`
+- **Ranglar:** sirt va matn (`--bg`, `--surface`, `--surface-subtle`, `--text`, `--muted`), asosiy urg'u (`--primary`, `--primary-hover`, `--on-primary`, `--accent`, `--nav-bg`, `--nav-text`), chegaralar va fokus (`--line`, `--border`, `--focus`), kod/grafik (`--code-bg`, `--code-text`, `--plot-bg`, `--chart-1..6`), holatlar (`--ok`, `--warn`, `--bad`, `--idle`, `--info` va ularning `*-bg` fonlari). Yorug' (A) va qorong'i (C `data-theme="dark"` / `prefers-color-scheme: dark`) palitralar.
+- **Tipografika:** `--font-sans`, `--font-serif`, `--font-mono`, o'lcham shkalasi (`--text-xs`..`--text-2xl`), sarlavhalar (`--h1`, `--h2`, `--h3`), qator balandligi (`--line-height`, `--line-height-tight`).
+- **Oraliqlar, burchaklar, soyalar va kengliklar:** `--space-1`..`--space-8`, `--radius-sm`/`--radius`/`--radius-md`/`--radius-lg`/`--radius-pill`, `--shadow-sm`/`--shadow-md`, `--container-default` (`60rem`), `--container-wide` (`90rem`), `--container-narrow` (`24rem`).
+- **Ekran chegaralari (breakpoints):** `--bp-sm` (`480px`), `--bp-md` (`720px`), `--bp-lg` (`1200px`). CSS `@media` qoidalari `var()` ni qo'llamasligi sababli media so'rovlarda shu qiymatlar bilan bir xil `px` ishlatiladi.
+- **Qatlamlar (`z-index`):** `--z-sticky` (`10`), `--z-header` (`40`), `--z-dropdown` (`50`), `--z-popover` (`60`), `--z-modal` (`1000`), `--z-skip` (`1100`).
+
+### 2. Layout primitivlari va qobiq — `frontend/src/styles/layout.css`
+- **Konteynerlar:** `.app` (standart `60rem`), `.app-wide` (keng `90rem`), `.app-narrow` (tor `24rem`).
+- **Joylashuv yordamchilari:** `.stack` / `.stack-sm` / `.stack-lg` (vertikal oqim), `.cluster` / `.row` (gorizontal qator), `.grid` (moslashuvchan to'r), `.links`, `.scroll-x`, `.narrow`.
+- **Sarlavha va bo'limlar:** `.page-header`, `.section-header`, `.section-header-row`, `.section-header-compact`, `.section-panel`, `.subsection`, `.breadcrumbs`.
+- **Yuqori panel (`SiteHeader`):** `.site-header`, `.site-nav`, `.header-icon-btn`, `.xp-chip`, `.live-chip`, `.header-popover`, `.menu-item`.
+
+### 3. Umumiy komponentlar — `frontend/src/styles/base.css`
+- **Tugmalar va almashtirgich:** `.btn`, `.btn-primary`, `.btn-secondary`, `.btn-danger`, `.btn-danger-outline`, `.btn-sm`, `.switch`.
+- **Formalar:** `.field`, `.field-hint`, `.field-error`, `.checkbox-row`, `.uz-datetime` / `.uz-date` / `.uz-time`, `.file-picker`.
+- **Kartochkalar, jadvallar va belgilar:** `.card`, `.cards`, `.table`, `.table-compact`, `.compact-table-wrap` (sticky sarlavha va birinchi ustun), `.compact-list`, `.badge` (`.badge-ok`, `.badge-info`, `.badge-warn`, `.badge-bad`, `.badge-idle`), `.alert` (`.alert-error`, `.alert-success`, `.alert-warn`, `.alert-info`), `.progress-track`, `.avatar-circle`, `.conn-indicator`.
+- **Modal va holat komponentlari:** `ConfirmDialog` (`.confirm-backdrop`, `.confirm-dialog`), `EmptyState` va `ErrorState` (`.state-box`, `.state-error`), `Skeleton` (`.skeleton`, `.skeleton-card`, `.skeleton-table`, `prefers-reduced-motion` qo'llab-quvvatlovi).
+
+### 4. Sahifaga xos uslublar — `frontend/src/styles/pages/*.css` va modul fayllari
+- `pages/auth.css` — kirish, ro'yxatdan o'tish, rozilik bloki va siyosat sahifasi.
+- `pages/home.css` — bosh sahifa hero, talaba va o'qituvchi bosh sahifalari.
+- `pages/sections.css` — guruh tablari, qo'shilish havolasi, oynalar va halollik paneli.
+- `pages/gradebook.css` — baholash jurnali jadvali, filtrlari va tasdiqlash modali.
+- `pages/datasets.css` — datasetlar ro'yxati va grafik/ustun tavsiflari.
+- `pages/scores.css` — "Mening ballarim" xulosasi va komponent kartochkalari.
+- `pages/profile.css` — profil ma'lumotlari, rasm boshqaruvi va nishonlar (`.badge-list`).
+- `pages/reports.css` — o'qituvchi hisobotlari paneli.
+- `pages/mydata.css` — "Mening ma'lumotlarim" sahifasi.
+- `pages/certificates.css` — sertifikatlar ro'yxati va QR tekshirish sahifasi.
+- `pages/student-card.css` — talaba kartasi to'ri va faollik lentasi.
+- `pages/status.css` — tizim holati kartochkalari.
+- `content.css` — mavzular, ma'ruza (`.lecture-body` `72ch`), test, chat, e'lonlar, glossariy va reyting.
+- `lab.css` — laboratoriya, mustaqil ish va dataset laboratoriyasi (3 panelli maket, notebook, AI tutor).
+- `monitor.css` — o'qituvchining jonli monitoring paneli (plitkalar, yordam navbati, qadamlar grafigi).

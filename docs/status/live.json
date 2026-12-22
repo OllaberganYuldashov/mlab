@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-22",
- "next_task": "#320 [I5-21] I5 yakuni: security-reviewer, MVP qabul e2e",
+ "next_task": "#580 [LAB-01] Laboratoriya sahifasini tanlangan mock-up bo'yicha qurish (D-01, D-10, D-19)",
  "milestones": [
   {
    "number": 1,
@@ -1935,12 +1935,12 @@
    "title": "[I5-21] I5 yakuni: security-reviewer, MVP qabul e2e",
    "req": "I5-21",
    "size": "S",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "R1 qabul mezonlari tekshiriladi.",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-22 23:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -3710,7 +3710,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-22 23:23"
+   "planned": "2026-12-22 03:23"
   },
   {
    "release": "R1",
@@ -3930,7 +3930,7 @@
    "title": "[UI] CSS arxitekturasi: layout primitivlari, sahifa uslublarini ajratish, breakpoint va z-index tokenlari (D-20)",
    "req": "UI",
    "size": "M",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4140,7 +4140,7 @@
    "title": "[AGR-10] O'qituvchi ko'rib chiqish rejimi (UI)",
    "req": "AGR-10",
    "size": "S",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "",
    "pr": "",
    "agent": "gemini",
@@ -4155,7 +4155,7 @@
    "title": "[ACC-03] Kirish oynalari: har mavzu uchun bitta \"Sozlash\" dialogi (D-11)",
    "req": "ACC-03",
    "size": "M",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "",
    "pr": "",
    "agent": "gemini",

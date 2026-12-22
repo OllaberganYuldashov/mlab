@@ -10,6 +10,11 @@ import { GlossaryPopover } from "../GlossaryPopover";
 import { t } from "../i18n";
 import RunnableCode from "../lab/RunnableCode";
 import { Link } from "../Link";
+import {
+  parseSequenceLock,
+  type SequenceLockInfo,
+} from "../sequenceLock";
+import { SequenceLockedView } from "../SequenceLockedView";
 import { Skeleton } from "../ui";
 import { usePresence } from "../live/presence";
 import VisualBlock from "../visual/VisualBlock";
@@ -33,6 +38,7 @@ type Lecture = Omit<ApiSchema<"LectureOut">, "steps"> & {
 };
 
 const LETTERS = "ABCDEF";
+export const LECTURE_PROGRESS_DEBOUNCE_MS = 400;
 
 /** `?step=N` (1-dan boshlanadi) ni 0-indeksga o'giradi; noto'g'ri qiymat -> 0, chegaradan katta -> oxirgi qadam. */
 function parseStepIndex(search: string, total?: number): number {
@@ -132,6 +138,7 @@ export default function LecturePage({
 }) {
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState<SequenceLockInfo | null>(null);
   const [reload, setReload] = useState(0);
   const [index, setIndex] = useState(() => parseStepIndex(window.location.search));
   // #582 (MON-10): talabaning joriy qadami o'qituvchi paneliga.
@@ -143,6 +150,7 @@ export default function LecturePage({
   const [glossary, setGlossary] = useState<GlossaryTerm[]>([]);
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const sentProgress = useRef<{ code: string; step: number }>({ code: "", step: 0 });
 
   useEffect(() => {
     let active = true;
@@ -167,19 +175,27 @@ export default function LecturePage({
       if (result.ok) {
         setIndex(parseStepIndex(window.location.search, result.data.steps.length));
         setLecture(result.data);
+        setLocked(null);
         setError(null);
       } else {
         setIndex(0);
         setLecture(null);
-        setError(
-          result.networkError
-            ? t("common.networkError")
-            : result.status === 404
-              ? t("lecture.notFound")
-              : result.status === 403
-                ? t("topics.noAccess")
-                : t("common.unexpectedError"),
-        );
+        const lock = parseSequenceLock(result);
+        if (lock) {
+          setLocked(lock);
+          setError(null);
+        } else {
+          setLocked(null);
+          setError(
+            result.networkError
+              ? t("common.networkError")
+              : result.status === 404
+                ? t("lecture.notFound")
+                : result.status === 403
+                  ? t("topics.noAccess")
+                  : t("common.unexpectedError"),
+          );
+        }
       }
     })();
     return () => {
@@ -204,12 +220,54 @@ export default function LecturePage({
     if (moved.current) heading.current?.focus();
   }, [index]);
 
+  // CNT-12 (#601): talaba qadamni ko'rganda serverga debounce bilan saqlaydi; oxirgi qadam darhol yuboriladi.
+  useEffect(() => {
+    if (!isStudent || !lecture || lecture.topic.code !== code) return;
+    const totalSteps = lecture.steps.length;
+    const stepNumber = index + 1;
+    if (totalSteps <= 0 || stepNumber < 1 || stepNumber > totalSteps) return;
+    if (
+      sentProgress.current.code === code &&
+      stepNumber <= sentProgress.current.step
+    ) {
+      return;
+    }
+
+    const send = () => {
+      sentProgress.current = { code, step: stepNumber };
+      void api<ApiSchema<"LectureProgressOut">>(
+        `/api/course/topics/${encodeURIComponent(code)}/lecture/progress`,
+        { method: "POST", body: { step: stepNumber } },
+      );
+    };
+
+    if (stepNumber === totalSteps) {
+      send();
+      return;
+    }
+
+    const timer = window.setTimeout(send, LECTURE_PROGRESS_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [code, index, isStudent, lecture]);
+
   const crumbs = [
     { label: t("nav.home"), to: "/" },
     { label: t("nav.topics"), to: "/topics" },
     { label: code },
   ];
 
+  if (locked) {
+    return (
+      <main id="main" tabIndex={-1} className="app">
+        <Breadcrumbs items={crumbs} />
+        <h1>{t("lecture.pageTitle", { code })}</h1>
+        <SequenceLockedView lock={locked} currentTopic={code} />
+        <p className="links">
+          <Link to="/topics">{t("topics.back")}</Link>
+        </p>
+      </main>
+    );
+  }
   if (error) {
     return (
       <main id="main" tabIndex={-1} className="app">

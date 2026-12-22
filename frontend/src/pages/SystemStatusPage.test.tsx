@@ -1,9 +1,10 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import messages from "../i18n/uz.json";
 import { mockApi } from "../test-utils";
+import { CLOCK_SKEW_WARN_SECONDS, clockSkewSeconds } from "./clockSkew";
 import type { SystemStatusData } from "./SystemStatusPage";
 
 const SUPER_ADMIN = {
@@ -47,7 +48,10 @@ beforeEach(() => {
   window.history.replaceState(null, "", "/system-status");
 });
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 describe("ADM-03: tizim holati sahifasi (#316)", () => {
   it("super admin 5 ta holat kartochkasini (yashil/sariq/qizil) ko'radi va yangilay oladi", async () => {
@@ -141,5 +145,38 @@ describe("ADM-03: tizim holati sahifasi (#316)", () => {
     render(<App />);
     const link = await screen.findByRole("link", { name: messages["system.title"] });
     expect(link).toHaveAttribute("href", "/system-status");
+  });
+});
+
+describe("ADM-05: server soati kartochkasi (#575, LAN pilot)", () => {
+  it("farqni soniyada hisoblaydi (server oldinda — musbat)", () => {
+    const server = Date.parse("2026-12-05T04:30:00Z");
+    expect(clockSkewSeconds("2026-12-05T04:30:00Z", server)).toBe(0);
+    expect(clockSkewSeconds("2026-12-05T04:32:00Z", server)).toBe(120);
+    expect(clockSkewSeconds("2026-12-05T04:29:30Z", server)).toBe(-30);
+    expect(CLOCK_SKEW_WARN_SECONDS).toBe(60);
+  });
+
+  async function renderWithBrowserClock(browserIso: string) {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse(browserIso));
+    mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: SUPER_ADMIN }),
+      "GET /api/admin/system-status": () => ({ status: 200, body: SAMPLE }),
+    });
+    render(<App />);
+    return screen.findByRole("region", { name: messages["system.clock"] });
+  }
+
+  it("soatlar mos bo'lsa — yashil, farq ko'rsatiladi", async () => {
+    const card = await renderWithBrowserClock("2026-12-05T04:30:20Z");
+    expect(card).toHaveAttribute("data-status", "ok");
+    expect(within(card).getByText(/20 soniya/)).toBeInTheDocument();
+  });
+
+  it("1 daqiqadan ko'p farqda — sariq va NTP yo'riqnomasi", async () => {
+    const card = await renderWithBrowserClock("2026-12-05T04:25:00Z");
+    expect(card).toHaveAttribute("data-status", "warn");
+    expect(within(card).getByText(/300 soniya/)).toBeInTheDocument();
+    expect(within(card).getByText(/w32tm \/resync/)).toBeInTheDocument();
   });
 });

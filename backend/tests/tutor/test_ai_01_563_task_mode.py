@@ -165,6 +165,7 @@ def test_ai_01_563_import_rejects_unknown_mode(content: Path, value: str) -> Non
     assert exc.value.line == 4
 
 
+@pytest.mark.usefixtures("public_only_content")
 def test_ai_01_563_course_content_keeps_default_full() -> None:
     """Qaysi lab'da AI cheklanishi — egasining kontent qarori: hozircha hech qaysi lab qo'ymaydi."""
     assert {lab.ai_mode for lab in load_labs(CONTENT)} == {AiMode.FULL}

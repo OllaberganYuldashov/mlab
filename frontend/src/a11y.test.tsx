@@ -244,6 +244,7 @@ describe("NFR-15 / NFR-13: A11y — focus trap, klaviatura, aria-live, token ran
       ["/topics", `${messages["topics.title"]} — MLab`],
       ["/topics/M01", "M01 — ma'ruza — MLab"],
       ["/topics/M01/quiz", "M01 — mavzu testi — MLab"],
+      ["/labs", `${messages["labs.title"]} — MLab`],
       ["/labs/M01", "M01 — laboratoriya — MLab"],
       ["/my-scores", `${messages["score.title"]} — MLab`],
       ["/sections", `${messages["sections.title"]} — MLab`],

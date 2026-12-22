@@ -55,3 +55,4 @@ content/
   `Assignment.ai_mode` ga yoziladi (CHECK cheklovi bilan). Samarali AI rejimi — `min(topshiriq, guruh chegarasi)`
   (`sections.settings.effective_ai_mode`); `off` — tutor 403 `ai_disabled`. Qo'shtirnoqsiz `off` (YAML 1.1 da `false`)
   ham `off` deb qabul qilinadi. Kursdagi lab'larda qiymat qo'yilmagan — qayerda cheklash egasining kontent qarori.
+- **2026-12-22 (ADR-0014):** yashirin testlar, yechimlar, variantlar va `quiz.aiken` manbasi — private repo; format va yo'llar o'zgarmaydi.

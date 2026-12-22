@@ -355,4 +355,45 @@ describe("Notebook (LAB-01)", () => {
     });
     expect(screen.getAllByRole("region")).toHaveLength(4);
   });
+
+  it("D-10 & D-19 (#580): tozalangan Pyodide traceback + To'liq tafsilot va kernel holati", async () => {
+    let finish: (r: RunResult) => void = () => undefined;
+    fake.run = () => new Promise((resolve) => (finish = resolve));
+    const user = userEvent.setup();
+    render(<NotebookView initial={INITIAL} />);
+
+    // Boshlang'ich holat: Python tayyor
+    const kernel = screen.getByTestId("kernel-status");
+    expect(kernel).toHaveAttribute("data-kernel-state", "ready");
+    expect(kernel).toHaveTextContent(messages["lab.kernel.ready"]);
+
+    await user.click(screen.getByRole("button", { name: "1-katakni ishga tushirish" }));
+    expect(kernel).toHaveAttribute("data-kernel-state", "busy");
+    expect(kernel).toHaveTextContent(messages["lab.kernel.busy"]);
+
+    const pyodideError = [
+      "Traceback (most recent call last):",
+      '  File "/lib/python312.zip/_pyodide/_base.py", line 574, in eval_code_async',
+      "    await CodeRunner(",
+      '  File "<exec>", line 2, in <module>',
+      "    print(nomalum)",
+      "NameError: name 'nomalum' is not defined",
+    ].join("\n");
+
+    finish({ ok: false, result: null, error: pyodideError });
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("NameError: name 'nomalum' is not defined");
+    expect(alert).toHaveTextContent('File "<exec>", line 2, in <module>');
+    expect(kernel).toHaveAttribute("data-kernel-state", "ready");
+
+    // Ichki Pyodide qatorlari To'liq tafsilot ichida yashirilgan
+    const details = alert.querySelector("details");
+    expect(details).not.toBeNull();
+    expect(details).not.toHaveAttribute("open");
+    const summary = within(alert).getByText(messages["lab.traceback.details"]);
+    await user.click(summary);
+    expect(details).toHaveAttribute("open");
+    expect(details).toHaveTextContent("_pyodide/_base.py");
+  });
 });

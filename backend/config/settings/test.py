@@ -25,5 +25,7 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 # Avtobaholovchi testlarda: soxta sandbox (talaba kodi bajarilmaydi), xotiradagi broker.
 SANDBOX_BACKEND = "fake"
+# ADR-0014: testlar natijasi muhitga bog'liq emas — to'liq rejim; public-only'ni test o'zi yoqadi.
+MLAB_CONTENT_PUBLIC_ONLY = False
 AI_PROVIDER = "fake"  # haqiqiy Gemini testlarda hech qachon chaqirilmaydi (CLAUDE.md 5.4)
 CELERY_BROKER_URL = "memory://"

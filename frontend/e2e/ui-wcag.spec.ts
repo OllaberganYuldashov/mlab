@@ -135,6 +135,39 @@ async function installMocks(page: Page, role: Role) {
         chat_enabled: true,
       });
     }
+    if (key === "GET /api/me/progress") {
+      return json(200, {
+        topics: [
+          {
+            code: "M01",
+            title: "ML asoslari",
+            order: 1,
+            lecture: { step: 2, total: 2, completed: true },
+            quiz: { attempted: true, best: 85 },
+            lab: { status: "submitted", score: "90.00" },
+            independent: null,
+            locked: false,
+            lock_reason: null,
+            locks: { topic: null, lab: null, quiz: null },
+          },
+          {
+            code: "M02",
+            title: "Chiziqli regressiya",
+            order: 2,
+            lecture: { step: 1, total: 3, completed: false },
+            quiz: { attempted: false, best: null },
+            lab: { status: "in_progress", score: null },
+            independent: null,
+            locked: false,
+            lock_reason: null,
+            locks: { topic: null, lab: null, quiz: null },
+          },
+        ],
+      });
+    }
+    if (key === "POST /api/course/topics/M01/lecture/progress") {
+      return json(200, { step: 1, total: 2, completed: false });
+    }
     if (key === "GET /api/course/topics") {
       return json(200, {
         course: { slug: "ml", title: "Machine Learning" },
