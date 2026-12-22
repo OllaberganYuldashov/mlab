@@ -85,6 +85,7 @@ describe("tarmoq xatolari va QuizPage chidamliligi (#418)", () => {
             errors_on_step: 0,
             last_error: "",
             ai_requests: 0,
+            hints_used: 0,
             last_seen: "2026-12-05T06:00:00Z",
             help_requested_at: "2026-12-05T06:00:00Z",
             level: "basic",

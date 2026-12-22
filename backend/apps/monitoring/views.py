@@ -181,6 +181,9 @@ TileOut = inline_serializer(
         "errors_on_step": serializers.IntegerField(),
         "last_error": serializers.CharField(),
         "ai_requests": serializers.IntegerField(),
+        "hints_used": serializers.IntegerField(
+            help_text="Joriy qadamda ochilgan maslahatlar, 0..3 (LAB-13)"
+        ),
         "last_seen": serializers.DateTimeField(allow_null=True),
         "help_requested_at": serializers.DateTimeField(allow_null=True),
         "level": serializers.CharField(allow_null=True),

@@ -77,6 +77,7 @@ function tile(
     errors_on_step: 0,
     last_error: "",
     ai_requests: 1,
+    hints_used: 0,
     last_seen: "2026-12-01T05:01:00Z",
     help_requested_at: null,
     level: "B",
@@ -131,6 +132,7 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
         color: "yellow",
         errors_on_step: 3,
         last_error: "NameError: name 'x' is not defined",
+        hints_used: 2,
       }),
       tile(3, "Toshev Bek", { color: "green", submitted: true }),
       tile(4, "Ergashev Sardor", {
@@ -140,6 +142,7 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
         level: null,
         attempts: 0,
         ai_requests: 0,
+        hints_used: 0,
       }),
     ]);
     render(<App />);
@@ -163,6 +166,9 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
     const vali = items[0] as HTMLElement;
     expect(vali).toHaveClass("tile-red");
     expect(vali).toHaveTextContent("Aliyev Vali");
+    // LAB-13 (#722): maslahat soni faqat ochilgani bor talabada.
+    expect(vali).not.toHaveTextContent(messages["monitor.hints"]);
+    expect(items[1]).toHaveTextContent(`${messages["monitor.hints"]}: 2/3`);
     expect(
       within(vali).getByRole("button", { name: "Aliyev Vali" }),
     ).toHaveAttribute("title", "Aliyev Vali");
@@ -605,6 +611,7 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
           level: null,
           attempts: 0,
           ai_requests: 0,
+          hints_used: 0,
           submitted: false,
         }),
       ],

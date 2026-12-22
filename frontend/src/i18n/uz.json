@@ -570,6 +570,8 @@
   "monitor.step": "Qadam",
   "monitor.attempts": "Urinish",
   "monitor.ai": "AI",
+  "monitor.hints": "Maslahat",
+  "monitor.hints.count": "{n}/3",
   "monitor.empty": "Guruhda tasdiqlangan talaba yo'q.",
   "monitor.emptyHint": "Talabalar guruhga qo'shilib tasdiqlangach, ularning holati shu yerda ko'rinadi.",
   "monitor.noTopicsTitle": "Mavzular hali qo'shilmagan",

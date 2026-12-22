@@ -28,6 +28,7 @@ function tile() {
     errors_on_step: 0,
     last_error: "",
     ai_requests: 0,
+    hints_used: 0,
     last_seen: new Date().toISOString(),
     help_requested_at: help.requested_at,
     level: "B",

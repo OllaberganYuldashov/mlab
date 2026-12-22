@@ -63,6 +63,8 @@ class StepData:
     points: int
     visible: str | None
     hidden: str | None  # None — faqat public-only rejimda (ADR-0014)
+    hints: tuple[str, ...] = ()  # LAB-13: bo'sh yoki aynan 3 ta
+    example: dict[str, str] | None = None  # LAB-13: {"code", "explain"}
 
 
 @dataclass(frozen=True)
@@ -137,14 +139,53 @@ def _questions(
     return out
 
 
+HINT_LEVELS = 3  # LAB-13: tushuncha → joy → psevdokod
+MAX_HINT = 1_000  # belgi
+
+
+def _check_help(rel: str, line: int | None, step: dict[str, Any]) -> None:
+    """LAB-13 (#722): `hints` — aynan 3 ta matn; `example` — {code, explain}.
+
+    Matn shart kabi shablon emas: `{...}` o'zgarishsiz ko'rsatiladi.
+    """
+    key = step["key"]
+    if "hints" in step:
+        hints = step["hints"]
+        if (
+            not isinstance(hints, list)
+            or len(hints) != HINT_LEVELS
+            or not all(isinstance(h, str) and 0 < len(h.strip()) <= MAX_HINT for h in hints)
+        ):
+            raise ContentError(
+                rel, line, f"{key}: hints — aynan {HINT_LEVELS} ta matn (1..{MAX_HINT} belgi)"
+            )
+    if "example" in step:
+        example = step["example"]
+        if (
+            not isinstance(example, dict)
+            or set(example) != {"code", "explain"}
+            or not all(isinstance(v, str) and v.strip() for v in example.values())
+        ):
+            raise ContentError(rel, line, f"{key}: example — code va explain (matn)")
+        if "hints" not in step:
+            raise ContentError(rel, line, f"{key}: example faqat hints bilan birga")
+        _compile(rel, example["code"])
+
+
 def _parse_steps_meta(
     rel: str, line: int | None, steps_raw: list[Any]
 ) -> tuple[list[dict[str, Any]], list[str]]:
     keys: list[str] = []
     total = 0
     for step in steps_raw:
-        if not isinstance(step, dict) or set(step) != {"key", "title", "points"}:
-            raise ContentError(rel, line, "har qadam: key, title, points")
+        required = {"key", "title", "points"}
+        if not isinstance(step, dict) or not required <= set(step) <= required | {
+            "hints",
+            "example",
+        }:
+            raise ContentError(
+                rel, line, "har qadam: key, title, points (ixtiyoriy: hints, example)"
+            )
         key, points = step["key"], step["points"]
         if not isinstance(key, str) or not _STEP_RE.match(key):
             raise ContentError(rel, line, f"qadam kaliti noto'g'ri: {key!r}")
@@ -154,6 +195,7 @@ def _parse_steps_meta(
             raise ContentError(rel, line, f"{key}: points 1..100 butun son")
         if not isinstance(step["title"], str) or not step["title"].strip():
             raise ContentError(rel, line, f"{key}: title bo'sh")
+        _check_help(rel, line, step)
         keys.append(key)
         total += points
     if not keys or total != 100:
@@ -195,6 +237,8 @@ def _load_step_tests(
             points=s["points"],
             visible=tests.get((s["key"], str(TestKind.VISIBLE))),
             hidden=tests.get((s["key"], str(TestKind.HIDDEN))),
+            hints=tuple(h.strip() for h in s.get("hints", ())),
+            example={k: v.strip() for k, v in s["example"].items()} if "example" in s else None,
         )
         for s in steps_raw
     )
@@ -445,7 +489,13 @@ def _sync_step_group(
         report.bump("deleted", "step", len(stale))
     for order, item in enumerate(items, start=1):
         step = steps.get(item.key)
-        values = {"order": order, "title": item.title, "points": item.points}
+        values = {
+            "order": order,
+            "title": item.title,
+            "points": item.points,
+            "hints": list(item.hints),
+            "example": item.example,
+        }
         if step is None:
             step = AssignmentStep.objects.create(
                 assignment=assignment, kind=work_kind, key=item.key, **values

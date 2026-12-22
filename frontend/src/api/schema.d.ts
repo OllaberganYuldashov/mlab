@@ -569,6 +569,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/labs/{code}/hints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Maslahatlar holati (LAB-13) */
+        get: operations["labs_hints_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/labs/{code}/independent": {
         parameters: {
             query?: never;
@@ -624,6 +641,23 @@ export interface paths {
         get: operations["labs_messages_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/labs/{code}/steps/{key}/hints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Keyingi maslahatni ochish (LAB-13) */
+        post: operations["labs_steps_hints_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2668,6 +2702,15 @@ export interface components {
         HelpSeenInRequest: {
             topic: string;
         };
+        HintError: {
+            code: string;
+            detail: string;
+            next?: components["schemas"]["NextHint"];
+        };
+        HintExample: {
+            code: string;
+            explain: string;
+        };
         IndependentDeadline: {
             assignment: string;
             /** Format: date-time */
@@ -2823,6 +2866,9 @@ export interface components {
             requested_at: string | null;
             /** Format: date-time */
             seen_at: string | null;
+        };
+        LabHints: {
+            steps: components["schemas"]["StepHints"][];
         };
         LabMessages: {
             messages: components["schemas"]["InstructorMessage"][];
@@ -3044,6 +3090,8 @@ export interface components {
             errors_on_step: number;
             last_error: string;
             ai_requests: number;
+            /** @description Joriy qadamda ochilgan maslahatlar, 0..3 (LAB-13) */
+            hints_used: number;
             /** Format: date-time */
             last_seen: string | null;
             /** Format: date-time */
@@ -3291,11 +3339,23 @@ export interface components {
             next_level_xp: number | null;
             badges: components["schemas"]["XpBadge"][];
         };
+        NextHint: {
+            level: number;
+            available: boolean;
+            /** Format: date-time */
+            available_at: string | null;
+            /** @description Shuncha yangi xatodan keyin vaqtni kutmasdan ochiladi */
+            errors_left: number;
+        };
         /** @enum {unknown} */
         NullEnum: null;
         OpenNowRequest: {
             minutes?: number;
             proctored?: boolean;
+        };
+        OpenedHint: {
+            level: number;
+            text: string;
         };
         /**
          * @description * `ok` - Javob berildi
@@ -3721,6 +3781,15 @@ export interface components {
          * @enum {string}
          */
         StatusEnum: "pending" | "approved" | "rejected" | "removed";
+        StepHints: {
+            key: string;
+            /** @description 0 — bu qadamda maslahat yo'q */
+            total: number;
+            opened: components["schemas"]["OpenedHint"][];
+            next: components["schemas"]["NextHint"] | null;
+            has_example: boolean;
+            example: components["schemas"]["HintExample"] | null;
+        };
         StudentBrief: {
             id: number;
             hemis_id: string;
@@ -5076,6 +5145,30 @@ export interface operations {
             };
         };
     };
+    labs_hints_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Ish turi (default: lab) */
+                kind?: "independent" | "lab";
+            };
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabHints"];
+                };
+            };
+        };
+    };
     labs_independent_retrieve: {
         parameters: {
             query?: never;
@@ -5168,6 +5261,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabMessages"];
+                };
+            };
+        };
+    };
+    labs_steps_hints_create: {
+        parameters: {
+            query?: {
+                /** @description Ish turi (default: lab) */
+                kind?: "independent" | "lab";
+            };
+            header?: never;
+            path: {
+                code: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StepHints"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HintError"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HintError"];
                 };
             };
         };

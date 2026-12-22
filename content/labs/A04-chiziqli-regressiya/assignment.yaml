@@ -14,12 +14,61 @@ steps:
   - key: split
     title: "Train/test bo'lish"
     points: 20
+    hints:
+      - |
+        Model o'zi ko'rgan ma'lumotda yaxshi natija berishi hali hech narsani isbotlamaydi. Uning yangi ma'lumotdagi
+        sifatini bilish uchun qatorlarning bir qismi nega oldindan chetga olinadi?
+      - |
+        `train_test_split` ga avval `X`, keyin `y` beriladi va u to'rtta qiymat qaytaradi. Chap tomondagi nomlar tartibini
+        shartdagi bilan solishtiring; `test_size` va `random_state` qiymatlari ham shartdan olinadi.
+      - |
+        1) belgilar ustunlari ro'yxat ko'rinishida → X (jadval);
+        2) maqsad ustuni bitta nom bilan → y (ustun);
+        3) ikkalasini bitta chaqiruvda bo'ling: avval X ning ikki qismi, keyin y ning ikki qismi.
   - key: fit
     title: "Modelni o'qitish"
     points: 40
+    hints:
+      - |
+        Chiziqli regressiya har belgi uchun koeffitsient va bitta ozod had topadi. U bu sonlarni qaysi ma'lumotdan
+        o'rganishi kerak: hammasidanmi yoki faqat bir qismidanmi?
+      - |
+        `fit` ni qaysi to'plamda chaqiryapsiz? Unga uzatilgan ikki qiymat bir xil qatorlarga tegishli bo'lsin:
+        belgilar ham, javoblar ham o'quv qismidan.
+      - |
+        1) `LinearRegression` obyektini yarating (sozlama kerak emas);
+        2) uni o'quv belgilari va o'quv javoblarida o'qiting;
+        3) o'qitilgan obyektni shartdagi nom bilan saqlang.
+    example:
+      code: |
+        from sklearn.datasets import load_diabetes
+        from sklearn.linear_model import LinearRegression
+
+        data = load_diabetes(as_frame=True)
+        bmi = data.data[["bmi"]]
+        progress = data.target
+        line = LinearRegression()
+        line.fit(bmi, progress)
+        print("qiyalik:", line.coef_[0].round(1))
+        print("ozod had:", round(line.intercept_, 1))
+      explain: |
+        Bu yerda bitta belgi (tana vazni indeksi) bo'yicha kasallik rivoji bashorat qilinadi. `fit` dan keyin model o'rgangan
+        qiyalik `coef_` da, ozod had `intercept_` da turadi. Namuna qisqa bo'lishi uchun ma'lumot bo'linmagan; sizning
+        topshirig'ingizda esa model faqat o'quv qismini ko'rishi kerak.
   - key: evaluate
     title: "R² va MSE"
     points: 40
+    hints:
+      - |
+        R² va MSE bir narsani ikki tomondan o'lchaydi: biri tushuntirilgan o'zgaruvchanlik ulushi, ikkinchisi xatolar
+        kvadratining o'rtachasi. Ular qaysi ikki qatorni solishtiradi?
+      - |
+        Bashorat qaysi qismda olinyapti? Baholash uchun model ko'rmagan qism kerak. Metrikalarda argumentlar tartibini
+        ham tekshiring: avval haqiqiy qiymatlar, keyin bashorat.
+      - |
+        1) test belgilari uchun bashorat oling;
+        2) haqiqiy test javoblari va bashoratni `r2_score` ga bering → r2;
+        3) xuddi shu juftlikni `mean_squared_error` ga bering → mse.
 challenge: |
   `PolynomialFeatures(degree=2)` qo'shib, test R² qanchaga o'zgarganini `r2_poly` ga yozing; overfitting belgisi bormi?
 independent: |
