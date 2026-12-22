@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import secrets
 from datetime import timedelta
 from typing import Any
 from unittest import mock
@@ -15,11 +14,11 @@ from django.utils import timezone
 from apps.accounts import lockout
 from apps.accounts.models import Role, User
 from apps.audit.models import Action, AuditLog
-from tests.accounts.factories import make_user
+from tests.accounts.factories import DEFAULT_PASSWORD, make_user
 
 pytestmark = pytest.mark.django_db
 
-PASSWORD = secrets.token_urlsafe(12)
+PASSWORD = DEFAULT_PASSWORD
 LOGIN = "/api/auth/login"
 GENERIC = "Hemis ID yoki parol noto'g'ri."
 
@@ -27,13 +26,6 @@ GENERIC = "Hemis ID yoki parol noto'g'ri."
 @pytest.fixture(autouse=True)
 def _clear_cache() -> None:
     cache.clear()
-
-
-@pytest.fixture
-def csrf_client() -> Client:
-    client = Client(enforce_csrf_checks=True)
-    client.get("/api/auth/csrf")
-    return client
 
 
 def _post(client: Client, url: str, data: dict[str, Any] | None = None, **extra: Any) -> Any:
@@ -45,11 +37,6 @@ def _post(client: Client, url: str, data: dict[str, Any] | None = None, **extra:
 
 def _login(client: Client, hemis_id: str, password: str, **extra: Any) -> Any:
     return _post(client, LOGIN, {"hemis_id": hemis_id, "password": password}, **extra)
-
-
-@pytest.fixture
-def student() -> User:
-    return make_user(hemis_id="123456789012", password=PASSWORD)
 
 
 # --- Kirish / chiqish / me ---

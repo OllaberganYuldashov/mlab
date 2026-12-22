@@ -36,37 +36,6 @@ def _write(root: Path, rel: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-@pytest.fixture
-def content(tmp_path: Path) -> Path:
-    root = tmp_path / "content"
-    lab = "labs/A01-pandas"
-    _write(root, f"{lab}/assignment.yaml", ASSIGNMENT)
-    for level in ("basic", "medium", "advanced"):
-        for n in range(1, 6):
-            _write(
-                root,
-                f"{lab}/variants/{level}-{n}.yaml",
-                f"params:\n  dataset: iris\n  column: c{n}\n",
-            )
-    _write(
-        root,
-        f"{lab}/tests/visible/load.py",
-        "def test_loaded(ns, params):\n    assert 'df' in ns\n",
-    )
-    _write(
-        root,
-        f"{lab}/tests/hidden/load.py",
-        "def test_shape(ns, params):\n    assert ns['df'].shape[0] > 0\n",
-    )
-    _write(
-        root,
-        f"{lab}/tests/hidden/clean.py",
-        "def test_no_nan(ns, params):\n    assert not ns['df'].isna().any().any()\n",
-    )
-    _write(root, f"{lab}/solutions/basic.py", "import mlab\ndf = mlab.load('iris')\n")
-    return root
-
-
 def test_agr_07_import_creates_assignment_steps_variants_tests(content: Path) -> None:
     course = make_course()
     report = import_labs(content, course)

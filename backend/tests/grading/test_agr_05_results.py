@@ -14,8 +14,7 @@ from apps.grading.models import Submission, SubmissionPolicy
 from apps.grading.sandbox import fake
 from apps.sections.models import Membership
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_02_submit_api import URL, _peer, _post, membership  # noqa: F401
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
+from tests.grading.test_agr_02_submit_api import URL, _peer, _post
 from tests.labs.test_lab_05_autosave import _client
 from tests.sections.factories import make_instructor
 
@@ -45,14 +44,14 @@ def _runner(*tests: tuple[str, str, bool, str], status: str = "ok", error: Any =
     }
 
 
-def _graded(membership: Membership, response: Any) -> int:  # noqa: F811
+def _graded(membership: Membership, response: Any) -> int:
     fake.responses.append(response)
     sid = int(_post(membership).json()["id"])
     service.grade(sid)
     return sid
 
 
-def test_agr_05_steps_scores_counts_and_messages(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_steps_scores_counts_and_messages(membership: Membership) -> None:
     sid = _graded(
         membership,
         _runner(
@@ -85,7 +84,7 @@ def test_agr_05_steps_scores_counts_and_messages(membership: Membership) -> None
     assert body["result"]["code_error"] is None
 
 
-def test_agr_05_hidden_details_and_stdout_never_leak(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_hidden_details_and_stdout_never_leak(membership: Membership) -> None:
     response = _runner(
         ("load", "hidden", False, SECRET),
         ("load", "visible", False, ""),
@@ -103,7 +102,7 @@ def test_agr_05_hidden_details_and_stdout_never_leak(membership: Membership) -> 
         assert "stdout" not in text
 
 
-def test_agr_05_code_error_shown_and_pending_has_no_result(membership: Membership) -> None:  # noqa: F811
+def test_agr_05_code_error_shown_and_pending_has_no_result(membership: Membership) -> None:
     pending = _post(membership).json()["id"]
     assert _client(membership.student).get(f"/api/submissions/{pending}").json()["result"] is None
     service.grade(pending)
@@ -123,7 +122,7 @@ def test_agr_05_code_error_shown_and_pending_has_no_result(membership: Membershi
 
 
 def test_agr_06_best_official_score_ignores_practice_and_errors(
-    membership: Membership,  # noqa: F811
+    membership: Membership,
 ) -> None:
     def half() -> Any:
         return _runner(
@@ -154,18 +153,18 @@ def test_agr_06_best_official_score_ignores_practice_and_errors(
     assert results.best_score(None) is None
 
 
-def test_agr_06_no_attempts_yet(membership: Membership) -> None:  # noqa: F811
+def test_agr_06_no_attempts_yet(membership: Membership) -> None:
     body = _client(membership.student).get(URL).json()
     assert body == {"best_final_score": None, "submissions": []}
 
 
-def _teacher_url(membership: Membership, student_id: int | None = None, code: str = "M01") -> str:  # noqa: F811
+def _teacher_url(membership: Membership, student_id: int | None = None, code: str = "M01") -> str:
     sid, student = membership.section.pk, student_id or membership.student.pk
     return f"/api/sections/{sid}/labs/{code}/students/{student}/submissions"
 
 
 def test_agr_06_instructor_sees_own_students_attempts_with_code(
-    membership: Membership,  # noqa: F811
+    membership: Membership,
 ) -> None:
     full = _runner(
         ("load", "hidden", True, SECRET),
@@ -183,7 +182,7 @@ def test_agr_06_instructor_sees_own_students_attempts_with_code(
     assert SECRET not in response.content.decode()
 
 
-def test_agr_06_instructor_idor_and_wrong_targets(membership: Membership) -> None:  # noqa: F811
+def test_agr_06_instructor_idor_and_wrong_targets(membership: Membership) -> None:
     full = _runner(
         ("load", "hidden", True, ""), ("load", "visible", True, ""), ("clean", "hidden", True, "")
     )

@@ -17,12 +17,7 @@ from django.test import Client, override_settings
 from apps.accounts import lockout
 from apps.accounts.models import User
 from tests.accounts.factories import make_user
-from tests.accounts.test_auth_02_login import (  # noqa: F401  (fixture)
-    PASSWORD,
-    _login,
-    csrf_client,
-    student,
-)
+from tests.accounts.test_auth_02_login import PASSWORD, _login
 
 pytestmark = pytest.mark.django_db
 
@@ -37,8 +32,8 @@ def _ip(n: int) -> str:
 
 
 def test_auth_02_global_rate_does_not_block_valid_password(
-    csrf_client: Client,  # noqa: F811
-    student: User,  # noqa: F811
+    csrf_client: Client,
+    student: User,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     # 7 IP'dan 610 noto'g'ri login (har IP o'z chegarasi ichida, Hemis ID'lar har xil).
@@ -65,8 +60,8 @@ def test_auth_02_global_counter_counts_only_failures() -> None:
 
 
 def test_auth_02_hemis_id_limit_across_ips(
-    csrf_client: Client,  # noqa: F811
-    student: User,  # noqa: F811
+    csrf_client: Client,
+    student: User,
 ) -> None:
     # Har IP'dan bittadan xato (Hemis ID + IP lockout'i ishlamaydi) — 30 xato/soat chegarasi.
     for i in range(30):
@@ -92,8 +87,8 @@ def test_auth_02_hemis_id_limit_from_env() -> None:
 
 
 def test_auth_02_success_does_not_consume_hemis_id_limit(
-    csrf_client: Client,  # noqa: F811
-    student: User,  # noqa: F811
+    csrf_client: Client,
+    student: User,
 ) -> None:
     with override_settings(AUTH_LOGIN_HEMIS_ID_RATE="3/hour"):
         for i in range(10):
@@ -101,7 +96,7 @@ def test_auth_02_success_does_not_consume_hemis_id_limit(
             assert response.status_code == 200, i
 
 
-def test_auth_02_ip_rate_message_is_not_15_minutes(csrf_client: Client) -> None:  # noqa: F811
+def test_auth_02_ip_rate_message_is_not_15_minutes(csrf_client: Client) -> None:
     with override_settings(AUTH_LOGIN_RATE="2/minute"):
         lockout.over_ip_rate("10.0.0.5")
         lockout.over_ip_rate("10.0.0.5")
