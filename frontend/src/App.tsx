@@ -51,6 +51,7 @@ const DatasetsPage = lazy(() => import("./pages/DatasetsPage"));
 const GlossaryPage = lazy(() => import("./pages/GlossaryPage"));
 const JoinPage = lazy(() => import("./pages/JoinPage"));
 const LabPage = lazy(() => import("./pages/LabPage"));
+const LabsPage = lazy(() => import("./pages/LabsPage"));
 const IndependentPage = lazy(() => import("./pages/IndependentPage"));
 const LecturePage = lazy(() => import("./pages/LecturePage"));
 const QuizPage = lazy(() => import("./pages/QuizPage"));
@@ -76,6 +77,13 @@ function isStaffRole(role: Me["role"] | undefined): boolean {
 }
 
 function Home({ me }: { me: Me | null }) {
+  if (me?.role === "student") {
+    return (
+      <main id="main" tabIndex={-1} className="app">
+        <StudentHome me={me} />
+      </main>
+    );
+  }
   return (
     <main id="main" tabIndex={-1} className="app">
       <div className="card home-hero">
@@ -116,7 +124,6 @@ function Home({ me }: { me: Me | null }) {
           </>
         )}
       </div>
-      {me?.role === "student" && <StudentHome />}
       {isStaffRole(me?.role) && (
         <TeacherHome canCreate={me?.role === "instructor"} />
       )}
@@ -361,6 +368,9 @@ export default function App() {
         return <NotFound />;
       case "/topics":
         if (me) return <TopicsPage />;
+        return <NotFound />;
+      case "/labs":
+        if (me) return <LabsPage isStudent={me.role === "student"} />;
         return <NotFound />;
       case "/my-scores":
         if (!me) return null;

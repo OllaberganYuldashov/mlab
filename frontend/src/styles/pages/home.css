@@ -12,18 +12,81 @@
 .student-home {
   display: grid;
   gap: var(--space-4);
-  margin-top: var(--space-5);
 }
 
-.student-group h2,
-.student-labs h3 {
-  margin-top: 0;
+.student-home-heading {
+  margin: 0;
 }
 
-.student-labs {
+.student-continue {
+  border-left: 4px solid var(--primary);
+  margin: 0;
+}
+
+.student-continue-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.student-continue-context {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.student-continue-target {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.student-continue-meta {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+
+.student-continue-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.student-continue-links {
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--line);
+  gap: var(--space-2);
+}
+
+.student-group h2,
+.student-labs h3,
+.student-labs-other h3 {
+  margin-top: 0;
+}
+
+.student-labs,
+.student-labs-other {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line);
+}
+
+.student-labs-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.student-labs-head h3 {
+  margin: 0;
 }
 
 .lab-card {
@@ -33,6 +96,84 @@
 .lab-card-title {
   margin: 0 0 var(--space-1);
   font-weight: 600;
+}
+
+.lab-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0;
+}
+
+.compact-labs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.compact-lab-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+}
+
+.compact-lab-link {
+  font-weight: 600;
+}
+
+.compact-lab-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.compact-lab-score {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* CNT-12, D-09 (#602): /labs sahifasi jadvali */
+.labs-table .labs-title-cell {
+  font-weight: 600;
+}
+
+.labs-code {
+  font-family: var(--font-mono);
+  margin-right: var(--space-1);
+}
+
+.labs-assign-code {
+  margin-right: var(--space-1);
+}
+
+.labs-window-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.labs-deadline-text {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+
+.labs-score-cell {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* O'qituvchi bosh sahifasi: guruhlar xulosasi (UI-12 #356) */

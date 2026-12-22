@@ -280,7 +280,7 @@ export default function SiteHeader({
   };
 
   const isTopics = path === "/topics" || path.startsWith("/topics/");
-  const isLabs = path.startsWith("/labs/");
+  const isLabs = path === "/labs" || path.startsWith("/labs/");
   const isDatasets = path === "/datasets";
   const isGlossary = path === "/glossary";
   const isMyScores = path === "/my-scores";
@@ -330,7 +330,7 @@ export default function SiteHeader({
                 {t("nav.lectures")}
               </Link>
               <Link
-                to="/topics#labs"
+                to="/labs"
                 aria-current={isLabs ? "page" : undefined}
                 onClick={() => setOpenMenu(null)}
               >
