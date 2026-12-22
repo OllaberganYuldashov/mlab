@@ -138,6 +138,12 @@ function Tile({
             <span className="tile-fact-label">{t("monitor.ai")}:</span>{" "}
             {tile.ai_requests}
           </span>
+          {tile.hints_used > 0 && (
+            <span className="tile-fact">
+              <span className="tile-fact-label">{t("monitor.hints")}:</span>{" "}
+              {t("monitor.hints.count", { n: tile.hints_used })}
+            </span>
+          )}
         </span>
         {tile.last_error && (
           <span

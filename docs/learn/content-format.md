@@ -25,6 +25,10 @@ panel (versiya va ko'rib chiqish yo'q). Kutubxona: **PyYAML** — Python'dagi en
 5. **Maxfiy papkalar.** `tests/hidden/` va `solutions/` hech qachon ma'ruza importiga tushmaydi va API'ga chiqmaydi.
    Ular, variantlar va `quiz.aiken` alohida private repoda; `content/` ustiga `scripts/content-private.sh` qo'yadi (ADR-0014).
 
+6. **Maslahatlar (LAB-13, #722).** Qadamga ixtiyoriy `hints` — aynan 3 ta: tushuncha → joy → psevdokod (kod emas) — va
+   `example` (`code`, `explain`): boshqa dataset bilan ishlangan namuna. Keyingisini server ochadi (`apps/grading/hints.py`);
+   ochilmagan matn brauzerga bormaydi, lekin public repoda ko'rinadi — yechimni yozmang. Namuna: A04.
+
 ## Amalda: topshiriq yozish (I3-15)
 
 A01–A05 namunasi (`content/labs/`): har topshiriq 3 qadam (jami 100 ball), har darajada 5 variant (`params` — dataset,

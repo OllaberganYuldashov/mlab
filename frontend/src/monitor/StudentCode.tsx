@@ -169,6 +169,12 @@ export default function StudentCode({
             <dt>{t("monitor.ai")}</dt>
             <dd>{tile.ai_requests}</dd>
           </div>
+          {tile.hints_used > 0 && (
+            <div className="drawer-metric">
+              <dt>{t("monitor.hints")}</dt>
+              <dd>{t("monitor.hints.count", { n: tile.hints_used })}</dd>
+            </div>
+          )}
         </dl>
       )}
 

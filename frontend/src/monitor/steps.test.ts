@@ -11,6 +11,7 @@ function tile(id: number, step: string, submitted = false): MonitorTile {
     errors_on_step: 0,
     last_error: "",
     ai_requests: 0,
+    hints_used: 0,
     last_seen: null,
     help_requested_at: null,
     level: null,

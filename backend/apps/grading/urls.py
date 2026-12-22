@@ -2,6 +2,7 @@ from django.urls import URLPattern, path
 
 from apps.grading import (
     views_gradebook,
+    views_hints,
     views_independent,
     views_instructor,
     views_preview,
@@ -14,6 +15,12 @@ urlpatterns: list[URLPattern] = [
         "labs/<str:code>/assignment",
         views_student.MyAssignmentView.as_view(),
         name="lab-assignment",
+    ),
+    path("labs/<str:code>/hints", views_hints.MyHintsView.as_view(), name="lab-hints"),
+    path(
+        "labs/<str:code>/steps/<str:key>/hints",
+        views_hints.OpenHintView.as_view(),
+        name="lab-step-hints",
     ),
     path(
         "labs/<str:code>/submissions",

@@ -18,6 +18,7 @@ function tile(id: number, color: (typeof COLORS)[number]) {
     errors_on_step: 0,
     last_error: color === "yellow" ? "ValueError: shapes (3,) and (4,) not aligned" : "",
     ai_requests: 1,
+    hints_used: 0,
     last_seen: null,
     help_requested_at: null,
     level: "B",

@@ -127,18 +127,20 @@ Har biri: umumiy topshiriq, 3 daraja × kamida 5 variant, 1 challenge, 1 mustaqi
 ```text
 labs/A01-pandas-numpy/
   assignment.yaml            # code, title, topic (M02), statement ({parametr} bilan), steps [{key, title, points}] — jami 100,
+                             # qadamda ixtiyoriy (LAB-13 #722): hints — aynan 3 ta matn (tushuncha, joy, psevdokod);
+                             # example — {code, explain}: boshqa dataset bilan ishlangan namuna (hints bilan birga);
                              # challenge, independent (ixtiyoriy);
                              # ai_mode (ixtiyoriy, AI-01 #563): off|guide|explain|full, default full — guruh
                              # chegarasi (ai_max_mode) undan yuqori bo'lsa ham topshiriq rejimi oshmaydi
   variants/basic-1.yaml      # params: {dataset: iris, column: ...}; har daraja (basic, medium, advanced) kamida 5 ta
   tests/visible/<qadam>.py   # "Tekshirish" — brauzerda (ixtiyoriy)
   tests/hidden/<qadam>.py    # "Topshirish" — faqat sandbox'da, har qadamga majburiy; talabaga hech qachon ko'rinmaydi
-  solutions/<daraja>.py      # yoki umumiy solution.py; {parametr} li shablon; import qilinmaydi
+  solutions/<daraja>.py      # yoki umumiy solution.py; {parametr} li shablon; bazaga faqat server uchun tushadi (AI-11)
   independent/               # mustaqil topshiriq (AGR-07, #376; ixtiyoriy)
     task.yaml                # statement (ixtiyoriy, bo'lmasa assignment.yaml'dan), steps [{key, title, points}] — jami 100
     tests/visible/<qadam>.py # ko'rinadigan testlar (ixtiyoriy)
     tests/hidden/<qadam>.py  # yashirin testlar (har qadamga majburiy; API'ga chiqmaydi)
-    solutions/solution.py    # yoki <daraja>.py (import qilinmaydi; check_lab_solutions tekshiradi)
+    solutions/solution.py    # yoki <daraja>.py (check_lab_solutions tekshiradi)
 ```
 
 Yechim tekshiruvi (har variant, ko'rinadigan va yashirin testlar; bo'sh kod bilan yashirin test o'tmasligi ham):

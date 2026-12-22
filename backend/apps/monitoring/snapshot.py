@@ -1,12 +1,14 @@
 """O'qituvchi paneli plitkalari (MON-01, MON-02): guruh x mavzu bo'yicha talabalar holati.
 
 So'rovlar soni talabalar soniga bog'liq emas (N+1 yo'q): a'zolar, jonli holatlar va topshiriq
-yozuvlari (urinishlar soni va rasmiy baholangan urinish bormi — annotatsiya) — 3 ta so'rov.
+yozuvlari (urinishlar soni va rasmiy baholangan urinish bormi — annotatsiya), ochilgan
+maslahatlar — 4 ta so'rov.
 Natija faqat JSON turlari (vaqt — ISO satr): Channels xabari (msgpack) va REST javobi bir xil.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable
 from datetime import datetime
 from typing import Any
@@ -14,7 +16,14 @@ from typing import Any
 from django.db.models import Count, Exists, OuterRef
 
 from apps.courses.models import Topic
-from apps.grading.models import StudentAssignment, Submission, SubmissionPolicy, SubmissionStatus
+from apps.grading.models import (
+    HintUse,
+    StudentAssignment,
+    Submission,
+    SubmissionPolicy,
+    SubmissionStatus,
+    WorkKind,
+)
 from apps.monitoring.colors import tile_color
 from apps.monitoring.models import LiveStatus
 from apps.sections.models import Membership, Section
@@ -61,6 +70,12 @@ def tiles(
         .only("student_id", "level", "variant__number")
         .annotate(attempts=Count("submissions"), submitted=Exists(official_done))
     }
+    # LAB-13: (talaba, qadam) bo'yicha ochilgan maslahatlar soni.
+    hints: Counter[tuple[int, str]] = Counter(
+        HintUse.objects.filter(
+            student_assignment__in=[r.pk for r in records.values()], kind=WorkKind.LAB
+        ).values_list("student_assignment__student_id", "step_key")
+    )
     result = []
     for student in students:
         status = live.get(student.pk)
@@ -75,6 +90,7 @@ def tiles(
                 "errors_on_step": status.errors_on_step if status else 0,
                 "last_error": status.last_error if status else "",
                 "ai_requests": status.ai_requests if status else 0,
+                "hints_used": hints[(student.pk, status.step)] if status else 0,
                 "last_seen": _iso(status.last_seen) if status else None,
                 "help_requested_at": _iso(status.help_requested_at) if status else None,
                 "level": record.level if record else None,

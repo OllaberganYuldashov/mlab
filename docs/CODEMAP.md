@@ -96,6 +96,7 @@
 - `backend/apps/grading/content.py` — `content/labs/` — amaliy topshiriqlar importi (AGR-07, AGR-05; I3-02).
 - `backend/apps/grading/final.py` — 100 ballik yakuniy natija (GRD-01; I5-02, #301): komponentlar va kurs vaznlari bitta joyda.
 - `backend/apps/grading/gradebook.py` — Baholash jurnali (GRD-04; I5-05, #304): guruh x topshiriqlar jadvali va Excel eksport.
+- `backend/apps/grading/hints.py` — LAB-13 (#722): maslahat zinapoyasi — keyingi maslahat qachon ochilishini server hal qiladi.
 - `backend/apps/grading/levels.py` — Moslashuvchan daraja (I3-10; ADP-01).
 - `backend/apps/grading/management/commands/check_lab_solutions.py` — `manage.py check_lab_solutions ../content` + `--python <venv python>`, `--docker <image>`
 - `backend/apps/grading/management/commands/regrade_submissions.py` — #489 (AGR-02, ADM-02): infratuzilma xatosidan keyin topshiriqlarni qayta baholash.
@@ -114,6 +115,7 @@
 - `backend/apps/grading/urls.py`
 - `backend/apps/grading/variants.py` — Deterministik variant tanlash (AGR-08, INT-03; I3-03).
 - `backend/apps/grading/views_gradebook.py` — Baholash jurnali API (GRD-04; I5-05, #304). Hisob — `apps.grading.gradebook`.
+- `backend/apps/grading/views_hints.py` — LAB-13 (#722): maslahatlar API (talaba).
 - `backend/apps/grading/views_independent.py` — Mustaqil topshiriq (AGR-07, ACC-10, #376): shart, topshirish, avtobaholash va tarix.
 - `backend/apps/grading/views_instructor.py` — O'qituvchining talaba topshirig'i endpoint'lari (AGR-06, ADP-02).
 - `backend/apps/grading/views_preview.py` — O'qituvchining ko'rib chiqish rejimi (AGR-10, #649): lab'ni talaba kabi ochish va topshirish.
@@ -243,7 +245,7 @@
 - `backend/tests/chat/` — 8 fayl
 - `backend/tests/courses/` — 18 fayl
 - `backend/tests/gamification/` — 3 fayl
-- `backend/tests/grading/` — 23 fayl
+- `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 14 fayl
 - `backend/tests/reports/` — 4 fayl

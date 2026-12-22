@@ -83,6 +83,10 @@ class AssignmentStep(models.Model):
     key = models.CharField(_("kalit"), max_length=32)
     title = models.TextField(_("sarlavha"))
     points = models.PositiveSmallIntegerField(_("ball"))
+    # LAB-13 (#722): 3 ta maslahat ([] - yo'q) va o'xshash namuna ({"code", "explain"} yoki null).
+    # Talabaga faqat `apps.grading.hints` orqali, ochilgan qismi boradi.
+    hints = models.JSONField(_("maslahatlar"), default=list, db_default=[], blank=True)
+    example = models.JSONField(_("o'xshash namuna"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("topshiriq qadami")
@@ -301,6 +305,46 @@ class SubmissionPolicy(models.TextChoices):
     ON_TIME = "on_time", _("o'z vaqtida")
     LATE = "late", _("kechikkan")
     PRACTICE = "practice", _("mashq (rasmiy emas)")
+
+
+class HintUse(models.Model):
+    """LAB-13 (#722): talaba ochgan maslahat. Rasmiy ballga ta'sir qilmaydi.
+
+    `step_key` — FK emas: kontentdan qadam olib tashlansa ham yozuv qoladi. `errors_at` — ochilgan
+    paytdagi `LiveStatus.errors_on_step`: keyingi maslahat uchun faqat undan keyingi xatolar
+    hisoblanadi.
+    """
+
+    student_assignment = models.ForeignKey(
+        StudentAssignment,
+        on_delete=models.CASCADE,
+        related_name="hint_uses",
+        db_index=False,  # unikal cheklov prefiksi qoplaydi
+    )
+    kind = models.CharField(_("turi"), max_length=12, choices=WorkKind.choices)
+    step_key = models.CharField(_("qadam"), max_length=32)
+    level = models.PositiveSmallIntegerField(_("bosqich"))
+    errors_at = models.PositiveIntegerField(_("ochilgandagi xatolar"), default=0)
+    at = models.DateTimeField(_("vaqt"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("ochilgan maslahat")
+        verbose_name_plural = _("ochilgan maslahatlar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["student_assignment", "kind", "step_key", "level"],
+                name="grading_hint_use_uniq",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=WorkKind.values), name="grading_hint_use_kind"
+            ),
+            models.CheckConstraint(
+                condition=Q(level__gte=1, level__lte=3), name="grading_hint_use_level"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_assignment_id}/{self.step_key} {self.level}"
 
 
 class Submission(models.Model):
