@@ -4,10 +4,13 @@ import { showTime } from "../datetime";
 import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
+import { LockIcon } from "../SequenceLockedView";
 import { Skeleton } from "../ui";
 
 export type LabState = ApiSchema<"LabState">;
 type CourseTopics = ApiSchema<"CourseTopics">;
+type MyProgress = ApiSchema<"MyProgress">;
+type TopicProgress = ApiSchema<"TopicProgress">;
 
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
 type ProgressStatus = LabProgress["items"][number]["status"];
@@ -26,19 +29,45 @@ function labText(lab: LabState): string {
   return t("topics.lab.closed");
 }
 
-/** CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi. */
-export default function TopicsPage() {
+function collectLockReasons(tp: TopicProgress | undefined): string[] {
+  if (!tp) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (text: string | null | undefined) => {
+    const trimmed = text?.trim();
+    if (trimmed && !seen.has(trimmed)) {
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  };
+  if (tp.locked || tp.locks?.topic) {
+    add(tp.lock_reason ?? tp.locks?.topic?.detail ?? t("sequence.locked"));
+    return out;
+  }
+  if (tp.locks?.lab) add(tp.locks.lab.detail);
+  if (tp.locks?.quiz) add(tp.locks.quiz.detail);
+  return out;
+}
+
+/** CNT-02, ACC-01, ACC-13 (#603), LAB-05 (#352): mavzular ro'yxati — ma'ruzalar, lab holati, progress va qulflar. */
+export default function TopicsPage({
+  isStudent = true,
+}: {
+  isStudent?: boolean;
+}) {
   const [data, setData] = useState<CourseTopics | null>(null);
   const [progress, setProgress] = useState<LabProgress | null>(null);
+  const [topicProgress, setTopicProgress] = useState<MyProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [result, prog] = await Promise.all([
+      const [result, prog, seqProg] = await Promise.all([
         api<CourseTopics>("/api/course/topics"),
         api<LabProgress>("/api/me/labs/progress"),
+        isStudent ? api<MyProgress>("/api/me/progress") : Promise.resolve(null),
       ]);
       if (!active) return;
       if (result.ok) {
@@ -54,14 +83,22 @@ export default function TopicsPage() {
         );
       }
       if (prog.ok) setProgress(prog.data);
+      if (seqProg && seqProg.ok && Array.isArray(seqProg.data?.topics)) {
+        setTopicProgress(seqProg.data);
+      } else {
+        setTopicProgress(null);
+      }
     })();
     return () => {
       active = false;
     };
-  }, [reload]);
+  }, [reload, isStudent]);
 
   const progressByTopic = new Map(
     (progress?.items ?? []).map((item) => [item.topic_code, item]),
+  );
+  const locksByTopic = new Map(
+    (topicProgress?.topics ?? []).map((item) => [item.code, item]),
   );
 
   return (
@@ -120,8 +157,19 @@ export default function TopicsPage() {
         <ol className="topic-list">
           {data.topics.map((topic) => {
             const item = progressByTopic.get(topic.code);
+            const tp = locksByTopic.get(topic.code);
+            const topicLocked = Boolean(tp?.locked || tp?.locks?.topic);
+            const labLock = tp?.locks?.lab ?? null;
+            const quizLock = tp?.locks?.quiz ?? null;
+            const reasons = collectLockReasons(tp);
             return (
-              <li key={topic.code} className="topic-item">
+              <li
+                key={topic.code}
+                className={
+                  topicLocked ? "topic-item topic-item-locked" : "topic-item"
+                }
+                data-locked={topicLocked ? "true" : undefined}
+              >
                 <div className="topic-main">
                   <Link className="topic-link" to={`/topics/${topic.code}`}>
                     {topic.code}. {topic.title}
@@ -129,6 +177,15 @@ export default function TopicsPage() {
                   <span className="muted">
                     {t("topics.steps", { n: topic.steps })}
                   </span>
+                  {topicLocked && (
+                    <span
+                      className="badge badge-locked"
+                      data-lock-stage="topic"
+                    >
+                      <LockIcon size={14} />
+                      {t("sequence.locked")}
+                    </span>
+                  )}
                 </div>
                 <div className="topic-meta">
                   {item && (
@@ -140,7 +197,16 @@ export default function TopicsPage() {
                     </span>
                   )}
                   {topic.lab &&
-                    (topic.lab.status === "open" ? (
+                    (labLock ? (
+                      <span
+                        className="badge badge-locked"
+                        data-lock-stage="lab"
+                        title={labLock.detail}
+                      >
+                        <LockIcon size={14} />
+                        {t("sequence.labLocked")}
+                      </span>
+                    ) : topic.lab.status === "open" ? (
                       <Link
                         to={`/labs/${topic.code}`}
                         className="badge badge-open"
@@ -152,15 +218,32 @@ export default function TopicsPage() {
                         {labText(topic.lab)}
                       </span>
                     ))}
-                  {topic.lab && topic.questions > 0 && (
-                    <Link
-                      className="btn btn-secondary btn-sm"
-                      to={`/topics/${topic.code}/quiz`}
-                    >
-                      {t("topics.quiz")}
-                    </Link>
-                  )}
+                  {topic.lab &&
+                    topic.questions > 0 &&
+                    (quizLock ? (
+                      <span
+                        className="badge badge-locked"
+                        data-lock-stage="quiz"
+                        title={quizLock.detail}
+                      >
+                        <LockIcon size={14} />
+                        {t("sequence.quizLocked")}
+                      </span>
+                    ) : (
+                      <Link
+                        className="btn btn-secondary btn-sm"
+                        to={`/topics/${topic.code}/quiz`}
+                      >
+                        {t("topics.quiz")}
+                      </Link>
+                    ))}
                 </div>
+                {reasons.map((reason) => (
+                  <p key={reason} className="topic-lock-reason">
+                    <LockIcon size={14} />
+                    <span>{reason}</span>
+                  </p>
+                ))}
               </li>
             );
           })}

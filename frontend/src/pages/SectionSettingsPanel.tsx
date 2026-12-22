@@ -87,6 +87,7 @@ export default function SectionSettingsPanel({
     ) : null;
   }
   const aiOn = Boolean(data.effective.ai_enabled);
+  const strictOn = Boolean(data.effective.strict_sequence);
   const set = (key: Key, value: Values[Key]) =>
     setDraft({ ...draft, [key]: value });
   const boolSelect = (key: Key) => (
@@ -129,6 +130,38 @@ export default function SectionSettingsPanel({
             state: aiOn ? t("settings.on") : t("settings.off"),
           })}
         </p>
+      </div>
+      <div className="switch-block">
+        <div className="links switch-row">
+          <span id="strict-sequence-label" className="switch-label">
+            {t("settings.strict_sequence")}
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={strictOn}
+            aria-labelledby="strict-sequence-label"
+            aria-describedby="strict-sequence-help"
+            className={`switch${strictOn ? " switch-on" : ""}`}
+            disabled={busy}
+            onClick={() =>
+              void send("settings", "PATCH", { strict_sequence: !strictOn })
+            }
+          >
+            <span className="switch-thumb" aria-hidden="true" />
+          </button>
+          <p
+            role="status"
+            className={strictOn ? "badge badge-ok" : "badge badge-idle"}
+          >
+            {t("settings.strict_sequence.now", {
+              state: strictOn ? t("settings.on") : t("settings.off"),
+            })}
+          </p>
+        </div>
+        <small id="strict-sequence-help" className="field-hint">
+          {t("settings.strict_sequence.help")}
+        </small>
       </div>
       <form onSubmit={(e) => void save(e)} noValidate>
         <div className="field">
