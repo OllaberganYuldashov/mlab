@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { notebookCode } from "./checker";
 import { MLAB_PY } from "./mlab";
+import { datasetStarterNotebook, emptyNotebook } from "./notebook";
 import type { FromWorker } from "./protocol";
 import {
   createWorkerHandler,
@@ -69,36 +71,17 @@ function createFakePyodide() {
   return { py, sysModules, pyGlobals, loadedPackages, initScripts };
 }
 
-describe("pyodide.worker — mlab global nomlar fazosi (LAB-04, #597)", () => {
-  it("MLAB_MODULE: sys.modules['mlab'] va globals()['mlab'] ikkalasiga bog'lanadi, builtins ga tegmaydi", () => {
+describe("pyodide.worker — mlab moduli va starter kod (LAB-04, #597)", () => {
+  it("MLAB_MODULE: faqat sys.modules['mlab'] ga bog'lanadi, globals/builtins ga tegmaydi", () => {
     expect(MLAB_MODULE).toContain(JSON.stringify(MLAB_PY));
     expect(MLAB_MODULE).toContain('sys.modules["mlab"]');
-    expect(MLAB_MODULE).toContain('globals()["mlab"]');
+    expect(MLAB_MODULE).toContain("del _mlab");
+    expect(MLAB_MODULE).not.toContain('globals()["mlab"]');
+    expect(MLAB_MODULE).not.toContain("globals()['mlab']");
     expect(MLAB_MODULE).not.toContain("builtins");
   });
 
-  it("mlab.load('iris') import mlab siz ishlaydi va pandas yuklanadi", async () => {
-    const fake = createFakePyodide();
-    const messages: FromWorker[] = [];
-    const handle = createWorkerHandler(
-      (msg) => messages.push(msg),
-      async () => fake.py,
-    );
-
-    await handle({ type: "run", id: 1, code: 'df = mlab.load("iris")' });
-
-    expect(fake.sysModules.has("mlab")).toBe(true);
-    expect(fake.pyGlobals.has("mlab")).toBe(true);
-    expect(fake.pyGlobals.get("mlab")).toBe(fake.sysModules.get("mlab"));
-    expect(fake.loadedPackages).toContainEqual(["pandas"]);
-    expect(messages).toContainEqual({
-      type: "done",
-      id: 1,
-      result: "DataFrame(iris)",
-    });
-  });
-
-  it("import mlab bilan ham avvalgidek ishlaydi", async () => {
+  it("import mlab bilan mlab.load('iris') ishlaydi va pandas yuklanadi", async () => {
     const fake = createFakePyodide();
     const messages: FromWorker[] = [];
     const handle = createWorkerHandler(
@@ -108,49 +91,76 @@ describe("pyodide.worker — mlab global nomlar fazosi (LAB-04, #597)", () => {
 
     await handle({
       type: "run",
-      id: 2,
+      id: 1,
       code: 'import mlab\ndf = mlab.load("iris")',
     });
 
     expect(fake.sysModules.has("mlab")).toBe(true);
+    expect(fake.loadedPackages).toContainEqual(["pandas"]);
     expect(messages).toContainEqual({
-      type: "done",
-      id: 2,
-      result: "DataFrame(iris)",
-    });
-  });
-
-  it("worker qayta ochilganda (kernel restart) mlab global fazoda qayta tiklanadi", async () => {
-    const first = createFakePyodide();
-    const firstMsgs: FromWorker[] = [];
-    const handle1 = createWorkerHandler(
-      (msg) => firstMsgs.push(msg),
-      async () => first.py,
-    );
-    await handle1({ type: "run", id: 1, code: 'df = mlab.load("iris")' });
-    expect(firstMsgs).toContainEqual({
       type: "done",
       id: 1,
       result: "DataFrame(iris)",
     });
+  });
 
-    // LAB-06 restart: yangi worker yangi Pyodide bilan boot() qiladi
-    const second = createFakePyodide();
-    const secondMsgs: FromWorker[] = [];
-    const handle2 = createWorkerHandler(
-      (msg) => secondMsgs.push(msg),
-      async () => second.py,
+  it("import mlab siz mlab.load() NameError beradi (checker.ts va sandbox bilan bir xil)", async () => {
+    const fake = createFakePyodide();
+    const messages: FromWorker[] = [];
+    const handle = createWorkerHandler(
+      (msg) => messages.push(msg),
+      async () => fake.py,
     );
-    await handle2({ type: "run", id: 2, code: 'df = mlab.load("titanic")' });
-    expect(second.pyGlobals.has("mlab")).toBe(true);
-    expect(secondMsgs).toContainEqual({
-      type: "done",
+
+    await handle({ type: "run", id: 2, code: 'df = mlab.load("iris")' });
+
+    expect(fake.sysModules.has("mlab")).toBe(true);
+    expect(fake.pyGlobals.has("mlab")).toBe(false);
+    expect(messages).toContainEqual({
+      type: "error",
       id: 2,
+      message: "NameError: name 'mlab' is not defined",
+    });
+  });
+
+  it("emptyNotebook va datasetStarterNotebook kodi worker'da xatosiz bajariladi", async () => {
+    const fake = createFakePyodide();
+    const messages: FromWorker[] = [];
+    const handle = createWorkerHandler(
+      (msg) => messages.push(msg),
+      async () => fake.py,
+    );
+
+    await handle({
+      type: "run",
+      id: 3,
+      code: `${notebookCode(emptyNotebook())}df = mlab.load("iris")`,
+    });
+    expect(messages).toContainEqual({
+      type: "done",
+      id: 3,
+      result: "DataFrame(iris)",
+    });
+
+    const fresh = createFakePyodide();
+    const freshMsgs: FromWorker[] = [];
+    const handleFresh = createWorkerHandler(
+      (msg) => freshMsgs.push(msg),
+      async () => fresh.py,
+    );
+    await handleFresh({
+      type: "run",
+      id: 4,
+      code: notebookCode(datasetStarterNotebook("titanic")),
+    });
+    expect(freshMsgs).toContainEqual({
+      type: "done",
+      id: 4,
       result: "DataFrame(titanic)",
     });
   });
 
-  it("warmup dan keyin ham mlab.load importsiz va qayta boot qilmasdan ishlaydi", async () => {
+  it("warmup dan keyin qayta boot qilmasdan import mlab ishlaydi", async () => {
     const fake = createFakePyodide();
     const loadPyodide = vi.fn(async () => fake.py);
     const messages: FromWorker[] = [];
@@ -160,13 +170,17 @@ describe("pyodide.worker — mlab global nomlar fazosi (LAB-04, #597)", () => {
     );
 
     await handle({ type: "warmup" });
-    await handle({ type: "run", id: 3, code: 'df = mlab.load("iris")' });
+    await handle({
+      type: "run",
+      id: 5,
+      code: 'import mlab\ndf = mlab.load("iris")',
+    });
 
     expect(loadPyodide).toHaveBeenCalledOnce();
     expect(fake.loadedPackages).toContainEqual(["numpy", "pandas"]);
     expect(messages).toContainEqual({
       type: "done",
-      id: 3,
+      id: 5,
       result: "DataFrame(iris)",
     });
   });

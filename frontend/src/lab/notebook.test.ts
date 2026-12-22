@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  LAB_STARTER_SOURCE,
   MAX_CELLS,
   addCell,
+  datasetStarterNotebook,
   emptyNotebook,
   moveCell,
   removeCell,
@@ -37,5 +39,18 @@ describe("notebook amallari (LAB-01)", () => {
     let big = nb;
     for (let i = 0; i < MAX_CELLS + 5; i++) big = addCell(big, 0, "code");
     expect(big.cells).toHaveLength(MAX_CELLS);
+  });
+
+  it("LAB-04 (#597): bo'sh laboratoriya va dataset starter notebook import mlab bilan boshlanadi", () => {
+    const lab = emptyNotebook();
+    expect(lab.cells).toHaveLength(1);
+    expect(lab.cells[0]?.type).toBe("code");
+    expect(lab.cells[0]?.source).toBe(LAB_STARTER_SOURCE);
+    expect(lab.cells[0]?.source.startsWith("import mlab\n")).toBe(true);
+
+    const ds = datasetStarterNotebook("iris");
+    expect(ds.cells).toHaveLength(1);
+    expect(ds.cells[0]?.type).toBe("code");
+    expect(ds.cells[0]?.source).toBe('import mlab\ndf = mlab.load("iris")\ndf.head()');
   });
 });

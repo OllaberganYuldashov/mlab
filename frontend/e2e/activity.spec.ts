@@ -83,7 +83,11 @@ test("MON-06: faollik — heartbeat, qadam va xato matni", async ({ page }) => {
   ).toBeVisible();
   await expect.poll(() => activity).toEqual([{}, { step: "load" }]);
 
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  await page
+    .getByRole("textbox", { name: "Kod katagi 1" })
+    .locator(".cm-line")
+    .last()
+    .click();
   await page.keyboard.type("secret_value = 42\n1 / 0");
   await page.keyboard.press("Shift+Enter");
   await expect

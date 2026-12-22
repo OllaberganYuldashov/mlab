@@ -55,14 +55,13 @@ _mlab_figures()
 `;
 
 // LAB-04 (#597): `mlab` moduli — manbasi `mlab.ts` da (stlite ilovasi ham shu faylni oladi, ADR-0008).
-// `sys.modules["mlab"]` (`import mlab` uchun) va global nomlar fazosiga (`mlab.load(...)` importsiz
-// ishlashi uchun) bir vaqtda bog'lanadi; server sandbox (`sandbox/runner.py`) o'zgarmaydi.
+// Faqat `sys.modules["mlab"]` ga bog'lanadi: `checker.ts` va server `sandbox/runner.py` alohida nomlar
+// fazosida bajarilgani uchun talaba kodi `import mlab` bilan yoziladi (bo'sh/dataset starter notebook'larda tayyor).
 export const MLAB_MODULE = `
 import sys, types
 _mlab = types.ModuleType("mlab")
 exec(${JSON.stringify(MLAB_PY)}, _mlab.__dict__)
 sys.modules["mlab"] = _mlab
-globals()["mlab"] = _mlab
 del _mlab
 `;
 

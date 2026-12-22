@@ -88,10 +88,12 @@ test("I2: ma'ruza → kod → test → laboratoriya → saqlash", async ({ page,
   await page.getByRole("button", { name: messages["quiz.submit"] }).click();
   await expect(page.getByRole("status")).toHaveText("Natija: 1 / 1");
 
-  // 3. Laboratoriya: mlab.load, ishga tushirish → saqlanadi; qayta ochilganda ish joyida.
+  // 3. Laboratoriya: boshlang'ich `import mlab` + mlab.load, ishga tushirish → saqlanadi; qayta ochilganda ish joyida.
   await page.goto("/labs/M01");
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
-  await page.keyboard.type("import mlab\nprint(mlab.load('iris').shape)");
+  const first = page.getByRole("textbox", { name: "Kod katagi 1" });
+  await expect(first).toContainText("import mlab");
+  await first.locator(".cm-line").last().click();
+  await page.keyboard.type("print(mlab.load('iris').shape)");
   await page.keyboard.press("Shift+Enter");
   await expect(page.getByTestId("cell-output")).toContainText("(2, 2)", { timeout: 90_000 });
   await expect(page.getByText(/Saqlandi:/)).toBeVisible();

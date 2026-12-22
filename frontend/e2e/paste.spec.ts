@@ -63,7 +63,11 @@ async function setup(page: Page, proctored: boolean) {
     return json(404, {});
   });
   await page.goto("/labs/M01");
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  await page
+    .getByRole("textbox", { name: "Kod katagi 1" })
+    .locator(".cm-line")
+    .last()
+    .click();
   return events;
 }
 
@@ -99,11 +103,11 @@ test("INT-01: kichik paste joylashadi, katta — rad va xabar; ikkalasi qayd", a
 test("ACC-09: nazorat rejimida har qanday paste taqiq", async ({ page }) => {
   await setup(page, true);
   await expect(page.getByText(messages["lab.proctored"])).toBeVisible();
-  await paste(page, "a");
+  await paste(page, "z");
   await expect(page.getByRole("alert")).toHaveText(
     messages["lab.paste.proctored"],
   );
   await expect(
     page.getByRole("textbox", { name: "Kod katagi 1" }),
-  ).not.toContainText("a");
+  ).not.toContainText("z");
 });

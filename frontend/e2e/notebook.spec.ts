@@ -25,7 +25,8 @@ test("LAB-01: notebook", async ({ page }) => {
   const main = await page.getByRole("region", { name: messages["lab.notebook"] }).boundingBox();
   expect(task && main && tutor && task.x < main.x && main.x < tutor.x).toBe(true);
   const first = page.getByRole("textbox", { name: "Kod katagi 1" });
-  await first.click();
+  await expect(first).toContainText("import mlab");
+  await first.locator(".cm-line").last().click();
   await page.keyboard.type("a = 21\nprint(a * 2)");
   await page.keyboard.press("Shift+Enter");
   await expect(page.getByTestId("cell-output").first()).toContainText("42", { timeout: 90_000 });
