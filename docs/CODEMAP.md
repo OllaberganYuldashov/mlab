@@ -365,6 +365,7 @@
 - `frontend/src/pages/clockSkew.ts` — #575 (ADM-05): server va brauzer soati farqi shundan oshsa — ogohlantirish (oynalar, test taymeri).
 - `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
+- `frontend/src/pages/tashkentTime.ts` — ACC-03, ACC-04 (#605): `<input type="datetime-local">` (`YYYY-MM-DDTHH:mm`) va
 - `frontend/src/pages/topicProgress.ts` — Serverdan kelgan o'nlik ballni (`"90.00"`, `"85.50"`) qisqa ko'rinishga keltiradi.
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
@@ -451,7 +452,7 @@
 - `frontend/e2e/ui-wcag.spec.ts` — UI-05 (#248; NFR-12, NFR-13, NFR-15): asosiy sahifalarda yorug' va qorong'i rejimda
 - `frontend/e2e/visual-widgets-2.spec.ts` — CNT-03 (#359): k-means, PCA, daraxt chuqurligi va neyron vidjetlari (yorug' va qorong'i rejim).
 - `frontend/e2e/visual-widgets.spec.ts` — CNT-03 (#358): gradient tushish, polinom darajasi va qaror chegarasi vidjetlari (yorug' va qorong'i rejim).
-- `frontend/e2e/windows.spec.ts` — ACC-03/04: haftalik slot bilan rejalashtirish va bitta mavzuni "Hozir ochish". Holatli soxta API.
+- `frontend/e2e/windows.spec.ts` — ACC-03/04/09 (#605): haftalik jadval, Sozlash dialogi bilan nazorat rejimida hozir ochish va jadvalga qo'yish.
 - `frontend/e2e/xp.spec.ts` — GAM-02, GAM-03 (#608): yuqori panelda daraja va XP chipi → profilda nishonlar.
 
 ## sandbox

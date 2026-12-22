@@ -152,9 +152,10 @@ test("NFR-15, ACC-02: /sections/5/windows 1920×1080 keng layout va 22 mavzu ich
   expect(Math.abs(h1Box.y - countBox.y)).toBeLessThan(24);
   expect(tabsBox.y).toBeGreaterThanOrEqual(rowBox.y + rowBox.height - 2);
 
-  // 22 mavzu hammasi jadvalda, ichki vertikal aylantirish yo'q
+  // 22 mavzu hammasi jadvalda, ichki vertikal aylantirish yo'q va har qatorda bitta Sozlash tugmasi
   const wrap = page.locator(".compact-table-wrap").first();
   await expect(wrap.locator("tbody tr")).toHaveCount(22);
+  await expect(wrap.getByRole("button", { name: messages["windows.configure"] })).toHaveCount(22);
   await expect(wrap.getByText("M01 Mavzu 1 — Mashinali o'qitish")).toBeVisible();
   await expect(wrap.getByText("M22 Mavzu 22 — Mashinali o'qitish")).toBeVisible();
 

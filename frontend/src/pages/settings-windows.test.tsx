@@ -126,16 +126,29 @@ describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
     window.history.replaceState(null, "", "/sections/5/windows");
   });
 
-  it("har mavzu holati ko'rinadi", async () => {
+  it("har mavzu holati, Nazorat nishoni va bitta Sozlash tugmasi ko'rinadi (qatorda input yo'q)", async () => {
     api();
     render(<App />);
     const table = await screen.findByRole("table");
-    expect(within(table).getByText("M01 Kirish").closest("tr")).toHaveTextContent(messages["windows.closed"]);
-    expect(within(table).getByText("M02 Regressiya").closest("tr")).toHaveTextContent(/Ochiq · .*11:20 gacha/);
-    expect(within(table).getByText("M03 Tasniflash").closest("tr")).toHaveTextContent(/Ochiladi: .*10:00/);
+    const m01Row = within(table).getByText("M01 Kirish").closest("tr") as HTMLElement;
+    const m02Row = within(table).getByText("M02 Regressiya").closest("tr") as HTMLElement;
+    const m03Row = within(table).getByText("M03 Tasniflash").closest("tr") as HTMLElement;
+
+    expect(m01Row).toHaveTextContent(messages["windows.closed"]);
+    expect(m01Row).not.toHaveTextContent(messages["windows.proctoredBadge"]);
+    expect(m02Row).toHaveTextContent(/Ochiq · .*11:20 gacha/);
+    expect(m02Row).not.toHaveTextContent(messages["windows.proctoredBadge"]);
+    expect(m03Row).toHaveTextContent(/Rejalashtirilgan · Ochiladi: .*10:00/);
+    expect(m03Row).toHaveTextContent(messages["windows.proctoredBadge"]);
+
+    for (const row of [m01Row, m02Row, m03Row]) {
+      expect(within(row).getAllByRole("button")).toHaveLength(1);
+      expect(within(row).getByRole("button", { name: messages["windows.configure"] })).toBeInTheDocument();
+      expect(row.querySelectorAll("input")).toHaveLength(0);
+    }
   });
 
-  it("hozir ochish (N daqiqa), yopish va jadvalga qo'yish", async () => {
+  it("Sozlash dialogi: hozir ochish (proctored true/false, daqiqa), yopish tasdig'i va jadvalga qo'yish", async () => {
     const calls = api({
       "POST /api/sections/5/windows/M01/open-now": () => ({ status: 200, body: ROWS[1] }),
       "POST /api/sections/5/windows/M02/close": () => ({ status: 200, body: ROWS[0] }),
@@ -143,23 +156,107 @@ describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
     });
     render(<App />);
     const user = userEvent.setup();
-    await user.type(await screen.findByLabelText(`${messages["windows.minutes"]}: M01`), "80");
-    const m01 = screen.getByText("M01 Kirish").closest("tr") as HTMLElement;
-    await user.click(within(m01).getByRole("button", { name: messages["windows.openNow"] }));
+
+    // 1. M01: Hozir ochish (80 daqiqa, proctored: true)
+    const m01 = (await screen.findByText("M01 Kirish")).closest("tr") as HTMLElement;
+    await user.click(within(m01).getByRole("button", { name: messages["windows.configure"] }));
+    let dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("radio", { name: messages["windows.closed"] })).toBeChecked();
+
+    await user.click(within(dialog).getByRole("radio", { name: messages["windows.openNow"] }));
+    const minutesInput = within(dialog).getByLabelText(messages["windows.dialog.minutesLabel"]);
+    expect(minutesInput).toHaveValue(90);
+    await user.clear(minutesInput);
+    await user.type(minutesInput, "80");
+    await user.click(within(dialog).getByLabelText(messages["windows.proctored"]));
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    // 2. M01: Hozir ochish (bo'sh daqiqa = muddatsiz, proctored: false)
+    await user.click(within(m01).getByRole("button", { name: messages["windows.configure"] }));
+    dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("radio", { name: messages["windows.openNow"] }));
+    await user.clear(within(dialog).getByLabelText(messages["windows.dialog.minutesLabel"]));
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    // 3. M02 (ochiq): Yopiq tanlab saqlash -> ConfirmDialog -> tasdiqlash -> POST /close
     const m02 = screen.getByText("M02 Regressiya").closest("tr") as HTMLElement;
-    await user.click(within(m02).getByRole("button", { name: messages["windows.close"] }));
-    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: messages["windows.closeConfirmOk"] }));
-    await user.type(screen.getByLabelText(`${messages["windows.opensAt"]}: M01`), "01.12.2026 10:00");
-    await user.type(screen.getByLabelText(`${messages["windows.closesAt"]}: M01`), "01.12.2026 11:20");
-    await user.click(within(m01).getByLabelText(messages["windows.proctored"]));
-    await user.click(within(m01).getByRole("button", { name: messages["windows.schedule"] }));
+    await user.click(within(m02).getByRole("button", { name: messages["windows.configure"] }));
+    dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("radio", { name: messages["windows.openNow"] })).toBeChecked();
+    await user.click(within(dialog).getByRole("radio", { name: messages["windows.closed"] }));
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    const confirmDialog = await screen.findByRole("dialog");
+    await user.click(within(confirmDialog).getByRole("button", { name: messages["windows.closeConfirmOk"] }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    // 4. M01: Jadvalga qo'yish (Toshkent vaqti + proctored: true)
+    await user.click(within(m01).getByRole("button", { name: messages["windows.configure"] }));
+    dialog = await screen.findByRole("dialog");
+    await user.click(within(dialog).getByRole("radio", { name: messages["windows.schedule"] }));
+    const opensInput = within(dialog).getByLabelText(messages["windows.dialog.opensAtLabel"]);
+    const closesInput = within(dialog).getByLabelText(messages["windows.dialog.closesAtLabel"]);
+    expect(opensInput).toHaveAttribute("type", "datetime-local");
+    expect(closesInput).toHaveAttribute("type", "datetime-local");
+    await user.type(opensInput, "2026-12-01T10:00");
+    await user.type(closesInput, "2026-12-01T11:20");
+    await user.click(within(dialog).getByLabelText(messages["windows.proctored"]));
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
     await waitFor(() => expect(calls.some((c) => c.method === "PUT")).toBe(true));
-    expect(calls.find((c) => c.path.endsWith("/M01/open-now"))?.body).toEqual({ minutes: 80 });
+
+    const openNowCalls = calls.filter((c) => c.path.endsWith("/M01/open-now"));
+    expect(openNowCalls[0]?.body).toEqual({ minutes: 80, proctored: true });
+    expect(openNowCalls[1]?.body).toEqual({ proctored: false });
     expect(calls.some((c) => c.path.endsWith("/M02/close"))).toBe(true);
-    expect(calls.find((c) => c.method === "PUT")?.body).toMatchObject({ mode: "scheduled", proctored: true });
+    expect(calls.find((c) => c.method === "PUT")?.body).toEqual({
+      mode: "scheduled",
+      opens_at: "2026-12-01T05:00:00.000Z",
+      closes_at: "2026-12-01T06:20:00.000Z",
+      proctored: true,
+    });
   });
 
-  it("server xatosi ko'rsatiladi (masalan, noto'g'ri vaqt)", async () => {
+  it("mavjud rejalashtirilgan oyna Sozlash dialogida Toshkent vaqti va nazorat holati bilan ochiladi", async () => {
+    api();
+    render(<App />);
+    const user = userEvent.setup();
+    const m03 = (await screen.findByText("M03 Tasniflash")).closest("tr") as HTMLElement;
+    await user.click(within(m03).getByRole("button", { name: messages["windows.configure"] }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("radio", { name: messages["windows.schedule"] })).toBeChecked();
+    expect(within(dialog).getByLabelText(messages["windows.dialog.opensAtLabel"])).toHaveValue("2026-12-08T10:00");
+    expect(within(dialog).getByLabelText(messages["windows.dialog.closesAtLabel"])).toHaveValue("2026-12-08T11:20");
+    expect(within(dialog).getByLabelText(messages["windows.proctored"])).toBeChecked();
+  });
+
+  it("dialog fokus tuzog'i (useDialogFocus): Tab aylanadi, Escape yopadi va fokus Sozlash tugmasiga qaytadi", async () => {
+    api();
+    render(<App />);
+    const user = userEvent.setup();
+    const m01 = (await screen.findByText("M01 Kirish")).closest("tr") as HTMLElement;
+    const triggerBtn = within(m01).getByRole("button", { name: messages["windows.configure"] });
+    await user.click(triggerBtn);
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    // Shift+Tab birinchi elementdan oxirgisiga aylanadi
+    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(
+      within(dialog).getByRole("button", { name: messages["windows.dialog.cancel"] }),
+    );
+    // Tab oxirgi elementdan birinchisiga qaytadi
+    await user.keyboard("{Tab}");
+    expect(dialog.contains(document.activeElement)).toBe(true);
+
+    // Escape yopadi va fokusni trigger tugmaga qaytaradi
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(triggerBtn);
+  });
+
+  it("server va forma xatolari dialogda ko'rsatiladi", async () => {
     api({
       "PUT /api/sections/5/windows/M01": () => ({ status: 400, body: { non_field_errors: ["Yopilish vaqti ochilishdan keyin bo'lishi kerak."] } }),
       "POST /api/sections/5/windows/M01/open-now": () => ({ status: 500 }),
@@ -167,10 +264,46 @@ describe("kirish oynalari (ACC-03, ACC-04, ACC-09)", () => {
     render(<App />);
     const user = userEvent.setup();
     const m01 = (await screen.findByText("M01 Kirish")).closest("tr") as HTMLElement;
-    await user.click(within(m01).getByRole("button", { name: messages["windows.schedule"] }));
-    expect(await screen.findByText("Yopilish vaqti ochilishdan keyin bo'lishi kerak.")).toBeInTheDocument();
-    await user.click(within(m01).getByRole("button", { name: messages["windows.openNow"] }));
-    expect(await screen.findByText(messages["common.unexpectedError"])).toBeInTheDocument();
+    await user.click(within(m01).getByRole("button", { name: messages["windows.configure"] }));
+    const dialog = await screen.findByRole("dialog");
+
+    // Bo'sh jadval vaqtlari -> mijoz xatosi
+    await user.click(within(dialog).getByRole("radio", { name: messages["windows.schedule"] }));
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(messages["windows.dialog.scheduleRequiredError"]);
+
+    // Yopilish vaqti ochilishdan oldin -> mijoz xatosi
+    await user.type(within(dialog).getByLabelText(messages["windows.dialog.opensAtLabel"]), "2026-12-01T12:00");
+    await user.type(within(dialog).getByLabelText(messages["windows.dialog.closesAtLabel"]), "2026-12-01T11:00");
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(messages["windows.dialog.scheduleOrderError"]);
+
+    // To'g'ri vaqt bilan yuborilganda server 400 xatosi
+    await user.clear(within(dialog).getByLabelText(messages["windows.dialog.opensAtLabel"]));
+    await user.clear(within(dialog).getByLabelText(messages["windows.dialog.closesAtLabel"]));
+    await user.type(within(dialog).getByLabelText(messages["windows.dialog.opensAtLabel"]), "2026-12-01T10:00");
+    await user.type(within(dialog).getByLabelText(messages["windows.dialog.closesAtLabel"]), "2026-12-01T11:20");
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Yopilish vaqti ochilishdan keyin bo'lishi kerak.");
+
+    // Noto'g'ri daqiqa (0) -> mijoz xatosi
+    await user.click(within(dialog).getByRole("radio", { name: messages["windows.openNow"] }));
+    const minInput = within(dialog).getByLabelText(messages["windows.dialog.minutesLabel"]);
+    await user.clear(minInput);
+    await user.type(minInput, "0");
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(messages["windows.dialog.minutesError"]);
+
+    // Hozir ochishda server 500 xatosi
+    await user.clear(minInput);
+    await user.type(minInput, "90");
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(messages["common.unexpectedError"]);
+
+    // Allaqachon yopiq oynani Yopiq holatda saqlash tasdiq dialogini ochmasdan yopadi
+    await user.click(within(dialog).getByRole("radio", { name: messages["windows.closed"] }));
+    await user.click(within(dialog).getByRole("button", { name: messages["windows.dialog.save"] }));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("mavzu yo'q va yuklash xatosi", async () => {
