@@ -32,6 +32,7 @@ async function mockGlossaryApi(page: import("@playwright/test").Page) {
     if (path === "/api/me/activity") return route.fulfill({ status: 204 });
     if (path === "/api/auth/csrf") return json(200, { csrfToken: "e2e" });
     if (path === "/api/course/glossary") return json(200, { terms: GLOSSARY });
+    if (path === "/api/course/topics/M01/lecture/progress") return json(200, { step: 1, completed: true });
     if (path === "/api/course/topics/M01/lecture")
       return json(200, {
         topic: { code: "M01", title: "ML asoslari" },
