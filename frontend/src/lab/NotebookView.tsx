@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from "react"
 import { t } from "../i18n";
 import { Markdown } from "../Markdown.view";
 import CodeEditor, { type RunAction } from "./CodeEditor";
+import LabActionBar from "./LabActionBar";
 import {
   type Cell,
   type CellType,
@@ -14,6 +15,8 @@ import {
   setSource,
 } from "./notebook";
 import { type RunEvent, getRuntime } from "./runtime";
+import { formatTraceback } from "./traceback";
+import { useKernelStatus } from "./useKernelStatus";
 
 interface CellOutput {
   count: number | null; // bajarilish tartibi; null — navbatda/bajarilmoqda
@@ -34,6 +37,40 @@ function nowMs(): number {
 function formatDuration(ms: number): string {
   if (ms < 1000) return `${Math.max(1, Math.round(ms))}ms`;
   return `${(ms / 1000).toFixed(1)}s`;
+}
+
+function TracebackBlock({
+  text,
+  role,
+  className,
+}: {
+  text: string;
+  role?: "alert";
+  className: string;
+}) {
+  const formatted = formatTraceback(text);
+  if (!formatted.frames && !formatted.cleaned) {
+    return (
+      <pre role={role} className={className}>
+        {text}
+      </pre>
+    );
+  }
+  return (
+    <div role={role} className="output-traceback-box">
+      <pre className="error output-traceback-summary">{formatted.summary}</pre>
+      {formatted.frames && (
+        <pre className="output-traceback-frames">{formatted.frames}</pre>
+      )}
+      {formatted.cleaned && (
+        <details className="raw-tb-details">
+          <summary>{t("lab.traceback.details")}</summary>
+          <p className="muted raw-tb-note">{t("lab.traceback.hiddenFrames")}</p>
+          <pre className="raw-tb-pre">{formatted.raw}</pre>
+        </details>
+      )}
+    </div>
+  );
 }
 
 function OutputView({ output }: { output: CellOutput }) {
@@ -76,7 +113,7 @@ function OutputView({ output }: { output: CellOutput }) {
             : t("lab.output.expand", { lines: lines.length })}
         </button>
       )}
-      {stderr && <pre className="output-stderr">{stderr}</pre>}
+      {stderr && <TracebackBlock text={stderr} className="output-stderr" />}
       {output.events
         .filter((e): e is { kind: "figure"; png: string } => e.kind === "figure")
         .map((e, i) => (
@@ -88,9 +125,11 @@ function OutputView({ output }: { output: CellOutput }) {
         ))}
       {output.result !== null && <pre className="result">{output.result}</pre>}
       {output.error && (
-        <pre role="alert" className="error output-traceback">
-          {output.error}
-        </pre>
+        <TracebackBlock
+          text={output.error}
+          role="alert"
+          className="error output-traceback"
+        />
       )}
     </div>
   );
@@ -113,11 +152,21 @@ interface Props {
   onError?: (error: string) => void;
   /** MON-02 (#565): katak xatosiz tugadi — plitkadagi eski xato tozalanadi. */
   onOk?: () => void;
-  /** UI-09 (#350): yuqori panelda ko'rsatiladigan saqlanish holati. */
+  /** UI-09 (#350), D-01 (#580): sticky panelda ko'rsatiladigan saqlanish holati. */
   saveIndicator?: ReactNode;
+  /** D-01 (#580): "✓ Tekshirish" amali (topshiriqda ko'rinadigan testlar bo'lsa). */
+  onCheck?: () => void;
+  checking?: boolean;
+  /** D-01 (#580): "📤 Topshirish" amali (topshiriq mavjud bo'lsa). */
+  onSubmit?: () => void;
+  submitting?: boolean;
+  /** D-01 (#580): "✋ Yordam so'rash" tugmasi (inline). */
+  helpSlot?: ReactNode;
+  /** D-01 (#580): sticky panel ostidagi qo'shimcha holat banneri. */
+  banner?: ReactNode;
 }
 
-/** LAB-01 / UI-09 (#350): Colab uslubidagi notebook — chap ▶/[n]/vaqt, hover panel, Ctrl/Shift/Alt+Enter. */
+/** LAB-01 / UI-09 (#350) / Variant B (#580): sticky amallar paneli, raqamli gutter [n], D-10 tozalangan traceback. */
 export default function NotebookView({
   initial,
   onChange,
@@ -126,12 +175,19 @@ export default function NotebookView({
   onError,
   onOk,
   saveIndicator,
+  onCheck,
+  checking = false,
+  onSubmit,
+  submitting = false,
+  helpSlot,
+  banner,
 }: Props) {
   const runtime = getRuntime();
   const [notebook, setNotebook] = useState(initial);
   const [outputs, setOutputs] = useState<Record<string, CellOutput>>({});
   const [editing, setEditing] = useState<Record<string, boolean>>({});
   const [running, setRunning] = useState(0);
+  const kernelStatus = useKernelStatus(running > 0 || checking);
   const counter = useRef(0);
   const current = useRef(notebook);
   const cellNodes = useRef(new Map<string, HTMLElement>());
@@ -257,6 +313,7 @@ export default function NotebookView({
     const label = t(cell.type === "code" ? "lab.cell.code" : "lab.cell.markdown", {
       n: index + 1,
     });
+    const hasCellError = Boolean(output?.error);
     return (
       <section
         key={cell.id}
@@ -264,55 +321,65 @@ export default function NotebookView({
           if (el) cellNodes.current.set(cell.id, el);
           else cellNodes.current.delete(cell.id);
         }}
-        className={`cell cell-${cell.type}`}
+        className={`cell cell-${cell.type}${hasCellError ? " cell-has-error" : ""}`}
         aria-label={label}
       >
-        <div className="cell-actions">
-          {isMarkdownView && (
+        <div className="cell-bar">
+          <div className="cell-bar-left">
+            <span className="cell-bar-label">{label}</span>
+            {output?.durationMs !== undefined && output.durationMs !== null && (
+              <span className="cell-duration" data-testid="cell-duration">
+                {formatDuration(output.durationMs)}
+              </span>
+            )}
+          </div>
+          <div className="cell-actions">
+            {isMarkdownView && (
+              <button
+                type="button"
+                className="btn-secondary btn-sm"
+                onClick={() => setEditing((e) => ({ ...e, [cell.id]: true }))}
+              >
+                {t("lab.cell.edit")}
+              </button>
+            )}
             <button
               type="button"
               className="btn-secondary btn-sm"
-              onClick={() => setEditing((e) => ({ ...e, [cell.id]: true }))}
+              onClick={() => update(moveCell(current.current, index, -1))}
+              disabled={index === 0}
+              aria-label={t("lab.cell.up", { n: index + 1 })}
             >
-              {t("lab.cell.edit")}
+              ↑
             </button>
-          )}
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => update(moveCell(current.current, index, -1))}
-            disabled={index === 0}
-            aria-label={t("lab.cell.up", { n: index + 1 })}
-          >
-            ↑
-          </button>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => update(moveCell(current.current, index, 1))}
-            disabled={index === notebook.cells.length - 1}
-            aria-label={t("lab.cell.down", { n: index + 1 })}
-          >
-            ↓
-          </button>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => update(duplicateCell(current.current, index))}
-            disabled={notebook.cells.length >= MAX_CELLS}
-            aria-label={t("lab.cell.duplicate", { n: index + 1 })}
-          >
-            ⧉
-          </button>
-          <button
-            type="button"
-            className="btn-secondary btn-sm"
-            onClick={() => update(removeCell(current.current, index))}
-            disabled={notebook.cells.length <= 1}
-            aria-label={t("lab.cell.delete", { n: index + 1 })}
-          >
-            ✕
-          </button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => update(moveCell(current.current, index, 1))}
+              disabled={index === notebook.cells.length - 1}
+              aria-label={t("lab.cell.down", { n: index + 1 })}
+            >
+              ↓
+            </button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => update(duplicateCell(current.current, index))}
+              disabled={notebook.cells.length >= MAX_CELLS}
+              aria-label={t("lab.cell.duplicate", { n: index + 1 })}
+            >
+              ⧉
+            </button>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => update(removeCell(current.current, index))}
+              disabled={notebook.cells.length <= 1}
+              aria-label={t("lab.cell.delete", { n: index + 1 })}
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <div className="cell-row">
@@ -336,9 +403,12 @@ export default function NotebookView({
                 {`[${output ? (output.count ?? "*") : " "}]`}
               </span>
             )}
-            {output?.durationMs !== undefined && output.durationMs !== null && (
-              <span className="cell-duration" data-testid="cell-duration">
-                {formatDuration(output.durationMs)}
+            {cell.type === "code" && output && output.count !== null && (
+              <span
+                className={hasCellError ? "cell-state-bad" : "cell-state-ok"}
+                aria-hidden="true"
+              >
+                {hasCellError ? "✕" : "✓"}
               </span>
             )}
           </div>
@@ -394,39 +464,24 @@ export default function NotebookView({
 
   return (
     <div className="notebook">
-      <div className="notebook-bar">
-        <button
-          type="button"
-          className="btn-primary btn-sm"
-          disabled={running > 0}
-          onClick={() => void runAll()}
-        >
-          {t("lab.runAll")}
-        </button>
-        <button
-          type="button"
-          className="btn-secondary btn-sm"
-          onClick={restartKernel}
-        >
-          {t("lab.restart")}
-        </button>
-        {running > 0 && (
-          <button
-            type="button"
-            className="btn-danger btn-sm"
-            onClick={() => runtime.restart()}
-          >
-            {t("lab.stop")}
-          </button>
-        )}
-        <span className="muted notebook-hint">{t("lab.hint")}</span>
-        {saveIndicator && (
-          <span className="save-status-inline" aria-live="polite">
-            {saveIndicator}
-          </span>
-        )}
+      <LabActionBar
+        onRunAll={() => void runAll()}
+        running={running > 0}
+        onStop={() => runtime.restart()}
+        onRestart={restartKernel}
+        onCheck={onCheck}
+        checking={checking}
+        onSubmit={onSubmit}
+        submitting={submitting}
+        helpSlot={helpSlot}
+        saveIndicator={saveIndicator}
+        kernelStatus={kernelStatus}
+        banner={banner}
+      />
+      <div className="notebook-cells">
+        {notebook.cells.map(renderCell)}
       </div>
-      {notebook.cells.map(renderCell)}
+      <p className="muted notebook-hint">{t("lab.hint")}</p>
     </div>
   );
 }

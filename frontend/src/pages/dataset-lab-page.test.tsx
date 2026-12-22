@@ -96,6 +96,18 @@ describe("dataset bo'yicha erkin laboratoriya (LAB-04, #354)", () => {
       screen.getByRole("link", { name: messages["datasetLab.back"] }),
     ).toHaveAttribute("href", "/datasets");
 
+    // #580 (D-01, D-19): erkin dataset laboratoriyasida ham sticky amallar paneli va kernel indikatori bor
+    const toolbar = screen.getByRole("toolbar", {
+      name: messages["lab.actions.toolbar"],
+    });
+    expect(toolbar).toContainElement(
+      screen.getByRole("button", { name: messages["lab.runAll"] }),
+    );
+    expect(toolbar).toContainElement(
+      screen.getByRole("button", { name: messages["lab.restart"] }),
+    );
+    expect(screen.getByTestId("kernel-status")).toBeInTheDocument();
+
     const editor = screen.getByRole("textbox", {
       name: messages["lab.cell.code"].replace("{n}", "1"),
     }) as HTMLTextAreaElement;
