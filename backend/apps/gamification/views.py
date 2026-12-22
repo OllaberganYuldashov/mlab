@@ -20,7 +20,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
-from apps.accounts.permissions import IsAdmin, IsInstructor, IsStudent, IsSuperAdmin, has_role
+from apps.accounts.permissions import (
+    IsAdmin,
+    IsInstructor,
+    IsStudent,
+    IsSuperAdmin,
+    authed_user,
+    has_role,
+)
 from apps.gamification import leaderboard, service
 from apps.gamification.models import GamificationSettings
 from apps.gamification.schema import XpOut
@@ -38,8 +45,7 @@ class MyXpView(APIView):
         responses={200: XpOut}, summary="Mening XP'im, darajam va nishonlarim (GAM-01..03)"
     )
     def get(self, request: Request) -> Response:
-        assert request.user.pk is not None  # IsStudent kafolatlaydi  # noqa: S101
-        return Response(service.profile(request.user.pk).as_dict())
+        return Response(service.profile(authed_user(request).pk).as_dict())
 
 
 # --- Guruh reytingi (GAM-04..07, #578) -----------------------------------------------------------
@@ -169,8 +175,7 @@ class MyGamificationView(APIView):
 
     def _settings(self, request: Request) -> GamificationSettings:
         """Mavjud sozlama yoki saqlanmagan standart (GET qator yaratmaydi)."""
-        user = request.user
-        assert isinstance(user, User)  # IsStudent kafolatlaydi  # noqa: S101
+        user = authed_user(request)
         return GamificationSettings.objects.filter(student=user).first() or (
             GamificationSettings(student=user)
         )

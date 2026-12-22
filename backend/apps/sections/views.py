@@ -25,7 +25,7 @@ from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import IsAdmin, IsInstructor, IsSuperAdmin
+from apps.accounts.permissions import IsAdmin, IsInstructor, IsSuperAdmin, authed_user
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import Course
@@ -111,7 +111,7 @@ class SectionListCreateView(generics.ListCreateAPIView[Section]):
         return [(IsInstructor | IsAdmin | IsSuperAdmin)()]
 
     def get_queryset(self) -> QuerySet[Section]:
-        return sections_with_counts(visible_sections(self.request.user))  # type: ignore[arg-type]
+        return sections_with_counts(visible_sections(authed_user(self.request)))
 
     def perform_create(self, serializer: serializers.BaseSerializer[Section]) -> None:
         # MVP'da bitta kurs (SRS 1): import qilinmagan bo'lsa — tushunarli xato.
@@ -120,11 +120,12 @@ class SectionListCreateView(generics.ListCreateAPIView[Section]):
             raise serializers.ValidationError(
                 {"course": [_("Kurs hali import qilinmagan. Administratorga murojaat qiling.")]}
             )
+        actor = authed_user(self.request)
         with transaction.atomic():
-            section = serializer.save(instructor=self.request.user, course=course)
+            section = serializer.save(instructor=actor, course=course)
             record(
                 Action.SECTION_CREATED,
-                actor=self.request.user,  # type: ignore[arg-type]
+                actor=actor,
                 target=section,
                 after=_snapshot(section),
             )
@@ -142,13 +143,14 @@ class SectionDetailView(generics.RetrieveUpdateAPIView[Section]):
     lookup_url_kwarg = "section_id"
 
     def get_queryset(self) -> QuerySet[Section]:
-        return sections_with_counts(visible_sections(self.request.user))  # type: ignore[arg-type]
+        return sections_with_counts(visible_sections(authed_user(self.request)))
 
     @extend_schema(summary="Guruhni o'zgartirish (nomi, sig'im, qo'shilish)")
     def patch(self, request: Request, *args: Any, **kwargs: Any) -> Response:
+        actor = authed_user(request)
         with transaction.atomic():
             # Qatorni qulflab qayta o'qish: parallel tasdiqlash (I1-05) bilan ham sig'im to'g'ri.
-            section = _locked_visible_section(request.user, kwargs["section_id"])  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, kwargs["section_id"])
             serializer = self.get_serializer(section, data=request.data, partial=True)
             serializer.is_valid(raise_exception=True)
             new_capacity = serializer.validated_data.get("capacity")
@@ -170,7 +172,7 @@ class SectionDetailView(generics.RetrieveUpdateAPIView[Section]):
                 changed = [k for k in EDITABLE if before[k] != after[k]]
                 record(
                     Action.SECTION_UPDATED,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=actor,
                     target=section,
                     before={k: before[k] for k in changed},
                     after={k: after[k] for k in changed},
@@ -197,14 +199,15 @@ class JoinTokenView(APIView):
     @extend_schema(request=None, responses={201: JoinTokenSerializer}, summary="Havolani yangilash")
     def post(self, request: Request, section_id: int) -> Response:
         token, digest = new_token()
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
             had_token = section.join_token_hash is not None
             section.join_token_hash = digest
             section.save(update_fields=["join_token_hash", "updated_at"])
             record(
                 Action.JOIN_TOKEN_ROTATED,
-                actor=request.user,  # type: ignore[arg-type]
+                actor=actor,
                 target=section,
                 before={"had_token": had_token},
                 after={"had_token": True},
@@ -217,14 +220,15 @@ class JoinTokenView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Havolani o'chirib qo'yish")
     def delete(self, request: Request, section_id: int) -> Response:
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
             if section.join_token_hash is not None:
                 section.join_token_hash = None
                 section.save(update_fields=["join_token_hash", "updated_at"])
                 record(
                     Action.JOIN_TOKEN_DISABLED,
-                    actor=request.user,  # type: ignore[arg-type]
+                    actor=actor,
                     target=section,
                     before={"had_token": True},
                     after={"had_token": False},

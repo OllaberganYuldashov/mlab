@@ -18,7 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.audit import record
 from apps.audit.models import Action
 from apps.courses.models import Topic
@@ -138,7 +138,7 @@ class WindowListView(APIView):
         summary="Guruh mavzulari bo'yicha kirish oynalari",
     )
     def get(self, request: Request, section_id: int) -> Response:
-        section = visible_sections(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
+        section = visible_sections(authed_user(request)).filter(pk=section_id).first()
         if section is None:
             raise NotFound
         windows = {w.topic_id: w for w in AccessWindow.objects.filter(section=section)}
@@ -186,10 +186,11 @@ class _WindowAction(APIView):
     def _change(
         self, request: Request, section_id: int, code: str, values: dict[str, Any]
     ) -> Response:
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
             topic = _topic_or_404(section, code)
-            window = change_window(request.user, section, topic, values)  # type: ignore[arg-type]
+            window = change_window(actor, section, topic, values)
         return Response(_row(topic, window if window.pk else None))
 
 
@@ -223,8 +224,9 @@ class CloseView(_WindowAction):
 
     @extend_schema(request=None, responses={200: window_row()}, summary="Oynani yopish")
     def post(self, request: Request, section_id: int, code: str) -> Response:
+        actor = authed_user(request)
         with transaction.atomic():
-            section = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+            section = _locked_visible_section(actor, section_id)
             topic = _topic_or_404(section, code)
             current = (
                 AccessWindow.objects.select_for_update()
@@ -240,7 +242,7 @@ class CloseView(_WindowAction):
                 values = {}  # tarixiy yopilish lahzasi saqlanadi
             else:
                 values = {"mode": WindowMode.CLOSED, "opens_at": None, "closes_at": None}
-            window = change_window(request.user, section, topic, values)  # type: ignore[arg-type]
+            window = change_window(actor, section, topic, values)
         return Response(_row(topic, window if window.pk else None))
 
 
@@ -291,7 +293,8 @@ class PlanView(APIView):
         data = PlanSerializer(data=request.data)
         data.is_valid(raise_exception=True)
         params = data.validated_data
-        section = visible_sections(request.user).filter(pk=section_id).first()  # type: ignore[arg-type]
+        actor = authed_user(request)
+        section = visible_sections(actor).filter(pk=section_id).first()
         if section is None:
             raise NotFound
         topics = self._topics(section, params.get("topics"))
@@ -305,7 +308,7 @@ class PlanView(APIView):
         plan = list(zip(topics, moments, strict=True))
         if not params["preview"]:
             with transaction.atomic():
-                locked = _locked_visible_section(request.user, section_id)  # type: ignore[arg-type]
+                locked = _locked_visible_section(actor, section_id)
                 busy = list(
                     AccessWindow.objects.filter(section=locked, topic__in=topics)
                     .exclude(mode=WindowMode.CLOSED)
@@ -323,7 +326,7 @@ class PlanView(APIView):
                     )
                 for topic, (opens, closes) in plan:
                     change_window(
-                        request.user,  # type: ignore[arg-type]
+                        actor,
                         locked,
                         topic,
                         {"mode": WindowMode.SCHEDULED, "opens_at": opens, "closes_at": closes},
@@ -373,8 +376,7 @@ class MyNextWindowView(APIView):
     )
     def get(self, request: Request) -> Response:
         now = timezone.now()
-        student = request.user
-        assert isinstance(student, User)  # IsStudent kafolatlaydi  # noqa: S101
+        student = authed_user(request)
         membership = Membership.objects.approved().filter(student=student).first()
         if membership is None:
             return Response({"server_time": now, "open": [], "next": None})

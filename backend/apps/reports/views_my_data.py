@@ -16,7 +16,8 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import Role, User
+from apps.accounts.models import Role
+from apps.accounts.permissions import authed_user
 from apps.grading.models import SubmissionPolicy, SubmissionStatus, Understanding, WorkKind
 from apps.grading.score_schema import ScoreOut
 from apps.labs.models import LabEventKind
@@ -165,17 +166,11 @@ class MyDataSerializer(S[Any]):
     certificates = _listing("MyDataCertificates", MyDataCertificate)()
 
 
-def _user(request: Request) -> User:
-    user = request.user
-    assert isinstance(user, User)  # IsAuthenticated kafolatlaydi  # noqa: S101
-    return user
-
-
 class MyDataView(APIView):
     permission_classes = (IsAuthenticated,)
 
     @extend_schema(responses={200: MyDataSerializer}, summary="Mening ma'lumotlarim (RPT-05)")
     def get(self, request: Request) -> Response:
-        response = Response(my_data.build(_user(request)))
+        response = Response(my_data.build(authed_user(request)))
         response["Cache-Control"] = "no-store"
         return response

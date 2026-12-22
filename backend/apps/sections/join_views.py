@@ -14,9 +14,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
 from apps.accounts.net import client_ip
-from apps.accounts.permissions import IsStudent
+from apps.accounts.permissions import IsStudent, authed_user
 from apps.sections.models import Membership, Section
 from apps.sections.services import JoinRefused, approved_count, request_membership
 from apps.sections.tokens import find_section_by_token
@@ -135,8 +134,7 @@ class JoinView(APIView):
     )
     def post(self, request: Request, token: str) -> Response:
         section = _section_or_404(token)
-        student = request.user
-        assert isinstance(student, User)  # IsStudent kafolatlaydi  # noqa: S101
+        student = authed_user(request)
         try:
             membership, created = request_membership(student, section.pk)
         except Section.DoesNotExist as missing:
@@ -165,7 +163,7 @@ class MyMembershipView(APIView):
     def get(self, request: Request) -> Response:
         membership = (
             Membership.objects.select_related("section__instructor")
-            .filter(student=request.user)  # type: ignore[misc]
+            .filter(student=authed_user(request))
             .order_by("-requested_at", "-id")
             .first()
         )

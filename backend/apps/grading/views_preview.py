@@ -21,8 +21,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, authed_user
 from apps.courses.models import Topic
 from apps.grading import variants
 from apps.grading.models import Assignment, StudentAssignment, Submission, SubmissionPolicy
@@ -53,12 +52,6 @@ def _assignment(request: Request, section_id: int, code: str) -> Assignment | No
     return _topic_assignment(section, topic)
 
 
-def _user(request: Request) -> User:
-    user = request.user
-    assert isinstance(user, User)  # STAFF_OR_INSTRUCTOR kafolatlaydi  # noqa: S101
-    return user
-
-
 def _conflict() -> Response:
     return Response(
         {
@@ -82,7 +75,7 @@ class PreviewAssignmentView(APIView):
         if assignment is None:
             return _no_assignment()
         try:
-            record = variants.assign(_user(request), assignment, preview=True)
+            record = variants.assign(authed_user(request), assignment, preview=True)
         except variants.PreviewConflict:
             return _conflict()
         return Response(assignment_payload(record, assignment))
@@ -103,7 +96,7 @@ class PreviewSubmissionsView(APIView):
         if assignment is None:
             return _no_assignment()
         record = StudentAssignment.objects.filter(
-            student=_user(request), assignment=assignment, preview=True
+            student=authed_user(request), assignment=assignment, preview=True
         ).first()
         return Response(submissions_payload(record))
 
@@ -119,7 +112,7 @@ class PreviewSubmissionsView(APIView):
         if assignment is None:
             return _no_assignment()
         try:
-            record = variants.assign(_user(request), assignment, preview=True)
+            record = variants.assign(authed_user(request), assignment, preview=True)
         except variants.PreviewConflict:
             return _conflict()
         return submit(
@@ -142,7 +135,7 @@ class PreviewSubmissionView(APIView):
         submission = (
             Submission.objects.filter(
                 pk=submission_id,
-                student_assignment__student_id=_user(request).pk,
+                student_assignment__student_id=authed_user(request).pk,
                 student_assignment__preview=True,
                 student_assignment__assignment=assignment,
             )

@@ -10,8 +10,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.audit import record
 from apps.audit.models import Action
 from apps.chat import realtime
@@ -50,8 +49,7 @@ from apps.sections.models import Section
 
 
 def _lab_history(section: Section, topic: Topic, request: Request) -> Response:
-    viewer = request.user
-    assert isinstance(viewer, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+    viewer = authed_user(request)
     rows: QuerySet[ChatMessage] = _before_filter(
         ChatMessage.objects.filter(section=section, scope=MessageScope.LAB, topic=topic)
         .exclude(Exists(hidden_by(viewer)))  # COM-08
@@ -159,8 +157,7 @@ class SectionLabCommentsStateView(APIView):
         data = LabCommentsStateIn(data=request.data)
         data.is_valid(raise_exception=True)
         next_open = bool(data.validated_data["is_open"])
-        actor = request.user
-        assert isinstance(actor, User)  # noqa: S101
+        actor = authed_user(request)
         with transaction.atomic():
             channel, created = LabCommentChannel.objects.select_for_update().get_or_create(
                 section=section, topic=topic, defaults={"is_open": next_open}

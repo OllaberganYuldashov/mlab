@@ -14,8 +14,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent, authed_user
 from apps.audit import record, text_digest
 from apps.audit.models import Action
 from apps.chat import realtime
@@ -106,8 +105,7 @@ class SectionAnnouncementsView(APIView):
     def post(self, request: Request, section_id: int) -> Response:
         visible_section_id(request.user, section_id)
         text = _text(request)
-        author = request.user
-        assert isinstance(author, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+        author = authed_user(request)
         with transaction.atomic():
             item = Announcement.objects.create(section_id=section_id, author=author, text=text)
             record(
@@ -143,8 +141,7 @@ class SectionAnnouncementView(APIView):
     )
     def patch(self, request: Request, section_id: int, announcement_id: int) -> Response:
         new_text = _text(request)
-        actor = request.user
-        assert isinstance(actor, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+        actor = authed_user(request)
         with transaction.atomic():
             item = self._item(request, section_id, announcement_id, lock=True)
             before = _ann_audit(item)
@@ -163,8 +160,7 @@ class SectionAnnouncementView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="E'lonni o'chirish")
     def delete(self, request: Request, section_id: int, announcement_id: int) -> Response:
-        actor = request.user
-        assert isinstance(actor, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+        actor = authed_user(request)
         with transaction.atomic():
             item = self._item(request, section_id, announcement_id, lock=True)
             record(

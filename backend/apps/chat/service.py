@@ -15,6 +15,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.accounts.models import User
+from apps.accounts.permissions import authed_user
 from apps.accounts.profiles import photo_url
 from apps.audit import record
 from apps.audit.models import Action
@@ -239,8 +240,7 @@ def _post(
     text, processed, raw_recipients = _parse_message_inputs(
         request, allow_recipients=(topic is None)
     )
-    author = request.user
-    assert isinstance(author, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+    author = authed_user(request)
 
     recipients: list[int] = []
     if topic is not None:
@@ -305,8 +305,7 @@ def _topic_for_section(section: Section, code: str) -> Topic:
 def _student_lab_topic(request: Request, section: Section, code: str) -> Topic:
     """ACC-13 (#571): talabaga laboratoriya izohlari ham laboratoriya bilan birga ochiladi."""
     topic = _topic_for_section(section, code)
-    assert isinstance(request.user, User)  # IsStudent kafolatlaydi  # noqa: S101
-    ensure_unlocked(request.user, section, topic, Stage.LAB)
+    ensure_unlocked(authed_user(request), section, topic, Stage.LAB)
     return topic
 
 
@@ -334,8 +333,7 @@ def _soft_delete(
         if message.deleted_at is None:
             message.deleted_at = timezone.now()
             message.save(update_fields=["deleted_at"])
-            actor = request.user
-            assert isinstance(actor, User)  # ruxsat klassi kafolatlaydi  # noqa: S101
+            actor = authed_user(request)
             before: dict[str, Any] = {"author_id": message.author_id, "section_id": section_id}
             if message.scope != MessageScope.SECTION:
                 before["scope"] = message.scope

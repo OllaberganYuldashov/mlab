@@ -17,8 +17,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.accounts.models import User
-from apps.accounts.permissions import STAFF_OR_INSTRUCTOR
+from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, authed_user
 from apps.sections.access import visible_section_id, visible_sections
 from apps.sections.models import Membership, MembershipStatus
 from apps.sections.services import (
@@ -106,8 +105,7 @@ class DecideView(APIView):
         visible_section_id(request.user, section_id)
         payload = DecideSerializer(data=request.data)
         payload.is_valid(raise_exception=True)
-        actor = request.user
-        assert isinstance(actor, User)  # noqa: S101
+        actor = authed_user(request)
         try:
             result = decide_memberships(
                 actor,
@@ -147,13 +145,12 @@ class MoveView(APIView):
             raise serializers.ValidationError(
                 {"target_section": ["Talaba allaqachon shu guruhda."]}
             )
-        visible = visible_sections(request.user)  # type: ignore[arg-type]
+        actor = authed_user(request)
+        visible = visible_sections(actor)
         source = visible.filter(pk=section_id).first()
         target = visible.filter(pk=target_id).first()
         if source is None or target is None or target.instructor_id != source.instructor_id:
             raise NotFound
-        actor = request.user
-        assert isinstance(actor, User)  # noqa: S101
         try:
             moved = move_membership(actor, membership_id, source.pk, target.pk)
         except Membership.DoesNotExist as missing:
@@ -170,9 +167,8 @@ class RemoveView(APIView):
 
     @extend_schema(request=None, responses={204: None}, summary="Talabani guruhdan chiqarish")
     def post(self, request: Request, section_id: int, membership_id: int) -> Response:
-        visible_section_id(request.user, section_id)
-        actor = request.user
-        assert isinstance(actor, User)  # noqa: S101
+        actor = authed_user(request)
+        visible_section_id(actor, section_id)
         try:
             remove_membership(actor, membership_id, section_id)
         except Membership.DoesNotExist as missing:
