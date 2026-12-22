@@ -96,6 +96,20 @@
   --container-max: var(--container-default);
   --container-narrow: 24rem;
 
+  /* Ekran chegaralari (breakpoints, #590): CSS @media var() ni qo'llamaydi,
+   * shuning uchun @media qoidalarida shu qiymatlar bilan bir xil px ishlatiladi. */
+  --bp-sm: 480px;
+  --bp-md: 720px;
+  --bp-lg: 1200px;
+
+  /* Qatlamlar (z-index, #590) */
+  --z-sticky: 10;
+  --z-header: 40;
+  --z-dropdown: 50;
+  --z-popover: 60;
+  --z-modal: 1000;
+  --z-skip: 1100;
+
   /* Eski nomlar bilan moslik */
   --color-text: var(--text);
   --color-muted: var(--muted);

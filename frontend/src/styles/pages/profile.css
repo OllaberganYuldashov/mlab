@@ -1,0 +1,91 @@
+/* Profil sahifasi va nishonlar (AUTH-09 #366; GAM-03 #608; #590) */
+.profile-layout {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+}
+
+.profile-layout .section-panel {
+  margin-block: 0;
+}
+
+.profile-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.profile-kv {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+  flex: 1 1 16rem;
+}
+
+.profile-kv > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.profile-kv dt {
+  min-width: 7rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.profile-kv dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.profile-mono {
+  font-family: var(--font-mono);
+}
+
+.profile-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.profile-error-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* GAM-03 (#608): profildagi nishonlar */
+.badge-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.badge-item-icon {
+  font-size: var(--text-xl);
+}
+
+.badge-item-text {
+  display: grid;
+  flex: 1;
+  font-size: var(--text-sm);
+}
+
+.badge-item-locked .badge-item-icon {
+  filter: grayscale(1);
+  opacity: 0.5;
+}

@@ -1,0 +1,47 @@
+/* Talaba kartasi sahifasi (RPT-06 #600; #590) */
+.student-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.student-card-block:has(#card-topics),
+.student-card-block:has(#card-feed) {
+  grid-column: 1 / -1;
+}
+
+.student-card-profile {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+}
+
+.student-card-profile img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.student-card-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.student-card-dl dd {
+  margin: 0;
+}
+
+.student-card-list,
+.student-card-feed {
+  margin: 0;
+  padding-left: var(--space-4);
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.student-card-list blockquote {
+  margin: var(--space-1) 0 var(--space-2);
+  white-space: pre-wrap;
+}

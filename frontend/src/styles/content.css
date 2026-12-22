@@ -67,6 +67,26 @@
   font-size: var(--h2);
 }
 
+/* CNT-02, NFR-13 (#589, D-15): ma'ruza matni o'qish kengligi (60–80 belgi/qator). */
+.lecture-body {
+  max-width: 72ch;
+}
+
+.lecture-body pre,
+.lecture-body table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.lecture-finish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
 .lecture-img {
   max-width: 100%;
   height: auto;
@@ -435,7 +455,7 @@ pre {
   position: absolute;
   right: 0;
   top: 100%;
-  z-index: 20;
+  z-index: var(--z-dropdown);
   display: flex;
   flex-direction: column;
   min-width: 12rem;
@@ -574,7 +594,7 @@ pre {
 
 .glossary-popover {
   position: fixed;
-  z-index: 60;
+  z-index: var(--z-popover);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
