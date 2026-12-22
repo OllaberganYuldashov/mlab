@@ -123,6 +123,7 @@ CardOut = inline_serializer(
                 "mode": serializers.CharField(),
                 "outcome": serializers.CharField(),
                 "question": serializers.CharField(),
+                "leak_blocked": serializers.BooleanField(),
                 "created_at": _dt(),
             },
         ),

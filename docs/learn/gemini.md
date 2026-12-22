@@ -55,7 +55,22 @@ yozuvi tozalanmaydi — asosiy himoya shundaki, server o'zi hech qachon shaxsiy 
 - AI javobi ishonchsiz matn (prompt injection HTML yoki havola chiqarishi mumkin): frontend (#231)
   uni faqat oddiy matn sifatida ko'rsatadi (`dangerouslySetInnerHTML` yo'q).
 
-## 5. O'zingiz sinab ko'ring
+## 5. Yechim sizishini tekshirish (AI-11, #724)
+
+Tizim ko'rsatmasi "yechim berma" deydi, lekin model unga har doim ham amal qilmaydi. Shuning uchun javob talabaga
+borishidan oldin `apps/tutor/leak.py` uni namunaviy yechim bilan solishtiradi (kod bajarilmaydi):
+
+1. Javobdan kod ajratiladi: ``` bloklari, `inline` parchalar va blokdan tashqaridagi kod qatorlari.
+2. `tokenize` bilan normallashtiriladi: izohlar tashlanadi, son va satrlar umumiy belgiga, o'zgaruvchi nomlari tartib
+   raqamiga almashadi. Nomini o'zgartirish yordam bermaydi; kutubxona nomlari (`fit`, `test_size`) saqlanadi.
+3. Token bo'laklari (k-gram) xeshlanadi va yechimdan **winnowing** bilan barmoq izlari tanlanadi (MOSS usuli).
+4. Ko'rsatkich — yechim izlarining qancha ulushi javobda bor. Jaccard o'xshashligi olinmadi: yechim yoniga ortiqcha kod
+   qo'shilsa u pasayadi, ulush esa pasaymaydi. Talaba o'z kodida yozib bo'lgan qism hisobga olinmaydi.
+
+Chegaradan (`AI_LEAK_THRESHOLD`) oshsa `guard.py` bir marta qattiqroq ko'rsatma bilan qayta so'raydi, yana oshsa umumiy
+xavfsiz javob beradi. Hammasi 20 s umumiy byudjet ichida. O'qituvchi jurnalda `leak_score` va `leak_blocked` ni ko'radi.
+
+## 6. O'zingiz sinab ko'ring
 
 ```bash
 cd backend && uv run pytest tests/tutor --no-cov -q
@@ -64,7 +79,8 @@ cd backend && uv run pytest tests/tutor --no-cov -q
 Haqiqiy kalit bilan (faqat o'z kompyuteringizda, `.env` da): `AI_PROVIDER=gemini`, `GEMINI_API_KEY=...`,
 so'ng talaba sifatida kirib laboratoriyada savol bering (UI — #231).
 
-## 6. O'qish uchun
+## 7. O'qish uchun
 
 - Gemini API: `generateContent` so'rovi — `systemInstruction`, `contents`, `generationConfig`.
+- S. Schleimer, D. Wilkerson, A. Aiken. "Winnowing: Local Algorithms for Document Fingerprinting", SIGMOD 2003.
 - Skill'lar: `security-discipline`, `retry-amplification`, `error-handling-as-design`.

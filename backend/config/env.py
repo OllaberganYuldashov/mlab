@@ -7,6 +7,7 @@ o'zgaruvchi yetishmayotganini aniq aytadi. Qiymatlar xato xabariga hech qachon c
 
 from __future__ import annotations
 
+import math
 import os
 from typing import Any, cast
 
@@ -47,6 +48,20 @@ def optional_int(name: str, default: int) -> int:
     if not raw.isdigit():
         raise ImproperlyConfigured(f"{name} manfiy bo'lmagan butun son bo'lishi kerak.")
     return int(raw)
+
+
+def optional_float(name: str, default: float) -> float:
+    """Chekli son (nuqta bilan); noto'g'ri qiymat — ilova ishga tushmaydi."""
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value):
+        raise ImproperlyConfigured(f"{name} son bo'lishi kerak.")
+    return value
 
 
 def _split(raw: str) -> list[str]:

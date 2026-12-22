@@ -321,6 +321,10 @@ if AI_PROVIDER == "gemini" and not GEMINI_API_KEY:
 GEMINI_MODEL = env.optional("GEMINI_MODEL", "gemini-2.5-flash")
 if not re.fullmatch(r"[A-Za-z0-9._-]+", GEMINI_MODEL):  # URL yo'liga qo'yiladi
     raise ImproperlyConfigured("GEMINI_MODEL: faqat harf, raqam, '.', '_', '-'")
+# AI-11 (#724): javob namunaviy yechimning shu ulushini ochsa — talabaga ko'rsatilmaydi (0..1].
+AI_LEAK_THRESHOLD = env.optional_float("AI_LEAK_THRESHOLD", 0.4)
+if not 0 < AI_LEAK_THRESHOLD <= 1:
+    raise ImproperlyConfigured("AI_LEAK_THRESHOLD: 0 dan katta, 1 dan oshmaydigan son")
 AI_TUTOR_RATE = env.optional("AI_TUTOR_RATE", "10/min")
 # AI-05 (#230): kunlik limitlar (Asia/Tashkent kuni). SRS'da raqam yo'q — default, egasiga savol
 # PROGRESS.md'da. Umumiy — xarajat nazorati (butun platforma bo'yicha).

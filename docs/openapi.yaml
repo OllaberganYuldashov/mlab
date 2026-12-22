@@ -7426,12 +7426,15 @@ components:
           type: string
         question:
           type: string
+        leak_blocked:
+          type: boolean
         created_at:
           type: string
           format: date-time
       required:
       - created_at
       - id
+      - leak_blocked
       - mode
       - outcome
       - question
@@ -8412,6 +8415,17 @@ components:
           - $ref: '#/components/schemas/OutcomeEnum'
           readOnly: true
           title: Natija
+        leak_score:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,1}(?:\.\d{0,3})?$
+          readOnly: true
+          nullable: true
+          title: Yechimga o'xshashlik
+        leak_blocked:
+          type: boolean
+          readOnly: true
+          title: Javob to'silgan
         created_at:
           type: string
           format: date-time
@@ -8421,6 +8435,8 @@ components:
       - answer
       - created_at
       - id
+      - leak_blocked
+      - leak_score
       - mode
       - outcome
       - question

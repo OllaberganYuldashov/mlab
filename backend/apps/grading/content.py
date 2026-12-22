@@ -8,7 +8,9 @@ Tuzilma (`content/README.md`):
                                                bo'lsa kamida 2: text, options, answer)
     labs/<A##>-<slug>/tests/visible/<qadam>.py  brauzerda (ixtiyoriy)
     labs/<A##>-<slug>/tests/hidden/<qadam>.py   faqat sandbox'da (har qadamda majburiy)
-    labs/<A##>-<slug>/solutions/                import qilinmaydi (CI tekshiruvi uchun)
+    labs/<A##>-<slug>/solutions/                solution.py yoki <daraja>.py — CI tekshiruvi va
+                                               ustoz javobini tekshirish uchun (AI-11: jadval
+                                               `SolutionFile`, faqat serverda); wrong.py olinmaydi
 
 Yashirin testlar, yechimlar va variantlar yopiq repoda (ADR-0014). `MLAB_CONTENT_PUBLIC_ONLY`
 yoqilsa (faqat CI va lokal) ular yo'q bo'lishi mumkin: qadam yashirin testsiz, variant va javob
@@ -21,9 +23,10 @@ global nomlar.
 from __future__ import annotations
 
 import ast
+import logging
 import re
 import string
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -36,12 +39,15 @@ from apps.grading.models import (
     Assignment,
     AssignmentStep,
     Level,
+    SolutionFile,
     StudentAssignment,
     TestFile,
     TestKind,
     Variant,
     WorkKind,
 )
+
+logger = logging.getLogger(__name__)
 
 MIN_VARIANTS = 5  # AGR-07: har daraja kamida 5 variant
 _DIR_RE = re.compile(r"^(A[0-9]{2})-[a-z0-9-]{1,50}\Z")
@@ -73,6 +79,8 @@ class LabData:
     questions: dict[tuple[str, int], list[dict[str, Any]]]
     independent_steps: tuple[StepData, ...] = ()
     ai_mode: AiMode = AiMode.FULL
+    # (ish turi, daraja yoki "") -> yechim shabloni; faqat serverda (AI-11)
+    solutions: dict[tuple[WorkKind, str], str] = field(default_factory=dict)
 
 
 def _compile(rel: str, source: str) -> None:
@@ -212,6 +220,17 @@ def _load_independent(
     return statement, _load_step_tests(reader, ind_dir, steps_raw, keys, public_only=public_only)
 
 
+def _load_solutions(reader: _Reader, lab_dir: Path) -> dict[tuple[WorkKind, str], str]:
+    """AI-11: yechim shablonlari. Fayl bo'lmasa — xato emas (`check_lab_solutions` tekshiradi)."""
+    out: dict[tuple[WorkKind, str], str] = {}
+    for kind, base in ((WorkKind.LAB, lab_dir), (WorkKind.INDEPENDENT, lab_dir / "independent")):
+        for level in ("", *Level.values):
+            path = base / "solutions" / f"{level or 'solution'}.py"
+            if path.is_file():
+                out[(kind, level)] = reader.read(path)
+    return out
+
+
 def _ai_mode(rel: str, line: int | None, raw: str | bool) -> AiMode:
     """AI-01 (#563): `ai_mode` — off|guide|explain|full.
 
@@ -312,11 +331,12 @@ def _load_one(reader: _Reader, lab_dir: Path, *, public_only: bool) -> LabData:
         questions=questions,
         independent_steps=ind_steps,
         ai_mode=ai_mode,
+        solutions=_load_solutions(reader, lab_dir),
     )
 
 
 def load_labs(root: Path, *, public_only: bool | None = None) -> tuple[LabData, ...]:
-    """`content/labs/` ni o'qiydi va tekshiradi; `solutions/` o'qilmaydi. Bazaga tegmaydi.
+    """`content/labs/` ni o'qiydi va tekshiradi. Bazaga tegmaydi.
 
     `public_only` berilmasa — `settings.MLAB_CONTENT_PUBLIC_ONLY` (ADR-0014).
     """
@@ -390,7 +410,28 @@ def apply_labs(
             report.bump("updated", "assignment")
         _sync_steps(assignment, lab, report)
         _sync_variants(assignment, lab, report)
+        _sync_solutions(assignment, lab, report)
     return report
+
+
+def _sync_solutions(assignment: Assignment, lab: LabData, report: ImportReport) -> None:
+    if not lab.solutions:
+        # Public-only rejimda kutilgan holat; prod'da — AI-11 bu lab uchun ishlamaydi.
+        logger.warning("content.solutions_missing", extra={"lab": lab.code})
+    existing = {(s.kind, s.level): s for s in SolutionFile.objects.filter(assignment=assignment)}
+    stale = [row.pk for key, row in existing.items() if key not in lab.solutions]
+    if stale:
+        SolutionFile.objects.filter(pk__in=stale).delete()
+        report.bump("deleted", "solution", len(stale))
+    for (kind, level), source in lab.solutions.items():
+        current = existing.get((kind, level))
+        if current is None:
+            SolutionFile.objects.create(
+                assignment=assignment, kind=kind, level=level, source=source
+            )
+            report.bump("created", "solution")
+        elif _sync(current, {"source": source}):
+            report.bump("updated", "solution")
 
 
 def _sync_step_group(

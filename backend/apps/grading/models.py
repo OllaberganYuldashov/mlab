@@ -167,6 +167,39 @@ class TestFile(models.Model):
         return f"{self.step_id}/{self.kind}"
 
 
+class SolutionFile(models.Model):
+    """AI-11 (#724): namunaviy yechim shabloni — faqat serverda, `TestFile` (hidden) kabi.
+
+    Yagona o'quvchi — ustoz javobini tekshiruvchi `apps.tutor.guard`. Hech qaysi API, admin sahifasi
+    yoki AI so'roviga chiqmaydi. `level` bo'sh — barcha darajalar uchun umumiy (`solution.py`).
+    """
+
+    assignment = models.ForeignKey(
+        Assignment, on_delete=models.CASCADE, related_name="+", db_index=False
+    )
+    kind = models.CharField(_("turi"), max_length=12, choices=WorkKind.choices)
+    level = models.CharField(_("daraja"), max_length=8, choices=Level.choices, blank=True)
+    source = models.TextField(_("Python shabloni"))
+
+    class Meta:
+        verbose_name = _("namunaviy yechim")
+        verbose_name_plural = _("namunaviy yechimlar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["assignment", "kind", "level"], name="grading_solution_uniq"
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=WorkKind.values), name="grading_solution_kind"
+            ),
+            models.CheckConstraint(
+                condition=Q(level__in=["", *Level.values]), name="grading_solution_level"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.assignment_id}/{self.kind}/{self.level or 'umumiy'}"
+
+
 class StudentAssignmentStatus(models.TextChoices):
     ASSIGNED = "assigned", _("berilgan")
     # DB CheckConstraint (`grading_student_assignment_status`) va kelgusi I5 baholash oqimi

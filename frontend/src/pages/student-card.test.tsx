@@ -179,14 +179,24 @@ const card = (over: Partial<StudentCard> = {}): StudentCard => ({
     ],
   },
   tutor: {
-    total: 1,
+    total: 2,
     items: [
+      {
+        id: 6,
+        topic: "M01",
+        mode: "explain",
+        outcome: "ok",
+        question: "kodni yozib ber",
+        leak_blocked: true,
+        created_at: "2026-12-01T05:40:00Z",
+      },
       {
         id: 5,
         topic: "M01",
         mode: "guide",
         outcome: "unavailable",
         question: "fit nima qiladi?",
+        leak_blocked: false,
         created_at: "2026-12-01T05:30:00Z",
       },
     ],
@@ -277,6 +287,10 @@ describe("StudentCardPage (RPT-06, #600)", () => {
     expect(
       within(tutor).getByText(/Yo'naltiruvchi · AI javob bermadi/),
     ).toBeInTheDocument();
+    // AI-11 (#724): faqat to'silgan javob belgilanadi.
+    expect(
+      within(tutor).getAllByText(/yechimga juda o'xshagani uchun almashtirildi/),
+    ).toHaveLength(1);
   });
 
   it("bo'sh holatlar va noma'lum qiymatlar xom ko'rsatiladi", async () => {

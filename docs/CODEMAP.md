@@ -202,6 +202,8 @@
 ## backend/apps/tutor
 
 - `backend/apps/tutor/apps.py`
+- `backend/apps/tutor/guard.py` — AI-11 (#724): ustoz javobini talabaga ko'rsatishdan oldin tekshirish — qaysi yechim bilan.
+- `backend/apps/tutor/leak.py` — AI-11 (#724): ustoz javobida namunaviy yechim sizib chiqqanini aniqlash.
 - `backend/apps/tutor/models.py` — Ustoz-AI murojaatlari va kunlik limit hisoblagichlari (AI-05, AI-06; I4-14, #230).
 - `backend/apps/tutor/privacy.py` — AI-04: provayderga shaxsiy ma'lumot ketmasin.
 - `backend/apps/tutor/prompts.py` — Ustoz-AI tizim ko'rsatmasi (AI-01, AI-02; I4-12, I4-13). Versiyalangan (`VERSION`).
@@ -247,7 +249,7 @@
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 20 fayl
-- `backend/tests/tutor/` — 13 fayl
+- `backend/tests/tutor/` — 15 fayl
 
 ## frontend/src
 

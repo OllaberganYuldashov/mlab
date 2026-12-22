@@ -84,7 +84,8 @@ class TutorPrompt:
 
 
 class Provider(Protocol):
-    def answer(self, prompt: TutorPrompt) -> str: ...
+    def answer(self, prompt: TutorPrompt, budget: float = ...) -> str:
+        """`budget` — barcha urinishlar uchun umumiy vaqt, s."""
 
 
 def _user_text(prompt: TutorPrompt) -> str:
@@ -146,8 +147,8 @@ class GeminiProvider:
             raise AiUnavailable("bad_response")
         return body
 
-    def answer(self, prompt: TutorPrompt) -> str:
-        deadline = time.monotonic() + TOTAL_TIMEOUT
+    def answer(self, prompt: TutorPrompt, budget: float = TOTAL_TIMEOUT) -> str:
+        deadline = time.monotonic() + budget
         for attempt in range(1, MAX_ATTEMPTS + 1):
             remaining = deadline - time.monotonic()
             if remaining <= 0:
@@ -178,7 +179,7 @@ class FakeProvider:
         self.responses: deque[str | Exception] = deque()
         self.calls: deque[TutorPrompt] = deque(maxlen=FAKE_HISTORY)
 
-    def answer(self, prompt: TutorPrompt) -> str:
+    def answer(self, prompt: TutorPrompt, budget: float = TOTAL_TIMEOUT) -> str:
         self.calls.append(prompt)
         if self.responses:
             item = self.responses.popleft()
