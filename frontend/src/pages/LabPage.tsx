@@ -599,6 +599,9 @@ export default function LabPage({ code }: { code: string }) {
                   </button>
                 </div>
 
+                {/* MON-05: o'qituvchi xabari qaysi tab ochiqligidan qat'i nazar ko'rinadi ("Topshirish" boshqa tabga o'tkazadi). */}
+                <TeacherMessages code={code} />
+
                 {leftTab === "task" && (
                   <div
                     id="lab-tabpanel-task"
@@ -617,7 +620,6 @@ export default function LabPage({ code }: { code: string }) {
                       controller={assignmentCtrl}
                       hideActions
                     />
-                    <TeacherMessages code={code} />
                     <AnnouncementsPanel
                       url="/api/me/announcements"
                       socketPath="/ws/student"

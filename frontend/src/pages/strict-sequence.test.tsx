@@ -329,14 +329,14 @@ describe("TopicsPage — qulf belgisi va sabab (ACC-13, #603)", () => {
 
     // M01: mavzu va lab ochiq, faqat test yopiq
     expect(m01).not.toHaveAttribute("data-locked", "true");
-    expect(within(m01).getByRole("link", { name: messages["topics.lab.open"] })).toHaveAttribute("href", "/labs/M01");
+    expect(within(m01).getByRole("link", { name: messages["topics.action.lab"] })).toHaveAttribute("href", "/labs/M01");
     expect(within(m01).queryByRole("link", { name: messages["topics.quiz"] })).toBeNull();
     expect(within(m01).getByText(messages["sequence.quizLocked"])).toBeInTheDocument();
     expect(within(m01).getByText("Avval shu mavzu laboratoriyasini topshiring.")).toBeInTheDocument();
     expect(m01.querySelector("[data-lock-icon]")).not.toBeNull();
 
     // M02: ma'ruza tugamagan -> lab ham, test ham yopiq, sabab bitta marta chiqadi
-    expect(within(m02).queryByRole("link", { name: messages["topics.lab.open"] })).toBeNull();
+    expect(within(m02).queryByRole("link", { name: messages["topics.action.lab"] })).toBeNull();
     expect(within(m02).getByText(messages["sequence.labLocked"])).toBeInTheDocument();
     expect(within(m02).getByText(messages["sequence.quizLocked"])).toBeInTheDocument();
     expect(within(m02).getAllByText("Avval shu mavzu ma'ruzasini oxirigacha ko'ring.")).toHaveLength(1);

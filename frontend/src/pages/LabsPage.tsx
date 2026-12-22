@@ -234,11 +234,7 @@ export default function LabsPage({ isStudent = true }: { isStudent?: boolean }) 
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [topicsRes, labProgRes, progRes] = await Promise.all([
-        api<CourseTopics>("/api/course/topics"),
-        isStudent ? api<LabProgress>("/api/me/labs/progress") : Promise.resolve(null),
-        isStudent ? api<MyProgress>("/api/me/progress") : Promise.resolve(null),
-      ]);
+      const topicsRes = await api<CourseTopics>("/api/course/topics");
       if (!active) return;
       if (!topicsRes.ok) {
         setCourse(null);
@@ -251,6 +247,14 @@ export default function LabsPage({ isStudent = true }: { isStudent?: boolean }) 
         );
         return;
       }
+      // #596 (NFR-12): progressni faqat kursi ochiq talaba so'raydi (a'zo emas — 403 yo'q).
+      const [labProgRes, progRes] = isStudent
+        ? await Promise.all([
+            api<LabProgress>("/api/me/labs/progress"),
+            api<MyProgress>("/api/me/progress"),
+          ])
+        : [null, null];
+      if (!active) return;
       setError(null);
       setCourse(topicsRes.data);
       if (labProgRes?.ok && Array.isArray(labProgRes.data?.items)) {

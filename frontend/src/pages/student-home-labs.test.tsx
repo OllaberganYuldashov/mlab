@@ -671,7 +671,7 @@ describe("CNT-12 / D-09 (#602): /labs sahifasi (LabsPage)", () => {
 
     // 403 holati (guruhga a'zo emas)
     cleanup();
-    mockApi({
+    const calls = mockApi({
       "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
       "GET /api/course/topics": () => ({ status: 403, body: {} }),
       "GET /api/me/labs/progress": () => ({ status: 403, body: {} }),
@@ -682,6 +682,8 @@ describe("CNT-12 / D-09 (#602): /labs sahifasi (LabsPage)", () => {
     const denied = await screen.findByRole("alert");
     expect(denied).toHaveTextContent(messages["labs.noAccessTitle"]);
     expect(denied).toHaveTextContent(messages["topics.noAccess"]);
+    // NFR-12 (#596): a'zo bo'lmagan talaba progress so'ramaydi (konsolda 403 yo'q)
+    expect(calls.some((c) => c.path.endsWith("/progress"))).toBe(false);
   });
 
   it("o'qituvchi ham /labs sahifasini xatosiz ochadi", async () => {

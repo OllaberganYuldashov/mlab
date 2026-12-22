@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 import messages from "../i18n/uz.json";
 import type { MonitorTile } from "../monitor/live";
+import StudentCode, { CODE_POLL_MS } from "../monitor/StudentCode";
 import { mockApi } from "../test-utils";
 
 vi.mock("../lab/CodeEditor", () => ({
@@ -665,5 +666,65 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
       calls.filter((c) => c.path === "/api/sections/5/labs/M07/works/51"),
     ).toHaveLength(1);
     vi.useRealTimers();
+  });
+
+  it("NFR-12 (#596): 404 dan keyin talaba faolligi (last_seen) yangilansa kod qayta so'raladi", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const path = "/api/sections/5/labs/M07/works/52";
+    let saved = false;
+    const calls = mockApi({
+      [`GET ${path}`]: () =>
+        saved
+          ? {
+              status: 200,
+              body: {
+                version: 1,
+                saved_at: "2026-12-01T05:02:00Z",
+                notebook: {
+                  format: 1,
+                  cells: [{ id: "c1", type: "code", source: "x = 1" }],
+                },
+              },
+            }
+          : { status: 404, body: { detail: "Topilmadi." } },
+    });
+    const requests = () => calls.filter((c) => c.path === path);
+    const view = (lastSeen: string) => (
+      <StudentCode
+        sectionId={5}
+        topic="M07"
+        student={{ id: 52, full_name: "Yangi Boshlagan" }}
+        tile={tile(52, "Yangi Boshlagan", { last_seen: lastSeen })}
+        onClose={() => undefined}
+      />
+    );
+    const { rerender } = render(view("2026-12-01T05:01:00Z"));
+    expect(
+      await screen.findByText(messages["monitor.code.none"]),
+    ).toBeInTheDocument();
+    await vi.advanceTimersByTimeAsync(CODE_POLL_MS * 2);
+    expect(requests()).toHaveLength(1);
+
+    // Birinchi avtosaqlash: qadam va urinishlar o'zgarmaydi, faqat faollik vaqti yangilanadi.
+    saved = true;
+    rerender(view("2026-12-01T05:02:00Z"));
+    expect(await screen.findByText("x = 1")).toBeInTheDocument();
+    expect(screen.queryByText(messages["monitor.code.none"])).toBeNull();
+    const after = requests().length;
+    await vi.advanceTimersByTimeAsync(CODE_POLL_MS + 100);
+    expect(requests().length).toBeGreaterThan(after);
+    vi.useRealTimers();
+  });
+
+  it("NFR-13 (#581): plitka tugmasi holat va xatoni ekran o'quvchiga tavsif sifatida beradi", async () => {
+    api(() => [
+      tile(1, "Aliyev Vali", { color: "yellow", last_error: "NameError: x" }),
+    ]);
+    render(<App />);
+    const button = await screen.findByRole("button", { name: "Aliyev Vali" });
+    expect(button).toHaveAccessibleDescription(
+      new RegExp(messages["monitor.color.yellow"]),
+    );
+    expect(button).toHaveAccessibleDescription(/NameError: x/);
   });
 });

@@ -602,7 +602,14 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
         status: 200,
         body: { requested_at: null, seen_at: null },
       }),
-      "GET /api/labs/M01/messages": () => ({ status: 200, body: { messages: [] } }),
+      "GET /api/labs/M01/messages": () => ({
+        status: 200,
+        body: {
+          messages: [
+            { id: 9, sender: "Ustoz Karimov", text: "2-qadamga qarang", created_at: "2026-12-05T05:06:00Z" },
+          ],
+        },
+      }),
       "GET /api/me/announcements": () => ({ status: 200, body: { announcements: [] } }),
       "GET /api/labs/M01/tutor/status": () => ({
         status: 200,
@@ -654,6 +661,8 @@ describe("laboratoriya sahifasi (LAB-07)", () => {
     await user.click(attemptsTab);
     expect(attemptsTab).toHaveAttribute("aria-selected", "true");
     expect(await screen.findByText("Eng yuqori rasmiy ball: 80.00")).toBeInTheDocument();
+    // MON-05: o'qituvchining shaxsiy xabari har tabda ko'rinadi
+    expect(screen.getByText("2-qadamga qarang")).toBeInTheDocument();
 
     await user.click(taskTab);
     expect(screen.getByText("A01. Chiziqli regressiya")).toBeInTheDocument();
