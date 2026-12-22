@@ -19,14 +19,13 @@ from apps.courses.models import Topic
 from apps.grading.content import import_labs, load_labs
 from apps.grading.models import Assignment
 from apps.sections.models import AccessWindow, WindowMode
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import make_course
 
 CONTENT = Path(__file__).resolve().parents[3] / "content"
 
 
-def test_agr_07_second_lab_on_same_topic_is_rejected(content: Path) -> None:  # noqa: F811
+def test_agr_07_second_lab_on_same_topic_is_rejected(content: Path) -> None:
     first = content / "labs" / "A01-pandas"
     second = content / "labs" / "A02-boshqa"
     shutil.copytree(first, second)

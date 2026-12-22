@@ -48,6 +48,15 @@
   gap: var(--space-2);
 }
 
+.topics-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+}
+
 .topic-status-badge {
   display: inline-flex;
   align-items: center;
@@ -612,6 +621,97 @@ pre {
 
 .lab-comments {
   margin-top: var(--space-3);
+}
+
+/* COM-09 (#607): chatdagi Python kod bloklari — statik ranglash va "Laboratoriyaga nusxalash" */
+.chat-message-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chat-text {
+  white-space: pre-wrap;
+}
+
+.chat-code-block {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.chat-code-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-xs);
+}
+
+.chat-code-lang {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chat-code-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chat-code-status {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.chat-code-pre {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg);
+  color: var(--code-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--line-height);
+  overflow-x: auto;
+}
+
+.chat-code-source {
+  font-family: inherit;
+}
+
+.py-kw {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.py-str {
+  color: var(--accent);
+}
+
+.py-num {
+  color: var(--ok);
+}
+
+.py-cmt {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.py-fn {
+  color: var(--primary);
+}
+
+.py-bad {
+  color: var(--bad);
+  text-decoration: underline;
 }
 
 /* CNT-02 (#357): glossariy atama havolasi, qalqib chiquvchi izoh va alohida sahifa */

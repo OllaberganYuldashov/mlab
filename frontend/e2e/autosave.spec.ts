@@ -32,14 +32,15 @@ test("LAB-05: avtosaqlash va oflayn navbat", async ({ page, context }) => {
   });
 
   await page.goto("/labs/M01");
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  const cell = page.getByRole("textbox", { name: "Kod katagi 1" });
+  await cell.locator(".cm-line").last().click();
   await page.keyboard.type("print('birinchi')");
   await page.keyboard.press("Shift+Enter");
   await expect(page.getByText(/Saqlandi:/)).toBeVisible();
   expect(server.version).toBe(1);
 
   down = true;
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  await cell.locator(".cm-line").last().click();
   await page.keyboard.press("End");
   await page.keyboard.type("  # oflayn");
   await page.keyboard.press("Shift+Enter");

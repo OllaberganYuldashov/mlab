@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import io
 import zipfile
-from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -18,7 +17,6 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
-from apps.courses.models import QuizAttempt, Topic
 from apps.grading.models import (
     Assignment,
     Level,
@@ -26,10 +24,9 @@ from apps.grading.models import (
     Submission,
     SubmissionPolicy,
     SubmissionStatus,
-    Variant,
 )
 from apps.reports import tables
-from apps.sections.models import AccessWindow, MembershipStatus, Section, WindowMode
+from apps.sections.models import MembershipStatus, Section
 from tests.accounts.factories import make_user
 from tests.sections.factories import make_instructor, make_membership, make_section
 
@@ -67,38 +64,6 @@ def _submit(student: User, assignment: Assignment, score: str) -> None:
         finished_at=now,
         policy=SubmissionPolicy.ON_TIME,
     )
-
-
-@pytest.fixture
-def group() -> dict[str, Any]:
-    section = make_section(name="ML-01")
-    course = section.course
-    topic = Topic.objects.create(course=course, code="M01", title="Kirish", order=1)
-    now = timezone.now()
-    AccessWindow.objects.create(
-        section=section,
-        topic=topic,
-        mode=WindowMode.SCHEDULED,
-        opens_at=now - timedelta(hours=3),
-        closes_at=now - timedelta(hours=1),
-    )
-    a1 = Assignment.objects.create(
-        course=course, code="A01", title="Chiziqli regressiya", topic_code="M01", statement="s"
-    )
-    Variant.objects.create(assignment=a1, level=Level.BASIC, number=1, params={})
-    ali = _student(section, "Aliyev Ali")
-    vali = _student(section, "=CMD()")  # formula injection urinishi
-    _submit(ali, a1, "80.00")
-    QuizAttempt.objects.create(
-        student=ali,
-        topic=topic,
-        number=1,
-        deadline=now,
-        submitted_at=now,
-        score=7,
-        max_score=10,
-    )
-    return {"section": section, "ali": ali, "vali": vali, "a1": a1}
 
 
 def _client(user: User) -> APIClient:

@@ -167,20 +167,18 @@ def test_grd_07_560_admin_filter_below_threshold() -> None:
     assert high_cert.number in everything
 
 
-def test_grd_07_560_openapi_contract() -> None:
+def test_grd_07_560_openapi_contract(openapi: dict[str, Any]) -> None:
     from tests.test_nfr_08_openapi_contract import _check
-    from tests.test_nfr_08_openapi_contract import openapi as openapi_fixture
 
-    schema = openapi_fixture.__wrapped__()  # type: ignore[attr-defined]
     lab = _approved()
     _confirm(lab, "95.00")
     body = _confirm(lab, "70.00")
     template = "/api/sections/{section_id}/students/{student_id}/score"
-    _check(schema, template, body, method="put")
+    _check(openapi, template, body, method="put")
     instructor = _client(lab.section.instructor)
-    _check(schema, template, instructor.get(_score_url(lab)).json())
+    _check(openapi, template, instructor.get(_score_url(lab)).json())
     book = instructor.get(f"/api/sections/{lab.section_id}/gradebook").json()
-    _check(schema, "/api/sections/{section_id}/gradebook", book)
+    _check(openapi, "/api/sections/{section_id}/gradebook", book)
     assert book["results"][0]["certificate_warning"] == BELOW
 
 

@@ -27,8 +27,7 @@ from apps.grading.models import (
 )
 from apps.sections.models import Membership
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_02_submit_api import _peer, _post, membership  # noqa: F401
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
+from tests.grading.test_agr_02_submit_api import _peer, _post
 from tests.labs.test_lab_05_autosave import _client
 from tests.sections.factories import make_instructor
 
@@ -103,7 +102,7 @@ def _assignment() -> Assignment:
     return Assignment.objects.get(code="A01")
 
 
-def test_adp_01_first_open_uses_quiz_and_level_is_frozen(membership: Membership) -> None:  # noqa: F811
+def test_adp_01_first_open_uses_quiz_and_level_is_frozen(membership: Membership) -> None:
     topic = Topic.objects.get(course=membership.section.course, code="M01")
     _quiz(membership.student, topic, 6)
     _quiz(membership.student, topic, 9, number=2)  # eng yaxshisi — 90%
@@ -117,7 +116,7 @@ def test_adp_01_first_open_uses_quiz_and_level_is_frozen(membership: Membership)
     assert _client(membership.student).get("/api/labs/M01/assignment").json()["level"] == "advanced"
 
 
-def test_adp_01_unsubmitted_quiz_and_other_course_ignored(membership: Membership) -> None:  # noqa: F811
+def test_adp_01_unsubmitted_quiz_and_other_course_ignored(membership: Membership) -> None:
     topic = Topic.objects.get(course=membership.section.course, code="M01")
     QuizAttempt.objects.create(
         student=membership.student,
@@ -144,7 +143,7 @@ def _done(record: StudentAssignment, final: str, policy: str = SubmissionPolicy.
     )
 
 
-def test_adp_01_prior_scores_best_official_per_assignment(membership: Membership) -> None:  # noqa: F811
+def test_adp_01_prior_scores_best_official_per_assignment(membership: Membership) -> None:
     first = variants.assign(membership.student, _assignment(), Level.BASIC)
     _done(first, "50.00")
     _done(first, "70.00")
@@ -161,7 +160,7 @@ def test_adp_01_prior_scores_best_official_per_assignment(membership: Membership
 # --- O'qituvchi o'zgartirishi (ADP-02) ---
 
 
-def _url(membership: Membership, student_id: int | None = None) -> str:  # noqa: F811
+def _url(membership: Membership, student_id: int | None = None) -> str:
     sid, student = membership.section.pk, student_id or membership.student.pk
     return f"/api/sections/{sid}/labs/M01/students/{student}/level"
 
@@ -170,7 +169,7 @@ def _put(client: Any, url: str, level: Any) -> Any:
     return client.put(url, {"level": level}, format="json")
 
 
-def test_adp_02_instructor_changes_level_new_variant_and_audit(membership: Membership) -> None:  # noqa: F811
+def test_adp_02_instructor_changes_level_new_variant_and_audit(membership: Membership) -> None:
     record = variants.assign(membership.student, _assignment(), Level.BASIC)
     teacher = membership.section.instructor
     response = _put(_client(teacher), _url(membership), "medium")
@@ -192,7 +191,7 @@ def test_adp_02_instructor_changes_level_new_variant_and_audit(membership: Membe
     assert AuditLog.objects.filter(action=Action.LEVEL_CHANGED).count() == 1
 
 
-def test_adp_02_set_before_first_open_and_confirm_rule_level(membership: Membership) -> None:  # noqa: F811
+def test_adp_02_set_before_first_open_and_confirm_rule_level(membership: Membership) -> None:
     teacher = _client(membership.section.instructor)
     assert _put(teacher, _url(membership), "advanced").json()["changed"] is True
     record = StudentAssignment.objects.get()
@@ -204,14 +203,14 @@ def test_adp_02_set_before_first_open_and_confirm_rule_level(membership: Members
     assert confirmed == {"level": "basic", "level_source": "instructor", "changed": False}
 
 
-def test_adp_02_open_submission_blocks_change(membership: Membership) -> None:  # noqa: F811
+def test_adp_02_open_submission_blocks_change(membership: Membership) -> None:
     _post(membership)  # navbatda
     response = _put(_client(membership.section.instructor), _url(membership), "advanced")
     assert (response.status_code, response.json()["code"]) == (409, "submission_pending")
     assert StudentAssignment.objects.get().level == Level.BASIC
 
 
-def test_adp_02_permissions_and_validation(membership: Membership) -> None:  # noqa: F811
+def test_adp_02_permissions_and_validation(membership: Membership) -> None:
     assert _put(_client(make_instructor()), _url(membership), "medium").status_code == 404
     assert _put(_client(membership.student), _url(membership), "medium").status_code == 403
     teacher = _client(membership.section.instructor)

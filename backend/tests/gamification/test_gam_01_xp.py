@@ -42,8 +42,7 @@ from apps.grading.models import (
 from apps.grading.sandbox import fake
 from apps.sections.models import Membership
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_02_submit_api import _post, membership  # noqa: F401
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
+from tests.grading.test_agr_02_submit_api import _post
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import make_instructor
 
@@ -184,7 +183,7 @@ def test_gam_01_preview_quiz_gives_no_xp() -> None:
 # --- Laboratoriya va mustaqil ---------------------------------------------------------------
 
 
-def test_gam_01_lab_first_official_and_score_increase(membership: Membership) -> None:  # noqa: F811
+def test_gam_01_lab_first_official_and_score_increase(membership: Membership) -> None:
     student = membership.student.pk
     fake.responses.append(_half())
     first = _post(membership).json()["id"]
@@ -206,7 +205,7 @@ def test_gam_01_lab_first_official_and_score_increase(membership: Membership) ->
 
 @pytest.mark.parametrize("policy", [SubmissionPolicy.PRACTICE])
 def test_gam_01_practice_submission_gives_no_xp(
-    membership: Membership,  # noqa: F811
+    membership: Membership,
     policy: str,
 ) -> None:
     sid = _post(membership).json()["id"]
@@ -216,7 +215,7 @@ def test_gam_01_practice_submission_gives_no_xp(
     assert not XpEvent.objects.exists()
 
 
-def test_gam_01_late_submission_counts(membership: Membership) -> None:  # noqa: F811
+def test_gam_01_late_submission_counts(membership: Membership) -> None:
     sid = _post(membership).json()["id"]
     Submission.objects.filter(pk=sid).update(policy=SubmissionPolicy.LATE)
     grading.grade(sid)
@@ -249,7 +248,7 @@ def _done(record: StudentAssignment, score: str, **fields: Any) -> Submission:
     return Submission.objects.create(student_assignment=record, **values)
 
 
-def test_gam_01_pending_understanding_waits_for_answer(membership: Membership) -> None:  # noqa: F811
+def test_gam_01_pending_understanding_waits_for_answer(membership: Membership) -> None:
     assignment = Assignment.objects.get()
     record = _record(membership.student, assignment)
     sub = _done(
@@ -271,7 +270,7 @@ def test_gam_01_pending_understanding_waits_for_answer(membership: Membership) -
     ]
 
 
-def test_gam_01_independent_once(membership: Membership) -> None:  # noqa: F811
+def test_gam_01_independent_once(membership: Membership) -> None:
     assignment = Assignment.objects.get()
     record = _record(membership.student, assignment)
     first = _done(record, "50", kind=WorkKind.INDEPENDENT)
@@ -283,7 +282,7 @@ def test_gam_01_independent_once(membership: Membership) -> None:  # noqa: F811
     ]
 
 
-def test_gam_01_lab_preview_gives_no_xp(membership: Membership) -> None:  # noqa: F811
+def test_gam_01_lab_preview_gives_no_xp(membership: Membership) -> None:
     instructor = membership.section.instructor
     url = f"/api/sections/{membership.section_id}/preview/labs/M01/submissions"
     sid = _client(instructor).post(url, {"code": "df = 1"}, format="json").json()["id"]
@@ -386,7 +385,7 @@ def test_gam_01_ledger_is_append_only_and_unique() -> None:
         )
 
 
-def test_gam_01_xp_does_not_change_final_score(membership: Membership) -> None:  # noqa: F811
+def test_gam_01_xp_does_not_change_final_score(membership: Membership) -> None:
     grading.grade(_post(membership).json()["id"])
     course = membership.section.course
     before = final.compute(membership.student, course)
@@ -438,7 +437,7 @@ def test_gam_01_me_xp_api_and_access() -> None:
 # --- backfill_xp ----------------------------------------------------------------------------
 
 
-def test_gam_01_backfill_is_idempotent_and_chronological(membership: Membership) -> None:  # noqa: F811
+def test_gam_01_backfill_is_idempotent_and_chronological(membership: Membership) -> None:
     student = membership.student
     topic = Topic.objects.get(code="M01")
     assignment = Assignment.objects.get()
@@ -479,7 +478,7 @@ def test_gam_01_backfill_is_idempotent_and_chronological(membership: Membership)
 
 
 def test_gam_01_xp_failure_never_loses_the_grade(
-    membership: Membership,  # noqa: F811
+    membership: Membership,
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,
 ) -> None:

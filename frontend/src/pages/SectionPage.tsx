@@ -343,12 +343,20 @@ export default function SectionPage({
               })}
             </span>
           </div>
-          <Link
-            className="btn btn-primary btn-sm"
-            to={`/sections/${section.id}/monitor`}
-          >
-            {t("monitor.open")}
-          </Link>
+          <div className="section-header-actions">
+            <Link
+              className="btn btn-secondary btn-sm"
+              to={`/sections/${section.id}/windows`}
+            >
+              {t("preview.cta")}
+            </Link>
+            <Link
+              className="btn btn-primary btn-sm"
+              to={`/sections/${section.id}/monitor`}
+            >
+              {t("monitor.open")}
+            </Link>
+          </div>
         </div>
         <div className="section-tabs" role="tablist" aria-label={t("section.tabs")}>
           {TABS.map((item, index) => (

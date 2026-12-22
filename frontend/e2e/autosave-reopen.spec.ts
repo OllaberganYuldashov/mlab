@@ -38,13 +38,13 @@ test("ACC-06: yopish → yozish → ochish → 10 s ichida PUT 200", async ({ pa
 
   await page.goto("/labs/M01");
   const cell = page.getByRole("textbox", { name: "Kod katagi 1" });
-  await cell.click();
+  await cell.locator(".cm-line").last().click();
   await page.keyboard.type("x = 1");
   await page.keyboard.press("Shift+Enter");
   await expect(page.getByText(/Saqlandi:/)).toBeVisible();
 
   closed = true;
-  await cell.click();
+  await cell.locator(".cm-line").last().click();
   await page.keyboard.press("End");
   await page.keyboard.type("  # yopiq paytda");
   await page.keyboard.press("Shift+Enter");

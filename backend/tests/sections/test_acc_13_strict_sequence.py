@@ -34,7 +34,6 @@ from apps.grading.sandbox import fake
 from apps.sections.models import AccessWindow, Membership, Section, WindowMode
 from apps.sections.sequence import Reason, Stage, TopicFacts, compute_locks
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import make_instructor
 
@@ -70,7 +69,7 @@ def _question(topic: Topic) -> None:
     )
 
 
-def _course(content: Path, *, strict: bool = True) -> Membership:  # noqa: F811
+def _course(content: Path, *, strict: bool = True) -> Membership:
     """M01 va M02: ma'ruza (2 qadam), laboratoriya (har biriga topshiriq) va test, oynalar ochiq."""
     membership = _approved(strict_sequence=strict)
     section = membership.section
@@ -103,7 +102,7 @@ def _course(content: Path, *, strict: bool = True) -> Membership:  # noqa: F811
 
 
 @pytest.fixture
-def strict(content: Path) -> Membership:  # noqa: F811
+def strict(content: Path) -> Membership:
     return _course(content)
 
 
@@ -303,7 +302,7 @@ def test_acc_13_compute_locks_quiz_waits_for_lab_and_optional_stages() -> None:
     _topic_endpoints("M01") + _lab_endpoints("M01") + _quiz_endpoints("M01") + ALL_M02,
 )
 def test_acc_13_off_by_default_nothing_locked(
-    content: Path,  # noqa: F811
+    content: Path,
     method: str,
     url: str,
 ) -> None:
@@ -406,7 +405,7 @@ def test_acc_13_next_topic_lab_then_needs_its_own_lecture(strict: Membership) ->
     assert client.get("/api/labs/M02/work").status_code == 200
 
 
-def test_acc_13_open_quiz_attempt_locked_when_setting_enabled_later(content: Path) -> None:  # noqa: F811
+def test_acc_13_open_quiz_attempt_locked_when_setting_enabled_later(content: Path) -> None:
     membership = _course(content, strict=False)
     client = _client(membership.student)
     attempt = client.post("/api/course/topics/M01/quiz/attempts").json()["id"]
@@ -486,7 +485,7 @@ def test_acc_13_progress_reports_locks(strict: Membership) -> None:
     assert rows["M02"]["locks"]["lab"]["reason"] == "lecture"
 
 
-def test_acc_13_progress_without_strict_has_no_locks(content: Path) -> None:  # noqa: F811
+def test_acc_13_progress_without_strict_has_no_locks(content: Path) -> None:
     rows = _rows(_course(content, strict=False))
     for row in rows.values():
         assert row["locked"] is False
@@ -509,7 +508,7 @@ def test_acc_13_progress_queries_do_not_grow_with_topics(strict: Membership) -> 
     assert len(many) == len(few)
 
 
-def test_acc_13_lab_endpoint_query_cost_when_off(content: Path) -> None:  # noqa: F811
+def test_acc_13_lab_endpoint_query_cost_when_off(content: Path) -> None:
     """Sozlama o'chiq — qulf hisobi uchun so'rov yo'q (faqat bitta bayroq o'qiladi)."""
     off = _course(content, strict=False)
     client = _client(off.student)

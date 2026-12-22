@@ -259,6 +259,7 @@
 - `frontend/src/Link.tsx`
 - `frontend/src/LogoMark.tsx` — MLab logotipi belgisi (#515): "M" — neyron tarmoq grafi, o'rtadagi urg'u tugun "o'rganish" nuqtasi.
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
+- `frontend/src/PreviewBanner.tsx` — AGR-10 (#604): o'qituvchi ko'rib chiqish rejimi doimiy banneri (lab va test sahifalarida).
 - `frontend/src/SequenceLockedView.tsx` — ACC-13 (#603): qulflangan bosqich ekrani — qulf belgisi, sabab va zarur bosqichga havola.
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
 - `frontend/src/activity/usePageView.ts` — RPT-03 (#508): sahifa ko'rish va onlayn vaqt hodisalarini `/api/me/activity` ga yuborish.
@@ -268,7 +269,10 @@
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, COM-02, COM-04, SET-05 (#368): messenjer uslubidagi chat — chapda suhbatlar (Guruh,
 - `frontend/src/chat/ImageLightbox.tsx` — COM-04 (#368): chatdagi rasmni kattalashtirib ko'rish oynasi (Escape va WCAG AA).
 - `frontend/src/chat/LabCommentsPanel.tsx` — COM-04 (#368): laboratoriya izohlari paneli. Talaba sahifasida kanal ochiq bo'lsa ko'rinadi
+- `frontend/src/chat/PythonCodeBlock.tsx` — COM-09 (#607): chat xabaridagi Python kod bloki — statik sintaksis ranglash va
 - `frontend/src/chat/chat.ts` — Guruh chati (COM-01, COM-04): xabar turlari, suhbatlar ro'yxati, o'qilmaganlar soni, rasm tekshiruvi.
+- `frontend/src/chat/chatToLab.ts` — COM-09, INT-01, ACC-09 (#607): chatdagi Python kod blokini faol laboratoriyaga o'tkazish.
+- `frontend/src/chat/codeBlocks.ts` — COM-09 (#607): chat xabarlaridagi ```python / ```py kod bloklarini ajratish va
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da kk.oo.yyyy SS:DD (24 soat) ko'rsatiladi (SRS, UI-11 #355).
 - `frontend/src/gamification/BadgeList.tsx` — GAM-03 (#608): profildagi nishonlar — belgi, nom va shart; olinmaganlari xira.
 - `frontend/src/gamification/LeaderboardPrivacy.tsx` — GAM-07 (#609): profildagi "Reytingdan yashirinish" switch'i — `GET/PATCH /api/me/gamification`.
@@ -324,7 +328,7 @@
 - `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili va himoyalangan yo'llar (#595, AUTH-02).
 - `frontend/src/pages/ChangePasswordPage.tsx`
-- `frontend/src/pages/ChatPage.tsx` — COM-07, COM-08 (#606): talabaning alohida "Chat" sahifasi — Telegram uslubi: chapda suhbatlar
+- `frontend/src/pages/ChatPage.tsx` — COM-07, COM-08, COM-09 (#606, #607): talabaning alohida "Chat" sahifasi — Telegram uslubi: chapda suhbatlar
 - `frontend/src/pages/DatasetLabPage.tsx` — LAB-04 (#354): dataset bo'yicha erkin laboratoriya — topshiriqsiz, avtosaqlanuvchi notebook.
 - `frontend/src/pages/DatasetsPage.tsx` — DAT-02, LAB-04 (#353, #354): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali va erkin laboratoriya.
 - `frontend/src/pages/GlossaryPage.tsx` — CNT-02 (#357): glossariy sahifasi — alifbo bo'yicha guruhlangan atamalar va qidiruv.
@@ -340,7 +344,7 @@
 - `frontend/src/pages/MyScoresPage.tsx` — GRD-01, GRD-03 (I5-18, #317): talabaning "Mening ballarim" sahifasi (`GET /api/me/score`).
 - `frontend/src/pages/PolicyPage.tsx` — SRS 7-bo'lim siyosat tarkibi. Matn faqat `uz.json` da; versiya backend'dan (`Consent` bilan bir manba).
 - `frontend/src/pages/ProfilePage.tsx` — AUTH-09 (#366): foydalanuvchi profil sahifasi — ma'lumotlarni ko'rish, tahrirlash va rasm yuklash.
-- `frontend/src/pages/QuizPage.tsx` — CNT-06 (#349): mavzu testi — javoblarni saqlash, oflayn navbat, taymer (server vaqti bilan), topshirish.
+- `frontend/src/pages/QuizPage.tsx` — CNT-06 (#349), AGR-10 (#604): mavzu testi (talaba va o'qituvchi ko'rib chiqish rejimi).
 - `frontend/src/pages/RatingPage.tsx` — GAM-04..07 (#609): guruh reytingi sahifasi — "Sizning o'rningiz", top-3 medallari, davr filtri
 - `frontend/src/pages/RegisterPage.tsx`
 - `frontend/src/pages/ReportsPage.tsx` — O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; I5-12, #311): guruh va talaba Excel/PDF eksporti.
@@ -362,6 +366,7 @@
 - `frontend/src/pages/clockSkew.ts` — #575 (ADM-05): server va brauzer soati farqi shundan oshsa — ogohlantirish (oynalar, test taymeri).
 - `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
+- `frontend/src/pages/tashkentTime.ts` — ACC-03, ACC-04 (#605): `<input type="datetime-local">` (`YYYY-MM-DDTHH:mm`) va
 - `frontend/src/pages/topicProgress.ts` — Serverdan kelgan o'nlik ballni (`"90.00"`, `"85.50"`) qisqa ko'rinishga keltiradi.
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
@@ -426,6 +431,7 @@
 - `frontend/e2e/notebook.spec.ts` — LAB-01: haqiqiy CodeMirror va Pyodide — yozish, Shift+Enter, o'zgaruvchi kataklar orasida, grafik, matn katagi.
 - `frontend/e2e/paste.spec.ts` — INT-01, ACC-09: haqiqiy CodeMirror'da paste ushlanadi — chegaradan katta rad etiladi, har paste qayd qilinadi.
 - `frontend/e2e/perf.spec.ts` — NFR-02 (I2-20): laboratoriya ochilishi (taxminiy o'lchov). Sahifa ochilgandan pandas bilan birinchi katak natijasigacha:
+- `frontend/e2e/preview-mode.spec.ts` — AGR-10 (#604): O'qituvchi ko'rib chiqish rejimi (lab va test).
 - `frontend/e2e/profile.spec.ts` — AUTH-09 (#366): profil sahifasi — ma'lumot tahrirlash, rasm yuklash, yuqori panelda avatar (yorug'/qorong'i).
 - `frontend/e2e/pyodide.spec.ts` — LAB-02, LAB-03, ADR-0006: haqiqiy Pyodide (o'z serverdan, `/pyodide/<versiya>/`) prod CSP ostida — chiqish,
 - `frontend/e2e/quiz.spec.ts` — CNT-06 (#349): talaba mavzu testini boshlaydi, javoblar saqlanadi, sahifa yangilansa davom etadi.
@@ -448,7 +454,7 @@
 - `frontend/e2e/ui-wcag.spec.ts` — UI-05 (#248; NFR-12, NFR-13, NFR-15): asosiy sahifalarda yorug' va qorong'i rejimda
 - `frontend/e2e/visual-widgets-2.spec.ts` — CNT-03 (#359): k-means, PCA, daraxt chuqurligi va neyron vidjetlari (yorug' va qorong'i rejim).
 - `frontend/e2e/visual-widgets.spec.ts` — CNT-03 (#358): gradient tushish, polinom darajasi va qaror chegarasi vidjetlari (yorug' va qorong'i rejim).
-- `frontend/e2e/windows.spec.ts` — ACC-03/04: haftalik slot bilan rejalashtirish va bitta mavzuni "Hozir ochish". Holatli soxta API.
+- `frontend/e2e/windows.spec.ts` — ACC-03/04/09 (#605): haftalik jadval, Sozlash dialogi bilan nazorat rejimida hozir ochish va jadvalga qo'yish.
 - `frontend/e2e/xp.spec.ts` — GAM-02, GAM-03 (#608): yuqori panelda daraja va XP chipi → profilda nishonlar.
 
 ## sandbox
