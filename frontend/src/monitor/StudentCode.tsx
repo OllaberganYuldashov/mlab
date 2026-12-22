@@ -1,7 +1,7 @@
 /**
- * MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish. Manba — avtosaqlangan `LabWork`
- * (`GET /api/sections/{id}/labs/{code}/works/{student}`; begona guruh — 404), har `CODE_POLL_MS` da.
- * MON-05: panel ostida talabaga shaxsiy xabar formasi.
+ * MON-03: o'qituvchi talaba kodini kuzatadi — faqat o'qish (Variant B doimiy o'ng drawer).
+ * Manba — avtosaqlangan `LabWork` (`GET /api/sections/{id}/labs/{code}/works/{student}`; begona guruh — 404),
+ * har `CODE_POLL_MS` da. MON-05: panel ostida talabaga shaxsiy xabar formasi.
  * Javobda faqat talaba kataklari: yashirin testlar va yechim bu yerga hech qachon kelmaydi.
  */
 import { useEffect, useState } from "react";
@@ -11,6 +11,7 @@ import { t } from "../i18n";
 import { Link } from "../Link";
 import CodeEditor from "../lab/CodeEditor";
 import type { Notebook } from "../lab/notebook";
+import type { MonitorTile } from "./live";
 import MessageForm from "./MessageForm";
 
 export const CODE_POLL_MS = 5000;
@@ -26,11 +27,17 @@ export default function StudentCode({
   sectionId,
   topic,
   student,
+  tile,
+  online,
+  activityLabel,
   onClose,
 }: {
   sectionId: number;
   topic: string;
   student: { id: number; full_name: string };
+  tile?: MonitorTile;
+  online?: boolean;
+  activityLabel?: string;
   onClose: () => void;
 }) {
   const [work, setWork] = useState<Work | null>(null);
@@ -59,39 +66,98 @@ export default function StudentCode({
   }, [sectionId, topic, student.id]);
 
   const title = t("monitor.code.title", { name: student.full_name });
+  const variant =
+    tile && tile.variant !== null
+      ? [tile.variant, tile.level].filter((v) => v !== null).join(" · ")
+      : "—";
+
   return (
     <section className="student-code" aria-label={title}>
-      <header className="monitor-head">
-        <h2>{title}</h2>
-        <span className="muted">{t("monitor.code.readOnly")}</span>
-        {work?.saved_at && (
-          <span className="muted">
-            {t("monitor.code.savedAt", { time: showTime(work.saved_at) })}
-          </span>
-        )}
-        <Link
-          to={`/sections/${sectionId}/students/${student.id}`}
-          aria-label={t("studentCard.openFor", { name: student.full_name })}
-        >
-          {t("studentCard.open")}
-        </Link>
-        <button type="button" onClick={onClose}>
-          {t("monitor.code.close")}
-        </button>
+      <header className="student-code-head">
+        <div className="student-code-title-row">
+          <h2>{title}</h2>
+          <button
+            type="button"
+            className="btn-secondary student-code-close"
+            onClick={onClose}
+          >
+            {t("monitor.code.close")}
+          </button>
+        </div>
+        <div className="student-code-meta">
+          {online !== undefined && (
+            <span
+              className={`presence-badge ${online ? "presence-online" : "presence-offline"}`}
+            >
+              <span aria-hidden="true">{online ? "●" : "○"} </span>
+              {online
+                ? t("monitor.presence.online")
+                : t("monitor.presence.offline")}
+            </span>
+          )}
+          {activityLabel && (
+            <span className="student-code-activity">{activityLabel}</span>
+          )}
+          <Link
+            to={`/sections/${sectionId}/students/${student.id}`}
+            aria-label={t("studentCard.openFor", { name: student.full_name })}
+          >
+            {t("studentCard.open")}
+          </Link>
+        </div>
+        <div className="student-code-note">
+          <span className="muted">{t("monitor.code.readOnly")}</span>
+          {work?.saved_at && (
+            <span className="muted">
+              {t("monitor.code.savedAt", { time: showTime(work.saved_at) })}
+            </span>
+          )}
+        </div>
       </header>
-      {missing && <p>{t("monitor.code.none")}</p>}
-      {!missing &&
-        work?.notebook?.cells.map((cell, i) => (
-          <CodeEditor
-            key={`${work.version}-${cell.id}`}
-            value={cell.source}
-            language={cell.type === "code" ? "python" : "markdown"}
-            label={t("monitor.code.cell", { n: i + 1 })}
-            onChange={noop}
-            onRun={noop}
-            readOnly
-          />
-        ))}
+
+      {tile && (
+        <dl className="drawer-metrics">
+          <div className="drawer-metric">
+            <dt>{t("monitor.variant")}</dt>
+            <dd title={variant}>{variant}</dd>
+          </div>
+          <div className="drawer-metric">
+            <dt>{t("monitor.step")}</dt>
+            <dd title={tile.step || "—"}>{tile.step || "—"}</dd>
+          </div>
+          <div className="drawer-metric">
+            <dt>{t("monitor.attempts")}</dt>
+            <dd>{tile.attempts}</dd>
+          </div>
+          <div className="drawer-metric">
+            <dt>{t("monitor.ai")}</dt>
+            <dd>{tile.ai_requests}</dd>
+          </div>
+        </dl>
+      )}
+
+      {tile?.last_error && (
+        <p className="drawer-error" title={tile.last_error}>
+          {tile.last_error}
+        </p>
+      )}
+
+      <div className="student-code-cells">
+        {missing && <p className="muted">{t("monitor.code.none")}</p>}
+        {!missing &&
+          work?.notebook?.cells.map((cell, i) => (
+            <CodeEditor
+              key={`${work.version}-${cell.id}`}
+              value={cell.source}
+              language={cell.type === "code" ? "python" : "markdown"}
+              label={t("monitor.code.cell", { n: i + 1 })}
+              onChange={noop}
+              onRun={noop}
+              readOnly
+            />
+          ))}
+      </div>
+
       <MessageForm sectionId={sectionId} topic={topic} student={student} />
     </section>
   );
