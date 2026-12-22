@@ -505,6 +505,7 @@ export default function StudentHome({ me }: { me?: Me }) {
             url="/api/me/chat"
             socketPath="/ws/student"
             recipientsUrl="/api/me/chat/recipients"
+            proctored={openWindows.some((w) => w.proctored)}
             fullChatLink="/chat"
           />
         </>
