@@ -301,6 +301,8 @@ ALERT_QUEUE_DEPTH = _positive("ALERT_QUEUE_DEPTH", 30)
 ALERT_QUEUE_WAIT_SECONDS = _positive("ALERT_QUEUE_WAIT_SECONDS", 600)
 ALERT_DISK_FREE_PERCENT = _positive("ALERT_DISK_FREE_PERCENT", 10)
 ALERT_REPEAT_MINUTES = _positive("ALERT_REPEAT_MINUTES", 30)
+# ADR-0014: yopiq kontent yo'q bo'lsa ham importga ruxsat (faqat CI va lokal; prod'da taqiq).
+MLAB_CONTENT_PUBLIC_ONLY = env.boolean("MLAB_CONTENT_PUBLIC_ONLY", default=False)
 SANDBOX_BACKEND = env.optional("SANDBOX_BACKEND", "launcher")
 if SANDBOX_BACKEND not in ("launcher", "fake"):
     raise ImproperlyConfigured("SANDBOX_BACKEND: launcher yoki fake")

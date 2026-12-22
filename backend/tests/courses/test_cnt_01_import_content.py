@@ -209,8 +209,9 @@ def test_agr_05_private_dirs_never_imported(content: Path) -> None:
     assert PRIVATE_DIRS == ("tests/hidden", "solutions")
 
 
+@pytest.mark.usefixtures("public_only_content")
 def test_cnt_01_repo_content_imports(capsys: pytest.CaptureFixture[str]) -> None:
-    # content/ dagi haqiqiy kontent har PR'da import testidan o'tadi.
+    # content/ dagi ochiq kontent har PR'da import testidan o'tadi (to'liq — yopiq repo CI'sida).
     out = StringIO()
     call_command("import_content", str(REPO_CONTENT), stdout=out)
     assert "Import tugadi." in out.getvalue()

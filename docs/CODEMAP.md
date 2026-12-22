@@ -232,14 +232,14 @@
 
 ## backend/tests
 
-- `backend/tests/` — 20 fayl
+- `backend/tests/` — 21 fayl
 - `backend/tests/accounts/` — 13 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 8 fayl
 - `backend/tests/courses/` — 18 fayl
 - `backend/tests/gamification/` — 3 fayl
-- `backend/tests/grading/` — 25 fayl
+- `backend/tests/grading/` — 23 fayl
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 14 fayl
 - `backend/tests/reports/` — 4 fayl
@@ -414,7 +414,6 @@
 - `frontend/e2e/integrity.spec.ts` — INT-04, INT-05 (I3-14), AGR-05 (#211): o'qituvchi mavzu bo'yicha shubhali holatlarni (koddagi hook
 - `frontend/e2e/join.spec.ts` — SEC-03/04: havola → kirish → shu havolaga qaytish → so'rov → bosh sahifada "kutilmoqda". Soxta API.
 - `frontend/e2e/lab-switch.spec.ts` — LAB-03 / LAB-05 (#417): bir laboratoriyadan ikkinchisiga o'tganda kod aralashmaydi; logout'da mlab:* qoralamalar tozalanadi.
-- `frontend/e2e/labs-content.spec.ts` — AGR-07 (I3-15): kontentdagi haqiqiy topshiriqlarning ko'rinadigan testlari brauzerdagi Python'da (Pyodide) ham
 - `frontend/e2e/lecture.spec.ts` — CNT-02: talaba mavzular ro'yxatidan ma'ruzani ochadi, klaviatura bilan qadamlarni o'tadi va tezkor savolga javob beradi.
 - `frontend/e2e/live.spec.ts` — #582 (MON-10): o'qituvchi "Jonli (N)" chipi va ro'yxati; talaba lab sahifasida ulanish indikatori va presence.
 - `frontend/e2e/mobile-375.spec.ts` — NFR-15 (#591, D-17, #540 F7): 375 px mobil ekran kengligida `/datasets`, `/profile`, `/glossary`

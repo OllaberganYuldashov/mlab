@@ -10,6 +10,10 @@ Tuzilma (`content/README.md`):
     labs/<A##>-<slug>/tests/hidden/<qadam>.py   faqat sandbox'da (har qadamda majburiy)
     labs/<A##>-<slug>/solutions/                import qilinmaydi (CI tekshiruvi uchun)
 
+Yashirin testlar, yechimlar va variantlar yopiq repoda (ADR-0014). `MLAB_CONTENT_PUBLIC_ONLY`
+yoqilsa (faqat CI va lokal) ular yo'q bo'lishi mumkin: qadam yashirin testsiz, variant va javob
+o'rnida to'ldiruvchi. Bor fayllar har ikki rejimda bir xil tekshiriladi.
+
 Test funksiyalari: `def test_<nom>(ns, params)` — `ns` talaba kodi bajarilgandan keyingi
 global nomlar.
 """
@@ -23,6 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from django.conf import settings
 from django.db import transaction
 
 from apps.courses.content import ContentError, ImportReport, _Reader
@@ -51,7 +56,7 @@ class StepData:
     title: str
     points: int
     visible: str | None
-    hidden: str
+    hidden: str | None  # None — faqat public-only rejimda (ADR-0014)
 
 
 @dataclass(frozen=True)
@@ -91,12 +96,19 @@ def _require_test_functions(rel: str, source: str) -> None:
 MIN_QUESTIONS = 2  # INT-02: topshirgandan keyin 2 ta savol
 
 
-def _questions(rel: str, line: int | None, raw: list[Any]) -> list[dict[str, Any]]:
-    """INT-02: [{text, options: [2..6 satr], answer: indeks}], kamida 2 ta."""
+def _questions(
+    rel: str, line: int | None, raw: list[Any], *, public_only: bool = False
+) -> list[dict[str, Any]]:
+    """INT-02: [{text, options: [2..6 satr], answer: indeks}], kamida 2 ta.
+
+    `public_only`: `answer` yo'q bo'lsa to'ldiruvchi — 0 (ADR-0014).
+    """
     if len(raw) < MIN_QUESTIONS:
         raise ContentError(rel, line, f"questions: kamida {MIN_QUESTIONS} ta savol")
     out = []
     for i, item in enumerate(raw, start=1):
+        if public_only and isinstance(item, dict):
+            item = {"answer": 0, **item}
         if not isinstance(item, dict) or set(item) != {"text", "options", "answer"}:
             raise ContentError(rel, line, f"questions[{i}]: text, options, answer")
         text, options, answer = item["text"], item["options"], item["answer"]
@@ -142,7 +154,12 @@ def _parse_steps_meta(
 
 
 def _load_step_tests(
-    reader: _Reader, base_dir: Path, steps_raw: list[dict[str, Any]], keys: list[str]
+    reader: _Reader,
+    base_dir: Path,
+    steps_raw: list[dict[str, Any]],
+    keys: list[str],
+    *,
+    public_only: bool,
 ) -> tuple[StepData, ...]:
     rel_dir = reader.rel(base_dir)
     tests: dict[tuple[str, str], str] = {}
@@ -159,7 +176,7 @@ def _load_step_tests(
             _require_test_functions(frel, source)
             tests[(file.stem, str(kind))] = source
     for key in keys:
-        if (key, TestKind.HIDDEN) not in tests:
+        if (key, TestKind.HIDDEN) not in tests and not public_only:
             raise ContentError(
                 rel_dir, None, f"'{key}' qadami uchun yashirin test yo'q: tests/hidden/{key}.py"
             )
@@ -169,14 +186,14 @@ def _load_step_tests(
             title=s["title"].strip(),
             points=s["points"],
             visible=tests.get((s["key"], str(TestKind.VISIBLE))),
-            hidden=tests[(s["key"], str(TestKind.HIDDEN))],
+            hidden=tests.get((s["key"], str(TestKind.HIDDEN))),
         )
         for s in steps_raw
     )
 
 
 def _load_independent(
-    reader: _Reader, lab_dir: Path, fallback_statement: str
+    reader: _Reader, lab_dir: Path, fallback_statement: str, *, public_only: bool
 ) -> tuple[str, tuple[StepData, ...]]:
     ind_dir = lab_dir / "independent"
     if not ind_dir.is_dir():
@@ -192,7 +209,7 @@ def _load_independent(
     if not statement:
         raise ContentError(rel, 1, "mustaqil topshiriq sharti ('statement') yo'q")
     steps_raw, keys = _parse_steps_meta(rel, lines["steps"], meta["steps"])
-    return statement, _load_step_tests(reader, ind_dir, steps_raw, keys)
+    return statement, _load_step_tests(reader, ind_dir, steps_raw, keys, public_only=public_only)
 
 
 def _ai_mode(rel: str, line: int | None, raw: str | bool) -> AiMode:
@@ -207,7 +224,7 @@ def _ai_mode(rel: str, line: int | None, raw: str | bool) -> AiMode:
     return AiMode(value)
 
 
-def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
+def _load_one(reader: _Reader, lab_dir: Path, *, public_only: bool) -> LabData:
     rel_dir = reader.rel(lab_dir)
     match = _DIR_RE.match(lab_dir.name)
     path = lab_dir / "assignment.yaml"
@@ -233,9 +250,9 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
         )
     ai_mode = _ai_mode(rel, lines.get("ai_mode"), meta.get("ai_mode", AiMode.FULL.value))
     steps_raw, keys = _parse_steps_meta(rel, lines["steps"], meta["steps"])
-    steps = _load_step_tests(reader, lab_dir, steps_raw, keys)
+    steps = _load_step_tests(reader, lab_dir, steps_raw, keys, public_only=public_only)
     ind_statement, ind_steps = _load_independent(
-        reader, lab_dir, meta.get("independent", "").strip()
+        reader, lab_dir, meta.get("independent", "").strip(), public_only=public_only
     )
 
     # Variantlar: shartlardagi har {parametr} har variantda bo'lishi kerak.
@@ -266,10 +283,17 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
         variants.append((vm.group(1), int(vm.group(2)), params))
         if "questions" in data:
             questions[(vm.group(1), int(vm.group(2)))] = _questions(
-                vrel, data["__lines__"]["questions"], data["questions"]
+                vrel,
+                data["__lines__"]["questions"],
+                data["questions"],
+                public_only=public_only,
             )
     for level in Level.values:
         count = sum(1 for v in variants if v[0] == level)
+        if public_only and count == 0:
+            # To'ldiruvchi: shartda parametr o'rnida uning nomi ko'rinadi, savol yo'q.
+            variants.append((level, 1, {name: name for name in sorted(placeholders)}))
+            continue
         if count < MIN_VARIANTS:
             raise ContentError(
                 rel_dir,
@@ -291,8 +315,13 @@ def _load_one(reader: _Reader, lab_dir: Path) -> LabData:
     )
 
 
-def load_labs(root: Path) -> tuple[LabData, ...]:
-    """`content/labs/` ni o'qiydi va tekshiradi; `solutions/` o'qilmaydi. Bazaga tegmaydi."""
+def load_labs(root: Path, *, public_only: bool | None = None) -> tuple[LabData, ...]:
+    """`content/labs/` ni o'qiydi va tekshiradi; `solutions/` o'qilmaydi. Bazaga tegmaydi.
+
+    `public_only` berilmasa — `settings.MLAB_CONTENT_PUBLIC_ONLY` (ADR-0014).
+    """
+    if public_only is None:
+        public_only = settings.MLAB_CONTENT_PUBLIC_ONLY
     root = root.resolve()
     labs_dir = root / "labs"
     if not labs_dir.is_dir():
@@ -301,7 +330,7 @@ def load_labs(root: Path) -> tuple[LabData, ...]:
     labs: list[LabData] = []
     by_topic: dict[str, str] = {}
     for lab_dir in sorted(p for p in labs_dir.iterdir() if p.is_dir()):
-        lab = _load_one(reader, lab_dir)
+        lab = _load_one(reader, lab_dir, public_only=public_only)
         # #559: talabaga mavzu bo'yicha bitta topshiriq beriladi (`_topic_assignment`) — ikkinchisi
         # hech qachon ochilmaydi, monitor plitkasi va progress aralashadi.
         if (other := by_topic.setdefault(lab.topic, lab.code)) != lab.code:

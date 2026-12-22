@@ -23,6 +23,7 @@ panel (versiya va ko'rib chiqish yo'q). Kutubxona: **PyYAML** — Python'dagi en
 3. **Aniq xato.** `topics/M02-.../meta.yaml:3: order takrorlangan` — qaysi fayl, qaysi qator, nima noto'g'ri.
 4. **`safe_load`.** YAML fayl ichida Python kodi ishga tushirib bo'lmaydi (`!!python/...` teglari rad etiladi).
 5. **Maxfiy papkalar.** `tests/hidden/` va `solutions/` hech qachon ma'ruza importiga tushmaydi va API'ga chiqmaydi.
+   Ular, variantlar va `quiz.aiken` alohida private repoda; `content/` ustiga `scripts/content-private.sh` qo'yadi (ADR-0014).
 
 ## Amalda: topshiriq yozish (I3-15)
 
@@ -36,7 +37,8 @@ ustun, chegaralar, `seed`), har qadamga ko'rinadigan va yashirin test, `solution
 - Yechim shabloni shartdagi kabi `{parametr}` bilan; `check_lab_solutions` har variantni sandbox runner'da
   ishlatadi va bo'sh kod bilan birorta yashirin test o'tsa — xato (test hech narsani tekshirmayapti degani).
 - Brauzer va server bir xil natija berishi uchun faqat sandbox'da bor paketlar (numpy, pandas, scikit-learn, scipy,
-  matplotlib) ishlatiladi; e2e `labs-content.spec.ts` ko'rinadigan testlarni haqiqiy Pyodide'da ham o'tkazadi.
+  matplotlib) ishlatiladi; e2e `labs-content.spec.ts` (yopiq repo CI'sida, ADR-0014) ko'rinadigan testlarni haqiqiy
+  Pyodide'da ham o'tkazadi.
 
 ## Moslashuvchan daraja (I3-10)
 

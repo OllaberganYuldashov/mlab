@@ -66,6 +66,10 @@ content/
 
 `tests/hidden/` va `solutions/` hech qachon brauzerga yuborilmaydi (AGR-05).
 
+**Yopiq kontent (ADR-0014):** `tests/hidden/`, `solutions/`, `variants/` va `quiz.aiken` manbasi — `MLab-content-private` (private repo).
+Ularni shu yerda emas, yopiq repoda o'zgartiring; `content/` ga overlay qilish: `scripts/content-private.sh <yopiq repo papkasi>`.
+Yopiq repo bo'lmasa lokal import: `MLAB_CONTENT_PUBLIC_ONLY=1` (yashirin testsiz, to'ldiruvchi variant bilan).
+
 **Bir mavzu — bir lab** (#559): `assignment.yaml` dagi `topic` har topshiriqda boshqa bo'ladi — talabaga mavzu
 bo'yicha bitta topshiriq beriladi, ikkinchisi hech qachon ochilmaydi. Import takrorni `ContentError` bilan rad etadi.
 
