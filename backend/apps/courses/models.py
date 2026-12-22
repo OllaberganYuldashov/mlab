@@ -182,6 +182,9 @@ class LectureStep(models.Model):
     # Baholanmaydi — shuning uchun to'g'ri javob talabaga ham beriladi (mijozda darhol
     # tekshiriladi). Shakli importda tekshiriladi.
     question = models.JSONField(_("tezkor savol"), null=True, blank=True)
+    # LAB-14 (#723) "Avval taxmin qil": {"question", "options", "answer", "run", "explain"}. To'g'ri
+    # javob talabaga faqat javob bergandan keyin boradi. Qadamda savol yoki taxmin — bittasi.
+    predict = models.JSONField(_("taxmin bloki"), null=True, blank=True)
 
     class Meta:
         verbose_name = _("ma'ruza qadami")
@@ -191,10 +194,55 @@ class LectureStep(models.Model):
             models.UniqueConstraint(fields=["lecture", "order"], name="courses_step_order_uniq"),
             models.CheckConstraint(condition=Q(order__gte=1), name="courses_step_order_positive"),
             models.CheckConstraint(condition=Q(title__regex=r"\S"), name="courses_step_title"),
+            models.CheckConstraint(
+                condition=Q(question__isnull=True) | Q(predict__isnull=True),
+                name="courses_step_one_check",
+            ),
         ]
 
     def __str__(self) -> str:
         return f"{self.order}. {self.title}"
+
+
+class LectureCheck(models.Model):
+    """LAB-14 (#723): ma'ruzadagi savol yoki taxmin blokiga talabaning **birinchi** javobi.
+
+    Baholanmaydi. `question_key` — savol matni va variantlari xeshi (`apps.courses.checks`):
+    `LectureStep` ga FK emas, chunki import qadamni tartib raqami bo'yicha yangilaydi — o'rtaga
+    qadam qo'shilsa javob boshqa savolga o'tib qolardi yoki qadam bilan birga o'chardi.
+    """
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="lecture_checks",
+        db_index=False,  # unikal cheklov prefiksi qoplaydi
+    )
+    topic = models.ForeignKey(Topic, on_delete=models.PROTECT, related_name="+", db_index=False)
+    question_key = models.CharField(_("savol kaliti"), max_length=32)
+    chosen = models.PositiveSmallIntegerField(_("tanlangan variant"))
+    correct = models.BooleanField(_("to'g'ri"))
+    at = models.DateTimeField(_("vaqt"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("ma'ruza savoliga javob")
+        verbose_name_plural = _("ma'ruza savollariga javoblar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["student", "topic", "question_key"], name="courses_lecture_check_uniq"
+            ),
+            models.CheckConstraint(
+                condition=Q(question_key__regex=r"^[0-9a-f]{32}$"),
+                name="courses_lecture_check_key",
+            ),
+            models.CheckConstraint(condition=Q(chosen__lte=5), name="courses_lecture_check_chosen"),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["topic"], name="courses_lecture_check_topic"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id}/{self.topic_id} {self.chosen}"
 
 
 class LectureProgress(models.Model):

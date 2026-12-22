@@ -76,10 +76,13 @@ class LectureStepAdmin(ContentAdmin):
     fieldsets = (
         (
             None,
-            {"description": WARNING, "fields": ("lecture", "order", "title", "body", "question")},
+            {
+                "description": WARNING,
+                "fields": ("lecture", "order", "title", "body", "question", "predict"),
+            },
         ),
     )
-    readonly_fields = ("lecture", "order", "question")
+    readonly_fields = ("lecture", "order", "question", "predict")
 
     @admin.display(description=_("mavzu"), ordering="lecture__topic__order")
     def topic_code(self, obj: LectureStep) -> str:
