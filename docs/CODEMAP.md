@@ -334,7 +334,7 @@
 - `frontend/src/pages/RatingPage.tsx` — GAM-04..07 (#609): guruh reytingi sahifasi — "Sizning o'rningiz", top-3 medallari, davr filtri
 - `frontend/src/pages/RegisterPage.tsx`
 - `frontend/src/pages/ReportsPage.tsx` — O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; I5-12, #311): guruh va talaba Excel/PDF eksporti.
-- `frontend/src/pages/SectionGradebookPanel.tsx` — Baholash jurnali (GRD-04, GRD-03; I5-06, #305): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash.
+- `frontend/src/pages/SectionGradebookPanel.tsx` — Baholash jurnali (GRD-04, GRD-03, GRD-07; #305, #560, #598): guruh x topshiriqlar, filtrlar, Excel va ballni tasdiqlash.
 - `frontend/src/pages/SectionIntegrityPanel.tsx` — AGR-05 (#211): koddagi "hook" naqshlari — backend `apps/grading/code_flags.py`.
 - `frontend/src/pages/SectionMembers.tsx` — SectionPage qismi: guruh a'zolari ro'yxati va ular bilan amallar (SEC-07, UI-11 #355, NFR-12 #585).
 - `frontend/src/pages/SectionPage.tsx`
