@@ -233,7 +233,7 @@
 ## backend/tests
 
 - `backend/tests/` — 21 fayl
-- `backend/tests/accounts/` — 13 fayl
+- `backend/tests/accounts/` — 14 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
 - `backend/tests/chat/` — 8 fayl
