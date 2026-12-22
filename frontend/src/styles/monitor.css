@@ -244,6 +244,12 @@ button.online-toggle-active:hover:not(:disabled) {
   gap: var(--space-3);
 }
 
+/* Guruhlar oralig'i — `gap`; umumiy `main section` oralig'i qo'shilmaydi. */
+.monitor-groups > section,
+.monitor-drawer > section {
+  margin-block: 0;
+}
+
 .monitor-group-head {
   display: flex;
   align-items: center;

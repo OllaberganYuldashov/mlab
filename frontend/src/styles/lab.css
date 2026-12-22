@@ -75,6 +75,11 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+/* Panellar bir chiziqda boshlanadi: umumiy `main section` oralig'i bu yerda kerak emas. */
+.lab-layout > section {
+  margin-block: 0;
+}
+
 .lab-resizer {
   display: none;
 }
