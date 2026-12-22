@@ -291,6 +291,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/course/topics/{code}/lecture/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ma'ruza savoliga yoki taxmin blokiga birinchi javob (LAB-14) */
+        post: operations["course_topics_lecture_checks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/course/topics/{code}/lecture/progress": {
         parameters: {
             query?: never;
@@ -2955,12 +2972,34 @@ export interface components {
             xp: number;
             is_me: boolean;
         };
+        LectureCheckError: {
+            code: string;
+            detail: string;
+        };
+        LectureCheckInRequest: {
+            /** @description Qadamdagi `check_key` */
+            key: string;
+            /** @description Variant indeksi, 0 dan */
+            chosen: number;
+        };
+        LectureCheckOut: {
+            /** @description Birinchi javob; o'qituvchida null */
+            chosen: number | null;
+            correct: boolean | null;
+            answer: number;
+            explain: string;
+        };
         LectureOut: {
             topic: components["schemas"]["TopicRef"];
             title: string;
             prev: string | null;
             next: string | null;
             steps: components["schemas"]["LectureStepOut"][];
+        };
+        LecturePredict: {
+            question: string;
+            options: string[];
+            run: string;
         };
         LectureProgressInRequest: {
             step: number;
@@ -2975,6 +3014,10 @@ export interface components {
             title: string;
             body: string;
             question: unknown;
+            predict: components["schemas"]["LecturePredict"] | null;
+            check_key: string | null;
+            /** @description LAB-14: javob berilgandan keyin */
+            check: components["schemas"]["LectureCheckOut"] | null;
         };
         /**
          * @description * `basic` - basic
@@ -4749,6 +4792,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LectureOut"];
+                };
+            };
+        };
+    };
+    course_topics_lecture_checks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LectureCheckInRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LectureCheckOut"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LectureCheckError"];
                 };
             };
         };

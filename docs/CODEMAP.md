@@ -63,6 +63,8 @@
 - `backend/apps/courses/admin.py` — Django Admin: kurs kontenti (I2-09; CNT-07, ADM-02).
 - `backend/apps/courses/aiken.py` — Aiken formatidagi test fayllarini o'qish (CNT-05). Sof funksiya — bazaga tegmaydi.
 - `backend/apps/courses/apps.py`
+- `backend/apps/courses/checks.py` — LAB-14 (#723): ma'ruzadagi tezkor savol va "avval taxmin qil" bloki — birinchi javob serverda.
+- `backend/apps/courses/checks_views.py` — LAB-14 (#723): `POST /api/course/topics/{code}/lecture/checks {key, chosen}`.
 - `backend/apps/courses/content.py` — `content/` papkasini o'qish, tekshirish va bazaga yuklash (CNT-01, ADR-0002).
 - `backend/apps/courses/management/commands/import_content.py` — `manage.py import_content <papka>` — kurs kontentini bazaga yuklaydi (CNT-01, ADR-0002).
 - `backend/apps/courses/models.py` — Kurs kontenti (CNT-01, ADR-0002): Course → Topic → Lecture → LectureStep.
@@ -247,7 +249,7 @@
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 4 fayl
 - `backend/tests/chat/` — 8 fayl
-- `backend/tests/courses/` — 18 fayl
+- `backend/tests/courses/` — 19 fayl
 - `backend/tests/gamification/` — 3 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl

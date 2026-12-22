@@ -25,6 +25,7 @@ from rest_framework.views import APIView
 
 from apps.accounts.models import Role, User
 from apps.accounts.permissions import authed_user
+from apps.courses import checks
 from apps.courses.models import (
     LICENSES,
     Course,
@@ -38,6 +39,7 @@ from apps.sections.access import can_access_course, ensure_topic_unlocked
 from apps.sections.models import AccessWindow, Membership
 from apps.sections.sequence import Stage
 from apps.sections.windows import window_state
+from config.api import inline_factory
 
 _SHA_RE = re.compile(r"^[0-9a-f]{64}\Z")
 # `![alt](images/nom.png)` — importda tekshirilgan rasm nomlari; mavjud bo'lsa xesh URL'ga
@@ -161,6 +163,27 @@ class TopicListView(APIView):
         )
 
 
+LectureCheckOut = inline_factory(
+    "LectureCheckOut",
+    {
+        "chosen": serializers.IntegerField(
+            allow_null=True, help_text="Birinchi javob; o'qituvchida null"
+        ),
+        "correct": serializers.BooleanField(allow_null=True),
+        "answer": serializers.IntegerField(),
+        "explain": serializers.CharField(),
+    },
+)
+_predict = inline_factory(
+    "LecturePredict",
+    {
+        "question": serializers.CharField(),
+        "options": serializers.ListField(child=serializers.CharField()),
+        "run": serializers.CharField(),
+    },
+)
+
+
 class LectureView(APIView):
     permission_classes = (IsAuthenticated,)
 
@@ -183,6 +206,11 @@ class LectureView(APIView):
                             "title": serializers.CharField(),
                             "body": serializers.CharField(),
                             "question": serializers.JSONField(allow_null=True),
+                            "predict": _predict(allow_null=True),
+                            "check_key": serializers.CharField(allow_null=True),
+                            "check": LectureCheckOut(
+                                allow_null=True, help_text="LAB-14: javob berilgandan keyin"
+                            ),
                         },
                         many=True,
                     ),
@@ -200,6 +228,8 @@ class LectureView(APIView):
         ensure_topic_unlocked(authed_user(request), topic, Stage.TOPIC)  # ACC-13: N+1 ma'ruzasi
         images = dict(LectureImage.objects.filter(topic=topic).values_list("name", "sha256"))
         steps = LectureStep.objects.filter(lecture=lecture).order_by("order")
+        user = authed_user(request)
+        answered = checks.answers(user, topic)
         siblings = Topic.objects.filter(course=course).order_by("order")
         prev = (
             siblings.filter(order__lt=topic.order)
@@ -219,7 +249,7 @@ class LectureView(APIView):
                         "order": s.order,
                         "title": s.title,
                         "body": _with_image_urls(s.body, images),
-                        "question": s.question,
+                        **checks.public_step(s, user, answered),
                     }
                     for s in steps
                 ],

@@ -7,6 +7,7 @@ tranzaksiyada yozadi. Xato — `ContentError("fayl:qator: xabar")`, baza o'zgarm
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import math
@@ -78,6 +79,7 @@ class StepData:
     title: str
     body: str
     question: dict[str, Any] | None = None
+    predict: dict[str, Any] | None = None  # LAB-14
 
 
 @dataclass(frozen=True)
@@ -223,30 +225,57 @@ class _Reader:
         return {**data, "__lines__": lines}
 
 
+MAX_PREDICT_CODE = 4_000  # belgi
+
+
+def _parse_predict(rel: str, line: int, text: str) -> dict[str, Any]:
+    """```predict bloki (LAB-14): quiz maydonlari + `run` (Python kodi); `explain` majburiy."""
+    data = _check_yaml(rel, line, text, "predict", {"run"})
+    run = data.pop("run", None)
+    if not isinstance(run, str) or not 0 < len(run.strip()) <= MAX_PREDICT_CODE:
+        raise ContentError(rel, line, f"predict: 'run' — kod (1..{MAX_PREDICT_CODE} belgi)")
+    try:
+        ast.parse(run)
+    except (SyntaxError, ValueError) as exc:
+        raise ContentError(rel, line, "predict: 'run' kodida Python sintaksis xatosi") from exc
+    parsed = _check_fields(rel, line, data, "predict")
+    if not parsed["explain"]:
+        raise ContentError(rel, line, "predict: 'explain' matni kerak")
+    return {**parsed, "run": run.strip("\n")}
+
+
 def _parse_quiz(rel: str, line: int, text: str) -> dict[str, Any]:
     """```quiz bloki (CNT-02): question, options (2..6), answer (harf), explain (ixtiyoriy)."""
+    return _check_fields(rel, line, _check_yaml(rel, line, text, "quiz", set()), "quiz")
+
+
+def _check_yaml(rel: str, line: int, text: str, kind: str, extra: set[str]) -> dict[str, Any]:
     try:
         data = yaml.safe_load(text)
     except yaml.YAMLError as exc:
-        raise ContentError(rel, line, f"quiz: YAML xatosi ({exc.__class__.__name__})") from exc
+        raise ContentError(rel, line, f"{kind}: YAML xatosi ({exc.__class__.__name__})") from exc
     if not isinstance(data, dict):
-        raise ContentError(rel, line, "quiz: YAML obyekt (kalit: qiymat) bo'lishi kerak")
-    unknown = set(data) - {"question", "options", "answer", "explain"}
+        raise ContentError(rel, line, f"{kind}: YAML obyekt (kalit: qiymat) bo'lishi kerak")
+    unknown = set(data) - {"question", "options", "answer", "explain"} - extra
     if unknown:
-        raise ContentError(rel, line, f"quiz: noma'lum kalit '{sorted(map(str, unknown))[0]}'")
+        raise ContentError(rel, line, f"{kind}: noma'lum kalit '{sorted(map(str, unknown))[0]}'")
+    return data
+
+
+def _check_fields(rel: str, line: int, data: dict[str, Any], kind: str) -> dict[str, Any]:
     question, options, answer = data.get("question"), data.get("options"), data.get("answer")
     explain = data.get("explain", "")
     if not isinstance(question, str) or not question.strip():
-        raise ContentError(rel, line, "quiz: 'question' matni kerak")
+        raise ContentError(rel, line, f"{kind}: 'question' matni kerak")
     if not isinstance(options, list) or not 2 <= len(options) <= len(_QUIZ_LETTERS):
-        raise ContentError(rel, line, f"quiz: 'options' 2..{len(_QUIZ_LETTERS)} ta variant")
+        raise ContentError(rel, line, f"{kind}: 'options' 2..{len(_QUIZ_LETTERS)} ta variant")
     if not all(isinstance(o, str) and o.strip() for o in options):
-        raise ContentError(rel, line, "quiz: variant bo'sh yoki matn emas")
+        raise ContentError(rel, line, f"{kind}: variant bo'sh yoki matn emas")
     letters = _QUIZ_LETTERS[: len(options)]
     if not isinstance(answer, str) or len(answer) != 1 or answer not in letters:
-        raise ContentError(rel, line, f"quiz: 'answer' bittasi: {', '.join(letters)}")
+        raise ContentError(rel, line, f"{kind}: 'answer' bittasi: {', '.join(letters)}")
     if not isinstance(explain, str):
-        raise ContentError(rel, line, "quiz: 'explain' matn bo'lishi kerak")
+        raise ContentError(rel, line, f"{kind}: 'explain' matn bo'lishi kerak")
     return {
         "question": question.strip(),
         "options": [o.strip() for o in options],
@@ -364,9 +393,10 @@ def _load_image(
 
 def _parse_step(
     reader: _Reader, topic_dir: Path, rel: str, numbered: list[tuple[int, str]]
-) -> tuple[str, dict[str, Any] | None, list[ImageData], list[tuple[int, str]]]:
+) -> tuple[str, dict[str, dict[str, Any]], list[ImageData], list[tuple[int, str]]]:
+    """(matn, {"quiz" | "predict": blok}, rasmlar, glossariy havolalari)."""
     body: list[str] = []
-    question: dict[str, Any] | None = None
+    checks: dict[str, dict[str, Any]] = {}
     images: list[ImageData] = []
     glossary_refs: list[tuple[int, str]] = []
     fence: tuple[int, str, list[str]] | None = None  # (qator, info, quiz qatorlari)
@@ -378,21 +408,24 @@ def _parse_step(
                 if "try" in words[1:] and words[0] != "python":
                     raise ContentError(rel, number, "'try' faqat python kod blokida")
                 fence = (number, words[0] if words else "", [])
-                if fence[1] in ("quiz", "visual"):
+                if fence[1] in ("quiz", "predict", "visual"):
                     continue
             else:
                 start, kind, quiz_lines = fence
                 fence = None
-                if kind == "quiz":
-                    if question is not None:
-                        raise ContentError(rel, start, "qadamda faqat bitta tezkor savol bo'ladi")
-                    question = _parse_quiz(rel, start, "\n".join(quiz_lines))
+                if kind in ("quiz", "predict"):
+                    if checks:
+                        raise ContentError(
+                            rel, start, "qadamda faqat bitta tezkor savol yoki taxmin bloki bo'ladi"
+                        )
+                    parse = _parse_quiz if kind == "quiz" else _parse_predict
+                    checks[kind] = parse(rel, start, "\n".join(quiz_lines))
                     continue
                 if kind == "visual":
                     spec = _parse_visual(rel, start, "\n".join(quiz_lines))
                     body.extend(["```visual", json.dumps(spec, ensure_ascii=False), "```"])
                     continue
-        elif fence is not None and fence[1] in ("quiz", "visual"):
+        elif fence is not None and fence[1] in ("quiz", "predict", "visual"):
             fence[2].append(line)
             continue
         elif fence is None:
@@ -404,7 +437,7 @@ def _parse_step(
             for ref in _GLOSSARY_REF_RE.finditer(masked):
                 glossary_refs.append((number, ref.group(1)))
         body.append(line)
-    return "\n".join(body).strip(), question, images, glossary_refs
+    return "\n".join(body).strip(), checks, images, glossary_refs
 
 
 def _parse_lecture(
@@ -443,10 +476,18 @@ def _parse_lecture(
     for order, (number, step_title, numbered) in enumerate(steps, start=1):
         if not step_title:
             raise ContentError(rel, number, "qadam sarlavhasi bo'sh")
-        body, question, step_images, step_refs = _parse_step(reader, topic_dir, rel, numbered)
-        if not body and question is None:
+        body, checks, step_images, step_refs = _parse_step(reader, topic_dir, rel, numbered)
+        if not body and not checks:
             raise ContentError(rel, number, f"'{step_title}' qadamining matni bo'sh")
-        result.append(StepData(order=order, title=step_title, body=body, question=question))
+        result.append(
+            StepData(
+                order=order,
+                title=step_title,
+                body=body,
+                question=checks.get("quiz"),
+                predict=checks.get("predict"),
+            )
+        )
         for image in step_images:
             images.setdefault(image.name, image)
         glossary_refs.extend(step_refs)
@@ -744,7 +785,12 @@ def apply(data: CourseData) -> ImportReport:
             report.bump("deleted", "step", len(extra))
         for step in item.steps:
             current = steps.get(step.order)
-            values = {"title": step.title, "body": step.body, "question": step.question}
+            values = {
+                "title": step.title,
+                "body": step.body,
+                "question": step.question,
+                "predict": step.predict,
+            }
             if current is None:
                 LectureStep.objects.create(lecture=lecture, order=step.order, **values)
                 report.bump("created", "step")

@@ -30,6 +30,20 @@ Qadam ichida (CNT-02, I2-02):
   ```
   ````
 
+- **"Avval taxmin qil"** (LAB-14; qadamda tezkor savol yoki taxmin — bittasi, baholanmaydi). Talaba javob tanlaydi, keyin kod
+  ishlaydi va izoh ochiladi. Sahifa ko'rinishi — #731, undan oldin kontentga qo'shmang (blok talabaga ko'rinmaydi):
+
+  ````text
+  ```predict
+  question: learning_rate=1.5 bo'lsa, xato qanday o'zgaradi?
+  options: ["Silliq kamayadi", "Tebranib o'sadi", "O'zgarmaydi"]
+  answer: B          # talabaga javob berguncha yuborilmaydi
+  run: |             # brauzerda ishlaydigan kod, 4000 belgigacha
+    plot_gd(lr=1.5, steps=30)
+  explain: Qadam juda katta bo'lsa, minimumdan sakrab o'tib ketadi. (majburiy)
+  ```
+  ````
+
 ## Interaktiv vizual qadam (CNT-03)
 
 Qadam ichida ```` ```visual ```` YAML bloki — oldindan tayyorlangan vidjet (ixtiyoriy kod bajarilmaydi):
