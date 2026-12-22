@@ -114,6 +114,26 @@ def test_nfr_16_prod_starts_secure_with_valid_settings() -> None:
     assert result.stdout.split() == ["False", "True", "True"]
 
 
+def test_agr_05_prod_rejects_public_only_content() -> None:
+    """ADR-0014: yashirin testsiz baholash va to'ldiruvchi javoblar prod'ga chiqmasin."""
+    env = {
+        **DEV_ENV,
+        "SECRET_KEY": STRONG_KEY,
+        "ALLOWED_HOSTS": "mlab.example.uz",
+        "TRUSTED_PROXY_COUNT": "1",
+        "MLAB_CONTENT_PUBLIC_ONLY": "1",
+    }
+    result = run_django("config.settings.prod", env)
+    assert result.returncode != 0
+    assert "ImproperlyConfigured" in result.stderr
+    assert "MLAB_CONTENT_PUBLIC_ONLY" in result.stderr
+
+
+def test_agr_05_dev_accepts_public_only_content() -> None:
+    result = run_django("config.settings.dev", {**DEV_ENV, "MLAB_CONTENT_PUBLIC_ONLY": "1"})
+    assert result.returncode == 0, result.stderr
+
+
 def test_nfr_16_prod_requires_trusted_proxy_count() -> None:
     env = {**DEV_ENV, "SECRET_KEY": STRONG_KEY, "ALLOWED_HOSTS": "mlab.example.uz"}
     result = run_django("config.settings.prod", env)
