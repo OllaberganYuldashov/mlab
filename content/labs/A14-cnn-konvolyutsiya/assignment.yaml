@@ -1,6 +1,6 @@
 code: A14
 title: "CNN g'oyasi: konvolyutsiya va pooling"
-topic: M18
+topic: M19
 statement: |
   **Dataset:** `digits` (8×8 raqam tasvirlari), **yadro (kernel):** `{kernel}`, **tasvir:** `{image}`-qator,
   **test ulushi:** `{test_size}`.
