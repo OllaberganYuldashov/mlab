@@ -16,6 +16,7 @@ import { Link } from "../Link";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 import ChatComposer from "./ChatComposer";
 import ImageLightbox from "./ImageLightbox";
+import { ChatMessageBody } from "./PythonCodeBlock";
 import {
   type ChatHistory,
   type ChatMessage,
@@ -71,6 +72,7 @@ export default function ChatPanel({
   url,
   socketPath,
   staff = false,
+  proctored = false,
   settingsUrl,
   recipientsUrl,
   socket = openSocket,
@@ -81,6 +83,8 @@ export default function ChatPanel({
   url: string;
   socketPath: string;
   staff?: boolean;
+  /** COM-09, ACC-09 (#607): faol nazorat oynasi — "Laboratoriyaga nusxalash" tugmasi yashiriladi. */
+  proctored?: boolean;
   settingsUrl?: string;
   recipientsUrl?: string;
   socket?: (path: string) => SocketLike | null;
@@ -745,7 +749,14 @@ export default function ChatPanel({
                     <p className="muted">{t("chat.deleted")}</p>
                   ) : (
                     <>
-                      {m.text && <p>{m.text}</p>}
+                      {m.text && (
+                        <ChatMessageBody
+                          text={m.text}
+                          authorRole={m.author.role}
+                          messageId={m.id}
+                          canCopyToLab={!staff && !proctored}
+                        />
+                      )}
                       {isSafeChatImageUrl(m.image_url) && (
                         <button
                           type="button"

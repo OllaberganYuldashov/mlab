@@ -7,7 +7,8 @@ Optimistik qulf: mijoz o'zi ko'rgan `version` ni yuboradi; eskirgan bo'lsa 409 v
 Bir xil saqlashni qayta yuborish (javob yo'qolgan) — o'sha natija (idempotent).
 INT-01: `GET work` paste qoidalarini ham beradi (`paste_limit`, `proctored`);
 `POST /api/labs/{code}/events` — har paste qaydi (faqat hajm va katak, matn emas). Rad etilganmi —
-server o'zi hal qiladi (mijozga ishonilmaydi).
+server o'zi hal qiladi (mijozga ishonilmaydi). COM-09 (#607): `message_id` — chatdan nusxalangan
+kod; muallif xodim bo'lsa uzunlik chegarasi qo'llanmaydi (rol va matn hajmi bazadan olinadi).
 INT-05: `kind: tab_hidden` — sahifa yashirildi; faqat nazorat rejimida yoziladi (`recorded`).
 O'qituvchi: `GET /api/sections/{id}/labs/{code}/works/{student_id}` — faqat o'z guruhi
 (begona — 404).
@@ -27,7 +28,9 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.models import Role, User
 from apps.accounts.permissions import STAFF_OR_INSTRUCTOR, IsStudent
+from apps.chat.threads import visible_messages
 from apps.courses.models import Topic
 from apps.labs.models import LabEvent, LabEventKind, LabWork
 from apps.labs.notebook import NotebookError, notebook_validation_error, validate_notebook
@@ -38,6 +41,9 @@ from apps.sections.policy import SubmissionStatus, submission_policy
 
 # Bufer hajmi juda katta bo'lsa ham son sifatida yoziladi; undan kattasi — yolg'on qiymat.
 MAX_PASTE_SIZE = 10_000_000
+MAX_ID = 2**63 - 1
+# COM-09, INT-01: shu rollar chatda yuborgan kod namunasi uzunlik chegarasidan istisno.
+SNIPPET_AUTHOR_ROLES = (Role.INSTRUCTOR, Role.ADMIN, Role.SUPER_ADMIN)
 
 
 WorkOut = inline_serializer(
@@ -60,6 +66,7 @@ class _EventIn(serializers.Serializer[dict[str, Any]]):
     kind = serializers.ChoiceField(choices=["paste", "tab_hidden"])
     size = serializers.IntegerField(min_value=0, max_value=MAX_PASTE_SIZE, required=False)
     cell = serializers.RegexField(r"^[A-Za-z0-9_-]{1,64}\Z", required=False)
+    message_id = serializers.IntegerField(min_value=1, max_value=MAX_ID, required=False)
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         if attrs["kind"] == "paste":
@@ -73,6 +80,19 @@ def paste_rules(section: Section, topic: Topic) -> tuple[int, bool]:
     """INT-01, ACC-09: (chegara, nazorat rejimi). Nazorat rejimida paste umuman taqiq."""
     window = AccessWindow.objects.filter(section=section, topic=topic).only("proctored").first()
     return section.course.paste_limit, bool(window and window.proctored)
+
+
+def _is_staff_snippet(student: User, section: Section, message_id: int | None, size: int) -> bool:
+    """COM-09: talabaga ko'rinadigan, xodim yozgan xabardan nusxa (xabarning o'zidan uzun emas)."""
+    if message_id is None:
+        return False
+    text = (
+        visible_messages(section, student)
+        .filter(pk=message_id, deleted_at__isnull=True, author__role__in=SNIPPET_AUTHOR_ROLES)
+        .values_list("text", flat=True)
+        .first()
+    )
+    return text is not None and size <= len(text)
 
 
 SaveOut = inline_serializer(
@@ -228,7 +248,10 @@ class MyLabEventView(APIView):
                 {"blocked": False, "recorded": proctored}, status=status.HTTP_201_CREATED
             )
         size = data.validated_data["size"]
-        blocked = proctored or size > limit
+        blocked = proctored or (
+            size > limit
+            and not _is_staff_snippet(student, section, data.validated_data.get("message_id"), size)
+        )
         LabEvent.objects.create(
             student=student,
             section=section,

@@ -195,7 +195,9 @@ def test_nfr_17_logging_configured_with_json_formatter() -> None:
 def test_nfr_17_readyz_ok_when_db_and_redis_ready(client: Client) -> None:
     response = client.get("/readyz")
     assert response.status_code == 200
-    assert response.json() == {"status": "ok", "checks": {"db": "ok", "redis": "ok"}}
+    body = response.json()
+    assert body.pop("server_time")  # #575: server vaqti (soat tekshiruvi)
+    assert body == {"status": "ok", "checks": {"db": "ok", "redis": "ok"}}
     assert "no-store" in response["Cache-Control"]
 
 
@@ -206,7 +208,9 @@ def test_nfr_17_readyz_503_when_db_down(client: Client) -> None:
     ):
         response = client.get("/readyz")
     assert response.status_code == 503
-    assert response.json() == {"status": "unavailable", "checks": {"db": "fail", "redis": "ok"}}
+    body = response.json()
+    assert body.pop("server_time")  # #575: server vaqti (soat tekshiruvi)
+    assert body == {"status": "unavailable", "checks": {"db": "fail", "redis": "ok"}}
     # Xato tafsiloti javobga chiqmaydi.
     assert b"leak" not in response.content
 

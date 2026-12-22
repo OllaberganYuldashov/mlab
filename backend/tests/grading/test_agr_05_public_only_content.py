@@ -16,7 +16,6 @@ from apps.courses.content import ContentError
 from apps.grading.content import import_labs, load_labs
 from apps.grading.models import Level, TestFile, TestKind, Variant
 from apps.grading.solutions import check_labs
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.sections.factories import make_course
 
 CONTENT = Path(__file__).resolve().parents[3] / "content"
@@ -47,13 +46,13 @@ def public_repo_content(tmp_path: Path) -> Path:
     return root
 
 
-def test_agr_05_strict_mode_is_default(content: Path) -> None:  # noqa: F811
+def test_agr_05_strict_mode_is_default(content: Path) -> None:
     _strip_private(content)
     with pytest.raises(ContentError, match="yashirin test yo'q"):
         load_labs(content)
 
 
-def test_agr_05_public_only_allows_missing_private_files(content: Path) -> None:  # noqa: F811
+def test_agr_05_public_only_allows_missing_private_files(content: Path) -> None:
     _strip_private(content)
     (lab,) = load_labs(content, public_only=True)
     assert [step.hidden for step in lab.steps] == [None, None]
@@ -64,13 +63,13 @@ def test_agr_05_public_only_allows_missing_private_files(content: Path) -> None:
 
 
 @pytest.mark.usefixtures("public_only_content")
-def test_agr_05_public_only_setting_is_used(content: Path) -> None:  # noqa: F811
+def test_agr_05_public_only_setting_is_used(content: Path) -> None:
     _strip_private(content)
     assert len(load_labs(content)) == 1
 
 
 @pytest.mark.usefixtures("public_only_content")
-def test_agr_05_public_only_answer_filler_only_when_missing(content: Path) -> None:  # noqa: F811
+def test_agr_05_public_only_answer_filler_only_when_missing(content: Path) -> None:
     variant = content / LAB / "variants" / "basic-1.yaml"
     variant.write_text(variant.read_text("utf-8") + QUESTIONS, "utf-8")
     (lab,) = load_labs(content)
@@ -88,7 +87,7 @@ def test_agr_05_public_only_answer_filler_only_when_missing(content: Path) -> No
     ],
 )
 def test_agr_05_public_only_still_validates_present_files(
-    content: Path,  # noqa: F811
+    content: Path,
     rel: str,
     text: str,
     message: str,
@@ -98,7 +97,7 @@ def test_agr_05_public_only_still_validates_present_files(
         load_labs(content, public_only=True)
 
 
-def test_agr_05_public_only_rejects_partial_variant_set(content: Path) -> None:  # noqa: F811
+def test_agr_05_public_only_rejects_partial_variant_set(content: Path) -> None:
     """Qisman variantlar — "yopiq repo yo'q" emas, kontent xatosi."""
     (content / LAB / "variants" / "basic-5.yaml").unlink()
     with pytest.raises(ContentError, match="kamida 5 variant"):
@@ -106,7 +105,7 @@ def test_agr_05_public_only_rejects_partial_variant_set(content: Path) -> None: 
 
 
 @pytest.mark.usefixtures("public_only_content")
-def test_agr_07_solution_check_ignores_public_only(content: Path) -> None:  # noqa: F811
+def test_agr_07_solution_check_ignores_public_only(content: Path) -> None:
     _strip_private(content)
     with pytest.raises(ContentError, match="yashirin test yo'q"):
         check_labs(content, lambda _payload: {})
@@ -114,7 +113,7 @@ def test_agr_07_solution_check_ignores_public_only(content: Path) -> None:  # no
 
 @pytest.mark.django_db
 def test_agr_05_full_content_replaces_fillers(
-    content: Path,  # noqa: F811
+    content: Path,
     tmp_path: Path,
     settings: Any,
 ) -> None:

@@ -8,11 +8,14 @@ from typing import Any
 import pytest
 from django.core.cache import cache
 from django.test import override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.accounts.models import User
+from apps.chat.models import ChatMessage, MessageScope, participants_key
 from apps.courses.content import ContentError, load_course
 from apps.labs.models import LabEvent, LabEventKind
-from apps.sections.models import AccessWindow
+from apps.sections.models import AccessWindow, Membership
 from tests.accounts.factories import make_user
 from tests.labs.test_lab_05_autosave import _approved, _client
 
@@ -71,6 +74,60 @@ def test_acc_09_proctored_window_blocks_any_paste() -> None:
     assert LabEvent.objects.get().kind == LabEventKind.PASTE_BLOCKED
 
 
+def _message(membership: Membership, author: User, text: str, **extra: Any) -> ChatMessage:
+    return ChatMessage.objects.create(section=membership.section, author=author, text=text, **extra)
+
+
+def _copy(membership: Membership, size: int, message_id: int) -> LabEventKind:
+    response = _client(membership.student).post(
+        URL,
+        {"kind": "paste", "size": size, "cell": "c1", "message_id": message_id},
+        format="json",
+    )
+    assert response.status_code == 201
+    return LabEventKind(LabEvent.objects.latest("pk").kind)
+
+
+def test_com_09_teacher_snippet_over_limit_is_not_flagged_as_blocked() -> None:
+    """#607: o'qituvchi namunasini nusxalagan talaba "shubhali holatlar"ga tushmaydi (INT-04)."""
+    membership = _approved()
+    message = _message(membership, membership.section.instructor, "x" * 300)
+    assert _copy(membership, 290, message.pk) == LabEventKind.PASTE
+    # Xabardan uzun matn — o'sha xabardan nusxa emas.
+    assert _copy(membership, 301, message.pk) == LabEventKind.PASTE_BLOCKED
+
+
+def test_com_09_snippet_exemption_only_for_visible_staff_messages() -> None:
+    membership = _approved()
+    teacher = membership.section.instructor
+    peer = make_user()
+    text = "x" * 300
+    other = _approved()
+    hidden_from_student = _message(
+        membership,
+        teacher,
+        text,
+        scope=MessageScope.DIRECT,
+        participants=participants_key([teacher.pk, peer.pk]),
+    )
+    cases = {
+        "talaba yozgan": _message(membership, peer, text).pk,
+        "o'chirilgan": _message(membership, teacher, text, deleted_at=timezone.now()).pk,
+        "boshqa talabaga shaxsiy": hidden_from_student.pk,
+        "begona guruh": _message(other, other.section.instructor, text).pk,
+        "mavjud emas": 999_999_999,
+    }
+    for name, message_id in cases.items():
+        assert _copy(membership, 300, message_id) == LabEventKind.PASTE_BLOCKED, name
+
+
+def test_com_09_acc_09_proctored_window_blocks_teacher_snippet_too() -> None:
+    membership = _approved()
+    AccessWindow.objects.filter(section=membership.section).update(proctored=True)
+    message = _message(membership, membership.section.instructor, "x" * 300)
+    assert _copy(membership, 10, message.pk) == LabEventKind.PASTE_BLOCKED
+
+
 @pytest.mark.parametrize(
     "payload",
     [
@@ -79,6 +136,8 @@ def test_acc_09_proctored_window_blocks_any_paste() -> None:
         {"kind": "paste", "size": 5, "cell": "../x"},
         {"kind": "paste", "size": "5x", "cell": "c1"},
         {"kind": "paste", "size": 10_000_001, "cell": "c1"},
+        {"kind": "paste", "size": 5, "cell": "c1", "message_id": 0},
+        {"kind": "paste", "size": 5, "cell": "c1", "message_id": 2**63},
     ],
 )
 def test_int_01_invalid_event_rejected(payload: dict[str, Any]) -> None:

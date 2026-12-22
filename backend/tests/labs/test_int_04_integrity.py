@@ -19,12 +19,7 @@ from apps.labs.models import IntegrityNote, LabEvent, LabEventKind
 from apps.sections.models import AccessWindow, Membership
 from tests.accounts.factories import make_user
 from tests.grading.test_agr_02_submit_api import _peer, _post
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
-from tests.grading.test_int_02_understanding import (
-    _answer,
-    _correct,
-    membership,  # noqa: F401  (fixture)
-)
+from tests.grading.test_int_02_understanding import _answer, _correct
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import make_instructor
 
@@ -42,10 +37,9 @@ def _clean() -> Iterator[None]:
 
 
 @pytest.fixture
-def lab(request: pytest.FixtureRequest) -> Membership:
-    """Topshiriq va tushunish savollari bilan tasdiqlangan talaba (test_int_02 fixture'i)."""
-    m: Membership = request.getfixturevalue("membership")
-    return m
+def lab(membership_with_questions: Membership) -> Membership:
+    """Topshiriq va tushunish savollari bilan tasdiqlangan talaba."""
+    return membership_with_questions
 
 
 def _flags_url(lab: Membership, code: str = "M01") -> str:

@@ -156,7 +156,7 @@ export default function AssignmentPanel({
   if (state.kind === "error")
     return (
       <p role="alert" className="error">
-        {t("common.unexpectedError")}
+        {state.message ?? t("common.unexpectedError")}
       </p>
     );
 

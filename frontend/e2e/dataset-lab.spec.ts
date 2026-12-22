@@ -109,12 +109,13 @@ test("LAB-04 (#354): dataset erkin laboratoriyasi yorug' va qorong'i rejimda", a
     page.getByRole("heading", { name: /Iris gullari/ }),
   ).toBeVisible();
   await expect(page.getByText(messages["datasetLab.ungraded"])).toBeVisible();
+  await expect(page.getByText("import mlab")).toBeVisible();
   await expect(page.getByText('df = mlab.load("iris")')).toBeVisible();
   await expect(page.getByText("df.head()")).toBeVisible();
 
   // Tahrirlash va Shift+Enter bilan saqlashni ishga tushirish
   const editor = page.getByRole("textbox", { name: "Kod katagi 1" });
-  await editor.click();
+  await editor.locator(".cm-line").last().click();
   await page.keyboard.press("End");
   await page.keyboard.type("\ndf.shape");
   await page.keyboard.press("Shift+Enter");

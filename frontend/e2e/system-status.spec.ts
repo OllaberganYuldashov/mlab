@@ -54,6 +54,10 @@ test("ADM-03: super admin tizim holati kartochkalarini ko'radi va yangilaydi", a
   await expect(services).toHaveAttribute("data-status", "ok");
   await expect(queue).toHaveAttribute("data-status", "warn");
   await expect(ai).toHaveAttribute("data-status", "fail");
+  // #575 (ADM-05): mock'dagi `checked_at` eski — brauzer soati bilan farq katta, NTP maslahati chiqadi.
+  const clock = page.getByRole("region", { name: messages["system.clock"] });
+  await expect(clock).toHaveAttribute("data-status", "warn");
+  await expect(clock).toContainText("w32tm /resync");
 
   // Qorong'i rejimda ham ko'rinadi
   await page.getByRole("button", { name: messages["theme.label"] }).click();

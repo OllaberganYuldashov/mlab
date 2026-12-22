@@ -11,15 +11,13 @@ import pytest
 from django.core.cache import cache
 
 from apps.courses.content import ContentError
-from apps.courses.models import Topic
 from apps.grading import results, service
-from apps.grading.content import import_labs, load_labs
-from apps.grading.models import Assignment, Submission, Understanding, Variant
+from apps.grading.content import load_labs
+from apps.grading.models import Submission, Understanding, Variant
 from apps.grading.sandbox import fake
 from apps.sections.models import Membership
 from tests.grading.test_agr_02_submit_api import URL, _peer, _post
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
-from tests.labs.test_lab_05_autosave import _approved, _client
+from tests.labs.test_lab_05_autosave import _client
 from tests.sections.factories import make_instructor
 
 pytestmark = pytest.mark.django_db
@@ -46,14 +44,8 @@ def _clean() -> Iterator[None]:
 
 
 @pytest.fixture
-def membership(content: Path) -> Membership:  # noqa: F811
-    for file in (content / "labs/A01-pandas/variants").glob("*.yaml"):
-        file.write_text(file.read_text(encoding="utf-8") + QUESTIONS, encoding="utf-8")
-    membership = _approved()
-    Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)
-    import_labs(content, membership.section.course)
-    Assignment.objects.update(topic_code="M01")
-    return membership
+def membership(membership_with_questions: Membership) -> Membership:
+    return membership_with_questions
 
 
 def _graded(membership: Membership) -> dict[str, Any]:
@@ -74,7 +66,7 @@ def _answer(membership: Membership, sid: int, answers: Any) -> Any:
     )
 
 
-def test_int_02_import_validates_questions(content: Path) -> None:  # noqa: F811
+def test_int_02_import_validates_questions(content: Path) -> None:
     variant = content / "labs/A01-pandas/variants/basic-1.yaml"
     base = variant.read_text(encoding="utf-8")
     variant.write_text(base + QUESTIONS, encoding="utf-8")

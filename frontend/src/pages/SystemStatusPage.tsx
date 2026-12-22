@@ -5,6 +5,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import { showTime } from "../datetime";
 import { type MessageKey, t } from "../i18n";
 import { Skeleton } from "../ui";
+import { CLOCK_SKEW_WARN_SECONDS, clockSkewSeconds } from "./clockSkew";
 
 export type CardLevel = ApiSchema<"HealthEnum">;
 export type SystemStatusData = ApiSchema<"SystemStatus">;
@@ -52,17 +53,19 @@ function StatusCard({
   );
 }
 
-async function fetchStatus(): Promise<SystemStatusData | null> {
+type LoadedStatus = SystemStatusData & { skew: number };
+
+async function fetchStatus(): Promise<LoadedStatus | null> {
   try {
     const res = await api<SystemStatusData>("/api/admin/system-status");
-    return res.ok ? res.data : null;
+    return res.ok ? { ...res.data, skew: clockSkewSeconds(res.data.checked_at, Date.now()) } : null;
   } catch {
     return null;
   }
 }
 
 export default function SystemStatusPage() {
-  const [data, setData] = useState<SystemStatusData | null>(null);
+  const [data, setData] = useState<LoadedStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -95,6 +98,9 @@ export default function SystemStatusPage() {
     }
     setLoading(false);
   }
+
+  const clockLevel: CardLevel =
+    data && Math.abs(data.skew) > CLOCK_SKEW_WARN_SECONDS ? "warn" : "ok";
 
   const servicesLevel: CardLevel =
     data && data.services.db === "ok" && data.services.redis === "ok" ? "ok" : "fail";
@@ -191,6 +197,15 @@ export default function SystemStatusPage() {
               {t("system.disk.size", {
                 free: formatGiB(data.disk.free_bytes),
                 total: formatGiB(data.disk.total_bytes),
+              })}
+            </p>
+          </StatusCard>
+
+          <StatusCard id="clock" title={t("system.clock")} level={clockLevel}>
+            <p>{t("system.clock.server", { time: showTime(data.checked_at) })}</p>
+            <p className={clockLevel === "ok" ? "muted" : undefined}>
+              {t(clockLevel === "ok" ? "system.clock.ok" : "system.clock.skew", {
+                seconds: Math.abs(data.skew),
               })}
             </p>
           </StatusCard>

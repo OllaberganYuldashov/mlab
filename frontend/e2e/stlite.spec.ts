@@ -66,7 +66,9 @@ test("LAB-08: stlite veb ilova", async ({ page }) => {
   const run = page.getByRole("button", { name: messages["lab.app.run"] });
   await expect(run).toBeVisible();
 
-  await page.getByRole("textbox", { name: "Kod katagi 1" }).click();
+  const cell = page.getByRole("textbox", { name: "Kod katagi 1" });
+  await cell.click();
+  await page.keyboard.press("ControlOrMeta+a");
   await page.keyboard.type(
     "# app.py\nimport streamlit as st\nimport mlab\ndf = mlab.load('iris')\nst.title('Iris bashorat')\nx = st.number_input('Uzunlik', value=3)\nst.metric('Natija', x * 2)\nst.write(f'Qatorlar: {len(df)}')\n",
   );

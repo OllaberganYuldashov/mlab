@@ -55,6 +55,20 @@ export function pageTitleForPath(path: string): string {
     return format(t("lecture.pageTitle", { code: topicMatch[1] }));
   }
 
+  const previewLabMatch = /^\/sections\/\d+\/preview\/labs\/([A-Z][0-9]{2})$/.exec(path);
+  if (previewLabMatch?.[1]) {
+    return format(
+      `${t("preview.badge")} · ${t("lab.title.page", { code: previewLabMatch[1] })}`,
+    );
+  }
+
+  const previewQuizMatch = /^\/sections\/\d+\/preview\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(path);
+  if (previewQuizMatch?.[1]) {
+    return format(
+      `${t("preview.badge")} · ${t("quiz.title", { code: previewQuizMatch[1] })}`,
+    );
+  }
+
   if (/^\/sections\/\d+\/monitor$/.test(path)) {
     return format(t("nav.monitor"));
   }

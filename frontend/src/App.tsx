@@ -290,6 +290,30 @@ export default function App() {
         />
       );
     }
+    const previewLabMatch = /^\/sections\/(\d+)\/preview\/labs\/([A-Z][0-9]{2})$/.exec(
+      forcedPath,
+    );
+    if (previewLabMatch?.[1] && previewLabMatch?.[2] && isStaffRole(me?.role)) {
+      return (
+        <LabPage
+          key={`preview-${previewLabMatch[1]}-${previewLabMatch[2]}`}
+          code={previewLabMatch[2]}
+          previewSectionId={Number(previewLabMatch[1])}
+        />
+      );
+    }
+    const previewQuizMatch = /^\/sections\/(\d+)\/preview\/topics\/([A-Z][0-9]{2})\/quiz$/.exec(
+      forcedPath,
+    );
+    if (previewQuizMatch?.[1] && previewQuizMatch?.[2] && isStaffRole(me?.role)) {
+      return (
+        <QuizPage
+          key={`preview-${previewQuizMatch[1]}-${previewQuizMatch[2]}`}
+          code={previewQuizMatch[2]}
+          previewSectionId={Number(previewQuizMatch[1])}
+        />
+      );
+    }
     const monitorMatch = /^\/sections\/(\d+)\/monitor$/.exec(forcedPath);
     if (monitorMatch && isStaffRole(me?.role)) {
       return (

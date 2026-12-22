@@ -245,25 +245,37 @@ test("NFR-12 (#585): e'lon dblclick bitta e'lon yaratadi, xavfli amallar tasdiq 
     .click();
   await expect(chatRegion).toContainText(messages["chat.deleted"]);
 
-  // 3. Oynani yopish -> tasdiq dialogi
+  // 3. Oynani yopish (Sozlash dialogi -> Yopiq -> Saqlash) -> tasdiq dialogi
   await page
     .getByRole("tab", { name: messages["section.tab.windows"] })
     .click();
   const row = page.getByRole("row", { name: /M01 Kirish/ });
-  const closeBtn = row.getByRole("button", { name: messages["windows.close"] });
-  await expect(closeBtn).toHaveClass(/btn-danger-outline/);
-  await closeBtn.click();
+  const configureBtn = row.getByRole("button", {
+    name: messages["windows.configure"],
+  });
+  await configureBtn.click();
+  const cfgDialog = page.getByRole("dialog");
+  await cfgDialog.getByRole("radio", { name: messages["windows.closed"] }).check();
+  await cfgDialog
+    .getByRole("button", { name: messages["windows.dialog.save"] })
+    .click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: messages["announcements.cancel"] })
     .click();
   await expect(row).toContainText(messages["windows.open"]);
 
-  await closeBtn.click();
-  await page
-    .getByRole("dialog")
-    .getByRole("button", { name: messages["windows.closeConfirmOk"] })
+  await configureBtn.click();
+  const cfgDialog2 = page.getByRole("dialog");
+  await cfgDialog2.getByRole("radio", { name: messages["windows.closed"] }).check();
+  await cfgDialog2
+    .getByRole("button", { name: messages["windows.dialog.save"] })
     .click();
+  const closeConfirmBtn = page
+    .getByRole("dialog")
+    .getByRole("button", { name: messages["windows.closeConfirmOk"] });
+  await expect(closeConfirmBtn).toHaveClass(/\bbtn-danger\b/);
+  await closeConfirmBtn.click();
   await expect(row).toContainText(messages["windows.closed"]);
 
   // 4. AI tutor -> role="switch"

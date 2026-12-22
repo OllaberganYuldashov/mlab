@@ -20,8 +20,14 @@ export function newCellId(): string {
   return `c${Date.now().toString(36)}${counter.toString(36)}`;
 }
 
+/** LAB-04 (#597): saqlangan ish bo'lmaganda boshlang'ich katak `import mlab` bilan ochiladi. */
+export const LAB_STARTER_SOURCE = "import mlab\n";
+
 export function emptyNotebook(): Notebook {
-  return { format: 1, cells: [{ id: newCellId(), type: "code", source: "" }] };
+  return {
+    format: 1,
+    cells: [{ id: newCellId(), type: "code", source: LAB_STARTER_SOURCE }],
+  };
 }
 
 export function datasetStarterNotebook(name: string): Notebook {
@@ -31,7 +37,7 @@ export function datasetStarterNotebook(name: string): Notebook {
       {
         id: newCellId(),
         type: "code",
-        source: `df = mlab.load(${JSON.stringify(name)})\ndf.head()`,
+        source: `import mlab\ndf = mlab.load(${JSON.stringify(name)})\ndf.head()`,
       },
     ],
   };

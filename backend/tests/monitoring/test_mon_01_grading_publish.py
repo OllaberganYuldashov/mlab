@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
-from pathlib import Path
 from typing import Any
 from unittest import mock
 
@@ -13,13 +12,11 @@ from django.core.cache import cache
 from apps.accounts.models import Role
 from apps.courses.models import Topic
 from apps.grading import service
-from apps.grading.content import import_labs
-from apps.grading.models import Assignment, Submission
+from apps.grading.models import Submission
 from apps.grading.sandbox import fake
 from apps.sections.models import Membership
 from apps.sections.window_views import change_window
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved, _client
 
 pytestmark = pytest.mark.django_db
@@ -32,15 +29,6 @@ def _clean() -> Iterator[None]:
     fake.calls.clear()
     yield
     cache.clear()
-
-
-@pytest.fixture
-def membership(content: Path) -> Membership:  # noqa: F811
-    membership = _approved()
-    Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)
-    import_labs(content, membership.section.course)
-    Assignment.objects.update(topic_code="M01")
-    return membership
 
 
 def _submit(membership: Membership) -> int:

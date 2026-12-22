@@ -36,7 +36,7 @@ interface LocalCopy {
 }
 
 const PREFIX = "mlab:lab:";
-const SESSION_PREFIXES = [PREFIX, "mlab:quiz:queue:"];
+const SESSION_PREFIXES = [PREFIX, "mlab:quiz:queue:", "mlab:quiz:preview:"];
 const SESSION_KEYS = new Set(["mlab:announcements:seen"]);
 const key = (code: string) => `${PREFIX}${code}`;
 

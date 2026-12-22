@@ -226,11 +226,10 @@ describe("NFR-12 (#585): xavfli tugmalar uslubi, tasdiq dialoglari va AI switch"
     const m02Row = (await screen.findByText("M02 Regressiya")).closest(
       "tr",
     ) as HTMLElement;
-    const closeBtn = within(m02Row).getByRole("button", {
-      name: messages["windows.close"],
+    const configureBtn = within(m02Row).getByRole("button", {
+      name: messages["windows.configure"],
     });
-    expect(closeBtn).toHaveClass("btn-danger-outline");
-    expect(closeBtn).not.toHaveClass("btn-danger");
+    expect(configureBtn).not.toHaveClass("btn-danger");
 
     const removeDeadlineBtn = await screen.findByRole("button", {
       name: messages["deadlines.remove"],
@@ -295,11 +294,18 @@ describe("NFR-12 (#585): xavfli tugmalar uslubi, tasdiq dialoglari va AI switch"
     const m02Row = (await screen.findByText("M02 Regressiya")).closest(
       "tr",
     ) as HTMLElement;
-    const closeBtn = within(m02Row).getByRole("button", {
-      name: messages["windows.close"],
+    const configureBtn = within(m02Row).getByRole("button", {
+      name: messages["windows.configure"],
     });
 
-    await user.click(closeBtn);
+    await user.click(configureBtn);
+    const configDialog = await screen.findByRole("dialog");
+    await user.click(
+      within(configDialog).getByRole("radio", { name: messages["windows.closed"] }),
+    );
+    await user.click(
+      within(configDialog).getByRole("button", { name: messages["windows.dialog.save"] }),
+    );
     const dialog = await screen.findByRole("dialog");
     expect(dialog).toHaveTextContent("M02");
     expect(calls.some((c) => c.path.endsWith("/close"))).toBe(false);
@@ -312,7 +318,14 @@ describe("NFR-12 (#585): xavfli tugmalar uslubi, tasdiq dialoglari va AI switch"
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(calls.some((c) => c.path.endsWith("/close"))).toBe(false);
 
-    await user.click(closeBtn);
+    await user.click(configureBtn);
+    const configDialog2 = await screen.findByRole("dialog");
+    await user.click(
+      within(configDialog2).getByRole("radio", { name: messages["windows.closed"] }),
+    );
+    await user.click(
+      within(configDialog2).getByRole("button", { name: messages["windows.dialog.save"] }),
+    );
     const dialog2 = await screen.findByRole("dialog");
     const confirmBtn = within(dialog2).getByRole("button", {
       name: messages["windows.closeConfirmOk"],
@@ -577,21 +590,37 @@ describe("NFR-12 (#585): takroriy bosishdan (dblclick) busy himoyasi", () => {
     const m01Row = (await screen.findByText("M01 Kirish")).closest(
       "tr",
     ) as HTMLElement;
-    const openBtn = within(m01Row).getByRole("button", {
-      name: messages["windows.openNow"],
+    await user.click(
+      within(m01Row).getByRole("button", {
+        name: messages["windows.configure"],
+      }),
+    );
+    const m01Dialog = await screen.findByRole("dialog");
+    await user.click(
+      within(m01Dialog).getByRole("radio", { name: messages["windows.openNow"] }),
+    );
+    const saveBtn = within(m01Dialog).getByRole("button", {
+      name: messages["windows.dialog.save"],
     });
-    await user.dblClick(openBtn);
-    expect(openBtn).toBeDisabled();
+    await user.dblClick(saveBtn);
+    expect(saveBtn).toBeDisabled();
     expect(counts["POST /api/sections/5/windows/M01/open-now"]).toBe(1);
 
     openGate.resolve(jsonResponse(WINDOW_ROWS[1]));
-    await waitFor(() => expect(openBtn).not.toBeDisabled());
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
     const m02Row = (await screen.findByText("M02 Regressiya")).closest(
       "tr",
     ) as HTMLElement;
     await user.click(
-      within(m02Row).getByRole("button", { name: messages["windows.close"] }),
+      within(m02Row).getByRole("button", { name: messages["windows.configure"] }),
+    );
+    const m02Dialog = await screen.findByRole("dialog");
+    await user.click(
+      within(m02Dialog).getByRole("radio", { name: messages["windows.closed"] }),
+    );
+    await user.click(
+      within(m02Dialog).getByRole("button", { name: messages["windows.dialog.save"] }),
     );
     const confirmBtn = within(await screen.findByRole("dialog")).getByRole(
       "button",

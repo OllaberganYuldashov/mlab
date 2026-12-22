@@ -9,7 +9,6 @@ Ikki tekshiruv:
 
 from __future__ import annotations
 
-import json
 from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
@@ -19,7 +18,6 @@ import pytest
 from django.core.cache import cache
 from django.urls import get_resolver
 from django.utils import timezone
-from drf_spectacular.generators import SchemaGenerator
 from jsonschema import Draft202012Validator  # type: ignore[import-untyped]
 from rest_framework import serializers
 from rest_framework.test import APIClient
@@ -33,7 +31,6 @@ from apps.grading.variants import assign
 from apps.sections.models import IndependentDeadline
 from tests.accounts.factories import make_user
 from tests.accounts.test_auth_01_register_api import _payload as _register_payload
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved, _client
 
 pytestmark = pytest.mark.django_db
@@ -63,13 +60,6 @@ def _to_jsonschema(node: Any) -> Any:
     if node.get("nullable"):
         return {"anyOf": [out, {"type": "null"}]}
     return out
-
-
-@pytest.fixture(scope="module")
-def openapi() -> dict[str, Any]:
-    generator = SchemaGenerator()  # type: ignore[no-untyped-call]
-    schema = generator.get_schema(request=None, public=True)  # type: ignore[no-untyped-call]
-    return dict(json.loads(json.dumps(schema, default=str)))
 
 
 def _check(
@@ -191,7 +181,7 @@ def test_nfr_08_contract_student_endpoints(openapi: dict[str, Any]) -> None:
 
 def test_nfr_08_contract_grading_endpoints(
     openapi: dict[str, Any],
-    content: Path,  # noqa: F811
+    content: Path,
 ) -> None:
     membership = _approved()
     Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)

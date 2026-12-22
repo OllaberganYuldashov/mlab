@@ -37,6 +37,7 @@ Har run oxirida `JOURNAL.md`ga qisqa yozuv qo'shiladi.
 | `sections.md` ✅ | I1 | Guruhlar, a'zolik invariantlari, oynalar va vaqt, real vaqt |
 | `sandbox.md` ✅ | I3 | Talaba kodi serverda xavfsiz tekshirilishi (konteyner, navbat, launcher) |
 | `pyodide.md` ✅ | I2 | Python brauzerda qanday ishlaydi |
+| `lan-pilot.md` ✅ | I6 | **LAN pilot: o'z kompyuteringiz server** — HTTP profili, soat (NTP), firewall, smoke test (#575) |
 | `local-run.md` ✅ | I3 | **Loyihani o'z kompyuteringizda (Windows) bitta buyruq bilan ishlatish** |
 | `sandbox.md` | I3 | Begona kodni xavfsiz bajarish |
 | `autograder.md` | I3 | Ko'rinadigan va yashirin testlar |
