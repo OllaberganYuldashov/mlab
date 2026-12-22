@@ -175,14 +175,16 @@ test("NFR-15 (#591): 375 px da /datasets, /profile, /glossary toshmaydi va heade
 
   // Ixcham mobil header menyusi: yopiq holatda nav ko'rinmaydi, klaviatura (Enter) bilan ochiladi, Escape bilan yopiladi
   const nav = page.locator("#site-main-nav");
-  const menuBtn = page.getByRole("button", { name: messages["header.menuOpen"] });
+  const menuBtn = page.locator("button[aria-controls='site-main-nav']");
   await expect(menuBtn).toBeVisible();
+  await expect(menuBtn).toHaveAttribute("aria-label", messages["header.menuOpen"]);
   await expect(menuBtn).toHaveAttribute("aria-expanded", "false");
   await expect(nav).toBeHidden();
 
   await menuBtn.focus();
   await page.keyboard.press("Enter");
   await expect(menuBtn).toHaveAttribute("aria-expanded", "true");
+  await expect(menuBtn).toHaveAttribute("aria-label", messages["header.menuClose"]);
   await expect(nav).toBeVisible();
   await expect(nav.getByRole("link", { name: messages["nav.glossary"] })).toBeVisible();
   await expectNoHorizontalOverflow(page, "/datasets (menu open)");
