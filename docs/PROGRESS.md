@@ -4,9 +4,9 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Sariq → tuzatildi** (2026-12-22): #701 dan keyin main CI (`706ae10`) "CODEMAP eskirmagan" qadamida yiqildi;
-  `docs/CODEMAP.md` PR #705 da yangilandi (1-urinish). Oxirgi to'liq lokal testlar — `63fbbdc` da: backend 2408 (96,4%),
-  frontend 508 (93,5%), e2e 117. Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
+- Holat: **Yashil** (2026-12-22): main CI yashil (`3461711`, PR #743). Lokal, shu kodda: backend 2461 test (96%),
+  frontend 624 (93,1%), e2e 108. Yopiq kontent (PR #739): backend 18, yechimlar 225/225, e2e 15 — yashil.
+  Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
 
 ## Hozirgi holat
@@ -18,16 +18,18 @@
 - **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza, yangi mavzu tartibi, A07 → M09, A14 → M19. 7 mavzuda (M03, M06, M10, M13,
   M18, M20, M22) mos vidjet yo'q — istisno testda. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19.
 - **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
-  Gemini 12-13 dan beri faol emas. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
+  12-20 gacha Gemini faol emas edi. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
 - **2026-12-21 run H:** #593 (PR #692), #600 (PR #696). **Run I:** #606 (`/chat`: mute/pin, Enter, drag-drop, PR #691),
   #609 (`/rating`: "Sizning o'rningiz", top-3, davr, ±5, maxfiylik, PR #698); `frontend/node_modules` symlink'i olindi.
 - **2026-12-21 run 1/2:** #575 LAN pilot (PR #701, 12-22 da main'da); #702 jurnal modali race (PR #703).
 - **2026-12-22 run 2/2:** kod yo'q; bog'liqligi yopilgan #320, #590, #604, #605 `ready` qilindi.
+- **2026-12-22, Gemini PR'lari main'da:** #597, #604, #605, #607, #676 (bundle PR #743), #631 (PR #739). Ko'rib chiqishda: chatdan
+  nusxalangan o'qituvchi kodi endi `paste_blocked` deb yozilmaydi (muallif rolini server tekshiradi).
 
 ## Keyingi task
 - Claude: **#320** (I5 yakuni), #724 — `effort:high`; #722, #723, #726 — `medium`; #725 — `low`.
   `needs:owner` + `ready`: #721 (SRS), #727 (sandbox).
-- Gemini: ko'rib chiqish kutilmoqda — PR #713, #734, #736, #738–#740; #729–#733 `blocked`.
+- Gemini: `ready` issue yo'q — #729–#733 va #592 `blocked`; navbatni Claude to'ldiradi.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
