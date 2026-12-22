@@ -19,6 +19,8 @@
   "header.unread": "{n} ta o'qilmagan e'lon",
   "header.userMenu": "Foydalanuvchi menyusi",
   "header.profile": "Profil",
+  "header.menuOpen": "Menyu",
+  "header.menuClose": "Menyuni yopish",
   "role.student": "Talaba",
   "role.instructor": "O'qituvchi",
   "role.admin": "Administrator",

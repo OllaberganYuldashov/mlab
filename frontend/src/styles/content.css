@@ -139,12 +139,14 @@
 
 .dataset-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
 
 pre {
   overflow-x: auto;
+  max-width: 100%;
   background: var(--code-bg);
   color: var(--code-text);
   padding: var(--space-3);
@@ -661,6 +663,10 @@ pre {
   font-size: var(--text-xs);
 }
 
+.glossary-page {
+  min-width: 0;
+}
+
 .glossary-toolbar {
   margin: var(--space-4) 0 var(--space-3);
 }
@@ -676,11 +682,13 @@ pre {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .glossary-search-input {
   flex: 1 1 16rem;
-  max-width: 28rem;
+  min-width: 0;
+  max-width: min(28rem, 100%);
 }
 
 .glossary-letters {
@@ -710,7 +718,14 @@ pre {
 
 .glossary-groups {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
+}
+
+.glossary-group {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .glossary-letter-heading {
@@ -722,12 +737,14 @@ pre {
 .glossary-list {
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
 }
 
 .glossary-entry {
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--line);
+  min-width: 0;
 }
 
 .glossary-entry:last-child {
@@ -739,10 +756,13 @@ pre {
   font-weight: 700;
   font-size: var(--text-lg);
   margin-bottom: var(--space-1);
+  overflow-wrap: anywhere;
 }
 
 .glossary-def {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .glossary-def p {
@@ -758,6 +778,7 @@ pre {
   background: var(--surface-subtle);
   border-left: 3px solid var(--primary);
   border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
 }
 
 .glossary-topics {

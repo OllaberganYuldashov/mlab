@@ -220,6 +220,10 @@ main:focus:not(:focus-visible) {
   border-radius: var(--radius-pill);
 }
 
+.header-menu-toggle {
+  display: none;
+}
+
 /* GAM-02 (#608): daraja va XP chipi — profilga havola, pastida keyingi darajagacha progress. */
 .xp-chip {
   display: inline-flex;
@@ -268,6 +272,7 @@ main:focus:not(:focus-visible) {
 /* GAM-03 (#608): profildagi nishonlar. */
 .badge-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -276,18 +281,23 @@ main:focus:not(:focus-visible) {
 
 .badge-item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
 }
 
 .badge-item-icon {
   font-size: var(--text-xl);
+  flex: none;
 }
 
 .badge-item-text {
   display: grid;
-  flex: 1;
+  flex: 1 1 10rem;
+  min-width: 0;
   font-size: var(--text-sm);
+  overflow-wrap: anywhere;
 }
 
 .badge-item-locked .badge-item-icon {
@@ -354,6 +364,7 @@ main:focus:not(:focus-visible) {
   top: calc(100% + var(--space-2));
   z-index: 50;
   min-width: 13rem;
+  max-width: calc(100vw - var(--space-6));
   padding: var(--space-2);
   background: var(--surface);
   color: var(--text);
@@ -366,12 +377,73 @@ main:focus:not(:focus-visible) {
 }
 
 .header-popover-wide {
-  min-width: 19rem;
-  max-width: 24rem;
+  min-width: min(19rem, calc(100vw - var(--space-6)));
+  max-width: min(24rem, calc(100vw - var(--space-6)));
 }
 
 .header-popover :focus-visible {
   outline-color: var(--focus);
+}
+
+/* NFR-15 (#591, D-17): <= 720 px da ixcham header menyusi va tor ekranda popover sig'imi */
+@media (max-width: 720px) {
+  .site-header-inner {
+    position: relative;
+    gap: var(--space-2);
+  }
+
+  .header-left {
+    display: contents;
+  }
+
+  .site-brand {
+    order: 1;
+  }
+
+  .header-menu-toggle {
+    display: inline-flex;
+    order: 2;
+  }
+
+  .header-actions {
+    order: 3;
+    margin-left: auto;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .site-nav {
+    display: none;
+    order: 4;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding-top: var(--space-2);
+    border-top: 1px solid color-mix(in srgb, var(--nav-text) 25%, transparent);
+  }
+
+  .site-nav.site-nav-open {
+    display: flex;
+  }
+
+  .site-nav a {
+    display: block;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+  }
+}
+
+@media (max-width: 480px) {
+  .header-menu-wrap,
+  .theme-switcher {
+    position: static;
+  }
+
+  .header-popover {
+    right: var(--space-3);
+    top: calc(100% - var(--space-1));
+  }
 }
 
 .user-menu-head {
@@ -609,6 +681,7 @@ button:disabled,
   gap: var(--space-1);
   margin-bottom: var(--space-4);
   max-width: var(--container-narrow);
+  min-width: 0;
 }
 
 .field-hint {
@@ -629,6 +702,8 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 select,
 textarea {
   font: inherit;
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-2);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -717,6 +792,8 @@ textarea:disabled {
   gap: var(--space-2);
   margin: var(--space-2) 0 var(--space-3);
   font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .auth-card {
@@ -865,6 +942,8 @@ textarea:disabled {
 
 .compact-table-wrap {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--radius);
 }
@@ -947,6 +1026,13 @@ textarea:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
+  min-width: 0;
+}
+
+.links > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Kartochkalar */
@@ -954,7 +1040,7 @@ textarea:disabled {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -964,6 +1050,8 @@ textarea:disabled {
   border-radius: var(--radius);
   padding: var(--space-4);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card h2,
@@ -1057,6 +1145,8 @@ main section {
 
 .scroll-x {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* O'qituvchi bosh sahifasi: guruhlar xulosasi (UI-12 #356) */
@@ -1132,7 +1222,14 @@ main section {
 
 .dataset-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
+}
+
+.dataset-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .dataset-card h2 {
@@ -1146,6 +1243,7 @@ main section {
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
+  min-width: 0;
 }
 
 .dataset-figure {
@@ -1164,6 +1262,8 @@ main section {
 
 .dataset-block {
   margin: var(--space-3) 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dataset-block h3 {
@@ -1174,6 +1274,7 @@ main section {
 .dataset-columns {
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   font-size: var(--text-sm);
 }
@@ -1182,15 +1283,26 @@ main section {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .dataset-columns dt {
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .dataset-columns dd {
   margin: 0;
   color: var(--muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dataset-meta-link {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Guruh sahifasi tablari (UI-11 #355) */
@@ -1266,7 +1378,7 @@ main section {
 
 .status-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
@@ -1345,6 +1457,8 @@ main section {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .breadcrumbs-item + .breadcrumbs-item::before {
@@ -1449,7 +1563,7 @@ main section {
 
 .score-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -1527,6 +1641,8 @@ main section {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .file-picker-input:focus-visible + .file-picker-btn {
@@ -1543,7 +1659,9 @@ main section {
 .file-picker-name {
   font-size: var(--text-sm);
   color: var(--muted);
-  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Baholash jurnali (GRD-04, GRD-03; #305) */
@@ -1656,9 +1774,10 @@ main section {
   border: 1px solid var(--line);
 }
 
-/* Profil sahifasi (AUTH-09 #366) */
+/* Profil sahifasi (AUTH-09 #366; NFR-15 #591) */
 .profile-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
   max-width: 44rem;
 }
@@ -1672,13 +1791,16 @@ main section {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-5);
+  min-width: 0;
 }
 
 .profile-kv {
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
-  flex: 1 1 16rem;
+  flex: 1 1 14rem;
+  min-width: 0;
 }
 
 .profile-kv > div {
@@ -1686,6 +1808,7 @@ main section {
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .profile-kv dt {
@@ -1697,6 +1820,8 @@ main section {
 .profile-kv dd {
   margin: 0;
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .profile-mono {
@@ -1729,7 +1854,7 @@ main section {
 
 .reports-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
   gap: var(--space-4);
   margin-top: var(--space-4);
 }
@@ -1788,7 +1913,7 @@ main section {
 .mydata-kv {
   margin: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
   gap: var(--space-3);
   font-size: var(--text-sm);
 }
@@ -1926,7 +2051,7 @@ main section {
 
 .student-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr));
   gap: var(--space-4);
   align-items: start;
 }
