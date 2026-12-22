@@ -19,6 +19,8 @@ const NEXT_ROUTES: RegExp[] = [
   /^\/labs\/[A-Z][0-9]{2}$/,
   /^\/datasets\/[a-z0-9_]{1,64}\/lab$/,
   /^\/sections\/\d{1,10}(\/(members|settings|windows|chat|gradebook|integrity|monitor))?$/,
+  /^\/sections\/\d{1,10}\/preview\/labs\/[A-Z][0-9]{2}$/,
+  /^\/sections\/\d{1,10}\/preview\/topics\/[A-Z][0-9]{2}\/quiz$/,
   /^\/join\/[A-Za-z0-9_-]{16,64}$/,
 ];
 

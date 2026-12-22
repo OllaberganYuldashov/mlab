@@ -429,6 +429,29 @@ textarea:disabled {
   color: var(--info);
 }
 
+/* AGR-10 (#604): o'qituvchi ko'rib chiqish rejimi doimiy banneri */
+.preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-2) 0 var(--space-3);
+  font-weight: 600;
+}
+
+.preview-banner-text {
+  min-width: 0;
+}
+
+.preview-banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
 .error {
   color: var(--bad);
 }

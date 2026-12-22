@@ -3,6 +3,7 @@ import { api, type ApiSchema } from "../api";
 import ConfirmDialog from "../ConfirmDialog";
 import { localToIso, showTime } from "../datetime";
 import { t } from "../i18n";
+import { Link } from "../Link";
 import { errorText } from "./errorText";
 import { Deadlines, WeeklyPlan } from "./SectionSchedule";
 
@@ -155,6 +156,24 @@ function WindowRow({
           </button>
         </div>
       </td>
+      <td>
+        <div className="links window-preview-actions">
+          <Link
+            className="btn btn-secondary btn-sm"
+            to={`/sections/${sectionId}/preview/labs/${code}`}
+            aria-label={t("preview.windowLabAria", { code })}
+          >
+            {t("preview.windowLab")}
+          </Link>
+          <Link
+            className="btn btn-secondary btn-sm"
+            to={`/sections/${sectionId}/preview/topics/${code}/quiz`}
+            aria-label={t("preview.windowQuizAria", { code })}
+          >
+            {t("preview.windowQuiz")}
+          </Link>
+        </div>
+      </td>
     </tr>
   );
 }
@@ -226,6 +245,7 @@ export default function SectionWindowsPanel({
                 <th scope="col">{t("windows.col.topic")}</th>
                 <th scope="col">{t("windows.col.state")}</th>
                 <th scope="col">{t("windows.col.actions")}</th>
+                <th scope="col">{t("preview.cta")}</th>
               </tr>
             </thead>
             <tbody>

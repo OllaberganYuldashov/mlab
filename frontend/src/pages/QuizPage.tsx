@@ -3,6 +3,7 @@ import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { usePresence } from "../live/presence";
+import PreviewBanner from "../PreviewBanner";
 import {
   parseSequenceLock,
   type SequenceLockInfo,
@@ -16,13 +17,20 @@ type Summary = ApiSchema<"QuizSummary">;
 
 const LETTERS = "ABCDEF";
 
-function queueKey(attemptId: number): string {
-  return `mlab:quiz:queue:${attemptId}`;
+function queueKey(attemptId: number, previewSectionId?: number): string {
+  return previewSectionId !== undefined
+    ? `mlab:quiz:preview:${previewSectionId}:queue:${attemptId}`
+    : `mlab:quiz:queue:${attemptId}`;
 }
 
-function readQueue(attemptId: number): Record<number, number> {
+function readQueue(
+  attemptId: number,
+  previewSectionId?: number,
+): Record<number, number> {
   try {
-    const raw = window.localStorage.getItem(queueKey(attemptId));
+    const raw = window.localStorage.getItem(
+      queueKey(attemptId, previewSectionId),
+    );
     if (!raw) return {};
     const parsed = JSON.parse(raw) as Record<string, unknown>;
     const out: Record<number, number> = {};
@@ -42,12 +50,15 @@ function readQueue(attemptId: number): Record<number, number> {
   }
 }
 
-function writeQueue(attemptId: number, queue: Record<number, number>): void {
+function writeQueue(
+  attemptId: number,
+  queue: Record<number, number>,
+  previewSectionId?: number,
+): void {
   try {
-    if (Object.keys(queue).length === 0)
-      window.localStorage.removeItem(queueKey(attemptId));
-    else
-      window.localStorage.setItem(queueKey(attemptId), JSON.stringify(queue));
+    const key = queueKey(attemptId, previewSectionId);
+    if (Object.keys(queue).length === 0) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, JSON.stringify(queue));
   } catch {
     // yopiq brauzer rejimida e'tiborsiz
   }
@@ -61,11 +72,18 @@ function refusal(data: unknown): string {
   return t("common.unexpectedError");
 }
 
-/** CNT-06 (#349): mavzu testi — javoblarni saqlash, oflayn navbat, taymer (server vaqti bilan), topshirish. */
-export default function QuizPage({ code }: { code: string }) {
+/** CNT-06 (#349), AGR-10 (#604): mavzu testi (talaba va o'qituvchi ko'rib chiqish rejimi). */
+export default function QuizPage({
+  code,
+  previewSectionId,
+}: {
+  code: string;
+  previewSectionId?: number;
+}) {
+  const isPreview = previewSectionId !== undefined;
   const [summary, setSummary] = useState<Summary | null>(null);
   const [attempt, setAttempt] = useState<Attempt | null>(null);
-  usePresence({ kind: "quiz", topic: code }); // #582 (MON-10)
+  usePresence(isPreview ? null : { kind: "quiz", topic: code }); // #582 (MON-10)
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [saveState, setSaveState] = useState<"idle" | "saved" | "offline">(
     "idle",
@@ -76,36 +94,49 @@ export default function QuizPage({ code }: { code: string }) {
   const [now, setNow] = useState(() => Date.now());
   const submitting = useRef(false);
 
-  const flushQueue = useCallback(async (attemptId: number) => {
-    const queued = readQueue(attemptId);
-    if (Object.keys(queued).length === 0) return;
-    try {
-      const res = await api<ApiSchema<"QuizAnswersOut">>(
-        `/api/course/quiz/attempts/${attemptId}/answers`,
-        { method: "PATCH", body: { answers: queued } },
-      );
-      if (res.ok) {
-        if (res.data?.server_time) {
-          setOffset(new Date(res.data.server_time).getTime() - Date.now());
+  const attemptBase = useCallback(
+    (attemptId: number) =>
+      previewSectionId !== undefined
+        ? `/api/sections/${previewSectionId}/preview/quiz/attempts/${attemptId}`
+        : `/api/course/quiz/attempts/${attemptId}`,
+    [previewSectionId],
+  );
+
+  const flushQueue = useCallback(
+    async (attemptId: number) => {
+      const queued = readQueue(attemptId, previewSectionId);
+      if (Object.keys(queued).length === 0) return;
+      try {
+        const res = await api<ApiSchema<"QuizAnswersOut">>(
+          `${attemptBase(attemptId)}/answers`,
+          { method: "PATCH", body: { answers: queued } },
+        );
+        if (res.ok) {
+          if (res.data?.server_time) {
+            setOffset(new Date(res.data.server_time).getTime() - Date.now());
+          }
+          const latest = readQueue(attemptId, previewSectionId);
+          const remaining: Record<number, number> = {};
+          for (const [k, v] of Object.entries(latest)) {
+            const pos = Number(k);
+            if (queued[pos] !== v) remaining[pos] = v;
+          }
+          writeQueue(attemptId, remaining, previewSectionId);
+          setSaveState(
+            Object.keys(remaining).length === 0 ? "saved" : "offline",
+          );
+        } else if (res.status === 409) {
+          writeQueue(attemptId, {}, previewSectionId);
+          setSaveState("idle");
+        } else {
+          setSaveState("offline");
         }
-        const latest = readQueue(attemptId);
-        const remaining: Record<number, number> = {};
-        for (const [k, v] of Object.entries(latest)) {
-          const pos = Number(k);
-          if (queued[pos] !== v) remaining[pos] = v;
-        }
-        writeQueue(attemptId, remaining);
-        setSaveState(Object.keys(remaining).length === 0 ? "saved" : "offline");
-      } else if (res.status === 409) {
-        writeQueue(attemptId, {});
-        setSaveState("idle");
-      } else {
+      } catch {
         setSaveState("offline");
       }
-    } catch {
-      setSaveState("offline");
-    }
-  }, []);
+    },
+    [attemptBase, previewSectionId],
+  );
 
   const showAttempt = useCallback(
     (data: Attempt) => {
@@ -116,21 +147,25 @@ export default function QuizPage({ code }: { code: string }) {
       for (const q of data.questions)
         if (q.chosen != null) chosen[q.position] = q.chosen;
       if (data.submitted_at === null) {
-        const queued = readQueue(data.id);
+        const queued = readQueue(data.id, previewSectionId);
         Object.assign(chosen, queued);
         setAnswers(chosen);
         if (Object.keys(queued).length > 0) void flushQueue(data.id);
       } else {
-        writeQueue(data.id, {});
+        writeQueue(data.id, {}, previewSectionId);
         setAnswers(chosen);
         setSaveState("idle");
       }
     },
-    [flushQueue],
+    [flushQueue, previewSectionId],
   );
 
   const loadSummary = useCallback(async () => {
-    const result = await api<Summary>(`/api/course/topics/${code}/quiz`);
+    const url =
+      previewSectionId !== undefined
+        ? `/api/sections/${previewSectionId}/preview/topics/${code}/quiz`
+        : `/api/course/topics/${code}/quiz`;
+    const result = await api<Summary>(url);
     if (!result.ok) {
       const lock = parseSequenceLock(result);
       if (lock) {
@@ -149,22 +184,20 @@ export default function QuizPage({ code }: { code: string }) {
     setLocked(null);
     setSummary(result.data);
     return result.data;
-  }, [code]);
+  }, [code, previewSectionId]);
 
   useEffect(() => {
     let active = true;
     void (async () => {
       const data = await loadSummary();
       if (!active || !data?.active_attempt) return;
-      const openAttempt = await api<Attempt>(
-        `/api/course/quiz/attempts/${data.active_attempt}`,
-      );
+      const openAttempt = await api<Attempt>(attemptBase(data.active_attempt));
       if (active && openAttempt.ok) showAttempt(openAttempt.data);
     })();
     return () => {
       active = false;
     };
-  }, [loadSummary, showAttempt]);
+  }, [loadSummary, showAttempt, attemptBase]);
 
   const open = attempt !== null && attempt.submitted_at === null;
   const openId = open ? attempt.id : null;
@@ -179,8 +212,11 @@ export default function QuizPage({ code }: { code: string }) {
   function selectAnswer(position: number, optionIndex: number) {
     setAnswers((prev) => ({ ...prev, [position]: optionIndex }));
     if (openId !== null) {
-      const next = { ...readQueue(openId), [position]: optionIndex };
-      writeQueue(openId, next);
+      const next = {
+        ...readQueue(openId, previewSectionId),
+        [position]: optionIndex,
+      };
+      writeQueue(openId, next, previewSectionId);
       void flushQueue(openId);
     }
   }
@@ -189,10 +225,11 @@ export default function QuizPage({ code }: { code: string }) {
     setError(null);
     setLocked(null);
     setSaveState("idle");
-    const result = await api<Attempt>(
-      `/api/course/topics/${code}/quiz/attempts`,
-      { method: "POST" },
-    );
+    const url =
+      previewSectionId !== undefined
+        ? `/api/sections/${previewSectionId}/preview/topics/${code}/quiz/attempts`
+        : `/api/course/topics/${code}/quiz/attempts`;
+    const result = await api<Attempt>(url, { method: "POST" });
     if (result.ok) showAttempt(result.data);
     else {
       const lock = parseSequenceLock(result);
@@ -210,13 +247,10 @@ export default function QuizPage({ code }: { code: string }) {
     setError(null);
     let succeeded = false;
     try {
-      const result = await api<Attempt>(
-        `/api/course/quiz/attempts/${attempt.id}/submit`,
-        {
-          method: "POST",
-          body: { answers },
-        },
-      );
+      const result = await api<Attempt>(`${attemptBase(attempt.id)}/submit`, {
+        method: "POST",
+        body: { answers },
+      });
       if (result.ok) {
         succeeded = true;
         showAttempt(result.data);
@@ -235,7 +269,7 @@ export default function QuizPage({ code }: { code: string }) {
     } finally {
       if (!succeeded) submitting.current = false;
     }
-  }, [attempt, answers, showAttempt, loadSummary]);
+  }, [attempt, answers, attemptBase, showAttempt, loadSummary]);
 
   const left = open ? new Date(attempt.deadline).getTime() - (now + offset) : 0;
 
@@ -263,13 +297,26 @@ export default function QuizPage({ code }: { code: string }) {
   return (
     <main id="main" tabIndex={-1} className="app">
       <Breadcrumbs
-        items={[
-          { label: t("nav.home"), to: "/" },
-          { label: t("nav.topics"), to: "/topics" },
-          { label: code, to: `/topics/${code}` },
-          { label: t("topics.quiz") },
-        ]}
+        items={
+          isPreview
+            ? [
+                { label: t("nav.home"), to: "/" },
+                { label: t("nav.sections"), to: "/sections" },
+                {
+                  label: t("preview.sectionCrumb"),
+                  to: `/sections/${previewSectionId}/windows`,
+                },
+                { label: `${code} — ${t("topics.quiz")}` },
+              ]
+            : [
+                { label: t("nav.home"), to: "/" },
+                { label: t("nav.topics"), to: "/topics" },
+                { label: code, to: `/topics/${code}` },
+                { label: t("topics.quiz") },
+              ]
+        }
       />
+      {isPreview && <PreviewBanner sectionId={previewSectionId} />}
       <h1>{t("quiz.title", { code })}</h1>
       {locked && <SequenceLockedView lock={locked} currentTopic={code} />}
       {error && (
@@ -376,10 +423,12 @@ export default function QuizPage({ code }: { code: string }) {
             })}
           </p>
           <p>
-            {t("quiz.attempts", {
-              used: summary.used_attempts,
-              total: summary.settings.attempts,
-            })}
+            {isPreview
+              ? t("preview.quizAttempts", { used: summary.used_attempts })
+              : t("quiz.attempts", {
+                  used: summary.used_attempts,
+                  total: summary.settings.attempts,
+                })}
           </p>
           {summary.attempts.some((a) => a.score !== null) && (
             <ul className="compact-list">
@@ -396,7 +445,7 @@ export default function QuizPage({ code }: { code: string }) {
                 ))}
             </ul>
           )}
-          {summary.used_attempts < summary.settings.attempts &&
+          {(isPreview || summary.used_attempts < summary.settings.attempts) &&
             summary.available_questions > 0 && (
               <button
                 type="button"
