@@ -259,6 +259,7 @@
 - `frontend/src/Link.tsx`
 - `frontend/src/LogoMark.tsx` — MLab logotipi belgisi (#515): "M" — neyron tarmoq grafi, o'rtadagi urg'u tugun "o'rganish" nuqtasi.
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
+- `frontend/src/PreviewBanner.tsx` — AGR-10 (#604): o'qituvchi ko'rib chiqish rejimi doimiy banneri (lab va test sahifalarida).
 - `frontend/src/SequenceLockedView.tsx` — ACC-13 (#603): qulflangan bosqich ekrani — qulf belgisi, sabab va zarur bosqichga havola.
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
 - `frontend/src/activity/usePageView.ts` — RPT-03 (#508): sahifa ko'rish va onlayn vaqt hodisalarini `/api/me/activity` ga yuborish.
@@ -343,7 +344,7 @@
 - `frontend/src/pages/MyScoresPage.tsx` — GRD-01, GRD-03 (I5-18, #317): talabaning "Mening ballarim" sahifasi (`GET /api/me/score`).
 - `frontend/src/pages/PolicyPage.tsx` — SRS 7-bo'lim siyosat tarkibi. Matn faqat `uz.json` da; versiya backend'dan (`Consent` bilan bir manba).
 - `frontend/src/pages/ProfilePage.tsx` — AUTH-09 (#366): foydalanuvchi profil sahifasi — ma'lumotlarni ko'rish, tahrirlash va rasm yuklash.
-- `frontend/src/pages/QuizPage.tsx` — CNT-06 (#349): mavzu testi — javoblarni saqlash, oflayn navbat, taymer (server vaqti bilan), topshirish.
+- `frontend/src/pages/QuizPage.tsx` — CNT-06 (#349), AGR-10 (#604): mavzu testi (talaba va o'qituvchi ko'rib chiqish rejimi).
 - `frontend/src/pages/RatingPage.tsx` — GAM-04..07 (#609): guruh reytingi sahifasi — "Sizning o'rningiz", top-3 medallari, davr filtri
 - `frontend/src/pages/RegisterPage.tsx`
 - `frontend/src/pages/ReportsPage.tsx` — O'qituvchi hisobotlari sahifasi (RPT-01, RPT-02; I5-12, #311): guruh va talaba Excel/PDF eksporti.
@@ -430,6 +431,7 @@
 - `frontend/e2e/notebook.spec.ts` — LAB-01: haqiqiy CodeMirror va Pyodide — yozish, Shift+Enter, o'zgaruvchi kataklar orasida, grafik, matn katagi.
 - `frontend/e2e/paste.spec.ts` — INT-01, ACC-09: haqiqiy CodeMirror'da paste ushlanadi — chegaradan katta rad etiladi, har paste qayd qilinadi.
 - `frontend/e2e/perf.spec.ts` — NFR-02 (I2-20): laboratoriya ochilishi (taxminiy o'lchov). Sahifa ochilgandan pandas bilan birinchi katak natijasigacha:
+- `frontend/e2e/preview-mode.spec.ts` — AGR-10 (#604): O'qituvchi ko'rib chiqish rejimi (lab va test).
 - `frontend/e2e/profile.spec.ts` — AUTH-09 (#366): profil sahifasi — ma'lumot tahrirlash, rasm yuklash, yuqori panelda avatar (yorug'/qorong'i).
 - `frontend/e2e/pyodide.spec.ts` — LAB-02, LAB-03, ADR-0006: haqiqiy Pyodide (o'z serverdan, `/pyodide/<versiya>/`) prod CSP ostida — chiqish,
 - `frontend/e2e/quiz.spec.ts` — CNT-06 (#349): talaba mavzu testini boshlaydi, javoblar saqlanadi, sahifa yangilansa davom etadi.

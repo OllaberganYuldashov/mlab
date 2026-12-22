@@ -35,6 +35,7 @@ import {
   newCellId,
 } from "../lab/notebook";
 import { Link } from "../Link";
+import PreviewBanner from "../PreviewBanner";
 import { StudentConnection } from "../live/ConnectionIndicator";
 import { usePresence } from "../live/presence";
 import {
@@ -93,15 +94,45 @@ type LabLoadError =
  * LAB-07: laboratoriya sahifasi — chapda topshiriq sharti va qadamlar, o'rtada notebook, o'ngda AI tutor joyi (I4).
  * Oyna yopiq bo'lsa (ACC-02/05) — notebook emas, keyingi ochilish vaqti. Topshiriq formati (assignment.yaml) — I3.
  */
-export default function LabPage({ code }: { code: string }) {
+export default function LabPage({
+  code,
+  previewSectionId,
+}: {
+  code: string;
+  previewSectionId?: number;
+}) {
+  const isPreview = previewSectionId !== undefined;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<LabLoadError | null>(null);
   const [reload, setReload] = useState(0);
-  usePresence({ kind: "lab", topic: code }); // #582 (MON-10)
+  usePresence(isPreview ? null : { kind: "lab", topic: code }); // #582 (MON-10)
 
   useEffect(() => {
     let active = true;
     void (async () => {
+      if (isPreview) {
+        const topics = await api<ApiSchema<"CourseTopics">>("/api/course/topics");
+        if (!active) return;
+        const notebook = emptyNotebook();
+        setError(null);
+        setLoaded({
+          work: {
+            version: 0,
+            notebook,
+            saved_at: null,
+            policy: "practice",
+            paste_limit: 0,
+            proctored: false,
+          },
+          topic: topics.ok
+            ? topics.data.topics.find((x) => x.code === code)
+            : undefined,
+          notebook,
+          version: 0,
+          dirty: false,
+        });
+        return;
+      }
       const [work, topics] = await Promise.all([
         api<Work>(`/api/labs/${code}/work`),
         api<ApiSchema<"CourseTopics">>("/api/course/topics"),
@@ -135,7 +166,7 @@ export default function LabPage({ code }: { code: string }) {
     return () => {
       active = false;
     };
-  }, [code, reload]);
+  }, [code, isPreview, reload]);
 
   // LAB-05: avtosaqlash — har 10 s (o'zgarish bo'lsa), har ishga tushirishda, tarmoq qaytganda, sahifadan chiqishda.
   const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
@@ -153,11 +184,11 @@ export default function LabPage({ code }: { code: string }) {
   const latest = useRef<NotebookState | null>(null);
   // LAB-08: tahrirdan keyin `onChange` yangilaydi; undan oldin — yuklangan notebook'dan.
   const [hasApp, setHasApp] = useState<boolean | null>(null);
-  const canSave = loaded !== null && loaded.work.policy !== "closed";
+  const canSave = !isPreview && loaded !== null && loaded.work.policy !== "closed";
   // NFR-02: laboratoriya ochiq bo'lsa Python fonda tayyorlanadi.
   useEffect(() => {
-    if (canSave) getRuntime().warmup();
-  }, [canSave]);
+    if (canSave || (isPreview && loaded !== null)) getRuntime().warmup();
+  }, [canSave, isPreview, loaded]);
 
   useEffect(() => {
     if (!loaded || !canSave) return;
@@ -187,7 +218,7 @@ export default function LabPage({ code }: { code: string }) {
     policy: LabPolicy;
   } | null>(null);
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || isPreview) return;
     return watchLabWindow(code, {
       isClosed: () => !canSave || saver.current?.closed === true,
       onClosing: () => void saver.current?.flush(),
@@ -200,7 +231,7 @@ export default function LabPage({ code }: { code: string }) {
         saver.current?.resume();
       },
     });
-  }, [code, loaded, canSave]);
+  }, [code, loaded, canSave, isPreview]);
 
   // MON-06: o'qituvchi paneli uchun faollik — heartbeat, qadam, xato (xatosi laboratoriyani buzmaydi).
   const activity = useRef<Activity | null>(null);
@@ -408,22 +439,24 @@ export default function LabPage({ code }: { code: string }) {
 
   const assignmentCtrl = useAssignment({
     code,
+    previewSectionId,
     getNotebook,
-    onStep,
-    onError: onRunError,
-    onOk: onRunOk,
+    onStep: isPreview ? undefined : onStep,
+    onError: isPreview ? undefined : onRunError,
+    onOk: isPreview ? undefined : onRunOk,
     enabled: isOpenLab,
   });
 
   const hasAssignment = assignmentCtrl.state.kind === "ready";
   const submissionsCtrl = useSubmissions({
     code,
+    previewSectionId,
     getCode: getSubmissionCode,
     onGraded: assignmentCtrl.refresh,
     enabled: isOpenLab && hasAssignment,
   });
 
-  const helpCtrl = useLabHelp(code, isOpenLab);
+  const helpCtrl = useLabHelp(code, !isPreview && isOpenLab);
 
   // INT-02: javob berilmagan tushunish savoli bor bo'lsa "Urinishlar" tabini ochish
   const pendingUnderstandingId =
@@ -460,17 +493,19 @@ export default function LabPage({ code }: { code: string }) {
     void submissionsCtrl.submit();
   }, [submissionsCtrl, taskCollapsed]);
 
+  const visibleTabs: readonly LeftTab[] = isPreview ? ["task", "attempts"] : LEFT_TABS;
+
   function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: LeftTab) {
-    const idx = LEFT_TABS.indexOf(current);
+    const idx = visibleTabs.indexOf(current);
     let nextIdx = -1;
-    if (event.key === "ArrowRight") nextIdx = (idx + 1) % LEFT_TABS.length;
+    if (event.key === "ArrowRight") nextIdx = (idx + 1) % visibleTabs.length;
     else if (event.key === "ArrowLeft")
-      nextIdx = (idx - 1 + LEFT_TABS.length) % LEFT_TABS.length;
+      nextIdx = (idx - 1 + visibleTabs.length) % visibleTabs.length;
     else if (event.key === "Home") nextIdx = 0;
-    else if (event.key === "End") nextIdx = LEFT_TABS.length - 1;
+    else if (event.key === "End") nextIdx = visibleTabs.length - 1;
     if (nextIdx === -1) return;
     event.preventDefault();
-    const nextTab = LEFT_TABS[nextIdx];
+    const nextTab = visibleTabs[nextIdx];
     if (!nextTab) return;
     setLeftTab(nextTab);
     document.getElementById(`lab-tab-${nextTab}`)?.focus();
@@ -514,22 +549,36 @@ export default function LabPage({ code }: { code: string }) {
       <div className="lab-header">
         <div className="lab-header-left">
           <Breadcrumbs
-            items={[
-              { label: t("nav.home"), to: "/" },
-              { label: t("nav.topics"), to: "/topics" },
-              { label: code, to: `/topics/${code}` },
-              { label: t("nav.lab") },
-            ]}
+            items={
+              isPreview
+                ? [
+                    { label: t("nav.home"), to: "/" },
+                    { label: t("nav.sections"), to: "/sections" },
+                    {
+                      label: t("preview.sectionCrumb"),
+                      to: `/sections/${previewSectionId}/windows`,
+                    },
+                    { label: `${code} — ${t("nav.lab")}` },
+                  ]
+                : [
+                    { label: t("nav.home"), to: "/" },
+                    { label: t("nav.topics"), to: "/topics" },
+                    { label: code, to: `/topics/${code}` },
+                    { label: t("nav.lab") },
+                  ]
+            }
           />
           <h1>{t("lab.title.page", { code: title })}</h1>
         </div>
         <div className="lab-header-right">
-          <Link
-            className="btn btn-secondary btn-sm lab-independent-link"
-            to={`/labs/${code}/independent`}
-          >
-            {t("independent.link")}
-          </Link>
+          {!isPreview && (
+            <Link
+              className="btn btn-secondary btn-sm lab-independent-link"
+              to={`/labs/${code}/independent`}
+            >
+              {t("independent.link")}
+            </Link>
+          )}
           {isOpenLab && (
             <>
               <button
@@ -542,20 +591,23 @@ export default function LabPage({ code }: { code: string }) {
                   ? `» ${t("lab.panel.expandTask")}`
                   : `« ${t("lab.panel.collapseTask")}`}
               </button>
-              <button
-                type="button"
-                className="btn-secondary btn-sm lab-panel-toggle"
-                onClick={toggleTutor}
-                aria-expanded={!tutorCollapsed}
-              >
-                {tutorCollapsed
-                  ? `« ${t("lab.panel.expandTutor")}`
-                  : `${t("lab.panel.collapseTutor")} »`}
-              </button>
+              {!isPreview && (
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm lab-panel-toggle"
+                  onClick={toggleTutor}
+                  aria-expanded={!tutorCollapsed}
+                >
+                  {tutorCollapsed
+                    ? `« ${t("lab.panel.expandTutor")}`
+                    : `${t("lab.panel.collapseTutor")} »`}
+                </button>
+              )}
             </>
           )}
         </div>
       </div>
+      {isPreview && <PreviewBanner sectionId={previewSectionId} />}
       {error && error.kind === "not_found" && (
         <ErrorState
           title={t("lab.notFoundTitle")}
@@ -598,7 +650,7 @@ export default function LabPage({ code }: { code: string }) {
         <div
           className="lab-layout"
           data-task-collapsed={taskCollapsed ? "true" : "false"}
-          data-tutor-collapsed={tutorCollapsed ? "true" : "false"}
+          data-tutor-collapsed={isPreview || tutorCollapsed ? "true" : "false"}
           style={{ ["--task-width" as string]: `${taskWidth}px` }}
         >
           {!taskCollapsed && (
@@ -635,19 +687,21 @@ export default function LabPage({ code }: { code: string }) {
                   >
                     {t("lab.tabs.task")}
                   </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    id="lab-tab-comments"
-                    aria-controls="lab-tabpanel-comments"
-                    aria-selected={leftTab === "comments"}
-                    tabIndex={leftTab === "comments" ? 0 : -1}
-                    className="lab-pane-tab"
-                    onClick={() => setLeftTab("comments")}
-                    onKeyDown={(e) => onTabKeyDown(e, "comments")}
-                  >
-                    {t("lab.tabs.comments")}
-                  </button>
+                  {!isPreview && (
+                    <button
+                      type="button"
+                      role="tab"
+                      id="lab-tab-comments"
+                      aria-controls="lab-tabpanel-comments"
+                      aria-selected={leftTab === "comments"}
+                      tabIndex={leftTab === "comments" ? 0 : -1}
+                      className="lab-pane-tab"
+                      onClick={() => setLeftTab("comments")}
+                      onKeyDown={(e) => onTabKeyDown(e, "comments")}
+                    >
+                      {t("lab.tabs.comments")}
+                    </button>
+                  )}
                   <button
                     type="button"
                     role="tab"
@@ -669,7 +723,7 @@ export default function LabPage({ code }: { code: string }) {
                 </div>
 
                 {/* MON-05: o'qituvchi xabari qaysi tab ochiqligidan qat'i nazar ko'rinadi ("Topshirish" boshqa tabga o'tkazadi). */}
-                <TeacherMessages code={code} />
+                {!isPreview && <TeacherMessages code={code} />}
 
                 {leftTab === "task" && (
                   <div
@@ -678,8 +732,8 @@ export default function LabPage({ code }: { code: string }) {
                     aria-labelledby="lab-tab-task"
                     className="lab-pane-body"
                   >
-                    <StudentConnection />
-                    {policy !== "on_time" && (
+                    {!isPreview && <StudentConnection />}
+                    {!isPreview && policy !== "on_time" && (
                       <p className="badge">{t(`lab.policy.${policy}`)}</p>
                     )}
                     <AssignmentPanel
@@ -689,17 +743,19 @@ export default function LabPage({ code }: { code: string }) {
                       controller={assignmentCtrl}
                       hideActions
                     />
-                    <AnnouncementsPanel
-                      url="/api/me/announcements"
-                      socketPath="/ws/student"
-                    />
+                    {!isPreview && (
+                      <AnnouncementsPanel
+                        url="/api/me/announcements"
+                        socketPath="/ws/student"
+                      />
+                    )}
                     <p className="lab-lecture-link">
                       <Link to={`/topics/${code}`}>{t("lab.task.lecture")}</Link>
                     </p>
                   </div>
                 )}
 
-                {leftTab === "comments" && (
+                {!isPreview && leftTab === "comments" && (
                   <div
                     id="lab-tabpanel-comments"
                     role="tabpanel"
@@ -738,6 +794,7 @@ export default function LabPage({ code }: { code: string }) {
                         getCode={getSubmissionCode}
                         controller={submissionsCtrl}
                         hideSubmitButton
+                        preview={isPreview}
                       />
                     ) : (
                       <p className="muted">{t("lab.task.placeholder")}</p>
@@ -765,7 +822,7 @@ export default function LabPage({ code }: { code: string }) {
             </>
           )}
           <section className="lab-main" aria-label={t("lab.notebook")}>
-            {loaded.work.proctored && (
+            {!isPreview && loaded.work.proctored && (
               <p className="badge">{t("lab.proctored")}</p>
             )}
             {pasteBlocked && (
@@ -785,10 +842,12 @@ export default function LabPage({ code }: { code: string }) {
               checking={assignmentCtrl.checking}
               onSubmit={hasAssignment ? handleSubmit : undefined}
               submitting={submissionsCtrl.busy}
-              helpSlot={helpSlot}
-              banner={helpBanner}
+              helpSlot={isPreview ? undefined : helpSlot}
+              banner={isPreview ? undefined : helpBanner}
               saveIndicator={
-                <SaveIndicator status={status} onResolve={resolve} />
+                isPreview ? undefined : (
+                  <SaveIndicator status={status} onResolve={resolve} />
+                )
               }
               onChange={(nb) => {
                 latest.current = nb;
@@ -800,9 +859,9 @@ export default function LabPage({ code }: { code: string }) {
                 saver.current?.change(nb);
                 void saver.current?.flush();
               }}
-              onPaste={onPaste}
-              onError={onRunError}
-              onOk={onRunOk}
+              onPaste={isPreview ? undefined : onPaste}
+              onError={isPreview ? undefined : onRunError}
+              onOk={isPreview ? undefined : onRunOk}
             />
             {(APP_TOPICS.has(code) ||
               (hasApp ?? findAppSource(shown ?? loaded.notebook) !== null)) && (
@@ -811,7 +870,7 @@ export default function LabPage({ code }: { code: string }) {
               />
             )}
           </section>
-          {!tutorCollapsed && (
+          {!isPreview && !tutorCollapsed && (
             <section className="lab-tutor" aria-labelledby="lab-tutor-title">
               <div className="lab-panel-head">
                 <h2 id="lab-tutor-title">{t("lab.tutor.title")}</h2>

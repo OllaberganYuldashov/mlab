@@ -14,6 +14,7 @@ type CourseTopics = ApiSchema<"CourseTopics">;
 type LabProgress = ApiSchema<"MyLabProgressResponse">;
 type MyProgress = ApiSchema<"MyProgress">;
 type ProgressStatus = LabProgress["items"][number]["status"];
+type Section = ApiSchema<"Section">;
 
 const PROGRESS_BADGE: Record<ProgressStatus, string> = {
   completed: "badge badge-ok",
@@ -54,6 +55,8 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
   const [data, setData] = useState<CourseTopics | null>(null);
   const [labProgress, setLabProgress] = useState<LabProgress | null>(null);
   const [topicProgress, setTopicProgress] = useState<TopicProgress[] | null>(null);
+  const [sections, setSections] = useState<Section[]>([]);
+  const [selectedSectionId, setSelectedSectionId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
@@ -74,8 +77,18 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
       }
       setData(result.data);
       setError(null);
+      // AGR-10 (#604): xodim (o'qituvchi/admin) o'z guruhlarini yuklaydi — "Talaba kabi sinab ko'rish" uchun.
+      if (!isStudent) {
+        const secRes = await api<ApiSchema<"PaginatedSectionList">>("/api/sections");
+        if (!active) return;
+        const list = secRes.ok && Array.isArray(secRes.data?.results) ? secRes.data.results : [];
+        setSections(list);
+        setSelectedSectionId((prev) =>
+          prev !== null && list.some((s) => s.id === prev) ? prev : (list[0]?.id ?? null),
+        );
+        return;
+      }
       // #596 (NFR-12): progressni faqat kursi ochiq talaba so'raydi (o'qituvchi yoki a'zo emas — 403 yo'q).
-      if (!isStudent) return;
       const [labProg, myProg] = await Promise.all([
         api<LabProgress>("/api/me/labs/progress"),
         api<MyProgress>("/api/me/progress"),
@@ -150,6 +163,24 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
           </div>
         </section>
       )}
+      {!isStudent && sections.length > 1 && selectedSectionId !== null && (
+        <div className="card topics-preview-bar">
+          <label htmlFor="topics-preview-section">
+            {t("preview.sectionSelect")}
+          </label>
+          <select
+            id="topics-preview-section"
+            value={String(selectedSectionId)}
+            onChange={(e) => setSelectedSectionId(Number(e.target.value))}
+          >
+            {sections.map((sec) => (
+              <option key={sec.id} value={sec.id}>
+                {sec.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {data && (
         <ol className="topic-list">
           {data.topics.map((topic) => {
@@ -198,7 +229,7 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
                     >
                       {t("topics.action.lecture")}
                     </Link>
-                    {topic.lab && topic.questions > 0 && !quizLock && (
+                    {isStudent && topic.lab && topic.questions > 0 && !quizLock && (
                       <Link
                         className="btn btn-secondary btn-sm"
                         to={`/topics/${topic.code}/quiz`}
@@ -206,13 +237,31 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
                         {t("topics.quiz")}
                       </Link>
                     )}
-                    {topic.lab?.status === "open" && !labLock && (
+                    {isStudent && topic.lab?.status === "open" && !labLock && (
                       <Link
                         className="btn btn-primary btn-sm"
                         to={`/labs/${topic.code}`}
                       >
                         {t("topics.action.lab")}
                       </Link>
+                    )}
+                    {!isStudent && selectedSectionId !== null && (
+                      <>
+                        {topic.questions > 0 && (
+                          <Link
+                            className="btn btn-secondary btn-sm"
+                            to={`/sections/${selectedSectionId}/preview/topics/${topic.code}/quiz`}
+                          >
+                            {t("preview.tryQuiz")}
+                          </Link>
+                        )}
+                        <Link
+                          className="btn btn-primary btn-sm"
+                          to={`/sections/${selectedSectionId}/preview/labs/${topic.code}`}
+                        >
+                          {t("preview.tryLab")}
+                        </Link>
+                      </>
                     )}
                   </div>
                 </div>

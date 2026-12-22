@@ -25,6 +25,7 @@ export interface SubmissionsController {
 
 export function useSubmissions({
   code,
+  previewSectionId,
   getCode,
   onGraded,
   target = "lab",
@@ -33,6 +34,7 @@ export function useSubmissions({
   enabled = true,
 }: {
   code: string;
+  previewSectionId?: number;
   getCode: () => string;
   onGraded?: () => void;
   target?: SubmitTarget;
@@ -52,29 +54,41 @@ export function useSubmissions({
   }, [onGraded]);
 
   const reload = useCallback(async () => {
-    const res = await listSubmissions(code, target);
+    const res = await listSubmissions(code, target, previewSectionId);
     if (!res.ok) return;
     setHistory(res.data.submissions);
     setBest(res.data.best_final_score);
-  }, [code, target]);
+  }, [code, target, previewSectionId]);
 
   const watch = useCallback(
     (id: number) => {
       stopWatch.current?.();
-      stopWatch.current = watchSubmission(id, (s) => {
-        setCurrent(s);
-        if (!isOpen(s)) void reload();
-        if (s.status === "done") graded.current?.();
-      });
+      const options =
+        previewSectionId !== undefined
+          ? {
+              fetch: (sid: number) =>
+                getSubmission(sid, { sectionId: previewSectionId, code }),
+              useStudentSocket: false,
+            }
+          : undefined;
+      stopWatch.current = watchSubmission(
+        id,
+        (s) => {
+          setCurrent(s);
+          if (!isOpen(s)) void reload();
+          if (s.status === "done") graded.current?.();
+        },
+        options,
+      );
     },
-    [reload],
+    [reload, previewSectionId, code],
   );
 
   // Sahifa ochilganda (yoki qayta ulanishda): tarix va ochiq urinish bo'lsa — kuzatish (AGR-04).
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    void listSubmissions(code, target).then((res) => {
+    void listSubmissions(code, target, previewSectionId).then((res) => {
       if (!active || !res.ok) return;
       setHistory(res.data.submissions);
       setBest(res.data.best_final_score);
@@ -84,7 +98,8 @@ export function useSubmissions({
         watch(open.id);
         return;
       }
-      // INT-02: javob berilmagan urinish — savollar bilan qaytariladi (sahifa yangilansa ham).
+      // INT-02: javob berilmagan urinish — savollar bilan qaytariladi (sahifa yangilansa ham; preview'da INT-02 yo'q).
+      if (previewSectionId !== undefined) return;
       const unanswered = res.data.submissions.find(
         (s) => s.understanding === "pending",
       );
@@ -97,7 +112,7 @@ export function useSubmissions({
       active = false;
       stopWatch.current?.();
     };
-  }, [code, target, watch, enabled]);
+  }, [code, target, previewSectionId, watch, enabled]);
 
   const submit = useCallback(async () => {
     const source = getCode();
@@ -108,7 +123,7 @@ export function useSubmissions({
     setSending(true);
     setMessage(null);
     try {
-      const res = await submitCode(code, source, target);
+      const res = await submitCode(code, source, target, previewSectionId);
       if (res.ok) {
         setCurrent(res.data);
         setHistory((h) => [res.data, ...h]);
@@ -122,20 +137,22 @@ export function useSubmissions({
           ? t("common.networkError")
           : reason === "submission_pending"
             ? t("lab.submit.pending")
-            : reason === "lab_closed"
-              ? t("save.closed")
-              : reason === "independent_closed"
-                ? t("independent.closed")
-                : reason === "submission_cooldown"
-                  ? errorText(res.data)
-                  : res.status === 429
-                    ? t("lab.submit.tooMany")
-                    : t("common.unexpectedError"),
+            : reason === "preview_unavailable"
+              ? errorText(res.data)
+              : reason === "lab_closed"
+                ? t("save.closed")
+                : reason === "independent_closed"
+                  ? t("independent.closed")
+                  : reason === "submission_cooldown"
+                    ? errorText(res.data)
+                    : res.status === 429
+                      ? t("lab.submit.tooMany")
+                      : t("common.unexpectedError"),
       );
     } finally {
       setSending(false);
     }
-  }, [code, getCode, onClosed, target, watch]);
+  }, [code, getCode, onClosed, target, previewSectionId, watch]);
 
   const onAnswered = useCallback(
     (s: Submission) => {

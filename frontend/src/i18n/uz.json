@@ -1123,5 +1123,20 @@
   "labs.emptyTitle": "Laboratoriyalar topilmadi",
   "labs.emptyHint": "Hozircha bu kursda laboratoriya topshiriqlari mavjud emas.",
   "labs.errorTitle": "Laboratoriyalar yuklanmadi",
-  "labs.noAccessTitle": "Laboratoriyalarga kirish yopiq"
+  "labs.noAccessTitle": "Laboratoriyalarga kirish yopiq",
+  "preview.badge": "Ko'rib chiqish rejimi",
+  "preview.banner": "Ko'rib chiqish rejimi — natija bahoga yozilmaydi",
+  "preview.cta": "Talaba kabi sinab ko'rish",
+  "preview.tryLab": "Talaba kabi sinab ko'rish",
+  "preview.tryQuiz": "Testni sinab ko'rish",
+  "preview.windowLab": "Labni sinab ko'rish",
+  "preview.windowQuiz": "Testni sinab ko'rish",
+  "preview.windowLabAria": "{code} — Labni sinab ko'rish (Talaba kabi sinab ko'rish)",
+  "preview.windowQuizAria": "{code} — Testni sinab ko'rish (Talaba kabi sinab ko'rish)",
+  "preview.sectionSelect": "Ko'rib chiqish guruhi",
+  "preview.sectionCrumb": "Guruh oynalari",
+  "preview.backToSection": "Guruhga qaytish",
+  "preview.backToTopics": "Ma'ruzalarga qaytish",
+  "preview.quizAttempts": "Sinov urinishlari: {used} (cheklovsiz).",
+  "preview.note": "Sinov rejimi: urinishlar bahoga, jurnalga va faollikka yozilmaydi."
 }
