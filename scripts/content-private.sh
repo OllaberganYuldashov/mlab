@@ -27,7 +27,12 @@ GROUPS_RE=(
   'labs/[^/]+/variants/[^/]+\.yaml'
   'topics/[^/]+/quiz\.aiken'
 )
-PRIVATE_RE="^($(IFS='|'; echo "${GROUPS_RE[*]}"))\$"
+# Ixtiyoriy yopiq fayllar: bo'lsa nusxalanadi, yo'qligi xato emas (AI-10 — ustoz eslatmalari).
+OPTIONAL_RE=(
+  'labs/[^/]+/tutor\.yaml'
+  'labs/[^/]+/independent/tutor\.yaml'
+)
+PRIVATE_RE="^($(IFS='|'; echo "${GROUPS_RE[*]}|${OPTIONAL_RE[*]}"))\$"
 
 # Papkadagi labs/ va topics/ fayllari (va symlink'lar), nisbiy yo'l bilan.
 list() { (cd "$1" && for d in labs topics; do [ ! -d "$d" ] || find "$d" \( -type f -o -type l \) -print; done | LC_ALL=C sort); }

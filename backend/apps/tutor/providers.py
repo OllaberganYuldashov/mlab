@@ -26,6 +26,8 @@ from typing import Protocol
 
 from django.conf import settings
 
+from apps.tutor import prompts
+
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 REQUEST_TIMEOUT = 20.0  # s, bitta urinish
 TOTAL_TIMEOUT = 20.0  # s, umumiy kutish byudjeti (AI-07, #448)
@@ -75,24 +77,40 @@ class AiUnavailable(RuntimeError):
 
 @dataclass(frozen=True)
 class TutorPrompt:
-    """Provayderga yuboriladigan hamma narsa (AI-04): shaxsiy ma'lumot maydoni yo'q."""
+    """Provayderga yuboriladigan hamma narsa (AI-04): shaxsiy ma'lumot maydoni yo'q.
+
+    `question`, `code`, `check` va `history` — talaba matni: faqat `user_text` dagi ajratgichli
+    teg ichida ketadi (AI-10), `system` ga qo'shilmaydi.
+    """
 
     system: str
     question: str
     code: str
     topic: str
+    check: str = ""  # oxirgi "Tekshir" natijasi (test nomlari va xabarlar)
+    history: tuple[tuple[str, str], ...] = ()  # (savol, javob), eskisidan yangisiga
+    nonce: str = ""
 
 
 class Provider(Protocol):
     def answer(self, prompt: TutorPrompt, budget: float = ...) -> str:
-        """`budget` — barcha urinishlar uchun umumiy vaqt, s."""
+        """JSON matni (`prompts.RESPONSE_SCHEMA`), uni `guard` tahlil qiladi.
+
+        `budget` — barcha urinishlar uchun umumiy vaqt, s."""
 
 
-def _user_text(prompt: TutorPrompt) -> str:
-    parts = [f"Mavzu: {prompt.topic}", f"Savol:\n{prompt.question}"]
-    if prompt.code:
-        parts.append(f"Talabaning kodi:\n```python\n{prompt.code}\n```")
-    return "\n\n".join(parts)
+def user_text(prompt: TutorPrompt) -> str:
+    past = "\n\n".join(f"Talaba: {q}\nUstoz: {a}" for q, a in prompt.history)
+    block = prompts.student_block(
+        prompt.nonce,
+        [
+            ("Oldingi suhbat", past),
+            ("Kod", prompt.code),
+            ("Oxirgi tekshiruv natijasi", prompt.check),
+            ("Savol", prompt.question),
+        ],
+    )
+    return f"Mavzu: {prompt.topic}\n\n{block}"
 
 
 def _parse(body: bytes) -> str:
@@ -120,8 +138,13 @@ class GeminiProvider:
     def _request(self, prompt: TutorPrompt) -> urllib.request.Request:
         payload = {
             "systemInstruction": {"parts": [{"text": prompt.system}]},
-            "contents": [{"role": "user", "parts": [{"text": _user_text(prompt)}]}],
-            "generationConfig": {"maxOutputTokens": MAX_OUTPUT_TOKENS, "temperature": 0.4},
+            "contents": [{"role": "user", "parts": [{"text": user_text(prompt)}]}],
+            "generationConfig": {
+                "maxOutputTokens": MAX_OUTPUT_TOKENS,
+                "temperature": 0.4,
+                "responseMimeType": "application/json",
+                "responseSchema": prompts.RESPONSE_SCHEMA,
+            },
         }
         return urllib.request.Request(  # noqa: S310 — URL o'zgarmas https
             self.url,
@@ -172,8 +195,21 @@ class GeminiProvider:
         raise AssertionError("unreachable")  # pragma: no cover
 
 
+class Raw(str):
+    """`FakeProvider` uchun: model aynan shu matnni qaytaradi (buzuq JSON, boshqa daraja)."""
+
+
+def model_reply(reply: str, level: int = 1, code: str = "", next_question: str = "") -> Raw:
+    """Sxemaga mos model javobi."""
+    body = {"reply": reply, "level_used": level, "code": code, "next_question": next_question}
+    return Raw(json.dumps(body, ensure_ascii=False))
+
+
 class FakeProvider:
-    """Testlar uchun: `responses` navbatidan oladi (str — javob, Exception — ko'tariladi)."""
+    """Testlar uchun: `responses` navbatidan oladi (Exception — ko'tariladi).
+
+    Oddiy `str` — qoidaga amal qilgan modelning `reply` matni, `Raw` — modelning to'liq javobi.
+    """
 
     def __init__(self) -> None:
         self.responses: deque[str | Exception] = deque()
@@ -185,8 +221,8 @@ class FakeProvider:
             item = self.responses.popleft()
             if isinstance(item, Exception):
                 raise item
-            return item
-        return "Soxta javob: savolni qadamlarga bo'lib ko'r."
+            return item if isinstance(item, Raw) else model_reply(item)
+        return model_reply("Soxta javob: savolni qadamlarga bo'lib ko'r.")
 
 
 fake = FakeProvider()

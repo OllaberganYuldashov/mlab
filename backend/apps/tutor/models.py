@@ -49,6 +49,10 @@ class TutorRequest(models.Model):
     )
     # Talaba modelning birinchi javobini ko'rmagan: qayta so'ralgan yoki xavfsiz javob berilgan.
     leak_blocked = models.BooleanField(_("javob to'silgan"), default=False, db_default=False)
+    # AI-10 (#728): qaysi qadamda va qaysi yordam darajasida javob berilgan ("" va NULL — eski yozuv
+    # yoki mavzuda laboratoriya qadami yo'q).
+    step_key = models.CharField(_("qadam"), max_length=32, blank=True, default="", db_default="")
+    help_level = models.PositiveSmallIntegerField(_("yordam darajasi"), null=True, blank=True)
     created_at = models.DateTimeField(_("vaqt"), default=timezone.now)
 
     class Meta:
@@ -68,6 +72,10 @@ class TutorRequest(models.Model):
             models.CheckConstraint(
                 condition=Q(leak_score__isnull=True) | Q(leak_score__gte=0, leak_score__lte=1),
                 name="tutor_request_leak_score",
+            ),
+            models.CheckConstraint(
+                condition=Q(help_level__isnull=True) | Q(help_level__gte=1, help_level__lte=4),
+                name="tutor_request_help_level",
             ),
         ]
         indexes: ClassVar[list[models.Index]] = [

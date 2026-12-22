@@ -1,7 +1,8 @@
 """Ustoz-AI savoli servisi (AI-05, AI-06, AI-07; #632): tayyorlash, chaqirish, yakunlash — HTTP'siz.
 
 View (`views.TutorAskView`) faqat HTTP qatlami: kirish, ruxsat, validatsiya va javobni render.
-Bu yerda: AI rejimi (`resolve_ai_mode`), prompt (AI-04 — `privacy.redact`), inflight qulf va kunlik
+Bu yerda: AI rejimi (`resolve_ai_mode`), topshiriq konteksti va yordam darajasi (AI-10 —
+`context`, `ladder`), prompt (AI-04 — `privacy.redact`), inflight qulf va kunlik
 kvota (`quota`), provayder chaqiruvi alohida pool'da (AI-07) va natijani yozish (AI-06).
 
 Kvota va qulf qoidalari (har biri `test_ai_05_632_service.py` da):
@@ -12,7 +13,8 @@ Kvota va qulf qoidalari (har biri `test_ai_05_632_service.py` da):
   hali ishlayapti, shu orada ikkinchi so'rov boshlanmasin.
 - Mijoz uzildi (async bekor qilindi) — kvota qaytmaydi (#448), qulf provayder tugagach bo'shaydi.
 - Yurak (AI-12) kvota bilan bitta tranzaksiyada olinadi va u bilan birga qaytadi.
-- Javob yechimga juda o'xshasa (AI-11, `guard.generate`) — qayta so'raladi yoki xavfsiz javob;
+- Javob yechimga juda o'xshasa yoki yordam darajasidan oshsa (AI-11, AI-10, `guard.generate`) —
+  qayta so'raladi yoki tayyor maslahat;
   talaba kvotasi oddiy javobdagi kabi 1 ta, ikkinchi chaqiruv platforma hisobiga yoziladi.
 Qulf bo'shatish hamma yo'lda `finally` da — xato kvotani qaytarishda bo'lsa ham.
 """
@@ -23,6 +25,7 @@ import asyncio
 import atexit
 import logging
 import math
+import secrets
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from decimal import Decimal
@@ -31,6 +34,7 @@ from typing import Any, NamedTuple
 from asgiref.sync import sync_to_async
 from django.conf import settings
 from django.db import close_old_connections
+from django.utils import timezone
 from rest_framework import status
 
 from apps.accounts.models import User
@@ -40,7 +44,7 @@ from apps.monitoring import realtime
 from apps.monitoring import service as monitoring
 from apps.sections.models import AccessWindow, Section
 from apps.sections.settings import effective_ai_mode
-from apps.tutor import guard, prompts, quota
+from apps.tutor import context, guard, ladder, prompts, quota
 from apps.tutor.hearts import HEART_EVERY, Hearts
 from apps.tutor.models import TutorOutcome, TutorRequest
 from apps.tutor.privacy import redact, section_names
@@ -86,6 +90,8 @@ class Context(NamedTuple):
     topic: Topic
     mode: AiMode
     question: str  # asl savol — faqat ichki log (AI-06); provayderga `prompt.question` ketadi
+    step_key: str = ""
+    help: ladder.Help = ladder.Help(ladder.FIRST)
 
 
 class Prepared(NamedTuple):
@@ -95,6 +101,7 @@ class Prepared(NamedTuple):
     ctx: Context
     lock_token: str
     ticket: quota.Ticket
+    limits: guard.Limits
     guard: guard.Guard | None = None  # AI-11: `None` — mavzuda lab yoki yechim yo'q
 
 
@@ -128,19 +135,35 @@ def resolve_ai_mode(
 
 
 def prepare(
-    student: User, section: Section, topic: Topic, question: str, code: str
+    student: User,
+    section: Section,
+    topic: Topic,
+    question: str,
+    code: str,
+    *,
+    step: str = "",
+    check: str = "",
 ) -> Prepared | Outcome:
-    """Rejim → prompt → qulf → kvota. Rad etilsa `Outcome` (qulf olinmagan yoki bo'shatilgan)."""
+    """Rejim → kontekst → prompt → qulf → kvota.
+
+    Rad etilsa `Outcome` (qulf olinmagan yoki bo'shatilgan).
+    """
     mode, deny_code = resolve_ai_mode(section, topic)
     if mode == AiMode.OFF:
         detail = AI_PROCTORED if deny_code == "ai_proctored" else AI_DISABLED
         return Outcome(status.HTTP_403_FORBIDDEN, {"code": deny_code, "detail": detail})
     others = section_names(section)  # AI-04 (#495): o'qituvchi va kursdoshlar ismlari
+    now = timezone.now()
+    situation = context.situation(student, section, topic, mode, now, step)
+    nonce = secrets.token_hex(6)
     prompt = TutorPrompt(
-        system=prompts.build_system_prompt(mode),
+        system=prompts.build_system_prompt(mode, situation.help.level, nonce, situation.task),
         question=redact(question, student, others),
         code=redact(code, student, others),
         topic=redact(f"{topic.code}. {topic.title}", student, others),
+        check=redact(check, student, others),
+        history=context.history(student, topic, others, now),
+        nonce=nonce,
     )
     lock_token = quota.acquire_inflight(student.pk, INFLIGHT_TTL)
     if lock_token is None:
@@ -154,15 +177,17 @@ def prepare(
     except BaseException:
         quota.release_inflight(student.pk, lock_token)
         raise
-    ctx = Context(student, section, topic, mode, question)
-    return Prepared(prompt, ctx, lock_token, ticket, checker)
+    step_key = situation.task.step_key if situation.task else ""
+    ctx = Context(student, section, topic, mode, question, step_key, situation.help)
+    limits = guard.limits(situation, code)
+    return Prepared(prompt, ctx, lock_token, ticket, limits, checker)
 
 
 def answer_sync(prepared: Prepared) -> Outcome:
     """Provayderni shu thread'da chaqirish (sinxron yo'l; HTTP async yo'ldan o'tadi)."""
     started = time.monotonic()
     try:
-        reply = guard.generate(get_provider(), prepared.prompt, prepared.guard)
+        reply = guard.generate(get_provider(), prepared.prompt, prepared.guard, prepared.limits)
     except Exception as exc:
         return finish(prepared, None, exc, started)
     return finish(prepared, reply, None, started)
@@ -178,7 +203,9 @@ async def answer_async(prepared: Prepared) -> Outcome:
     reply: guard.Reply | None = None
     error: BaseException | None = None
     deferred = False
-    future = _TUTOR_POOL.submit(guard.generate, get_provider(), prepared.prompt, prepared.guard)
+    future = _TUTOR_POOL.submit(
+        guard.generate, get_provider(), prepared.prompt, prepared.guard, prepared.limits
+    )
     wrapped: asyncio.Future[guard.Reply] = asyncio.wrap_future(future)
     try:
         reply = await asyncio.wait_for(wrapped, timeout=TOTAL_TIMEOUT + 1.0)
@@ -211,6 +238,7 @@ def finish(
         "student_id": ctx.student.pk,
         "topic": ctx.topic.code,
         "mode": ctx.mode.value,
+        "help_level": ctx.help.level,
         "prompt_version": prompts.VERSION,
     }
     try:
@@ -236,12 +264,14 @@ def finish(
                     "ms": ms,
                     "leak_score": reply.leak_score,
                     "leak_blocked": reply.blocked,
+                    "rejected": list(reply.rejected),
                 },
             )
             return Outcome(
                 status.HTTP_200_OK,
                 {
                     "answer": reply.answer,
+                    "help_level": ctx.help.level,
                     "remaining": prepared.ticket.remaining,
                     **prepared.ticket.hearts.payload(),
                 },
@@ -351,6 +381,8 @@ def _save(ctx: Context, reply: guard.Reply, outcome: TutorOutcome) -> None:
         prompt_version=prompts.VERSION,
         leak_score=None if reply.leak_score is None else round(Decimal(reply.leak_score), 3),
         leak_blocked=reply.blocked,
+        step_key=ctx.step_key,
+        help_level=ctx.help.level,
     )
 
 

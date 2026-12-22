@@ -140,7 +140,8 @@ def test_ai_01_endpoint_uses_mode_prompt_and_logs_mode(mode: AiMode) -> None:
     response = _client(lab.student).post(URL, {"question": "Overfitting nima?"}, format="json")
     assert response.status_code == 200
     assert len(fake.calls) == 1
-    assert fake.calls[0].system == prompts.build_system_prompt(mode)
+    system = fake.calls[0].system
+    assert [m for m, text in prompts.MODE_INSTRUCTIONS.items() if text in system] == [mode]
     req = TutorRequest.objects.get(student=lab.student)
     assert req.mode == mode
     assert req.prompt_version == prompts.VERSION

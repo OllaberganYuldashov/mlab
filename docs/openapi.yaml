@@ -1090,13 +1090,18 @@ paths:
       operationId: labs_tutor_status_retrieve
       description: 'AI-01, AI-03, AI-05 (#231): talabaga joriy AI rejimi va kunlik
         qolgan limit.'
-      summary: Ustoz-AI holati (rejim va qolgan kunlik limit)
+      summary: Ustoz-AI holati (rejim, yordam darajasi va qolgan kunlik limit)
       parameters:
       - in: path
         name: code
         schema:
           type: string
         required: true
+      - in: query
+        name: step
+        schema:
+          type: string
+        description: Joriy qadam kaliti
       tags:
       - labs
       security:
@@ -8305,6 +8310,10 @@ components:
       properties:
         answer:
           type: string
+        help_level:
+          type: integer
+          maximum: 4
+          minimum: 1
         remaining:
           type: integer
           minimum: 0
@@ -8322,6 +8331,7 @@ components:
       - answer
       - hearts
       - hearts_max
+      - help_level
       - next_heart_at
       - remaining
     TutorErrorOut:
@@ -8334,6 +8344,21 @@ components:
       required:
       - code
       - detail
+    TutorHelp:
+      type: object
+      properties:
+        level:
+          type: integer
+          maximum: 4
+          minimum: 1
+        next:
+          allOf:
+          - $ref: '#/components/schemas/TutorNextHelp'
+          nullable: true
+          description: null — rejim chegarasiga yetgan
+      required:
+      - level
+      - next
     TutorLimitOut:
       type: object
       properties:
@@ -8366,6 +8391,25 @@ components:
         * `ai_no_hearts` - ai_no_hearts
         * `ai_daily_limit` - ai_daily_limit
         * `ai_total_limit` - ai_total_limit
+    TutorNextHelp:
+      type: object
+      properties:
+        level:
+          type: integer
+          maximum: 4
+          minimum: 2
+        available_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: null — vaqt sanog'i hali boshlanmagan
+        errors_left:
+          type: integer
+          description: Shuncha xatodan keyin vaqtni kutmasdan ochiladi
+      required:
+      - available_at
+      - errors_left
+      - level
     TutorStatusOut:
       type: object
       properties:
@@ -8387,12 +8431,18 @@ components:
           type: string
           format: date-time
           nullable: true
+        help:
+          allOf:
+          - $ref: '#/components/schemas/TutorHelp'
+          nullable: true
+          description: Yordam darajasi (AI-10); AI o'chiq — null
         reason:
           type: string
           nullable: true
       required:
       - hearts
       - hearts_max
+      - help
       - limit
       - mode
       - next_heart_at
@@ -8578,6 +8628,15 @@ components:
           type: string
           default: ''
           maxLength: 20000
+        step:
+          type: string
+          default: ''
+          pattern: ^[a-z][a-z0-9_]{0,31}$
+        check:
+          type: string
+          default: ''
+          description: 'Oxirgi tekshiruv natijasi: yiqilgan test nomlari va xabarlari'
+          maxLength: 2000
       required:
       - question
     _EventInKindEnum:
@@ -8652,6 +8711,15 @@ components:
           type: boolean
           readOnly: true
           title: Javob to'silgan
+        step_key:
+          type: string
+          readOnly: true
+          title: Qadam
+        help_level:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Yordam darajasi
         created_at:
           type: string
           format: date-time
@@ -8660,12 +8728,14 @@ components:
       required:
       - answer
       - created_at
+      - help_level
       - id
       - leak_blocked
       - leak_score
       - mode
       - outcome
       - question
+      - step_key
       - topic
     _NoteInRequest:
       type: object

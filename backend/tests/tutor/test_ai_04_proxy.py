@@ -53,6 +53,7 @@ def test_ai_04_student_gets_answer_with_only_question_code_and_topic() -> None:
     assert body.pop("next_heart_at") is not None
     assert body == {
         "answer": "Gradientni o'zing hisoblab ko'r.",
+        "help_level": 3,  # mavzuda laboratoriya yo'q — rejim chegarasi (AI-10)
         "remaining": 29,
         "hearts": 9,
         "hearts_max": 10,

@@ -66,7 +66,7 @@ content/
 
 `tests/hidden/` va `solutions/` hech qachon brauzerga yuborilmaydi (AGR-05).
 
-**Yopiq kontent (ADR-0014):** `tests/hidden/`, `solutions/`, `variants/` va `quiz.aiken` manbasi — `MLab-content-private` (private repo).
+**Yopiq kontent (ADR-0014):** `tests/hidden/`, `solutions/`, `variants/`, `tutor.yaml` va `quiz.aiken` manbasi — `MLab-content-private` (private repo).
 Ularni shu yerda emas, yopiq repoda o'zgartiring; `content/` ga overlay qilish: `scripts/content-private.sh <yopiq repo papkasi>`.
 Yopiq repo bo'lmasa lokal import: `MLAB_CONTENT_PUBLIC_ONLY=1` (yashirin testsiz, to'ldiruvchi variant bilan).
 
@@ -136,11 +136,23 @@ labs/A01-pandas-numpy/
   tests/visible/<qadam>.py   # "Tekshirish" — brauzerda (ixtiyoriy)
   tests/hidden/<qadam>.py    # "Topshirish" — faqat sandbox'da, har qadamga majburiy; talabaga hech qachon ko'rinmaydi
   solutions/<daraja>.py      # yoki umumiy solution.py; {parametr} li shablon; bazaga faqat server uchun tushadi (AI-11)
+  tutor.yaml                 # ustoz eslatmalari (AI-10 #728; ixtiyoriy, faqat yopiq repoda), pastga qarang
   independent/               # mustaqil topshiriq (AGR-07, #376; ixtiyoriy)
     task.yaml                # statement (ixtiyoriy, bo'lmasa assignment.yaml'dan), steps [{key, title, points}] — jami 100
     tests/visible/<qadam>.py # ko'rinadigan testlar (ixtiyoriy)
     tests/hidden/<qadam>.py  # yashirin testlar (har qadamga majburiy; API'ga chiqmaydi)
     solutions/solution.py    # yoki <daraja>.py (check_lab_solutions tekshiradi)
+    tutor.yaml               # mustaqil topshiriq qadamlari uchun (ixtiyoriy)
+```
+
+`tutor.yaml` — Ustoz-AI uchun eslatma; talabaga ham, o'qituvchi sahifasiga ham chiqmaydi. Har qadam ixtiyoriy:
+
+```yaml
+steps:
+  <qadam kaliti>:
+    goal: "Qadam nimani o'rgatadi"          # majburiy, 500 belgigacha
+    misconceptions: ["Ko'p uchraydigan xato"] # ixtiyoriy, 5 tagacha, har biri 300 belgigacha
+    outline: "Yechim rejasi oddiy so'zlar bilan, kodsiz" # ixtiyoriy, 2000 belgigacha
 ```
 
 Yechim tekshiruvi (har variant, ko'rinadigan va yashirin testlar; bo'sh kod bilan yashirin test o'tmasligi ham):
