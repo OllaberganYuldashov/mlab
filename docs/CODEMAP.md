@@ -223,6 +223,7 @@
 - `backend/config/po.py` — NFR-14 (#562): `.po` → `.mo` kompilyatori (GNU gettext `msgfmt` o'rniga, bog'liqliksiz).
 - `backend/config/settings/base.py` — Umumiy sozlamalar. Muhitga xos fayllar: dev.py, test.py, prod.py.
 - `backend/config/settings/dev.py` — Lokal ishlab chiqish. Qiymatlar .env.example asosida (soxta).
+- `backend/config/settings/lan.py` — LAN pilot sozlamalari (ADM-05, #575): prod'dan meros, faqat HTTPS'ga bog'liq qismlar o'chadi.
 - `backend/config/settings/prod.py` — Prod sozlamalari: universitet serveri, Caddy ortida (HTTPS Caddy'da tugaydi).
 - `backend/config/settings/test.py` — Test sozlamalari (pytest).
 - `backend/config/text.py` — NFR-07, LAB-05, COM-01 (#561): matnda saqlab bo'lmaydigan belgilar — bitta umumiy tekshiruv.
@@ -358,6 +359,7 @@
 - `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
 - `frontend/src/pages/TopicsPage.tsx` — CNT-02, CNT-12, ACC-01, ACC-13, LAB-05, LAB-12 (#352, #601 D-09, #603): mavzular ro'yxati — holat belgilari, qulflar va alohida harakat tugmalari.
 - `frontend/src/pages/VerifyCertificatePage.tsx` — GRD-06 (I5-09, #308): ochiq sertifikat tekshirish sahifasi — QR havolasi `/verify/<token>`.
+- `frontend/src/pages/clockSkew.ts` — #575 (ADM-05): server va brauzer soati farqi shundan oshsa — ogohlantirish (oynalar, test taymeri).
 - `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
 - `frontend/src/pages/topicProgress.ts` — Serverdan kelgan o'nlik ballni (`"90.00"`, `"85.50"`) qisqa ko'rinishga keltiradi.

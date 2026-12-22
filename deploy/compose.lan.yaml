@@ -1,0 +1,26 @@
+# compose.lan.yaml (ADM-05, #575) — LAN pilot: compose.prod.yaml ustiga override (HTTP, domensiz, yopiq tarmoq).
+# Ishga tushirish (repo ildizidan; .env da MLAB_PROFILE=lan bo'lsa deploy/smoke/backup skriptlari buni o'zi qo'shadi):
+#   docker compose -f deploy/compose.prod.yaml -f deploy/compose.lan.yaml --env-file <.env> up -d --build
+# Faqat settings moduli va Caddy porti o'zgaradi: read_only, cap_drop, tarmoqlar, mem_limit va sandbox — prod'dagidek
+# (test: backend/tests/test_adm_05_575_lan_pilot.py). Yo'riqnoma: docs/learn/lan-pilot.md.
+
+x-lan-env: &lan-env
+  DJANGO_SETTINGS_MODULE: config.settings.lan
+  SECURE_SSL_REDIRECT: "false"
+
+services:
+  migrate:
+    environment: *lan-env
+  web:
+    environment: *lan-env
+  worker:
+    environment: *lan-env
+  beat:
+    environment: *lan-env
+  caddy:
+    environment:
+      # Domen yo'q — Caddy faqat HTTP (80) ni tinglaydi, sertifikat olishga urinmaydi.
+      SITE_ADDRESS: ":80"
+    # `!override` — prod'dagi ["80:80", "443:443"] bilan birlashtirilmaydi, 443 ochilmaydi.
+    ports: !override
+      - "80:80"

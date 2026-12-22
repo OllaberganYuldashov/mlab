@@ -10,8 +10,22 @@ die() {
   exit 1
 }
 
+# #575 (ADM-05): .env da MLAB_PROFILE=lan bo'lsa LAN override qo'shiladi (HTTP, domensiz; docs/learn/lan-pilot.md).
+# Natija — COMPOSE_FILES massivi (repo yo'lida bo'sh joy bo'lsa ham to'g'ri, masalan WSL'dagi /mnt/c/...).
+compose_files() {
+  local profile
+  profile="$(env_value MLAB_PROFILE || true)"
+  COMPOSE_FILES=(-f "$REPO_DIR/deploy/compose.prod.yaml")
+  case "$profile" in
+    "" | prod) ;;
+    lan) COMPOSE_FILES+=(-f "$REPO_DIR/deploy/compose.lan.yaml") ;;
+    *) die "MLAB_PROFILE=$profile noma'lum: prod yoki lan" ;;
+  esac
+}
+
 compose() {
-  docker compose -f "$REPO_DIR/deploy/compose.prod.yaml" --env-file "$ENV_FILE" "$@"
+  compose_files
+  docker compose "${COMPOSE_FILES[@]}" --env-file "$ENV_FILE" "$@"
 }
 
 # .env mavjud va faqat egasi o'qiy oladi (chmod 600) — aks holda to'xtaymiz.
