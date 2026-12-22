@@ -4,42 +4,37 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-22): main CI yashil (`3461711`, PR #743). Lokal, shu kodda: backend 2461 test (96%),
-  frontend 624 (93,1%), e2e 108. Yopiq kontent (PR #739): backend 18, yechimlar 225/225, e2e 15 — yashil.
+- Holat: **Yashil** (2026-12-22, tungi run 1/2): main CI yashil. Lokal: backend 2561 test (96%), frontend 624 (93,1%), e2e 109.
+  Yopiq kontent (PR #750): backend 18, yechimlar 225/225, e2e 15 — yashil.
   Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
 
 ## Hozirgi holat
 - Reliz **R1 (MVP)**: I3, I4 va I5 **yopildi** (#167, #233, #320). SRS 10 qabul ro'yxati: 13 mezondan 11 ✅, 2 ⏳ (monoblok va
-  haqiqiy sandbox yuklamasi — #662); dalillar jadvali — `docs/iterations/I5.md`.
+  haqiqiy sandbox yuklamasi — #662); dalillar jadvali — `docs/iterations/I5.md`. Qabul qarori egasida.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
-  Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
-- **Yopiq kontent (ADR-0014):** PR-1 merge bo'ldi (#712); yopiq testlar — sessiyada `check-private.sh` (`nightly-run.md`). 382 fayl hali public'da, keyin PR-2 (`needs:owner`).
-- **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza, yangi mavzu tartibi, A07 → M09, A14 → M19. 7 mavzuda (M03, M06, M10, M13,
-  M18, M20, M22) mos vidjet yo'q — istisno testda. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19.
-- **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
-  12-20 gacha Gemini faol emas edi. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
-- **2026-12-21 run H:** #593 (PR #692), #600 (PR #696). **Run I:** #606 (`/chat`: mute/pin, Enter, drag-drop, PR #691),
-  #609 (`/rating`: "Sizning o'rningiz", top-3, davr, ±5, maxfiylik, PR #698); `frontend/node_modules` symlink'i olindi.
-- **2026-12-21 run 1/2:** #575 LAN pilot (PR #701, 12-22 da main'da); #702 jurnal modali race (PR #703).
-- **2026-12-22 run 2/2:** kod yo'q; bog'liqligi yopilgan #320, #590, #604, #605 `ready` qilindi.
-- **2026-12-22, Gemini PR'lari main'da:** #597, #604, #605, #607, #676 (bundle PR #743), #631 (PR #739). Ko'rib chiqishda: chatdan
-  nusxalangan o'qituvchi kodi endi `paste_blocked` deb yozilmaydi (muallif rolini server tekshiradi).
+- **I6 "Pilotdan oldin"** (milestone 6, `iter:I6`): qarorlar — `docs/DECISIONS.md` (2026-12-10, 2026-12-22), g'oyalar — `docs/IDEAS.md`.
+- **2026-12-22 run 1/2:** #320 (PR #749), #724 yechim sizishi (PR #750), #722 maslahat zinapoyasi (PR #751), #725 yuraklar;
+  #721 SRS v2.3 — PR #748, `needs:owner`. Yangi: #746 (throttle), #747 (sertifikat auditi).
+- **Yopiq kontent (ADR-0014):** PR-1 merge bo'ldi (#712); yopiq testlar — sessiyada `check-private.sh` (`nightly-run.md`).
+  382 fayl hali public'da, keyin PR-2 (`needs:owner`).
+- **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19. 7 mavzuda (M03, M06,
+  M10, M13, M18, M20, M22) mos vidjet yo'q — istisno testda.
 
 ## Keyingi task
-- Claude: **#320** (I5 yakuni), #724 — `effort:high`; #722, #723, #726 — `medium`; #725 — `low`.
-  `needs:owner` + `ready`: #721 (SRS), #727 (sandbox).
-- Gemini: `ready` issue yo'q — #729–#733 va #592 `blocked`; navbatni Claude to'ldiradi.
+- Claude: #728 (`high`), #723 (issue'dagi izohni o'qing: UI bilan bog'liq), #726, #747 (`medium`).
+  `needs:owner` + `ready`: #727 (sandbox).
+- Gemini: #729 (maslahat UI), #730 (maslahat matnlari), #746 (throttle). `blocked`: #731–#733, #592.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
+- **PR #748 (SRS v2.3):** 6 ta yangi talab ID va ADR raqamlari — egasi merge qiladi.
+- **#747:** admin bekor qilgan sertifikat o'qituvchi 90+ ni qayta tasdiqlasa yana beriladi — qolsinmi (A) yoki faqat admin ochsinmi (B)?
+  Tavsiya: pilotgacha A, audit bilan.
 - **#592 apostrof (D-18):** rasmiy `ʻ`/`ʼ` (A) yoki ASCII `'` qoladi (B)? Tavsiya: B pilotgacha, A — R2 da.
-- **#572 (AGR-10)** — ikkala subtask merge bo'lgan; yopish huquqi run'da rad etildi — egasi yopadi.
-- **#278:** PR'ni egasi ochadi; keyin `AUTO_MERGE_TOKEN`. Auto-merge: **o'chiq** — merge skript bilan.
-- Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
-  `ALERT_EMAIL_TO` + `EMAIL_HOST`/`EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` (#551), `BACKUP_AGE_RECIPIENT` + `apt install age`
-  (#549), `REDIS_PASSWORD` (#544, PR #627).
-- Server/LAN pilot sanasi — egasida (LAN profili #575); yopiq repo: PR #1 merge, serverda deploy key (yo'riqnoma, 5-bo'lim).
+- **#572 (AGR-10)** — ikkala subtask merge bo'lgan; egasi yopadi. **#278:** PR'ni egasi ochadi, keyin `AUTO_MERGE_TOKEN`.
+- Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY`, `ALERT_EMAIL_TO` + `EMAIL_*`
+  (#551), `BACKUP_AGE_RECIPIENT` + `apt install age` (#549), `REDIS_PASSWORD` (#544). Deploy'dan keyin `import_content` (AI-11 yechimlari).
+- Server/LAN pilot sanasi — egasida (#575); yopiq repo: PR #1 merge, serverda deploy key (yo'riqnoma, 5-bo'lim).
 
 ## Tezlik va MVP prognozi
 > Har yakshanba haftalik review to'ldiradi. Ball: M = 2, S = 1.
