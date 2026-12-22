@@ -3132,10 +3132,30 @@ export interface components {
             /** Format: date-time */
             last_login: string | null;
         };
+        MyDataActiveTime: {
+            /** Format: date */
+            day: string;
+            topic: string | null;
+            kind: components["schemas"]["MyDataActiveTimeKindEnum"];
+            seconds: number;
+        };
+        /**
+         * @description * `lecture` - lecture
+         *     * `lab` - lab
+         *     * `quiz` - quiz
+         *     * `other` - other
+         * @enum {string}
+         */
+        MyDataActiveTimeKindEnum: "lecture" | "lab" | "quiz" | "other";
+        MyDataActiveTimes: {
+            total: number;
+            items: components["schemas"]["MyDataActiveTime"][];
+        };
         MyDataActivity: {
             sessions: components["schemas"]["MyDataSessions"];
             events: components["schemas"]["MyDataEvents"];
             lab_events: components["schemas"]["MyDataLabEvents"];
+            active_time: components["schemas"]["MyDataActiveTimes"];
         };
         MyDataCertificate: {
             number: string;
@@ -3503,6 +3523,11 @@ export interface components {
             /** @description Ma'ruza qadami yoki lab qadami */
             step?: string;
             path?: string;
+            /**
+             * @description Oxirgi 60 s da harakat bo'lgan va sahifa ko'rinib turgan (MON-11)
+             * @default false
+             */
+            active: boolean;
         };
         /**
          * @description * `lecture` - Ma'ruza

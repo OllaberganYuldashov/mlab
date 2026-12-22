@@ -34,7 +34,7 @@ from apps.grading import final
 from apps.grading.models import FinalGrade, Submission
 from apps.grading.score_schema import score_payload
 from apps.labs.models import LabEvent
-from apps.monitoring.models import ActivityEvent, UserSession
+from apps.monitoring.models import ActiveTime, ActivityEvent, UserSession
 from apps.sections.models import Membership
 from config.api import api_datetime
 
@@ -210,6 +210,17 @@ def build(user: User) -> dict[str, Any]:
                     "size": e.size,
                     "cell": e.cell,
                     "at": _iso(e.at),
+                },
+            ),
+            "active_time": _listing(
+                ActiveTime.objects.filter(student_id=uid)
+                .select_related("topic")
+                .order_by("-day", "-seconds", "-id"),
+                lambda a: {
+                    "day": a.day,
+                    "topic": a.topic.code if a.topic else None,
+                    "kind": a.kind,
+                    "seconds": a.seconds,
                 },
             ),
         },

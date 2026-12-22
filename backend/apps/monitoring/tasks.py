@@ -10,18 +10,19 @@ from django.conf import settings
 from django.db.models import QuerySet
 from django.utils import timezone
 
-from apps.monitoring.models import ActivityEvent, UserSession
+from apps.monitoring.models import ActiveTime, ActivityEvent, UserSession
 
 PURGE_BATCH = 5000
 
 
 @shared_task
 def purge_old_activity() -> dict[str, int]:
-    """`ACTIVITY_RETENTION_DAYS` dan eski hodisa va sessiyalarni o'chiradi (idempotent)."""
+    """`ACTIVITY_RETENTION_DAYS` dan eski hodisa, sessiya va faol vaqtni o'chiradi (idempotent)."""
     cutoff = timezone.now() - timedelta(days=int(settings.ACTIVITY_RETENTION_DAYS))
     events = _delete_in_batches(ActivityEvent.objects.filter(at__lt=cutoff))
     sessions = _delete_in_batches(UserSession.objects.filter(last_seen_at__lt=cutoff))
-    return {"sessions": sessions, "events": events}
+    active = _delete_in_batches(ActiveTime.objects.filter(day__lt=timezone.localdate(cutoff)))
+    return {"sessions": sessions, "events": events, "active_times": active}
 
 
 def _delete_in_batches(qs: QuerySet[Any]) -> int:

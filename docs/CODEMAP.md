@@ -137,6 +137,7 @@
 
 ## backend/apps/monitoring
 
+- `backend/apps/monitoring/active_time.py` — MON-11 (#726): faol vaqt (time-on-task) — ikki heartbeat orasidagi vaqtni yig'ish.
 - `backend/apps/monitoring/activity.py` — RPT-03 (#312): faollik hodisalarini yig'ish — sessiya, qurilma, IP, onlayn vaqt, sahifa.
 - `backend/apps/monitoring/alerts.py` — Email ogohlantirish (NFR-17, ADM-03; #551, ARX-03): 5xx, navbat, sandbox va disk.
 - `backend/apps/monitoring/apps.py`
@@ -250,7 +251,7 @@
 - `backend/tests/gamification/` — 3 fayl
 - `backend/tests/grading/` — 24 fayl
 - `backend/tests/labs/` — 7 fayl
-- `backend/tests/monitoring/` — 14 fayl
+- `backend/tests/monitoring/` — 15 fayl
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 20 fayl

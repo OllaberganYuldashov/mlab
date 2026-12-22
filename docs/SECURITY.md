@@ -52,7 +52,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | SECTION_MESSAGE_RATE, SECTION_ANNOUNCEMENT_RATE, SECTION_CHAT_RATE | O'qituvchi shaxsiy xabar, e'lon va chat yozish (POST) cheklovlari (default 60/min, 60/hour, 60/min) | .env.example | Server .env |
 | PROFILE_UPDATE_RATE | Profil va profil rasmini o'zgartirish (PATCH/PUT/DELETE), foydalanuvchi bo'yicha (default 30/hour) | .env.example | Server .env |
 | AI_RETENTION_DAYS | AI murojaatlari saqlash muddati (default 183 kun, `created_at` dan; SRS 7, #552) | .env.example | Server .env |
-| ACTIVITY_EVENT_RATE, ACTIVITY_RETENTION_DAYS | Sahifa ko'rish hodisalari cheklovi (default 60/min) va faollik jurnali saqlash muddati (default 365 kun, SRS 7) | .env.example | Server .env |
+| ACTIVITY_EVENT_RATE, ACTIVITY_RETENTION_DAYS | Sahifa ko'rish hodisalari cheklovi (default 60/min) va faollik jurnali va faol vaqt saqlash muddati (default 365 kun, SRS 7) | .env.example | Server .env |
 | CERTIFICATE_DOWNLOAD_RATE | Sertifikat PDF yuklash, talaba bo'yicha (default 30/hour; GRD-05 — PDF yaratish CPU talab qiladi) | .env.example | Server .env |
 | CERTIFICATE_VERIFY_RATE | Sertifikatni ochiq tekshirish, IP bo'yicha (default 300/hour; GRD-06 — kalit 192 bit, cheklov yukdan himoya) | .env.example | Server .env |
 | DB_POOL_MIN_SIZE, DB_POOL_MAX_SIZE | Jarayon ichidagi PostgreSQL ulanish puli (default 1 va 10; ADR-0010) — secret emas | .env.example | Server .env |
@@ -124,6 +124,10 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
   Sessiya kaliti saqlanmaydi (faqat SHA-256 xeshi); sahifa yo'lidan so'rov satri tashlanadi, `/join/` tokeni va uzun
   token-segmentlar niqoblanadi. Ko'radi: talabaning o'zi (`/api/me/activity`), guruh o'qituvchisi va admin.
   `purge_old_activity` har kuni `ACTIVITY_RETENTION_DAYS` dan eskisini o'chiradi.
+- Faol vaqt (MON-11, #726): `ActiveTime` — kun x mavzu x faoliyat turi bo'yicha faqat jami soniya (bosilgan tugma yoki harakat
+  tafsiloti yo'q). Saqlash muddati va tozalash — faollik jurnali bilan bir xil (12 oy). Talaba "Mening ma'lumotlarim" da ko'radi.
+  Sonni brauzer bayrog'i belgilaydi, soxtalashtirish mumkin — ballga ta'sir qilmaydi. Yig'ish interfeys (#732) chiqquncha
+  boshlanmaydi; undan oldin rozilik matni kelishiladi (egasiga savol).
 - Parolni hech kim ko'rmaydi: faqat bir martalik vaqtinchalik parol va majburiy almashtirish (AUTH-04).
 - Profil (AUTH-09, #365): rasm, bio, email, telefon — ixtiyoriy, foydalanuvchi istalgan vaqtda tozalaydi.
   To'liq profilni faqat o'zi, admin va talabani o'qitadigan o'qituvchi ko'radi; kursdoshlar — faqat ism va rasm

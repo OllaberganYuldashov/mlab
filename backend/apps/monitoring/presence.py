@@ -21,6 +21,7 @@ from django.db.models import QuerySet
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.monitoring import active_time
 from apps.monitoring.models import PresenceKind, StudentPresence
 from apps.monitoring.realtime import monitor_group
 from apps.sections.access import visible_sections
@@ -44,11 +45,14 @@ def touch(
     topic_id: int | None,
     step: str | None = None,
     path: str | None = None,
+    active_section: int | None = None,
     now: datetime | None = None,
 ) -> tuple[StudentPresence, bool]:
     """Heartbeat: (qator, o'zgardimi). `step`/`path` None — shu faoliyatda joriy qiymat saqlanadi.
 
     Ichki chaqiruvchi (masalan, keyinchalik qadamsiz heartbeat) qadamni o'chirib yubormasligi uchun.
+    `active_section` — talaba faol bo'lsa uning guruhi: oldingi heartbeat'dan beri o'tgan vaqt
+    faol vaqtga qo'shiladi (MON-11, `active_time`).
     """
     at = now or timezone.now()
     with transaction.atomic():
@@ -62,6 +66,15 @@ def touch(
         new_path = path if path is not None else (row.path if same_place else "")
         before = (row.kind, row.topic_id, row.step, row.path)
         returned = created or not is_online(row.last_seen, at)
+        if active_section is not None and not created:
+            active_time.add(
+                student_id,
+                active_section,
+                kind=row.kind,
+                topic_id=row.topic_id,
+                since=row.last_seen,
+                now=at,
+            )
         row.kind, row.topic_id, row.step, row.path = kind, topic_id, new_step, new_path
         row.last_seen = max(row.last_seen, at)
         row.save()
@@ -154,8 +167,16 @@ def record(
     topic_id: int | None = None,
     step: str | None = None,
     path: str | None = None,
+    active: bool = False,
 ) -> StudentPresence:
-    row, changed = touch(student.pk, kind=kind, topic_id=topic_id, step=step, path=path)
+    row, changed = touch(
+        student.pk,
+        kind=kind,
+        topic_id=topic_id,
+        step=step,
+        path=path,
+        active_section=section_id if active else None,
+    )
     if changed:
         publish([section_id], student, row)
     return row

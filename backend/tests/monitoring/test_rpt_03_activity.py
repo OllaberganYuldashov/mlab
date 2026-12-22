@@ -247,7 +247,7 @@ def test_rpt_03_purge_removes_data_older_than_retention(settings: Any) -> None:
         user=student, session=new_session, kind=ActivityKind.LOGIN, at=fresh
     )
 
-    assert purge_old_activity() == {"sessions": 1, "events": 1}
+    assert purge_old_activity() == {"sessions": 1, "events": 1, "active_times": 0}
     assert list(UserSession.objects.values_list("pk", flat=True)) == [new_session.pk]
     assert ActivityEvent.objects.count() == 1
 
