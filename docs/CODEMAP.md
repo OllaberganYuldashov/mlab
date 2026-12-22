@@ -267,7 +267,10 @@
 - `frontend/src/chat/ChatPanel.tsx` — COM-01, COM-02, COM-04, SET-05 (#368): messenjer uslubidagi chat — chapda suhbatlar (Guruh,
 - `frontend/src/chat/ImageLightbox.tsx` — COM-04 (#368): chatdagi rasmni kattalashtirib ko'rish oynasi (Escape va WCAG AA).
 - `frontend/src/chat/LabCommentsPanel.tsx` — COM-04 (#368): laboratoriya izohlari paneli. Talaba sahifasida kanal ochiq bo'lsa ko'rinadi
+- `frontend/src/chat/PythonCodeBlock.tsx` — COM-09 (#607): chat xabaridagi Python kod bloki — statik sintaksis ranglash va
 - `frontend/src/chat/chat.ts` — Guruh chati (COM-01, COM-04): xabar turlari, suhbatlar ro'yxati, o'qilmaganlar soni, rasm tekshiruvi.
+- `frontend/src/chat/chatToLab.ts` — COM-09, INT-01, ACC-09 (#607): chatdagi Python kod blokini faol laboratoriyaga o'tkazish.
+- `frontend/src/chat/codeBlocks.ts` — COM-09 (#607): chat xabarlaridagi ```python / ```py kod bloklarini ajratish va
 - `frontend/src/datetime.ts` — Vaqtlar Asia/Tashkent'da kk.oo.yyyy SS:DD (24 soat) ko'rsatiladi (SRS, UI-11 #355).
 - `frontend/src/gamification/BadgeList.tsx` — GAM-03 (#608): profildagi nishonlar — belgi, nom va shart; olinmaganlari xira.
 - `frontend/src/gamification/LeaderboardPrivacy.tsx` — GAM-07 (#609): profildagi "Reytingdan yashirinish" switch'i — `GET/PATCH /api/me/gamification`.
@@ -323,7 +326,7 @@
 - `frontend/src/monitor/steps.ts` — MON-07: guruh grafigi — nechta talaba qaysi qadamda. Faqat snapshot ma'lumotidan (qo'shimcha so'rovsiz).
 - `frontend/src/nav.ts` — Kirish/ro'yxatdan keyin qaytish manzili va himoyalangan yo'llar (#595, AUTH-02).
 - `frontend/src/pages/ChangePasswordPage.tsx`
-- `frontend/src/pages/ChatPage.tsx` — COM-07, COM-08 (#606): talabaning alohida "Chat" sahifasi — Telegram uslubi: chapda suhbatlar
+- `frontend/src/pages/ChatPage.tsx` — COM-07, COM-08, COM-09 (#606, #607): talabaning alohida "Chat" sahifasi — Telegram uslubi: chapda suhbatlar
 - `frontend/src/pages/DatasetLabPage.tsx` — LAB-04 (#354): dataset bo'yicha erkin laboratoriya — topshiriqsiz, avtosaqlanuvchi notebook.
 - `frontend/src/pages/DatasetsPage.tsx` — DAT-02, LAB-04 (#353, #354): datasetlar — vizual sxema, ustun izohlari, head(5) jadvali va erkin laboratoriya.
 - `frontend/src/pages/GlossaryPage.tsx` — CNT-02 (#357): glossariy sahifasi — alifbo bo'yicha guruhlangan atamalar va qidiruv.
