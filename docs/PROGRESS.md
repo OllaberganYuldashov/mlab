@@ -15,12 +15,12 @@
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
 - **Yopiq kontent (ADR-0014):** PR-1 — overlay, public-only rejim, testlar yopiq repoga; 382 fayl hali public'da. Keyin PR-2 (`needs:owner`).
+- **Duet ma'ruzalari (2026-12-22):** 9 ta yangi ma'ruza (M01, M02, M05, M07–M09, M14, M16, M17), yangi mavzu tartibi, A07 → M09,
+  A14 → M19. Qolgan 8 tasi (M03, M06, M10, M13, M18, M20–M22) vidjet talabi (#360) tufayli alohida `needs:owner` PR'da.
 - **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
   Gemini 12-13 dan beri faol emas. Review: 8 ta UI issue `agent:claude` ga o'tdi; yangi #673–#676.
 - **2026-12-21 run H:** #593 (PR #692), #600 (PR #696). **Run I:** #606 (`/chat`: mute/pin, Enter, drag-drop, PR #691),
   #609 (`/rating`: "Sizning o'rningiz", top-3, davr, ±5, maxfiylik, PR #698); `frontend/node_modules` symlink'i olindi.
-- **2026-12-21 run 1/2:** #575 LAN pilot profili → PR #701 (`needs:owner`); #702 jurnal modali race (PR #703, merge).
-  Gemini PR'lari (#686–#697) kunduzi bundle sifatida merge bo'lgan (#699, #700).
 
 ## Keyingi task
 - Claude: I6 dagi qolgan `agent:claude` ready issue'lar (egasi navbatni belgilaydi).
