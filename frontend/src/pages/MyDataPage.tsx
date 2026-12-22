@@ -16,6 +16,7 @@ type SubmissionStatus = ApiSchema<"SubmissionOutStatusEnum">;
 type SubmissionPolicy = ApiSchema<"SubmissionPolicyEnum">;
 type Understanding = ApiSchema<"UnderstandingEnum">;
 type ScoreComponentKey = ApiSchema<"KeyEnum">;
+type ActivityKind = MyData["activity"]["active_time"]["items"][number]["kind"];
 
 const ROLE_KEY: Record<Role, MessageKey> = {
   student: "role.student",
@@ -68,6 +69,13 @@ const SCORE_KEY: Record<ScoreComponentKey, MessageKey> = {
   independent: "score.component.independent",
   knowledge: "score.component.knowledge",
   activity: "score.component.activity",
+};
+
+const ACTIVE_KIND_KEY: Record<ActivityKind, MessageKey> = {
+  lecture: "myData.active.lecture",
+  lab: "myData.active.lab",
+  quiz: "myData.active.quiz",
+  other: "myData.active.other",
 };
 
 function formatDuration(seconds: number): string {
@@ -443,6 +451,34 @@ export default function MyDataPage() {
                         <td>{formatDuration(session.online_seconds)}</td>
                         <td>{deviceLabel(session.device, session.browser, session.os)}</td>
                         <td>{session.ip ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <h3>{t("myData.active.title")}</h3>
+            <p className="muted">{t("myData.active.note")}</p>
+            {data.activity.active_time.items.length === 0 ? (
+              <p className="muted">{t("myData.empty")}</p>
+            ) : (
+              <div className="compact-table-wrap">
+                <table className="table table-compact">
+                  <thead>
+                    <tr>
+                      <th>{t("myData.col.day")}</th>
+                      <th>{t("myData.col.topic")}</th>
+                      <th>{t("myData.col.kind")}</th>
+                      <th>{t("myData.col.duration")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.activity.active_time.items.map((row) => (
+                      <tr key={`${row.day}-${row.topic ?? ""}-${row.kind}`}>
+                        <td>{row.day}</td>
+                        <td>{row.topic ?? "—"}</td>
+                        <td>{t(ACTIVE_KIND_KEY[row.kind])}</td>
+                        <td>{formatDuration(row.seconds)}</td>
                       </tr>
                     ))}
                   </tbody>

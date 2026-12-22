@@ -162,6 +162,13 @@ const FULL_DATA: MyData = {
         { kind: "login", path: "/login", session_id: 1, at: "2026-12-08T06:00:00Z" },
       ],
     },
+    active_time: {
+      total: 2,
+      items: [
+        { day: "2026-12-08", topic: "M02", kind: "lab", seconds: 5400 },
+        { day: "2026-12-08", topic: null, kind: "other", seconds: 45 },
+      ],
+    },
     lab_events: {
       total: 3,
       items: [
@@ -219,6 +226,7 @@ const EMPTY_DATA: MyData = {
     sessions: { total: 0, items: [] },
     events: { total: 0, items: [] },
     lab_events: { total: 0, items: [] },
+    active_time: { total: 0, items: [] },
   },
   certificates: { total: 0, items: [] },
 };
@@ -283,6 +291,11 @@ describe("RPT-05: Mening ma'lumotlarim sahifasi (#314, #599)", () => {
     const sessions = screen.getByRole("region", { name: messages["myData.section.sessions"] });
     expect(within(sessions).getByText("198.51.100.10")).toBeInTheDocument();
     expect(within(sessions).getByText(/Desktop · Chrome · Linux/)).toBeInTheDocument();
+    // MON-11: faol vaqt — kun, mavzu, tur, davomiyligi
+    const labRow = within(sessions).getByText(messages["myData.active.lab"]).closest("tr");
+    expect(labRow).toHaveTextContent("2026-12-08M02");
+    expect(labRow).toHaveTextContent(messages["myData.duration.hm"].replace("{h}", "1").replace("{m}", "30"));
+    expect(within(sessions).getByText(messages["myData.active.other"]).closest("tr")).toHaveTextContent("—");
 
     const certs = screen.getByRole("region", { name: messages["myData.section.certificates"] });
     expect(within(certs).getByText("MLAB-2026-ABCD1234")).toBeInTheDocument();

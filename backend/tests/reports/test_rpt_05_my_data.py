@@ -244,7 +244,7 @@ def test_rpt_05_view_contains_own_data(world: dict[str, Any]) -> None:
     assert sub["final_score"] == "80.00"
 
     activity = data["activity"]
-    assert set(activity) == {"sessions", "events", "lab_events"}
+    assert set(activity) == {"sessions", "events", "lab_events", "active_time"}
     assert activity["sessions"]["items"][0]["ip"] == "10.0.0.7"
     assert activity["sessions"]["items"][0]["online_seconds"] >= 1799
     assert activity["events"]["items"][0]["path"] == "/page-ali"

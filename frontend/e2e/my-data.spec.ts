@@ -100,6 +100,7 @@ const SAMPLE_DATA = {
     },
     events: { total: 4, items: [] },
     lab_events: { total: 1, items: [] },
+    active_time: { total: 1, items: [{ day: "2026-12-08", topic: "M02", kind: "lab", seconds: 5400 }] },
   },
   certificates: {
     total: 1,

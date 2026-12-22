@@ -21,7 +21,7 @@ from apps.accounts.permissions import authed_user
 from apps.grading.models import SubmissionPolicy, SubmissionStatus, Understanding, WorkKind
 from apps.grading.score_schema import ScoreOut
 from apps.labs.models import LabEventKind
-from apps.monitoring.models import ActivityKind
+from apps.monitoring.models import ActivityKind, PresenceKind
 from apps.reports import my_data
 from apps.sections.models import MembershipStatus
 
@@ -136,10 +136,18 @@ class MyDataScores(S[Any]):
     submissions = _listing("MyDataSubmissions", MyDataSubmission)()
 
 
+class MyDataActiveTime(S[Any]):
+    day = serializers.DateField()
+    topic = serializers.CharField(allow_null=True)
+    kind = serializers.ChoiceField(choices=PresenceKind.values)
+    seconds = serializers.IntegerField()
+
+
 class MyDataActivity(S[Any]):
     sessions = _listing("MyDataSessions", MyDataSession)()
     events = _listing("MyDataEvents", MyDataEvent)()
     lab_events = _listing("MyDataLabEvents", MyDataLabEvent)()
+    active_time = _listing("MyDataActiveTimes", MyDataActiveTime)()
 
 
 class MyDataCertificate(S[Any]):

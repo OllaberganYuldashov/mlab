@@ -132,6 +132,68 @@ class StudentPresence(models.Model):
         return f"{self.student_id} {self.kind} {self.last_seen:%H:%M:%S}"
 
 
+class ActiveTime(models.Model):
+    """MON-11 (#726): talabaning bir kundagi faol vaqti — guruh x mavzu x faoliyat turi bo'yicha.
+
+    Hisob — `apps.monitoring.active_time`; faqat yig'indi, alohida harakatlar saqlanmaydi. Saqlash
+    muddati — `ACTIVITY_RETENTION_DAYS` (`purge_old_activity`). Ballga ta'sir qilmaydi.
+    """
+
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="active_times",
+        db_index=False,  # unikal cheklov prefiksi qoplaydi
+    )
+    section = models.ForeignKey(
+        "sections.Section", on_delete=models.PROTECT, related_name="+", db_index=False
+    )
+    topic = models.ForeignKey(
+        "courses.Topic",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_index=False,
+    )
+    kind = models.CharField(_("faoliyat"), max_length=8, choices=PresenceKind.choices)
+    day = models.DateField(_("kun (Asia/Tashkent)"))
+    seconds = models.PositiveIntegerField(_("faol vaqt, s"))
+
+    class Meta:
+        verbose_name = _("faol vaqt")
+        verbose_name_plural = _("faol vaqtlar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            # Prefiks (student, day) kunlik yig'indi so'rovini qoplaydi; mavzusiz ("boshqa sahifa")
+            # yozuv ham bitta bo'lsin.
+            models.UniqueConstraint(
+                fields=["student", "day", "section", "topic", "kind"],
+                name="monitoring_active_uniq",
+                nulls_distinct=False,
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=PresenceKind.values), name="monitoring_active_kind"
+            ),
+            models.CheckConstraint(
+                condition=Q(kind=PresenceKind.OTHER) | Q(topic__isnull=False),
+                name="monitoring_active_topic",
+            ),
+            models.CheckConstraint(
+                condition=Q(seconds__gt=0, seconds__lte=86_400), name="monitoring_active_seconds"
+            ),
+        ]
+        indexes: ClassVar[list[models.Index]] = [
+            models.Index(fields=["section", "topic"], name="monitoring_active_section"),
+            models.Index(fields=["topic"], name="monitoring_active_topic_ix"),
+            models.Index(
+                fields=["day"], name="monitoring_active_day"
+            ),  # muddati o'tganini o'chirish
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_id} {self.day} {self.kind} {self.seconds}s"
+
+
 MESSAGE_MAX_LENGTH = 500
 
 

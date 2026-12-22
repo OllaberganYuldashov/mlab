@@ -1,7 +1,7 @@
 """Onlayn holat API (MON-09, MON-10; #569). Mantiq — `apps.monitoring.presence`.
 
-- Talaba: `POST /api/me/presence {kind, topic, step, path}` — faqat o'z qatori (tanadagi ID'lar
-  o'qilmaydi), faqat tasdiqlangan a'zo (aks holda 403); mavzu — o'z kursidan (aks holda 400).
+- Talaba: `POST /api/me/presence {kind, topic, step, path, active}` — faqat o'z qatori (tanadagi
+  ID'lar o'qilmaydi), faqat tasdiqlangan a'zo (aks holda 403); mavzu — o'z kursidan (aks holda 400).
 - O'qituvchi: `GET /api/sections/{id}/presence` — o'z guruhi yoki admin (begona — 404).
 - O'qituvchi: `GET /api/me/live-count` — o'z guruhlaridagi onlaynlar ("Jonli (N)" chipi).
 """
@@ -43,6 +43,11 @@ class PresenceIn(serializers.Serializer[dict[str, Any]]):
         help_text="Ma'ruza qadami yoki lab qadami",
     )
     path = serializers.CharField(max_length=2048, required=False, trim_whitespace=False)
+    active = serializers.BooleanField(
+        required=False,
+        default=False,
+        help_text="Oxirgi 60 s da harakat bo'lgan va sahifa ko'rinib turgan (MON-11)",
+    )
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
         if attrs["kind"] != PresenceKind.OTHER and not attrs.get("topic"):
@@ -141,6 +146,7 @@ class MyPresenceView(APIView):
             topic_id=topic_id,
             step=body.get("step", ""),
             path=body.get("path", ""),
+            active=body["active"],
         )
         activity.best_effort(activity.touch_session, request)  # RPT-03: onlayn vaqt
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -5746,6 +5746,48 @@ components:
       - hemis_id
       - last_login
       - role
+    MyDataActiveTime:
+      type: object
+      properties:
+        day:
+          type: string
+          format: date
+        topic:
+          type: string
+          nullable: true
+        kind:
+          $ref: '#/components/schemas/MyDataActiveTimeKindEnum'
+        seconds:
+          type: integer
+      required:
+      - day
+      - kind
+      - seconds
+      - topic
+    MyDataActiveTimeKindEnum:
+      enum:
+      - lecture
+      - lab
+      - quiz
+      - other
+      type: string
+      description: |-
+        * `lecture` - lecture
+        * `lab` - lab
+        * `quiz` - quiz
+        * `other` - other
+    MyDataActiveTimes:
+      type: object
+      properties:
+        total:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MyDataActiveTime'
+      required:
+      - items
+      - total
     MyDataActivity:
       type: object
       properties:
@@ -5755,7 +5797,10 @@ components:
           $ref: '#/components/schemas/MyDataEvents'
         lab_events:
           $ref: '#/components/schemas/MyDataLabEvents'
+        active_time:
+          $ref: '#/components/schemas/MyDataActiveTimes'
       required:
+      - active_time
       - events
       - lab_events
       - sessions
@@ -6640,6 +6685,10 @@ components:
           type: string
           minLength: 1
           maxLength: 2048
+        active:
+          type: boolean
+          default: false
+          description: Oxirgi 60 s da harakat bo'lgan va sahifa ko'rinib turgan (MON-11)
       required:
       - kind
     PresenceKindEnum:
