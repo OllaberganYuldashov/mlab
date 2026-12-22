@@ -4,6 +4,7 @@ import { showTime } from "../datetime";
 import Breadcrumbs from "../Breadcrumbs";
 import { type MessageKey, t } from "../i18n";
 import { Link } from "../Link";
+import { LockIcon } from "../SequenceLockedView";
 import { Skeleton } from "../ui";
 import { buildTopicBadges, type TopicProgress } from "./topicProgress";
 
@@ -28,7 +29,27 @@ function labText(lab: LabState): string {
   return t("topics.lab.closed");
 }
 
-/** CNT-02, CNT-12, ACC-01, LAB-05, LAB-12 (#352, #601 D-09): mavzular ro'yxati — holat belgilari va alohida harakat tugmalari. */
+function collectLockReasons(tp: TopicProgress | undefined): string[] {
+  if (!tp) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const add = (text: string | null | undefined) => {
+    const trimmed = text?.trim();
+    if (trimmed && !seen.has(trimmed)) {
+      seen.add(trimmed);
+      out.push(trimmed);
+    }
+  };
+  if (tp.locked || tp.locks?.topic) {
+    add(tp.lock_reason ?? tp.locks?.topic?.detail ?? t("sequence.locked"));
+    return out;
+  }
+  if (tp.locks?.lab) add(tp.locks.lab.detail);
+  if (tp.locks?.quiz) add(tp.locks.quiz.detail);
+  return out;
+}
+
+/** CNT-02, CNT-12, ACC-01, ACC-13, LAB-05, LAB-12 (#352, #601 D-09, #603): mavzular ro'yxati — holat belgilari, qulflar va alohida harakat tugmalari. */
 export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }) {
   const [data, setData] = useState<CourseTopics | null>(null);
   const [labProgress, setLabProgress] = useState<LabProgress | null>(null);
@@ -138,9 +159,20 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
             const hasStatuses = Boolean(
               (badges && badges.length > 0) || legacyLabItem || topic.lab,
             );
+            // ACC-13 (#603): qulflangan bosqichga havola o'rniga qulf belgisi va sababi.
+            const topicLocked = Boolean(detail?.locked || detail?.locks?.topic);
+            const labLock = detail?.locks?.lab ?? null;
+            const quizLock = detail?.locks?.quiz ?? null;
+            const reasons = collectLockReasons(detail);
 
             return (
-              <li key={topic.code} className="topic-item">
+              <li
+                key={topic.code}
+                className={
+                  topicLocked ? "topic-item topic-item-locked" : "topic-item"
+                }
+                data-locked={topicLocked ? "true" : undefined}
+              >
                 <div className="topic-row-head">
                   <div className="topic-main">
                     <Link className="topic-link" to={`/topics/${topic.code}`}>
@@ -149,6 +181,15 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
                     <span className="muted">
                       {t("topics.steps", { n: topic.steps })}
                     </span>
+                    {topicLocked && (
+                      <span
+                        className="badge badge-locked"
+                        data-lock-stage="topic"
+                      >
+                        <LockIcon size={14} />
+                        {t("sequence.locked")}
+                      </span>
+                    )}
                   </div>
                   <div className="topic-actions">
                     <Link
@@ -157,7 +198,7 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
                     >
                       {t("topics.action.lecture")}
                     </Link>
-                    {topic.lab && topic.questions > 0 && (
+                    {topic.lab && topic.questions > 0 && !quizLock && (
                       <Link
                         className="btn btn-secondary btn-sm"
                         to={`/topics/${topic.code}/quiz`}
@@ -165,7 +206,7 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
                         {t("topics.quiz")}
                       </Link>
                     )}
-                    {topic.lab?.status === "open" && (
+                    {topic.lab?.status === "open" && !labLock && (
                       <Link
                         className="btn btn-primary btn-sm"
                         to={`/labs/${topic.code}`}
@@ -196,16 +237,42 @@ export default function TopicsPage({ isStudent = true }: { isStudent?: boolean }
                         {t(`progress.status.${legacyLabItem.status}` as MessageKey)}
                       </span>
                     )}
-                    {topic.lab && (
+                    {topic.lab &&
+                      (labLock ? (
+                        <span
+                          className="badge badge-locked"
+                          data-lock-stage="lab"
+                          title={labLock.detail}
+                        >
+                          <LockIcon size={14} />
+                          {t("sequence.labLocked")}
+                        </span>
+                      ) : (
+                        <span
+                          className={`badge badge-${topic.lab.status}`}
+                          data-lab-window={topic.lab.status}
+                        >
+                          {labText(topic.lab)}
+                        </span>
+                      ))}
+                    {topic.lab && topic.questions > 0 && quizLock && (
                       <span
-                        className={`badge badge-${topic.lab.status}`}
-                        data-lab-window={topic.lab.status}
+                        className="badge badge-locked"
+                        data-lock-stage="quiz"
+                        title={quizLock.detail}
                       >
-                        {labText(topic.lab)}
+                        <LockIcon size={14} />
+                        {t("sequence.quizLocked")}
                       </span>
                     )}
                   </div>
                 )}
+                {reasons.map((reason) => (
+                  <p key={reason} className="topic-lock-reason">
+                    <LockIcon size={14} />
+                    <span>{reason}</span>
+                  </p>
+                ))}
               </li>
             );
           })}

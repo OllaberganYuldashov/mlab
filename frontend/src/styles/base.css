@@ -236,6 +236,14 @@ button:disabled,
   margin-bottom: var(--space-4);
 }
 
+.switch-block {
+  margin-bottom: var(--space-4);
+}
+
+.switch-block .switch-row {
+  margin-bottom: var(--space-1);
+}
+
 .switch-label {
   font-weight: 600;
 }
@@ -685,6 +693,15 @@ textarea:disabled {
 .state-error {
   border-color: var(--bad);
   border-left-width: 4px;
+}
+
+.state-locked {
+  border-color: var(--warn);
+}
+
+.state-locked .state-icon-error {
+  background: var(--warn-bg);
+  color: var(--warn);
 }
 
 .state-icon {

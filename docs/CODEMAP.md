@@ -258,6 +258,7 @@
 - `frontend/src/Link.tsx`
 - `frontend/src/LogoMark.tsx` — MLab logotipi belgisi (#515): "M" — neyron tarmoq grafi, o'rtadagi urg'u tugun "o'rganish" nuqtasi.
 - `frontend/src/Markdown.view.tsx` — Ma'ruza Markdown'i komponenti — qoidalar va xavfsizlik `markdown.tsx` da.
+- `frontend/src/SequenceLockedView.tsx` — ACC-13 (#603): qulflangan bosqich ekrani — qulf belgisi, sabab va zarur bosqichga havola.
 - `frontend/src/SiteHeader.tsx` — UI-06 (#346; NFR-12, NFR-13, COM-03): standart yuqori panel — navigatsiya, e'lonlar, mavzu, avatar menyusi.
 - `frontend/src/activity/usePageView.ts` — RPT-03 (#508): sahifa ko'rish va onlayn vaqt hodisalarini `/api/me/activity` ga yuborish.
 - `frontend/src/api.ts` — Backend bilan aloqa (ARCHITECTURE: sessiya cookie + CSRF).
@@ -355,13 +356,14 @@
 - `frontend/src/pages/StudentHome.tsx` — `MyMembership.status` OpenAPI'da `string` — `StatusEnum` ga toraytiriladi (`t("membership.*")`).
 - `frontend/src/pages/SystemStatusPage.tsx` — ADM-03 (I5-17, #316): super admin uchun tizim holati kartochkalari (`GET /api/admin/system-status`).
 - `frontend/src/pages/TeacherHome.tsx` — MON-01, SEC, NFR-12 (UI-12 #356): o'qituvchi bosh sahifasi — guruhlar xulosasi va jonli panelga o'tish.
-- `frontend/src/pages/TopicsPage.tsx` — CNT-02, CNT-12, ACC-01, LAB-05, LAB-12 (#352, #601 D-09): mavzular ro'yxati — holat belgilari va alohida harakat tugmalari.
+- `frontend/src/pages/TopicsPage.tsx` — CNT-02, CNT-12, ACC-01, ACC-13, LAB-05, LAB-12 (#352, #601 D-09, #603): mavzular ro'yxati — holat belgilari, qulflar va alohida harakat tugmalari.
 - `frontend/src/pages/VerifyCertificatePage.tsx` — GRD-06 (I5-09, #308): ochiq sertifikat tekshirish sahifasi — QR havolasi `/verify/<token>`.
 - `frontend/src/pages/datasetsMeta.ts` — DAT (#353): 4 ta kurs dataseti uchun vizual sxema, o'zbekcha ustun izohlari va haqiqiy head(5) jadvali.
 - `frontend/src/pages/errorText.ts` — API xatosi matni: `detail` (409) yoki birinchi maydon xatosi (DRF 400).
 - `frontend/src/pages/topicProgress.ts` — Serverdan kelgan o'nlik ballni (`"90.00"`, `"85.50"`) qisqa ko'rinishga keltiradi.
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
+- `frontend/src/sequenceLock.ts` — ACC-13 (#603): 403 `sequence_locked` javobini ajratib oladi; boshqa xatolarda `null`.
 - `frontend/src/studentContinue.ts` — CNT-12, LAB-12, ACC-05 (#602, D-03): talaba bosh sahifasi "Davom ettirish" maqsadini aniqlash.
 - `frontend/src/test-setup.ts`
 - `frontend/src/test-utils.ts` — Testlar uchun soxta backend: `fetch` ni almashtiradi va so'rovlarni yozib boradi.
@@ -432,6 +434,7 @@
 - `frontend/e2e/session.spec.ts` — #595 (AUTH-02, #540 F3): mehmon chuqur havolasi va sessiya tugashi — login'ga `?next=` bilan.
 - `frontend/e2e/smoke.spec.ts`
 - `frontend/e2e/stlite.spec.ts` — LAB-08 (ADR-0008): A15 — `# app.py` katagi brauzerdagi Streamlit'da (stlite) prod CSP bilan ishga tushadi.
+- `frontend/e2e/strict-sequence.spec.ts` — ACC-13 (#603): o'qituvchi guruhda "Qat'iy ketma-ketlik"ni yoqadi;
 - `frontend/e2e/student-card.spec.ts` — RPT-06 (#600): o'qituvchi guruh a'zolaridan talaba kartasiga o'tadi va lentani davom ettiradi.
 - `frontend/e2e/student-home-labs.spec.ts` — CNT-12, LAB-12, ACC-05, NFR-12 (#602, D-03, D-09):
 - `frontend/e2e/submit.spec.ts` — AGR-02, AGR-04, AGR-05, AGR-06 (I3-09): "Topshirish" oqimi soxta backend bilan. WebSocket ataylab yopiq —

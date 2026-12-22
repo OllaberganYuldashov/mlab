@@ -3,6 +3,11 @@ import { api, type ApiSchema } from "../api";
 import Breadcrumbs from "../Breadcrumbs";
 import { t } from "../i18n";
 import { usePresence } from "../live/presence";
+import {
+  parseSequenceLock,
+  type SequenceLockInfo,
+} from "../sequenceLock";
+import { SequenceLockedView } from "../SequenceLockedView";
 import { formatLeft } from "../time";
 import { Skeleton } from "../ui";
 
@@ -66,6 +71,7 @@ export default function QuizPage({ code }: { code: string }) {
     "idle",
   );
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState<SequenceLockInfo | null>(null);
   const [offset, setOffset] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   const submitting = useRef(false);
@@ -126,6 +132,13 @@ export default function QuizPage({ code }: { code: string }) {
   const loadSummary = useCallback(async () => {
     const result = await api<Summary>(`/api/course/topics/${code}/quiz`);
     if (!result.ok) {
+      const lock = parseSequenceLock(result);
+      if (lock) {
+        setLocked(lock);
+        setError(null);
+        return null;
+      }
+      setLocked(null);
       setError(
         result.status === 403
           ? t("topics.noAccess")
@@ -133,6 +146,7 @@ export default function QuizPage({ code }: { code: string }) {
       );
       return null;
     }
+    setLocked(null);
     setSummary(result.data);
     return result.data;
   }, [code]);
@@ -173,16 +187,21 @@ export default function QuizPage({ code }: { code: string }) {
 
   async function start() {
     setError(null);
+    setLocked(null);
     setSaveState("idle");
     const result = await api<Attempt>(
       `/api/course/topics/${code}/quiz/attempts`,
       { method: "POST" },
     );
     if (result.ok) showAttempt(result.data);
-    else
-      setError(
-        result.networkError ? t("common.networkError") : refusal(result.data),
-      );
+    else {
+      const lock = parseSequenceLock(result);
+      if (lock) setLocked(lock);
+      else
+        setError(
+          result.networkError ? t("common.networkError") : refusal(result.data),
+        );
+    }
   }
 
   const submit = useCallback(async () => {
@@ -252,6 +271,7 @@ export default function QuizPage({ code }: { code: string }) {
         ]}
       />
       <h1>{t("quiz.title", { code })}</h1>
+      {locked && <SequenceLockedView lock={locked} currentTopic={code} />}
       {error && (
         <div role="alert" className="alert alert-error">
           <p>{error}</p>
@@ -269,7 +289,7 @@ export default function QuizPage({ code }: { code: string }) {
           )}
         </div>
       )}
-      {!summary && !error && <Skeleton variant="card" lines={4} />}
+      {!summary && !error && !locked && <Skeleton variant="card" lines={4} />}
 
       {open && (
         <form
@@ -343,7 +363,7 @@ export default function QuizPage({ code }: { code: string }) {
         </section>
       )}
 
-      {summary && !open && (
+      {summary && !open && !locked && (
         <section className="card quiz-card" aria-labelledby="quiz-info">
           <h2 id="quiz-info">{t("quiz.info")}</h2>
           <p>

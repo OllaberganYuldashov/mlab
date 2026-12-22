@@ -10,6 +10,11 @@ import { GlossaryPopover } from "../GlossaryPopover";
 import { t } from "../i18n";
 import RunnableCode from "../lab/RunnableCode";
 import { Link } from "../Link";
+import {
+  parseSequenceLock,
+  type SequenceLockInfo,
+} from "../sequenceLock";
+import { SequenceLockedView } from "../SequenceLockedView";
 import { Skeleton } from "../ui";
 import { usePresence } from "../live/presence";
 import VisualBlock from "../visual/VisualBlock";
@@ -133,6 +138,7 @@ export default function LecturePage({
 }) {
   const [lecture, setLecture] = useState<Lecture | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [locked, setLocked] = useState<SequenceLockInfo | null>(null);
   const [reload, setReload] = useState(0);
   const [index, setIndex] = useState(() => parseStepIndex(window.location.search));
   // #582 (MON-10): talabaning joriy qadami o'qituvchi paneliga.
@@ -169,19 +175,27 @@ export default function LecturePage({
       if (result.ok) {
         setIndex(parseStepIndex(window.location.search, result.data.steps.length));
         setLecture(result.data);
+        setLocked(null);
         setError(null);
       } else {
         setIndex(0);
         setLecture(null);
-        setError(
-          result.networkError
-            ? t("common.networkError")
-            : result.status === 404
-              ? t("lecture.notFound")
-              : result.status === 403
-                ? t("topics.noAccess")
-                : t("common.unexpectedError"),
-        );
+        const lock = parseSequenceLock(result);
+        if (lock) {
+          setLocked(lock);
+          setError(null);
+        } else {
+          setLocked(null);
+          setError(
+            result.networkError
+              ? t("common.networkError")
+              : result.status === 404
+                ? t("lecture.notFound")
+                : result.status === 403
+                  ? t("topics.noAccess")
+                  : t("common.unexpectedError"),
+          );
+        }
       }
     })();
     return () => {
@@ -242,6 +256,18 @@ export default function LecturePage({
     { label: code },
   ];
 
+  if (locked) {
+    return (
+      <main id="main" tabIndex={-1} className="app">
+        <Breadcrumbs items={crumbs} />
+        <h1>{t("lecture.pageTitle", { code })}</h1>
+        <SequenceLockedView lock={locked} currentTopic={code} />
+        <p className="links">
+          <Link to="/topics">{t("topics.back")}</Link>
+        </p>
+      </main>
+    );
+  }
   if (error) {
     return (
       <main id="main" tabIndex={-1} className="app">

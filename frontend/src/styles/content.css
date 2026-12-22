@@ -66,6 +66,38 @@
   border-color: var(--line);
 }
 
+/* ACC-13 (#603): qat'iy ketma-ketlik — qulflangan mavzu, laboratoriya va test belgilari */
+.topic-item-locked {
+  border-left: 4px solid var(--warn);
+}
+
+.badge-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.topic-lock-reason {
+  flex: 1 0 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--warn-bg);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.topic-lock-reason .lock-icon {
+  flex: none;
+  color: var(--warn);
+}
+
 .muted {
   color: var(--muted);
   font-size: 0.9em;

@@ -30,6 +30,11 @@ import {
 import { Link } from "../Link";
 import { StudentConnection } from "../live/ConnectionIndicator";
 import { usePresence } from "../live/presence";
+import {
+  parseSequenceLock,
+  type SequenceLockInfo,
+} from "../sequenceLock";
+import { SequenceLockedView } from "../SequenceLockedView";
 import { ErrorState, Skeleton } from "../ui";
 
 type LeftTab = "task" | "comments" | "attempts";
@@ -73,6 +78,7 @@ interface Loaded {
 
 type LabLoadError =
   | { kind: "not_found"; message: string }
+  | { kind: "locked"; lock: SequenceLockInfo }
   | { kind: "forbidden"; message: string }
   | { kind: "retryable"; message: string };
 
@@ -95,14 +101,17 @@ export default function LabPage({ code }: { code: string }) {
       ]);
       if (!active) return;
       if (!work.ok) {
+        const lock = parseSequenceLock(work);
         setError(
-          work.networkError
-            ? { kind: "retryable", message: t("common.networkError") }
-            : work.status === 404
-              ? { kind: "not_found", message: t("lecture.notFound") }
-              : work.status === 403
-                ? { kind: "forbidden", message: t("topics.noAccess") }
-                : { kind: "retryable", message: t("common.unexpectedError") },
+          lock
+            ? { kind: "locked", lock }
+            : work.networkError
+              ? { kind: "retryable", message: t("common.networkError") }
+              : work.status === 404
+                ? { kind: "not_found", message: t("lecture.notFound") }
+                : work.status === 403
+                  ? { kind: "forbidden", message: t("topics.noAccess") }
+                  : { kind: "retryable", message: t("common.unexpectedError") },
         );
         return;
       }
@@ -484,6 +493,9 @@ export default function LabPage({ code }: { code: string }) {
           description={error.message}
           action={{ label: t("notFound.backToTopics"), to: "/topics" }}
         />
+      )}
+      {error && error.kind === "locked" && (
+        <SequenceLockedView lock={error.lock} currentTopic={code} />
       )}
       {error && error.kind === "forbidden" && (
         <ErrorState
