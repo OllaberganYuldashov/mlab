@@ -4,6 +4,15 @@
 > Run har safar to'liq o'qimaydi — kerak bo'lganda `Grep` bilan qidiradi. Yangi qaror — shu faylning tepasiga.
 
 ## 2026-12-22 (sessiyada)
+- **Pilotgacha olinadigan yangi imkoniyatlar (#721, SRS v2.3):** 7 yo'nalishdan faqat LAB-13 (maslahat zinapoyasi), LAB-14 ("avval
+  taxmin qil"), AI-10 (ustoz konteksti va yordam darajasi), AI-11 (yechim sizishi), AI-12 ("yuraklar"), MON-11 (faol vaqt) — I6,
+  issue'lar #722–#733. Bilim modeli (mastery), missiyalar, reytinglar, Arena — pilotdan keyin.
+- **Duet materiallari ajratiladi:** yo'riqnomalar public `docs/duet/` da, test kalitlari va 7 yo'nalish spetsifikatsiyasi — yopiq
+  `MLab-content-private` da; aldashga qarshi aniq chegaralar public issue, PR va hujjatga yozilmaydi.
+- **Topshirish navbatini qisqartirish tartibi (`docs/duet/02`):** o'lchash → iliq konteynerlar (#727) → talaba bo'yicha alohida
+  parametrlar → darhol baholash. Shu tartib 02-yo'riqnomadagi PR tartibidan ustun: 2b birinchi keladi, sandbox yagona hakam qoladi.
+- **ADR raqamlari (taklif, #721 bilan tasdiqlanadi):** 0015 — darhol baholash, 0016 — mastery, 0017 — arena. Yopiq
+  spetsifikatsiyadagi 0015/0016 shu jadval bo'yicha o'qiladi.
 - **Yopiq kontent tekshiruvi GitHub Actions'siz:** private repo uchun billing tuzatilmaydi; `check-private.sh` ni sessiya yuritadi — kontent, baholash,
   sandbox yoki kontent yuklovchisi o'zgargan PR'da merge'dan oldin va haftada bir marta (ADR-0014, `nightly-run.md`).
 - **Yopiq kontentni ajratish, 0-bosqich:** yashirin testlar, yechimlar, variantlar va mavzu testlari `MLab-content-private` ga

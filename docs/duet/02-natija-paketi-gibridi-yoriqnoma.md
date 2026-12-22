@@ -120,6 +120,9 @@ XP (ADR-0013): darhol berilgan ball uchun XP yoziladi; tasdiqlashda ball tushsa,
 
 ## 6. PR’lar va tartib
 
+> **2026-12-22 qarori (#721):** tartib o’zgardi — avval 2b (vaqt o’lchovlari va iliq konteynerlar, #727), keyin alohida
+> parametrlar (3), oxirida darhol baholash (0, 1a–1c, 2a). ADR raqamlari: 0015 — darhol baholash, 0016 — mastery, 0017 — arena.
+
 Har PR uchun avval GitHub issue (`type:`, `size:M`, `release:`, talab ID), `claude/<issue>-<nom>` branch, CLAUDE.md 6-bo’limdagi Definition of Done.
 
 | PR | Mazmuni | Himoyalangan fayl | Bog’liqlik |
