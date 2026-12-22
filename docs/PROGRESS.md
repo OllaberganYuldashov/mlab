@@ -14,7 +14,7 @@
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (2026-12-10, egasi bilan; milestone 6, `iter:I6`) — 68 issue, 110 ball (#542–#609).
   Qarorlar — `docs/DECISIONS.md` (2026-12-10), R2 va rad etilgan g'oyalar — `docs/IDEAS.md`.
-- **Yopiq kontent (ADR-0014):** PR-1 — overlay, public-only rejim, testlar yopiq repoga; 382 fayl hali public'da. Keyin PR-2 (`needs:owner`).
+- **Yopiq kontent (ADR-0014):** PR-1 merge bo'ldi (#712); yopiq testlar — sessiyada `check-private.sh` (`nightly-run.md`). 382 fayl hali public'da, keyin PR-2 (`needs:owner`).
 - **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza, yangi mavzu tartibi, A07 → M09, A14 → M19. 7 mavzuda (M03, M06, M10, M13,
   M18, M20, M22) mos vidjet yo'q — istisno testda. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19.
 - **I6 holati (2026-12-20 review):** 43 yopildi (67 ball), 36 ochiq (57 ball, 10 blocked); muddat ~12-24 — ulgurilmaydi:
@@ -36,7 +36,7 @@
 - Deploy'dan oldin server `.env`: `SANDBOX_LAUNCHER_TOKEN`, `AI_PROVIDER=gemini` + `GEMINI_API_KEY` (#542 dan keyin),
   `ALERT_EMAIL_TO` + `EMAIL_HOST`/`EMAIL_HOST_USER`/`EMAIL_HOST_PASSWORD` (#551), `BACKUP_AGE_RECIPIENT` + `apt install age`
   (#549), `REDIS_PASSWORD` (#544, PR #627).
-- Server/LAN pilot sanasi — egasida (LAN profili #575); yopiq repo: PR merge, default branch → `main`, serverda deploy key (yo'riqnoma, 5-bo'lim).
+- Server/LAN pilot sanasi — egasida (LAN profili #575); yopiq repo: PR #1 merge, serverda deploy key (yo'riqnoma, 5-bo'lim).
 
 ## Tezlik va MVP prognozi
 > Har yakshanba haftalik review to'ldiradi. Ball: M = 2, S = 1.
