@@ -5,7 +5,6 @@ from __future__ import annotations
 from collections.abc import Iterator
 from datetime import timedelta
 from decimal import Decimal
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,14 +12,11 @@ from django.core.cache import cache
 from django.test import override_settings
 from django.utils import timezone
 
-from apps.courses.models import Topic
 from apps.grading import queue, service
-from apps.grading.content import import_labs
 from apps.grading.models import Assignment, Submission
 from apps.grading.sandbox import fake
 from apps.sections.models import AccessWindow, Membership, WindowMode
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.labs.test_lab_05_autosave import _approved, _client
 
 pytestmark = pytest.mark.django_db
@@ -42,15 +38,6 @@ def events(monkeypatch: pytest.MonkeyPatch) -> list[tuple[int, dict[str, Any]]]:
     sent: list[tuple[int, dict[str, Any]]] = []
     monkeypatch.setattr(queue, "user_event", lambda uid, msg: sent.append((uid, msg)))
     return sent
-
-
-@pytest.fixture
-def membership(content: Path) -> Membership:  # noqa: F811
-    membership = _approved()
-    Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)
-    import_labs(content, membership.section.course)
-    Assignment.objects.update(topic_code="M01")
-    return membership
 
 
 def _post(membership: Membership, code: str = "df = 1") -> Any:

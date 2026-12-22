@@ -16,14 +16,13 @@ from apps.grading import variants
 from apps.grading.content import import_labs
 from apps.grading.models import Assignment, Level, StudentAssignment, Variant
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
 from tests.sections.factories import make_course
 
 pytestmark = pytest.mark.django_db
 
 
 @pytest.fixture
-def assignment(content: Path) -> Assignment:  # noqa: F811
+def assignment(content: Path) -> Assignment:
     import_labs(content, make_course())
     return Assignment.objects.get()
 
@@ -69,7 +68,7 @@ def test_agr_08_assign_without_variants_raises(assignment: Assignment) -> None:
 
 
 @pytest.mark.django_db(transaction=True)
-def test_agr_08_concurrent_first_open_creates_single_record(content: Path) -> None:  # noqa: F811
+def test_agr_08_concurrent_first_open_creates_single_record(content: Path) -> None:
     import_labs(content, make_course())
     assignment = Assignment.objects.get()
     student = make_user()
@@ -94,7 +93,7 @@ def test_agr_08_concurrent_first_open_creates_single_record(content: Path) -> No
 
 
 def test_agr_08_import_refuses_to_delete_used_variant_or_assignment(
-    content: Path,  # noqa: F811
+    content: Path,
 ) -> None:
     course = make_course()
     import_labs(content, course)

@@ -40,28 +40,6 @@ from tests.sections.factories import make_instructor, make_membership
 
 pytestmark = pytest.mark.django_db
 
-ASSIGNMENT = """code: A01
-title: Mustaqil sinov
-topic: M01
-statement: |
-  Asosiy shart: `{n}`.
-steps:
-  - key: calc
-    title: Hisoblash
-    points: 100
-"""
-
-TASK_YAML = """statement: |
-  Mustaqil shart: `{n}` uchun `ind` ni hisoblang.
-steps:
-  - key: prep
-    title: Tayyorlash
-    points: 40
-  - key: model
-    title: Model
-    points: 60
-"""
-
 
 def _write(root: Path, rel: str, text: str) -> None:
     path = root / rel
@@ -76,44 +54,6 @@ def _clean() -> Iterator[None]:
     fake.calls.clear()
     yield
     cache.clear()
-
-
-@pytest.fixture
-def ind_content(tmp_path: Path) -> Path:
-    root = tmp_path / "content"
-    lab = "labs/A01-sinov"
-    _write(root, f"{lab}/assignment.yaml", ASSIGNMENT)
-    for level in ("basic", "medium", "advanced"):
-        for n in range(1, 6):
-            _write(root, f"{lab}/variants/{level}-{n}.yaml", f"params:\n  n: {n}\n")
-    _write(root, f"{lab}/tests/visible/calc.py", "def test_v(ns, params):\n    assert 'x' in ns\n")
-    _write(
-        root,
-        f"{lab}/tests/hidden/calc.py",
-        "def test_h(ns, params):\n    assert ns['x'] == params['n']\n",
-    )
-    _write(root, f"{lab}/solutions/solution.py", "x = {n}\n")
-
-    # Mustaqil topshiriq qismi
-    _write(root, f"{lab}/independent/task.yaml", TASK_YAML)
-    _write(
-        root,
-        f"{lab}/independent/tests/visible/prep.py",
-        "def test_ind_prep_v(ns, params):\n    assert 'a' in ns\n",
-    )
-    _write(
-        root,
-        f"{lab}/independent/tests/hidden/prep.py",
-        "def test_ind_prep_h(ns, params):\n    assert ns['a'] == params['n']\n",
-    )
-    _write(
-        root,
-        f"{lab}/independent/tests/hidden/model.py",
-        "def test_ind_model_h(ns, params):\n    assert ns['ind'] == params['n'] * 10\n",
-    )
-    _write(root, f"{lab}/independent/solutions/solution.py", "a = {n}\nind = {n} * 10\n")
-    (root / "datasets").mkdir(exist_ok=True)
-    return root
 
 
 def _setup_membership(content: Path, *, open_window: bool = True) -> Membership:

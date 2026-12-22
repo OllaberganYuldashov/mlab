@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
 from django.core.cache import cache
@@ -306,18 +307,16 @@ def test_grd_07_revoke_reason_length_is_limited() -> None:
     assert Certificate.objects.get(pk=cert.pk).revoked_at is None
 
 
-def test_grd_06_openapi_contract_and_no_auth() -> None:
+def test_grd_06_openapi_contract_and_no_auth(openapi: dict[str, Any]) -> None:
     from tests.test_nfr_08_openapi_contract import _check
-    from tests.test_nfr_08_openapi_contract import openapi as openapi_fixture
 
-    schema = openapi_fixture.__wrapped__()  # type: ignore[attr-defined]
     cert = _cert()
     _check(
-        schema, "/api/certificates/verify/{token}", APIClient().get(_verify_url(cert.token)).json()
+        openapi, "/api/certificates/verify/{token}", APIClient().get(_verify_url(cert.token)).json()
     )
     service.revoke(cert.pk, actor=_staff(Role.ADMIN), reason="Sabab")
     _check(
-        schema, "/api/certificates/verify/{token}", APIClient().get(_verify_url(cert.token)).json()
+        openapi, "/api/certificates/verify/{token}", APIClient().get(_verify_url(cert.token)).json()
     )
-    operation = schema["paths"]["/api/certificates/verify/{token}"]["get"]
+    operation = openapi["paths"]["/api/certificates/verify/{token}"]["get"]
     assert operation.get("security") in (None, [], [{}])  # autentifikatsiya talab qilinmaydi

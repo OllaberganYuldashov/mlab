@@ -21,12 +21,10 @@ from django.utils import timezone
 from apps.courses.models import Topic
 from apps.grading import service
 from apps.grading.code_flags import REPEATED_TIMEOUT
-from apps.grading.content import import_labs
-from apps.grading.models import Assignment, Submission
+from apps.grading.models import Submission
 from apps.grading.sandbox import fake
 from apps.sections.models import Membership
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
-from tests.grading.test_agr_07_independent import _setup_membership, ind_content  # noqa: F401
+from tests.grading.test_agr_07_independent import _setup_membership
 from tests.labs.test_lab_05_autosave import _approved, _client
 
 pytestmark = pytest.mark.django_db
@@ -50,15 +48,6 @@ def _clean() -> Iterator[None]:
     yield
     cache.clear()
     fake.responses.clear()
-
-
-@pytest.fixture
-def membership(content: Path) -> Membership:  # noqa: F811
-    membership = _approved()
-    Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)
-    import_labs(content, membership.section.course)
-    Assignment.objects.update(topic_code="M01")
-    return membership
 
 
 def _attempt(membership: Membership, result: dict[str, Any] | None, url: str = URL) -> Any:
@@ -141,7 +130,7 @@ def test_agr_04_547_launcher_wall_timeout_counts_and_bad_marker_does_not() -> No
     assert not service.timed_out(None)
 
 
-def test_agr_04_547_independent_submit_also_cooled_down(ind_content: Path) -> None:  # noqa: F811
+def test_agr_04_547_independent_submit_also_cooled_down(ind_content: Path) -> None:
     membership = _setup_membership(ind_content)
     assert _attempt(membership, TIMEOUT, IND_URL).status_code == 202
     assert _attempt(membership, TIMEOUT, IND_URL).status_code == 202

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from django.core.cache import cache
@@ -14,7 +15,6 @@ from apps.grading.content import import_labs
 from apps.grading.models import Assignment
 from tests.accounts.factories import make_user
 from tests.grading.test_agr_02_submit_api import _post
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401
 from tests.grading.test_int_02_understanding import QUESTIONS
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import decide_membership, make_membership, make_section
@@ -72,16 +72,13 @@ def test_nfr_16_quiz_start_answers_submit_are_throttled(settings: object) -> Non
     assert client.post(start_url).status_code == 429
 
 
-def test_nfr_16_submission_answers_is_throttled(settings: object, content: object) -> None:  # noqa: F811
+def test_nfr_16_submission_answers_is_throttled(settings: object, content: Path) -> None:
     settings.SUBMISSION_ANSWERS_RATE = "2/min"  # type: ignore[attr-defined]
-    from pathlib import Path
-
-    cdir = Path(content)  # type: ignore[arg-type]
-    for file in (cdir / "labs/A01-pandas/variants").glob("*.yaml"):
+    for file in (content / "labs/A01-pandas/variants").glob("*.yaml"):
         file.write_text(file.read_text(encoding="utf-8") + QUESTIONS, encoding="utf-8")
     lab = _approved()
     Topic.objects.create(course=lab.section.course, code="M02", title="T2", order=2)
-    import_labs(cdir, lab.section.course)
+    import_labs(content, lab.section.course)
     Assignment.objects.update(topic_code="M01")
 
     sid = _post(lab).json()["id"]

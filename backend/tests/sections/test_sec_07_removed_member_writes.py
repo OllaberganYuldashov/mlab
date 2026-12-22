@@ -7,26 +7,36 @@ urinishiga javob saqlash/topshirish va tushunish savollariga javob — 403. Labo
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
+from django.core.cache import cache
 
 from apps.courses.models import Course, QuizAttempt
 from apps.grading.models import Submission, Understanding
+from apps.grading.sandbox import fake
 from apps.labs.models import LabEvent
 from apps.sections.models import Membership, MembershipStatus
 from tests.courses.test_cnt_06_quiz import START, _bank, _student
 from tests.courses.test_cnt_06_quiz import _client as _quiz_client
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
-from tests.grading.test_int_02_understanding import (
-    _answer,
-    _clean,  # noqa: F401  (autouse fixture)
-    _correct,
-    _graded,
-    membership,  # noqa: F401  (fixture)
-)
+from tests.grading.test_int_02_understanding import _answer, _correct, _graded
 from tests.labs.test_lab_05_autosave import _approved, _client
 from tests.sections.factories import make_course
 
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture(autouse=True)
+def _clean() -> Iterator[None]:
+    cache.clear()
+    fake.responses.clear()
+    yield
+    cache.clear()
+
+
+@pytest.fixture
+def membership(membership_with_questions: Membership) -> Membership:
+    return membership_with_questions
 
 
 def _remove(student_id: int) -> None:
@@ -68,7 +78,7 @@ def test_sec_07_approved_student_quiz_writes_still_work(course: Course) -> None:
     assert client.post(f"{url}/submit", {"answers": {}}, format="json").status_code == 200
 
 
-def test_sec_07_removed_student_cannot_answer_understanding(membership: Membership) -> None:  # noqa: F811
+def test_sec_07_removed_student_cannot_answer_understanding(membership: Membership) -> None:
     sid = _graded(membership)["id"]
     right = _correct(sid)
     _remove(membership.student_id)
@@ -81,7 +91,7 @@ def test_sec_07_removed_student_cannot_answer_understanding(membership: Membersh
     assert _client(membership.student).get(f"/api/submissions/{sid}").status_code == 200
 
 
-def test_sec_07_other_student_still_404_on_answers(membership: Membership) -> None:  # noqa: F811
+def test_sec_07_other_student_still_404_on_answers(membership: Membership) -> None:
     sid = _graded(membership)["id"]
     other = _approved()
     response = _client(other.student).post(

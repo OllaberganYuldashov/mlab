@@ -10,7 +10,6 @@ import io
 import zipfile
 from collections.abc import Iterator
 from datetime import timedelta
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -21,7 +20,6 @@ from django.utils import timezone
 from apps.accounts.models import Role, User
 from apps.courses.models import Topic
 from apps.grading import activity, final, gradebook, service, variants
-from apps.grading.content import import_labs
 from apps.grading.models import Assignment, StudentAssignment, Submission, TestFile, TestKind
 from apps.grading.sandbox import fake
 from apps.labs.integrity import integrity_rows
@@ -30,8 +28,7 @@ from apps.reports import card
 from apps.reports.tables import group_report, student_report
 from apps.sections.models import AccessWindow, Membership
 from tests.accounts.factories import make_user
-from tests.grading.test_agr_07_assignment_import import content  # noqa: F401  (fixture)
-from tests.labs.test_lab_05_autosave import _approved, _client
+from tests.labs.test_lab_05_autosave import _client
 from tests.sections.factories import decide_membership, make_course, make_membership, make_section
 
 pytestmark = pytest.mark.django_db
@@ -44,15 +41,6 @@ def _clean() -> Iterator[None]:
     fake.calls.clear()
     yield
     cache.clear()
-
-
-@pytest.fixture
-def membership(content: Path) -> Membership:  # noqa: F811
-    membership = _approved()
-    Topic.objects.create(course=membership.section.course, code="M02", title="T2", order=2)
-    import_labs(content, membership.section.course)
-    Assignment.objects.update(topic_code="M01")
-    return membership
 
 
 def _base(membership: Membership, code: str = "M01") -> str:
