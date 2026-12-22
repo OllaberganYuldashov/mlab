@@ -219,6 +219,7 @@
 - `backend/config/celery.py` — Celery ilovasi (ADR-0001, ADR-0007; I3-06).
 - `backend/config/env.py` — Muhit o'zgaruvchilarini qat'iy o'qish (NFR-16, fail fast).
 - `backend/config/images.py` — Yuklangan rasmni tekshirish va metadatasiz qayta kodlash (AUTH-09 profil rasmi).
+- `backend/config/middleware.py` — API javoblari brauzer va proksi keshida qolmaydi (SRS 7; #320 xavfsizlik ko'rigi).
 - `backend/config/observability.py` — Kuzatuvchanlik (NFR-17) va loglarda maxfiylik (NFR-11, docs/SECURITY.md).
 - `backend/config/po.py` — NFR-14 (#562): `.po` → `.mo` kompilyatori (GNU gettext `msgfmt` o'rniga, bog'liqliksiz).
 - `backend/config/settings/base.py` — Umumiy sozlamalar. Muhitga xos fayllar: dev.py, test.py, prod.py.
@@ -233,7 +234,7 @@
 
 ## backend/tests
 
-- `backend/tests/` — 22 fayl
+- `backend/tests/` — 24 fayl
 - `backend/tests/accounts/` — 14 fayl
 - `backend/tests/audit/` — 3 fayl
 - `backend/tests/certificates/` — 3 fayl
@@ -425,6 +426,7 @@
 - `frontend/e2e/live.spec.ts` — #582 (MON-10): o'qituvchi "Jonli (N)" chipi va ro'yxati; talaba lab sahifasida ulanish indikatori va presence.
 - `frontend/e2e/mobile-375.spec.ts` — NFR-15 (#591, D-17, #540 F7): 375 px mobil ekran kengligida `/datasets`, `/profile`, `/glossary`
 - `frontend/e2e/monitor.spec.ts` — MON-01..07, MON-09 (#581, Variant B): o'qituvchi guruh sahifasidan jonli panelni ochadi;
+- `frontend/e2e/mvp-flow.spec.ts` — SRS 10 (#320): R1 (MVP) qabul oqimi bitta brauzer hikoyasida — ro'yxatdan o'tish → guruh → oyna → topshirish → ball →
 - `frontend/e2e/my-data.spec.ts` — RPT-05 (I5-15, #314; #599): talaba o'z ma'lumotlarini aynan 5 bo'limda ko'radi; JSON eksport yo'q.
 - `frontend/e2e/my-scores.spec.ts` — GRD-01, GRD-03 (I5-18, #317): talaba /my-scores sahifasida 4 komponent va tavsiya/tasdiqlangan belgilarni yorug' va qorong'i rejimda ko'radi.
 - `frontend/e2e/navigation.spec.ts` — UI-07 (#347; NFR-12): barcha ichki sahifalarda breadcrumbs, ma'ruza yakuni va 404 dan 1 bosishda qaytish.
