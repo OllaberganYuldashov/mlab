@@ -293,6 +293,7 @@ button:disabled,
   gap: var(--space-1);
   margin-bottom: var(--space-4);
   max-width: var(--container-narrow);
+  min-width: 0;
 }
 
 .field-hint {
@@ -318,6 +319,8 @@ textarea {
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
+  min-width: 0;
+  max-width: 100%;
 }
 
 input:disabled,
@@ -334,6 +337,8 @@ textarea:disabled {
   gap: var(--space-2);
   margin: var(--space-2) 0 var(--space-3);
   font-weight: 500;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* O'zbekcha sana/vaqt maydonlari (UI-11 #355) */
@@ -359,6 +364,8 @@ textarea:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .file-picker-input:focus-visible + .file-picker-btn {
@@ -375,7 +382,9 @@ textarea:disabled {
 .file-picker-name {
   font-size: var(--text-sm);
   color: var(--muted);
-  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 /* Xabarlar (xato, muvaffaqiyat, ogohlantirish, ma'lumot) */
@@ -425,7 +434,7 @@ textarea:disabled {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr));
   gap: var(--space-4);
 }
 
@@ -435,6 +444,8 @@ textarea:disabled {
   border-radius: var(--radius);
   padding: var(--space-4);
   box-shadow: var(--shadow-sm);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .card h2,
@@ -484,6 +495,8 @@ textarea:disabled {
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--radius);
+  max-width: 100%;
+  min-width: 0;
 }
 
 .compact-table-wrap .table {

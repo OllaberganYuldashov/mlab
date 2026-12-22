@@ -2,6 +2,13 @@
 .dataset-list {
   display: grid;
   gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.dataset-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .dataset-card h2 {
@@ -15,6 +22,7 @@
   align-items: center;
   gap: var(--space-2);
   margin-bottom: var(--space-2);
+  min-width: 0;
 }
 
 .dataset-figure {
@@ -33,6 +41,8 @@
 
 .dataset-block {
   margin: var(--space-3) 0;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .dataset-block h3 {
@@ -45,19 +55,31 @@
   display: grid;
   gap: var(--space-1);
   font-size: var(--text-sm);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .dataset-columns div {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+  min-width: 0;
 }
 
 .dataset-columns dt {
   font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .dataset-columns dd {
   margin: 0;
   color: var(--muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dataset-meta-link {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }

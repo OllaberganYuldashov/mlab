@@ -125,4 +125,56 @@ describe("UI-06: yuqori panel (#346)", () => {
       cleanup();
     }
   });
+
+  it("ixcham mobil menyu tugmasi klaviatura bilan ochiladi, Escape va navigatsiyada yopiladi (NFR-15, #591)", async () => {
+    mockApi({
+      "GET /api/me/announcements": () => ({ status: 200, body: { announcements: [] } }),
+    });
+    const user = userEvent.setup();
+    const { rerender } = render(<SiteHeader me={STUDENT} path="/topics" />);
+
+    const nav = screen.getByRole("navigation", { name: messages["nav.main"] });
+    expect(nav).toHaveAttribute("id", "site-main-nav");
+    expect(nav).not.toHaveClass("site-nav-open");
+
+    const toggleBtn = screen.getByRole("button", { name: messages["header.menuOpen"] });
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+    expect(toggleBtn).toHaveAttribute("aria-controls", "site-main-nav");
+
+    // Klaviatura (Enter) orqali ochish
+    toggleBtn.focus();
+    await user.keyboard("{Enter}");
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
+    expect(toggleBtn).toHaveAccessibleName(messages["header.menuClose"]);
+    expect(nav).toHaveClass("site-nav-open");
+
+    // Escape bosilganda yopiladi va fokus tugmaga qaytadi
+    const firstLink = within(nav).getByRole("link", { name: messages["nav.lectures"] });
+    firstLink.focus();
+    await user.keyboard("{Escape}");
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+    expect(toggleBtn).toHaveAccessibleName(messages["header.menuOpen"]);
+    expect(nav).not.toHaveClass("site-nav-open");
+    expect(document.activeElement).toBe(toggleBtn);
+
+    // Space orqali ochish va havola bosilganda yopilishi
+    await user.keyboard(" ");
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "true");
+    expect(nav).toHaveClass("site-nav-open");
+    await user.click(within(nav).getByRole("link", { name: messages["datasets.title"] }));
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+    expect(nav).not.toHaveClass("site-nav-open");
+
+    // Ochilgan holatda marshrut (path) o'zgarganda ham menyu yopiladi
+    await user.click(toggleBtn);
+    expect(nav).toHaveClass("site-nav-open");
+    rerender(<SiteHeader me={STUDENT} path="/glossary" />);
+    expect(toggleBtn).toHaveAttribute("aria-expanded", "false");
+    expect(nav).not.toHaveClass("site-nav-open");
+  });
+
+  it("mehmon (me=null) uchun mobil menyu tugmasi ko'rsatilmaydi (#591)", () => {
+    render(<SiteHeader me={null} path="/login" />);
+    expect(screen.queryByRole("button", { name: messages["header.menuOpen"] })).toBeNull();
+  });
 });

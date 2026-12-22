@@ -12,7 +12,7 @@ import LiveChip from "./live/LiveChip";
 import LogoMark from "./LogoMark";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme";
 
-type MenuId = "bell" | "theme" | "user" | null;
+type MenuId = "nav" | "bell" | "theme" | "user" | null;
 
 const MODES: readonly {
   id: ThemeMode;
@@ -22,6 +22,27 @@ const MODES: readonly {
   { id: "light", key: "theme.light" },
   { id: "dark", key: "theme.dark" },
 ];
+
+function MenuIcon({ open }: { open: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      {open ? (
+        <path d="M18 6 6 18M6 6l12 12" />
+      ) : (
+        <path d="M3 6h18M3 12h18M3 18h18" />
+      )}
+    </svg>
+  );
+}
 
 function BellIcon() {
   return (
@@ -126,11 +147,18 @@ export default function SiteHeader({
 }) {
   const [mode, setMode] = useState<ThemeMode>(() => readTheme());
   const [openMenu, setOpenMenu] = useState<MenuId>(null);
+  const [prevPath, setPrevPath] = useState(path);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [seenId, setSeenId] = useState<number>(() => readSeenId());
   const xp = useMyXp(me?.role === "student", me?.hemis_id); // GAM-02 (#608)
 
+  if (prevPath !== path) {
+    setPrevPath(path);
+    if (openMenu === "nav") setOpenMenu(null);
+  }
+
   const headerRef = useRef<HTMLElement>(null);
+  const navBtnRef = useRef<HTMLButtonElement>(null);
   const bellBtnRef = useRef<HTMLButtonElement>(null);
   const themeBtnRef = useRef<HTMLButtonElement>(null);
   const userBtnRef = useRef<HTMLButtonElement>(null);
@@ -166,7 +194,8 @@ export default function SiteHeader({
       if (event.key === "Escape") {
         const prev = openMenu;
         setOpenMenu(null);
-        if (prev === "bell") bellBtnRef.current?.focus();
+        if (prev === "nav") navBtnRef.current?.focus();
+        else if (prev === "bell") bellBtnRef.current?.focus();
         else if (prev === "theme") themeBtnRef.current?.focus();
         else if (prev === "user") userBtnRef.current?.focus();
       }
@@ -273,7 +302,26 @@ export default function SiteHeader({
             {t("app.title")}
           </Link>
           {me && (
-            <nav className="site-nav" aria-label={t("nav.main")}>
+            <button
+              ref={navBtnRef}
+              type="button"
+              className="header-icon-btn header-menu-toggle"
+              aria-label={
+                openMenu === "nav" ? t("header.menuClose") : t("header.menuOpen")
+              }
+              aria-expanded={openMenu === "nav"}
+              aria-controls="site-main-nav"
+              onClick={() => setOpenMenu(openMenu === "nav" ? null : "nav")}
+            >
+              <MenuIcon open={openMenu === "nav"} />
+            </button>
+          )}
+          {me && (
+            <nav
+              id="site-main-nav"
+              className={openMenu === "nav" ? "site-nav site-nav-open" : "site-nav"}
+              aria-label={t("nav.main")}
+            >
               <Link
                 to="/topics"
                 aria-current={isTopics ? "page" : undefined}

@@ -58,10 +58,18 @@ describe("datasetlar (DAT-02, #353)", () => {
       "/datasets/digits.png",
     );
 
-    // O'zbekcha ustun izohi va 5 qatorlik head() jadvali
+    // O'zbekcha ustun izohi va 5 qatorlik head() jadvali (gorizontal scroll konteynerida, #591)
     expect(screen.getByText("Kosachabarg uzunligi (sm)")).toBeInTheDocument();
     const table = screen.getByRole("table", { name: `Iris gullari — ${messages["datasets.previewTitle"]}` });
     expect(within(table).getAllByRole("row")).toHaveLength(6); // 1 sarlavha + 5 qator
+    const tableWrap = table.closest(".scroll-x.compact-table-wrap");
+    expect(tableWrap).not.toBeNull();
+    expect(tableWrap).toHaveAttribute("tabindex", "0");
+
+    const sourceLink = screen.getByRole("link", {
+      name: "https://archive.ics.uci.edu/dataset/80/optical+recognition+of+handwritten+digits",
+    });
+    expect(sourceLink.closest(".dataset-meta-link")).not.toBeNull();
 
     expect(screen.getAllByRole("link", { name: "CC-BY-4.0" })[0]).toHaveAttribute(
       "href",

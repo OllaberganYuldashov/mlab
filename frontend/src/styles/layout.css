@@ -63,6 +63,13 @@ main section {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
+  min-width: 0;
+}
+
+.links > * {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .narrow {
@@ -71,6 +78,8 @@ main section {
 
 .scroll-x {
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
 }
 
 /* Sahifa va bo'lim sarlavhalari */
@@ -172,6 +181,8 @@ main section {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .breadcrumbs-item + .breadcrumbs-item::before {
@@ -297,6 +308,10 @@ main section {
   border-radius: var(--radius-pill);
 }
 
+.header-menu-toggle {
+  display: none;
+}
+
 /* GAM-02 (#608): daraja va XP chipi — profilga havola, pastida keyingi darajagacha progress. */
 .xp-chip {
   display: inline-flex;
@@ -380,15 +395,77 @@ main section {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+  max-width: calc(100vw - var(--space-6));
 }
 
 .header-popover-wide {
-  min-width: 19rem;
-  max-width: 24rem;
+  min-width: min(19rem, calc(100vw - var(--space-6)));
+  max-width: min(24rem, calc(100vw - var(--space-6)));
 }
 
 .header-popover :focus-visible {
   outline-color: var(--focus);
+}
+
+/* NFR-15 (#591, D-17): <= 720 px da ixcham header menyusi va tor ekranda popover sig'imi */
+@media (max-width: 720px) {
+  .site-header-inner {
+    position: relative;
+    gap: var(--space-2);
+  }
+
+  .header-left {
+    display: contents;
+  }
+
+  .site-brand {
+    order: 1;
+  }
+
+  .header-menu-toggle {
+    display: inline-flex;
+    order: 2;
+  }
+
+  .header-actions {
+    order: 3;
+    margin-left: auto;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+
+  .site-nav {
+    display: none;
+    order: 4;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding-top: var(--space-2);
+    border-top: 1px solid color-mix(in srgb, var(--nav-text) 25%, transparent);
+  }
+
+  .site-nav.site-nav-open {
+    display: flex;
+  }
+
+  .site-nav a {
+    display: block;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+  }
+}
+
+@media (max-width: 480px) {
+  .header-menu-wrap,
+  .theme-switcher {
+    position: static;
+  }
+
+  .header-popover {
+    right: var(--space-3);
+    top: calc(100% - var(--space-1));
+  }
 }
 
 .user-menu-head {
