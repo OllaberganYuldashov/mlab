@@ -236,7 +236,17 @@ class _LogItem(serializers.ModelSerializer[TutorRequest]):
 
     class Meta:
         model = TutorRequest
-        fields = ("id", "topic", "mode", "question", "answer", "outcome", "created_at")
+        fields = (
+            "id",
+            "topic",
+            "mode",
+            "question",
+            "answer",
+            "outcome",
+            "leak_score",
+            "leak_blocked",
+            "created_at",
+        )
         read_only_fields = fields
 
 

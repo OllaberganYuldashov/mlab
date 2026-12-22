@@ -38,6 +38,13 @@ MODE_INSTRUCTIONS: dict[AiMode, str] = {
     ),
 }
 
+# AI-11 (#724): birinchi javob yechimga juda o'xshasa — bir marta qayta so'rashda qo'shiladi.
+STRICT_RETRY = (
+    "\nOldingi javobing talabaga topshiriq yechimidan ko'p narsani ochib berdi. Uni qayta yoz: "
+    "kod yozma (blokda ham, matn ichida ham), yechim qadamlarini sanab berma; faqat tushunchani "
+    "tushuntir va 1-2 ta yo'naltiruvchi savol ber.\n"
+)
+
 
 def build_system_prompt(mode: AiMode) -> str:
     """Faol rejim uchun to'liq tizim ko'rsatmasini qaytaradi (`off` qabul qilinmaydi)."""

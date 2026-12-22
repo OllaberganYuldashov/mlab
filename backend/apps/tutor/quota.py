@@ -76,6 +76,14 @@ def check(student_id: int, now: datetime | None = None) -> Ticket:
     return Ticket(day=day, student_id=student_id, remaining=remaining)
 
 
+def add_platform_call(day: date) -> None:
+    """AI-11: bir savolda ikkinchi provayder chaqiruvi — faqat platforma hisobiga (xarajat aniq).
+
+    Limit bu yerda tekshirilmaydi: chaqiruv allaqachon bo'lgan. Talabaning soniga qo'shilmaydi.
+    """
+    TutorQuota.objects.filter(day=day, student_id=None).update(used=F("used") + 1)
+
+
 def remaining(student_id: int, now: datetime | None = None) -> int:
     """Talabaning bugungi qolgan savollari (faqat o'qish, hisoblagichni oshirmaydi)."""
     day = tashkent_day(now)

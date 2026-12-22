@@ -649,6 +649,7 @@
   "studentCard.online": "faol {minutes} daqiqa",
   "studentCard.tutor": "AI tutor savollari",
   "studentCard.tutorUnavailable": "AI javob bermadi",
+  "studentCard.tutorLeakBlocked": "javob yechimga juda o'xshagani uchun almashtirildi",
   "studentCard.feed": "Faollik lentasi",
   "studentCard.feedFailed": "Faollik lentasini yuklab bo'lmadi.",
   "studentCard.more": "Ko'proq yuklash",

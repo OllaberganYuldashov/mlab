@@ -11,6 +11,8 @@ Kvota va qulf qoidalari (har biri `test_ai_05_632_service.py` da):
 - Timeout (async) — 503; kvota va qulf provayder chaqiruvi **tugagach** qaytadi (#493): u pulli va
   hali ishlayapti, shu orada ikkinchi so'rov boshlanmasin.
 - Mijoz uzildi (async bekor qilindi) — kvota qaytmaydi (#448), qulf provayder tugagach bo'shaydi.
+- Javob yechimga juda o'xshasa (AI-11, `guard.generate`) — qayta so'raladi yoki xavfsiz javob;
+  talaba kvotasi oddiy javobdagi kabi 1 ta, ikkinchi chaqiruv platforma hisobiga yoziladi.
 Qulf bo'shatish hamma yo'lda `finally` da — xato kvotani qaytarishda bo'lsa ham.
 """
 
@@ -21,6 +23,7 @@ import atexit
 import logging
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
+from decimal import Decimal
 from typing import Any, NamedTuple
 
 from asgiref.sync import sync_to_async
@@ -35,7 +38,7 @@ from apps.monitoring import realtime
 from apps.monitoring import service as monitoring
 from apps.sections.models import AccessWindow, Section
 from apps.sections.settings import effective_ai_mode
-from apps.tutor import prompts, quota
+from apps.tutor import guard, prompts, quota
 from apps.tutor.models import TutorOutcome, TutorRequest
 from apps.tutor.privacy import redact, section_names
 from apps.tutor.providers import TOTAL_TIMEOUT, AiUnavailable, TutorPrompt, get_provider
@@ -85,6 +88,7 @@ class Prepared(NamedTuple):
     ctx: Context
     lock_token: str
     ticket: quota.Ticket
+    guard: guard.Guard | None = None  # AI-11: `None` — mavzuda lab yoki yechim yo'q
 
 
 def task_ai_mode(topic: Topic) -> AiMode:
@@ -135,6 +139,7 @@ def prepare(
     if lock_token is None:
         return Outcome(status.HTTP_429_TOO_MANY_REQUESTS, {"code": "ai_busy", "detail": AI_BUSY})
     try:
+        checker = guard.build(student, topic, code)
         ticket = quota.check(student.pk)
     except quota.Exhausted as exc:
         quota.release_inflight(student.pk, lock_token)
@@ -142,17 +147,18 @@ def prepare(
     except BaseException:
         quota.release_inflight(student.pk, lock_token)
         raise
-    return Prepared(prompt, Context(student, section, topic, mode, question), lock_token, ticket)
+    ctx = Context(student, section, topic, mode, question)
+    return Prepared(prompt, ctx, lock_token, ticket, checker)
 
 
 def answer_sync(prepared: Prepared) -> Outcome:
     """Provayderni shu thread'da chaqirish (sinxron yo'l; HTTP async yo'ldan o'tadi)."""
     started = time.monotonic()
     try:
-        answer = get_provider().answer(prepared.prompt)
+        reply = guard.generate(get_provider(), prepared.prompt, prepared.guard)
     except Exception as exc:
         return finish(prepared, None, exc, started)
-    return finish(prepared, answer, None, started)
+    return finish(prepared, reply, None, started)
 
 
 async def answer_async(prepared: Prepared) -> Outcome:
@@ -162,13 +168,13 @@ async def answer_async(prepared: Prepared) -> Outcome:
     (pulli) — qulf `_release_when_done` bilan shu tugaganda bo'shaydi.
     """
     started = time.monotonic()
-    answer: str | None = None
+    reply: guard.Reply | None = None
     error: BaseException | None = None
     deferred = False
-    future = _TUTOR_POOL.submit(get_provider().answer, prepared.prompt)
-    wrapped: asyncio.Future[str] = asyncio.wrap_future(future)
+    future = _TUTOR_POOL.submit(guard.generate, get_provider(), prepared.prompt, prepared.guard)
+    wrapped: asyncio.Future[guard.Reply] = asyncio.wrap_future(future)
     try:
-        answer = await asyncio.wait_for(wrapped, timeout=TOTAL_TIMEOUT + 1.0)
+        reply = await asyncio.wait_for(wrapped, timeout=TOTAL_TIMEOUT + 1.0)
     except asyncio.CancelledError:
         _release_when_done(future, prepared)
         raise
@@ -179,13 +185,13 @@ async def answer_async(prepared: Prepared) -> Outcome:
     except Exception as exc:
         error = exc
     return await sync_to_async(finish, thread_sensitive=True)(
-        prepared, answer, error, started, deferred=deferred
+        prepared, reply, error, started, deferred=deferred
     )
 
 
 def finish(
     prepared: Prepared,
-    answer: str | None,
+    reply: guard.Reply | None,
     error: BaseException | None,
     started: float,
     *,
@@ -201,10 +207,12 @@ def finish(
         "prompt_version": prompts.VERSION,
     }
     try:
-        if error is None and answer is not None:
+        if error is None and reply is not None:
             try:
                 ms = _ms(started)
-                _save(ctx, answer, TutorOutcome.OK)
+                _save(ctx, reply, TutorOutcome.OK)
+                if reply.calls > 1:
+                    quota.add_platform_call(prepared.ticket.day)
                 monitoring.count_ai_request(ctx.student.pk, ctx.section.pk, ctx.topic.pk)
                 realtime.publish_student(ctx.section, ctx.topic, ctx.student.pk)
             except Exception:
@@ -213,9 +221,18 @@ def finish(
                 )
                 quota.release(prepared.ticket)
                 return _ai_error()
-            logger.info("tutor.answer", extra={**log, "outcome": "ok", "ms": ms})
+            logger.info(
+                "tutor.answer",
+                extra={
+                    **log,
+                    "outcome": "ok",
+                    "ms": ms,
+                    "leak_score": reply.leak_score,
+                    "leak_blocked": reply.blocked,
+                },
+            )
             return Outcome(
-                status.HTTP_200_OK, {"answer": answer, "remaining": prepared.ticket.remaining}
+                status.HTTP_200_OK, {"answer": reply.answer, "remaining": prepared.ticket.remaining}
             )
         if isinstance(error, AiUnavailable):
             logger.warning(
@@ -225,7 +242,7 @@ def finish(
             # #552: faqat vaqtinchalik xatoda (timeout, 5xx, tarmoq) kvota qaytadi.
             if not deferred and error.refundable:
                 quota.release(prepared.ticket)
-            _save_safe(ctx, "", TutorOutcome.UNAVAILABLE)
+            _save_safe(ctx, guard.Reply(""), TutorOutcome.UNAVAILABLE)
             return Outcome(
                 status.HTTP_503_SERVICE_UNAVAILABLE,
                 {"code": "ai_unavailable", "detail": AI_UNAVAILABLE},
@@ -265,7 +282,10 @@ def _ms(started: float) -> int:
 
 
 def _release_when_done(
-    future: asyncio.Future[str] | Future[str], prepared: Prepared, *, refund: bool = False
+    future: asyncio.Future[Any] | Future[Any],
+    prepared: Prepared,
+    *,
+    refund: bool = False,
 ) -> None:
     """Provayder chaqiruvi fonda davom etadi va pulli — qulf faqat u tugaganda bo'shaydi.
 
@@ -300,21 +320,23 @@ def _release_late(prepared: Prepared, *, refund: bool) -> None:
                 close_old_connections()
 
 
-def _save(ctx: Context, answer: str, outcome: TutorOutcome) -> None:
+def _save(ctx: Context, reply: guard.Reply, outcome: TutorOutcome) -> None:
     TutorRequest.objects.create(
         student=ctx.student,
         section=ctx.section,
         topic=ctx.topic,
         mode=ctx.mode,
         question=ctx.question,
-        answer=answer,
+        answer=reply.answer,
         outcome=outcome,
         prompt_version=prompts.VERSION,
+        leak_score=None if reply.leak_score is None else round(Decimal(reply.leak_score), 3),
+        leak_blocked=reply.blocked,
     )
 
 
-def _save_safe(ctx: Context, answer: str, outcome: TutorOutcome) -> None:
+def _save_safe(ctx: Context, reply: guard.Reply, outcome: TutorOutcome) -> None:
     try:
-        _save(ctx, answer, outcome)
+        _save(ctx, reply, outcome)
     except Exception:
         logger.exception("tutor.save_failed", extra={"event": "tutor.save_failed"})

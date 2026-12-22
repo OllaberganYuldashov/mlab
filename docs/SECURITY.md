@@ -67,6 +67,7 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 | ALERT_EMAIL_TO, EMAIL_HOST, EMAIL_PORT, EMAIL_HOST_USER, EMAIL_USE_TLS, DEFAULT_FROM_EMAIL | Ogohlantirish manzili va SMTP (secret emas; prod'da `ALERT_EMAIL_TO` va `EMAIL_HOST` majburiy — fail fast; NFR-17, #551) | .env.example (bo'sh) | Server .env |
 | ALERT_5XX_THRESHOLD, ALERT_QUEUE_DEPTH, ALERT_QUEUE_WAIT_SECONDS, ALERT_DISK_FREE_PERCENT, ALERT_REPEAT_MINUTES | Ogohlantirish chegaralari (default 10 ta 5xx / 5 daqiqa, 30 ta navbat yoki 600 s kutish, disk < 10%, takror 30 daqiqa) | .env.example | Server .env |
 | GEMINI_API_KEY | AI tutor (prod compose'da majburiy, #542) | bo'sh (AI_PROVIDER=fake) | Server .env |
+| AI_LEAK_THRESHOLD | AI-11 (#724): ustoz javobi namunaviy yechimning shu ulushini (0 dan katta, 1 gacha) ochsa, talabaga ko'rsatilmaydi. Secret emas; bo'sh — koddagi default. Prod'da o'zgartirish uchun `compose.prod.yaml` ga ham qo'shiladi | .env.example (bo'sh) | Server .env |
 | AI_PROVIDER, GEMINI_MODEL, AI_DAILY_LIMIT_PER_STUDENT, AI_DAILY_LIMIT_TOTAL, AI_TUTOR_RATE | AI sozlamalari (prod: `gemini`, `fake` taqiqlangan; `compose.prod.yaml` `x-backend-env` orqali web/worker/beat/migrate'ga uzatiladi, launcher'ga emas) | .env.example | Server .env |
 | SANDBOX_* | Sandbox cheklovlari | .env.example | Server .env |
 | PUBLIC_BASE_URL | Sertifikat QR havolasi | localhost | Server .env |
@@ -99,6 +100,9 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
   Bu `backend/config/observability.py` dagi `JsonFormatter` da majburiy (har log qatori undan o'tadi),
   testlar: `backend/tests/test_nfr_17_observability.py`.
 - Gemini'ga faqat savol, kod va mavzu konteksti; FIO va Hemis ID yuborilmaydi (AI-04).
+- Namunaviy yechimlar bazada `grading.SolutionFile` da (yashirin testlar kabi faqat serverda): API, admin, log va AI so'roviga
+  chiqmaydi. Yagona o'quvchi — ustoz javobini tekshirish (`apps/tutor/guard.py`, AI-11). Qoldiq xavf: yechimni oddiy so'zlar bilan
+  tasvirlash yoki butunlay boshqa algoritm aniqlanmaydi; `leak_score` o'qituvchi jurnalida ko'rinadi.
   Talaba o'zi yozgan FIO qismlari, Hemis ID va email yuborishdan oldin almashtiriladi (`apps/tutor/privacy.py`);
   kalit faqat `x-goog-api-key` sarlavhasida (URL va loglarda yo'q).
   #495: guruh o'qituvchisi va a'zolari ismlari ham — lotin va kirill yozuvida, o'zbek qo'shimchalari bilan

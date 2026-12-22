@@ -278,6 +278,7 @@ function Tutor({ card }: { card: StudentCard }) {
               {q.outcome !== "ok" && (
                 <> · {t("studentCard.tutorUnavailable")}</>
               )}
+              {q.leak_blocked && <> · {t("studentCard.tutorLeakBlocked")}</>}
               <blockquote>{q.question}</blockquote>
             </li>
           ))}

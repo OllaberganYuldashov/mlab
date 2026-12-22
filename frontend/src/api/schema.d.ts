@@ -3820,6 +3820,7 @@ export interface components {
             mode: string;
             outcome: string;
             question: string;
+            leak_blocked: boolean;
             /** Format: date-time */
             created_at: string;
         };
@@ -4209,6 +4210,13 @@ export interface components {
             readonly answer: string;
             /** Natija */
             readonly outcome: components["schemas"]["OutcomeEnum"];
+            /**
+             * Yechimga o'xshashlik
+             * Format: decimal
+             */
+            readonly leak_score: string | null;
+            /** Javob to'silgan */
+            readonly leak_blocked: boolean;
             /**
              * Vaqt
              * Format: date-time

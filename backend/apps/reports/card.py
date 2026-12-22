@@ -201,6 +201,7 @@ def build(section: Section, student: User) -> dict[str, Any]:
                 "mode": r.mode,
                 "outcome": r.outcome,
                 "question": r.question,
+                "leak_blocked": r.leak_blocked,  # AI-11
                 "created_at": api_datetime(r.created_at),
             },
         ),

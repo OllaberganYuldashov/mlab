@@ -42,6 +42,13 @@ class TutorRequest(models.Model):
     answer = models.TextField(_("javob"), blank=True)
     outcome = models.CharField(_("natija"), max_length=16, choices=TutorOutcome.choices)
     prompt_version = models.CharField(_("ko'rsatma versiyasi"), max_length=16)
+    # AI-11 (#724): modelning asl javobi namunaviy yechimning qancha qismini ochgan (0..1).
+    # NULL — solishtirilmagan (lab yoki yechim yo'q, javob olinmagan, eski yozuv).
+    leak_score = models.DecimalField(
+        _("yechimga o'xshashlik"), max_digits=4, decimal_places=3, null=True, blank=True
+    )
+    # Talaba modelning birinchi javobini ko'rmagan: qayta so'ralgan yoki xavfsiz javob berilgan.
+    leak_blocked = models.BooleanField(_("javob to'silgan"), default=False, db_default=False)
     created_at = models.DateTimeField(_("vaqt"), default=timezone.now)
 
     class Meta:
@@ -57,6 +64,10 @@ class TutorRequest(models.Model):
                 condition=Q(outcome=TutorOutcome.OK, answer__gt="")
                 | Q(outcome=TutorOutcome.UNAVAILABLE, answer=""),
                 name="tutor_request_answer_outcome",
+            ),
+            models.CheckConstraint(
+                condition=Q(leak_score__isnull=True) | Q(leak_score__gte=0, leak_score__lte=1),
+                name="tutor_request_leak_score",
             ),
         ]
         indexes: ClassVar[list[models.Index]] = [

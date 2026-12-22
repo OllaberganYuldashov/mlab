@@ -235,7 +235,17 @@ def test_ai_06_instructor_sees_log_of_own_student_newest_first() -> None:
     items = response.json()["results"]
     assert [i["question"] for i in items] == ["ikkinchi", "birinchi"]
     first = items[0]
-    assert set(first) == {"id", "topic", "mode", "question", "answer", "outcome", "created_at"}
+    assert set(first) == {
+        "id",
+        "topic",
+        "mode",
+        "question",
+        "answer",
+        "outcome",
+        "leak_score",
+        "leak_blocked",
+        "created_at",
+    }
     assert first["topic"] == "M01"
     assert first["answer"] == "ikkinchi javob"
 
