@@ -11,6 +11,22 @@ export type MonitorTile = ApiSchema<"MonitorTile">;
 export type MonitorStep = ApiSchema<"MonitorStep">;
 export type MonitorSnapshot = ApiSchema<"MonitorSnapshot">;
 
+/** #596 (NFR-12): talaba laboratoriyani hali ochmagan bo'lsa (plitkada faollik yo'q) 404 yubormaymiz. */
+export function tileHasActivity(
+  tile: Pick<
+    MonitorTile,
+    "last_seen" | "step" | "variant" | "attempts" | "submitted"
+  >,
+): boolean {
+  return Boolean(
+    tile.last_seen ||
+      tile.step ||
+      tile.variant !== null ||
+      tile.attempts > 0 ||
+      tile.submitted,
+  );
+}
+
 export interface SocketLike {
   onopen?: (() => void) | null;
   onmessage: ((event: { data: string }) => void) | null;

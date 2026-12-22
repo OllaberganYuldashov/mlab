@@ -351,4 +351,79 @@ describe("jonli monitoring paneli (MON-01, MON-02)", () => {
     );
     expect(screen.queryByText(messages["monitor.code.none"])).toBeNull();
   });
+
+  it("NFR-12 (#596): hali boshlamagan talaba plitkasi /works so'rovini yubormaydi (404 shovqini yo'q)", async () => {
+    const calls = api(
+      () => [
+        tile(50, "Boshlamagan Talaba", {
+          color: "gray",
+          step: "",
+          step_since: null,
+          last_seen: null,
+          variant: null,
+          level: null,
+          attempts: 0,
+          ai_requests: 0,
+          submitted: false,
+        }),
+      ],
+      {
+        "GET /api/sections/5/labs/M07/works/50": () => ({
+          status: 404,
+          body: { detail: "Topilmadi." },
+        }),
+      },
+    );
+    render(<App />);
+    const user = userEvent.setup();
+    const select = (await screen.findByRole("combobox", {
+      name: messages["monitor.topic"],
+    })) as HTMLSelectElement;
+    await waitFor(() =>
+      expect(select.querySelector('option[value="M07"]')).not.toBeNull(),
+    );
+    await user.selectOptions(select, "M07");
+    await user.click(
+      await screen.findByRole("button", { name: "Boshlamagan Talaba" }),
+    );
+    expect(
+      await screen.findByText(messages["monitor.code.none"]),
+    ).toBeInTheDocument();
+    expect(
+      calls.some((c) => c.path === "/api/sections/5/labs/M07/works/50"),
+    ).toBe(false);
+  });
+
+  it("NFR-12 (#596): faol plitka 404 qaytarsa qayta-qayta polling yubormaydi", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const calls = api(() => [tile(51, "Yangi Boshlagan")], {
+      "GET /api/sections/5/labs/M07/works/51": () => ({
+        status: 404,
+        body: { detail: "Topilmadi." },
+      }),
+    });
+    render(<App />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const select = (await screen.findByRole("combobox", {
+      name: messages["monitor.topic"],
+    })) as HTMLSelectElement;
+    await waitFor(() =>
+      expect(select.querySelector('option[value="M07"]')).not.toBeNull(),
+    );
+    await user.selectOptions(select, "M07");
+    await user.click(
+      await screen.findByRole("button", { name: "Yangi Boshlagan" }),
+    );
+    expect(
+      await screen.findByText(messages["monitor.code.none"]),
+    ).toBeInTheDocument();
+    expect(
+      calls.filter((c) => c.path === "/api/sections/5/labs/M07/works/51"),
+    ).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(
+      calls.filter((c) => c.path === "/api/sections/5/labs/M07/works/51"),
+    ).toHaveLength(1);
+    vi.useRealTimers();
+  });
 });

@@ -27,7 +27,11 @@ function labText(lab: LabState): string {
 }
 
 /** CNT-02, ACC-01, LAB-05 (#352): mavzular ro'yxati — ma'ruzalar doim ochiq, laboratoriya holati va progressi. */
-export default function TopicsPage() {
+export default function TopicsPage({
+  isStudent = true,
+}: {
+  isStudent?: boolean;
+}) {
   const [data, setData] = useState<CourseTopics | null>(null);
   const [progress, setProgress] = useState<LabProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,14 +40,16 @@ export default function TopicsPage() {
   useEffect(() => {
     let active = true;
     void (async () => {
-      const [result, prog] = await Promise.all([
-        api<CourseTopics>("/api/course/topics"),
-        api<LabProgress>("/api/me/labs/progress"),
-      ]);
+      const result = await api<CourseTopics>("/api/course/topics");
       if (!active) return;
       if (result.ok) {
         setData(result.data);
         setError(null);
+        // #596 (NFR-12): faqat kursi ochiq talaba progressni so'raydi (o'qituvchi/a'zo emas — 403 yo'q).
+        if (isStudent) {
+          const prog = await api<LabProgress>("/api/me/labs/progress");
+          if (active && prog.ok) setProgress(prog.data);
+        }
       } else {
         setError(
           result.networkError
@@ -53,12 +59,11 @@ export default function TopicsPage() {
               : t("common.unexpectedError"),
         );
       }
-      if (prog.ok) setProgress(prog.data);
     })();
     return () => {
       active = false;
     };
-  }, [reload]);
+  }, [reload, isStudent]);
 
   const progressByTopic = new Map(
     (progress?.items ?? []).map((item) => [item.topic_code, item]),

@@ -11,6 +11,7 @@ import { t } from "../i18n";
 import { Link } from "../Link";
 import CodeEditor from "../lab/CodeEditor";
 import type { Notebook } from "../lab/notebook";
+import { tileHasActivity, type MonitorTile } from "./live";
 import MessageForm from "./MessageForm";
 
 export const CODE_POLL_MS = 5000;
@@ -26,45 +27,68 @@ export default function StudentCode({
   sectionId,
   topic,
   student,
+  tile,
   onClose,
 }: {
   sectionId: number;
   topic: string;
   student: { id: number; full_name: string };
+  tile?: MonitorTile | null;
   onClose: () => void;
 }) {
   const [work, setWork] = useState<Work | null>(null);
   const [missing, setMissing] = useState(false);
 
+  const hasActivity = tile ? tileHasActivity(tile) : true;
+  const workSignal = tile
+    ? `${tile.step}|${tile.attempts}|${tile.submitted}`
+    : "";
+
   useEffect(() => {
+    if (!hasActivity) return;
     let active = true;
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const stopTimer = () => {
+      if (timer !== null) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
     const load = async () => {
       const res = await api<Work>(
         `/api/sections/${sectionId}/labs/${topic}/works/${student.id}`,
       );
       if (!active) return;
-      setMissing(!res.ok && res.status === 404);
-      // Versiya o'zgarmasa holat ham o'zgarmaydi — muharrirlar qayta yaratilmaydi.
-      if (res.ok)
+      if (!res.ok && res.status === 404) {
+        setMissing(true);
+        // #596: ish hali saqlanmagan (404) — plitka holati o'zgarmaguncha 404 polling to'xtatiladi.
+        stopTimer();
+        return;
+      }
+      if (res.ok) {
+        setMissing(false);
+        // Versiya o'zgarmasa holat ham o'zgarmaydi — muharrirlar qayta yaratilmaydi.
         setWork((prev) =>
           prev?.version === res.data.version ? prev : res.data,
         );
+      }
     };
     void load();
-    const timer = setInterval(() => void load(), CODE_POLL_MS);
+    timer = setInterval(() => void load(), CODE_POLL_MS);
     return () => {
       active = false;
-      clearInterval(timer);
+      stopTimer();
     };
-  }, [sectionId, topic, student.id]);
+  }, [sectionId, topic, student.id, hasActivity, workSignal]);
 
+  const showMissing = !hasActivity || missing;
   const title = t("monitor.code.title", { name: student.full_name });
   return (
     <section className="student-code" aria-label={title}>
       <header className="monitor-head">
         <h2>{title}</h2>
         <span className="muted">{t("monitor.code.readOnly")}</span>
-        {work?.saved_at && (
+        {!showMissing && work?.saved_at && (
           <span className="muted">
             {t("monitor.code.savedAt", { time: showTime(work.saved_at) })}
           </span>
@@ -79,8 +103,8 @@ export default function StudentCode({
           {t("monitor.code.close")}
         </button>
       </header>
-      {missing && <p>{t("monitor.code.none")}</p>}
-      {!missing &&
+      {showMissing && <p>{t("monitor.code.none")}</p>}
+      {!showMissing &&
         work?.notebook?.cells.map((cell, i) => (
           <CodeEditor
             key={`${work.version}-${cell.id}`}

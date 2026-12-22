@@ -51,6 +51,10 @@ afterEach(() => cleanup());
 describe("UI-06: yuqori panel (#346)", () => {
   it("talaba uchun navigatsiya, o'qilmagan e'lonlar qo'ng'irog'i va avatar menyusi ishlaydi", async () => {
     mockApi({
+      "GET /api/me/membership": () => ({
+        status: 200,
+        body: { membership: { status: "approved", section: "ML-21", instructor: "Karimova Dilnoza" } },
+      }),
       "GET /api/me/announcements": () => ({ status: 200, body: { announcements: ANNOUNCEMENTS } }),
     });
     const onLogout = vi.fn();
@@ -124,5 +128,40 @@ describe("UI-06: yuqori panel (#346)", () => {
       );
       cleanup();
     }
+  });
+
+  it("NFR-12 (#596): mehmon va o'qituvchi /api/me/announcements va /api/me/membership chaqirmaydi", async () => {
+    const guestCalls = mockApi({
+      "GET /api/me/membership": () => ({ status: 403, body: {} }),
+      "GET /api/me/announcements": () => ({ status: 403, body: {} }),
+    });
+    render(<SiteHeader me={null} path="/" />);
+    await screen.findByRole("banner");
+    expect(guestCalls.some((c) => c.path === "/api/me/announcements")).toBe(false);
+    expect(guestCalls.some((c) => c.path === "/api/me/membership")).toBe(false);
+    cleanup();
+
+    const staffCalls = mockApi({
+      "GET /api/me/membership": () => ({ status: 403, body: {} }),
+      "GET /api/me/announcements": () => ({ status: 403, body: {} }),
+    });
+    render(<SiteHeader me={INSTRUCTOR} path="/sections" />);
+    await screen.findByRole("banner");
+    expect(staffCalls.some((c) => c.path === "/api/me/announcements")).toBe(false);
+    expect(staffCalls.some((c) => c.path === "/api/me/membership")).toBe(false);
+  });
+
+  it.each([
+    ["a'zo emas (null)", null],
+    ["tasdiq kutmoqda (pending)", { status: "pending", section: "ML-21", instructor: "Karimova Dilnoza" }],
+  ])("NFR-12 (#596): tasdiqlanmagan talaba (%s) /api/me/announcements chaqirmaydi", async (_label, membership) => {
+    const calls = mockApi({
+      "GET /api/me/membership": () => ({ status: 200, body: { membership } }),
+      "GET /api/me/announcements": () => ({ status: 403, body: {} }),
+    });
+    render(<SiteHeader me={STUDENT} path="/" />);
+    await vi.waitFor(() => expect(calls.some((c) => c.path === "/api/me/membership")).toBe(true));
+    expect(calls.some((c) => c.path === "/api/me/announcements")).toBe(false);
+    expect(screen.queryByRole("button", { name: new RegExp(messages["header.announcements"]) })).toBeNull();
   });
 });

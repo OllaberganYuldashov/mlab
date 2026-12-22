@@ -253,4 +253,32 @@ describe("ma'ruzalar (CNT-02)", () => {
     expect(await screen.findByRole("heading", { name: "Kirish" })).toBeInTheDocument();
     expect(screen.getByText("Qadam 1 / 3")).toBeInTheDocument();
   });
+
+  it("NFR-12 (#596): o'qituvchi va admin /topics da /api/me/labs/progress chaqirmaydi", async () => {
+    for (const role of ["instructor", "admin", "super_admin"] as const) {
+      const calls = mockApi({
+        "GET /api/auth/me": () => ({ status: 200, body: { ...STUDENT, role } }),
+        "GET /api/course/topics": () => ({ status: 200, body: TOPICS }),
+        "GET /api/me/labs/progress": () => ({ status: 403, body: {} }),
+      });
+      visit("/topics");
+      render(<App />);
+      expect(await screen.findByRole("heading", { name: "Machine Learning" })).toBeInTheDocument();
+      expect(calls.some((c) => c.path === "/api/me/labs/progress")).toBe(false);
+      cleanup();
+    }
+  });
+
+  it("NFR-12 (#596): a'zo bo'lmagan talaba /topics da /api/me/labs/progress chaqirmaydi", async () => {
+    const calls = mockApi({
+      "GET /api/auth/me": () => ({ status: 200, body: STUDENT }),
+      "GET /api/me/membership": () => ({ status: 200, body: { membership: null } }),
+      "GET /api/course/topics": () => ({ status: 403, body: { detail: "x" } }),
+      "GET /api/me/labs/progress": () => ({ status: 403, body: {} }),
+    });
+    visit("/topics");
+    render(<App />);
+    expect(await screen.findByRole("alert")).toHaveTextContent(messages["topics.noAccess"]);
+    expect(calls.some((c) => c.path === "/api/me/labs/progress")).toBe(false);
+  });
 });

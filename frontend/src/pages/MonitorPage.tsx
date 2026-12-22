@@ -198,6 +198,7 @@ export default function MonitorPage({ sectionId }: { sectionId: number }) {
           sectionId={sectionId}
           topic={code}
           student={viewed}
+          tile={tiles?.find((item) => item.student.id === viewed.id) ?? null}
           onClose={() => setViewed(null)}
         />
       )}

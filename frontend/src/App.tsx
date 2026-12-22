@@ -62,6 +62,20 @@ function isStaffRole(role: Me["role"] | undefined): boolean {
   return role === "instructor" || role === "admin" || role === "super_admin";
 }
 
+/**
+ * #596 (NFR-12): kirish talab qilmaydigan ommaviy sahifalarda birinchi yuklanishda
+ * `/api/auth/me` chaqirilmaydi (mehmonga konsolda 403 shovqini bo'lmaydi).
+ * Boshqa yo'lga o'tilganda sessiya avtomatik tekshiriladi.
+ */
+function isGuestOnlyAuthPath(path: string): boolean {
+  return (
+    path === "/login" ||
+    path === "/register" ||
+    path === "/policy" ||
+    /^\/verify\/[^/]{1,128}$/.test(path)
+  );
+}
+
 function Home({ me }: { me: Me | null }) {
   return (
     <main id="main" tabIndex={-1} className="app">
@@ -114,13 +128,16 @@ function Home({ me }: { me: Me | null }) {
 export default function App() {
   const path = usePath();
   const [me, setMe] = useState<Me | null>(null);
-  const [ready, setReady] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const [logoutFailed, setLogoutFailed] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
   const meRef = useRef<Me | null>(null);
   useEffect(() => {
     meRef.current = me;
   }, [me]);
+
+  const skipAuthCheck = !authChecked && !me && isGuestOnlyAuthPath(path);
+  const ready = authChecked || skipAuthCheck;
 
   usePageView(path, Boolean(me));
   usePageTitle(me?.must_change_password ? "/change-password" : path);
@@ -132,11 +149,12 @@ export default function App() {
     } catch {
       setMe(null);
     } finally {
-      setReady(true);
+      setAuthChecked(true);
     }
   }, []);
 
   useEffect(() => {
+    if (authChecked || me || isGuestOnlyAuthPath(path)) return;
     let active = true;
     void (async () => {
       let user: Me | null = null;
@@ -148,13 +166,13 @@ export default function App() {
       }
       if (active) {
         setMe(user);
-        setReady(true);
+        setAuthChecked(true);
       }
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [authChecked, me, path]);
 
   // Vaqtinchalik parol bilan kirgan foydalanuvchi parolni almashtirmaguncha boshqa sahifaga o'tmaydi (AUTH-04).
   useEffect(() => {
@@ -197,6 +215,7 @@ export default function App() {
     setSessionExpired(false);
     clearLabDrafts();
     setMe(null);
+    setAuthChecked(true);
     navigate("/login");
   }
 
@@ -304,6 +323,7 @@ export default function App() {
                 clearLabDraftsUnlessOwner(user.hemis_id);
                 setSessionExpired(false);
                 setMe(user);
+                setAuthChecked(true);
                 navigate(
                   user.must_change_password
                     ? "/change-password"
@@ -347,7 +367,7 @@ export default function App() {
         if (me) return <GlossaryPage />;
         return <NotFound />;
       case "/topics":
-        if (me) return <TopicsPage />;
+        if (me) return <TopicsPage isStudent={me.role === "student"} />;
         return <NotFound />;
       case "/my-scores":
         if (!me) return null;
