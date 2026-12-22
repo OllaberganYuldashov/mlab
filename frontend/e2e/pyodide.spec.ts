@@ -95,7 +95,7 @@ test("LAB-06: to'xtatish", async ({ page }) => {
   await expect(blocks.nth(1).getByTestId("run-output")).toContainText("tirik False", { timeout: 90_000 });
 });
 
-/** LAB-04: mlab.load("iris") — DataFrame; noma'lum nom — tushunarli xato. */
+/** LAB-04 (#597): mlab.load("iris") importsiz ham, import mlab bilan ham ishlaydi; noma'lum nom — tushunarli xato. */
 test("LAB-04: mlab.load", async ({ page }) => {
   test.setTimeout(180_000);
   const csv = "sepal_length,species\n5.1,setosa\n7.0,versicolor\n6.3,virginica\n";
@@ -117,7 +117,7 @@ test("LAB-04: mlab.load", async ({ page }) => {
           {
             order: 1,
             title: "Dataset",
-            body: "```python try\nimport mlab\ndf = mlab.load('iris')\nprint(df.shape, list(df.species))\n```\n\n```python try\nmlab.load('yoq')\n```",
+            body: "```python try\ndf = mlab.load('iris')\nprint(df.shape, list(df.species))\n```\n\n```python try\nimport mlab\nprint(mlab.load('iris').shape)\nmlab.load('yoq')\n```",
             question: null,
           },
         ],
@@ -131,5 +131,6 @@ test("LAB-04: mlab.load", async ({ page }) => {
     timeout: 90_000,
   });
   await blocks.nth(1).getByRole("button", { name: messages["lab.run"] }).click();
+  await expect(blocks.nth(1).getByTestId("run-output")).toContainText("(3, 2)");
   await expect(blocks.nth(1).getByRole("alert")).toContainText("FileNotFoundError: 'yoq' dataseti topilmadi");
 });
