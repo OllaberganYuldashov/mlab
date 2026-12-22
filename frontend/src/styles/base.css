@@ -1614,11 +1614,29 @@ main section {
   font-size: var(--text-xs);
 }
 
+.gradebook-total-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
 .gradebook-total-cell {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   white-space: nowrap;
+}
+
+.gradebook-cert-warning {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius);
+  border-left: 3px solid var(--warn);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: var(--text-xs);
+  white-space: normal;
+  max-width: 22rem;
 }
 
 .gradebook-pager {

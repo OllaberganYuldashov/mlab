@@ -568,9 +568,10 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
     await waitFor(() =>
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
     );
-    expect(
-      await screen.findByText(/administratorga murojaat qiling/),
-    ).toBeInTheDocument();
+    const status = await screen.findByRole("status");
+    expect(status).toHaveClass("alert-warn");
+    expect(status).toHaveTextContent(messages["gradebook.modal.certificateBelow"]);
+    expect(status).toHaveTextContent(messages["gradebook.certificateWarning"]);
     const updated = (await screen.findByText("70.00")).closest("tr");
     if (!updated) throw new Error("row topilmadi");
     expect(
@@ -579,6 +580,132 @@ describe("SectionGradebookPanel (GRD-04, GRD-03)", () => {
       "title",
       messages["gradebook.badge.certificateBelowTitle"],
     );
+    expect(
+      within(updated).getByText(messages["gradebook.certificateWarning"]),
+    ).toBeInTheDocument();
+  });
+
+  it("GRD-07 (#598): jurnal ro'yxatida va tasdiqlash modalida certificate_warning ko'rinadi", async () => {
+    const warnedRow = {
+      ...GRADEBOOK.results[1],
+      total: "78.00",
+      certificate_warning: "below_threshold",
+    };
+    mockApi({
+      "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
+      "GET /api/sections/5/gradebook?page=1": () => ({
+        status: 200,
+        body: { ...GRADEBOOK, results: [GRADEBOOK.results[0], warnedRow] },
+      }),
+      "GET /api/sections/5/students/12/score": () => ({
+        status: 200,
+        body: {
+          ...SCORE_DETAIL,
+          total: "78.00",
+          certificate_warning: "below_threshold",
+        },
+      }),
+    });
+
+    const user = userEvent.setup();
+    render(<SectionGradebookPanel sectionId={5} />);
+    await screen.findByText("Bobur Alimov");
+
+    // Ogohlantirishli qatorda badge va ogohlantirish matni ko'rinadi
+    const boburRow = screen.getByText("Bobur Alimov").closest("tr");
+    if (!boburRow) throw new Error("row topilmadi");
+    expect(
+      within(boburRow).getByText(messages["gradebook.badge.certificateBelow"]),
+    ).toHaveClass("badge-warn");
+    expect(
+      within(boburRow).getByText(messages["gradebook.certificateWarning"]),
+    ).toBeInTheDocument();
+
+    // Ogohlantirishsiz qatorda ko'rinmaydi
+    const azizaRow = screen.getByText("Aziza Karimova").closest("tr");
+    if (!azizaRow) throw new Error("row topilmadi");
+    expect(
+      within(azizaRow).queryByText(messages["gradebook.badge.certificateBelow"]),
+    ).toBeNull();
+    expect(
+      within(azizaRow).queryByText(messages["gradebook.certificateWarning"]),
+    ).toBeNull();
+
+    // Tasdiqlash modalida ham ogohlantirish banneri ko'rinadi
+    await user.click(within(boburRow).getByRole("button", { name: /Tahrirlash/i }));
+    const dialog = await screen.findByRole("dialog");
+    const modalWarn = await within(dialog).findByRole("status");
+    expect(modalWarn).toHaveClass("alert-warn");
+    expect(modalWarn).toHaveTextContent(
+      messages["gradebook.modal.certificateBelow"],
+    );
+  });
+
+  it("GRD-07 (#598): certificate_warning null yoki yo'q bo'lsa ogohlantirish ko'rinmaydi", async () => {
+    const [firstRow, secondRow] = GRADEBOOK.results;
+    if (!firstRow || !secondRow) throw new Error("test rows topilmadi");
+    const rowWithoutField = {
+      student: firstRow.student,
+      cells: firstRow.cells,
+      components: firstRow.components,
+      recommended: firstRow.recommended,
+      total: firstRow.total,
+      confirmed: false,
+    };
+    const detailWithoutField = {
+      total: SCORE_DETAIL.total,
+      recommended: SCORE_DETAIL.recommended,
+      max: SCORE_DETAIL.max,
+      components: SCORE_DETAIL.components,
+      confirmed: null,
+    };
+    mockApi({
+      "GET /api/sections/5/windows": () => ({ status: 200, body: WINDOWS }),
+      "GET /api/sections/5/gradebook?page=1": () => ({
+        status: 200,
+        body: { ...GRADEBOOK, results: [rowWithoutField, secondRow] },
+      }),
+      "GET /api/sections/5/students/11/score": () => ({
+        status: 200,
+        body: detailWithoutField,
+      }),
+      "PUT /api/sections/5/students/11/score": () => ({
+        status: 200,
+        body: { ...detailWithoutField, total: "84.80" },
+      }),
+    });
+
+    const user = userEvent.setup();
+    render(<SectionGradebookPanel sectionId={5} />);
+    await screen.findByText("Aziza Karimova");
+
+    expect(
+      screen.queryByText(messages["gradebook.badge.certificateBelow"]),
+    ).toBeNull();
+    expect(
+      screen.queryByText(messages["gradebook.certificateWarning"]),
+    ).toBeNull();
+
+    const row = screen.getByText("Aziza Karimova").closest("tr");
+    if (!row) throw new Error("row topilmadi");
+    await user.click(within(row).getByRole("button", { name: /Tasdiqlash/i }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).queryByRole("status")).toBeNull();
+
+    await user.click(within(dialog).getByRole("button", { name: /Saqlash/i }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+
+    const status = await screen.findByRole("status");
+    expect(status).toHaveClass("alert-success");
+    expect(status).not.toHaveClass("alert-warn");
+    expect(status).not.toHaveTextContent(
+      messages["gradebook.certificateWarning"],
+    );
+    expect(
+      screen.queryByText(messages["gradebook.certificateWarning"]),
+    ).toBeNull();
   });
 
   it("NFR-13 (#586): ball tasdiqlash modali fokusni ichkariga oladi, Tab ni ushlaydi va yopilganda tugmaga qaytaradi", async () => {
