@@ -255,7 +255,7 @@
 - `backend/tests/labs/` — 7 fayl
 - `backend/tests/monitoring/` — 15 fayl
 - `backend/tests/reports/` — 4 fayl
-- `backend/tests/sandbox/` — 5 fayl
+- `backend/tests/sandbox/` — 6 fayl
 - `backend/tests/sections/` — 20 fayl
 - `backend/tests/tutor/` — 18 fayl
 
