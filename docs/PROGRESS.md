@@ -4,8 +4,9 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-23, tungi run 2/2): main CI yashil. Lokal: backend 2699 test (96%), frontend 624 (93,1%), e2e 109.
-  Yopiq kontent (PR #753, #756): backend 18, yechimlar 225/225, e2e 15 — yashil.
+- Holat: **Yashil** (2026-12-23, tungi run 1/2): main CI yashil. Lokal (PR #757 branch'i): backend 2729 test (96%), frontend 624
+  (93,1%), e2e 109, sandbox'ga hujum va iliq konteyner testlari 15 (haqiqiy Docker). Yopiq kontent (PR #757): backend 18, yechimlar 225/225, e2e 15 — yashil.
+  Bulut sessiyasida Docker bor, faqat demon o'chiq: `dockerd` ni fonda ishga tushirish kifoya. Image yig'ishda pip uchun proksi CA kerak.
   Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
 
@@ -14,18 +15,20 @@
   haqiqiy sandbox yuklamasi — #662); dalillar jadvali — `docs/iterations/I5.md`. Qabul qarori egasida.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
 - **I6 "Pilotdan oldin"** (milestone 6, `iter:I6`): qarorlar — `docs/DECISIONS.md` (2026-12-10, 2026-12-22), g'oyalar — `docs/IDEAS.md`.
-- **2026-12-23 run 2/2:** #728 ustoz konteksti va yordam darajasi (PR #753), #726 faol vaqt (PR #754), #747 sertifikat auditi
-  (PR #755), #723 taxmin bloki backend'i (PR #756). Run 1/2: #320, #724, #722, #725; #721 SRS v2.3 — PR #748, `needs:owner`.
+- **2026-12-23 run 1/2:** #727 iliq konteynerlar va vaqt o'lchovlari — PR #757, `needs:owner` (`deploy/`). Tanaffusli yuklamada median
+  1,70 → 0,15 s, uzluksiz navbatda foyda yo'q. Oldingi ikki run: #320, #722–#726, #728, #747 merge bo'ldi.
 - **Yopiq kontent (ADR-0014):** PR-1 merge bo'ldi (#712); yopiq testlar — sessiyada `check-private.sh` (`nightly-run.md`).
   382 fayl hali public'da, keyin PR-2 (`needs:owner`). Ustoz eslatmalari (`tutor.yaml`, format — `content/README.md`) hali yozilmagan.
 - **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19. 7 mavzuda (M03, M06,
   M10, M13, M18, M20, M22) mos vidjet yo'q — istisno testda.
 
 ## Keyingi task
-- Claude: `needs:owner` + `ready`: #727 (sandbox, `high`). Boshqa ready `agent:claude` issue yo'q.
+- Claude: **tayyor issue yo'q** (navbat bo'sh). Qolganlari egasini yoki serverni kutadi: #662, #572, #278, #279; #496 — R2, #41 — R3.
 - Gemini: #729 (maslahat UI), #730 (maslahat matnlari), #746 (throttle), #731 (taxmin UI), #733 (ustoz paneli). `blocked`: #732, #592.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
+- **PR #757 (#727, sandbox):** `deploy/compose.prod.yaml` da ikki qator — egasi merge qiladi.
+- **Claude navbati bo'sh:** keyingi run'larda Claude Gemini issue'larini olsinmi (A) yoki kutsinmi (B)? Tavsiya: A.
 - **PR #748 (SRS v2.3):** 6 ta yangi talab ID va ADR raqamlari — egasi merge qiladi.
 - **#732 faol vaqt (MON-11), rozilik matni:** backend tayyor, yig'ish #732 dan keyin boshlanadi. A — rozilik matniga bir gap
   qo'shib, qayta rozilik so'rash; B — mavjud matn yetarli; C — yig'ish pilotdan keyin. Tavsiya: A (yurist yoki o'quv bo'limi bilan).
