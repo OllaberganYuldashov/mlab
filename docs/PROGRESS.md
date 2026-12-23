@@ -4,8 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-23, tungi run 1/2): main CI yashil. Lokal (PR #757 branch'i): backend 2729 test (96%), frontend 624
-  (93,1%), e2e 109, sandbox'ga hujum va iliq konteyner testlari 15 (haqiqiy Docker). Yopiq kontent (PR #757): backend 18, yechimlar 225/225, e2e 15 — yashil.
+- Holat: **Yashil** (2026-12-24, tungi run 2/2): main CI yashil. Lokal (main): backend 2699 test (96%), frontend 624 (93,1%),
+  e2e 109. Yopiq kontent bu run'da yurgizilmadi (kod o'zgarmadi); oxirgisi run 1/2 da, PR #757 uchun — yashil.
   Bulut sessiyasida Docker bor, faqat demon o'chiq: `dockerd` ni fonda ishga tushirish kifoya. Image yig'ishda pip uchun proksi CA kerak.
   Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
