@@ -4,8 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-24, tungi run 2/2): main CI yashil. Lokal (main): backend 2699 test (96%), frontend 624 (93,1%),
-  e2e 109. Yopiq kontent bu run'da yurgizilmadi (kod o'zgarmadi); oxirgisi run 1/2 da, PR #757 uchun — yashil.
+- Holat: **Yashil** (2026-12-24, tungi run 1/2): main CI yashil. Lokal (main): backend 2699 test (96%), frontend 624 (93,1%),
+  e2e 109. Yopiq kontent yurgizilmadi (12-23 dan beri kod o'zgarmadi). Pillow CVE-2026-137940 uchun tuzatilgan versiya hali yo'q.
   Bulut sessiyasida Docker bor, faqat demon o'chiq: `dockerd` ni fonda ishga tushirish kifoya. Image yig'ishda pip uchun proksi CA kerak.
   Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
@@ -28,7 +28,7 @@
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **PR #757 (#727, sandbox):** `deploy/compose.prod.yaml` da ikki qator — egasi merge qiladi.
-- **Claude navbati bo'sh:** keyingi run'larda Claude Gemini issue'larini olsinmi (A) yoki kutsinmi (B)? Tavsiya: A.
+- **Claude navbati bo'sh:** Gemini issue'larini olsinmi (A) yoki kutsinmi (B)? Tavsiya: A. Yangi issue nomzodi: `tutor.yaml` eslatmalari.
 - **PR #748 (SRS v2.3):** 6 ta yangi talab ID va ADR raqamlari — egasi merge qiladi.
 - **#732 faol vaqt (MON-11), rozilik matni:** backend tayyor, yig'ish #732 dan keyin boshlanadi. A — rozilik matniga bir gap
   qo'shib, qayta rozilik so'rash; B — mavjud matn yetarli; C — yig'ish pilotdan keyin. Tavsiya: A (yurist yoki o'quv bo'limi bilan).
