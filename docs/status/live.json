@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-24",
+ "as_of": "2026-12-25",
  "next_task": "#729 [LAB-13] Maslahat paneli va \"O'xshash namuna\" oynasi (UI)",
  "milestones": [
   {
@@ -4490,7 +4490,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-25 03:23"
+   "planned": "2026-12-25 23:23"
   },
   {
    "release": "R1",
@@ -4580,7 +4580,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-25 03:23"
+   "planned": "2026-12-25 23:23"
   },
   {
    "release": "R1",
