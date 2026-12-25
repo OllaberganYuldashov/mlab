@@ -1,6 +1,6 @@
-# L1 · MLab — Talablar spetsifikatsiyasi (SRS) v2.2
+# L1 · MLab — Talablar spetsifikatsiyasi (SRS) v2.3
 
-Versiya: v2.2 (2026-12-10, egasining qarorlari — 12.2-bo'lim) · v2.1: 2026-12-04 (12.1-bo'lim) · v2 tasdiqlangan: 2026-11-22 · Asl nusxa: Claude Docs (https://claude.ai/artifact/Hc2ZCzaWKtRwkd1CJzBXTK)
+Versiya: v2.3 (2026-12-22, egasining qarorlari — 12.3-bo'lim) · v2.2: 2026-12-10 (12.2-bo'lim) · v2.1: 2026-12-04 (12.1-bo'lim) · v2 tasdiqlangan: 2026-11-22 · Asl nusxa: Claude Docs (https://claude.ai/artifact/Hc2ZCzaWKtRwkd1CJzBXTK)
 
 MLab — Machine Learning fanini bakalavr talabalariga amaliyot, o'yin va individual yondashuv orqali o'qitadigan yopiq (private) web platforma. Hujjat ISO/IEC/IEEE 29148 tuzilmasiga tayanadi; talablar ID, MoSCoW ustuvorligi (Must, Should, Could, Won't) va reliz bilan belgilangan. Ish iterativ olib boriladi: avval MVP, keyingi relizlarda takomillashtiriladi. Bu versiya v1 TZ o'rnini bosadi.
 
@@ -220,6 +220,8 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | LAB-10 | TensorFlow.js asosidagi CNN va RNN laboratoriyalari | Could | R4 |
 | LAB-11 | Dataset bo'yicha erkin laboratoriya: topshiriqsiz, baholanmaydi, kirish oynasiga bog'liq emas; dataset yuklash kodi tayyor (v2.1) | Should | R1 |
 | LAB-12 | Laboratoriyalar progressi: talaba bajarilgan/bajarilmagan topshiriqlar ulushini ko'radi (v2.1) | Should | R1 |
+| LAB-13 | Maslahat zinapoyasi: laboratoriya qadamida 3 bosqichli maslahat (tushuncha → joy → psevdokod) va ixtiyoriy o'xshash ishlangan namuna (boshqa dataset bilan). Keyingi bosqichni server talabaning vaqti va urinishlariga qarab ochadi, ochilmagan matn brauzerga yuborilmaydi; nazorat rejimida yopiq; rasmiy ballga ta'sir qilmaydi; o'qituvchi nechta maslahat ochilganini ko'radi (v2.3) | Should | R1 |
+| LAB-14 | Ma'ruzada "Avval taxmin qil" bloki: talaba natijani taxmin qilib javob tanlamaguncha kod ishga tushmaydi. Blok va ma'ruzadagi tezkor savollar bo'yicha birinchi javob serverda saqlanadi, keyingilari uni o'zgartirmaydi; to'g'ri javob faqat javob berilgandan keyin ko'rinadi (v2.3) | Should | R1 |
 
 ### 4.7. Topshiriqlar va avtobaholash (AGR)
 
@@ -271,6 +273,7 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | MON-08 | Kod yozilish jarayonini qayta ko'rish (code playback) | Should | R2 |
 | MON-09 | Jonli panelda guruhning har talabasi onlayn yoki oflayn; onlaynlar uchun joriy sahifa va faoliyat (ma'ruza N-qadam, laboratoriya, test); "faqat onlayn" filtri (v2.2) | Should | R1 |
 | MON-10 | Jonli ulanish indikatori (yashil — jonli, sariq — qayta ulanmoqda, qizil — uzilgan) va o'qituvchining yuqori panelida "Jonli (N)" chipi: bosilganda onlayn talabalar ro'yxati (v2.2) | Should | R1 |
+| MON-11 | Faol vaqt: har talabaning mavzu va faoliyat turi (ma'ruza, laboratoriya, test) bo'yicha haqiqiy faol vaqti yig'iladi; ko'rinmaydigan sahifa, harakatsizlik va uzilishlar hisoblanmaydi, kunlik yuqori chegara bor; bahoga ta'sir qilmaydi; talaba o'z ma'lumotini RPT-05 da ko'radi, saqlash muddati cheklangan (v2.3) | Should | R1 |
 
 ### 4.11. Muloqot (COM)
 
@@ -299,6 +302,9 @@ O'qituvchi kursni emas, guruh sozlamalarini boshqaradi. Guruhda qiymat berilmasa
 | AI-07 | AI provayderi almashtiriladigan qatlam orqali ulanadi | Must | R1 |
 | AI-08 | Kurs materiallariga tayanib javob berish (RAG) | Should | R2 |
 | AI-09 | Pullik AI tariflari | Could | R4 |
+| AI-10 | Ustoz konteksti va yordam darajasi: javob topshiriq, joriy qadam, oxirgi tekshiruv natijasi va ochilgan maslahatlarga tayanadi; yordam darajasini (savol → joyga ishora → psevdokod → qisman kod) talaba emas, server hisoblaydi va u AI-01 rejimidan oshmaydi; o'qituvchi eslatmalari talabaga hech bir javobda ko'rinmaydi (v2.3) | Should | R1 |
+| AI-11 | Yechim sizishini tekshirish: ustoz javobidagi kod talabaga ko'rsatilishidan oldin variantining namunaviy yechimi bilan solishtiriladi; o'xshashlik chegaradan oshsa javob ko'rsatilmaydi va bir marta qayta so'raladi, yana oshsa umumiy xavfsiz javob beriladi; o'xshashlik ko'rsatkichini o'qituvchi jurnalda ko'radi (v2.3) | Should | R1 |
+| AI-12 | Ustoz kvotasi — "yuraklar": sig'imi cheklangan va vaqt o'tishi bilan to'ladigan savollar zaxirasi, qolgani panelda ko'rinadi; AI-05 dagi kunlik chegaralar ham amal qiladi (v2.3) | Should | R1 |
 
 ### 4.13. Akademik halollik (INT)
 
@@ -601,6 +607,17 @@ mavjud talablar (NFR-12, NFR-13, LAB-01, CNT-03, CNT-06) doirasida bajariladi.
 | 10 | Bitta faol sessiya — faqat nazorat rejimidagi oyna paytida | AUTH-10 |
 
 R2 ga qoldirilgan g'oyalar va rad etilganlar — `docs/IDEAS.md`.
+
+### 12.3. v2.3 o'zgarishlari (egasining 2026-12-22 qarorlari, `docs/DECISIONS.md`)
+
+| # | O'zgarish | Talab |
+| --- | --- | --- |
+| 1 | Laboratoriyada 3 bosqichli maslahat va o'xshash ishlangan namuna | LAB-13 |
+| 2 | Ma'ruzada "Avval taxmin qil" bloki, tezkor savol javoblari serverda | LAB-14 |
+| 3 | Ustoz: kontekst va yordam darajasi, yechim sizishini tekshirish, "yuraklar" kvotasi | AI-10–12 |
+| 4 | Faol vaqt (faqat yig'iladi; tahlil va reytinglar pilotdan keyin) | MON-11 |
+
+Pilotdan keyinga qoldirildi (ID berilmagan): bilim modeli (mastery), missiyalar, yangi reytinglar, Arena, darhol baholash.
 
 **Ochiq savollar (ish davomida aniqlanadi):**
 
