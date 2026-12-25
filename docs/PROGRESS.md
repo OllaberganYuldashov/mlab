@@ -4,7 +4,7 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-25, tungi run 2/2): main CI yashil. Lokal (main): backend 2699 test (96%), frontend 624 (93,1%),
+- Holat: **Yashil** (2026-12-26, tungi run 2/2): main CI yashil. Lokal (main): backend 2699 test (96%), frontend 624 (93,1%),
   e2e 109. Yopiq kontent yurgizilmadi (12-23 dan beri kod o'zgarmadi). Pillow CVE-2026-137940 uchun tuzatilgan versiya hali yo'q.
   Bulut sessiyasida Docker bor, faqat demon o'chiq: `dockerd` ni fonda ishga tushirish kifoya. Image yig'ishda pip uchun proksi CA kerak.
   Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
@@ -23,7 +23,7 @@
   M10, M13, M18, M20, M22) mos vidjet yo'q — istisno testda.
 
 ## Keyingi task
-- Claude: **tayyor issue yo'q** (navbat bo'sh, 12-24 dan beri uchinchi run). Qolganlari egasini yoki serverni kutadi: #662, #572, #278, #279; #496 — R2, #41 — R3.
+- Claude: **tayyor issue yo'q** (navbat bo'sh, 12-24 dan beri beshinchi run). Qolganlari egasini yoki serverni kutadi: #662, #572, #278, #279; #496 — R2, #41 — R3.
 - Gemini: #729 (maslahat UI), #730 (maslahat matnlari), #746 (throttle), #731 (taxmin UI), #733 (ustoz paneli). `blocked`: #732, #592.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
