@@ -164,6 +164,29 @@ butun guruhning baholash navbatini bir daqiqaga to'xtatishi mumkin edi.
      `python3 -c "import secrets;print(secrets.token_urlsafe(32))"` → server `.env`.
   Nega faqat tarmoq emas? Web holat sahifasi uchun launcher'ni ko'rishi kerak, web esa internetga eng ochiq servis.
 
+## 6v. Iliq konteynerlar (#727)
+
+Muammo: bitta topshirishning ~1,7 soniyasidan 1,5 tasi tayyorgarlikka ketardi — konteyner ochish, Python'ni ishga
+tushirish, numpy/pandas/sklearn'ni yuklash. Yechim — taksi bekati kabi: bitta mashina doim motori yoqilgan holda turadi.
+
+- **Qanday ishlaydi.** Launcher bitta konteynerni oldindan ochadi. Runner kutubxonalarni yuklaydi va kodni kutadi.
+  So'rov kelganda kod shu konteynerga beriladi, ishdan keyin u **o'chiriladi** va o'rniga yangisi isitiladi.
+- **Xavfsizlik o'zgarmaydi.** Har urinish baribir o'z konteynerida: oldingi talabaning fayli yoki o'zgartirgan moduli
+  keyingisiga o'tmaydi (haqiqiy Docker testi bor). Cheklovlar bir xil. Kutayotgan konteynerda na kod, na test bor;
+  yashirin testlar avvalgidek talaba kodi tugagandan keyin beriladi.
+- **RAM o'zgarmaydi.** Ishlayotgan + iliq konteynerlar ≤ 2. O'chirilgani tasdiqlanmagan konteyner ham hisobda qoladi.
+- **`go` signali.** So'rov kelganda yuklash tugamagan bo'lsa, bola qolgan kutubxonalarni tashlab, darhol kodga o'tadi.
+  Aks holda uzluksiz navbatda har talaba o'ziga kerak bo'lmagan matplotlib'ni ham kutardi (o'lchovda ko'ringan).
+- **Nosozlik.** Iliq konteyner kutish paytida o'lsa (Docker qayta ishga tushdi, xotira yetmadi), launcher yangisini ochadi.
+  Bola o'lgan bo'lsa, runner 3 kodi bilan tugaydi, launcher 503 qaytaradi va worker qayta urinadi — talaba 0 ball olmaydi.
+  Launcher o'lsa, iliq konteynerning stdin'i yopiladi va u o'zi tugaydi.
+- **Sozlama:** `SANDBOX_WARM_CONTAINERS` — 0 (o'chiq), 1 (default) yoki 2.
+- **O'lchov:** har urinish uchun `launcher.timings` logi: `warm`, `total_ms` (worker kutgan vaqt), `start_ms` (konteyner),
+  `import_ms` (oldindan yuklash), `ready_wait_ms` (so'rovdan keyin tayyor bo'lishni kutish), `code_ms`, `tests_ms`.
+  Iliq konteynerda start va import so'rovdan oldin o'tgan, `total_ms` ga kirmaydi. Natijalar: `docs/loadtest/2026-12-23-sandbox.md`.
+- **Qoldiq farq:** iliq konteynerda kutubxonalar xotirada turadi (~160 MB). 350 MB dan ko'p xotira so'raydigan va shu
+  kutubxonalarni ishlatmaydigan kod sovuqda o'tib, iliqda chegaraga urilishi mumkin. Bizning lablarda bunday kod yo'q.
+
 ## 7. Brauzerdagi "Tekshirish" (I3-04)
 
 "Tekshirish" tugmasi serverga hech narsa yubormaydi: ko'rinadigan testlar talabaning o'z brauzerida, Pyodide'da ishlaydi

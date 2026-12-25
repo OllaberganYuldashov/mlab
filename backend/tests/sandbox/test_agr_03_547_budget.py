@@ -25,6 +25,8 @@ from typing import Any
 
 import pytest
 
+from apps.grading.service import GRADING_BUDGET
+
 RUNNER = Path(__file__).resolve().parents[3] / "sandbox" / "runner.py"
 
 HANG = "def test_hang(ns, params):\n    while True:\n        pass\n"
@@ -63,13 +65,17 @@ def _tests(*sources: tuple[str, str, str]) -> list[dict[str, str]]:
 # --- soxta soat bilan jarayon ichida (#630) ----------------------------------------------------
 
 
-def _load_runner() -> ModuleType:
-    spec = importlib.util.spec_from_file_location("mlab_sandbox_runner_630", RUNNER)
+def _load(name: str, path: Path) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _load_runner() -> ModuleType:
+    return _load("mlab_sandbox_runner_630", RUNNER)
 
 
 Reply = Callable[[dict[str, Any]], dict[str, Any]]
@@ -95,6 +101,7 @@ class _Sim:
 
     def __init__(self, script: list[Step]) -> None:
         self.now = START
+        self.exit_code: int | None = None  # bola tugagan bo'lsa — `proc.poll()` qiymati
         self.preempt = 0.0  # ota `flush` dan keyin necha soniya ishlamay turadi
         self.script = list(script)
         self.pending: list[tuple[float, bytes]] = []
@@ -152,7 +159,7 @@ def fake() -> Iterator[Callable[[list[Step]], tuple[ModuleType, _Sim]]]:
             """Jarayon ochmaydi (`_spawn`); `close` haqiqiy `killpg` chaqirmaydi."""
 
             def _spawn(self) -> None:
-                self.proc = SimpleNamespace(stdin=_Stdin())
+                self.proc = SimpleNamespace(stdin=_Stdin(), poll=lambda: sim.exit_code)
                 self.out = None
                 self.res = sim.r
 
@@ -195,7 +202,7 @@ def _hanging_script() -> list[Step]:
 def test_agr_03_547_hanging_test_files_stop_at_total_budget(fake: Any) -> None:
     runner, sim = fake(_hanging_script())
 
-    result = runner.run(_hanging(runner, budget=3))
+    result = runner.run(_hanging(runner, budget=3), runner._Child())
 
     assert sim.now - START == 3.0  # aniq byudjetda; byudjetsiz 6.75 s (pastdagi test)
     assert result["status"] == "code_error"
@@ -214,7 +221,7 @@ def test_agr_03_547_without_budget_pressure_all_files_run(fake: Any) -> None:
     """Taqqoslash: katta byudjetda xuddi shu topshiriq 6.75 s davom etadi va hammasi bajariladi."""
     runner, sim = fake(_hanging_script())
 
-    result = runner.run(_hanging(runner, budget=55))
+    result = runner.run(_hanging(runner, budget=55), runner._Child())
 
     assert sim.now - START == 6.75
     assert result["status"] == "ok"
@@ -227,7 +234,7 @@ def test_agr_03_547_swallowed_test_timeout_bounded_by_budget(fake: Any) -> None:
     )  # test fayli hech qachon javob bermaydi
     data = _data(runner, _tests(("s", "visible", SWALLOW)), time_limit=2, budget=3)
 
-    result = runner.run(data)
+    result = runner.run(data, runner._Child())
 
     assert sim.now - START == 3.0  # `limit + GRACE` = 7 s emas
     assert result["status"] == "code_error"
@@ -239,7 +246,7 @@ def test_agr_03_547_swallowed_without_budget_waits_limit_plus_grace(fake: Any) -
     runner, sim = fake([(0.25, _code_ok), (None, _code_ok)])
     data = _data(runner, _tests(("s", "visible", SWALLOW)), time_limit=2, budget=55)
 
-    result = runner.run(data)
+    result = runner.run(data, runner._Child())
 
     assert sim.now - START == 0.25 + 2 + runner.GRACE
     assert result["error"] == runner.CHANNEL_ERROR
@@ -248,11 +255,11 @@ def test_agr_03_547_swallowed_without_budget_waits_limit_plus_grace(fake: Any) -
 
 def test_agr_03_547_silent_code_stops_at_budget_or_limit(fake: Any) -> None:
     runner, sim = fake([(None, _code_ok)])
-    result = runner.run(_data(runner, [], time_limit=10, budget=3))
+    result = runner.run(_data(runner, [], time_limit=10, budget=3), runner._Child())
     assert (sim.now - START, result["error"]) == (3.0, "Vaqt tugadi (umumiy 3 s)")
 
     runner, sim = fake([(None, _code_ok)])
-    result = runner.run(_data(runner, [], time_limit=1, budget=25))
+    result = runner.run(_data(runner, [], time_limit=1, budget=25), runner._Child())
     assert (sim.now - START, result["error"]) == (1 + runner.GRACE, "Vaqt tugadi (1 s)")
     assert result["timed_out"] is True
 
@@ -263,7 +270,7 @@ def test_agr_03_547_parent_measures_file_time(fake: Any, took: float, timed_out:
     runner, _ = fake([(0.25, _code_ok), (took, _rows(True, 0))])
     data = _data(runner, _tests(("a", "visible", OK)), time_limit=1, budget=25)
 
-    result = runner.run(data)
+    result = runner.run(data, runner._Child())
 
     assert result["status"] == "ok"
     assert result["timed_out"] is timed_out
@@ -281,9 +288,50 @@ def test_agr_03_630_parent_preempted_after_send_still_sets_timed_out(fake: Any, 
     sim.preempt = 0.25
     data = _data(runner, _tests(("a", "visible", OK)), time_limit=1, budget=25)
 
-    result = runner.run(data)
+    result = runner.run(data, runner._Child())
 
     assert result["timed_out"] is True
+
+
+# --- #727: importlar (bola tayyor bo'lishi) vaqt chegarasi va byudjetdan tashqarida --------------
+
+
+def _ready(import_ms: int) -> Reply:
+    return lambda _: {"ready": True, "import_ms": import_ms}
+
+
+def test_agr_02_727_import_time_is_outside_limit_and_budget(fake: Any) -> None:
+    runner, sim = fake([(6.0, _ready(6000)), (0.5, _code_ok), (0.25, _rows(True, 250))])
+    child = runner._Child()
+
+    child.wait_ready()
+    result = runner.run(_data(runner, _tests(("a", "visible", OK)), time_limit=1, budget=1), child)
+
+    assert sim.now - START == 6.75
+    assert (result["status"], result["timed_out"]) == ("ok", False)
+    assert (child.import_ms, child.code_ms, child.tests_ms) == (6000, 500, 250)
+
+
+def test_agr_02_727_child_that_never_gets_ready_is_broken(fake: Any) -> None:
+    runner, sim = fake([(None, _ready(0))])
+    with pytest.raises(runner._Broken):
+        runner._Child().wait_ready()
+    assert sim.now - START == runner.READY_LIMIT
+    assert sim.received == [{"go": True}]  # talaba kodi yuborilmadi
+
+
+def test_agr_02_727_child_killed_while_idle_is_broken(fake: Any) -> None:
+    """Tayyor bo'lgach o'lgan bola (OOM-killer): `ready` qatori pipe'da tursa ham aniqlanadi."""
+    runner, sim = fake([(0.0, _ready(900))])
+    sim.exit_code = -9
+    with pytest.raises(runner._Broken):
+        runner._Child().wait_ready()
+
+
+def test_agr_02_727_ready_and_budget_fit_into_launcher_wall_timeout() -> None:
+    launcher = _load("mlab_sandbox_launcher_727", RUNNER.with_name("launcher.py"))
+    runner = _load_runner()
+    assert runner.READY_LIMIT + GRADING_BUDGET < launcher.WALL_TIMEOUT
 
 
 # --- haqiqiy runner (subprocess): faqat natija mazmuni -------------------------------------------
