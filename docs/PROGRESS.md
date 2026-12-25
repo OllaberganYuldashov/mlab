@@ -28,7 +28,6 @@
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **PR #757 (#727, sandbox):** `deploy/compose.prod.yaml` da ikki qator — egasi merge qiladi.
-- **PR #762 (hujjat):** sessiyaning avtomatik ruxsat tekshiruvi ikki run'da merge skriptini rad etdi — egasi hal qiladi.
 - **Claude navbati bo'sh:** Gemini issue'larini olsinmi (A) yoki kutsinmi (B)? Tavsiya: A. Yangi issue nomzodi: `tutor.yaml` eslatmalari.
 - **PR #748 (SRS v2.3):** 6 ta yangi talab ID va ADR raqamlari — egasi merge qiladi.
 - **#732 faol vaqt (MON-11), rozilik matni:** backend tayyor, yig'ish #732 dan keyin boshlanadi. A — rozilik matniga bir gap
