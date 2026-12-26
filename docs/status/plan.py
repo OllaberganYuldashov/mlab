@@ -7,7 +7,7 @@ tezlik va hali issue ochilmagan kelajakdagi epiklar (`EPICS`) turadi.
 
 META = {
     "as_of": "2026-12-03",  # zaxira; sync_status.py bugungi sanani (Asia/Tashkent) qo'yadi
-    "velocity_per_day": 9,  # ball/kun: kuniga 2 tungi run x ~4-5 ball (haftalik review aniqlaydi)
+    "velocity_per_day": 8,  # ball/kun: kuniga 2 tungi run x ~4-5 ball (haftalik review aniqlaydi)
     "velocity_note": "Kuniga 2 tungi run + Gemini kunduzgi run (M=2, S=1). Yakshanba — haftalik review.",
     "current_release": "R1",
     "current_iteration": "I6",
