@@ -50,6 +50,10 @@ yiqilmasin).
 6. **CI:** image build va hujum testlari (tarmoq yo'q, yozib bo'lmaydi, fork-bomba, xotira/vaqt) — workflow o'zgarishi
    `needs:owner`.
 
+7. **Iliq konteynerlar** (#727, 2026-12-23 qo'shimcha): launcher `SANDBOX_WARM_CONTAINERS` (default 1) ta konteynerni
+   so'rovdan oldin ko'taradi. 2-banddagi "har so'rov uchun yangi konteyner" va cheklovlar o'zgarmaydi: bitta konteyner —
+   bitta urinish, keyin o'chiriladi. Ishlayotgan + iliq ≤ 2 (RAM byudjeti). O'lchov: `docs/loadtest/2026-12-23-sandbox.md`.
+
 ## Oqibatlar
 - Yangi xizmatlar: `worker` (Celery) va `sandbox-launcher`; RAM: worker ~250 MB, launcher ~50 MB, sandbox 2 × 512 MB —
   ARCHITECTURE byudjetiga sig'adi.

@@ -277,6 +277,8 @@ services:
     environment:
       SANDBOX_IMAGE: mlab-sandbox:${MLAB_VERSION:-local}
       SANDBOX_LAUNCHER_TOKEN: ${SANDBOX_LAUNCHER_TOKEN:?SANDBOX_LAUNCHER_TOKEN kerak}
+      # #727: iliq konteynerlar (0..2; 0 — o'chiq). Ishlayotgan + iliq <= 2, ya'ni RAM hisobi (2 × 512 MB) o'zgarmaydi.
+      SANDBOX_WARM_CONTAINERS: ${SANDBOX_WARM_CONTAINERS:-1}
       DOCKER_CONFIG: /tmp/.docker  # docker CLI konfiguratsiyasi (fayl tizimi faqat o'qish uchun)
     group_add: ["${DOCKER_GID:?DOCKER_GID kerak (stat -c %g /var/run/docker.sock)}"]
     volumes:
@@ -285,7 +287,8 @@ services:
     mem_limit: 64m
     logging: *default-logging
     depends_on:
-      sandbox-image: {condition: service_completed_successfully}
+      # #727: restart — sandbox image yangilansa launcher ham qayta ishga tushadi (aks holda iliq konteyner eski image'da).
+      sandbox-image: {condition: service_completed_successfully, restart: true}
     read_only: true
     tmpfs: [/tmp]
     cap_drop: [ALL]

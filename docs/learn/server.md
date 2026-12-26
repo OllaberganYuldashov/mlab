@@ -72,6 +72,7 @@ SSH yoki self-hosted runner usuli tanlansa ham mantiq o'zgarmaydi. Muqobil — q
 ## Xotira va loglar (#548, NFR-18, ARX-04/05/13)
 - `mem_limit` (yuqori chegara): db 896 + web 768 + redis 256 + caddy 128 + worker 256 + beat 128 + sandbox-launcher 64
   + sandbox konteynerlari 2 × 512 = **3 520 MB (3,44 GB)**. 4 GB serverda OS va Docker uchun ≥ 500 MB qoladi (NFR-18).
+  Iliq sandbox konteyneri (#727, `SANDBOX_WARM_CONTAINERS`) ham shu 2 tasining ichida: ishlayotgan + iliq ≤ 2.
   `migrate` (512 MB) va `sandbox-image` (64 MB) darhol tugaydi — hisobga kirmaydi. Test: `test_adm_04_548_memory_limits_leave_500mb_for_os`.
 - Loglar: har servisda `x-logging` (`json-file`, `max-size: 20m`, `max-file: 5`) — servis boshiga ≤ 100 MB,
   jami ≤ ~1 GB (oldin cheksiz, semestrda ~10 GB). Ko'rish: `docker compose -f deploy/compose.prod.yaml logs --tail 200 web`.

@@ -94,4 +94,4 @@ sandbox xatolari, 5xx va disk bo'yicha ogohlantirish (email) — #551 (NFR-17); 
 OS va Caddy ~500 MB; PostgreSQL ~500 MB; Redis ~150 MB; Django + Channels ~600 MB; Celery ~250 MB; sandbox 2 × 512 MB; zaxira ~500 MB.
 
 `deploy/compose.prod.yaml` dagi `mem_limit` lar (yuqori chegara, #203, #548): db 896 MB, web 768 MB, redis 256 MB, caddy 128 MB,
-worker 256 MB, beat 128 MB, sandbox-launcher 64 MB, sandbox konteynerlari 2 × 512 MB — jami 3,44 GB, OS ga ≥ 500 MB (NFR-18, test bilan).
+worker 256 MB, beat 128 MB, sandbox-launcher 64 MB, sandbox konteynerlari 2 × 512 MB (iliq konteyner ham shu ikkitaning ichida, #727) — jami 3,44 GB, OS ga ≥ 500 MB (NFR-18, test bilan).

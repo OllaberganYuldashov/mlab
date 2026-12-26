@@ -11,7 +11,16 @@ Chiqish:
    "error": "<talaba kodi xatosi: tur va qisqa xabar>" | null,
    "stdout": "<talaba chiqishi, qisqartirilgan>",
    "timed_out": true | false,
+   "timings": {"started", "import_ms", "ready_wait_ms", "code_ms", "tests_ms"},
    "tests": [{"step", "kind", "name", "passed", "message", "ms"}]}
+Chiqish kodi: 0 — natija, 2 — `bad_input`, 3 — bola tayyor bo'lmadi (talaba kodi hali boshlanmagan,
+infratuzilma xatosi: launcher 503 qaytaradi, worker qayta urinadi).
+
+Iliq konteyner (#727): bola jarayon stdin o'qilishidan OLDIN yaratiladi, `PRELOAD` kutubxonalarini
+import qiladi va kodni kutadi. Launcher konteynerni oldindan ko'tarsa, start va import vaqti talaba
+kutadigan vaqtga kirmaydi. So'rov kelishi bilan ota `go` yuboradi va bola qolgan importlarni
+tashlaydi: sovuq konteyner talabaga kerak bo'lmagan kutubxonani kutib o'tirmaydi. Bitta konteyner —
+baribir bitta urinish. `timings` ni launcher logga yozadi va javobdan olib tashlaydi.
 
 Vaqt (#547, S-06): `time_limit` — talaba kodi va har test uchun; `budget` — butun topshiriq uchun
 (kod + barcha test fayllari). Byudjet tugasa ota bolani o'ldiradi: `code_error` "Vaqt tugadi
@@ -41,6 +50,7 @@ from __future__ import annotations
 import ast
 import builtins
 import contextlib
+import importlib
 import io
 import json
 import os
@@ -64,7 +74,34 @@ DEFAULT_TIME_LIMIT = (
 )
 DEFAULT_BUDGET = 25  # s: butun topshiriq — launcher slotini 60 s band qilmaslik uchun (#547)
 MAX_BUDGET = 55  # s: launcher konteyner umri (60 s) dan kichik
+READY_LIMIT = 20  # s: `go` dan keyin bola tayyor bo'lishi (odatda < 0,5 s); + budget < 60 s
 GRACE = 5  # s: bola `_Timeout` ni yutib yuborsa, ota shu qo'shimcha vaqtdan keyin o'ldiradi
+
+# #727: lab yechimlari ko'p ishlatadigan kutubxonalar, eng ko'p kerak bo'ladigani oldin. Talaba
+# baribir o'zi `import` yozadi (nomlar fazosi bo'sh), faqat modul `sys.modules` da tayyor turadi.
+# Ichki modullar alohida qatorda: `go` kelganda bola ko'pi bilan bitta qadamni (~0,3 s) tugatadi.
+PRELOAD = (
+    "numpy",
+    "pandas._libs",
+    "pandas",
+    "scipy.sparse",
+    "scipy.optimize",
+    "scipy.stats",
+    "sklearn.base",
+    "sklearn.linear_model",
+    "sklearn.model_selection",
+    "sklearn.pipeline",
+    "sklearn.neighbors",
+    "sklearn.datasets",
+    "sklearn.tree",
+    "sklearn.cluster",
+    "sklearn.ensemble",
+    "sklearn.neural_network",
+    "matplotlib",
+    "matplotlib.figure",
+    "matplotlib.pyplot",
+    "scipy.signal",
+)
 
 CODE_FAILED = "RuntimeError: kod xato bilan tugagan"
 TEST_FILE_ERROR = "Test faylida xato (o'qituvchiga xabar bering)"
@@ -203,9 +240,30 @@ def _run_test_file(
     return rows
 
 
+def _preload(jobs_fd: int) -> int:
+    """Kutubxonalarni oldindan import qiladi (#727); ketgan vaqt, ms.
+
+    `jobs_fd` da `go` (yoki EOF) paydo bo'lsa to'xtaydi — so'rov allaqachon kutyapti.
+    Ogohlantirishlar (masalan, matplotlib keshi haqida) talaba chiqishiga qo'shilmaydi.
+    """
+    started = time.monotonic()
+    with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+        for name in PRELOAD:
+            if select.select([jobs_fd], [], [], 0)[0]:
+                break
+            # Xato bo'lsa talaba kodi o'zi import qilganda aniq xabar oladi.
+            with contextlib.suppress(Exception):
+                importlib.import_module(name)
+    return int((time.monotonic() - started) * 1000)
+
+
 def child(result_fd: int) -> int:
     reply = os.fdopen(result_fd, "w", encoding="utf-8")
     jobs = sys.stdin.buffer
+    reply.write(json.dumps({"ready": True, "import_ms": _preload(jobs.fileno())}) + "\n")
+    reply.flush()
+    if not jobs.readline():  # `go` o'rniga EOF: ota kodsiz tugadi (bo'sh yoki noto'g'ri kirish)
+        return 0
     data = json.loads(jobs.readline())
     clean = _clean_builtins()
     ns: dict[str, Any] = {"__name__": "__main__", "__builtins__": __builtins__}
@@ -268,15 +326,37 @@ def _harden_parent() -> None:
 class _Child:
     """Bola jarayon va uning uchta kanali: buyruqlar (stdin), chiqish (pipe), javoblar (pipe)."""
 
-    def __init__(self, data: dict[str, Any]) -> None:
-        self.limit: int = data["time_limit"]
-        # #547: butun topshiriq muddati — har `read` shundan oshmaydi (bola uni o'zgartira olmaydi).
-        self.deadline = time.monotonic() + data["budget"]
+    def __init__(self) -> None:
+        self.limit = DEFAULT_TIME_LIMIT
+        self.deadline = float("inf")
         self.timed_out = False
+        self.closed = False
         self.buffer = b""
         self.stdout = bytearray()
         self.stdout_total = 0
+        self.import_ms = 0
+        self.code_ms = 0
+        self.tests_ms = 0
         self._spawn()
+
+    def wait_ready(self) -> None:
+        """`go` yuboradi va bola tayyor bo'lishini kutadi (#727).
+
+        `_Broken` — bola javob bermadi yoki o'lgan: talaba kodi boshlanmagan, u aybdor emas.
+        """
+        self._send({"go": True})
+        message = self.read(READY_LIMIT)
+        import_ms = message.get("import_ms")
+        # Iliq turganda bola o'lgan bo'lishi mumkin (xostda xotira yetmasa OOM-killer).
+        if message.get("ready") is not True or self.buffer or self.proc.poll() is not None:
+            raise _Broken("tayyor emas")
+        self.import_ms = import_ms if type(import_ms) is int else 0
+
+    def start(self, data: dict[str, Any]) -> None:
+        """Talaba kodini beradi; vaqt va byudjet shu yerdan boshlanadi."""
+        self.limit = data["time_limit"]
+        # #547: butun topshiriq muddati — har `read` shundan oshmaydi (bola uni o'zgartira olmaydi).
+        self.deadline = time.monotonic() + data["budget"]
         # #630: vaqt buyruqni yuborishdan OLDIN olinadi. Keyin olinsa, ota yuborgach kechiksa
         # (CPU raqobati), bola allaqachon ishlayotgan bo'ladi va to'liq `limit` ishlagan kod
         # `timed_out` belgisini olmaydi (AGR-04 cooldown o'tkazib yuboriladi).
@@ -361,9 +441,13 @@ class _Child:
         return message
 
     def code_status(self) -> dict[str, Any]:
-        message = self.read(self.limit + GRACE)
+        try:
+            message = self.read(self.limit + GRACE)
+        finally:
+            took = time.monotonic() - self.code_started
+            self.code_ms = int(took * 1000)
         # Ota o'lchaydi: bola "Vaqt tugadi" xabarini yashirsa ham vaqt tugagani ma'lum.
-        if time.monotonic() - self.code_started >= self.limit:
+        if took >= self.limit:
             self.timed_out = True
         if self.out is not None:
             self._drain()
@@ -401,10 +485,14 @@ class _Child:
         nonce = secrets.token_hex(16)
         started = time.monotonic()  # #630: yuborishdan oldin (yuqoridagi `code_started` ga qarang)
         self._send({"nonce": nonce, "step": spec["step"], "source": spec["source"], "names": names})
-        message = self.read(self.limit * max(1, len(names)) + GRACE)
+        try:
+            message = self.read(self.limit * max(1, len(names)) + GRACE)
+        finally:
+            took = time.monotonic() - started
+            self.tests_ms += int(took * 1000)
         # #547: ota o'lchaydi — bola `_Timeout` ni yutib, "o'tdi" desa ham vaqt hisobga olinadi.
         # Kontent testlari fayl uchun `limit` dan ancha tez (eng sekin butun urinish ~6 s).
-        if time.monotonic() - started >= self.limit:
+        if took >= self.limit:
             self.timed_out = True
         rows = message.get("rows")
         if message.get("nonce") != nonce or self.buffer:
@@ -425,6 +513,9 @@ class _Child:
         return rows
 
     def close(self) -> None:
+        if self.closed:
+            return
+        self.closed = True
         with contextlib.suppress(OSError):
             os.killpg(self.proc.pid, signal.SIGKILL)
         if self.proc.stdin is not None:
@@ -467,7 +558,8 @@ def _rows_for(
     return out
 
 
-def run(data: dict[str, Any]) -> dict[str, Any]:
+def run(data: dict[str, Any], child_proc: _Child) -> dict[str, Any]:
+    """Tayyor (`wait_ready`) bolada bitta topshiriq; tugagach bola o'ldiriladi."""
     specs = data["tests"]
     names = [_test_names(spec["source"]) for spec in specs]
     # Ko'rinadiganlar avval: yashirin test manbasi bolaga ko'rinadigan natijalardan keyin boradi.
@@ -475,9 +567,9 @@ def run(data: dict[str, Any]) -> dict[str, Any]:
     rows: dict[int, list[dict[str, Any]] | None] = {}
     failed = ""
     budget_error = f"Vaqt tugadi (umumiy {data['budget']} s)"
-    child_proc = _Child(data)
     try:
         try:
+            child_proc.start(data)
             status = child_proc.code_status()
         except _Broken as exc:
             # `_Timeout` ni yutib yuborgan kod — ota GRACE dan keyin to'xtatadi.
@@ -534,18 +626,36 @@ def _encode(result: dict[str, Any]) -> bytes:
 
 
 def main() -> int:
-    _harden_parent()  # kirishni (testlarni) o'qishdan oldin
+    started = time.monotonic()  # CLOCK_MONOTONIC konteyner va xostda bitta: launcher start vaqti
+    _harden_parent()  # kirishni (testlarni) o'qishdan va bolani yaratishdan oldin
     out = sys.stdout.buffer
-    raw = sys.stdin.buffer.read(MAX_INPUT + 1)
+    child_proc = _Child()  # stdin'dan oldin: iliq konteynerda importlar so'rovgacha tugaydi (#727)
     try:
-        if len(raw) > MAX_INPUT:
-            raise ValueError("size")
-        data = _validate(json.loads(raw))
-    except ValueError as exc:
-        out.write(json.dumps({"status": "bad_input", "error": str(exc)}).encode())
-        out.flush()
-        return 2
-    result = run(data)
+        raw = sys.stdin.buffer.read(MAX_INPUT + 1)
+        received = time.monotonic()
+        try:
+            if len(raw) > MAX_INPUT:
+                raise ValueError("size")
+            data = _validate(json.loads(raw))
+        except ValueError as exc:
+            out.write(json.dumps({"status": "bad_input", "error": str(exc)}).encode())
+            out.flush()
+            return 2
+        try:
+            child_proc.wait_ready()
+        except _Broken:
+            return 3
+        ready_wait_ms = int((time.monotonic() - received) * 1000)
+        result = run(data, child_proc)
+    finally:
+        child_proc.close()
+    result["timings"] = {
+        "started": started,
+        "import_ms": child_proc.import_ms,
+        "ready_wait_ms": ready_wait_ms,
+        "code_ms": child_proc.code_ms,
+        "tests_ms": child_proc.tests_ms,
+    }
     out.write(_encode(result))
     out.flush()
     return 0

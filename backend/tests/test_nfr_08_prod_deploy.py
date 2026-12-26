@@ -196,6 +196,13 @@ def test_agr_03_544_launcher_token_only_in_worker_and_launcher() -> None:
         assert SERVICES["worker"]["environment"][key] == value
 
 
+def test_agr_02_727_warm_sandbox_is_configurable_and_follows_image() -> None:
+    launcher = SERVICES["sandbox-launcher"]
+    assert launcher["environment"]["SANDBOX_WARM_CONTAINERS"] == "${SANDBOX_WARM_CONTAINERS:-1}"
+    # Image yangilansa launcher qayta ishga tushadi: iliq konteyner eski runner bilan baholamasin.
+    assert launcher["depends_on"]["sandbox-image"]["restart"] is True
+
+
 @pytest.mark.parametrize("dockerfile", ["backend/Dockerfile", "frontend/Dockerfile"])
 def test_nfr_08_images_run_as_non_root(dockerfile: str) -> None:
     lines = (ROOT / dockerfile).read_text(encoding="utf-8").splitlines()
