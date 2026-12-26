@@ -4,8 +4,8 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-26, tungi run 1/2): main CI yashil. Lokal (main): backend 2699 test (96%), frontend 624 (93,1%),
-  e2e 109. Yopiq kontent yurgizilmadi (12-23 dan beri kod o'zgarmadi). Pillow CVE-2026-137940 uchun tuzatilgan versiya hali yo'q.
+- Holat: **Yashil** (2026-12-27, haftalik review): main CI yashil. Lokal (main): backend 2699 test (96%), frontend 624 (93,1%),
+  e2e 109. Yopiq kontent yurgizilmadi: yopiq repo sessiyaga ulanmagan. Pillow CVE-2026-137940 uchun tuzatilgan versiya hali yo'q.
   Bulut sessiyasida Docker bor, faqat demon o'chiq: `dockerd` ni fonda ishga tushirish kifoya. Image yig'ishda pip uchun proksi CA kerak.
   Ochiq `alert:red-light` yo'q (main-guard #272/#273/#275 — soxta).
   Parallel e2e bitta 4173 portini bo'lishadi — worktree'larda e2e ketma-ket ishga tushirilsin.
@@ -14,21 +14,20 @@
 - Reliz **R1 (MVP)**: I3, I4 va I5 **yopildi** (#167, #233, #320). SRS 10 qabul ro'yxati: 13 mezondan 11 ✅, 2 ⏳ (monoblok va
   haqiqiy sandbox yuklamasi — #662); dalillar jadvali — `docs/iterations/I5.md`. Qabul qarori egasida.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- **I6 "Pilotdan oldin"** (milestone 6, `iter:I6`): qarorlar — `docs/DECISIONS.md` (2026-12-10, 2026-12-22), g'oyalar — `docs/IDEAS.md`.
-- **2026-12-23 run 1/2:** #727 iliq konteynerlar va vaqt o'lchovlari — PR #757, `needs:owner` (`deploy/`). Tanaffusli yuklamada median
-  1,70 → 0,15 s, uzluksiz navbatda foyda yo'q. Oldingi ikki run: #320, #722–#726, #728, #747 merge bo'ldi.
+- **I6 "Pilotdan oldin"** (`iter:I6`): 2 haftalik muddati tugadi, 124 ball bajarildi, 25 ball ochiq — `docs/iterations/I6.md`.
 - **Yopiq kontent (ADR-0014):** PR-1 merge bo'ldi (#712); yopiq testlar — sessiyada `check-private.sh` (`nightly-run.md`).
   382 fayl hali public'da, keyin PR-2 (`needs:owner`). Ustoz eslatmalari (`tutor.yaml`, format — `content/README.md`) hali yozilmagan.
 - **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19. 7 mavzuda (M03, M06,
   M10, M13, M18, M20, M22) mos vidjet yo'q — istisno testda.
 
 ## Keyingi task
-- Claude: **tayyor issue yo'q** (navbat bo'sh, ketma-ket oltinchi bo'sh run). Qolganlari egasini yoki serverni kutadi: #662, #572, #278, #279; #496 — R2, #41 — R3.
-- Gemini: #729 (maslahat UI), #730 (maslahat matnlari), #746 (throttle), #731 (taxmin UI), #733 (ustoz paneli). `blocked`: #732, #592.
+- Claude: #764 (chiqishda chat kodi tozalansin), #765 (namuna yo'qolmasin), #766 (`high`), #767 (LabPage), #769 (yopiq repo kerak).
+  Qolganlari egasini yoki serverni kutadi: #662, #572, #278, #279; #496 — R2, #41 — R3.
+- Gemini: #729 (maslahat UI), #730 (maslahat matnlari), #746 (throttle), #731 (taxmin UI), #733 (ustoz paneli), #768 (chat hook). `blocked`: #732, #592.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
 - **PR #757 (#727, sandbox):** `deploy/compose.prod.yaml` da ikki qator — egasi merge qiladi.
-- **Claude navbati bo'sh:** Gemini issue'larini olsinmi (A) yoki kutsinmi (B)? Tavsiya: A. Yangi issue nomzodi: `tutor.yaml` eslatmalari.
+- **Gemini navbati (11 ball) 12-22 dan beri turibdi:** Claude olsinmi (A) yoki kutsinmi (B)? Tavsiya: A. `tutor.yaml` uchun issue kerakmi?
 - **PR #748 (SRS v2.3):** 6 ta yangi talab ID va ADR raqamlari — egasi merge qiladi.
 - **#732 faol vaqt (MON-11), rozilik matni:** backend tayyor, yig'ish #732 dan keyin boshlanadi. A — rozilik matniga bir gap
   qo'shib, qayta rozilik so'rash; B — mavjud matn yetarli; C — yig'ish pilotdan keyin. Tavsiya: A (yurist yoki o'quv bo'limi bilan).
@@ -48,3 +47,4 @@
 | 2026-12-06 | 125 (85 issue: Gemini 73, Claude 23, label'siz ~29; 17 bug — audit) | ~19 (tungi 13 + Gemini kunduzgi 6) | ~89 (ochiq R1 83 + R0 server ~6); Claude navbati ~50 ball | Kod: 2026-12-16 … 2026-12-27 (Claude ~25–35 ball/hafta — cheklovchi); pilot — server/domen'ga bog'liq |
 | 2026-12-13 | 116 (79 issue: Claude 65 / 47, Gemini 51 / 32; 12-09 — 0, 12-10 — I6 rejalashtirish) | ~23 (Claude tungi 10 + qo'shimcha 7 + rejalashtirish 1, Gemini kunduzgi 5; 12-09 — run yo'q) | ~90 (I6 86 ball — 49 issue, shundan blocked 19; I5 4); Claude 43 / Gemini 47 | Kod: 2026-12-20 … 2027-01-03 (o'rtacha ~120 ball/hafta, lekin 21 issue egasi/bog'liqlikni kutadi); pilot — server/domen'ga bog'liq |
 | 2026-12-20 | 44 (26 issue: Claude 44, Gemini 0) | 12 Claude + 1 review; Gemini 0 (12-13 dan beri) | ~70 (I6 57 + #673–#676 6 + R0 server ~6) | Kod: 2026-12-27 … 2027-01-10 (2 haftalik o'rtacha ~80; Claude yolg'iz ~40–45/hafta); pilot — server/domen'ga bog'liq |
+| 2026-12-27 | 71 (45 issue: Claude 34 / 22, Gemini 37 / 23); 12-23 dan beri 0 | 13 tungi (oxirgi 6 tasi bo'sh) + 2 qo'shimcha + Gemini kunduzgi 3 | ~30 (I6 25, #278/#279 ~3, server ~1); 18 tayyor | Kod: 2027-01-03 … 2027-01-17 (2 haftalik o'rtacha ~57; 11 ball Gemini'ni kutadi); pilot — server/domen'ga bog'liq |

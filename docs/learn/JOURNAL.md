@@ -2,6 +2,18 @@
 
 > Har run oxirida Claude qo'shadi. Eng yangisi yuqorida.
 
+### 2026-12-27 — haftalik review
+- **Nimalar qurildi (hafta):** laboratoriya va jonli panelning yangi dizayni, talaba bosh sahifasi, chat, reyting, talaba kartasi
+  va mustaqil topshiriq sahifalari; 17 ta yangi ma'ruza; maslahat zinapoyasi va "avval taxmin qil" (backend); Ustoz-AI uchun
+  kontekst, yordam darajasi, yechim sizishini tekshirish va yuraklar; faol vaqt (backend); LAN pilot profili; yopiq kontent
+  uchun alohida repo (ADR-0014). MVP qabul mezonlaridan 13 tadan 11 tasi testlar bilan tasdiqlandi.
+- **Review natijasi:** 3 ta kichik topilma (#764–#766) va 3 ta tech-debt (#767–#769). Critical yoki high topilma yo'q.
+- **O'rganish uchun:** (1) token bucket — vaqt bo'yicha to'ladigan zaxira, fon vazifasisiz (`tutor/hearts.py`); (2) winnowing —
+  kod o'xshashligini barmoq izlari bilan o'lchash (`tutor/leak.py`, `docs/learn/gemini.md` 5–6-bo'limlar); (3) `localStorage` va
+  `sessionStorage` farqi: umumiy kompyuterda ikkalasi ham chiqishda tozalanishi kerak (#764).
+- **Keyingi hafta rejasi:** Claude — #764, #765, #766, #767; yopiq repo ulansa #769. Gemini — #729, #730, #731, #733, #746, #768.
+- **Savollar / bloklar:** Gemini navbatini Claude olsinmi; PR #748 va #757; #732 rozilik matni; server va pilot sanasi.
+
 ### 2026-12-20 — haftalik review
 - **Nimalar qurildi (hafta):** nazorat oynasida bitta sessiya (AUTH-10), mavzular qat'iy ketma-ketligi (ACC-13),
   gamifikatsiya backend'i — XP daftari (ledger), darajalar va ML unvonlari, nishonlar, guruh reytingi va undan

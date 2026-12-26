@@ -84,6 +84,23 @@
 - **Limit sarfi va runlar soni:** 12 Claude run (12-13 … 12-19, kuniga 2) + 1 review; Gemini 0. Limit tufayli
   to'xtagan run qayd etilmagan.
 
+### Hafta: 2026-12-20 … 2026-12-27
+- **Yaxshi ishladi:** 45 issue yopildi (71 ball: Claude 34, Gemini 37). Gemini 12-21 da qaytdi va ikki kunda navbatini tugatdi;
+  Claude uning PR'larini to'plam qilib (#699, #720, #743) merge qildi. I5 yopildi (#320), pilotgacha yangi talablar backend'i
+  tayyor (LAB-13, LAB-14, AI-10–12, MON-11). Auto-merge PR'lar toza: skip/xfail 0, coverage chegarasi o'zgarmagan; o'chgan
+  backend testlari yopiq repoga ko'chgan (ADR-0014), frontend'dagilari yangi dizayn testlari bilan almashgan.
+- **Muammo bo'ldi:** (1) 12-23 dan keyin yopilgan issue yo'q: ketma-ket 6 tungi run bo'sh o'tdi. (2) main CI 12-22 da 3 marta
+  qizil: Pillow CVE (`pip-audit`) va ikki marta "CODEMAP eskirmagan"; hammasi o'sha kuni tuzatildi. (3) Review topilmalari:
+  chiqishda chatdan olingan kod tozalanmaydi (#764), ochilgan namuna yo'qoladi (#765), izoh va guard mos emas (#766).
+- **Sabab:** (1) Claude navbati tugadi, Gemini navbati egasiga berilgan savol javobini kutdi, bo'sh run'lar esa o'zi yangi ish
+  topmadi. (2) Tashqi CVE; alohida yashil PR'lar ketma-ket merge bo'lgach `CODEMAP.md` birgalikda eskirdi.
+  (3) Tozalash ro'yxati faqat `localStorage` prefiksini biladi, yangi kalit unga qo'shilmagan.
+- **Yangi qoida (prompt darajasida, CLAUDE.md'ga emas):** navbat bo'sh bo'lsa, ikkinchi bo'sh run kutmasdan kod ko'rigi yoki
+  tech-debt'dan issue ochadi. Bir nechta PR ketma-ket merge bo'lsa, oxirgisidan keyin `scripts/codemap.py` tekshiriladi.
+  Brauzer xotirasiga yangi kalit qo'shgan PR'da savol: "chiqishda o'chadimi?".
+- **Limit sarfi va runlar soni:** Claude 13 tungi + 2 qo'shimcha + 1 review, Gemini kunduzgi 3. Limit tufayli to'xtagan run
+  hisobotlarda qayd etilmagan.
+
 ### Post-mortem: 2026-11-26/27 — GitHub Actions daqiqalari tugadi (qizil chiroq, #193)
 - **Nima bo'ldi:** 2026-11-26 18:53 UTC dan har Actions job'i 3–4 soniyada qadamsiz `failure` bo'ldi. Ikki
   urinishdan keyin holat Qizil. Merge'lar ~8 soat to'xtadi. Kod sabab emas edi.
