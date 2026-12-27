@@ -257,7 +257,7 @@
 - `backend/tests/reports/` — 4 fayl
 - `backend/tests/sandbox/` — 5 fayl
 - `backend/tests/sections/` — 20 fayl
-- `backend/tests/tutor/` — 18 fayl
+- `backend/tests/tutor/` — 19 fayl
 
 ## frontend/src
 

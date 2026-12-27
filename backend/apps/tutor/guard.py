@@ -6,6 +6,12 @@ javobni tekshiradi (`_check`): JSON shakli, daraja, kod qatorlari soni, yechim r
 va yechimga o'xshashlik. O'tmasa — bir marta qattiqroq ko'rsatma bilan qayta so'raladi; yana
 o'tmasa, vaqt qolmasa yoki provayder xato bersa — tayyor maslahat (`Limits.fallback`). Yechim matni
 provayderga ham, logga ham ketmaydi; logda faqat rad etish sababi (`Reply.rejected`).
+
+O'qituvchi eslatmasidan (#766) faqat `outline` — yechim rejasi — to'siladi: undan `OUTLINE_WORDS`
+ta ketma-ket so'z, qisqaroq reja esa butunicha takrorlansa. `goal` va `misconceptions` ochiq: qadam
+maqsadini va keng tarqalgan xatoni tushuntirish ustozning ishi, ularni to'sish oddiy javobni ham
+rad etardi. Boshqa so'zlar bilan aytilgan reja bu yerda ushlanmaydi — uni daraja va kod chegarasi
+cheklaydi.
 """
 
 from __future__ import annotations
@@ -40,7 +46,10 @@ SAFE_ANSWER = (
 READY_HINT = "Tayyor maslahat: {hint}"
 TEXT_CODE_LINES = 2  # 4-darajadan pastda matn ichida bundan ko'p kod qatori bo'lmaydi
 OUTLINE_WORDS = 6  # yechim rejasidan shuncha ketma-ket so'z chiqsa — takror
+OUTLINE_MIN_WORDS = 3  # bundan qisqa reja tekshirilmaydi: bitta atama har javobni to'sib qo'yardi
 _WORD = re.compile(r"[^\W_]+")
+# U+02BB, U+02BC kabi belgilar regex uchun harf: `bo\u02bbsh` ham `bo'sh` kabi bo'linsin.
+_LETTER_APOSTROPHES = dict.fromkeys(range(0x02B9, 0x02C0), "'")
 
 
 @dataclass(frozen=True)
@@ -127,8 +136,10 @@ def limits(situation: Situation, own_code: str) -> Limits:
             fallback = READY_HINT.format(hint=task.ready_hint)
         if task.notes is not None:
             # Talaba allaqachon ko'rgan jumlalar (shart, maslahat) takror hisoblanmaydi.
-            known = _shingles("\n".join((task.statement, *task.opened_hints, task.first_hint)))
-            outline = _shingles(task.notes.outline) - known
+            size = min(OUTLINE_WORDS, len(_words(task.notes.outline)))
+            if size >= OUTLINE_MIN_WORDS:
+                known = "\n".join((task.statement, *task.opened_hints, task.first_hint))
+                outline = _shingles(task.notes.outline, size) - _shingles(known, size)
     return Limits(situation.help.level, own_code, fallback, outline)
 
 
@@ -170,7 +181,7 @@ def _check(raw: str, guard: Guard | None, limits: Limits) -> _Verdict:
         problem = "level"
     elif (code and not allowed) or lines > (allowed or TEXT_CODE_LINES):
         problem = "code"
-    elif limits.outline & _shingles(answer):
+    elif _repeats(limits.outline, answer):
         problem = "outline"
     return _Verdict(answer, score, problem)
 
@@ -201,8 +212,15 @@ def _parse(raw: str) -> tuple[str, str, int] | None:
     return answer, code.strip(), level
 
 
-def _shingles(text: str) -> frozenset[tuple[str, ...]]:
-    words = _WORD.findall(text.lower())
-    return frozenset(
-        tuple(words[i : i + OUTLINE_WORDS]) for i in range(len(words) - OUTLINE_WORDS + 1)
-    )
+def _repeats(outline: frozenset[tuple[str, ...]], answer: str) -> bool:
+    """Bo'laklar uzunligi bir xil (`limits`): javob ham shu uzunlikda bo'linadi."""
+    return bool(outline) and bool(outline & _shingles(answer, len(next(iter(outline)))))
+
+
+def _words(text: str) -> list[str]:
+    return _WORD.findall(text.translate(_LETTER_APOSTROPHES).lower())
+
+
+def _shingles(text: str, size: int) -> frozenset[tuple[str, ...]]:
+    words = _words(text)
+    return frozenset(tuple(words[i : i + size]) for i in range(len(words) - size + 1))

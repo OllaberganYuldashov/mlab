@@ -102,8 +102,9 @@ Chat, repo, log, PR, issue, bulut muhiti o'zgaruvchilari va scheduled task promp
 - Gemini'ga faqat savol, kod va mavzu konteksti; FIO va Hemis ID yuborilmaydi (AI-04). Kontekst (AI-10, `apps/tutor/context.py`):
   talaba ochgan topshiriq sharti, joriy qadam, xato va vaqt, ochilgan maslahatlar, oxirgi tekshiruv natijasi, oxirgi 3
   savol-javob (qayta tozalanadi) va o'qituvchi eslatmasi. Ochilmagan topshiriq sharti yuborilmaydi.
-- O'qituvchi eslatmasi (`grading.AssignmentStep.tutor`) — faqat AI provayderiga: API, admin, log va `TutorRequest` da yo'q; model uni
-  aynan takrorlasa javob to'siladi. Prompt injection (AI-10): talaba matni tasodifiy `nonce` li teg ichida, tizim xabarida emas;
+- O'qituvchi eslatmasi (`grading.AssignmentStep.tutor`) — faqat AI provayderiga: API maydonlari, admin va logda yo'q. Model javobida
+  `outline` (yechim rejasi) aynan takrorlansa javob to'siladi; `goal` va `misconceptions` ochiq hisoblanadi (#766) — ustoz ularni
+  talabaga aytishi mumkin, shuning uchun ularga yechim yozilmaydi. Prompt injection (AI-10): talaba matni tasodifiy `nonce` li teg ichida, tizim xabarida emas;
   model baribir aldansa — JSON shakli, daraja, kod qatorlari va yechim tekshiruvi (`guard.py`). Qoldiq xavf: eslatmani o'z so'zlari
   bilan qayta aytish aniqlanmaydi; `errors_on_step` ni brauzer yuboradi, talaba yuqori darajani tezroq ochishi mumkin.
 - Namunaviy yechimlar bazada `grading.SolutionFile` da (yashirin testlar kabi faqat serverda): API, admin, log va AI so'roviga
