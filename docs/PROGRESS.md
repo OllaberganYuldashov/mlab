@@ -4,7 +4,7 @@
 > va `docs/changelogs/`, kunlik hisobotlar — #4. Holatning yagona manbai — GitHub Issues (label'lar).
 
 ## Sog'liq
-- Holat: **Yashil** (2026-12-27, tungi run 1/2): main CI yashil. Lokal: backend 2714 test (96%), frontend 631 (93,2%),
+- Holat: **Yashil** (2026-12-28, tungi run 2/2): main CI yashil. Lokal: backend 2719 test (96%), frontend 631 (93,5%),
   e2e 109. Haftalik yopiq kontent tekshiruvi yashil (#4, 2026-12-27). Pillow CVE-2026-137940 uchun tuzatilgan versiya hali yo'q.
   Backend testlari e2e yoki Vitest bilan parallel yurgizilsa WebSocket testlari yuklamadan yiqiladi (8 ta, alohida yashil).
   Bulut sessiyasida Docker bor, faqat demon o'chiq: `dockerd` ni fonda ishga tushirish kifoya. Image yig'ishda pip uchun proksi CA kerak.
@@ -14,19 +14,19 @@
 - Reliz **R1 (MVP)**: I3, I4 va I5 **yopildi** (#167, #233, #320). SRS 10 qabul ro'yxati: 13 mezondan 11 ✅, 2 ⏳ (monoblok va
   haqiqiy sandbox yuklamasi — #662); dalillar jadvali — `docs/iterations/I5.md`. Qabul qarori egasida.
 - Ish tartibi: Claude (tungi, bulut, `agent:claude`) + Gemini (egasining kompyuterida, `agent:gemini`) — `AGENTS.md`.
-- **I6 "Pilotdan oldin"** (`iter:I6`): 2 haftalik muddati tugadi, 128 ball bajarildi, 21 ball ochiq — `docs/iterations/I6.md`.
+- **I6 "Pilotdan oldin"** (`iter:I6`): 2 haftalik muddati tugadi, 129 ball bajarildi, 21 ball ochiq — `docs/iterations/I6.md`.
 - **Yopiq kontent (ADR-0014):** PR-1 merge bo'ldi (#712); yopiq testlar — sessiyada `check-private.sh` (`nightly-run.md`).
   382 fayl hali public'da, keyin PR-2 (`needs:owner`). Ustoz eslatmalari (`tutor.yaml`, format — `content/README.md`) hali yozilmagan.
 - **Duet ma'ruzalari (2026-12-22):** 17 ta yangi ma'ruza. Yangi ma'ruza hali yo'q: M04, M11, M12, M15, M19. 7 mavzuda (M03, M06,
   M10, M13, M18, M20, M22) mos vidjet yo'q — istisno testda.
 
 ## Keyingi task
-- Claude: #765 (kod tayyor, yopiq kontent tekshiruvi va merge qoldi), #769 (yopiq repo kerak). Boshqa tayyor Claude issue'si yo'q.
+- Claude: faqat #769 — `MLab-content-private` ulangan sessiya kerak. Boshqa tayyor Claude issue'si yo'q (run 2/2 bo'sh o'tdi).
   Qolganlari egasini yoki serverni kutadi: #662, #572, #278, #279; #496 — R2, #41 — R3.
 - Gemini: #729 (maslahat UI), #730 (maslahat matnlari), #746 (throttle), #731 (taxmin UI), #733 (ustoz paneli), #768 (chat hook). `blocked`: #732, #592.
 
 ## Bloklar (egasining javobi yoki harakati kerak)
-- **PR #773 (#765, LAB-13):** `MLab-content-private` ulangan sessiyada `check-private.sh` yurgizilsin, keyin merge.
+- **#769 (kontent importini bo'lish):** tungi run sessiyasiga `MLab-content-private` ham ulansin, aks holda olinmaydi.
 - **PR #757 (#727, sandbox):** `deploy/compose.prod.yaml` da ikki qator; **PR #748 (SRS v2.3)** — ikkalasini egasi merge qiladi.
 - **Gemini navbati (11 ball) 12-22 dan beri turibdi:** Claude olsinmi (A) yoki kutsinmi (B)? Tavsiya: A. `tutor.yaml` uchun issue kerakmi?
 - **#732 faol vaqt (MON-11), rozilik matni:** backend tayyor, yig'ish #732 dan keyin boshlanadi. A — rozilik matniga bir gap
