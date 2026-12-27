@@ -17,7 +17,13 @@ from django.utils import timezone
 from apps.courses.content import ContentError
 from apps.grading import hints
 from apps.grading.content import import_labs, load_labs
-from apps.grading.models import AssignmentStep, HintUse, StudentAssignment, Submission, WorkKind
+from apps.grading.models import (
+    AssignmentStep,
+    ExampleUnlock,
+    HintUse,
+    Submission,
+    WorkKind,
+)
 from apps.monitoring import service as monitoring
 from apps.sections.models import AccessWindow, Membership, WindowMode
 from tests.accounts.factories import make_user
@@ -129,24 +135,69 @@ def test_lab_13_example_opens_after_third_hint_or_repeated_failures(lab: Members
     assert _state(lab)["example"] is None
     _fail(lab)
     assert _state(lab)["example"] == EXAMPLE
-    _fail(lab, step="clean")  # boshqa qadamga o'tdi: namuna yana yopiq
+
+
+def test_lab_13_example_opens_after_third_hint_without_errors(lab: Membership) -> None:
+    for _ in hints.WAIT:
+        _open(lab)
+        _rewind(max(hints.WAIT.values()))
     assert _state(lab)["example"] is None
-    record = StudentAssignment.objects.create(**_record_fields(lab))
-    for level in (1, 2, 3):
-        HintUse.objects.create(student_assignment=record, kind="lab", step_key="load", level=level)
+    assert _open(lab).json()["example"] == EXAMPLE
+    assert _state(lab)["example"] == EXAMPLE
+    assert not ExampleUnlock.objects.exists()  # maslahatlarning o'zi yozuv: ikkinchisi kerak emas
+
+
+def test_lab_13_765_seen_example_survives_step_change(lab: Membership) -> None:
+    _fail(lab, hints.EXAMPLE_FAILS)
+    assert _state(lab)["example"] == EXAMPLE
+    _fail(lab, step="clean")
+    assert _state(lab)["example"] == EXAMPLE
+    _fail(lab)  # qaytdi: sanoq yangidan, namuna joyida
+    assert _state(lab)["example"] == EXAMPLE
+    assert _open(lab).json()["example"] == EXAMPLE
+    assert ExampleUnlock.objects.count() == 1
+
+
+def test_lab_13_765_unlock_is_recorded_when_opening_a_hint(lab: Membership) -> None:
+    _fail(lab, hints.EXAMPLE_FAILS)
+    assert _open(lab).json()["example"] == EXAMPLE
+    _fail(lab, step="clean")
     assert _state(lab)["example"] == EXAMPLE
 
 
-def _record_fields(lab: Membership) -> dict[str, Any]:
-    assignment = AssignmentStep.objects.get(key="load").assignment
-    variant = assignment.variants.filter(level="basic").first()
-    return {
-        "student": lab.student,
-        "assignment": assignment,
-        "variant": variant,
-        "level": "basic",
-        "seed": 1,
-    }
+def test_lab_13_765_unlock_is_per_step_kind_and_student(lab: Membership) -> None:
+    source = AssignmentStep.objects.get(key="load")
+    AssignmentStep.objects.filter(key="clean").update(hints=HINTS, example=EXAMPLE)
+    AssignmentStep.objects.create(
+        assignment=source.assignment,
+        kind=WorkKind.INDEPENDENT,
+        order=1,
+        key="load",
+        title="Mustaqil",
+        points=100,
+        hints=HINTS,
+        example=EXAMPLE,
+    )
+    _fail(lab, hints.EXAMPLE_FAILS)
+    assert _state(lab)["example"] == EXAMPLE
+    _fail(lab, step="clean")
+    peer = _approved(open_window=False, course=lab.section.course)
+    peer.section = lab.section
+    peer.save(update_fields=["section"])
+    assert _state(lab, "clean")["example"] is None
+    assert _state(lab, url=f"{URL}?kind=independent")["example"] is None
+    raw = _client(peer.student).get(URL).content.decode()
+    assert not any(secret in raw for secret in EXAMPLE.values())
+
+
+def test_lab_13_765_step_without_example_or_errors_records_nothing(lab: Membership) -> None:
+    AssignmentStep.objects.update(example=None)
+    _fail(lab, hints.EXAMPLE_FAILS)
+    _state(lab)
+    AssignmentStep.objects.filter(key="load").update(example=EXAMPLE)
+    _fail(lab, step="clean")
+    assert _state(lab)["example"] is None
+    assert not ExampleUnlock.objects.exists()
 
 
 @pytest.mark.django_db(transaction=True)
@@ -274,6 +325,11 @@ def test_lab_13_db_constraints(lab: Membership) -> None:
                 level=level,
                 at=timezone.now(),
             )
+    unlock = {"student_assignment": use.student_assignment, "step_key": "load"}
+    ExampleUnlock.objects.create(kind="lab", **unlock)
+    for kind in ("lab", "boshqa"):
+        with pytest.raises(IntegrityError), transaction.atomic():
+            ExampleUnlock.objects.create(kind=kind, **unlock)
 
 
 # --- kontent -----------------------------------------------------------------------------------

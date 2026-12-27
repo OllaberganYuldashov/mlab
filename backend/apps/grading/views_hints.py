@@ -1,7 +1,8 @@
 """LAB-13 (#722): maslahatlar API (talaba).
 
 - `GET /api/labs/{mavzu}/hints[?kind=independent]` — har qadamda ochilgan maslahatlar, keyingisi
-  qachon ochilishi va (ochilgan bo'lsa) o'xshash namuna;
+  qachon ochilishi va (ochilgan bo'lsa) o'xshash namuna. Namuna xato orqali birinchi marta
+  ko'rsatilsa, shu so'rovda yozib qo'yiladi (#765; idempotent);
 - `POST /api/labs/{mavzu}/steps/{qadam}/hints[?kind=independent]` — keyingisini ochadi.
 
 Yozuv faqat so'rov egasiniki (`StudentAssignment` — `request.user` bo'yicha, IDOR yo'q). Nazorat
@@ -135,15 +136,15 @@ class MyHintsView(APIView):
             uses[use.step_key].append(use)
         current, errors = hints.step_errors(student.pk, section, topic.code)
         now = timezone.now()
+        kept = hints.kept_examples(student.pk, assignment.pk, kind)
         steps = AssignmentStep.objects.filter(assignment=assignment, kind=kind).order_by("order")
-        return Response(
-            {
-                "steps": [
-                    hints.state(s, uses[s.key], errors if s.key == current else 0, now)
-                    for s in steps
-                ]
-            }
-        )
+        body = []
+        for step in steps:
+            on_step = errors if step.key == current else 0
+            if step.key not in kept and hints.example_earned(step, on_step):
+                hints.keep_example(variants.assign(student, assignment), step)
+            body.append(hints.state(step, uses[step.key], on_step, now, kept=step.key in kept))
+        return Response({"steps": body})
 
 
 class OpenHintView(APIView):
@@ -192,4 +193,7 @@ class OpenHintView(APIView):
                 status=status.HTTP_409_CONFLICT,
             )
         realtime.publish_student(section, topic, student.pk)  # MON-02: "maslahat: n/3"
-        return Response(hints.state(step, uses, errors, now))
+        kept = key in hints.kept_examples(student.pk, assignment.pk, kind)
+        if not kept and hints.example_earned(step, errors):
+            hints.keep_example(record, step)
+        return Response(hints.state(step, uses, errors, now, kept=kept))
