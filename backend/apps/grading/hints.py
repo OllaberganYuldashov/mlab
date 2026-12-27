@@ -6,7 +6,8 @@ MON-06): talaba uni sun'iy oshira oladi, lekin maslahat rasmiy ballga ta'sir qil
 esa plitkada sonini ko'radi. Har ochilishda xatolar sanog'i yangidan boshlanadi (`errors_at`),
 shuning uchun takroriy bosish keyingi bosqichni ochib yubormaydi.
 
-O'xshash namuna 3-maslahatdan keyin yoki qadamda `EXAMPLE_FAILS` ta xatodan keyin ochiladi.
+O'xshash namuna 3-maslahatdan keyin yoki qadamda `EXAMPLE_FAILS` ta xatodan keyin ochiladi. Xato
+orqali birinchi ko'rsatilgani `ExampleUnlock` ga yoziladi (#765): sanoq 0 ga tushsa ham yopilmaydi.
 Ochilmagan matn javobga umuman qo'shilmaydi.
 """
 
@@ -18,7 +19,7 @@ from typing import Any
 
 from django.db import transaction
 
-from apps.grading.models import AssignmentStep, HintUse, StudentAssignment
+from apps.grading.models import AssignmentStep, ExampleUnlock, HintUse, StudentAssignment
 from apps.monitoring.models import LiveStatus
 from apps.sections.models import Section
 
@@ -73,10 +74,39 @@ def following(uses: list[HintUse], errors: int, now: datetime) -> Next | None:
     return Next(level, False, at, left)
 
 
-def state(step: AssignmentStep, uses: list[HintUse], errors: int, now: datetime) -> dict[str, Any]:
-    """Bitta qadamning talabaga ko'rinadigan holati — faqat ochilgan matnlar bilan."""
+def example_earned(step: AssignmentStep, errors: int) -> bool:
+    """Namuna hozirgi xatolar soni bilan ochiladimi (ochilsa — `keep_example` bilan yoziladi)."""
+    return bool(step.example) and errors >= EXAMPLE_FAILS
+
+
+def kept_examples(student_id: int, assignment_id: int, kind: str) -> set[str]:
+    """Talabaga avval xato orqali ochilgan namunalar: qadam kalitlari."""
+    return set(
+        ExampleUnlock.objects.filter(
+            student_assignment__student_id=student_id,
+            student_assignment__assignment_id=assignment_id,
+            kind=kind,
+        ).values_list("step_key", flat=True)
+    )
+
+
+def keep_example(record: StudentAssignment, step: AssignmentStep) -> None:
+    """Idempotent: ikki so'rov bir vaqtda kelsa ham bitta yozuv."""
+    ExampleUnlock.objects.bulk_create(
+        [ExampleUnlock(student_assignment=record, kind=step.kind, step_key=step.key)],
+        ignore_conflicts=True,
+    )
+
+
+def state(
+    step: AssignmentStep, uses: list[HintUse], errors: int, now: datetime, *, kept: bool
+) -> dict[str, Any]:
+    """Bitta qadamning talabaga ko'rinadigan holati — faqat ochilgan matnlar bilan.
+
+    `kept` — namuna avval xatolar orqali ochilgan (`kept_examples`).
+    """
     upcoming = following(uses, errors, now) if step.hints else None
-    unlocked = bool(step.example) and (len(uses) >= LEVELS or errors >= EXAMPLE_FAILS)
+    unlocked = bool(step.example) and (kept or len(uses) >= LEVELS or example_earned(step, errors))
     return {
         "key": step.key,
         "total": len(step.hints),

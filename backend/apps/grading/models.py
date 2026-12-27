@@ -350,6 +350,40 @@ class HintUse(models.Model):
         return f"{self.student_assignment_id}/{self.step_key} {self.level}"
 
 
+class ExampleUnlock(models.Model):
+    """LAB-13 (#765): xatolar orqali ochilgan o'xshash namuna.
+
+    Jonli xatolar sanog'i qadam almashganda 0 ga tushadi, talaba esa ko'rgan namunasini yo'qotmasin.
+    Uchala maslahatdan keyin ochilgani yozilmaydi: uni `HintUse` ning o'zi bildiradi.
+    """
+
+    student_assignment = models.ForeignKey(
+        StudentAssignment,
+        on_delete=models.CASCADE,
+        related_name="example_unlocks",
+        db_index=False,  # unikal cheklov prefiksi qoplaydi
+    )
+    kind = models.CharField(_("turi"), max_length=12, choices=WorkKind.choices)
+    step_key = models.CharField(_("qadam"), max_length=32)
+    at = models.DateTimeField(_("vaqt"), default=timezone.now)
+
+    class Meta:
+        verbose_name = _("ochilgan namuna")
+        verbose_name_plural = _("ochilgan namunalar")
+        constraints: ClassVar[list[models.BaseConstraint]] = [
+            models.UniqueConstraint(
+                fields=["student_assignment", "kind", "step_key"],
+                name="grading_example_unlock_uniq",
+            ),
+            models.CheckConstraint(
+                condition=Q(kind__in=WorkKind.values), name="grading_example_unlock_kind"
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.student_assignment_id}/{self.step_key}"
+
+
 class Submission(models.Model):
     """Topshirilgan kod va uning bahosi (AGR-02, AGR-04, AGR-06; I3-06).
 
