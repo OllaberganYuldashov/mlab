@@ -1,8 +1,10 @@
 /** Mavzu boshqaruvi (UI-02b, #262; NFR-13, NFR-15): Tizim / Yorug' (A) / Qorong'i (C) rejimi. */
 
-export type ThemeMode = "system" | "light" | "dark";
+import { THEME_STORAGE_KEY } from "./storageKeys";
 
-export const THEME_STORAGE_KEY = "mlab-theme";
+export { THEME_STORAGE_KEY };
+
+export type ThemeMode = "system" | "light" | "dark";
 
 type Listener = (dark: boolean) => void;
 const listeners = new Set<Listener>();

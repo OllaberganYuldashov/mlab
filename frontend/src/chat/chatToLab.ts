@@ -6,9 +6,11 @@
  *   cheklovidan istisno — rol backend javobidan olinadi; nazorat rejimida barcha nusxalash rad etiladi).
  */
 import { type PasteRules, pasteAllowed, pasteSize } from "../lab/paste";
+import { CHAT_TO_LAB_STORAGE_KEY } from "../storageKeys";
+
+export { CHAT_TO_LAB_STORAGE_KEY };
 
 export const CHAT_TO_LAB_CHANNEL = "mlab-chat-to-lab";
-export const CHAT_TO_LAB_STORAGE_KEY = "mlab.chatToLab.pending";
 const PENDING_TTL_MS = 10 * 60 * 1000;
 /** Ochiq lab shu vaqt ichida tasdiqlasa, kutilayotgan nusxa o'chiriladi (keyin ikkinchi marta qo'shilmaydi). */
 const ACK_WAIT_MS = 2000;

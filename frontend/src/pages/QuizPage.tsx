@@ -9,6 +9,7 @@ import {
   type SequenceLockInfo,
 } from "../sequenceLock";
 import { SequenceLockedView } from "../SequenceLockedView";
+import { QUIZ_PREVIEW_PREFIX, QUIZ_QUEUE_PREFIX } from "../storageKeys";
 import { formatLeft } from "../time";
 import { Skeleton } from "../ui";
 
@@ -19,8 +20,8 @@ const LETTERS = "ABCDEF";
 
 function queueKey(attemptId: number, previewSectionId?: number): string {
   return previewSectionId !== undefined
-    ? `mlab:quiz:preview:${previewSectionId}:queue:${attemptId}`
-    : `mlab:quiz:queue:${attemptId}`;
+    ? `${QUIZ_PREVIEW_PREFIX}${previewSectionId}:queue:${attemptId}`
+    : `${QUIZ_QUEUE_PREFIX}${attemptId}`;
 }
 
 function readQueue(

@@ -382,6 +382,7 @@
 - `frontend/src/qr.ts` — Qo'shilish havolasi uchun QR (ADR-0005: qrcode-generator). SVG `data:` URL — innerHTML ishlatilmaydi.
 - `frontend/src/router.ts` — Kichik router (history API): bitta bog'liqlik kam. Sahifalar soni ko'paysa ADR bilan react-router'ga o'tiladi.
 - `frontend/src/sequenceLock.ts` — ACC-13 (#603): 403 `sequence_locked` javobini ajratib oladi; boshqa xatolarda `null`.
+- `frontend/src/storageKeys.ts` — Brauzer xotirasidagi (`localStorage`, `sessionStorage`) barcha kalitlar — yagona ro'yxat (#764).
 - `frontend/src/studentContinue.ts` — CNT-12, LAB-12, ACC-05 (#602, D-03): talaba bosh sahifasi "Davom ettirish" maqsadini aniqlash.
 - `frontend/src/test-setup.ts`
 - `frontend/src/test-utils.ts` — Testlar uchun soxta backend: `fetch` ni almashtiradi va so'rovlarni yozib boradi.
