@@ -5,8 +5,10 @@ qadam ham qo'shilmaydi: ustoz yopiq laboratoriyaning shartini aytib qo'ymasin.
 
 Kim ko'radi:
 - shart, qadam nomi, **ochilgan** maslahatlar — talaba allaqachon ko'rgan;
-- `Notes` (o'qituvchi eslatmasi) — faqat AI provayderi. Hech qaysi API javobiga, logga va
-  `TutorRequest` ga yozilmaydi; model uni aynan takrorlasa `guard` javobni to'sadi;
+- `Notes` (o'qituvchi eslatmasi) — faqat AI provayderi. Hech qaysi API maydoniga va logga
+  yozilmaydi. Model javobida `outline` (yechim rejasi) takrorlansa `guard` javobni to'sadi; `goal`
+  va `misconceptions` ni ustoz tushuntirishda ishlatishi mumkin, ya'ni talabaga yetib borishi
+  mumkin (#766) — ularga yechim yozilmaydi (`docs/SECURITY.md`);
 - oldingi savol-javoblar — shu talabaning o'ziniki, AI-04 bo'yicha qayta tozalanadi.
 """
 
@@ -41,7 +43,10 @@ MAX_PAST_ANSWER = 600  # belgi
 
 @dataclass(frozen=True)
 class Notes:
-    """O'qituvchi eslatmasi (`tutor.yaml`): `repr` da ham matn ko'rinmaydi."""
+    """O'qituvchi eslatmasi (`tutor.yaml`): `repr` da ham matn ko'rinmaydi.
+
+    Javobda faqat `outline` to'siladi, qolgan ikkisi ochiq hisoblanadi (sababi — `guard`).
+    """
 
     goal: str = field(repr=False)
     misconceptions: tuple[str, ...] = field(default=(), repr=False)
