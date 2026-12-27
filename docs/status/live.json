@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-27",
+ "as_of": "2026-12-28",
  "next_task": "#729 [LAB-13] Maslahat paneli va \"O'xshash namuna\" oynasi (UI)",
  "milestones": [
   {
@@ -47,8 +47,8 @@
    "title": "I6 — Pilotdan oldin (audit va egasi talablari)",
    "iteration": "I6",
    "state": "open",
-   "open_issues": 16,
-   "closed_issues": 80
+   "open_issues": 14,
+   "closed_issues": 82
   }
  ],
  "tasks": [
@@ -4490,7 +4490,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-27 23:23"
+   "planned": "2026-12-28 03:23"
   },
   {
    "release": "R1",
@@ -4580,7 +4580,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-27 23:23"
+   "planned": "2026-12-28 03:23"
   },
   {
    "release": "R1",
@@ -4710,12 +4710,12 @@
    "title": "[COM-09] Chiqishda chatdan olingan kod va chat holati ham tozalansin (umumiy kompyuter)",
    "req": "COM-09",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "Umumiy kompyuterda keyingi talaba oldingisining chatdan nusxalagan kodini olmasin (haftalik review 2026-12-27 topilmasi, #607 dan keyin).",
-   "pr": "",
+   "pr": "#771",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-27 23:23"
+   "closed": "2026-12-27",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -4725,12 +4725,12 @@
    "title": "[LAB-13] Ochilgan o'xshash namuna qadam almashganda yo'qolmasin",
    "req": "LAB-13",
    "size": "S",
-   "status": "ready",
+   "status": "blocked",
    "outcome": "Talaba bir marta ko'rgan o'xshash namuna qaytib kelganda ham ko'rinsin (haftalik review 2026-12-27 topilmasi, #722 dan keyin).",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-28 03:23"
+   "planned": ""
   },
   {
    "release": "R1",
@@ -4740,12 +4740,12 @@
    "title": "[AI-10] O'qituvchi eslatmasi himoyasi: izoh va guard qamrovi bir xil bo'lsin",
    "req": "AI-10",
    "size": "S",
-   "status": "ready",
+   "status": "done",
    "outcome": "`tutor/context.py` dagi izoh va `tutor/guard.py` xulqi bir-biriga mos bo'lsin (haftalik review 2026-12-27 topilmasi, #728 dan keyin).",
-   "pr": "",
+   "pr": "#772",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-28 03:23"
+   "closed": "2026-12-28",
+   "planned": ""
   },
   {
    "release": "R1",
@@ -4755,12 +4755,12 @@
    "title": "[ARX] LabPage.tsx (904 qator): saqlash, paste/chat va o'lcham mantig'ini hook'larga ajratish",
    "req": "ARX",
    "size": "M",
-   "status": "ready",
+   "status": "in_progress",
    "outcome": "Eng ko'p o'zgaradigan sahifani kichik qismlarga bo'lish: 12-13 dan beri 11 ta commit, #729 va #733 ham shu yerga tegadi (tech-debt, haftalik",
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-28 03:23"
+   "planned": "2026-12-28 23:23"
   },
   {
    "release": "R1",
