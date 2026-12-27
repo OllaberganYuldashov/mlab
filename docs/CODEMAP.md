@@ -298,6 +298,7 @@
 - `frontend/src/lab/CodeEditor.tsx` — CodeMirror'ni dangasa yuklaydigan muharrir. Boshqaruv bir tomonlama: boshlang'ich qiymat, keyin `onChange`.
 - `frontend/src/lab/HelpButton.tsx` — MON-04: "✋ Yordam so'rash" — talaba qo'l ko'taradi yoki bekor qiladi. Server: `/api/labs/{code}/help`.
 - `frontend/src/lab/LabActionBar.tsx` — D-01, D-19 (#580; LAB-01, LAB-05, LAB-07, NFR-12):
+- `frontend/src/lab/LabTabs.tsx` — UI-10 (#767): chap paneldagi tab'lar qatori — topshiriq, izohlar, urinishlar (klaviatura bilan ham).
 - `frontend/src/lab/NotebookView.tsx` — Chiqish 1 MB dan oshsa qisqartiriladi (ADR-0006: xotira byudjeti).
 - `frontend/src/lab/RunnableCode.tsx` — CNT-02 "O'zing sinab ko'r": kod brauzerdagi Pyodide'da bajariladi (LAB-02, AGR-03).
 - `frontend/src/lab/SaveIndicator.tsx` — Avtosaqlash holati indikatori (LAB-04, LAB-05).
@@ -320,7 +321,11 @@
 - `frontend/src/lab/traceback.ts` — D-10 (#580; LAB-01): Pyodide Python traceback'ini talaba uchun tushunarli ko'rinishga keltirish.
 - `frontend/src/lab/useAssignment.ts` — Topshiriq va ko'rinadigan testlarni boshqarish hook'i (AGR-01, LAB-07; Variant B #580).
 - `frontend/src/lab/useKernelStatus.ts` — D-19 (#580; LAB-02): Python muhiti holati (loading / ready / busy).
+- `frontend/src/lab/useLabActivity.ts` — MON-06, INT-05 (#767): laboratoriyadagi faollik — heartbeat, qadam, xato va nazoratda tab almashtirish.
 - `frontend/src/lab/useLabHelp.ts` — MON-04: yordam so'rash holati va toggle hook'i (Variant B #580).
+- `frontend/src/lab/useLabNotebook.ts` — LAB-05, ACC-06 (#767): laboratoriya notebook'i — yuklash, avtosaqlash, oyna kuzatuvi va joriy holat.
+- `frontend/src/lab/useLabPanels.ts` — UI-10 (#767): laboratoriya panellari — topshiriq paneli kengligi, ikkala panelni yig'ish holati.
+- `frontend/src/lab/useLabPaste.ts` — INT-01, ACC-09, COM-09 (#767): paste qoidasi va chatdan "Laboratoriyaga nusxalash" orqali kelgan kod.
 - `frontend/src/lab/useSubmissions.ts` — AGR-02, AGR-04, AGR-05, AGR-06: topshirish, navbat va urinishlar tarixi hook'i (Variant B #580).
 - `frontend/src/lab/windowWatch.ts` — #594 (ACC-06, LAB-05): laboratoriya oynasi holatini kuzatish. `/ws/student` dagi `window.changed`
 - `frontend/src/live/ConnectionIndicator.tsx` — #582 (MON-10, J1): ulanish indikatori — yashil (jonli), sariq (qayta ulanmoqda / polling), qizil (uzilgan).
