@@ -4733,7 +4733,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-28 03:23",
+   "planned": "2026-12-28 23:23",
    "points": 1
   },
   {
@@ -4829,7 +4829,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-28 03:23",
+   "planned": "2026-12-28 23:23",
    "points": 2
   },
   {
@@ -4984,11 +4984,11 @@
    "title": "[LAB-13] Ochilgan o'xshash namuna qadam almashganda yo'qolmasin",
    "req": "LAB-13",
    "size": "S",
-   "status": "blocked",
+   "status": "done",
    "outcome": "Talaba bir marta ko'rgan o'xshash namuna qaytib kelganda ham ko'rinsin (haftalik review 2026-12-27 topilmasi, #722 dan keyin).",
-   "pr": "",
+   "pr": "#773",
    "agent": "claude",
-   "closed": "",
+   "closed": "2026-12-28",
    "planned": "",
    "points": 1
   },
@@ -5016,12 +5016,12 @@
    "title": "[ARX] LabPage.tsx (904 qator): saqlash, paste/chat va o'lcham mantig'ini hook'larga ajratish",
    "req": "ARX",
    "size": "M",
-   "status": "in_progress",
+   "status": "done",
    "outcome": "Eng ko'p o'zgaradigan sahifani kichik qismlarga bo'lish: 12-13 dan beri 11 ta commit, #729 va #733 ham shu yerga tegadi (tech-debt, haftalik",
-   "pr": "",
+   "pr": "#774",
    "agent": "claude",
-   "closed": "",
-   "planned": "2026-12-28 23:23",
+   "closed": "2026-12-28",
+   "planned": "",
    "points": 2
   },
   {
@@ -5053,7 +5053,7 @@
    "pr": "",
    "agent": "claude",
    "closed": "",
-   "planned": "2026-12-28 23:23",
+   "planned": "2026-12-29 03:23",
    "points": 2
   },
   {
