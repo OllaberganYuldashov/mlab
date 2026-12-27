@@ -18,6 +18,7 @@ import {
   type SequenceLockInfo,
 } from "../sequenceLock";
 import { SequenceLockedView } from "../SequenceLockedView";
+import { LAB_DRAFT_PREFIX } from "../storageKeys";
 import { errorText } from "./errorText";
 
 export type Independent = ApiSchema<"MyIndependentOut">;
@@ -29,8 +30,8 @@ type State =
   | { kind: "locked"; lock: SequenceLockInfo }
   | { kind: "error"; message: string };
 
-/** Qoralama `mlab:lab:` prefiksida — chiqishda `clearLabDrafts` uni ham o'chiradi (umumiy kompyuter). */
-const draftKey = (code: string) => `mlab:lab:independent:${code}`;
+/** Qoralama `LAB_DRAFT_PREFIX` da — chiqishda `clearLabDrafts` uni ham o'chiradi (umumiy kompyuter). */
+const draftKey = (code: string) => `${LAB_DRAFT_PREFIX}independent:${code}`;
 
 function readDraft(code: string): string {
   try {

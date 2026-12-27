@@ -43,6 +43,7 @@ import {
   type SequenceLockInfo,
 } from "../sequenceLock";
 import { SequenceLockedView } from "../SequenceLockedView";
+import { TASK_COLLAPSED_KEY, TUTOR_COLLAPSED_KEY } from "../storageKeys";
 import { ErrorState, Skeleton } from "../ui";
 
 type LeftTab = "task" | "comments" | "attempts";
@@ -50,8 +51,6 @@ const LEFT_TABS: readonly LeftTab[] = ["task", "comments", "attempts"];
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
-const TASK_COLLAPSED_KEY = "mlab.lab.taskCollapsed";
-const TUTOR_COLLAPSED_KEY = "mlab.lab.tutorCollapsed";
 
 function readFlag(key: string): boolean {
   try {

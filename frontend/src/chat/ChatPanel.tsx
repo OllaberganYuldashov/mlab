@@ -13,6 +13,7 @@ import ConfirmDialog from "../ConfirmDialog";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
 import { Link } from "../Link";
+import { CHAT_SEEN_PREFIX } from "../storageKeys";
 import { subscribeStudentSocket } from "../ws/studentSocket";
 import ChatComposer from "./ChatComposer";
 import ImageLightbox from "./ImageLightbox";
@@ -95,7 +96,7 @@ export default function ChatPanel({
   /** Bosh sahifadagi panel — to'liq chat sahifasiga havola. */
   fullChatLink?: string;
 }) {
-  const storageKey = `mlab.chat.seen.${url}`;
+  const storageKey = `${CHAT_SEEN_PREFIX}${url}`;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [before, setBefore] = useState<number | null>(null);
   const [enabled, setEnabled] = useState(true);

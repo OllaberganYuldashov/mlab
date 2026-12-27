@@ -9,6 +9,7 @@
  * - 400 `invalid_text` (#561): matnda NUL yoki buzilgan Unicode — aniq xabar, belgi o'chirilgach saqlanadi.
  */
 import { api, type ApiSchema } from "../api";
+import { clearUserStorage, DRAFT_OWNER_KEY, LAB_DRAFT_PREFIX } from "../storageKeys";
 import type { Notebook } from "./notebook";
 
 export const SAVE_INTERVAL_MS = 10_000;
@@ -35,37 +36,18 @@ interface LocalCopy {
   notebook: Notebook;
 }
 
-const PREFIX = "mlab:lab:";
-const SESSION_PREFIXES = [PREFIX, "mlab:quiz:queue:", "mlab:quiz:preview:"];
-const SESSION_KEYS = new Set(["mlab:announcements:seen"]);
-const key = (code: string) => `${PREFIX}${code}`;
+const key = (code: string) => `${LAB_DRAFT_PREFIX}${code}`;
 
 /** Chiqish va kirishda: umumiy kompyuterda keyingi talaba oldingisining qoralama va holatini ko'rmasin. */
 export function clearLabDrafts(): void {
-  try {
-    const keys = Array.from({ length: window.localStorage.length }, (_, i) =>
-      window.localStorage.key(i),
-    );
-    for (const k of keys) {
-      if (
-        k &&
-        (SESSION_PREFIXES.some((p) => k.startsWith(p)) || SESSION_KEYS.has(k))
-      ) {
-        window.localStorage.removeItem(k);
-      }
-    }
-  } catch {
-    // localStorage yo'q — tozalaydigan narsa ham yo'q.
-  }
+  clearUserStorage();
 }
 
 // #595: sessiya tugaganda kim chiqib ketgani (shu tab uchun). O'sha foydalanuvchi qayta kirsa,
 // lab qoralamalari o'chirilmaydi; boshqasi kirsa — `clearLabDrafts()` (umumiy kompyuter).
-const DRAFT_OWNER = "mlab:draft-owner";
-
 export function keepDraftsFor(owner: string): void {
   try {
-    window.sessionStorage.setItem(DRAFT_OWNER, owner);
+    window.sessionStorage.setItem(DRAFT_OWNER_KEY, owner);
   } catch {
     // sessionStorage yo'q — qayta kirishda qoralamalar odatdagidek tozalanadi.
   }
@@ -75,8 +57,8 @@ export function keepDraftsFor(owner: string): void {
 export function clearLabDraftsUnlessOwner(owner: string): void {
   let kept: string | null;
   try {
-    kept = window.sessionStorage.getItem(DRAFT_OWNER);
-    window.sessionStorage.removeItem(DRAFT_OWNER);
+    kept = window.sessionStorage.getItem(DRAFT_OWNER_KEY);
+    window.sessionStorage.removeItem(DRAFT_OWNER_KEY);
   } catch {
     kept = null;
   }

@@ -10,6 +10,7 @@ import { type MessageKey, t } from "./i18n";
 import { Link } from "./Link";
 import LiveChip from "./live/LiveChip";
 import LogoMark from "./LogoMark";
+import { ANNOUNCEMENTS_SEEN_KEY } from "./storageKeys";
 import { applyTheme, readTheme, saveTheme, type ThemeMode } from "./theme";
 
 type MenuId = "nav" | "bell" | "theme" | "user" | null;
@@ -116,11 +117,9 @@ const ROLE_KEY: Record<Me["role"], MessageKey> = {
   super_admin: "role.super_admin",
 };
 
-const SEEN_KEY = "mlab:announcements:seen";
-
 function readSeenId(): number {
   try {
-    const raw = window.localStorage.getItem(SEEN_KEY);
+    const raw = window.localStorage.getItem(ANNOUNCEMENTS_SEEN_KEY);
     const n = raw ? Number(raw) : 0;
     return Number.isFinite(n) ? n : 0;
   } catch {
@@ -130,7 +129,7 @@ function readSeenId(): number {
 
 function saveSeenId(id: number): void {
   try {
-    window.localStorage.setItem(SEEN_KEY, String(id));
+    window.localStorage.setItem(ANNOUNCEMENTS_SEEN_KEY, String(id));
   } catch {
     // localStorage cheklangan muhitlarda e'tiborsiz qoldiriladi
   }
