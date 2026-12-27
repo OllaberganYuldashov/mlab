@@ -1,93 +1,34 @@
-import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
-import { api, type ApiSchema } from "../api";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Breadcrumbs from "../Breadcrumbs";
+import AnnouncementsPanel from "../chat/AnnouncementsPanel";
+import LabCommentsPanel from "../chat/LabCommentsPanel";
 import { showTime } from "../datetime";
 import { t } from "../i18n";
-import { Activity, HEARTBEAT_MS } from "../lab/activity";
-import { Autosave, SAVE_INTERVAL_MS, type SaveStatus } from "../lab/autosave";
-import { type LabPolicy, watchLabWindow } from "../lab/windowWatch";
-import { SaveIndicator } from "../lab/SaveIndicator";
 import AssignmentPanel from "../lab/AssignmentPanel";
 import { notebookCode } from "../lab/checker";
-import SubmitPanel from "../lab/SubmitPanel";
-import { useAssignment } from "../lab/useAssignment";
-import { useLabHelp } from "../lab/useLabHelp";
-import { useSubmissions } from "../lab/useSubmissions";
-import TeacherMessages from "../lab/TeacherMessages";
-import AnnouncementsPanel from "../chat/AnnouncementsPanel";
-import {
-  type ChatToLabPayload,
-  consumePendingChatCode,
-  evaluateChatCopy,
-  nextChatTransferId,
-  subscribeChatToLab,
-} from "../chat/chatToLab";
-import LabCommentsPanel from "../chat/LabCommentsPanel";
+import LabTabs, { type LeftTab } from "../lab/LabTabs";
 import NotebookView from "../lab/NotebookView";
-import { pasteAllowed, reportPaste, reportTabHidden } from "../lab/paste";
-import { getRuntime } from "../lab/runtime";
-import { findAppSource } from "../lab/stlite";
+import { SaveIndicator } from "../lab/SaveIndicator";
 import StreamlitPanel from "../lab/StreamlitPanel";
+import SubmitPanel from "../lab/SubmitPanel";
+import TeacherMessages from "../lab/TeacherMessages";
 import TutorPanel from "../lab/TutorPanel";
-import {
-  type Notebook as NotebookState,
-  emptyNotebook,
-  newCellId,
-} from "../lab/notebook";
+import { useAssignment } from "../lab/useAssignment";
+import { useLabActivity } from "../lab/useLabActivity";
+import { useLabHelp } from "../lab/useLabHelp";
+import { useLabNotebook } from "../lab/useLabNotebook";
+import { TASK_MAX_WIDTH, TASK_MIN_WIDTH, useLabPanels } from "../lab/useLabPanels";
+import { useLabPaste } from "../lab/useLabPaste";
+import { useSubmissions } from "../lab/useSubmissions";
 import { Link } from "../Link";
-import PreviewBanner from "../PreviewBanner";
 import { StudentConnection } from "../live/ConnectionIndicator";
 import { usePresence } from "../live/presence";
-import {
-  parseSequenceLock,
-  type SequenceLockInfo,
-} from "../sequenceLock";
+import PreviewBanner from "../PreviewBanner";
 import { SequenceLockedView } from "../SequenceLockedView";
-import { TASK_COLLAPSED_KEY, TUTOR_COLLAPSED_KEY } from "../storageKeys";
 import { ErrorState, Skeleton } from "../ui";
-
-type LeftTab = "task" | "comments" | "attempts";
-const LEFT_TABS: readonly LeftTab[] = ["task", "comments", "attempts"];
 
 /** LAB-08: veb ilova paneli doim ko'rinadigan mavzu (A15, M22); boshqalarida — `# app.py` katagi bo'lsa. */
 const APP_TOPICS = new Set(["M22"]);
-
-function readFlag(key: string): boolean {
-  try {
-    return window.localStorage.getItem(key) === "1";
-  } catch {
-    return false;
-  }
-}
-
-function writeFlag(key: string, value: boolean): void {
-  try {
-    window.localStorage.setItem(key, value ? "1" : "0");
-  } catch {
-    // localStorage cheklangan muhitda jim o'tamiz.
-  }
-}
-
-/** `LabWorkOut.notebook` JSONField (`unknown`) — `NotebookState | null` ga toraytiriladi. */
-type Work = Omit<ApiSchema<"LabWorkOut">, "notebook"> & {
-  notebook: NotebookState | null;
-};
-
-type TopicBrief = ApiSchema<"TopicBrief">;
-
-interface Loaded {
-  work: Work;
-  topic: TopicBrief | undefined;
-  notebook: NotebookState;
-  version: number;
-  dirty: boolean;
-}
-
-type LabLoadError =
-  | { kind: "not_found"; message: string }
-  | { kind: "locked"; lock: SequenceLockInfo }
-  | { kind: "forbidden"; message: string }
-  | { kind: "retryable"; message: string };
 
 /**
  * LAB-07: laboratoriya sahifasi — chapda topshiriq sharti va qadamlar, o'rtada notebook, o'ngda AI tutor joyi (I4).
@@ -101,336 +42,28 @@ export default function LabPage({
   previewSectionId?: number;
 }) {
   const isPreview = previewSectionId !== undefined;
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [error, setError] = useState<LabLoadError | null>(null);
-  const [reload, setReload] = useState(0);
   usePresence(isPreview ? null : { kind: "lab", topic: code }); // #582 (MON-10)
-
-  useEffect(() => {
-    let active = true;
-    void (async () => {
-      if (isPreview) {
-        const topics = await api<ApiSchema<"CourseTopics">>("/api/course/topics");
-        if (!active) return;
-        const notebook = emptyNotebook();
-        setError(null);
-        setLoaded({
-          work: {
-            version: 0,
-            notebook,
-            saved_at: null,
-            policy: "practice",
-            paste_limit: 0,
-            proctored: false,
-          },
-          topic: topics.ok
-            ? topics.data.topics.find((x) => x.code === code)
-            : undefined,
-          notebook,
-          version: 0,
-          dirty: false,
-        });
-        return;
-      }
-      const [work, topics] = await Promise.all([
-        api<Work>(`/api/labs/${code}/work`),
-        api<ApiSchema<"CourseTopics">>("/api/course/topics"),
-      ]);
-      if (!active) return;
-      if (!work.ok) {
-        const lock = parseSequenceLock(work);
-        setError(
-          lock
-            ? { kind: "locked", lock }
-            : work.networkError
-              ? { kind: "retryable", message: t("common.networkError") }
-              : work.status === 404
-                ? { kind: "not_found", message: t("lecture.notFound") }
-                : work.status === 403
-                  ? { kind: "forbidden", message: t("topics.noAccess") }
-                  : { kind: "retryable", message: t("common.unexpectedError") },
-        );
-        return;
-      }
-      setError(null);
-      const start = Autosave.initial(code, work.data, emptyNotebook());
-      setLoaded({
-        work: work.data,
-        topic: topics.ok
-          ? topics.data.topics.find((x) => x.code === code)
-          : undefined,
-        ...start,
-      });
-    })();
-    return () => {
-      active = false;
-    };
-  }, [code, isPreview, reload]);
-
-  // LAB-05: avtosaqlash — har 10 s (o'zgarish bo'lsa), har ishga tushirishda, tarmoq qaytganda, sahifadan chiqishda.
-  const [status, setStatus] = useState<SaveStatus>({ kind: "idle" });
-  const [notebookKey, setNotebookKey] = useState(0);
-  const [shown, setShown] = useState<NotebookState | null>(null);
-  const [taskWidth, setTaskWidth] = useState(290);
-  const [taskCollapsed, setTaskCollapsed] = useState(() =>
-    readFlag(TASK_COLLAPSED_KEY),
+  const notebook = useLabNotebook(code, isPreview);
+  const { loaded, error, policy, canSave, getNotebook } = notebook;
+  const { onStep, onRunError, onRunOk } = useLabActivity(
+    code,
+    canSave,
+    Boolean(loaded?.work.proctored),
   );
-  const [tutorCollapsed, setTutorCollapsed] = useState(() =>
-    readFlag(TUTOR_COLLAPSED_KEY),
-  );
-  const saver = useRef<Autosave | null>(null);
-  // AGR-01: "Tekshirish" notebook'ning eng so'nggi holatini oladi (saqlanmagan o'zgarishlar ham).
-  const latest = useRef<NotebookState | null>(null);
-  // LAB-08: tahrirdan keyin `onChange` yangilaydi; undan oldin — yuklangan notebook'dan.
-  const [hasApp, setHasApp] = useState<boolean | null>(null);
-  const canSave = !isPreview && loaded !== null && loaded.work.policy !== "closed";
-  // NFR-02: laboratoriya ochiq bo'lsa Python fonda tayyorlanadi.
-  useEffect(() => {
-    if (canSave || (isPreview && loaded !== null)) getRuntime().warmup();
-  }, [canSave, isPreview, loaded]);
-
-  useEffect(() => {
-    if (!loaded || !canSave) return;
-    const autosave = new Autosave(code, loaded, setStatus);
-    saver.current = autosave;
-    const flush = () => void autosave.flush();
-    const hidden = () => {
-      if (document.visibilityState === "hidden") flush();
-    };
-    const timer = setInterval(() => autosave.tick(), SAVE_INTERVAL_MS);
-    window.addEventListener("online", flush);
-    document.addEventListener("visibilitychange", hidden);
-    if (loaded.dirty) flush();
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener("online", flush);
-      document.removeEventListener("visibilitychange", hidden);
-      autosave.stop();
-      saver.current = null;
-    };
-  }, [code, loaded, canSave]);
-
-  // #594 (ACC-06): oyna o'zgarsa — avval oxirgi o'zgarishlar yuboriladi; qayta ochilsa saqlash davom etadi
-  // (sahifa yopiq holatda ochilgan bo'lsa — qayta yuklanadi, lokal nusxa `Autosave.initial` da tiklanadi).
-  const [opened, setOpened] = useState<{
-    for: Loaded;
-    policy: LabPolicy;
-  } | null>(null);
-  useEffect(() => {
-    if (!loaded || isPreview) return;
-    return watchLabWindow(code, {
-      isClosed: () => !canSave || saver.current?.closed === true,
-      onClosing: () => void saver.current?.flush(),
-      onOpened: (next) => {
-        if (!canSave) {
-          setReload((r) => r + 1);
-          return;
-        }
-        setOpened({ for: loaded, policy: next });
-        saver.current?.resume();
-      },
-    });
-  }, [code, loaded, canSave, isPreview]);
-
-  // MON-06: o'qituvchi paneli uchun faollik — heartbeat, qadam, xato (xatosi laboratoriyani buzmaydi).
-  const activity = useRef<Activity | null>(null);
-  useEffect(() => {
-    if (!canSave) return;
-    const tracker = new Activity(code);
-    activity.current = tracker;
-    tracker.start();
-    const timer = setInterval(() => tracker.tick(), HEARTBEAT_MS);
-    return () => {
-      clearInterval(timer);
-      tracker.stop();
-      activity.current = null;
-    };
-  }, [code, canSave]);
-  const onStep = useCallback((key: string) => activity.current?.step(key), []);
-  const onRunError = useCallback(
-    (error: string) => activity.current?.error(error),
-    [],
-  );
-  const onRunOk = useCallback(() => activity.current?.ok(), []);
-
-  // INT-05, ACC-09: nazorat rejimida boshqa tab yoki oynaga o'tish qayd qilinadi (server ham tekshiradi).
-  const proctored = Boolean(loaded?.work.proctored) && canSave;
-  useEffect(() => {
-    if (!proctored) return;
-    const onVisibility = () => {
-      if (document.visibilityState === "hidden") reportTabHidden(code);
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, [code, proctored]);
-
-  // INT-01, ACC-09: har paste qayd qilinadi; chegaradan katta yoki nazorat rejimida — rad.
-  const [pasteBlocked, setPasteBlocked] = useState<string | null>(null);
-  const [chatCopyNotice, setChatCopyNotice] = useState<string | null>(null);
-  const handledTransfers = useRef(new Set<string>());
-  const onPaste = useCallback(
-    (cell: string, size: number) => {
-      if (!loaded) return true;
-      reportPaste(code, cell, size);
-      const rules = {
-        limit: loaded.work.paste_limit,
-        proctored: loaded.work.proctored,
-      };
-      const allowed = pasteAllowed(size, rules);
-      if (!allowed) setChatCopyNotice(null);
-      setPasteBlocked(
-        allowed
-          ? null
-          : rules.proctored
-            ? t("lab.paste.proctored")
-            : t("lab.paste.tooLarge", { limit: rules.limit, size }),
-      );
-      return allowed;
-    },
-    [code, loaded],
-  );
-
-  // COM-09, INT-01, ACC-09 (#607): chatdan "Laboratoriyaga nusxalash" orqali kelgan kod.
-  const applyChatTransfer = useCallback(
-    (payload: ChatToLabPayload) => {
-      if (!loaded || !canSave) return;
-      if (handledTransfers.current.has(payload.id)) return;
-      handledTransfers.current.add(payload.id);
-      const rules = {
-        limit: loaded.work.paste_limit ?? 200,
-        proctored: Boolean(loaded.work.proctored),
-      };
-      const decision = evaluateChatCopy(payload.code, payload.authorRole, rules);
-      if (!decision.allowed) {
-        reportPaste(code, "chat", decision.size, payload.messageId);
-        setChatCopyNotice(null);
-        setPasteBlocked(
-          decision.reason === "proctored"
-            ? t("lab.paste.proctored")
-            : t("lab.paste.tooLarge", {
-                limit: rules.limit,
-                size: decision.size,
-              }),
-        );
-        return;
-      }
-      const cellId = newCellId();
-      reportPaste(code, cellId, decision.size, payload.messageId);
-      const base = latest.current ?? loaded.notebook;
-      const next: NotebookState = {
-        ...base,
-        cells: [
-          ...base.cells,
-          { id: cellId, type: "code", source: payload.code },
-        ],
-      };
-      latest.current = next;
-      saver.current?.change(next);
-      setShown(next);
-      setNotebookKey((k) => k + 1);
-      setPasteBlocked(null);
-      setChatCopyNotice(t("lab.chatCopy.added"));
-    },
-    [code, loaded, canSave],
-  );
-
-  useEffect(() => {
-    if (!loaded || !canSave) return;
-    let active = true;
-    queueMicrotask(() => {
-      if (!active) return;
-      const pending = consumePendingChatCode();
-      if (pending) applyChatTransfer(pending);
-    });
-    const unsubscribe = subscribeChatToLab(applyChatTransfer);
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, [loaded, canSave, applyChatTransfer]);
-
-  function resolve(keepMine: boolean) {
-    if (status.kind !== "conflict" || !saver.current) return;
-    const notebook = saver.current.resolve(
-      keepMine,
-      status.serverVersion,
-      status.serverNotebook,
-    );
-    if (!keepMine) {
-      latest.current = notebook;
-      setShown(notebook);
-      setNotebookKey((k) => k + 1);
-    }
-  }
-
-  const insertCode = useCallback(
-    (snippet: string) => {
-      if (!loaded) return;
-      const base = latest.current ?? loaded.notebook;
-      const next: NotebookState = {
-        ...base,
-        cells: [
-          ...base.cells,
-          { id: newCellId(), type: "code", source: snippet },
-        ],
-      };
-      latest.current = next;
-      saver.current?.change(next);
-      setShown(next);
-      setNotebookKey((k) => k + 1);
-    },
-    [loaded],
-  );
-
-  function toggleTask() {
-    setTaskCollapsed((prev) => {
-      const next = !prev;
-      writeFlag(TASK_COLLAPSED_KEY, next);
-      return next;
-    });
-  }
-
-  function toggleTutor() {
-    setTutorCollapsed((prev) => {
-      const next = !prev;
-      writeFlag(TUTOR_COLLAPSED_KEY, next);
-      return next;
-    });
-  }
-
-  const resizeCleanupRef = useRef<(() => void) | null>(null);
-  useEffect(() => () => resizeCleanupRef.current?.(), []);
-
-  function startResize(event: React.PointerEvent<HTMLDivElement>) {
-    resizeCleanupRef.current?.();
-    const startX = event.clientX;
-    const startW = taskWidth;
-    const onMove = (e: PointerEvent) => {
-      setTaskWidth(Math.max(220, Math.min(520, startW + (e.clientX - startX))));
-    };
-    const cleanup = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", cleanup);
-      if (resizeCleanupRef.current === cleanup) {
-        resizeCleanupRef.current = null;
-      }
-    };
-    resizeCleanupRef.current = cleanup;
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", cleanup);
-  }
+  const paste = useLabPaste({
+    code,
+    work: loaded?.work ?? null,
+    canSave,
+    appendCode: notebook.appendCode,
+  });
+  const panels = useLabPanels();
+  const { taskCollapsed, tutorCollapsed, toggleTask, toggleTutor, openTask } = panels;
 
   const [leftTab, setLeftTab] = useState<LeftTab>("task");
   const title = loaded?.topic ? `${code}. ${loaded.topic.title}` : code;
-  const policy =
-    opened && opened.for === loaded ? opened.policy : loaded?.work.policy;
   const lab = loaded?.topic?.lab;
   const isOpenLab = Boolean(loaded && policy && policy !== "closed");
 
-  const getNotebook = useCallback(
-    () => latest.current ?? loaded?.notebook ?? emptyNotebook(),
-    [loaded],
-  );
   const getSubmissionCode = useCallback(
     () => notebookCode(getNotebook()),
     [getNotebook],
@@ -474,40 +107,16 @@ export default function LabPage({
     }
   }, [pendingUnderstandingId]);
 
-  const handleCheck = useCallback(() => {
-    if (taskCollapsed) {
-      setTaskCollapsed(false);
-      writeFlag(TASK_COLLAPSED_KEY, false);
-    }
+  function handleCheck() {
+    openTask();
     setLeftTab("task");
     void assignmentCtrl.check();
-  }, [assignmentCtrl, taskCollapsed]);
+  }
 
-  const handleSubmit = useCallback(() => {
-    if (taskCollapsed) {
-      setTaskCollapsed(false);
-      writeFlag(TASK_COLLAPSED_KEY, false);
-    }
+  function handleSubmit() {
+    openTask();
     setLeftTab("attempts");
     void submissionsCtrl.submit();
-  }, [submissionsCtrl, taskCollapsed]);
-
-  const visibleTabs: readonly LeftTab[] = isPreview ? ["task", "attempts"] : LEFT_TABS;
-
-  function onTabKeyDown(event: KeyboardEvent<HTMLButtonElement>, current: LeftTab) {
-    const idx = visibleTabs.indexOf(current);
-    let nextIdx = -1;
-    if (event.key === "ArrowRight") nextIdx = (idx + 1) % visibleTabs.length;
-    else if (event.key === "ArrowLeft")
-      nextIdx = (idx - 1 + visibleTabs.length) % visibleTabs.length;
-    else if (event.key === "Home") nextIdx = 0;
-    else if (event.key === "End") nextIdx = visibleTabs.length - 1;
-    if (nextIdx === -1) return;
-    event.preventDefault();
-    const nextTab = visibleTabs[nextIdx];
-    if (!nextTab) return;
-    setLeftTab(nextTab);
-    document.getElementById(`lab-tab-${nextTab}`)?.focus();
   }
 
   const helpSlot = (
@@ -630,10 +239,7 @@ export default function LabPage({
           description={error.message}
           action={{
             label: t("common.retry"),
-            onClick: () => {
-              setError(null);
-              setReload((n) => n + 1);
-            },
+            onClick: notebook.retry,
           }}
         />
       )}
@@ -650,7 +256,7 @@ export default function LabPage({
           className="lab-layout"
           data-task-collapsed={taskCollapsed ? "true" : "false"}
           data-tutor-collapsed={isPreview || tutorCollapsed ? "true" : "false"}
-          style={{ ["--task-width" as string]: `${taskWidth}px` }}
+          style={{ ["--task-width" as string]: `${panels.taskWidth}px` }}
         >
           {!taskCollapsed && (
             <>
@@ -668,58 +274,12 @@ export default function LabPage({
                     «
                   </button>
                 </div>
-                <div
-                  className="lab-pane-tabs"
-                  role="tablist"
-                  aria-label={t("lab.tabs.label")}
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    id="lab-tab-task"
-                    aria-controls="lab-tabpanel-task"
-                    aria-selected={leftTab === "task"}
-                    tabIndex={leftTab === "task" ? 0 : -1}
-                    className="lab-pane-tab"
-                    onClick={() => setLeftTab("task")}
-                    onKeyDown={(e) => onTabKeyDown(e, "task")}
-                  >
-                    {t("lab.tabs.task")}
-                  </button>
-                  {!isPreview && (
-                    <button
-                      type="button"
-                      role="tab"
-                      id="lab-tab-comments"
-                      aria-controls="lab-tabpanel-comments"
-                      aria-selected={leftTab === "comments"}
-                      tabIndex={leftTab === "comments" ? 0 : -1}
-                      className="lab-pane-tab"
-                      onClick={() => setLeftTab("comments")}
-                      onKeyDown={(e) => onTabKeyDown(e, "comments")}
-                    >
-                      {t("lab.tabs.comments")}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    role="tab"
-                    id="lab-tab-attempts"
-                    aria-controls="lab-tabpanel-attempts"
-                    aria-selected={leftTab === "attempts"}
-                    tabIndex={leftTab === "attempts" ? 0 : -1}
-                    className="lab-pane-tab"
-                    onClick={() => setLeftTab("attempts")}
-                    onKeyDown={(e) => onTabKeyDown(e, "attempts")}
-                  >
-                    <span>{t("lab.tabs.attempts")}</span>
-                    {submissionsCtrl.history.length > 0 && (
-                      <span className="tab-count">
-                        {submissionsCtrl.history.length}
-                      </span>
-                    )}
-                  </button>
-                </div>
+                <LabTabs
+                  active={leftTab}
+                  onSelect={setLeftTab}
+                  attempts={submissionsCtrl.history.length}
+                  preview={isPreview}
+                />
 
                 {/* MON-05: o'qituvchi xabari qaysi tab ochiqligidan qat'i nazar ko'rinadi ("Topshirish" boshqa tabga o'tkazadi). */}
                 {!isPreview && <TeacherMessages code={code} />}
@@ -738,7 +298,7 @@ export default function LabPage({
                     <AssignmentPanel
                       code={code}
                       getNotebook={getNotebook}
-                      onInsertCode={insertCode}
+                      onInsertCode={notebook.appendCode}
                       controller={assignmentCtrl}
                       hideActions
                     />
@@ -766,15 +326,7 @@ export default function LabPage({
                       url={`/api/labs/${code}/comments`}
                       socketPath="/ws/student"
                       proctored={Boolean(loaded.work.proctored)}
-                      onCopyToLab={(snippet, authorRole, messageId) =>
-                        applyChatTransfer({
-                          id: nextChatTransferId(),
-                          code: snippet,
-                          authorRole,
-                          ...(messageId !== undefined ? { messageId } : {}),
-                          createdAt: Date.now(),
-                        })
-                      }
+                      onCopyToLab={paste.copyFromComment}
                       showWhenClosed
                     />
                   </div>
@@ -806,16 +358,14 @@ export default function LabPage({
                 role="separator"
                 aria-orientation="vertical"
                 aria-label={t("lab.task.resize")}
-                aria-valuemin={220}
-                aria-valuemax={520}
-                aria-valuenow={taskWidth}
+                aria-valuemin={TASK_MIN_WIDTH}
+                aria-valuemax={TASK_MAX_WIDTH}
+                aria-valuenow={panels.taskWidth}
                 tabIndex={0}
-                onPointerDown={startResize}
+                onPointerDown={panels.startResize}
                 onKeyDown={(e) => {
-                  if (e.key === "ArrowRight")
-                    setTaskWidth((w) => Math.min(520, w + 24));
-                  if (e.key === "ArrowLeft")
-                    setTaskWidth((w) => Math.max(220, w - 24));
+                  if (e.key === "ArrowRight") panels.growTask(24);
+                  if (e.key === "ArrowLeft") panels.growTask(-24);
                 }}
               />
             </>
@@ -824,19 +374,19 @@ export default function LabPage({
             {!isPreview && loaded.work.proctored && (
               <p className="badge">{t("lab.proctored")}</p>
             )}
-            {pasteBlocked && (
+            {paste.pasteBlocked && (
               <p role="alert" className="error">
-                {pasteBlocked}
+                {paste.pasteBlocked}
               </p>
             )}
-            {chatCopyNotice && (
+            {paste.chatCopyNotice && (
               <p role="status" className="alert alert-success">
-                {chatCopyNotice}
+                {paste.chatCopyNotice}
               </p>
             )}
             <NotebookView
-              key={notebookKey}
-              initial={shown ?? loaded.notebook}
+              key={notebook.viewKey}
+              initial={notebook.initial ?? loaded.notebook}
               onCheck={assignmentCtrl.tests.length > 0 ? handleCheck : undefined}
               checking={assignmentCtrl.checking}
               onSubmit={hasAssignment ? handleSubmit : undefined}
@@ -845,28 +395,17 @@ export default function LabPage({
               banner={isPreview ? undefined : helpBanner}
               saveIndicator={
                 isPreview ? undefined : (
-                  <SaveIndicator status={status} onResolve={resolve} />
+                  <SaveIndicator status={notebook.status} onResolve={notebook.resolve} />
                 )
               }
-              onChange={(nb) => {
-                latest.current = nb;
-                saver.current?.change(nb);
-                setHasApp(findAppSource(nb) !== null);
-              }}
-              onRun={(nb) => {
-                latest.current = nb;
-                saver.current?.change(nb);
-                void saver.current?.flush();
-              }}
-              onPaste={isPreview ? undefined : onPaste}
+              onChange={notebook.change}
+              onRun={notebook.run}
+              onPaste={isPreview ? undefined : paste.onPaste}
               onError={isPreview ? undefined : onRunError}
               onOk={isPreview ? undefined : onRunOk}
             />
-            {(APP_TOPICS.has(code) ||
-              (hasApp ?? findAppSource(shown ?? loaded.notebook) !== null)) && (
-              <StreamlitPanel
-                getNotebook={() => latest.current ?? loaded.notebook}
-              />
+            {(APP_TOPICS.has(code) || notebook.hasApp) && (
+              <StreamlitPanel getNotebook={getNotebook} />
             )}
           </section>
           {!isPreview && !tutorCollapsed && (
@@ -888,7 +427,8 @@ export default function LabPage({
                 key={code}
                 code={code}
                 getCode={() =>
-                  (latest.current ?? loaded.notebook).cells
+                  getNotebook()
+                    .cells
                     .filter((c) => c.type === "code" && c.source.trim())
                     .map((c) => c.source)
                     .join("\n\n")
